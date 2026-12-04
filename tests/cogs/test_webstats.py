@@ -28,6 +28,7 @@ from cogs.system.webstats import (
     ScannerNoiseFilter,
     build_webhook_app,
     resolve_client_key,
+    resolve_trusted_proxies,
     resolve_webhook_host,
     verify_v1_signature,
 )
@@ -852,5 +853,134 @@ async def test_health_route_absent_without_a_health_check():
     client = await _client(app)
     try:
         assert (await client.get("/health")).status == 404
+    finally:
+        await client.close()
+
+
+# --- trusted proxies (rootless Docker bridge gateway) -----------------------
+
+GATEWAY = "172.18.0.1"
+
+
+def test_trusted_proxies_absent_is_empty():
+    assert resolve_trusted_proxies(None) == frozenset()
+
+
+def test_trusted_proxies_parses_commas_spaces_quotes_and_normalises():
+    assert resolve_trusted_proxies('"172.18.0.1, 10.0.0.2  ::1"') == frozenset(
+        {"172.18.0.1", "10.0.0.2", "::1"}
+    )
+    assert resolve_trusted_proxies("0:0:0:0:0:0:0:1") == frozenset({"::1"})
+
+
+def test_trusted_proxies_drops_invalid_entries_with_warning(caplog):
+    with caplog.at_level(logging.WARNING, logger="cogs.system.webstats"):
+        got = resolve_trusted_proxies("172.18.0.1, nginx, 172.18.0.0/16")
+    assert got == frozenset({GATEWAY})
+    assert sum("trusted_proxies" in r.getMessage() for r in caplog.records) == 2
+
+
+def test_client_key_trusted_gateway_peer_uses_the_forwarded_client():
+    assert resolve_client_key(GATEWAY, "203.0.113.7", frozenset({GATEWAY})) == "203.0.113.7"
+
+
+def test_client_key_trusted_gateway_still_takes_only_the_right_most_entry():
+    key = resolve_client_key(GATEWAY, "6.6.6.6, 203.0.113.7", frozenset({GATEWAY}))
+    assert key == "203.0.113.7"
+
+
+def test_client_key_gateway_not_listed_falls_back_to_remote():
+    # A stale trusted_proxies (network recreated, new gateway) degrades to the
+    # old shared bucket, never to trusting an unknown peer's header.
+    assert resolve_client_key(GATEWAY, "203.0.113.7", frozenset({"172.19.0.1"})) == GATEWAY
+    assert resolve_client_key(GATEWAY, "203.0.113.7") == GATEWAY
+
+
+def test_client_key_other_container_is_not_trusted_by_the_gateway_entry():
+    assert resolve_client_key("172.18.0.5", "203.0.113.7", frozenset({GATEWAY})) == "172.18.0.5"
+
+
+def test_client_key_trusted_peer_with_invalid_xff_falls_back_to_remote():
+    assert resolve_client_key(GATEWAY, "not-an-ip", frozenset({GATEWAY})) == GATEWAY
+
+
+async def test_flood_from_one_forwarded_client_does_not_block_another(monkeypatch):
+    """The test client connects from 127.0.0.1; pretend that peer is the
+    Docker gateway (not loopback) so the trusted_proxies path is the one
+    exercised, as it is in production."""
+    monkeypatch.setattr(webstats, "_is_loopback", lambda ip: False)
+    limiter = FixedWindowRateLimiter(limit=3, window=60.0, capacity=64)
+    app = build_webhook_app(
+        SECRET, lambda *a: None, limiter, trusted_proxies=frozenset({"127.0.0.1"}),
+    )
+    client = await _client(app)
+    try:
+        flood = {"X-Forwarded-For": "198.51.100.9"}
+        for _ in range(3):
+            assert (await client.post("/dblwebhook", json={}, headers=flood)).status == 401
+        assert (await client.post("/dblwebhook", json={}, headers=flood)).status == 429
+        other = {"X-Forwarded-For": "203.0.113.7"}
+        assert (await client.post("/dblwebhook", json={}, headers=other)).status == 401
+    finally:
+        await client.close()
+
+
+async def test_untrusted_peer_shares_one_bucket_and_warns_once(monkeypatch, caplog):
+    monkeypatch.setattr(webstats, "_is_loopback", lambda ip: False)
+    limiter = FixedWindowRateLimiter(limit=3, window=60.0, capacity=64)
+    app = build_webhook_app(SECRET, lambda *a: None, limiter)
+    client = await _client(app)
+    try:
+        with caplog.at_level(logging.WARNING, logger="cogs.system.webstats"):
+            for i in range(3):
+                headers = {"X-Forwarded-For": f"198.51.100.{i}"}
+                assert (await client.post("/dblwebhook", json={}, headers=headers)).status == 401
+            # A spoofed, untrusted header never buys a fresh bucket.
+            resp = await client.post(
+                "/dblwebhook", json={}, headers={"X-Forwarded-For": "203.0.113.7"},
+            )
+            assert resp.status == 429
+        warned = [r for r in caplog.records if "untrusted private peer" in r.getMessage()]
+        assert len(warned) == 1
+    finally:
+        await client.close()
+
+
+async def test_untrusted_public_peer_does_not_warn(caplog):
+    """A direct internet client sending its own X-Forwarded-For is normal noise,
+    not a stale-proxy symptom: only private peers trigger the hint."""
+    seen = []
+
+    class _Limiter:
+        def check(self, ip):
+            seen.append(ip)
+            return True, False
+
+    app = build_webhook_app(SECRET, lambda *a: None, _Limiter())
+    client = await _client(app)
+    try:
+        with caplog.at_level(logging.WARNING, logger="cogs.system.webstats"):
+            await client.post("/dblwebhook", json={}, headers={"X-Forwarded-For": "203.0.113.7"})
+        # Loopback test peer is trusted: no warning, and the header is used.
+        assert seen == ["203.0.113.7"]
+        assert not [r for r in caplog.records if "untrusted" in r.getMessage()]
+    finally:
+        await client.close()
+
+
+async def test_health_stays_outside_the_limiter_with_trusted_proxies(monkeypatch):
+    monkeypatch.setattr(webstats, "_is_loopback", lambda ip: False)
+    limiter = FixedWindowRateLimiter(limit=1, window=60.0, capacity=64)
+    app = build_webhook_app(
+        SECRET, lambda *a: None, limiter,
+        is_healthy=lambda: True, trusted_proxies=frozenset({"127.0.0.1"}),
+    )
+    client = await _client(app)
+    try:
+        for _ in range(5):
+            resp = await client.get("/health", headers={"X-Forwarded-For": "198.51.100.9"})
+            assert resp.status == 200
+        resp = await client.post("/dblwebhook", json={}, headers={"X-Forwarded-For": "198.51.100.9"})
+        assert resp.status == 401
     finally:
         await client.close()

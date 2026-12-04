@@ -158,6 +158,35 @@ def resolve_webhook_host(raw):
 WEBHOOK_HOST = resolve_webhook_host(config_loader.get("Webhook", "host", fallback=None))
 
 
+def resolve_trusted_proxies(raw):
+    """Validate ``[Webhook] trusted_proxies`` from bot.ini.
+
+    A comma- or whitespace-separated list of IP literals whose
+    ``X-Forwarded-For`` header is believed, on top of loopback (always
+    trusted, today's behaviour). It exists for rootless Docker: a port
+    published on the host's 127.0.0.1 reaches the container from the
+    bridge gateway (for example 172.18.0.1), not from loopback, so without
+    it every proxied request shares one rate-limit bucket. List only the
+    address the reverse proxy's traffic arrives from - never a range other
+    containers or clients could send from. Absent key: empty set. Each
+    entry that is not an IP literal is dropped with a WARNING.
+    """
+    if raw is None:
+        return frozenset()
+    trusted = set()
+    for entry in ConfigLoader._unquote(raw).replace(",", " ").split():
+        try:
+            trusted.add(str(ipaddress.ip_address(entry)))
+        except ValueError:
+            log.warning("invalid [Webhook] trusted_proxies entry %r in bot.ini; ignored", entry)
+    return frozenset(trusted)
+
+
+WEBHOOK_TRUSTED_PROXIES = resolve_trusted_proxies(
+    config_loader.get("Webhook", "trusted_proxies", fallback=None)
+)
+
+
 def _is_loopback(ip_str):
     try:
         return ipaddress.ip_address(ip_str).is_loopback
@@ -165,7 +194,16 @@ def _is_loopback(ip_str):
         return False
 
 
-def resolve_client_key(remote, forwarded_for):
+def _is_trusted_proxy(ip_str, trusted_proxies):
+    if _is_loopback(ip_str):
+        return True
+    try:
+        return str(ipaddress.ip_address(ip_str)) in trusted_proxies
+    except ValueError:
+        return False
+
+
+def resolve_client_key(remote, forwarded_for, trusted_proxies=frozenset()):
     """Resolve the rate-limiter key for one webhook request.
 
     ``remote`` is ``request.remote`` (the TCP peer); ``forwarded_for`` is the
@@ -181,12 +219,14 @@ def resolve_client_key(remote, forwarded_for):
     is therefore the one Apache wrote itself; anything to its left came from
     the client and is free to forge (taking the left-most entry would let a
     flood rotate invented addresses and get a fresh bucket for each). We
-    only ever read that header when ``remote`` is itself a loopback address:
-    a direct internet client has no proxy in between and controls the whole
-    header. A missing or non-IP-literal entry, or a non-loopback peer, all
-    fall back to ``remote`` unchanged - today's behaviour.
+    only ever read that header when ``remote`` is itself a loopback address
+    or one of ``trusted_proxies`` (``[Webhook] trusted_proxies``, see
+    :func:`resolve_trusted_proxies`): a direct client has no proxy in between
+    and controls the whole header. A missing or non-IP-literal entry, or an
+    untrusted peer, all fall back to ``remote`` unchanged - today's
+    behaviour.
     """
-    if not _is_loopback(remote):
+    if not _is_trusted_proxy(remote, trusted_proxies):
         return remote
     if not forwarded_for:
         return remote
@@ -310,7 +350,7 @@ _webhook_server_logger.addFilter(ScannerNoiseFilter())
 
 
 def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_dedupe=None,
-                      is_healthy=None):
+                      is_healthy=None, trusted_proxies=frozenset()):
     """Build the hardened aiohttp app that serves the top.gg vote webhook.
 
     Factored out of the cog so it can be exercised with an aiohttp test client
@@ -322,6 +362,8 @@ def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_ded
     ``is_healthy`` is a no-argument callable (the cog passes one checking
     ``bot.is_ready() and not bot.is_closed()``); when given, ``GET /health``
     answers 200 ``ok`` while it returns true and 503 ``down`` otherwise.
+    ``trusted_proxies`` is the set of extra peer addresses whose
+    ``X-Forwarded-For`` keys the rate limiter (see :func:`resolve_client_key`).
     """
     if vote_dedupe is None:
         vote_dedupe = BoundedLRU(VOTE_DEDUPE_CAPACITY)
@@ -329,6 +371,11 @@ def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_ded
     # it without `nonlocal`; warns at most once per app - in production that
     # is once per process, since _run_webhook builds exactly one app.
     _missing_secret_warned = [False]
+    # Same pattern: one WARNING the first time a private, untrusted peer sends
+    # X-Forwarded-For. That is what a reverse proxy looks like once the Docker
+    # network was recreated with a new gateway address and trusted_proxies
+    # went stale - every client is then back in one shared bucket.
+    _untrusted_xff_warned = [False]
 
     async def _legacy_vote_handler(request):
         # Byte-equivalent to topgg WebhookManager._bot_vote_handler.
@@ -464,14 +511,25 @@ def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_ded
             return await _health_handler(request)
 
         remote = request.remote or "?"
-        ip = resolve_client_key(
-            remote,
-            # getall, not get: should the header ever arrive as several lines
-            # (a client's own plus Apache's), .get would return only the
-            # client's first one. Joined, the right-most entry is still the
-            # one Apache appended.
-            ",".join(request.headers.getall("X-Forwarded-For", [])) or None,
-        )
+        # getall, not get: should the header ever arrive as several lines
+        # (a client's own plus Apache's), .get would return only the
+        # client's first one. Joined, the right-most entry is still the
+        # one Apache appended.
+        forwarded_for = ",".join(request.headers.getall("X-Forwarded-For", [])) or None
+        ip = resolve_client_key(remote, forwarded_for, trusted_proxies)
+        if (forwarded_for and not _untrusted_xff_warned[0]
+                and not _is_trusted_proxy(remote, trusted_proxies)):
+            try:
+                private_peer = ipaddress.ip_address(remote).is_private
+            except ValueError:
+                private_peer = False
+            if private_peer:
+                log.warning(
+                    "X-Forwarded-For from untrusted private peer %s ignored; if it is "
+                    "the reverse proxy, add it to [Webhook] trusted_proxies in bot.ini",
+                    remote,
+                )
+                _untrusted_xff_warned[0] = True
 
         # 1. Reject an oversized declared body before touching the handler. The
         #    app-level client_max_size below is the real enforcement (it also
@@ -547,6 +605,7 @@ class Webstats(commands.Cog):
             self.dbl_password, self.bot.dispatch, self._limiter,
             webhook_secret=self.dbl_webhook_secret,
             is_healthy=lambda: self.bot.is_ready() and not self.bot.is_closed(),
+            trusted_proxies=WEBHOOK_TRUSTED_PROXIES,
         )
         # access_log=None silences per-request logging wholesale, so scanner
         # traffic can never flood the logs; our own one-line-per-offender
@@ -559,7 +618,11 @@ class Webstats(commands.Cog):
         self._runner = runner
         site = web.TCPSite(runner, WEBHOOK_HOST, WEBHOOK_PORT)
         await site.start()
-        log.info("top.gg vote webhook listening on %s:%d", WEBHOOK_HOST, WEBHOOK_PORT)
+        log.info(
+            "top.gg vote webhook listening on %s:%d (X-Forwarded-For trusted from loopback%s)",
+            WEBHOOK_HOST, WEBHOOK_PORT,
+            "".join(f", {ip}" for ip in sorted(WEBHOOK_TRUSTED_PROXIES)),
+        )
 
     async def cog_unload(self):
         # Close each independently so one failure doesn't block the other, and unload never raises
