@@ -88,6 +88,10 @@ TOP_GG_WEBHOOK_SECRET = (
 # "0.0.0.0", the invalid case also logging a WARNING so a typo is never
 # silent.
 WEBHOOK_ROUTE = "/dblwebhook"
+# Public liveness probe for the status page (GET, proxied by nginx as
+# /yasuho/health). The body is a fixed word and nothing else: no counts, ids,
+# shard info, latency or host details ever go out on this route.
+HEALTH_ROUTE = "/health"
 WEBHOOK_PORT = 55000
 DEFAULT_WEBHOOK_HOST = "0.0.0.0"
 # Real top.gg vote payloads are a few hundred bytes; 64 KiB is generous
@@ -305,7 +309,8 @@ _webhook_server_logger = logging.getLogger("aiohttp.server.yasuho_webhook")
 _webhook_server_logger.addFilter(ScannerNoiseFilter())
 
 
-def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_dedupe=None):
+def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_dedupe=None,
+                      is_healthy=None):
     """Build the hardened aiohttp app that serves the top.gg vote webhook.
 
     Factored out of the cog so it can be exercised with an aiohttp test client
@@ -314,6 +319,9 @@ def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_ded
     the v1 secret (``None`` disables the v1 path, fail-closed); ``vote_dedupe``
     is a :class:`~tools.lru_cache.BoundedLRU` of accepted ``vote.create`` ids,
     created locally with :data:`VOTE_DEDUPE_CAPACITY` when omitted.
+    ``is_healthy`` is a no-argument callable (the cog passes one checking
+    ``bot.is_ready() and not bot.is_closed()``); when given, ``GET /health``
+    answers 200 ``ok`` while it returns true and 503 ``down`` otherwise.
     """
     if vote_dedupe is None:
         vote_dedupe = BoundedLRU(VOTE_DEDUPE_CAPACITY)
@@ -431,8 +439,30 @@ def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_ded
             return await _v1_vote_handler(request, signature_header)
         return await _legacy_vote_handler(request)
 
+    async def _health_handler(request):
+        try:
+            healthy = bool(is_healthy())
+        except Exception:
+            healthy = False
+        return web.Response(
+            status=200 if healthy else 503,
+            text="ok" if healthy else "down",
+            headers={"Cache-Control": "no-store"},
+        )
+
     @web.middleware
     async def _harden(request, handler):
+        # The health probe skips the per-source limiter on purpose. Behind
+        # the rootless Docker port proxy every request reaches us from the
+        # bridge gateway, not loopback, so resolve_client_key cannot see the
+        # real client and all proxied traffic shares one bucket. Letting a
+        # public, unauthenticated GET draw from that bucket would let anyone
+        # starve /dblwebhook (and the status check) with 429s. The handler is
+        # a constant-size reply that reads no body, so it is safe unthrottled.
+        if (is_healthy is not None and request.method in ("GET", "HEAD")
+                and request.path == HEALTH_ROUTE):
+            return await _health_handler(request)
+
         remote = request.remote or "?"
         ip = resolve_client_key(
             remote,
@@ -478,6 +508,8 @@ def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_ded
 
     app = web.Application(client_max_size=MAX_BODY_BYTES, middlewares=[_harden])
     app.router.add_post(WEBHOOK_ROUTE, _vote_handler)
+    if is_healthy is not None:
+        app.router.add_get(HEALTH_ROUTE, _health_handler)
     return app
 
 
@@ -514,6 +546,7 @@ class Webstats(commands.Cog):
         app = build_webhook_app(
             self.dbl_password, self.bot.dispatch, self._limiter,
             webhook_secret=self.dbl_webhook_secret,
+            is_healthy=lambda: self.bot.is_ready() and not self.bot.is_closed(),
         )
         # access_log=None silences per-request logging wholesale, so scanner
         # traffic can never flood the logs; our own one-line-per-offender

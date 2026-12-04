@@ -771,3 +771,86 @@ async def test_limiter_key_reads_every_x_forwarded_for_line():
         assert seen == ["203.0.113.5"]
     finally:
         await client.close()
+
+
+# --- public health probe (GET /health) --------------------------------------
+
+
+def _make_health_app(*, limit=100, healthy=lambda: True):
+    limiter = FixedWindowRateLimiter(limit=limit, window=60.0, capacity=64)
+    app = build_webhook_app(
+        SECRET, lambda *a: None, limiter, is_healthy=healthy,
+    )
+    return app
+
+
+async def test_health_is_200_ok_when_ready_and_leaks_nothing():
+    client = await _client(_make_health_app())
+    try:
+        resp = await client.get("/health")
+        assert resp.status == 200
+        assert await resp.text() == "ok"
+        assert resp.headers["Cache-Control"] == "no-store"
+    finally:
+        await client.close()
+
+
+async def test_health_is_503_down_when_not_ready():
+    client = await _client(_make_health_app(healthy=lambda: False))
+    try:
+        resp = await client.get("/health")
+        assert resp.status == 503
+        assert await resp.text() == "down"
+        assert resp.headers["Cache-Control"] == "no-store"
+    finally:
+        await client.close()
+
+
+async def test_health_check_that_raises_is_503_not_a_leak():
+    def _boom():
+        raise RuntimeError("internal detail")
+
+    client = await _client(_make_health_app(healthy=_boom))
+    try:
+        resp = await client.get("/health")
+        assert resp.status == 503
+        assert await resp.text() == "down"
+    finally:
+        await client.close()
+
+
+async def test_health_answers_head_and_refuses_post():
+    client = await _client(_make_health_app())
+    try:
+        assert (await client.head("/health")).status == 200
+        assert (await client.post("/health")).status == 405
+    finally:
+        await client.close()
+
+
+async def test_health_does_not_draw_from_the_webhook_rate_limit():
+    """Proxied traffic shares one limiter bucket (the Docker port proxy hides
+    the real client), so a flood of public health probes must never be able
+    to push the vote webhook into 429s."""
+    client = await _client(_make_health_app(limit=3))
+    try:
+        for _ in range(20):
+            assert (await client.get("/health")).status == 200
+        for _ in range(3):
+            resp = await client.post("/dblwebhook", json={"type": "test"})
+            assert resp.status == 401
+        resp = await client.post("/dblwebhook", json={"type": "test"})
+        assert resp.status == 429
+        # Health stays up even with the webhook bucket exhausted.
+        assert (await client.get("/health")).status == 200
+    finally:
+        await client.close()
+
+
+async def test_health_route_absent_without_a_health_check():
+    app, _ = _make_app()
+    client = await _client(app)
+    try:
+        assert (await client.get("/health")).status == 404
+    finally:
+        await client.close()
