@@ -6,7 +6,7 @@ Covers the privilege-escalation fixes:
   refuse to touch a role the invoker does not outrank, unless the invoker owns
   the guild (an Administrator is NOT exempt, exactly as in Discord), and refuse
   when the bot itself cannot manage the role (or, for ``moverole``, the target
-  position).
+  position, which must also sit below the invoker's own top role).
 * ``warn`` (gated by ``kick_members``) now runs ``modchecks.hierarchy_error``
   before recording anything, like its ban/kick/mute siblings.
 * ``move`` (voice) now runs the same check ``voicekick`` runs. It had none, and
@@ -189,6 +189,44 @@ async def test_moverole_rejects_position_at_or_above_bot():
 
     assert role.edits == []
     assert "my highest role" in _last_text(ctx).lower()
+
+
+async def test_moverole_rejects_position_at_or_above_invoker():
+    # Mod (top role at 5) holds Helper at 2: moving Helper to 15 would make it
+    # their new top role, above the staff ranked 6-14. The bot (20) could host
+    # it, so only the invoker check can stop the climb.
+    author = _author(1, top_pos=5)
+    guild = _guild(owner_id=100, bot_top_pos=20)
+
+    for pos in (15, 5):  # above, and level with, their own top role
+        ctx = _Ctx(author, guild)
+        role = _Role(2, "Helper")
+        await moderation.Moderation.moverole.callback(_mod_cog(), ctx, role, pos)
+        assert role.edits == []
+        assert "your highest role" in _last_text(ctx)
+
+
+async def test_moverole_admin_cannot_lift_role_above_themselves():
+    author = _author(1, top_pos=5, admin=True)
+    guild = _guild(owner_id=100, bot_top_pos=20)
+    ctx = _Ctx(author, guild)
+    role = _Role(2, "Helper")
+
+    await moderation.Moderation.moverole.callback(_mod_cog(), ctx, role, 10)
+
+    assert role.edits == []
+    assert "your highest role" in _last_text(ctx)
+
+
+async def test_moverole_below_invoker_still_moves():
+    author = _author(1, top_pos=10)
+    guild = _guild(owner_id=100, bot_top_pos=20)
+    ctx = _Ctx(author, guild)
+    role = _Role(2, "Helper")
+
+    await moderation.Moderation.moverole.callback(_mod_cog(), ctx, role, 9)
+
+    assert role.edits == [9]
 
 
 async def test_moverole_owner_below_role_still_moves():

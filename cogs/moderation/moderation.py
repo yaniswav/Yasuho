@@ -1266,6 +1266,17 @@ class Moderation(commands.Cog):
         err = modchecks.role_hierarchy_error(ctx, role)
         if err:
             return await ctx.send(err, delete_after=10)
+        # The current position alone is not enough: moving a role the invoker
+        # outranks up past their own top role would promote them through it.
+        # Only the guild owner skips this, as in role_hierarchy_error.
+        if (
+            ctx.author.id != ctx.guild.owner_id
+            and pos >= ctx.author.top_role.position
+        ):
+            return await ctx.send(
+                _("You can't move a role to or above your highest role."),
+                delete_after=10,
+            )
         if pos >= ctx.guild.me.top_role.position:
             return await ctx.send(
                 _("You can't move a role to or above my highest role."),
