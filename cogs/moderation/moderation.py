@@ -502,6 +502,7 @@ class Moderation(commands.Cog):
         except Exception:
             log.exception("Failed to ban member")
             return await self._no_perms(ctx)
+        await modactions.cancel_tempban_timers(self.bot.db_pool, ctx.guild.id, target.id)
 
         num = await modactions.create_case(
             self.bot.db_pool,
@@ -541,6 +542,7 @@ class Moderation(commands.Cog):
         except Exception:
             log.exception("Failed to unban member")
             return await self._no_perms(ctx)
+        await modactions.cancel_tempban_timers(self.bot.db_pool, ctx.guild.id, target.id)
 
         num = await modactions.create_case(
             self.bot.db_pool,
@@ -595,6 +597,8 @@ class Moderation(commands.Cog):
         except discord.HTTPException:
             return await ctx.send(_("Sorry, I couldn't ban that member."))
 
+        # A new tempban replaces any earlier one: drop the old expiry first.
+        await modactions.cancel_tempban_timers(self.bot.db_pool, ctx.guild.id, member.id)
         try:
             await reminder.create_timer(
                 duration.dt,
@@ -749,6 +753,13 @@ class Moderation(commands.Cog):
 
             banned = result.banned
             failed = result.failed
+            # Discord lists users who were ALREADY banned (a running tempban)
+            # under failed_users, yet the moderator asked for a permanent ban:
+            # cancel for every eligible id, harmless for one never banned.
+            for obj in eligible:
+                await modactions.cancel_tempban_timers(
+                    self.bot.db_pool, ctx.guild.id, obj.id
+                )
             for obj in banned:
                 try:
                     await modactions.create_case(

@@ -390,6 +390,35 @@ async def test_apply_ban_calls_guild_ban(fake_pool):
     assert len(guild.banned) == 1
 
 
+async def test_apply_ban_cancels_pending_tempban_timer(fake_pool):
+    bot = _FakeBot(fake_pool)
+    rule = {"threshold": 7, "action": "ban", "duration": None}
+
+    ok = await modactions.apply_escalation_action(
+        bot, _FakeGuild(guild_id=10), _FakeMember(member_id=20), rule
+    )
+
+    assert ok is True
+    # A permanent escalation ban must not be lifted by an older tempban expiry.
+    assert [
+        args
+        for method, query, args in fake_pool.calls
+        if method == "execute" and "DELETE FROM timers" in query
+    ] == [("10", "20")]
+
+
+async def test_failed_escalation_ban_keeps_tempban_timer(fake_pool):
+    bot = _FakeBot(fake_pool)
+    rule = {"threshold": 7, "action": "ban", "duration": None}
+
+    ok = await modactions.apply_escalation_action(
+        bot, _FakeGuild(fail=True), _FakeMember(), rule
+    )
+
+    assert ok is False
+    assert not any("DELETE FROM timers" in q for _m, q, _a in fake_pool.calls)
+
+
 async def test_apply_action_failure_returns_false(fake_pool):
     bot = _FakeBot(fake_pool)
     guild = _FakeGuild(fail=True)  # guild.kick raises

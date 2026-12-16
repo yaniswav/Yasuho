@@ -5,6 +5,7 @@ import logging
 import discord
 from discord.ext import commands
 
+from cogs.moderation import modactions
 from tools import db, embed_creator, interactions, settings
 from tools.i18n import _
 from tools.lru_cache import BoundedLRU
@@ -521,6 +522,10 @@ class ModLog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_unban(self, guild, user):
+        # Any unban (Discord UI, blacklist removal, ?unban) makes a pending
+        # tempban expiry meaningless, and left alone it could lift a later ban.
+        await modactions.cancel_tempban_timers(self.bot.db_pool, guild.id, user.id)
+
         # A bot unban already posted its own case embed; skip the duplicate.
         skey = (guild.id, user.id, "unban")
         if skey in self._suppressed:

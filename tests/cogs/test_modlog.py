@@ -554,3 +554,40 @@ async def test_a_public_log_channel_never_receives_edited_text(monkeypatch):
     assert all("secret words" not in (f.value or "") for f in embed.fields)
     after_field = next(f for f in embed.fields if f.name == _("After"))
     assert "staff-only" in after_field.value
+
+
+# ---------------------------------------------------------------------------
+# on_member_unban drops stale tempban expiries, whoever lifted the ban
+# ---------------------------------------------------------------------------
+def _timer_deletes(pool):
+    return [
+        args
+        for method, query, args in pool.calls
+        if method == "execute" and "DELETE FROM timers" in query
+    ]
+
+
+async def test_unban_outside_the_bot_cancels_pending_tempban_timer(
+    fake_pool, monkeypatch
+):
+    """Discord-UI or blacklist unbans: even with the unban event not logged."""
+
+    async def _get_guild(_pool, _guild_id, _key, default=None):
+        return []  # every mod-log event disabled
+
+    monkeypatch.setattr(modlog.settings, "get_guild", _get_guild)
+    cog = _make_cog(fake_pool)
+
+    await cog.on_member_unban(_FakeGuild(guild_id=10), types.SimpleNamespace(id=20))
+
+    assert _timer_deletes(fake_pool) == [("10", "20")]
+
+
+async def test_suppressed_bot_unban_still_cancels_pending_tempban_timer(fake_pool):
+    cog = _make_cog(fake_pool)
+    cog._suppressed.add((10, 20, "unban"))
+
+    await cog.on_member_unban(_FakeGuild(guild_id=10), types.SimpleNamespace(id=20))
+
+    assert _timer_deletes(fake_pool) == [("10", "20")]
+    assert (10, 20, "unban") not in cog._suppressed

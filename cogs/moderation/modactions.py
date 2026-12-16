@@ -167,6 +167,33 @@ async def remove_latest_warns(pool, guild_id, user_id, amount):
     return row["removed_count"], row["warns_count"]
 
 
+# Same key shape as temprole's _TIMER_KEY_SQL: tempban stores the ids as JSON
+# numbers, so they are compared as text. No ``claimed_at IS NULL`` guard on
+# purpose: tempban is a durable timer, and a stale claim would re-fire.
+_TEMPBAN_TIMER_KEY_SQL = (
+    "event = 'tempban' AND extra->>'guild_id' = $1 AND extra->>'user_id' = $2"
+)
+
+
+async def cancel_tempban_timers(pool, guild_id, user_id):
+    """Drop pending tempban expiries for (guild, user).
+
+    Called after any ban, unban or new tempban so an older expiry cannot lift
+    the newer decision. A failure is logged, never raised: the moderation
+    action itself already happened.
+    """
+    try:
+        await pool.execute(
+            f"DELETE FROM timers WHERE {_TEMPBAN_TIMER_KEY_SQL}",
+            str(guild_id), str(user_id),
+        )
+    except Exception:
+        log.exception(
+            "Failed to cancel temp-ban timers for user %s in guild %s",
+            user_id, guild_id,
+        )
+
+
 async def load_escalation_policy(pool, guild_id):
     """Resolve a guild's warn-escalation policy from settings.
 
@@ -216,6 +243,7 @@ async def apply_escalation_action(bot, guild, member, rule):
         elif action == warn_escalation.BAN:
             funnel_suppress(bot, guild.id, member.id, "ban")
             await guild.ban(member, reason=reason)
+            await cancel_tempban_timers(bot.db_pool, guild.id, member.id)
         else:  # pragma: no cover - resolve_policy never yields another action
             return False
         return True

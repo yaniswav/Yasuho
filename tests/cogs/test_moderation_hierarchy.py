@@ -445,12 +445,14 @@ class _MassGuild:
         """
         return []
 
+    already_banned = frozenset()
+
     async def bulk_ban(self, users, *, reason=None, delete_message_seconds=0):
         ids = [u.id for u in users]
         self.bulk_ban_lots.append(ids)
         return types.SimpleNamespace(
-            banned=[types.SimpleNamespace(id=i) for i in ids],
-            failed=[],
+            banned=[types.SimpleNamespace(id=i) for i in ids if i not in self.already_banned],
+            failed=[types.SimpleNamespace(id=i) for i in ids if i in self.already_banned],
         )
 
 
@@ -563,3 +565,41 @@ async def test_massban_mixed_lot_bans_only_eligible(fake_pool):
     fields = {f.name: f.value for f in summary.fields}
     assert fields["Banned"] == "2"
     assert fields["Skipped"] == "1"
+
+
+async def test_massban_cancels_pending_tempban_timer_per_banned_user(fake_pool):
+    fake_pool.fetchrow_return = {"case_number": 1}
+    author = _mass_author(1, top_pos=10)
+    higher = _target(2, top_pos=20)  # skipped: its tempban timer must survive
+    guild = _MassGuild(owner_id=100, bot_top_pos=50, members=[higher])
+    ctx = _MassCtx(author, guild)
+
+    await _run_massban(
+        _mass_cog(fake_pool), ctx, [_target(2, top_pos=20), _target(42), _target(43)]
+    )
+
+    deletes = [
+        args
+        for method, query, args in fake_pool.calls
+        if method == "execute" and "DELETE FROM timers" in query
+    ]
+    # One cancel per banned user, never for a skipped one.
+    assert deletes == [("10", "42"), ("10", "43")]
+
+
+async def test_massban_cancels_the_timer_of_an_already_tempbanned_user(fake_pool):
+    # Discord reports an already banned id under failed_users: the running
+    # tempban must still become permanent, so its expiry is cancelled.
+    fake_pool.fetchrow_return = {"case_number": 1}
+    guild = _MassGuild(owner_id=100, bot_top_pos=50)
+    guild.already_banned = frozenset({42})
+    ctx = _MassCtx(_mass_author(1, top_pos=10), guild)
+
+    await _run_massban(_mass_cog(fake_pool), ctx, [_target(42), _target(43)])
+
+    deletes = [
+        args
+        for method, query, args in fake_pool.calls
+        if method == "execute" and "DELETE FROM timers" in query
+    ]
+    assert deletes == [("10", "42"), ("10", "43")]
