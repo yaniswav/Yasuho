@@ -174,3 +174,46 @@ def test_getlistint_single_line(tmp_path):
         "[ids]\nowner = 42\n",
     )
     assert loader.getlistint("ids", "owner") == [42]
+
+
+# ---------------------------------------------------------------------------
+# apply_env (YASUHO__<Section>__<option> overrides, used by the Docker deploy)
+# ---------------------------------------------------------------------------
+
+
+def test_apply_env_overrides_existing_option(tmp_path):
+    loader = _loader_from_ini(tmp_path, "[Lavalink]\nuri = http://localhost:2333\n")
+    loader.apply_env({"YASUHO__Lavalink__uri": "http://lavalink:2333"})
+    assert loader.get("Lavalink", "uri") == "http://lavalink:2333"
+
+
+def test_apply_env_creates_missing_section(tmp_path):
+    loader = _loader_from_ini(tmp_path, "[Bot]\nprefix = ?\n")
+    loader.apply_env({"YASUHO__Database__dsn": "postgresql://db/yasuho"})
+    assert loader.get("Database", "dsn") == "postgresql://db/yasuho"
+
+
+def test_apply_env_option_is_case_insensitive_section_is_not(tmp_path):
+    loader = _loader_from_ini(tmp_path, "[Lavalink]\nuri = old\n")
+    loader.apply_env({"YASUHO__Lavalink__URI": "new", "YASUHO__lavalink__uri": "other"})
+    assert loader.get("Lavalink", "uri") == "new"
+    assert loader.get("lavalink", "uri") == "other"
+
+
+def test_apply_env_ignores_unrelated_and_malformed_keys(tmp_path):
+    loader = _loader_from_ini(tmp_path, "[Lavalink]\nuri = keep\n")
+    loader.apply_env({
+        "PATH": "/usr/bin",
+        "YASUHO__Lavalink": "x",
+        "YASUHO__Lavalink__uri__extra": "x",
+        "YASUHO____uri": "x",
+        "YASUHO__Lavalink__": "x",
+        "OTHER__Lavalink__uri": "x",
+    })
+    assert loader.get("Lavalink", "uri") == "keep"
+    assert loader.sections() == ["Lavalink"]
+
+
+def test_init_applies_process_environment(monkeypatch):
+    monkeypatch.setenv("YASUHO__EnvOnly__flag", "on")
+    assert ConfigLoader().get("EnvOnly", "flag") == "on"

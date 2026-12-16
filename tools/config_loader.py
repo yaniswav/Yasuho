@@ -11,6 +11,22 @@ class ConfigLoader(configparser.ConfigParser):
             file_path = os.path.join(os.path.dirname(__file__), '..', 'config', file_name)
             if os.path.exists(file_path):
                 self.read(file_path, encoding='utf-8')
+        self.apply_env(os.environ)
+
+    def apply_env(self, environ):
+        """Let YASUHO__<Section>__<option>=value override the .ini files.
+
+        A container keeps the .ini files as they are on the old host and sets
+        only what differs (database host, Lavalink address) in its environment.
+        Section names are case sensitive like in the files; options are not.
+        """
+        for key, value in environ.items():
+            parts = key.split('__')
+            if len(parts) != 3 or parts[0] != 'YASUHO' or not parts[1] or not parts[2]:
+                continue
+            if not self.has_section(parts[1]):
+                self.add_section(parts[1])
+            self.set(parts[1], parts[2], value)
 
     @staticmethod
     def _unquote(value):
