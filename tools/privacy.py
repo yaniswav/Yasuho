@@ -183,7 +183,8 @@ ANILIST_TOKEN_DELETE = "DELETE FROM anilist_tokens WHERE user_id = $1"
 #     deleting it here would be a self-service unban of the bot's only
 #     anti-abuse decision. It is still EXPORTED rather than hidden - the person
 #     is already told in as many words when it happens (they are banned from
-#     every guild with reason "Blacklisted" and DMed why), so the fact is theirs
+#     every guild with reason "Blacklisted", or "Blacklisted from bot" when
+#     they join one later, and DMed why), so the fact is theirs
 #     to read, and the structural guard in tests/tools/test_privacy.py holds
 #     every user-keyed table to that rule with no exemption spent here.
 #

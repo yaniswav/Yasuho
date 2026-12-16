@@ -5,6 +5,7 @@ import discord
 from discord.ext import commands, tasks
 
 from cogs.moderation import mute_perms
+from cogs.moderation.blacklist import BLACKLIST_JOIN_BAN_REASON
 from tools import botstats_growth, retention, role_audit
 from tools.i18n import _
 
@@ -143,7 +144,7 @@ class Events(commands.Cog):
         # Verify if the member is blacklisted (cached in memory at startup).
         if member.id in self.bot.blacklist:
             try:
-                await member.guild.ban(member, reason="Blacklisted from bot")
+                await member.guild.ban(member, reason=BLACKLIST_JOIN_BAN_REASON)
                 try:
                     await member.send(
                         _(

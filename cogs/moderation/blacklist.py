@@ -3,11 +3,21 @@ import logging
 import discord
 from discord.ext import commands
 
+from cogs.moderation import modactions
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.paginator import Paginator, paginate_lines
 
 log = logging.getLogger(__name__)
+
+# The bot bans a blacklisted user on two paths, each with its own fixed reason
+# that Discord stores verbatim on the ban entry: blacklist_add bans everywhere
+# at once, and on_member_join (cogs/system/events.py) bans one who joins later.
+# blacklist_remove lifts a ban only when its reason is one of these, so both
+# strings must stay exactly as they are or existing bans stop matching.
+BLACKLIST_BAN_REASON = "Blacklisted"
+BLACKLIST_JOIN_BAN_REASON = "Blacklisted from bot"
+BLACKLIST_BAN_REASONS = frozenset({BLACKLIST_BAN_REASON, BLACKLIST_JOIN_BAN_REASON})
 
 
 class Blacklist(commands.Cog):
@@ -49,9 +59,13 @@ class Blacklist(commands.Cog):
 
         for g in self.bot.guilds:
             try:
-                await g.ban(user, reason="Blacklisted")
+                await g.ban(user, reason=BLACKLIST_BAN_REASON)
             except Exception:
                 log.exception("Failed to ban %s in %s", user, g)
+                continue
+            # An already banned user is a no-op ban: an older tempban expiry
+            # would otherwise still lift the blacklist ban.
+            await modactions.cancel_tempban_timers(self.bot.db_pool, g.id, user.id)
 
     @blacklist.command(name="remove")
     @discord.app_commands.describe(user="The user to remove from the blacklist.")
@@ -66,13 +80,25 @@ class Blacklist(commands.Cog):
             self.bot.blacklist.discard(user.id)
         await ctx.send(_("{user} removed from the blacklist.").format(user=user))
 
+        # Only lift bans the blacklist itself issued: a ban carrying any other
+        # reason was set by that server's own moderators and must stay.
+        unbanned = kept = 0
         for g in self.bot.guilds:
             try:
+                ban = await g.fetch_ban(user)
+                if ban.reason not in BLACKLIST_BAN_REASONS:
+                    kept += 1
+                    continue
                 await g.unban(user, reason="Unblacklisted")
+                unbanned += 1
             except discord.NotFound:
                 pass
             except Exception:
                 log.exception("Failed to unban %s in %s", user, g)
+        log.info(
+            "Unblacklisted %s: unbanned in %d guild(s), kept %d foreign ban(s)",
+            user, unbanned, kept,
+        )
 
     @blacklist.command(name="list")
     async def blacklist_list(self, ctx):
