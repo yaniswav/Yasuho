@@ -40,7 +40,7 @@ def _unverifiable_error():
     )
 
 
-def hierarchy_error_with_member(ctx, target, member):
+def hierarchy_error_with_member(ctx, target, member, *, check_bot=True):
     """The hierarchy check with the target's Member ALREADY resolved.
 
     ``member`` is the target's :class:`discord.Member` in this guild, or None
@@ -49,6 +49,11 @@ def hierarchy_error_with_member(ctx, target, member):
     the fail-open hole this split exists to close. Callers that legitimately hold
     a resolved Member (a ``discord.Member`` annotation, whose converter already
     did the lookup) can go through :func:`hierarchy_error` instead.
+
+    ``check_bot=False`` drops the bot-outranks-target half, for actions that
+    never touch the member through Discord (removing a warn is a database
+    write): the bot's own rank is irrelevant there, and requiring it would
+    stop even the owner from clearing the warns of someone above the bot.
     """
     author = ctx.author
     guild = ctx.guild
@@ -67,13 +72,13 @@ def hierarchy_error_with_member(ctx, target, member):
         return _("You can't action someone whose role is equal to or above yours.")
 
     # The bot must also outrank the target to act on them.
-    if member.top_role >= guild.me.top_role:
+    if check_bot and member.top_role >= guild.me.top_role:
         return _("My highest role isn't above that member, so I can't act on them.")
 
     return None
 
 
-def hierarchy_error(ctx, target):
+def hierarchy_error(ctx, target, *, check_bot=True):
     """Return a reason string if ctx.author may not action target, else None.
 
     CACHE-ONLY: safe when ``target`` is already a :class:`discord.Member` (the
@@ -86,10 +91,10 @@ def hierarchy_error(ctx, target):
         if isinstance(target, discord.Member)
         else ctx.guild.get_member(target.id)
     )
-    return hierarchy_error_with_member(ctx, target, member)
+    return hierarchy_error_with_member(ctx, target, member, check_bot=check_bot)
 
 
-async def hierarchy_error_resolved(ctx, target):
+async def hierarchy_error_resolved(ctx, target, *, check_bot=True):
     """:func:`hierarchy_error`, resolving an uncached target before deciding.
 
     Used by the single-target punishments annotated ``discord.User``
@@ -106,11 +111,11 @@ async def hierarchy_error_resolved(ctx, target):
     guild = ctx.guild
 
     if isinstance(target, discord.Member):
-        return hierarchy_error_with_member(ctx, target, target)
+        return hierarchy_error_with_member(ctx, target, target, check_bot=check_bot)
 
     cached = guild.get_member(target.id)
     if cached is not None:
-        return hierarchy_error_with_member(ctx, target, cached)
+        return hierarchy_error_with_member(ctx, target, cached, check_bot=check_bot)
 
     try:
         member = await guild.fetch_member(target.id)
@@ -125,7 +130,7 @@ async def hierarchy_error_resolved(ctx, target):
         )
         return _unverifiable_error()
 
-    return hierarchy_error_with_member(ctx, target, member)
+    return hierarchy_error_with_member(ctx, target, member, check_bot=check_bot)
 
 
 async def resolve_guild_members(guild, user_ids):

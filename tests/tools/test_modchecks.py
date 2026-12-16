@@ -84,3 +84,26 @@ def test_target_not_in_guild_only_self_check_applies():
     guild = _Guild(owner_id=100, bot_top_pos=1, members=[author])
     # no hierarchy to compare -> allowed (a hackban by id, say)
     assert modchecks.hierarchy_error(_ctx(author, guild), target) is None
+
+
+def test_check_bot_false_ignores_the_bots_rank():
+    """A database-only action (warn removal) must not depend on the bot's rank."""
+    author = _Member(1, 30)
+    target = _Member(2, 25)  # above the bot, below the author
+    guild = _Guild(owner_id=100, bot_top_pos=20, members=[author, target])
+    assert modchecks.hierarchy_error(_ctx(author, guild), target) is not None
+    assert (
+        modchecks.hierarchy_error(_ctx(author, guild), target, check_bot=False)
+        is None
+    )
+
+
+def test_check_bot_false_keeps_the_author_checks():
+    author = _Member(1, 5)
+    higher = _Member(2, 10)
+    owner = _Member(100, 1)
+    guild = _Guild(owner_id=100, bot_top_pos=20, members=[author, higher, owner])
+    ctx = _ctx(author, guild)
+    assert modchecks.hierarchy_error(ctx, author, check_bot=False) is not None
+    assert modchecks.hierarchy_error(ctx, higher, check_bot=False) is not None
+    assert modchecks.hierarchy_error(ctx, owner, check_bot=False) is not None

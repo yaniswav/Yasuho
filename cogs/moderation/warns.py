@@ -32,6 +32,7 @@ ellipsis anywhere in this file.
 """
 
 import logging
+import types
 
 import discord
 from discord.ext import commands
@@ -202,31 +203,60 @@ class WarningsView(AuthorView):
                 _("Pick a warn from the dropdown first."), ephemeral=True
             )
 
+        # Read the pick before any await: a later dropdown change must not
+        # redirect this click to another case.
+        removed = self.selected
         try:
-            await self.cog.remove_warn_case(
-                self.guild.id, self.member.id, self.selected
-            )
+            # The member fetch and the mod-log post below must not eat the 3 s.
+            await interaction.response.defer()
 
-            removed = self.selected
+            # Re-check the rank at click time against the target's CURRENT
+            # membership: the clicker may not clear their own warns or those of
+            # someone they don't outrank. A target who left the guild has no
+            # rank to compare, so their warns stay removable. Removing a warn
+            # is a database write, so the bot's own rank is not checked.
+            err = await modchecks.hierarchy_error_resolved(
+                types.SimpleNamespace(author=interaction.user, guild=self.guild),
+                discord.Object(id=self.member.id),
+                check_bot=False,
+            )
+            if err:
+                return await interaction.followup.send(err, ephemeral=True)
+
+            if await self.cog.remove_warn_case(
+                self.guild.id, self.member.id, removed
+            ):
+                await self.cog._log_warn_removal(
+                    self.guild,
+                    self.member,
+                    interaction.user,
+                    _("Removed case #{case} for {member}.").format(
+                        case=removed, member=self.member.mention
+                    ),
+                )
+
             self.warns = [
                 w for w in self.warns if w["case_number"] != removed
             ]
             if self.index >= self.page_count:
                 self.index = self.page_count - 1
             self._rebuild()
-            await interaction.response.edit_message(
+            await interaction.edit_original_response(
                 embed=self.embed(), view=self
             )
         except Exception:
             log.exception("Failed to remove warn case")
-            if not interaction.response.is_done():
-                try:
-                    await interaction.response.send_message(
-                        _("Couldn't remove that warn, please try again."),
-                        ephemeral=True,
-                    )
-                except Exception:
-                    log.exception("Failed to remove warn case")
+            send = (
+                interaction.followup.send
+                if interaction.response.is_done()
+                else interaction.response.send_message
+            )
+            try:
+                await send(
+                    _("Couldn't remove that warn, please try again."), ephemeral=True
+                )
+            except Exception:
+                log.exception("Failed to remove warn case")
 
 
 class Warns(commands.Cog):
@@ -238,6 +268,18 @@ class Warns(commands.Cog):
     async def _post_modlog(self, guild, embed):
         """Funnel a mod-action embed to the guild's configured mod-log channel."""
         await modactions.funnel_action(self.bot, guild, embed)
+
+    async def _log_warn_removal(self, guild, member, moderator, summary):
+        """Record a warn removal in the mod-log (the cases are hard-deleted)."""
+        embed = discord.Embed(
+            title=_("Warn removed"),
+            description=summary,
+            colour=modactions.action_colour("note"),
+            timestamp=discord.utils.utcnow(),
+        )
+        embed.add_field(name=_("User"), value=f"{member.mention} (`{member.id}`)")
+        embed.add_field(name=_("Moderator"), value=moderator.mention)
+        await self._post_modlog(guild, embed)
 
     async def remove_warn_case(self, guild_id, user_id, case_number):
         """Delete a member's warn-case row and clamp their warns_count at 0.
@@ -362,6 +404,11 @@ class Warns(commands.Cog):
         if num < 1:
             return await ctx.send(_("The number of warns must be at least 1."))
 
+        # A database-only action: the bot's own rank does not matter here.
+        err = modchecks.hierarchy_error(ctx, member, check_bot=False)
+        if err:
+            return await ctx.send(err, delete_after=10)
+
         removed, remaining = await modactions.remove_latest_warns(
             self.bot.db_pool, ctx.guild.id, member.id, num
         )
@@ -371,15 +418,13 @@ class Warns(commands.Cog):
             )
 
         if remaining == 0:
-            return await ctx.send(
-                _("Removed all warns for {member}.").format(member=member.mention)
-            )
-
-        await ctx.send(
-            _("Removed {num} warn(s) for {member}. [{remaining} warns]").format(
+            text = _("Removed all warns for {member}.").format(member=member.mention)
+        else:
+            text = _("Removed {num} warn(s) for {member}. [{remaining} warns]").format(
                 num=removed, member=member.mention, remaining=remaining
             )
-        )
+        await ctx.send(text)
+        await self._log_warn_removal(ctx.guild, member, ctx.author, text)
 
     @commands.hybrid_group(
         name="warnings",
