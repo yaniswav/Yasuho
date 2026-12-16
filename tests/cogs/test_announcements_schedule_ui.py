@@ -65,7 +65,7 @@ class _Followup:
 
 
 def _setup(store):
-    perms = discord.Permissions(send_messages=True, embed_links=True)
+    perms = discord.Permissions(view_channel=True, send_messages=True, embed_links=True)
     channel = types.SimpleNamespace(
         id=9, mention="<#9>", permissions_for=lambda _m: perms
     )
@@ -233,3 +233,175 @@ async def test_manager_marks_rows_past_the_limit_archived_and_refuses_resume():
     await panel._toggle(interaction)
     ((args, kwargs),) = interaction.response.sent
     assert "over its limit of 3" in args[0] and kwargs["ephemeral"] is True
+
+
+# -- /announce acts on the invoker's behalf: their channel and ping rights ----
+
+
+class _Role:
+    def __init__(self, rid, *, mentionable=False, default=False):
+        self.id = rid
+        self.mention = "@everyone" if default else f"<@&{rid}>"
+        self.mentionable = mentionable
+        self._default = default
+
+    def is_default(self):
+        return self._default
+
+
+def _member(mid, *, mention_everyone=False):
+    return types.SimpleNamespace(
+        id=mid,
+        guild_permissions=discord.Permissions(mention_everyone=mention_everyone),
+    )
+
+
+def _invoker_setup(*, user_perms, roles=(), bot_mention_everyone=True):
+    """A guild where the bot may post (and ping) everywhere and the invoker's
+    channel permissions are ``user_perms``."""
+    store = _Store()
+    cog, guild, channel = _setup(store)
+    bot_perms = discord.Permissions(
+        view_channel=True, send_messages=True, embed_links=True,
+        mention_everyone=bot_mention_everyone,
+    )
+    guild.me = _member(0, mention_everyone=bot_mention_everyone)
+    channel.permissions_for = lambda m: bot_perms if m is guild.me else user_perms
+    channel.sent = []
+
+    async def _send(**kwargs):
+        channel.sent.append(kwargs)
+
+    channel.send = _send
+    by_id = {r.id: r for r in roles}
+    guild.get_role = by_id.get
+    return store, cog, guild, channel
+
+
+def _invoker_interaction(user):
+    return types.SimpleNamespace(user=user, response=_Response(), followup=_Followup())
+
+
+def _panel(cog, guild, embed, role_id=None):
+    # Picked after construction, as in the selects: the fakes are not real
+    # channels / roles, so they can't be the selects' default values.
+    draft = {"embed": embed, "channel_id": None, "role_id": None}
+    panel = AnnouncePanel(cog, guild, 1, draft)
+    draft["channel_id"], draft["role_id"] = 9, role_id
+    return panel
+
+
+_POSTER = discord.Permissions(view_channel=True, send_messages=True, embed_links=True)
+
+
+async def test_send_refuses_a_channel_the_invoker_cannot_post_embeds_in():
+    for perms in (
+        discord.Permissions(view_channel=True, embed_links=True),
+        discord.Permissions(view_channel=True, send_messages=True),
+        discord.Permissions(send_messages=True, embed_links=True),
+    ):
+        _store, cog, guild, channel = _invoker_setup(user_perms=perms)
+        panel = _panel(cog, guild, {"title": "Rules"})
+        interaction = _invoker_interaction(_member(1))
+
+        await panel.send(interaction)
+
+        assert channel.sent == []
+        ((args, kwargs),) = interaction.response.sent
+        assert "<#9>" in args[0] and kwargs["ephemeral"] is True
+
+
+async def test_schedule_refuses_a_channel_the_invoker_cannot_post_in():
+    store, cog, guild, _channel = _invoker_setup(
+        user_perms=discord.Permissions(view_channel=True, embed_links=True)
+    )
+    panel = _panel(cog, guild, {"title": "Rules"})
+    interaction = _invoker_interaction(_member(1))
+    when = datetime.datetime(2030, 1, 6, 21, 0, tzinfo=datetime.timezone.utc)
+
+    await panel.schedule(interaction, when, "daily", "UTC")
+
+    assert store.created == []
+    assert interaction.response.sent[0][1]["ephemeral"] is True
+
+
+class _PingSelectUnderTest(announcements._PingRoleSelect):
+    """The real callback with ``values`` fed by the test (a subclass, so the
+    read-only property is not patched onto the shared class)."""
+
+    def __init__(self, panel, chosen):
+        self._owner = panel
+        self._chosen = chosen
+
+    @property
+    def values(self):
+        return self._chosen
+
+
+def _ping_panel(roles):
+    _store, cog, guild, _channel = _invoker_setup(user_perms=_POSTER, roles=roles)
+    panel = _panel(cog, guild, {"title": "x"})
+    panel.rerendered = 0
+
+    async def _rerender(interaction):
+        panel.rerendered += 1
+
+    panel._rerender = _rerender
+    return panel
+
+
+async def test_ping_select_refuses_a_role_the_invoker_could_not_ping():
+    hidden = _Role(77, mentionable=False)
+    everyone = _Role(3, mentionable=True, default=True)
+    for role, user in (
+        (hidden, _member(1)),
+        (everyone, _member(1, mention_everyone=True)),
+    ):
+        panel = _ping_panel([role])
+        interaction = _invoker_interaction(user)
+
+        await _PingSelectUnderTest(panel, [role]).callback(interaction)
+
+        assert panel.draft["role_id"] is None and panel.rerendered == 0
+        ((args, kwargs),) = interaction.response.sent
+        assert args[0] == "You can't ping that role." and kwargs["ephemeral"] is True
+
+
+async def test_ping_select_accepts_a_mentionable_role_or_mention_everyone_on_both_sides():
+    for role, user in (
+        (_Role(77, mentionable=True), _member(1)),
+        (_Role(78, mentionable=False), _member(1, mention_everyone=True)),
+    ):
+        panel = _ping_panel([role])
+        await _PingSelectUnderTest(panel, [role]).callback(_invoker_interaction(user))
+        assert panel.draft["role_id"] == role.id and panel.rerendered == 1
+
+
+async def test_send_rechecks_the_stored_role_against_the_invoker():
+    hidden = _Role(77, mentionable=False)
+    _store, cog, guild, channel = _invoker_setup(user_perms=_POSTER, roles=[hidden])
+    panel = _panel(cog, guild, {"title": "x"}, role_id=77)
+    interaction = _invoker_interaction(_member(1))
+
+    await panel.send(interaction)
+
+    assert channel.sent == []
+    assert interaction.response.sent[0][0][0] == "You can't ping that role."
+
+
+async def test_send_pings_only_the_role_never_everyone():
+    role = _Role(77, mentionable=True)
+    _store, cog, guild, channel = _invoker_setup(user_perms=_POSTER, roles=[role])
+    panel = _panel(cog, guild, {"title": "x"}, role_id=77)
+
+    async def _finish(interaction, message):
+        pass
+
+    panel._finish = _finish
+    await panel.send(_invoker_interaction(_member(1)))
+
+    (kwargs,) = channel.sent
+    allowed = kwargs["allowed_mentions"]
+    assert kwargs["content"] == "<@&77>"
+    assert allowed.everyone is False and allowed.users is False
+    assert [r.id for r in allowed.roles] == [77]

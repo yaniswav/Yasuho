@@ -65,6 +65,15 @@ async def _refuse_over_limit(interaction, bot, guild, text, *, responded):
     await send(text, **kwargs)
 
 
+def _role_pingable(role, member, me):
+    """The event_reminders / youtube rule: only a role the manager could ping by
+    hand, never @everyone, and the bot must be able to ping it too."""
+    return not role.is_default() and (
+        role.mentionable
+        or (member.guild_permissions.mention_everyone and me.guild_permissions.mention_everyone)
+    )
+
+
 class _TargetChannelSelect(discord.ui.ChannelSelect):
     """Pick the channel the announcement will be posted to."""
 
@@ -115,7 +124,14 @@ class _PingRoleSelect(discord.ui.RoleSelect):
 
     async def callback(self, interaction):
         try:
-            self._owner.draft["role_id"] = self.values[0].id if self.values else None
+            role = self.values[0] if self.values else None
+            if role is not None and not _role_pingable(
+                role, interaction.user, self._owner.guild.me
+            ):
+                return await interaction.response.send_message(
+                    _("You can't ping that role."), ephemeral=True
+                )
+            self._owner.draft["role_id"] = role.id if role is not None else None
             await self._owner._rerender(interaction)
         except Exception:
             log.exception("Announce ping select failed")
@@ -349,7 +365,8 @@ class AnnouncePanel(AuthorView):
         """Return the target channel if ready to send/schedule, else None.
 
         Sends the relevant ephemeral error on failure (channel unset, no send
-        permission, or an empty embed).
+        permission for the bot or the invoker, a role the invoker can't ping,
+        or an empty embed).
         """
         channel = self._target_channel()
         if channel is None:
@@ -363,6 +380,25 @@ class AnnouncePanel(AuthorView):
                 ephemeral=True,
             )
             return None
+        # The bot posts on the invoker's behalf: only where they could post an
+        # embed themselves.
+        perms = channel.permissions_for(interaction.user)
+        if not (perms.view_channel and perms.send_messages and perms.embed_links):
+            await interaction.response.send_message(
+                _("You need View Channel, Send Messages and Embed Links in {channel}.").format(
+                    channel=channel.mention
+                ),
+                ephemeral=True,
+            )
+            return None
+        # Re-checked here too: the invoker's permissions may have changed since
+        # the role was picked.
+        role = self.guild.get_role(self.draft.get("role_id") or 0)
+        if role is not None and not _role_pingable(role, interaction.user, self.guild.me):
+            await interaction.response.send_message(
+                _("You can't ping that role."), ephemeral=True
+            )
+            return None
         if not embed_creator.embed_has_content(self.render_announcement()):
             await interaction.response.send_message(
                 _("Add some content to the embed first."), ephemeral=True
@@ -374,9 +410,9 @@ class AnnouncePanel(AuthorView):
         """Return (content, allowed_mentions) for the optional role ping."""
         rid = self.draft.get("role_id")
         role = self.guild.get_role(rid) if rid else None
-        if role is None:
+        if role is None or role.is_default():
             return None, discord.AllowedMentions.none()
-        return role.mention, discord.AllowedMentions(roles=[role])
+        return role.mention, discord.AllowedMentions(everyone=False, users=False, roles=[role])
 
     async def send(self, interaction):
         channel = await self._validated(interaction)
@@ -702,7 +738,7 @@ class Announcements(commands.Cog):
             role = guild.get_role(rid) if rid else None
             if role is not None:
                 content = role.mention
-                allowed = discord.AllowedMentions(roles=[role])
+                allowed = discord.AllowedMentions(everyone=False, users=False, roles=[role])
             await channel.send(content=content, embed=embed, allowed_mentions=allowed)
         except Exception:
             log.exception("Scheduled announcement send failed")
