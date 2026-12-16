@@ -4672,9 +4672,10 @@ async def test_reaction_role_add_refuses_a_role_at_or_above_the_actor():
     assert cog.cache == {}
 
 
-async def test_reaction_role_add_lets_an_administrator_publish_a_higher_role():
-    """Counter-test: the hierarchy half exempts an Administrator (and the owner),
-    exactly as it does in Discord - the gate is a rank check, not a blanket no."""
+async def test_reaction_role_add_refuses_an_administrator_below_the_role():
+    """Only the guild owner skips the hierarchy half, exactly as in Discord: an
+    Administrator below the role must not publish it, or anyone clicking (the
+    admin included) collects a role above the other admins."""
     role = FakeRole(888, position=5)
     actor = _role_actor(top_position=3, administrator=True)
     channel, guild, cog, pool, bot = _rr_env(role, actor)
@@ -4686,8 +4687,10 @@ async def test_reaction_role_add_lets_an_administrator_publish_a_higher_role():
         actor,
     )
 
-    assert result["ok"] is True
-    assert cog.cache == {(777, "\U0001F3AE"): 888}
+    assert result["error"] == "role_above_actor"
+    assert channel.message.reactions == []
+    assert pool.executed == []
+    assert cog.cache == {}
 
 
 async def test_reaction_role_add_keeps_the_bot_half_code_for_an_unassignable_role():

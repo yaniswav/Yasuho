@@ -205,12 +205,13 @@ def role_hierarchy_error_for(author, guild, role):
     same check: they only ever hold an ``Interaction`` (``interaction.user``),
     never a ``commands.Context``, and duplicating the comparison per builder is
     how the self-role builders ended up with no configurer guard at all.
+
+    Only the guild owner skips the author-vs-role comparison, exactly as in
+    Discord and in :func:`hierarchy_error_with_member`: an Administrator still
+    cannot hand out a role at or above their own top role, or the bot would
+    let them climb past the other admins.
     """
-    if (
-        author.id != guild.owner_id
-        and not author.guild_permissions.administrator
-        and role >= author.top_role
-    ):
+    if author.id != guild.owner_id and role >= author.top_role:
         return _("You can't manage a role that is equal to or above your highest role.")
 
     if role >= guild.me.top_role:
@@ -225,9 +226,9 @@ def role_hierarchy_error(ctx, role):
     The role-management commands (addrole/removerole) are gated only by
     ``manage_roles``, which does not prove the invoker outranks the role they
     are handing out. This mirrors :func:`hierarchy_error` for roles: the guild
-    owner or an Administrator may touch any role, but a plain moderator must sit
-    strictly above it, and the bot must outrank it too or the edit just fails
-    with a confusing silent Forbidden.
+    owner may touch any role, but everyone else (Administrators included) must
+    sit strictly above it, and the bot must outrank it too or the edit just
+    fails with a confusing silent Forbidden.
     """
     return role_hierarchy_error_for(ctx.author, ctx.guild, role)
 

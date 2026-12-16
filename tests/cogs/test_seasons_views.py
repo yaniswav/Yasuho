@@ -82,7 +82,7 @@ def _configurer(interaction, top_position=500, administrator=False):
 
     The shared ``make_interaction`` fixture hands back a bare user (id +
     mention). ``self_assignable_role_error`` asks the configurer half of the
-    question, so it reads ``top_role`` and ``guild_permissions.administrator``.
+    question, so it reads ``top_role`` (only the owner skips it).
     Defaults put the configurer comfortably above an ordinary role and below
     the bot, which is the boring, allowed case.
     """
@@ -436,9 +436,9 @@ async def test_role_at_or_above_the_configurer_is_refused(fake_pool, make_intera
     assert interaction.sent or interaction.edits or interaction.followups
 
 
-async def test_administrator_may_name_a_role_above_their_own(fake_pool, make_interaction):
-    """The hierarchy half exempts admins and the owner, exactly as everywhere
-    else - so the guard does not lock a legitimate admin out of their own panel."""
+async def test_administrator_may_not_name_a_role_above_their_own(fake_pool, make_interaction):
+    """Only the guild owner skips the hierarchy half, exactly as in Discord: an
+    Administrator naming a role above their own head is refused too."""
     cog = _make_cog(fake_pool)
     guild = _FakeGuild(5, bot_top_position=100)
     role = _FakeRole(50, position=80)
@@ -448,7 +448,8 @@ async def test_administrator_may_name_a_role_above_their_own(fake_pool, make_int
     interaction = _configurer(make_interaction(), top_position=20, administrator=True)
     await panel.set_champion_role(interaction, role)
 
-    assert panel.state["champion_role_id"] == 50
+    assert panel.state["champion_role_id"] is None
+    assert not any(c[0] == "execute" for c in fake_pool.calls)
 
 
 async def test_assignable_role_is_accepted(fake_pool, make_interaction):

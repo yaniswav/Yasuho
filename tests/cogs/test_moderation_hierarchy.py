@@ -4,8 +4,9 @@ Covers the privilege-escalation fixes:
 
 * ``addrole``/``removerole``/``moverole`` (gated only by ``manage_roles``) now
   refuse to touch a role the invoker does not outrank, unless the invoker owns
-  the guild or is an Administrator, and refuse when the bot itself cannot manage
-  the role (or, for ``moverole``, the target position).
+  the guild (an Administrator is NOT exempt, exactly as in Discord), and refuse
+  when the bot itself cannot manage the role (or, for ``moverole``, the target
+  position).
 * ``warn`` (gated by ``kick_members``) now runs ``modchecks.hierarchy_error``
   before recording anything, like its ban/kick/mute siblings.
 * ``move`` (voice) now runs the same check ``voicekick`` runs. It had none, and
@@ -76,7 +77,7 @@ def _last_text(ctx):
 
 
 # ---------------------------------------------------------------------------
-# M1 - role_hierarchy_error unit behaviour (owner / admin bypass, bot guard)
+# M1 - role_hierarchy_error unit behaviour (owner bypass only, bot guard)
 # ---------------------------------------------------------------------------
 def test_role_guard_rejects_non_admin_below_target():
     author = _author(1, top_pos=5)  # below the role
@@ -92,11 +93,18 @@ def test_role_guard_owner_bypasses():
     assert modchecks.role_hierarchy_error(_Ctx(author, guild), role) is None
 
 
-def test_role_guard_admin_bypasses():
-    author = _author(1, top_pos=1, admin=True)  # low role but Administrator
+def test_role_guard_admin_does_not_bypass():
+    # Discord only lets the owner skip role hierarchy: an Administrator below
+    # the role must be refused, or they could grant themselves a role above
+    # the other admins through the bot.
+    author = _author(1, top_pos=5, admin=True)
     guild = _guild(owner_id=100, bot_top_pos=50)
-    role = _Role(10, "staff")
-    assert modchecks.role_hierarchy_error(_Ctx(author, guild), role) is None
+    role = _Role(10, "Head Admin")
+    assert modchecks.role_hierarchy_error(_Ctx(author, guild), role) is not None
+    # Equal to their own top role is refused too.
+    assert modchecks.role_hierarchy_error(_Ctx(author, guild), _Role(5, "Admin")) is not None
+    # Strictly below their top role is still fine.
+    assert modchecks.role_hierarchy_error(_Ctx(author, guild), _Role(4, "Mod")) is None
 
 
 def test_role_guard_rejects_when_role_at_or_above_bot():
@@ -143,6 +151,31 @@ async def test_moverole_rejects_non_admin_below_target():
 
     assert role.edits == []  # never touched the role
     assert "highest role" in _last_text(ctx)
+
+
+async def test_moverole_rejects_admin_below_target():
+    # Same rule as addrole: being an Administrator does not lift the role
+    # hierarchy, only owning the guild does.
+    author = _author(1, top_pos=5, admin=True)
+    guild = _guild(owner_id=100, bot_top_pos=50)
+    ctx = _Ctx(author, guild)
+    role = _Role(10, "Head Admin")
+
+    await moderation.Moderation.moverole.callback(_mod_cog(), ctx, role, 3)
+
+    assert role.edits == []
+    assert "highest role" in _last_text(ctx)
+
+
+async def test_addrole_rejects_admin_below_target():
+    author = _author(1, top_pos=5, admin=True)
+    guild = _guild(owner_id=100, bot_top_pos=50)
+    ctx = _Ctx(author, guild)
+    role = _Role(10, "Head Admin")
+
+    await moderation.Moderation.addrole.callback(_mod_cog(), ctx, "-all", role)
+
+    assert ctx.sent and "highest role" in _last_text(ctx)
 
 
 async def test_moverole_rejects_position_at_or_above_bot():

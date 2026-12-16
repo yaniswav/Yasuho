@@ -77,15 +77,11 @@ of the self-role question, the same pair ``/verify setup``, ``/reactionrole``,
   kept as its own call so its failure keeps its own code, ``role_not_assignable``;
 * does the person who asked for this from the web app OUTRANK the role they are
   publishing (``modchecks.self_assignable_role_error``, which composes the
-  hierarchy half with the bot half). Refused as ``role_above_actor``. This is
-  rank, not strictly position: ``role_hierarchy_error_for`` exempts the guild
-  owner AND anyone with the ``administrator`` permission from the position
-  comparison outright. That is deliberate, not a gap - it is the exact same
-  exemption ``/verify setup``, ``/reactionrole``, ``/buttonrole`` and
-  ``/rolemenu`` already give a configurer in Discord itself (an admin can
-  already grant or hand out any role by hand, position be damned), so holding
-  this dashboard path to a stricter rule than the live Discord commands it
-  mirrors would refuse nothing an admin could not just do another way.
+  hierarchy half with the bot half). Refused as ``role_above_actor``. Only the
+  guild owner skips the position comparison (``role_hierarchy_error_for``),
+  exactly as in Discord, where an Administrator still cannot grant a role at
+  or above their own top role - the same rule ``/verify setup``,
+  ``/reactionrole``, ``/buttonrole`` and ``/rolemenu`` apply in Discord itself.
 
 The ACTOR is the row's ``requested_by``: the dashboard writes the AUTHENTICATED
 SESSION USER there on every ``enqueueBotAction`` call. :func:`_claim` returns the
