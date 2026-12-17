@@ -136,6 +136,20 @@ def _is_age_restricted(channel):
     return bool(check()) if callable(check) else False
 
 
+def _post_channel(star_ch, row):
+    """The channel a recorded star post lives in.
+
+    That is the board channel at the time it was posted, which an admin may
+    have changed since: addressing the post in the CURRENT board channel would
+    miss it and leave it up for good. ``None`` when that channel is gone; rows
+    from before ``channel_id`` was recorded fall back to the current board.
+    """
+    channel_id = row.get("channel_id") if row else None
+    if channel_id is None or channel_id == star_ch.id:
+        return star_ch
+    return star_ch.guild.get_channel(channel_id)
+
+
 def _may_republish(src, star_ch):
     """Whether ``src``'s content may be posted into ``star_ch``. See the rule above."""
 
@@ -831,13 +845,14 @@ class Starboard(commands.Cog):
         self, msg, guild, star_ch, channel_id, count, threshold, slot=1, emoji=STAR
     ):
         row = await self.bot.db_pool.fetchrow(
-            "SELECT star_message_id, star_count FROM starboard_entries "
+            "SELECT star_message_id, star_count, channel_id FROM starboard_entries "
             "WHERE message_id = $1 AND slot = $2;",
             msg.id,
             slot,
         )
         entry = row["star_message_id"] if row else None
         stored = row["star_count"] if row else None
+        post_ch = _post_channel(star_ch, row)
 
         # A post appears at the threshold and survives down to the floor, so a
         # star toggled on and off around the threshold edits the post twice
@@ -851,7 +866,11 @@ class Starboard(commands.Cog):
 
             embed = self._star_embed(msg, count, emoji)
 
-            if entry is not None:
+            if entry is not None and post_ch is not star_ch:
+                # The board moved since this was posted: take the old copy
+                # down where it lives, then post afresh on the current board.
+                await self._delete_post(post_ch, entry)
+            elif entry is not None:
                 try:
                     await star_ch.get_partial_message(entry).edit(embed=embed)
                 except discord.NotFound:
@@ -898,7 +917,7 @@ class Starboard(commands.Cog):
             return
 
         if entry is not None:
-            await self._drop_entry(star_ch, msg.id, entry, slot)
+            await self._drop_entry(post_ch, msg.id, entry, slot)
 
     async def _retract(self, message_id, star_ch, slot=1):
         """Take a starboard post down, if there is one. Costs one row read.
@@ -909,7 +928,7 @@ class Starboard(commands.Cog):
         Discord request at all.
         """
         row = await self.bot.db_pool.fetchrow(
-            "SELECT star_message_id FROM starboard_entries "
+            "SELECT star_message_id, channel_id FROM starboard_entries "
             "WHERE message_id = $1 AND slot = $2;",
             message_id,
             slot,
@@ -917,16 +936,21 @@ class Starboard(commands.Cog):
         entry = row["star_message_id"] if row else None
         if entry is None:
             return
-        await self._drop_entry(star_ch, message_id, entry, slot)
+        await self._drop_entry(_post_channel(star_ch, row), message_id, entry, slot)
 
-    async def _drop_entry(self, star_ch, message_id, entry, slot=1):
-        """Delete the starboard post and forget the entry. One REST at most."""
+    async def _delete_post(self, post_ch, entry):
+        if post_ch is None:  # its channel is gone, and the post with it
+            return
         try:
-            await star_ch.get_partial_message(entry).delete()
+            await post_ch.get_partial_message(entry).delete()
         except discord.NotFound:
             pass
         except Exception:
             log.exception("Failed to delete star message %s", entry)
+
+    async def _drop_entry(self, post_ch, message_id, entry, slot=1):
+        """Delete the starboard post and forget the entry. One REST at most."""
+        await self._delete_post(post_ch, entry)
 
         await self.bot.db_pool.execute(
             "DELETE FROM starboard_entries WHERE message_id = $1 AND slot = $2;",

@@ -355,3 +355,59 @@ async def test_a_star_post_already_gone_still_clears_its_row():
 
     assert star_ch.deletes == []
     assert pool.row is None
+
+
+# ---------------------------------------------------------------------------
+# A board moved by /starboard set: old posts are addressed where they live
+# ---------------------------------------------------------------------------
+def _moved(*, stars, row, old_exists=True):
+    """Board 1 is now #9; the recorded post sits in the old board channel #8."""
+    cog, src, star_ch, pool, msg = _setup(stars=stars, row=dict(row, channel_id=8))
+    old_ch = star_ch.guild.add_channel(_StarChannel(8)) if old_exists else None
+    return cog, star_ch, old_ch, pool
+
+
+async def test_a_retraction_deletes_the_post_in_the_old_board_channel():
+    cog, star_ch, old_ch, pool = _moved(stars=0, row={"star_message_id": 555})
+
+    await cog._retract(100, star_ch)
+
+    assert old_ch.deletes == [555]
+    assert star_ch.rest_calls == 0
+    assert pool.row is None
+
+
+async def test_falling_under_the_floor_deletes_the_post_in_the_old_board_channel():
+    cog, star_ch, old_ch, pool = _moved(
+        stars=0, row={"star_message_id": 555, "star_count": 3}
+    )
+
+    await cog.on_raw_reaction_remove(_payload())
+
+    assert old_ch.deletes == [555]
+    assert star_ch.rest_calls == 0
+    assert pool.row is None
+
+
+async def test_a_new_count_moves_the_post_to_the_current_board():
+    cog, star_ch, old_ch, pool = _moved(
+        stars=4, row={"star_message_id": 555, "star_count": 3}
+    )
+
+    await cog.on_raw_reaction_add(_payload())
+
+    assert old_ch.deletes == [555] and old_ch.sent == []
+    assert len(star_ch.sent) == 1 and star_ch.edits == []
+    assert pool.row["star_message_id"] == star_ch.sent[0]
+    assert any("INSERT INTO starboard_entries" in q for q in pool.executed)
+
+
+async def test_a_post_whose_old_channel_is_gone_is_reposted_on_the_current_board():
+    cog, star_ch, _old, pool = _moved(
+        stars=4, row={"star_message_id": 555, "star_count": 3}, old_exists=False
+    )
+
+    await cog.on_raw_reaction_add(_payload())
+
+    assert len(star_ch.sent) == 1 and star_ch.deletes == star_ch.edits == []
+    assert pool.row["star_message_id"] == star_ch.sent[0]
