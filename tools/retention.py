@@ -215,8 +215,9 @@ GUILD_DELETE_QUERIES = (
     (
         # Reminders are user-owned even when created in a guild. A departed
         # guild must not collaterally delete a member's pending reminders; any
-        # that are genuinely undeliverable die naturally at fire time via the
-        # NotFound terminal ack. Every other guild-scoped timer is purged.
+        # that are genuinely undeliverable die naturally at fire time via a
+        # terminal ack (a 404 on the channel, or the bot no longer being in the
+        # guild). Every other guild-scoped timer is purged.
         "timers",
         "DELETE FROM timers "
         "WHERE extra->>'guild_id' = ($1::bigint)::text "

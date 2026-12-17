@@ -202,6 +202,18 @@ class ReminderChannelGone(ReminderUndeliverable):
     reason = "its channel no longer exists"
 
 
+class ReminderGuildGone(ReminderUndeliverable):
+    """The bot is no longer in the guild a reminder's channel belongs to.
+
+    Discord answers ``fetch_channel`` with a 403, not a 404, once the bot has
+    been removed from a guild, so :class:`ReminderChannelGone` never fires
+    there. Only raised when the bot is ready and the guild is absent from its
+    cache (see :meth:`Reminder._left_guild`).
+    """
+
+    reason = "the bot is no longer in its server"
+
+
 class ReminderAudienceGone(ReminderUndeliverable):
     """The author is no longer in the guild, so nobody is left to remind.
 
@@ -1820,6 +1832,18 @@ class Reminder(commands.Cog):
             log.debug("Could not read reminder channel permissions", exc_info=True)
         return None
 
+    def _left_guild(self, extra):
+        """Whether the bot is provably no longer in the reminder's guild.
+
+        After READY every guild the bot is in sits in the cache, an outage one
+        included (it is only flagged ``unavailable``), so a ready bot missing
+        it from the cache has left it. A DM reminder has no guild to leave.
+        """
+        guild_id = extra.get("guild_id")
+        if guild_id is None or not self.bot.is_ready():
+            return False
+        return self.bot.get_guild(guild_id) is None
+
     async def call_timer(self, row):
         extra = reminders_tool.parse_extra(row["extra"])
         event = row["event"]
@@ -1835,6 +1859,21 @@ class Reminder(commands.Cog):
                         extra["channel_id"],
                     )
                     raise ReminderChannelGone(extra["channel_id"]) from None
+                except discord.Forbidden:
+                    # A 403 is what a guild the bot has LEFT answers, but also
+                    # what an uncached private thread or a channel the bot was
+                    # just locked out of answers - the latter can come back, so
+                    # only a guild missing from a ready bot's cache ends a series.
+                    if self._left_guild(extra):
+                        log.warning(
+                            "Dropping timer %s because the bot left guild %s",
+                            row["id"],
+                            extra.get("guild_id"),
+                        )
+                        raise ReminderGuildGone(extra.get("guild_id")) from None
+                    raise ReminderChannelHidden(
+                        "the bot cannot currently access the channel"
+                    ) from None
             undeliverable = await self._audience_gone(ch, extra)
             if undeliverable is not None:
                 log.warning(

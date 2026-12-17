@@ -29,6 +29,8 @@ from cogs.community.reminders import (
     MAX_RECURRING_REMINDERS,
     Reminder,
     ReminderChannelGone,
+    ReminderChannelHidden,
+    ReminderGuildGone,
     RemindersCard,
     format_interval,
 )
@@ -1085,6 +1087,73 @@ async def test_a_deleted_channel_is_reported_as_such_not_swallowed():
 
     with pytest.raises(ReminderChannelGone):
         await cog.call_timer(_delivery_row(_recurring_extra(message="milk")))
+
+
+def _forbidden_fetch_cog(*, ready=True, guilds=()):
+    """A cog whose channel is uncached and whose fetch_channel answers 403."""
+
+    def _create_task(coro):
+        coro.close()
+        return types.SimpleNamespace(cancel=lambda: None)
+
+    async def _fetch_channel(_channel_id):
+        raise discord.Forbidden(
+            types.SimpleNamespace(status=403, reason="Forbidden"), "missing access"
+        )
+
+    bot = types.SimpleNamespace(
+        db_pool=None,
+        loop=types.SimpleNamespace(create_task=_create_task),
+        get_channel=lambda _cid: None,
+        fetch_channel=_fetch_channel,
+        is_ready=lambda: ready,
+        get_guild=lambda gid: object() if gid in guilds else None,
+    )
+    return Reminder(bot)
+
+
+async def test_a_403_from_a_guild_the_bot_left_ends_the_series():
+    """Discord answers 403, not 404, for a channel in a guild the bot was
+    removed from; without a terminal verdict the series re-fires for ever."""
+    cog = _forbidden_fetch_cog(guilds=())
+
+    with pytest.raises(ReminderGuildGone) as excinfo:
+        await cog.call_timer(_delivery_row(_recurring_extra(message="milk")))
+    assert excinfo.value.terminal is True
+
+
+async def test_a_403_in_a_guild_the_bot_is_still_in_only_skips():
+    """A private thread or a channel the bot was locked out of also answers
+    403, and that can come back: skip the occurrence, keep the series."""
+    cog = _forbidden_fetch_cog(guilds=(3,))
+
+    with pytest.raises(ReminderChannelHidden) as excinfo:
+        await cog.call_timer(_delivery_row(_recurring_extra(message="milk")))
+    assert excinfo.value.terminal is False
+
+
+@pytest.mark.parametrize(
+    "ready, extra_overrides",
+    [(False, {}), (True, {"guild_id": None})],
+    ids=["bot-not-ready", "dm-reminder"],
+)
+async def test_a_403_without_proof_of_departure_is_not_terminal(
+    ready, extra_overrides
+):
+    cog = _forbidden_fetch_cog(ready=ready, guilds=())
+
+    with pytest.raises(ReminderChannelHidden):
+        await cog.call_timer(
+            _delivery_row(_recurring_extra(message="milk", **extra_overrides))
+        )
+
+
+async def test_leaving_the_guild_unwinds_the_committed_next_occurrence():
+    result = await _run_one_dispatch(
+        _due_row(extra=_recurring_extra()), delivery_error=ReminderGuildGone(3)
+    )
+
+    assert len(_unwinds(result.pool)) == 1
 
 
 # ---------------------------------------------------------------------------
