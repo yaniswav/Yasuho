@@ -240,3 +240,54 @@ def test_greedy_and_optional_converters_are_reduced_or_skipped():
     union = ac._plain_converter(typing.Optional[typing.Union[discord.Member, discord.User]])
     assert typing.get_args(union) == (discord.Member, discord.User)
     assert ac._plain_converter(int) is int
+
+
+class _Followup:
+    def __init__(self):
+        self.sent = []
+
+    async def send(self, *args, **kwargs):
+        self.sent.append((args, kwargs))
+
+
+class _RejectingResponse(_Response):
+    async def send_modal(self, modal):
+        raise discord.HTTPException(
+            types.SimpleNamespace(status=400, reason="Bad Request"), "Invalid Form Body"
+        )
+
+    async def send_message(self, *args, **kwargs):
+        await super().send_message(*args, **kwargs)
+
+
+async def test_a_rejected_form_falls_back_to_the_usage_line():
+    ctx = _ctx(_count)
+    view = ac._CompletionView(ctx, ac._build_fields(_count))
+    view.message = _Message()
+    interaction = types.SimpleNamespace(
+        response=_RejectingResponse(),
+        followup=_Followup(),
+        user=types.SimpleNamespace(id=AUTHOR_ID),
+    )
+
+    await view.primary.callback(interaction)
+
+    assert view.finished is True
+    assert ctx.bot.invoked == []
+    (edit,) = view.message.edits
+    assert edit["view"] is None and "?count" in edit["content"]
+
+
+async def test_a_stale_submit_after_the_defer_follows_up():
+    ctx = _ctx(_count)
+    view = ac._CompletionView(ctx, ac._build_fields(_count))
+    interaction = types.SimpleNamespace(
+        response=_Response(),
+        followup=_Followup(),
+        user=types.SimpleNamespace(id=AUTHOR_ID),
+    )
+    await interaction.response.defer()
+
+    await view._stale(interaction)
+
+    assert len(interaction.followup.sent) == 1

@@ -701,13 +701,32 @@ class _CompletionView(AuthorView):
         )
 
     async def _stale(self, interaction):
+        # interactions.reply follows up when the submit was already deferred
+        # (page_submitted defers before the converter check).
         try:
-            await interaction.response.send_message(
+            await interactions.reply(
+                interaction,
                 _("This prompt is no longer active. Please run the command again."),
                 ephemeral=True,
             )
         except discord.HTTPException:
             log.debug("arg completion: stale finish notice failed", exc_info=True)
+
+    async def fall_back_to_usage(self, interaction):
+        """Replace the prompt with the command's usage line and stop."""
+        self.finished = True
+        self.stop()
+        usage = _("Type the full command instead: `{prefix}{command} {signature}`").format(
+            prefix=self.prefix,
+            command=self.command.qualified_name,
+            signature=self.command.signature,
+        )
+        await interactions.reply(interaction, usage, ephemeral=True)
+        if self.message is not None:
+            try:
+                await self.message.edit(content=usage, embed=None, view=None)
+            except discord.HTTPException:
+                log.debug("arg completion: usage fallback edit failed", exc_info=True)
 
     async def page_submitted(self, interaction, page):
         """Move on after a modal page: the next page, or run the command."""
@@ -880,9 +899,20 @@ class _ActionButton(discord.ui.Button):
     async def callback(self, interaction):
         try:
             if self.action == "modal":
-                await interaction.response.send_modal(
-                    _CompletionModal(self._owner, self._owner.page)
-                )
+                try:
+                    await interaction.response.send_modal(
+                        _CompletionModal(self._owner, self._owner.page)
+                    )
+                except discord.HTTPException as exc:
+                    # Discord refused the form: never leave the member with a
+                    # dead prompt, fall back to the plain usage line.
+                    log.warning(
+                        "arg completion: form rejected for %s (HTTP %s, code %s)",
+                        self._owner.command.qualified_name,
+                        getattr(exc, "status", None),
+                        getattr(exc, "code", None),
+                    )
+                    await self._owner.fall_back_to_usage(interaction)
             else:
                 await self._owner.cancel(interaction)
         except Exception:
