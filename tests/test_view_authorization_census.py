@@ -1156,7 +1156,7 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     # ---- System / Utility ----------------------------------------------------
     "cogs.system.arg_completion._CompletionModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from _CompletionView (arg_completion.py:320,647), an "
+        "Opened only from _CompletionView (arg_completion.py:441,772), an "
         "AuthorView; accepted revocation-only residual.",
     ),
     "cogs.system.help._HelpCard": (

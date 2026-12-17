@@ -3,9 +3,11 @@
 When a prefix command is invoked with a missing required argument, instead of
 only printing a usage line we send a short prompt with a **Complete** button.
 The button opens one modal form with a labelled field per parameter: member /
-role / channel arguments become select menus, a yes/no argument a two-choice
-menu, and every other argument (free text, numbers, ids, durations, a user to
-ban by id, ...) a text box. A modal holds at most five fields, so a longer
+role / channel arguments become select menus, a user (who may not be in the
+server, e.g. to ban by id) a member menu plus an id box, a yes/no or
+fixed-choice argument (Literal, Enum, slash choices) a menu of its options,
+and every other argument (free text, numbers, durations, ...) a text box
+hinting at what it expects. A modal holds at most five components, so a longer
 command is collected over several pages (the button then reads **Continue**).
 
 Once everything is filled the original command is rebuilt as a normal command
@@ -19,10 +21,12 @@ classic usage message. It can never make a command less usable than before.
 from __future__ import annotations
 
 import datetime
+import enum
 import logging
 import typing
 
 import discord
+from discord.ext import commands
 
 from tools import interactions
 from tools.formats import random_colour
@@ -38,6 +42,8 @@ _GUILD_SELECT_KINDS = frozenset({"member", "role", "channel"})
 _PAGE_SIZE = 5
 # One embed field per parameter, and an embed holds at most 25.
 _MAX_FIELDS = 25
+# A select menu offers at most 25 options; a longer choice list stays a text box.
+_MAX_OPTIONS = 25
 
 # Message ids whose completion is already running, so a rebuilt command that
 # somehow still misses an argument cannot loop back into a brand new form.
@@ -64,12 +70,13 @@ class _Field:
 
     __slots__ = (
         "name", "kind", "required", "consume_rest", "channel_types",
-        "optional_annotation", "description",
+        "optional_annotation", "description", "annotation", "choices",
     )
 
     def __init__(
         self, name, kind, required, consume_rest, channel_types,
-        optional_annotation=False, description=None,
+        optional_annotation=False, description=None, annotation=None,
+        choices=None,
     ):
         self.name = name
         self.kind = kind
@@ -80,6 +87,10 @@ class _Field:
         # The parameter's own description as an untranslated msgid (or None);
         # it is translated when the form is drawn, in the clicker's locale.
         self.description = description
+        # The annotation with Optional unwrapped, for the text-box hints.
+        self.annotation = annotation
+        # (label msgid, value) pairs for a "choice" field.
+        self.choices = choices
 
 
 # --- parameter inspection -------------------------------------------------
@@ -134,16 +145,38 @@ def _categorize(param) -> str:
         return "member"
     if ann is discord.Role:
         return "role"
-    try:
-        if isinstance(ann, type) and issubclass(ann, (discord.abc.GuildChannel, discord.Thread)):
-            return "channel"
-    except TypeError:
-        pass
+    if _union_args(ann) and all(_is_channel_type(a) for a in _union_args(ann)):
+        return "channel"
+    if _is_channel_type(ann):
+        return "channel"
     if ann is bool:
         return "bool"
-    # discord.User, str, int, float, custom converters (durations, Range,
-    # clean_content, Message, ...) all round-trip through a text box.
+    if ann is discord.Attachment:
+        # Read from the message's attachments, never from a text token.
+        return "attachment"
+    if ann is discord.User or discord.User in _union_args(ann):
+        # A member picker plus a text box for an id: a UserSelect only lists
+        # the server's members, and a ban or an unban by id must reach anybody.
+        return "user"
+    # str, int, float, custom converters (durations, Range, clean_content,
+    # Message, ...) all round-trip through a text box.
     return "text"
+
+
+def _union_args(annotation):
+    """The non-None members of a typing.Union annotation, else an empty tuple."""
+    if typing.get_origin(annotation) is typing.Union:
+        return tuple(a for a in typing.get_args(annotation) if a is not type(None))
+    return ()
+
+
+def _is_channel_type(annotation) -> bool:
+    try:
+        return isinstance(annotation, type) and issubclass(
+            annotation, (discord.abc.GuildChannel, discord.Thread)
+        )
+    except TypeError:
+        return False
 
 
 def _channel_types(param):
@@ -162,6 +195,62 @@ def _channel_types(param):
     }
     if isinstance(ann, type):
         return mapping.get(ann)
+    if _union_args(ann):
+        # Union[TextChannel, Thread] and friends: offer every member's types,
+        # or any channel at all if one of them is not narrowed (GuildChannel).
+        merged = []
+        for arg in _union_args(ann):
+            kinds = mapping.get(arg)
+            if kinds is None:
+                return None
+            merged.extend(k for k in kinds if k not in merged)
+        return merged
+    return None
+
+
+def _choices(command, name, annotation):
+    """(label, value) options for a fixed-choice parameter, or None.
+
+    A hybrid command's slash side already lists them (app_commands.choices,
+    or the ones discord.py derives from Literal / Enum); a prefix-only command
+    is read from its Literal or Enum annotation. The value is what the prefix
+    converter expects to read back.
+    """
+    app_command = getattr(command, "app_command", None)
+    get_parameter = getattr(app_command, "get_parameter", None)
+    app_param = get_parameter(name) if get_parameter is not None else None
+    if app_param is not None and app_param.choices:
+        return [(choice.name, str(choice.value)) for choice in app_param.choices]
+    if typing.get_origin(annotation) is typing.Literal:
+        return [(str(v), str(v)) for v in typing.get_args(annotation)]
+    if isinstance(annotation, type) and issubclass(annotation, enum.Enum):
+        return [(member.name, str(member.value)) for member in annotation]
+    return None
+
+
+def _is_duration(annotation) -> bool:
+    """True for the time converters (ShortTime, FutureTime, UserFriendlyTime...)."""
+    name = annotation.__name__ if isinstance(annotation, type) else type(annotation).__name__
+    return "Time" in name
+
+
+def _hint(field):
+    """A short, translated description of what a text box expects, or None."""
+    ann = field.annotation
+    if isinstance(ann, commands.Range) and ann.annotation in (int, float):
+        if ann.min is not None and ann.max is not None:
+            return _("A number from {min} to {max}").format(min=ann.min, max=ann.max)
+        if ann.min is not None:
+            return _("A number, at least {min}").format(min=ann.min)
+        return _("A number, at most {max}").format(max=ann.max)
+    if ann is int:
+        return _("A whole number")
+    if ann is float:
+        return _("A number")
+    if ann is discord.User or discord.User in _union_args(ann):
+        return _("A user ID or @mention")
+    if _is_duration(ann):
+        return _("A duration, e.g. 10m, 2h, 1d")
     return None
 
 
@@ -193,6 +282,12 @@ def _build_fields(command):
         kind = _categorize(param)
         ctypes = _channel_types(param) if kind == "channel" else None
         consume_rest = param.kind == param.KEYWORD_ONLY
+        annotation = _unwrap_optional(param.annotation)
+        choices = _choices(command, name, annotation) if kind == "text" else None
+        if choices and len(choices) <= _MAX_OPTIONS:
+            kind = "choice"
+        else:
+            choices = None
         fields.append(
             _Field(
                 name=name,
@@ -202,6 +297,8 @@ def _build_fields(command):
                 channel_types=ctypes,
                 optional_annotation=_is_optional_annotation(param.annotation),
                 description=_param_description(command, name, param),
+                annotation=annotation,
+                choices=choices,
             )
         )
         if consume_rest:
@@ -245,15 +342,39 @@ def _label_text(field) -> str:
 
 
 def _label_description(field):
-    """The Label's small print: the parameter's description, translated."""
+    """The Label's small print: the parameter's description, translated, else
+    a hint at what the field expects."""
+    if not field.description:
+        hint = _hint(field)
+        return _clip(hint, 100) if hint else None
+    return _clip(_(field.description), 100)
+
+
+def _placeholder(field):
+    """A text box's placeholder: the hint, when the description is taken."""
     if not field.description:
         return None
-    return _clip(_(field.description), 100)
+    hint = _hint(field)
+    return _clip(hint, 100) if hint else None
+
+
+def _slots(field) -> int:
+    """Modal components a field takes: a user is a picker plus an id box."""
+    return 2 if field.kind == "user" else 1
 
 
 def _paginate(fields):
     """Split the fields into modal-sized pages."""
-    return [fields[i:i + _PAGE_SIZE] for i in range(0, len(fields), _PAGE_SIZE)]
+    pages, page, used = [], [], 0
+    for field in fields:
+        if page and used + _slots(field) > _PAGE_SIZE:
+            pages.append(page)
+            page, used = [], 0
+        page.append(field)
+        used += _slots(field)
+    if page:
+        pages.append(page)
+    return pages
 
 
 # --- the cooldown the failed attempt already paid ------------------------
@@ -427,7 +548,7 @@ class _CompletionView(AuthorView):
 
     def _preview(self, field) -> str:
         value = self.collected.get(field.name)
-        if field.kind in ("member", "role", "channel"):
+        if field.kind in ("member", "role", "channel", "user"):
             return getattr(value, "mention", str(value))
         if field.kind == "bool":
             return _("Yes") if value else _("No")
@@ -503,13 +624,17 @@ class _CompletionView(AuthorView):
             except discord.HTTPException:
                 log.debug("arg completion: stale finish notice failed", exc_info=True)
             return
-        if page + 1 < len(self.pages):
+        missing = self._first_missing_page()
+        if missing is not None and missing <= page:
+            # A required user left with neither a pick nor an id (Discord
+            # cannot enforce "one of the two"): back to that page.
+            self.page = missing
+        elif page + 1 < len(self.pages):
             self.page = page + 1
+        elif missing is None:
+            await self.finish(interaction)
+            return
         else:
-            missing = self._first_missing_page()
-            if missing is None:
-                await self.finish(interaction)
-                return
             self.page = missing
         self._sync_button()
         await self._rerender(interaction)
@@ -696,8 +821,21 @@ def _make_component(field, current):
             ],
             **picks,
         )
+    if field.kind == "choice":
+        chosen = None if current is None else str(getattr(current, "value", current))
+        return discord.ui.Select(
+            required=field.required,
+            options=[
+                discord.SelectOption(
+                    label=_clip(_(label), 100), value=value, default=value == chosen
+                )
+                for label, value in field.choices
+            ],
+            **picks,
+        )
     return discord.ui.TextInput(
         required=field.required,
+        placeholder=_placeholder(field),
         style=(
             discord.TextStyle.paragraph if field.consume_rest else discord.TextStyle.short
         ),
@@ -706,8 +844,34 @@ def _make_component(field, current):
     )
 
 
+def _make_user_components(field, current):
+    """The member picker and the id box of a "user" field, both optional to
+    Discord: "one of the two" is checked on submit instead."""
+    member = current if isinstance(current, discord.Member) else None
+    pick = discord.ui.UserSelect(
+        required=False,
+        min_values=0,
+        max_values=1,
+        default_values=[discord.Object(id=member.id)] if member is not None else [],
+    )
+    typed = discord.ui.TextInput(
+        required=False,
+        placeholder=_clip(_hint(field) or "", 100) or None,
+        max_length=400,
+        default=None if member is not None else _prefill_default(current),
+    )
+    return pick, typed
+
+
 def _read_value(field, component):
     """The value a submitted component holds for ``field``, or None if left empty."""
+    if isinstance(component, tuple):
+        # A "user" field: a typed id wins over the picker.
+        pick, typed = component
+        raw = str(typed.value or "").strip()
+        if raw:
+            return raw
+        return pick.values[0] if pick.values else None
     if isinstance(component, discord.ui.TextInput):
         raw = str(component.value or "")
         return raw if raw.strip() else None
@@ -734,7 +898,22 @@ class _CompletionModal(LocaleModal):
         self.page = page
         self.inputs = []
         for field in parent.pages[page]:
-            component = _make_component(field, parent.collected.get(field.name))
+            current = parent.collected.get(field.name)
+            if field.kind == "user":
+                pick, typed = _make_user_components(field, current)
+                self.add_item(
+                    discord.ui.Label(
+                        text=_label_text(field),
+                        description=(
+                            _clip(_(field.description), 100) if field.description else None
+                        ),
+                        component=pick,
+                    )
+                )
+                self.add_item(discord.ui.Label(text=_("Or a user ID"), component=typed))
+                self.inputs.append((field, (pick, typed)))
+                continue
+            component = _make_component(field, current)
             self.add_item(
                 discord.ui.Label(
                     text=_label_text(field),
@@ -805,7 +984,16 @@ async def start(ctx, error) -> bool:
     if not fields:
         return False
 
-    if ctx.guild is None and any(f.kind in _GUILD_SELECT_KINDS for f in fields):
+    if ctx.guild is None:
+        # No member to pick outside a server: a user is typed as an id.
+        for field in fields:
+            if field.kind == "user":
+                field.kind = "text"
+        if any(f.kind in _GUILD_SELECT_KINDS for f in fields):
+            return False
+    if any(f.kind == "attachment" for f in fields):
+        # A file cannot travel in a rebuilt text line (a modal FileUpload
+        # would never reach the re-invoked message), so leave it to usage.
         return False
     if len(fields) > _MAX_FIELDS:
         return False
