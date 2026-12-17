@@ -26,6 +26,7 @@ Everything runs on fakes (no node, no database, no gateway).
 import datetime
 import types
 
+import pytest
 import sonolink
 import sonolink.models
 
@@ -619,6 +620,42 @@ async def test_serverplaylist_play_with_room_carries_no_cap_line():
     assert "not added" not in _last_message(ctx)
 
 
+async def test_serverplaylist_play_skips_one_undecodable_blob():
+    """Regression: /v4/decodetracks refuses the WHOLE batch on one bad blob
+    (sonolink raises, it never yields a None entry), which used to fail the
+    whole load; now the rest is queued and the bad one counted as skipped."""
+    player = _Player(current=_Track("Now"))
+    ctx = _ctx(player)
+    cog = _shared_cog(player, [])
+    error = sonolink.HTTPException(
+        b'{"timestamp": 0, "status": 500, "error": "Internal Server Error",'
+        b' "message": "x", "path": "/v4/decodetracks"}'
+    )
+
+    async def decode_tracks(*blobs):
+        raise error
+
+    async def decode_track(blob):
+        if blob == "STALE":
+            raise error
+        return _Track(blob)
+
+    async def fetch(_guild_id, _norm):
+        return {"name": "Road Trip", "tracks": ["s0", "STALE", "s1"], "track_count": 3}
+
+    cog.bot.sl_client = types.SimpleNamespace(
+        decode_tracks=decode_tracks, decode_track=decode_track
+    )
+    cog._fetch_guild_playlist = fetch
+
+    await ps.ServerPlaylistMixin.serverplaylist_play.callback(cog, ctx, name="Road")
+
+    assert [t.title for t in player.queue.tracks] == ["s0", "s1"]
+    message = _last_message(ctx)
+    assert "Queued 2 tracks from **Road Trip**." in message
+    assert "1 track was skipped" in message
+
+
 # ---------------------------------------------------------------------------
 # Seam: the "Add a song" modal (controller + queue view) - a SINGLE add
 # ---------------------------------------------------------------------------
@@ -1097,3 +1134,38 @@ async def test_restore_at_exactly_the_cap_keeps_everything_and_stays_quiet(
 
     assert len(player.queue.tracks) == CAP
     assert not any("dropped" in r.getMessage() for r in caplog.records)
+
+
+def _decode_error(status):
+    return sonolink.HTTPException(
+        b'{"timestamp": 0, "status": %d, "error": "x", "message": "x",'
+        b' "path": "/v4/decodetracks"}' % status
+    )
+
+
+def _decoder(bad, status=500):
+    async def decode_tracks(*blobs):
+        raise _decode_error(status)
+
+    async def decode_track(blob):
+        if blob in bad:
+            raise _decode_error(status)
+        return blob
+
+    return types.SimpleNamespace(decode_tracks=decode_tracks, decode_track=decode_track)
+
+
+async def test_decode_blobs_keeps_the_good_blobs_of_a_refused_batch():
+    # Lavalink 4.3 answers one bad blob with a 500 for the whole batch.
+    decoded = await ps.decode_blobs(_decoder({"b"}), ["a", "b", "c"])
+    assert decoded == ["a", None, "c"]
+
+
+async def test_decode_blobs_returns_none_for_every_bad_blob():
+    # A 24/7 radio batch of only bad blobs must still advance past them.
+    assert await ps.decode_blobs(_decoder({"a", "b"}), ["a", "b"]) == [None, None]
+
+
+async def test_decode_blobs_raises_on_a_refused_password():
+    with pytest.raises(sonolink.HTTPException):
+        await ps.decode_blobs(_decoder(set(), status=401), ["a", "b"])

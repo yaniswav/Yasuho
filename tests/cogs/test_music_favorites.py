@@ -527,6 +527,34 @@ async def test_a_lost_node_during_decode_does_not_lose_the_legacy_rows(fake_pool
     assert failed == 1
 
 
+async def test_one_undecodable_blob_does_not_fail_the_other_favourites(fake_pool):
+    """Regression: /v4/decodetracks refuses the WHOLE batch on one bad blob
+    (sonolink raises HTTPException, never a None entry); only that row fails."""
+    error = sonolink.HTTPException(
+        b'{"timestamp": 0, "status": 500, "error": "Internal Server Error",'
+        b' "message": "x", "path": "/v4/decodetracks"}'
+    )
+    client = _SLClient()
+
+    async def refuse(*_blobs):
+        raise error
+
+    async def decode_track(blob):
+        if blob == "enc-b":
+            raise error
+        return _Track(blob.replace("enc-", "").upper())
+
+    client.decode_tracks = refuse
+    client.decode_track = decode_track
+    cog = _cog(fake_pool, client)
+    rows = [_row(x, encoded="enc-" + x) for x in ("a", "b", "c")]
+
+    tracks, failed, deferred = await cog.resolve_favourites(7, rows)
+
+    assert [t.title for t in tracks] == ["A", "C"]
+    assert (failed, deferred) == (1, 0)
+
+
 async def test_one_failing_search_never_kills_the_whole_batch(fake_pool):
     cog = _cog(fake_pool)
 

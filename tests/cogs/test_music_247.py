@@ -924,6 +924,106 @@ async def test_restore_one_does_not_force_paused_with_a_human_present(
     assert kwargs["paused"] is False  # not forced - someone is listening
 
 
+def _http_error():
+    """The sonolink error Lavalink's /decodetrack(s) answers a bad blob with."""
+    import json
+
+    from sonolink.rest.errors import HTTPException
+
+    return HTTPException(
+        json.dumps(
+            {
+                "timestamp": 0,
+                "status": 500,
+                "error": "Internal Server Error",
+                "message": "x",
+                "path": "/v4/decodetracks",
+            }
+        ).encode()
+    )
+
+
+def _refusing_client(bad):
+    """/v4/decodetracks refuses the WHOLE batch on one bad blob (sonolink
+    never yields None entries); /v4/decodetrack refuses only that blob."""
+
+    async def decode_tracks(*blobs):
+        if any(blob in bad for blob in blobs):
+            raise _http_error()
+        return [_RestoreTrack(blob) for blob in blobs]
+
+    async def decode_track(blob):
+        if blob in bad:
+            raise _http_error()
+        return _RestoreTrack(blob)
+
+    return types.SimpleNamespace(decode_tracks=decode_tracks, decode_track=decode_track)
+
+
+def _restore_with_bad_blobs(fake_pool, monkeypatch, bad):
+    c, player = _restore_cog_for_play(
+        fake_pool, monkeypatch, members=[_FakeMember(1, bot=False)]
+    )
+    c.bot.sl_client = _refusing_client(bad)
+    cleared = []
+
+    async def _clear(guild_id):
+        cleared.append(guild_id)
+
+    c._clear = _clear
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    row = _restore_row(1, 10)
+    row["updated_at"] = now
+    row["queue"] = ["Q1", "STALE", "Q2"]
+    return c, player, row, now, cleared
+
+
+async def test_restore_one_skips_an_undecodable_queued_blob(fake_pool, monkeypatch):
+    """Regression: one bad queued blob failed the bulk decode and aborted the
+    whole restore; now only that track is lost."""
+    c, player, row, now, cleared = _restore_with_bad_blobs(
+        fake_pool, monkeypatch, {"STALE"}
+    )
+
+    await c._restore_one(row, now)
+
+    assert cleared == []
+    assert [t.encoded for t, _kw in player.play_calls] == ["ENCODED"]
+    assert [t.encoded for t in player.queue.tracks] == ["Q1", "Q2"]
+
+
+async def test_restore_one_clears_when_the_current_blob_is_undecodable(
+    fake_pool, monkeypatch
+):
+    c, player, row, now, cleared = _restore_with_bad_blobs(
+        fake_pool, monkeypatch, {"ENCODED"}
+    )
+
+    await c._restore_one(row, now)
+
+    assert cleared == [1]
+    assert player.play_calls == []
+
+
+async def test_restore_one_without_a_node_raises_and_keeps_the_session(
+    fake_pool, monkeypatch
+):
+    c, player, row, now, cleared = _restore_with_bad_blobs(
+        fake_pool, monkeypatch, set()
+    )
+
+    async def no_node(*_blobs):
+        raise RuntimeError("no node")
+
+    c.bot.sl_client = types.SimpleNamespace(decode_tracks=no_node)
+
+    with pytest.raises(RuntimeError):
+        await c._restore_one(row, now)
+
+    assert cleared == []
+    assert player.play_calls == []
+
+
 # ---------------------------------------------------------------------------
 # _bare_join_247 / _turn_off_247
 # ---------------------------------------------------------------------------

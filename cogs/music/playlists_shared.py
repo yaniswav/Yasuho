@@ -61,6 +61,7 @@ import random
 import typing
 
 import discord
+import sonolink
 from discord import app_commands
 from discord.ext import commands
 
@@ -248,6 +249,42 @@ def account_decoded(
     usable = [track for track in (decoded or []) if track is not None]
     skipped = max(stored_count - len(usable), 0)
     return usable, skipped
+
+
+async def decode_blobs(
+    client: typing.Any, blobs: typing.Sequence[str]
+) -> typing.List[typing.Any]:
+    """Decode stored blobs positionally, ``None`` for a blob that cannot be decoded.
+
+    sonolink's bulk ``decode_tracks`` never yields ``None`` entries: Lavalink's
+    /v4/decodetracks fails the WHOLE request (``sonolink.HTTPException``) on
+    one bad blob. So a refused batch falls back to one ``decode_track`` per
+    blob and only the bad ones are lost - which is what lets
+    :func:`account_decoded` report "queued N, skipped M" instead of failing
+    the load. RuntimeError (no node at all) propagates: that is a retry-later,
+    not a bad blob.
+    """
+    if not blobs:
+        return []
+    try:
+        return list(await client.decode_tracks(*blobs))
+    except sonolink.HTTPException as exc:
+        # Lavalink answers a bad blob with a 500, so a 5xx cannot tell a bad
+        # blob from a sick server; a refused password (401/403) can.
+        if getattr(exc, "status", None) in (401, 403):
+            raise
+        log.warning(
+            "DECODE batch refused, decoding %d blob(s) one by one", len(blobs)
+        )
+    decoded: typing.List[typing.Any] = []
+    for blob in blobs:
+        try:
+            decoded.append(await client.decode_track(blob))
+        except sonolink.HTTPException as exc:
+            if getattr(exc, "status", None) in (401, 403):
+                raise
+            decoded.append(None)
+    return decoded
 
 
 def can_manage(actor: typing.Any, creator_id: int, has_manage_guild: bool) -> bool:
@@ -1107,7 +1144,7 @@ class ServerPlaylistMixin:
 
         stored = list(row["tracks"] or [])
         try:
-            decoded = await self.bot.sl_client.decode_tracks(*stored)
+            decoded = await decode_blobs(self.bot.sl_client, stored)
         except RuntimeError:
             log.exception("Server playlist decode failed: no node available")
             await ctx.send(

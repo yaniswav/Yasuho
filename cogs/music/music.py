@@ -44,6 +44,7 @@ from cogs.music.playlists_shared import (
     NO_PINGS,
     ServerPlaylistMixin,
     account_decoded,
+    decode_blobs,
     echo_name,
     normalize_name,
 )
@@ -1614,8 +1615,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         failed = len(rows) - len(decodable) - len(searchable) - deferred
         if decodable:
             try:
-                decoded = await self.bot.sl_client.decode_tracks(
-                    *[row["encoded"] for row in decodable]
+                decoded = await decode_blobs(
+                    self.bot.sl_client, [row["encoded"] for row in decodable]
                 )
             except RuntimeError:
                 log.exception("Favourite decode failed: no node available")
@@ -2878,14 +2879,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 pass
 
         # Decode the exact tracks (no re-search) in ONE round trip to Lavalink:
-        # the current track first, then the queue.
-        decoded = await self.bot.sl_client.decode_tracks(
-            row["current_track"], *(row["queue"] or [])
+        # the current track first, then the queue. Only an undecodable CURRENT
+        # track drops the session; a bad queued blob is just skipped.
+        decoded = await decode_blobs(
+            self.bot.sl_client, [row["current_track"], *(row["queue"] or [])]
         )
         if not decoded or decoded[0] is None:
             await self._clear(guild_id)
             return
-        current, queue_tracks = decoded[0], decoded[1:]
+        current = decoded[0]
+        queue_tracks = [track for track in decoded[1:] if track is not None]
 
         # Read the guild's SponsorBlock choice BEFORE connecting: the categories
         # PUT below is the only birth configuration a restore applies, and doing
@@ -4019,35 +4022,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
     async def _radio247_decode(
         self, blobs: typing.Sequence[str]
     ) -> typing.List[typing.Any]:
-        """Decode a batch, positionally, None for a blob that cannot be decoded.
-
-        sonolink's bulk ``decode_tracks`` never yields None entries: Lavalink's
-        /v4/decodetracks fails the WHOLE request on one bad blob. So a refused
-        batch falls back to one ``decode_track`` per blob (at most
-        RADIO247_BATCH calls) and only the bad ones are lost. RuntimeError (no
-        node at all) propagates: that is a retry-later, not a bad blob.
-        """
-        if not blobs:
-            return []
-        client = self.bot.sl_client
-        try:
-            return list(await client.decode_tracks(*blobs))
-        except RuntimeError:
-            raise
-        except Exception:
-            log.warning(
-                "RADIO247-DECODE batch refused, decoding %d blob(s) one by one",
-                len(blobs),
-            )
-        decoded: typing.List[typing.Any] = []
-        for blob in blobs:
-            try:
-                decoded.append(await client.decode_track(blob))
-            except RuntimeError:
-                raise
-            except Exception:
-                decoded.append(None)
-        return decoded
+        """Decode a batch, positionally, None for a blob that cannot be decoded
+        (see :func:`decode_blobs`: at most RADIO247_BATCH single decodes when
+        Lavalink refuses the batch). RuntimeError (no node at all) propagates:
+        that is a retry-later, not a bad blob."""
+        return await decode_blobs(self.bot.sl_client, blobs)
 
     def _radio247_note_failure(self, player: Player, guild_id: typing.Any) -> None:
         """A 24/7 playlist track failed to load: after RADIO247_FAIL_LIMIT in a
