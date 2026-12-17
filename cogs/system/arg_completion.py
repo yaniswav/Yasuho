@@ -10,9 +10,13 @@ and every other argument (free text, numbers, durations, ...) a text box
 hinting at what it expects. A modal holds at most five components, so a longer
 command is collected over several pages (the button then reads **Continue**).
 
-Once everything is filled the original command is rebuilt as a normal command
-line and re-invoked, so every existing converter and permission check runs
-exactly as it would have. The flow is best-effort: :func:`start` returns False
+Each typed value is checked with the command's own converter when its page is
+submitted: a value that would not convert (a word for a number, an unknown
+user id, a malformed duration) keeps the prompt open, flags that field with the
+converter's short message and keeps everything typed so far. Once everything is
+filled the original command is rebuilt as a normal command line and
+re-invoked, so every existing converter and permission check runs exactly as
+it would have. The flow is best-effort: :func:`start` returns False
 whenever it cannot help (hidden owner commands, unknown parameter shapes, a DM
 with no guild for the entity menus, ...) and the caller falls back to the
 classic usage message. It can never make a command less usable than before.
@@ -322,6 +326,32 @@ def _build_fields(command):
     return fields
 
 
+def _plain_converter(converter):
+    """The converter to pre-check a typed value with, or None to skip it.
+
+    ``None`` is dropped from a Union: for Optional[X] discord.py backtracks on a
+    failure (``ctx.view.undo()``) and hands the token to the next parameter,
+    which is exactly the silent shift a filled-in field must not cause. Greedy
+    reads several tokens from the live message view and a string annotation
+    cannot run, so neither is pre-checked; the real invocation still converts
+    them.
+    """
+    if isinstance(converter, (commands.Greedy, str)):
+        return None
+    args = _union_args(converter)
+    if typing.get_origin(converter) is typing.Union and len(args) != len(
+        typing.get_args(converter)
+    ):
+        return args[0] if len(args) == 1 else typing.Union[args]
+    return converter
+
+
+def _error_text(exc) -> str:
+    """A converter error as one short line, safe to show back to the member."""
+    text = " ".join(str(exc).split())
+    return _clip(text, 90) if text else _("That value isn't valid.")
+
+
 def _clip(text: str, limit: int) -> str:
     """Plain ASCII clip to a length limit (used for labels and previews)."""
     return text if len(text) <= limit else text[: max(0, limit - 3)] + "..."
@@ -453,6 +483,8 @@ class _CompletionView(AuthorView):
         self.page = 0
         self.collected = {}
         self.provided = set()
+        # field name -> converter message, for values that failed the check.
+        self.errors = {}
         self.finished = False
 
         self.primary = _ActionButton(self, _("Complete"), discord.ButtonStyle.primary, "modal")
@@ -525,6 +557,45 @@ class _CompletionView(AuthorView):
             parts.append(token)
         return " ".join(parts)
 
+    async def _check_page(self, page) -> None:
+        """Run the real converters on the page's typed values.
+
+        Only text typed into a box is checked: a select already yields a valid
+        object, and a prefilled object was converted by the failed attempt. The
+        converters run against the original context, as discord.py would run
+        them on the rebuilt line. Only a user-input error (bad number, unknown
+        member, bad duration...) blocks; any other failure - a converter that
+        crashes or needs more than this context offers - is left to the real
+        invocation, so the check can never make a command less usable.
+        """
+        params = self.command.clean_params
+        for field in self.pages[page]:
+            self.errors.pop(field.name, None)
+            value = self.collected.get(field.name)
+            if field.kind not in ("text", "user") or not isinstance(value, str):
+                continue
+            # What the converter will receive once the line is re-parsed.
+            if field.consume_rest:
+                argument = value.strip()
+            else:
+                argument = value.replace("\n", " ").strip()
+            param = params.get(field.name)
+            converter = _plain_converter(param.converter) if param is not None else None
+            if not argument or converter is None:
+                continue
+            try:
+                await commands.run_converters(self.ctx, converter, argument, param)
+            except commands.UserInputError as exc:
+                self.errors[field.name] = _error_text(exc)
+            except Exception as exc:
+                # The type only: a converter's message may quote the value.
+                log.debug(
+                    "arg completion: cannot pre-check %s of %s (%s)",
+                    field.name,
+                    self.command.qualified_name,
+                    type(exc).__name__,
+                )
+
     def _first_missing_page(self):
         """Index of the first page still missing a required value, or None."""
         for index, page in enumerate(self.pages):
@@ -535,9 +606,16 @@ class _CompletionView(AuthorView):
     # -- embed ------------------------------------------------------------
 
     def _sync_button(self) -> None:
-        self.primary.label = _("Complete") if self.page == 0 else _("Continue")
+        if self.errors:
+            self.primary.label = _("Fix")
+        else:
+            self.primary.label = _("Complete") if self.page == 0 else _("Continue")
 
     def _instructions(self) -> str:
+        if self.errors:
+            return _("Some values were not accepted. Press **{button}** to correct them.").format(
+                button=self.primary.label
+            )
         if len(self.pages) > 1:
             return _("Press **{button}** to fill in part {page} of {pages}.").format(
                 button=self.primary.label, page=self.page + 1, pages=len(self.pages)
@@ -566,7 +644,14 @@ class _CompletionView(AuthorView):
             colour=random_colour(),
         )
         for field in self.fields:
-            if field.name in self.provided:
+            if field.name in self.errors:
+                value = _("Set: {preview}\n:warning: {error}").format(
+                    preview=self._preview(field),
+                    error=discord.utils.escape_mentions(
+                        discord.utils.escape_markdown(self.errors[field.name])
+                    ),
+                )
+            elif field.name in self.provided:
                 value = _("Set: {preview}").format(preview=self._preview(field))
             elif field.required:
                 value = _("Required")
@@ -591,11 +676,14 @@ class _CompletionView(AuthorView):
 
     async def _rerender(self, interaction):
         """Re-render the form in place, tolerating either interaction type."""
-        try:
-            await interaction.response.edit_message(embed=self.build_embed(), view=self)
-            return
-        except discord.HTTPException:
-            pass
+        # A submit that ran the converter check was deferred first (see
+        # page_submitted); edit_message would then raise InteractionResponded.
+        if not interaction.response.is_done():
+            try:
+                await interaction.response.edit_message(embed=self.build_embed(), view=self)
+                return
+            except discord.HTTPException:
+                pass
         try:
             if not interaction.response.is_done():
                 await interaction.response.defer()
@@ -612,20 +700,41 @@ class _CompletionView(AuthorView):
             interaction, _("Something went wrong with that prompt.")
         )
 
+    async def _stale(self, interaction):
+        try:
+            await interaction.response.send_message(
+                _("This prompt is no longer active. Please run the command again."),
+                ephemeral=True,
+            )
+        except discord.HTTPException:
+            log.debug("arg completion: stale finish notice failed", exc_info=True)
+
     async def page_submitted(self, interaction, page):
         """Move on after a modal page: the next page, or run the command."""
         # A modal can be submitted after the view timed out; bail out cleanly.
         if self.finished:
-            try:
-                await interaction.response.send_message(
-                    _("This prompt is no longer active. Please run the command again."),
-                    ephemeral=True,
-                )
-            except discord.HTTPException:
-                log.debug("arg completion: stale finish notice failed", exc_info=True)
+            await self._stale(interaction)
+            return
+        # The converter check can hit the API (a member or user looked up by
+        # id), so acknowledge the submit first instead of racing Discord's
+        # 3-second deadline; the re-render then edits the message itself.
+        try:
+            if not interaction.response.is_done():
+                await interaction.response.defer()
+        except discord.HTTPException:
+            pass
+        await self._check_page(page)
+        if self.finished:
+            # Cancelled, timed out or run by a racing submit while converting.
+            await self._stale(interaction)
             return
         missing = self._first_missing_page()
-        if missing is not None and missing <= page:
+        if self.errors:
+            # Stay on (or go back to) the first page with a rejected value.
+            self.page = next(
+                i for i, p in enumerate(self.pages) if any(f.name in self.errors for f in p)
+            )
+        elif missing is not None and missing <= page:
             # A required user left with neither a pick nor an id (Discord
             # cannot enforce "one of the two"): back to that page.
             self.page = missing
@@ -675,8 +784,10 @@ class _CompletionView(AuthorView):
             command=f"{self.prefix}{self.command.qualified_name}"
         )
         try:
+            if interaction.response.is_done():
+                raise discord.InteractionResponded(interaction)
             await interaction.response.edit_message(content=running, embed=None, view=None)
-        except discord.HTTPException:
+        except (discord.HTTPException, discord.InteractionResponded):
             try:
                 if not interaction.response.is_done():
                     await interaction.response.defer()
@@ -883,6 +994,14 @@ def _read_value(field, component):
     return values[0]
 
 
+def _flagged(view, field):
+    """The Label description that flags a rejected value, or None."""
+    error = view.errors.get(field.name)
+    if error is None:
+        return None
+    return _clip(_("Not accepted: {error}").format(error=error), 100)
+
+
 class _CompletionModal(LocaleModal):
     """One page of the completion form: a Label per field."""
 
@@ -910,14 +1029,20 @@ class _CompletionModal(LocaleModal):
                         component=pick,
                     )
                 )
-                self.add_item(discord.ui.Label(text=_("Or a user ID"), component=typed))
+                self.add_item(
+                    discord.ui.Label(
+                        text=_("Or a user ID"),
+                        description=_flagged(parent, field),
+                        component=typed,
+                    )
+                )
                 self.inputs.append((field, (pick, typed)))
                 continue
             component = _make_component(field, current)
             self.add_item(
                 discord.ui.Label(
                     text=_label_text(field),
-                    description=_label_description(field),
+                    description=_flagged(parent, field) or _label_description(field),
                     component=component,
                 )
             )
