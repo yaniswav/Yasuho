@@ -16,6 +16,7 @@ import json
 import logging
 import sys
 import time
+import types
 
 from aiohttp.http_exceptions import BadHttpMessage
 from aiohttp.test_utils import TestClient, TestServer
@@ -855,6 +856,76 @@ async def test_health_route_absent_without_a_health_check():
         assert (await client.get("/health")).status == 404
     finally:
         await client.close()
+
+
+# --- /health during a gateway outage ----------------------------------------
+
+GRACE = webstats.HEALTH_DISCONNECT_GRACE
+
+
+def test_gateway_healthy_when_ready_and_connected():
+    assert webstats.gateway_healthy(True, False, None, 1000.0)
+
+
+def test_gateway_unhealthy_when_not_ready_or_closed():
+    assert not webstats.gateway_healthy(False, False, None, 1000.0)
+    assert not webstats.gateway_healthy(True, True, None, 1000.0)
+
+
+def test_gateway_fresh_disconnect_within_grace_stays_healthy():
+    assert webstats.gateway_healthy(True, False, 1000.0, 1000.0 + 5)
+    # the boundary itself is still healthy
+    assert webstats.gateway_healthy(True, False, 1000.0, 1000.0 + GRACE)
+
+
+def test_gateway_disconnect_past_grace_is_unhealthy():
+    assert not webstats.gateway_healthy(True, False, 1000.0, 1000.0 + GRACE + 0.1)
+
+
+def test_gateway_grace_is_injectable():
+    assert not webstats.gateway_healthy(True, False, 1000.0, 1011.0, grace=10)
+
+
+def _health_cog(monkeypatch, *, ready=True, closed=False):
+    # No top.gg token: the cog takes its early return and starts no server.
+    monkeypatch.setattr(webstats, "TOP_GG_TOKEN", None)
+    bot = types.SimpleNamespace(is_ready=lambda: ready, is_closed=lambda: closed)
+    return webstats.Webstats(bot)
+
+
+async def test_cog_outage_past_grace_is_unhealthy_until_resumed(monkeypatch):
+    cog = _health_cog(monkeypatch)
+    assert cog._is_healthy()
+    await cog.on_disconnect()
+    since = cog._gw_disconnected_since
+    assert since is not None
+    assert cog._is_healthy(now=since + 5)
+    assert not cog._is_healthy(now=since + GRACE + 1)
+    await cog.on_resumed()
+    assert cog._is_healthy(now=since + GRACE + 1)
+
+
+async def test_cog_reidentify_connect_clears_the_outage(monkeypatch):
+    cog = _health_cog(monkeypatch)
+    await cog.on_disconnect()
+    since = cog._gw_disconnected_since
+    assert not cog._is_healthy(now=since + GRACE + 1)
+    await cog.on_connect()
+    assert cog._is_healthy(now=since + GRACE + 1)
+
+
+async def test_cog_backoff_retries_do_not_restart_the_grace_clock(monkeypatch):
+    cog = _health_cog(monkeypatch)
+    await cog.on_disconnect()
+    since = cog._gw_disconnected_since
+    await cog.on_disconnect()
+    await cog.on_disconnect()
+    assert cog._gw_disconnected_since == since
+
+
+async def test_cog_not_ready_is_unhealthy(monkeypatch):
+    assert not _health_cog(monkeypatch, ready=False)._is_healthy()
+    assert not _health_cog(monkeypatch, closed=True)._is_healthy()
 
 
 # --- trusted proxies (rootless Docker bridge gateway) -----------------------

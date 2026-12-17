@@ -92,6 +92,12 @@ WEBHOOK_ROUTE = "/dblwebhook"
 # /yasuho/health). The body is a fixed word and nothing else: no counts, ids,
 # shard info, latency or host details ever go out on this route.
 HEALTH_ROUTE = "/health"
+# discord.py sets bot.is_ready() once and only clears it on close, so during
+# a Discord gateway outage (connect() retrying with backoff) it stays true.
+# /health therefore also tracks how long the gateway has been gone, and only
+# a drop older than this grace turns it red: the routine RESUMEs a day come
+# back within seconds and must never flap the status page.
+HEALTH_DISCONNECT_GRACE = 120.0  # seconds
 WEBHOOK_PORT = 55000
 DEFAULT_WEBHOOK_HOST = "0.0.0.0"
 # Real top.gg vote payloads are a few hundred bytes; 64 KiB is generous
@@ -349,6 +355,20 @@ _webhook_server_logger = logging.getLogger("aiohttp.server.yasuho_webhook")
 _webhook_server_logger.addFilter(ScannerNoiseFilter())
 
 
+def gateway_healthy(ready, closed, disconnected_since, now,
+                    grace=HEALTH_DISCONNECT_GRACE):
+    """The /health predicate, pure so the clock can be injected in tests.
+
+    ``disconnected_since`` is the monotonic time of the first gateway
+    disconnect not yet followed by a RESUME or a fresh READY, ``None``
+    while connected. Healthy means ready, not closed, and either connected
+    or disconnected for no longer than ``grace`` seconds.
+    """
+    if not ready or closed:
+        return False
+    return disconnected_since is None or now - disconnected_since <= grace
+
+
 def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_dedupe=None,
                       is_healthy=None, trusted_proxies=frozenset()):
     """Build the hardened aiohttp app that serves the top.gg vote webhook.
@@ -359,8 +379,8 @@ def build_webhook_app(password, dispatch, limiter, webhook_secret=None, vote_ded
     the v1 secret (``None`` disables the v1 path, fail-closed); ``vote_dedupe``
     is a :class:`~tools.lru_cache.BoundedLRU` of accepted ``vote.create`` ids,
     created locally with :data:`VOTE_DEDUPE_CAPACITY` when omitted.
-    ``is_healthy`` is a no-argument callable (the cog passes one checking
-    ``bot.is_ready() and not bot.is_closed()``); when given, ``GET /health``
+    ``is_healthy`` is a no-argument callable (the cog passes one built on
+    :func:`gateway_healthy`); when given, ``GET /health``
     answers 200 ``ok`` while it returns true and 503 ``down`` otherwise.
     ``trusted_proxies`` is the set of extra peer addresses whose
     ``X-Forwarded-For`` keys the rate limiter (see :func:`resolve_client_key`).
@@ -582,6 +602,9 @@ class Webstats(commands.Cog):
         self.dbl_client = None
         self._runner = None
         self._webhook_task = None
+        # Set before the early return below: the gateway listeners are
+        # registered whether or not top.gg is configured.
+        self._gw_disconnected_since = None
         self._limiter = FixedWindowRateLimiter(
             limit=RATE_LIMIT, window=RATE_WINDOW, capacity=RATE_CAPACITY,
         )
@@ -604,7 +627,7 @@ class Webstats(commands.Cog):
         app = build_webhook_app(
             self.dbl_password, self.bot.dispatch, self._limiter,
             webhook_secret=self.dbl_webhook_secret,
-            is_healthy=lambda: self.bot.is_ready() and not self.bot.is_closed(),
+            is_healthy=self._is_healthy,
             trusted_proxies=WEBHOOK_TRUSTED_PROXIES,
         )
         # access_log=None silences per-request logging wholesale, so scanner
@@ -623,6 +646,34 @@ class Webstats(commands.Cog):
             WEBHOOK_HOST, WEBHOOK_PORT,
             "".join(f", {ip}" for ip in sorted(WEBHOOK_TRUSTED_PROXIES)),
         )
+
+    def _is_healthy(self, now=None):
+        return gateway_healthy(
+            self.bot.is_ready(), self.bot.is_closed(), self._gw_disconnected_since,
+            time.monotonic() if now is None else now,
+        )
+
+    # discord.py 2.7.1 (Client.connect, non-sharded): every dropped socket,
+    # including each failed retry of the backoff loop, dispatches
+    # "disconnect"; a RESUME dispatches only "resumed"; a full re-IDENTIFY
+    # dispatches "connect" from parse_ready ("ready" follows later, after
+    # guild chunking, and can be cancelled, so it is not used here). Events
+    # rather than bot.ws.open: during the backoff bot.ws is still the dead
+    # socket, and a fresh socket is open before the session is accepted.
+    @commands.Cog.listener()
+    async def on_disconnect(self):
+        # Keep the FIRST drop: the backoff loop re-dispatches on every retry
+        # and must not keep restarting the grace clock.
+        if self._gw_disconnected_since is None:
+            self._gw_disconnected_since = time.monotonic()
+
+    @commands.Cog.listener()
+    async def on_resumed(self):
+        self._gw_disconnected_since = None
+
+    @commands.Cog.listener()
+    async def on_connect(self):
+        self._gw_disconnected_since = None
 
     async def cog_unload(self):
         # Close each independently so one failure doesn't block the other, and unload never raises
