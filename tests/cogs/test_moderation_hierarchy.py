@@ -13,12 +13,21 @@ Covers the privilege-escalation fixes:
   it is a voice kick with extra steps: ``move_to(None)`` disconnects, and an
   unmatched room name resolved to None, so it ejected anyone - the owner
   included - from a command that carried no rank guard at all.
+* ``move``/``voicekick`` are gated on Move Members (guild-level), not Kick
+  Members, and ``move`` refuses a destination the invoker cannot see or join:
+  the bot moves with its own permission, so a moderator could otherwise drop
+  an alt into a private channel they have no access to.
 
 Pure fakes only - no Discord, DB or network.
 """
 
+import inspect
 import re
 import types
+
+import discord
+import pytest
+from discord.ext import commands
 
 from cogs.moderation import moderation
 from cogs.moderation.warns import Warns
@@ -260,10 +269,23 @@ class _VoiceMember:
         self.moves.append(channel)
 
 
-def _voice_guild(owner_id, bot_top_pos, members=(), rooms=()):
+class _VoiceRoom:
+    """A voice channel granting the invoker the given view/connect access."""
+
+    def __init__(self, cid, name, view=True, connect=True):
+        self.id = cid
+        self.name = name
+        self._perms = discord.Permissions(view_channel=view, connect=connect)
+
+    def permissions_for(self, _obj):
+        return self._perms
+
+
+def _voice_guild(owner_id, bot_top_pos, members=(), rooms=(), view=True, connect=True):
     guild = _guild(owner_id, bot_top_pos, members=list(members))
     guild.voice_channels = [
-        types.SimpleNamespace(id=i, name=name) for i, name in enumerate(rooms, 1)
+        _VoiceRoom(i, name, view=view, connect=connect)
+        for i, name in enumerate(rooms, 1)
     ]
     return guild
 
@@ -322,9 +344,74 @@ async def test_move_of_an_eligible_member_still_moves_them():
     assert "has been moved to" in _last_text(ctx)
 
 
+async def test_move_refuses_a_destination_the_invoker_cannot_see():
+    """A hidden channel answers like a missing one: no move, no leak."""
+    author = _author(1, top_pos=10)
+    target = _VoiceMember(2, top_pos=5)
+    guild = _voice_guild(
+        100, bot_top_pos=50, members=[target], rooms=["staff"], view=False
+    )
+    ctx = _Ctx(author, guild)
+
+    await _run_move(ctx, target, "staff")
+
+    assert target.moves == []
+    assert "couldn't find a voice channel" in _last_text(ctx)
+
+
+async def test_move_refuses_a_destination_the_invoker_cannot_join():
+    author = _author(1, top_pos=10)
+    target = _VoiceMember(2, top_pos=5)
+    guild = _voice_guild(
+        100, bot_top_pos=50, members=[target], rooms=["staff"], connect=False
+    )
+    ctx = _Ctx(author, guild)
+
+    await _run_move(ctx, target, "staff")
+
+    assert target.moves == []
+    assert "can't join" in _last_text(ctx)
+
+
+def _gate_ctx(perms):
+    # Run from a text channel: ctx.permissions carries no voice permission at
+    # all (discord.py strips them), only the guild-level value does.
+    member = types.SimpleNamespace(guild_permissions=perms)
+    return types.SimpleNamespace(
+        guild=types.SimpleNamespace(id=1),
+        author=member,
+        me=types.SimpleNamespace(guild_permissions=discord.Permissions.all()),
+        permissions=discord.Permissions(perms.value & ~discord.Permissions.voice().value),
+        bot_permissions=discord.Permissions.all(),
+    )
+
+
+async def _passes_checks(command, ctx):
+    for check in command.checks:
+        try:
+            outcome = check(ctx)
+            if inspect.isawaitable(outcome):
+                outcome = await outcome
+        except commands.CheckFailure:
+            return False
+        if outcome is False:
+            return False
+    return True
+
+
+@pytest.mark.parametrize("name", ["_move", "_voicekick"])
+async def test_voice_moderation_needs_move_members_not_kick_members(name):
+    command = getattr(moderation.Moderation, name)
+    kick_only = _gate_ctx(discord.Permissions(kick_members=True))
+    move_only = _gate_ctx(discord.Permissions(move_members=True))
+
+    assert not await _passes_checks(command, kick_only)
+    assert await _passes_checks(command, move_only)
+
+
 # --- ... and the refusal QUOTES the argument back, publicly ----------------
 # `room` is free text the invoker typed and the refusal echoes it into a public
-# message. Unescaped that is a kick_members moderator making the bot post
+# message. Unescaped that is a move_members moderator making the bot post
 # formatted text, links and pings of their choosing, and a 2000-character room
 # pushed the reply past the message limit so the refusal silently failed to send
 # - which is a voice kick with an extra step, again.

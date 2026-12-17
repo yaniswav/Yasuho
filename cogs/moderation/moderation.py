@@ -368,7 +368,11 @@ class Moderation(commands.Cog):
     @commands.hybrid_command(name="voicekick", aliases=["vkick", "voicek"])
     @commands.guild_only()
     @commands.cooldown(1.0, 5.0, commands.BucketType.user)
-    @commands.has_permissions(kick_members=True)
+    # Guild-level, not channel-level: these run from a text channel, and a
+    # text channel's permissions_for strips every voice permission, so
+    # has_permissions(move_members=True) would refuse everyone.
+    @commands.has_guild_permissions(move_members=True)
+    @commands.bot_has_guild_permissions(move_members=True)
     @discord.app_commands.describe(
         user="The member to disconnect from voice.", reason="Why they're being removed."
     )
@@ -415,7 +419,8 @@ class Moderation(commands.Cog):
     @commands.hybrid_command(name="move")
     @commands.guild_only()
     @commands.cooldown(1.0, 5.0, commands.BucketType.user)
-    @commands.has_permissions(kick_members=True)
+    @commands.has_guild_permissions(move_members=True)
+    @commands.bot_has_guild_permissions(move_members=True)
     @discord.app_commands.describe(
         user="The member to move.", room="The name of the voice channel to move them to."
     )
@@ -425,7 +430,7 @@ class Moderation(commands.Cog):
         # Same guard as voicekick, and for the same reason: this command is a
         # voice kick with extra steps. ``move_to(None)`` disconnects, and an
         # unmatched room name resolves to None, so without a hierarchy check a
-        # kick_members moderator could eject staff ranked above them (or the
+        # move_members moderator could eject staff ranked above them (or the
         # owner) just by typing a room that does not exist - the exact
         # escalation voicekick refuses. Runs before anything is resolved.
         err = modchecks.hierarchy_error(ctx, user)
@@ -433,7 +438,12 @@ class Moderation(commands.Cog):
             return await ctx.send(err, delete_after=10)
 
         channel = discord.utils.get(ctx.guild.voice_channels, name=room)
-        if channel is None:
+        # The bot does the move with its own Move Members, so without this a
+        # moderator could drop someone (an alt, say) into a private channel
+        # they cannot see or join themselves. A channel they cannot see gets
+        # the same "not found" answer, so the reply leaks nothing about it.
+        perms = channel.permissions_for(ctx.author) if channel is not None else None
+        if channel is None or not perms.view_channel:
             # Refusing beats silently disconnecting them: a typo must not be a
             # voice kick.
             #
@@ -452,6 +462,11 @@ class Moderation(commands.Cog):
                 ),
                 delete_after=10,
                 allowed_mentions=discord.AllowedMentions.none(),
+            )
+        if not perms.connect:
+            return await ctx.send(
+                _("You can't move someone into a channel you can't join."),
+                delete_after=10,
             )
 
         try:
