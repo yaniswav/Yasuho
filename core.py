@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import time
+from datetime import datetime, timezone
 
 import aiohttp
 import asyncpg
@@ -298,6 +299,9 @@ class Yasuho(commands.Bot):
     def _schedule_startup_backup(self) -> None:
         """Kick off a pg_dump in the background; never blocks or fails startup.
 
+        The dump is skipped (one INFO line) when the newest one on disk is
+        younger than backup.BACKUP_STARTUP_MIN_AGE, so a restart loop does not
+        take a dump per boot. ?backup does not go through here and never skips.
         run_backup never raises, so the wrapper only translates its result into
         one INFO line on success (path + human size) or one WARNING on failure.
         The task is held in _background_tasks so it is not garbage-collected
@@ -305,6 +309,15 @@ class Yasuho(commands.Bot):
         """
 
         async def _run():
+            report = backup.latest_backup_report(BACKUPS_DIR)
+            now = datetime.now(timezone.utc)
+            if not backup.startup_backup_due(report and report.timestamp, now):
+                log.info(
+                    "Startup backup skipped: newest dump %s is only %s old",
+                    report.name,
+                    report.age(now.replace(tzinfo=None)),
+                )
+                return
             result = await backup.run_backup(POSTGRESQL_URI, BACKUPS_DIR)
             if result.ok:
                 log.info(
@@ -426,9 +439,10 @@ class Yasuho(commands.Bot):
             log.exception("Data fixups runner failed; continuing startup")
 
         # The DB is confirmed up (schema applied). Take a backup in the
-        # background: fire-and-forget so it never delays readiness, with a strong
-        # ref + done-callback so the loop cannot drop the task mid-run and so a
-        # failure is logged rather than swallowed silently.
+        # background unless a recent one exists: fire-and-forget so it never
+        # delays readiness, with a strong ref + done-callback so the loop
+        # cannot drop the task mid-run and so a failure is logged rather than
+        # swallowed silently.
         self._schedule_startup_backup()
 
         self.http_session = aiohttp.ClientSession(timeout=TIMEOUT)

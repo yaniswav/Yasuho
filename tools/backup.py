@@ -67,7 +67,7 @@ host, so every dump is encrypted as it is produced.
 
 - PLAINTEXT DUMPS ALREADY ON DISK from before this change are left exactly
   where they are: they are still recognised by rotation (so they age out
-  naturally within BACKUP_KEEP) and still verifiable (verify_backup falls back
+  naturally like any other dump) and still verifiable (verify_backup falls back
   to a direct pg_restore --list for a bare ``.dump``). Nothing re-encrypts them
   in place; delete them by hand if you want them gone sooner.
 
@@ -121,7 +121,8 @@ A restore overwrites live data, so it is always a human act. Do this by hand:
 5. For a from-scratch rebuild instead (database dropped/recreated), create an
    empty yasuho_db first, then run the same command WITHOUT --clean --if-exists.
 
-6. Restart the bot (./run.sh). Startup will take a fresh backup as usual.
+6. Restart the bot (./run.sh). Startup takes a fresh backup only when the
+   newest dump is at least BACKUP_STARTUP_MIN_AGE old; run ?backup to force one.
 
    (A pre-encryption ``.dump`` file has no step 3: hand it to pg_restore as-is.)
 """
@@ -141,10 +142,22 @@ from urllib.parse import unquote, urlsplit
 
 log = logging.getLogger(__name__)
 
-# How many dumps to keep. At ~one dump per restart plus one per manual ?backup,
-# 14 is a comfortable trailing window without unbounded growth (see SCALE STORY
-# in the PR notes). Tunable here; the command and startup path both honour it.
+# How many dumps to keep. At most one dump per restart (none while the newest is
+# under BACKUP_STARTUP_MIN_AGE old) plus one per manual ?backup, 14 is a
+# comfortable trailing window without unbounded growth (see SCALE STORY in the
+# PR notes). Tunable here; the command and startup path both honour it.
 BACKUP_KEEP = 14
+
+# On top of the newest BACKUP_KEEP, rotation also keeps the newest dump of each
+# of the last BACKUP_KEEP_DAILY days and BACKUP_KEEP_WEEKLY ISO weeks that hold
+# a dump. A burst of dumps (a restart loop, repeated ?backup) can then only
+# churn the count tier; the pre-incident history survives in the other two.
+BACKUP_KEEP_DAILY = 7
+BACKUP_KEEP_WEEKLY = 4
+
+# The startup dump is skipped when the newest dump is younger than this, so a
+# restart loop does not take one dump per boot. Manual ?backup ignores it.
+BACKUP_STARTUP_MIN_AGE = timedelta(hours=6)
 
 # Timestamp shape embedded in the filename, e.g. yasuho-20260712-134501.dump.gpg.
 # UTC, second resolution, lexically sortable so string order == chronological.
@@ -433,8 +446,20 @@ def _parse_ts(name: str) -> datetime | None:
         return None
 
 
-def rotation_victims(existing_names, keep: int = BACKUP_KEEP) -> list[str]:
-    """Return the dump names to delete so only the newest ``keep`` remain.
+def rotation_victims(
+    existing_names,
+    keep: int = BACKUP_KEEP,
+    daily: int = BACKUP_KEEP_DAILY,
+    weekly: int = BACKUP_KEEP_WEEKLY,
+) -> list[str]:
+    """Return the dump names to delete, newest first, under tiered retention.
+
+    A dump is kept if it is among the newest ``keep``, OR the newest dump of
+    one of the last ``daily`` distinct days, OR of one of the last ``weekly``
+    distinct ISO weeks. Days and weeks are counted only where a dump exists,
+    walking back from the newest dump (no wall clock), so a long uptime with no
+    dumps does not empty the tiers and the result stays pure. The keep-set is
+    therefore always a superset of the plain newest-``keep`` one.
 
     Only recognised dump names (``yasuho-<ts>`` plus any known suffix, with a
     valid timestamp - so encrypted dumps and the pre-encryption plaintext ones
@@ -442,14 +467,46 @@ def rotation_victims(existing_names, keep: int = BACKUP_KEEP) -> list[str]:
     returned, and neither is an in-progress ``.part``. Ordering is by the
     timestamp embedded in the name (not filesystem mtime), so it is deterministic
     and testable. Ties on identical timestamps are broken by name for stability.
-    With ``keep`` or fewer real dumps, nothing is deleted.
     """
-    if keep < 0:
-        keep = 0
     dated = [(ts, name) for name in existing_names if (ts := _parse_ts(name))]
     # Newest first; secondary sort on name keeps duplicate timestamps stable.
     dated.sort(key=lambda item: (item[0], item[1]), reverse=True)
-    return [name for _, name in dated[keep:]]
+    kept = set(range(min(max(keep, 0), len(dated))))
+    for bucket_of, count in (
+        (lambda ts: ts.date(), daily),
+        (lambda ts: tuple(ts.isocalendar())[:2], weekly),
+    ):
+        seen = set()
+        for index, (ts, _) in enumerate(dated):
+            bucket = bucket_of(ts)
+            if bucket in seen:
+                continue
+            if len(seen) >= count:
+                break
+            # First hit of a bucket in newest-first order = its newest dump.
+            seen.add(bucket)
+            kept.add(index)
+    return [name for index, (_, name) in enumerate(dated) if index not in kept]
+
+
+def startup_backup_due(
+    newest: datetime | None,
+    now: datetime,
+    min_age: timedelta = BACKUP_STARTUP_MIN_AGE,
+) -> bool:
+    """Whether the startup dump should run, given the newest dump's timestamp.
+
+    True when there is no dump, when the newest is at least ``min_age`` old, or
+    when it is dated in the future (a clock jump: dumping is the safe side).
+    ``newest`` is the naive UTC time parsed from a filename; an aware ``now`` is
+    converted to naive UTC so the two compare. Pure: the caller passes ``now``.
+    """
+    if newest is None:
+        return True
+    if now.tzinfo is not None:
+        now = now.astimezone(timezone.utc).replace(tzinfo=None)
+    age = now - newest
+    return age < timedelta(0) or age >= min_age
 
 
 def newest_dump(existing_names) -> tuple[datetime, str] | None:
@@ -803,8 +860,9 @@ async def run_backup(
     Never raises into the caller: any failure (spawn error, non-zero exit, IO,
     unusable key, no encryption tool) comes back as ``BackupResult(ok=False,
     error=...)`` with a short, secret-free message. On success the ciphertext is
-    fsynced and atomically renamed into place, old dumps beyond ``keep`` are
-    deleted, and the result carries the path, byte size and delete count.
+    fsynced and atomically renamed into place, old dumps are rotated out per
+    ``rotation_victims``, and the result carries the path, byte size and delete
+    count.
 
     Two secrets, two channels, neither on argv: the database password travels
     only through PGPASSWORD, the backup passphrase only through a 0600 file

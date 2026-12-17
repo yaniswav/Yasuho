@@ -155,26 +155,31 @@ def _names(n: int) -> list[str]:
 
 def test_rotation_keeps_newest_n_deletes_the_rest():
     names = _names(20)  # 20 dated dumps
-    victims = backup.rotation_victims(names, keep=14)
+    victims = backup.rotation_victims(names, keep=14, daily=0, weekly=0)
     # The 6 oldest go; the 14 newest stay.
     assert len(victims) == 6
     assert set(victims) == set(names[:6])
     assert set(names[6:]).isdisjoint(victims)
 
 
-def test_rotation_default_keep_is_fourteen():
-    names = _names(20)
-    victims = backup.rotation_victims(names)  # default BACKUP_KEEP
+def test_rotation_defaults_are_fourteen_seven_and_four():
     assert backup.BACKUP_KEEP == 14
-    assert len(victims) == 6
+    assert backup.BACKUP_KEEP_DAILY == 7
+    assert backup.BACKUP_KEEP_WEEKLY == 4
+    names = _names(20)  # 2026-07-01 (Wed) .. 2026-07-20 (Mon), one per day
+    # The 14 newest cover 07-07..07-20 (ISO weeks 28-30); the weekly tier adds
+    # 07-05, the newest of week 27. Only 07-01..07-04 and 07-06 go.
+    assert backup.rotation_victims(names) == [
+        _dump(f"202607{day:02d}-120000") for day in (6, 4, 3, 2, 1)
+    ]
 
 
 def test_rotation_fewer_than_keep_deletes_nothing():
-    assert backup.rotation_victims(_names(5), keep=14) == []
+    assert backup.rotation_victims(_names(5), keep=14, daily=0, weekly=0) == []
 
 
 def test_rotation_exactly_keep_deletes_nothing():
-    assert backup.rotation_victims(_names(14), keep=14) == []
+    assert backup.rotation_victims(_names(14), keep=14, daily=0, weekly=0) == []
 
 
 def test_rotation_ignores_foreign_files():
@@ -186,7 +191,7 @@ def test_rotation_ignores_foreign_files():
         _dump("20260701-120000"),
         _dump("20260702-120000"),
     ]
-    victims = backup.rotation_victims(names, keep=1)
+    victims = backup.rotation_victims(names, keep=1, daily=0, weekly=0)
     # Only the older real dump is a victim; foreign files are untouched.
     assert victims == [_dump("20260701-120000")]
 
@@ -194,7 +199,7 @@ def test_rotation_ignores_foreign_files():
 def test_rotation_ignores_in_progress_part_files():
     # A concurrent backup's .part must never be rotated out from under it.
     names = [_dump("20260701-120000"), _dump("20260702-120000") + ".part"]
-    assert backup.rotation_victims(names, keep=0) == [_dump("20260701-120000")]
+    assert backup.rotation_victims(names, keep=0, daily=0, weekly=0) == [_dump("20260701-120000")]
 
 
 def test_rotation_ages_out_legacy_plaintext_dumps():
@@ -205,7 +210,7 @@ def test_rotation_ages_out_legacy_plaintext_dumps():
         _plain_dump("20260702-120000"),
         _dump("20260703-120000"),
     ]
-    victims = backup.rotation_victims(names, keep=1)
+    victims = backup.rotation_victims(names, keep=1, daily=0, weekly=0)
     assert set(victims) == {
         _plain_dump("20260701-120000"),
         _plain_dump("20260702-120000"),
@@ -219,7 +224,7 @@ def test_rotation_orders_plaintext_and_encrypted_on_one_timeline():
         _dump("20260701-120000"),
         _dump("20260702-120000"),
     ]
-    assert backup.rotation_victims(names, keep=1) == [
+    assert backup.rotation_victims(names, keep=1, daily=0, weekly=0) == [
         _dump("20260702-120000"),
         _dump("20260701-120000"),
     ]
@@ -234,13 +239,103 @@ def test_rotation_handles_duplicate_timestamps_stably():
         _dump("20260701-120000"),  # exact duplicate string
         _dump("20260702-120000"),
     ]
-    victims = backup.rotation_victims(names, keep=1)
+    victims = backup.rotation_victims(names, keep=1, daily=0, weekly=0)
     assert victims == [_dump("20260701-120000"), _dump("20260701-120000")]
 
 
 def test_rotation_keep_zero_deletes_all_real_dumps():
     names = _names(3)
-    assert set(backup.rotation_victims(names, keep=0)) == set(names)
+    assert set(backup.rotation_victims(names, keep=0, daily=0, weekly=0)) == set(names)
+
+
+def test_rotation_restart_loop_keeps_the_pre_incident_history():
+    # The finding: a restart loop writes 14+ dumps in one afternoon. The count
+    # tier alone would then delete every older dump; the day/week tiers keep
+    # the newest dump of each earlier day and week.
+    history = [
+        _dump("20260601-120000"),  # 5 weeks back, but its day still counts
+        _dump("20260615-120000"),
+        _dump("20260622-120000"),
+        _dump("20260630-090000"),
+        _dump("20260630-180000"),  # newest of its day
+    ]
+    burst = [_dump(f"20260706-15{m:02d}00") for m in range(20)]
+    victims = backup.rotation_victims(history + burst)
+    assert set(victims) == {_dump("20260630-090000"), *burst[:6]}
+
+
+def test_rotation_tiers_leave_part_and_foreign_files_alone():
+    names = [_dump(f"202607{day:02d}-120000") + ".part" for day in (1, 2)]
+    names += ["notes.txt", "yasuho-bogus.dump", _dump("20260703-120000")]
+    assert backup.rotation_victims(names, keep=0) == []
+
+
+def _old_rotation_victims(names, keep):
+    # The pre-tier rule: keep the newest ``keep`` and nothing else.
+    dated = sorted(
+        ((ts, n) for n in names if (ts := backup._parse_ts(n))), reverse=True
+    )
+    return [n for _, n in dated[keep:]]
+
+
+def test_rotation_victims_are_a_subset_of_the_old_newest_n_victims():
+    # Property: the tiers only ever ADD keepers, so every name the new rule
+    # deletes, the old newest-N rule deleted too. Seeded for reproducibility.
+    import random
+    from collections import Counter
+
+    rng = random.Random(4242)
+    base = datetime(2026, 1, 1)
+    for _ in range(300):
+        names = [
+            backup.backup_filename(
+                base + timedelta(seconds=rng.randrange(120 * 86400)),
+                rng.choice(backup._KNOWN_SUFFIXES),
+            )
+            for _ in range(rng.randrange(40))
+        ]
+        names += ["notes.txt", _dump("20260101-000000") + ".part"]
+        keep = rng.randrange(16)
+        new = Counter(backup.rotation_victims(names, keep=keep))
+        old = Counter(_old_rotation_victims(names, keep))
+        assert not new - old, (keep, names)
+
+
+# ---------------------------------------------------------------------------
+# startup_backup_due
+# ---------------------------------------------------------------------------
+
+
+def test_startup_backup_due_without_any_dump():
+    assert backup.startup_backup_due(None, datetime(2026, 7, 1, 12, 0, 0))
+
+
+def test_startup_backup_skipped_when_newest_dump_is_recent():
+    newest = datetime(2026, 7, 1, 12, 0, 0)
+    assert backup.BACKUP_STARTUP_MIN_AGE == timedelta(hours=6)
+    assert not backup.startup_backup_due(newest, newest + timedelta(hours=5, minutes=59))
+
+
+def test_startup_backup_due_once_min_age_reached():
+    newest = datetime(2026, 7, 1, 12, 0, 0)
+    assert backup.startup_backup_due(newest, newest + timedelta(hours=6))
+
+
+def test_startup_backup_due_accepts_an_aware_utc_now():
+    # The real caller passes datetime.now(timezone.utc); filename timestamps
+    # are naive UTC. Mixing them must not raise inside the startup task.
+    newest = datetime(2026, 7, 1, 12, 0, 0)
+    recent = datetime(2026, 7, 1, 13, 0, 0, tzinfo=timezone.utc)
+    stale = datetime(2026, 7, 1, 19, 0, 0, tzinfo=timezone.utc)
+    assert not backup.startup_backup_due(newest, recent)
+    assert backup.startup_backup_due(newest, stale)
+
+
+def test_startup_backup_due_when_newest_dump_is_in_the_future():
+    # A clock that jumped back must not suppress startup dumps until it
+    # catches up with the future-dated file.
+    newest = datetime(2026, 7, 1, 12, 0, 0)
+    assert backup.startup_backup_due(newest, newest - timedelta(minutes=1))
 
 
 # ---------------------------------------------------------------------------

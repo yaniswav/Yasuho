@@ -217,15 +217,18 @@ class DataRetention(commands.Cog):
 
         FRESHNESS SEMANTICS (the deliberate choice). Dumps are taken only at
         startup and on demand via ?backup - never on a timer (house rule: no
-        cron/services). A dump's age therefore simply tracks the bot's uptime:
-        a process healthily up for three weeks legitimately has a three-week-old
-        newest dump. An age threshold (e.g. "warn if > 26h") would thus fire on
-        exactly the healthy long-uptime case it is meant to reassure us about -
+        cron/services), and startup skips its dump when the newest one is under
+        backup.BACKUP_STARTUP_MIN_AGE old. A dump's age therefore tracks the
+        bot's uptime: a process healthily up for three weeks legitimately has a
+        three-week-old newest dump. An age threshold (e.g. "warn if > 26h")
+        would thus fire on exactly the healthy long-uptime case it is meant to
+        reassure us about -
         a guaranteed false positive on any well-behaved deployment. The only
         actionable freshness failure is the TOTAL ABSENCE of a dump: the startup
-        dump silently failed, or backups/ was wiped. So absence is the sole
-        freshness condition we warn on. It is a single listdir, so we do it on
-        every tick.
+        dump silently failed, or backups/ was wiped. (A skipped startup dump
+        never trips this: it is skipped only because a recent dump exists.) So
+        absence is the sole freshness condition we warn on. It is a single
+        listdir, so we do it on every tick.
 
         INTEGRITY. verify_backup decrypts the newest dump to a private temp file
         and reads its table of contents with pg_restore --list, touching no
