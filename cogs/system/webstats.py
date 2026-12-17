@@ -692,6 +692,31 @@ class Webstats(commands.Cog):
     async def on_autopost_success(self):
         log.info("Posted server count (%s), shard count (%s)", self.dbl_client.guild_count, self.bot.shard_count)
 
+    # Defining this listener also silences topggpy 1.4's default handler,
+    # which print()s a traceback to stderr unless bot.extra_events has one.
+    # One line per failure, no traceback, never the token (topggpy only sends
+    # it in a request header). HTTP errors log status and reason only: their
+    # str() appends the raw body, an HTML error page during a top.gg outage.
+    @commands.Cog.listener()
+    async def on_autopost_error(self, exc):
+        if isinstance(exc, topgg.errors.HTTPException):
+            what = f"HTTP {exc.response.status} {exc.response.reason}"
+        else:
+            what = f"{type(exc).__name__}: {exc}"
+        if isinstance(exc, topgg.errors.Unauthorized):
+            # _auto_post re-raises Unauthorized, which ends its loop for good.
+            log.error(
+                "top.gg token rejected (%s); autopost stopped until restart "
+                "with a fixed [WebsiteTokens] topGG token", what,
+            )
+        elif isinstance(exc, topgg.errors.Forbidden):
+            log.error(
+                "top.gg token rejected (%s); fix [WebsiteTokens] topGG, "
+                "autopost keeps retrying", what,
+            )
+        else:
+            log.warning("top.gg autopost failed (%s)", what)
+
     @commands.Cog.listener()
     async def on_dbl_vote(self, data):
         # NEITHER BRANCH DUMPS THE PAYLOAD, and that is the whole point of this

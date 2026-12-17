@@ -18,8 +18,11 @@ import sys
 import time
 import types
 
+import discord
+import topgg
 from aiohttp.http_exceptions import BadHttpMessage
 from aiohttp.test_utils import TestClient, TestServer
+from discord.ext import commands
 
 from cogs.system import webstats
 from cogs.system.webstats import (
@@ -1055,3 +1058,92 @@ async def test_health_stays_outside_the_limiter_with_trusted_proxies(monkeypatch
         assert resp.status == 401
     finally:
         await client.close()
+
+
+# --- top.gg autopost errors ---------------------------------------------------
+
+TOPGG_TOKEN = "topgg-token-must-not-leak"
+
+
+def _topgg_http_error(cls, status, reason):
+    resp = types.SimpleNamespace(status=status, reason=reason)
+    return cls(resp, {"error": reason})
+
+
+async def test_autopost_401_logs_one_error_saying_autopost_stopped(monkeypatch, caplog):
+    cog = _health_cog(monkeypatch)
+    exc = _topgg_http_error(topgg.errors.Unauthorized, 401, "Unauthorized")
+    with caplog.at_level(logging.WARNING, logger="cogs.system.webstats"):
+        await cog.on_autopost_error(exc)
+    [rec] = caplog.records
+    assert rec.levelno == logging.ERROR
+    assert "token rejected" in rec.getMessage()
+    assert "autopost stopped" in rec.getMessage()
+    assert rec.exc_info is None
+
+
+async def test_autopost_403_logs_one_error(monkeypatch, caplog):
+    cog = _health_cog(monkeypatch)
+    exc = _topgg_http_error(topgg.errors.Forbidden, 403, "Forbidden")
+    with caplog.at_level(logging.WARNING, logger="cogs.system.webstats"):
+        await cog.on_autopost_error(exc)
+    [rec] = caplog.records
+    assert rec.levelno == logging.ERROR
+    assert "token rejected" in rec.getMessage()
+
+
+async def test_autopost_other_failure_logs_one_warning(monkeypatch, caplog):
+    cog = _health_cog(monkeypatch)
+    exc = _topgg_http_error(topgg.errors.ServerError, 503, "Service Unavailable")
+    with caplog.at_level(logging.WARNING, logger="cogs.system.webstats"):
+        await cog.on_autopost_error(exc)
+    [rec] = caplog.records
+    assert rec.levelno == logging.WARNING
+    assert "503 Service Unavailable" in rec.getMessage()
+
+
+async def test_autopost_http_error_does_not_log_the_response_body(monkeypatch, caplog):
+    cog = _health_cog(monkeypatch)
+    resp = types.SimpleNamespace(status=502, reason="Bad Gateway")
+    body = "<html>\n<head><title>502</title></head>\n" + "x" * 5000 + "\n</html>"
+    exc = topgg.errors.ServerError(resp, body)
+    with caplog.at_level(logging.WARNING, logger="cogs.system.webstats"):
+        await cog.on_autopost_error(exc)
+    [rec] = caplog.records
+    assert "502 Bad Gateway" in rec.getMessage()
+    assert "\n" not in rec.getMessage()
+    assert "<html>" not in rec.getMessage()
+    assert len(rec.getMessage()) < 200
+
+
+async def test_autopost_non_http_failure_logs_type_and_message(monkeypatch, caplog):
+    cog = _health_cog(monkeypatch)
+    with caplog.at_level(logging.WARNING, logger="cogs.system.webstats"):
+        await cog.on_autopost_error(OSError("Cannot connect to host top.gg:443"))
+    [rec] = caplog.records
+    assert rec.levelno == logging.WARNING
+    assert "OSError: Cannot connect to host top.gg:443" in rec.getMessage()
+
+
+async def test_autopost_errors_never_log_the_token(monkeypatch, caplog):
+    cog = _health_cog(monkeypatch)
+    cog.dbl_token = TOPGG_TOKEN
+    with caplog.at_level(logging.DEBUG, logger="cogs.system.webstats"):
+        for exc in (
+            _topgg_http_error(topgg.errors.Unauthorized, 401, "Unauthorized"),
+            _topgg_http_error(topgg.errors.Forbidden, 403, "Forbidden"),
+            OSError("Cannot connect to host top.gg:443"),
+        ):
+            await cog.on_autopost_error(exc)
+    assert caplog.records
+    assert all(TOPGG_TOKEN not in r.getMessage() for r in caplog.records)
+
+
+async def test_listener_suppresses_topggpy_stderr_fallback(monkeypatch, capsys):
+    monkeypatch.setattr(webstats, "TOP_GG_TOKEN", None)
+    bot = commands.Bot(command_prefix="!", intents=discord.Intents.none())
+    await bot.add_cog(webstats.Webstats(bot))
+    assert bot.extra_events.get("on_autopost_error")
+    fake_client = types.SimpleNamespace(bot=bot)
+    await topgg.DBLClient.on_autopost_error(fake_client, RuntimeError("boom"))
+    assert capsys.readouterr().err == ""
