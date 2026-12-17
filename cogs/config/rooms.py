@@ -432,7 +432,25 @@ class TemporaryRooms(commands.Cog):
             overwrite = channel.overwrites_for(member)
             overwrite.manage_channels = None
             overwrite.move_members = None
-            await channel.set_permissions(member, overwrite=overwrite)
+            if not isinstance(member, discord.Object):
+                try:
+                    await channel.set_permissions(member, overwrite=overwrite)
+                    return
+                except discord.HTTPException:
+                    if isinstance(member, discord.Member):
+                        raise
+                    # A User who left the guild: Discord may refuse a member
+                    # overwrite for a non-member, so try the rewrite below.
+            # set_permissions rejects a bare Object, but edit(overwrites=...)
+            # keys it by id like the channel does (last resort: it rewrites
+            # every overwrite of the channel from the cached copy).
+            overwrites = {
+                target: ow
+                for target, ow in channel.overwrites.items()
+                if target.id != member.id
+            }
+            overwrites[member] = overwrite
+            await channel.edit(overwrites=overwrites)
         except discord.HTTPException:
             log.debug("Could not revoke room owner perms", exc_info=True)
 
@@ -441,12 +459,14 @@ class TemporaryRooms(commands.Cog):
 
         The channel-backed source of truth: whichever member holds an explicit
         ``manage_channels`` grant owns the room. Roles are ignored - only member
-        overwrites can mark ownership.
+        overwrites can mark ownership. A member missing from the cache (e.g.
+        after a restart) comes back as a ``discord.Object`` and still counts.
         """
         pairs = [
             (target.id, overwrite.manage_channels)
             for target, overwrite in channel.overwrites.items()
             if isinstance(target, discord.Member)
+            or (isinstance(target, discord.Object) and target.type is not discord.Role)
         ]
         return owner_from_overwrites(pairs)
 
@@ -468,6 +488,22 @@ class TemporaryRooms(commands.Cog):
                 self._room_owners[channel_id] = owner_id
         return owner_id
 
+    async def _previous_owner(self, guild, user_id):
+        """The previous owner as something set_permissions takes, cached or not.
+
+        After a restart (no chunking) they may be in neither cache: a User
+        from the API still targets their overwrite on its own endpoint. Only a
+        user the API no longer knows comes back as an Object, which
+        _revoke_room_owner handles by rewriting the channel's overwrites.
+        """
+        found = guild.get_member(user_id) or self.bot.get_user(user_id)
+        if found is not None:
+            return found
+        try:
+            return await self.bot.fetch_user(user_id)
+        except discord.HTTPException:
+            return discord.Object(user_id, type=discord.Member)
+
     async def _transfer_room(self, channel, member):
         """Move room ownership to ``member`` on both the channel and the cache.
 
@@ -476,9 +512,9 @@ class TemporaryRooms(commands.Cog):
         """
         prev_id = self._owner_of(channel.id)
         if prev_id is not None and prev_id != member.id:
-            prev = channel.guild.get_member(prev_id)
-            if prev is not None:
-                await self._revoke_room_owner(channel, prev)
+            await self._revoke_room_owner(
+                channel, await self._previous_owner(channel.guild, prev_id)
+            )
         self._room_owners[channel.id] = member.id
         await self._grant_room_owner(channel, member)
 

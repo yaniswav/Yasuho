@@ -26,6 +26,7 @@ per-guild writers that mutate it from three other modules.
 import asyncio
 import types
 
+import discord
 import pytest
 
 from cogs.config import rooms
@@ -544,3 +545,180 @@ async def test_a_refused_owner_saves_nothing():
     select._values = ["5"]
     await select.callback(_FakeInteraction(OWNER_A))
     assert cog.remembered == []
+
+
+# ---------------------------------------------------------------------------
+# Ownership transfer when the previous owner is not in the member cache.
+#
+# After a restart (no guild chunking) an owner who already left the room is not
+# cached, so ``channel.overwrites`` keys their grant by a ``discord.Object``.
+# The owner lookup used to skip those targets and the transfer only revoked a
+# cached ``discord.Member``, leaving two ``manage_channels`` holders.
+# ---------------------------------------------------------------------------
+
+OLD_OWNER = 501
+CLAIMER = 502
+
+
+class _CachedMember(discord.Member):
+    def __init__(self, user_id):
+        self._user = types.SimpleNamespace(id=user_id)
+
+    def __hash__(self):
+        return hash(self.id)
+
+
+class _OwnedChannel(discord.VoiceChannel):
+    """A room whose overwrites are keyed the way discord.py 2.x keys them."""
+
+    def __init__(self, overwrites, cached=()):
+        self.id = 77
+        self._ows = dict(overwrites)
+        self.permissions_set = []
+        self.edited = []
+        members = {m.id: m for m in cached}
+        self.guild = types.SimpleNamespace(get_member=members.get)
+
+    @property
+    def overwrites(self):
+        return dict(self._ows)
+
+    def overwrites_for(self, target):
+        for key, ow in self._ows.items():
+            if key.id == target.id:
+                return discord.PermissionOverwrite(**dict(ow))
+        return discord.PermissionOverwrite()
+
+    async def set_permissions(self, target, overwrite=None):
+        if not isinstance(target, (discord.Member, discord.User, discord.Role)):
+            raise ValueError("target parameter must be either Member or Role")
+        self.permissions_set.append((target.id, overwrite))
+        self._ows = {k: v for k, v in self._ows.items() if k.id != target.id}
+        self._ows[target] = overwrite
+
+    async def edit(self, *, overwrites):
+        self.edited.append(overwrites)
+        self._ows = dict(overwrites)
+
+
+def _owner_grant():
+    return discord.PermissionOverwrite(connect=True, manage_channels=True, move_members=True)
+
+
+class _FetchedUser(discord.User):
+    def __init__(self, user_id):
+        self.id = user_id
+
+    def __hash__(self):
+        return hash(self.id)
+
+
+def _rooms_cog(channel, fetchable=()):
+    cog = rooms.TemporaryRooms.__new__(rooms.TemporaryRooms)
+    cog._room_owners = {}
+
+    async def fetch_user(user_id):
+        if user_id in fetchable:
+            return _FetchedUser(user_id)
+        raise discord.NotFound(types.SimpleNamespace(status=404, reason="Not Found"), "")
+
+    cog.bot = types.SimpleNamespace(
+        get_channel={channel.id: channel}.get,
+        get_user=lambda _id: None,
+        fetch_user=fetch_user,
+    )
+    return cog
+
+
+def _owners(channel):
+    return sorted(
+        target.id for target, ow in channel.overwrites.items() if ow.manage_channels is True
+    )
+
+
+async def test_transfer_revokes_a_cached_previous_owner():
+    old = _CachedMember(OLD_OWNER)
+    channel = _OwnedChannel({old: _owner_grant()}, cached=[old])
+    cog = _rooms_cog(channel)
+    cog._room_owners[channel.id] = OLD_OWNER
+
+    await cog._transfer_room(channel, _CachedMember(CLAIMER))
+
+    assert _owners(channel) == [CLAIMER]
+    assert channel.overwrites_for(old).connect is True
+    assert channel.edited == []
+
+
+def test_owner_lookup_sees_an_uncached_member_overwrite():
+    role = discord.Object(9, type=discord.Role)
+    channel = _OwnedChannel(
+        {
+            role: discord.PermissionOverwrite(manage_channels=True),
+            discord.Object(OLD_OWNER, type=discord.User): _owner_grant(),
+        }
+    )
+    assert _rooms_cog(channel)._owner_from_channel(channel) == OLD_OWNER
+
+
+async def test_transfer_revokes_an_uncached_owner_through_their_own_overwrite():
+    everyone = discord.Object(1, type=discord.Role)
+    old = discord.Object(OLD_OWNER, type=discord.User)
+    channel = _OwnedChannel(
+        {everyone: discord.PermissionOverwrite(connect=False), old: _owner_grant()}
+    )
+    cog = _rooms_cog(channel, fetchable={OLD_OWNER})
+
+    await cog._transfer_room(channel, _CachedMember(CLAIMER))
+
+    # Fetched from the API: per-target endpoint, no whole-channel rewrite.
+    assert channel.edited == []
+    assert _owners(channel) == [CLAIMER]
+    assert channel.overwrites_for(old).connect is True
+    assert channel.overwrites_for(everyone).connect is False
+
+
+async def test_transfer_revokes_an_unresolvable_previous_owner():
+    everyone = discord.Object(1, type=discord.Role)
+    old = discord.Object(OLD_OWNER, type=discord.User)
+    channel = _OwnedChannel(
+        {everyone: discord.PermissionOverwrite(connect=False), old: _owner_grant()}
+    )
+    cog = _rooms_cog(channel)  # empty cache: owner read off the channel
+
+    await cog._transfer_room(channel, _CachedMember(CLAIMER))
+
+    assert _owners(channel) == [CLAIMER]
+    assert channel.overwrites_for(old).connect is True
+    assert channel.overwrites_for(everyone).connect is False
+    assert cog._owner_from_channel(channel) == CLAIMER
+
+
+async def test_transfer_without_a_previous_owner_only_grants():
+    channel = _OwnedChannel({})
+    cog = _rooms_cog(channel)
+
+    await cog._transfer_room(channel, _CachedMember(CLAIMER))
+
+    assert _owners(channel) == [CLAIMER]
+    assert [target_id for target_id, _ in channel.permissions_set] == [CLAIMER]
+    assert channel.edited == []
+
+
+class _RefusingChannel(_OwnedChannel):
+    async def set_permissions(self, target, overwrite=None):
+        if isinstance(target, discord.User) and not isinstance(target, discord.Member):
+            raise discord.HTTPException(
+                types.SimpleNamespace(status=400, reason="Bad Request"), "not a member"
+            )
+        await super().set_permissions(target, overwrite=overwrite)
+
+
+async def test_a_refused_overwrite_for_a_departed_owner_falls_back_to_a_rewrite():
+    old = discord.Object(OLD_OWNER, type=discord.User)
+    channel = _RefusingChannel({old: _owner_grant()})
+    cog = _rooms_cog(channel, fetchable={OLD_OWNER})
+
+    await cog._transfer_room(channel, _CachedMember(CLAIMER))
+
+    assert len(channel.edited) == 1
+    assert _owners(channel) == [CLAIMER]

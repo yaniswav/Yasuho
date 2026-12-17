@@ -616,6 +616,13 @@ class RoomControlView(LocaleLayoutView):
                 interaction, _("Join the room first to claim it.")
             )
             return
+        # The transfer can take several requests (an uncached previous owner
+        # is fetched, then revoked): acknowledge first so the 3-second token
+        # does not expire; the reply below then goes out as a follow-up.
+        try:
+            await interaction.response.defer()
+        except discord.HTTPException:
+            pass
         # Move the channel-backed ownership marker to the claimer.
         await self.cog._transfer_room(channel, interaction.user)
         await interactions.reply(
