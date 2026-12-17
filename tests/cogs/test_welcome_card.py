@@ -88,10 +88,19 @@ def _golden_avatar():
     return buf.getvalue()
 
 
-def test_default_welcome_render_matches_the_golden_hash():
+def _pixel_digest(rendered):
+    with Image.open(io.BytesIO(rendered)) as img:
+        header = f"{img.size[0]}x{img.size[1]} {img.mode}\n".encode()
+        return hashlib.sha256(header + img.convert("RGBA").tobytes()).hexdigest()
+
+
+def test_default_welcome_render_matches_the_golden_pixels():
+    # Hashes the decoded pixels (plus size and mode), not the PNG bytes: the
+    # encoded stream is not part of the contract, and the pixels were identical
+    # across every Pillow/FreeType/zlib build we tried.
     out = render_card(_golden_avatar(), "Yasuho", 42, (30, 40, 50)).getvalue()
-    assert hashlib.sha256(out).hexdigest() == (
-        "166e66051060b6cb8faa3f95403783df3ba812398314f20d104b70c0c58e0725"
+    assert _pixel_digest(out) == (
+        "51072bb79ba6756b6cfa7350eb6fac856a0d789b26b72ffb574225ddc0b32266"
     )
 
 

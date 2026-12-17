@@ -37,17 +37,25 @@ from cogs.community.leveling.leveling import Leveling
 
 _CARD_ARGS = ("Yasuho Hirose", 12, 3, 15000, 14400, 16900, (88, 101, 242))
 
-# SHA-256 of the stock card rendered from _avatar() + _CARD_ARGS. Captured by
-# rendering the PRE-RC1 implementation (git HEAD before this lot) and the
-# post-RC1 one side by side: identical, 12865 bytes. It pins the DEFAULT path -
-# if a future edit shifts the layout, recolours the panel or leaks the custom
-# background's contrast scrim into the no-config path, this is what catches it.
-# Pillow is pinned (requirements.lock: pillow==12.3.0) and the font is bundled,
-# so the value is stable; a deliberate card redesign regenerates it in the same
+# SHA-256 of the stock card's decoded pixels (size, mode, RGBA bytes) rendered
+# from _avatar() + _CARD_ARGS. It pins the DEFAULT path - if a future edit
+# shifts the layout, recolours the panel or leaks the custom background's
+# contrast scrim into the no-config path, this is what catches it. It hashes
+# pixels rather than the PNG file because the encoded bytes are not part of the
+# contract: a hash of them, captured elsewhere, matched no environment we could
+# reproduce, while the decoded pixels were identical across Pillow 11.2.1 to
+# 13.0.0, FreeType 2.13.3 to 2.14.3 and zlib 1.3.1/1.3.2 (glibc and musl). The
+# font is bundled; a deliberate card redesign regenerates the value in the same
 # commit that changes the render.
-_STOCK_CARD_SHA256 = (
-    "283c72f944c86d95ff24fd6de7ad5a5b33b0b9583fc49a29e417adc23608049c"
+_STOCK_CARD_PIXELS_SHA256 = (
+    "5da77b7b9a135ae4738bd7e505caf66f643d36fa638da1f3f8287d79b6ae4801"
 )
+
+
+def _pixel_digest(rendered):
+    with Image.open(io.BytesIO(rendered)) as image:
+        header = f"{image.size[0]}x{image.size[1]} {image.mode}\n".encode()
+        return hashlib.sha256(header + image.convert("RGBA").tobytes()).hexdigest()
 
 
 def _avatar():
@@ -220,12 +228,12 @@ async def test_style_cache_is_bounded():
 
 
 # ---------------------------------------------------------------------------
-# Default render: byte-for-byte unchanged.
+# Default render: pixel-for-pixel unchanged.
 # ---------------------------------------------------------------------------
 
 
-def test_default_render_matches_the_pre_rc1_golden_hash():
-    assert hashlib.sha256(_render()).hexdigest() == _STOCK_CARD_SHA256
+def test_default_render_matches_the_golden_pixels():
+    assert _pixel_digest(_render()) == _STOCK_CARD_PIXELS_SHA256
 
 
 def test_default_render_never_touches_the_background_painter(monkeypatch):
@@ -235,13 +243,13 @@ def test_default_render_never_touches_the_background_painter(monkeypatch):
         raise AssertionError("_paint_background must not run without a background")
 
     monkeypatch.setattr(Leveling, "_paint_background", staticmethod(_boom))
-    assert hashlib.sha256(_render()).hexdigest() == _STOCK_CARD_SHA256
+    assert _pixel_digest(_render()) == _STOCK_CARD_PIXELS_SHA256
 
 
 def test_corrupt_stored_background_falls_back_to_the_stock_card():
     """A member's /rank must survive an undecodable row, not error out."""
     rendered = _render(background=b"this is not a webp file")
-    assert hashlib.sha256(rendered).hexdigest() == _STOCK_CARD_SHA256
+    assert _pixel_digest(rendered) == _STOCK_CARD_PIXELS_SHA256
 
 
 # ---------------------------------------------------------------------------
