@@ -185,6 +185,17 @@ def test_case_embed_basic_fields():
     assert _field(embed, "Expires") is None
 
 
+def test_case_embed_clips_a_reason_past_the_field_limit():
+    """A case stored before the input cap can carry a longer reason; past 1024
+    Discord rejects the whole embed, so ?case and the mod-log would fail."""
+    embed = modactions.case_embed(
+        3, "ban", _FakeTarget(1), _FakeModerator(2), "r" * 3000
+    )
+    value = _field(embed, "Reason").value
+    assert len(value) <= 1024
+    assert value.endswith("r...")
+
+
 def test_case_embed_default_reason():
     target = _FakeTarget(1)
     moderator = _FakeModerator(2)

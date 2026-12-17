@@ -383,3 +383,81 @@ async def test_resolve_guild_members_marks_a_failed_chunk_unresolved():
 
     assert found == {}
     assert unresolved == {1, 2, 3}
+
+
+# ---------------------------------------------------------------------------
+# Over-long reasons are refused before the action, not after it
+# ---------------------------------------------------------------------------
+_LONG_REASON = "x" * (modchecks.MAX_REASON_LENGTH + 1)
+
+
+async def test_ban_refuses_an_over_long_reason_before_banning(fake_pool):
+    """The case embed's reason field is capped at 1024 by Discord; checked any
+    later, the ban and the case already exist when the embed send fails."""
+    fake_pool.fetchrow_return = {"case_number": 1}
+    guild = _Guild(cached=(), server_side=())
+    ctx = _Ctx(_author(top_pos=10), guild)
+
+    await moderation.Moderation._ban.callback(
+        _cog(fake_pool), ctx, _User(42), reason=_LONG_REASON
+    )
+
+    assert guild.bans == []
+    assert fake_pool.calls == []
+    assert "too long" in _last_text(ctx)
+
+
+async def test_kick_refuses_an_over_long_reason_before_kicking(fake_pool):
+    fake_pool.fetchrow_return = {"case_number": 1}
+    junior = _Member(2, top_pos=5)
+    guild = _Guild(cached=(junior,), server_side=(junior,))
+    ctx = _Ctx(_author(top_pos=10), guild)
+
+    await moderation.Moderation._kick.callback(
+        _cog(fake_pool), ctx, _User(2), reason=_LONG_REASON
+    )
+
+    assert guild.kicks == []
+    assert fake_pool.calls == []
+    assert "too long" in _last_text(ctx)
+
+
+async def test_massban_refuses_an_over_long_reason_before_banning(fake_pool):
+    guild = _Guild(cached=(), server_side=())
+    ctx = _Ctx(_author(top_pos=10), guild)
+
+    await _run_massban(_cog(fake_pool), ctx, [42], reason=_LONG_REASON)
+
+    assert guild.bulk_ban_lots == []
+    assert "too long" in _last_text(ctx)
+
+
+async def test_a_reason_at_the_cap_is_still_accepted(fake_pool):
+    fake_pool.fetchrow_return = {"case_number": 1}
+    guild = _Guild(cached=(), server_side=())
+    ctx = _Ctx(_author(top_pos=10), guild)
+
+    await moderation.Moderation._ban.callback(
+        _cog(fake_pool),
+        ctx,
+        _User(42),
+        reason="x" * modchecks.MAX_REASON_LENGTH,
+    )
+
+    assert guild.bans == [42]
+
+
+async def test_reason_edit_refuses_an_over_long_reason_before_updating(
+    fake_pool,
+):
+    """?reason N <text> runs its UPDATE before the case embed is sent, so an
+    over-long reason would be stored and then fail to render."""
+    ctx = _Ctx(_author(top_pos=10), _Guild())
+    ctx.interaction = None
+
+    await moderation.Moderation.reason.callback(
+        _cog(fake_pool), ctx, 4, new_reason=_LONG_REASON
+    )
+
+    assert fake_pool.calls == []
+    assert "too long" in _last_text(ctx)

@@ -30,6 +30,21 @@ log = logging.getLogger(__name__)
 # request by Discord; discord.py clamps ``limit`` to 100 as well.
 MEMBER_QUERY_CHUNK = 100
 
+# The longest moderation reason accepted. The case embed shows the reason in a
+# field Discord caps at 1024 characters, and the case is written BEFORE that
+# embed is sent - so the bound is checked up front, before any action.
+MAX_REASON_LENGTH = 1000
+
+
+def reason_error(reason):
+    """A user-facing refusal when ``reason`` is over the cap, else None."""
+
+    if reason is not None and len(reason) > MAX_REASON_LENGTH:
+        return _(
+            "That reason is too long - keep it to {limit} characters or fewer."
+        ).format(limit=MAX_REASON_LENGTH)
+    return None
+
 
 def _unverifiable_error():
     """The fail-closed reason used when a target's rank cannot be established."""

@@ -273,3 +273,44 @@ async def test_remove_button_allows_target_who_left(fake_pool, make_interaction)
 
     assert len(fake_pool.calls) == 1
     assert len(view.cog.bot.modlog.posts) == 1
+
+
+# ---------------------------------------------------------------------------
+# Reason length: refused at input, clipped in the list
+# ---------------------------------------------------------------------------
+async def test_warn_refuses_an_over_long_reason_before_recording(fake_pool):
+    from tools import modchecks
+
+    guild = _Guild()
+    target = _Member(2, top_pos=5)
+    ctx = _Ctx(_Member(1, top_pos=20), guild)
+    cog = Warns(_Bot(fake_pool))
+
+    await Warns.warn.callback(
+        cog, ctx, target, reason="x" * (modchecks.MAX_REASON_LENGTH + 1)
+    )
+
+    assert fake_pool.calls == []
+    assert "too long" in ctx.sent[-1][0][0]
+
+
+def _long_warn(case_number, length):
+    return Record(
+        case_number=case_number,
+        reason="w" * length,
+        moderator_id=7,
+        created_at=datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc),
+    )
+
+
+async def test_warnings_list_clips_long_reasons_to_fit_the_embed(fake_pool):
+    """Ten reasons near the input cap, or one long legacy row, would overrun
+    the 4096-character description and break the whole page."""
+    warns = [_long_warn(i, 1000) for i in range(1, 10)] + [_long_warn(10, 5000)]
+    member = _Member(2, top_pos=5)
+    view = WarningsView(Warns(_Bot(fake_pool)), _Guild(), member, warns, 1)
+
+    description = view.embed().description
+
+    assert len(description) <= 4096
+    assert description.count("w...") == 10

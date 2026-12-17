@@ -106,8 +106,10 @@ class ReasonEditModal(LocaleModal):
         self.reason_input = discord.ui.TextInput(
             style=discord.TextStyle.paragraph,
             required=True,
-            max_length=500,
-            default=row["reason"] or "",
+            max_length=modchecks.MAX_REASON_LENGTH,
+            # Older cases may hold a longer reason; a default past max_length
+            # makes Discord reject the whole modal.
+            default=(row["reason"] or "")[: modchecks.MAX_REASON_LENGTH],
         )
         self.add_item(
             discord.ui.Label(
@@ -333,6 +335,10 @@ class Moderation(commands.Cog):
         if reason is None:
             reason = "No reason specified"
 
+        err = modchecks.reason_error(reason)
+        if err:
+            return await ctx.send(err, delete_after=10)
+
         # ``discord.User`` means the target may not be in the member cache
         # (chunk_guilds_at_startup=False), and a cache miss is NOT proof they
         # left: resolve first, refuse if their rank stays unknown.
@@ -491,6 +497,10 @@ class Moderation(commands.Cog):
         if reason is None:
             reason = "No reason specified"
 
+        err = modchecks.reason_error(reason)
+        if err:
+            return await ctx.send(err, delete_after=10)
+
         # Resolve before deciding: on a ``discord.User`` an uncached member used
         # to fall through the guard entirely, so a mod could ban staff above them
         # simply because nobody had spoken to that staffer recently.
@@ -559,6 +569,10 @@ class Moderation(commands.Cog):
         if reason is None:
             reason = "No reason specified"
 
+        err = modchecks.reason_error(reason)
+        if err:
+            return await ctx.send(err, delete_after=10)
+
         # Suppress the ModLog unban listener so this bot unban is logged once
         # (the case embed below), not twice.
         modactions.funnel_suppress(self.bot, ctx.guild.id, target.id, "unban")
@@ -603,6 +617,10 @@ class Moderation(commands.Cog):
         reason: str = None,
     ):
         """Temporarily bans a member for the given duration."""
+
+        err = modchecks.reason_error(reason)
+        if err:
+            return await ctx.send(err, delete_after=10)
 
         # ``discord.User`` again: resolve the target so an uncached staffer is
         # not silently exempt from the rank comparison.
@@ -718,6 +736,10 @@ class Moderation(commands.Cog):
 
         if reason is None:
             reason = "No reason specified"
+
+        err = modchecks.reason_error(reason)
+        if err:
+            return await ctx.send(err, delete_after=10)
 
         confirm = discord.Embed(
             title=_("Confirm mass ban"),
@@ -1017,6 +1039,10 @@ class Moderation(commands.Cog):
 
         if reason is None:
             reason = "No reason specified"
+
+        err = modchecks.reason_error(reason)
+        if err:
+            return await ctx.send(err, delete_after=10)
 
         err = modchecks.hierarchy_error(ctx, user)
         if err:
@@ -1438,6 +1464,10 @@ class Moderation(commands.Cog):
         # Text path with no reason: nothing to update, show usage.
         if new_reason is None:
             return await ctx.send_help(ctx.command)
+
+        err = modchecks.reason_error(new_reason)
+        if err:
+            return await ctx.send(err, delete_after=10)
 
         row = await self.bot.db_pool.fetchrow(
             "UPDATE cases SET reason = $3 "

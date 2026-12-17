@@ -51,6 +51,8 @@ from tools.views import AuthorView
 log = logging.getLogger(__name__)
 
 WARN_HISTORY_CAP = 100
+# Characters of each reason shown in the /warnings list (ten rows a page).
+WARN_LIST_REASON_LIMIT = 300
 
 
 class WarningsView(AuthorView):
@@ -107,6 +109,10 @@ class WarningsView(AuthorView):
             lines = []
             for warn in page:
                 reason = warn["reason"] or _("*No reason provided*")
+                # Ten full reasons would overrun the 4096-character embed
+                # description, so each row shows the start of its reason.
+                if len(reason) > WARN_LIST_REASON_LIMIT:
+                    reason = reason[: WARN_LIST_REASON_LIMIT - 3] + "..."
                 when = discord.utils.format_dt(warn["created_at"], "R")
                 lines.append(
                     _("**Case #{case}** - {reason}\nby {mod} - {when}").format(
@@ -332,6 +338,10 @@ class Warns(commands.Cog):
 
         if member is None:
             return await ctx.send_help(ctx.command)
+
+        err = modchecks.reason_error(reason)
+        if err:
+            return await ctx.send(err, delete_after=10)
 
         err = modchecks.hierarchy_error(ctx, member)
         if err:

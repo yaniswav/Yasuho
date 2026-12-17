@@ -257,6 +257,9 @@ async def apply_escalation_action(bot, guild, member, rule):
         return False
 
 
+EMBED_FIELD_LIMIT = 1024
+
+
 def case_embed(case_number, action, target, moderator, reason, expires=None):
     """A consistent, colour-coded embed for a moderation action."""
 
@@ -271,6 +274,11 @@ def case_embed(case_number, action, target, moderator, reason, expires=None):
         embed.set_thumbnail(url=avatar)
     embed.add_field(name="User", value=f"{target.mention} (`{target.id}`)")
     embed.add_field(name="Moderator", value=moderator.mention)
+    # New reasons are capped at input (modchecks.reason_error), but a stored
+    # one can predate the cap, and an embed field over 1024 characters makes
+    # Discord reject the whole embed.
+    if reason and len(reason) > EMBED_FIELD_LIMIT:
+        reason = reason[: EMBED_FIELD_LIMIT - 3] + "..."
     embed.add_field(
         name="Reason", value=reason or "*No reason provided*", inline=False
     )
