@@ -132,10 +132,12 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import re
 import secrets
 import shutil
 import signal
 import tempfile
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from urllib.parse import unquote, urlsplit
@@ -208,6 +210,19 @@ DUMP_TIMEOUT_SECONDS = 30 * 60
 # A few minutes is generous headroom while still catching a process that is
 # truly stuck (e.g. blocked on a slow or stale filesystem).
 VERIFY_LIST_TIMEOUT_SECONDS = 5 * 60
+
+# A hard kill (docker stop, OOM, SIGKILL) skips every except/finally, so an
+# interrupted run_backup leaves its ``.part`` and an interrupted verify_backup
+# leaves its decrypted ``.verify-XXXXXXXX`` copy behind for good. sweep_orphans
+# removes them once they are older (by mtime) than this. It must stay strictly
+# above the longest a LIVE run can leave its file untouched - a whole dump
+# (DUMP_TIMEOUT_SECONDS), or a whole decrypt followed by pg_restore --list -
+# so a dump still running in the background at startup is never swept.
+ORPHAN_MIN_AGE_SECONDS = 2 * DUMP_TIMEOUT_SECONDS
+
+# tempfile.mkstemp(prefix=".verify-") names: the prefix plus eight characters
+# from tempfile's own alphabet, no suffix.
+_VERIFY_TEMP_RE = re.compile(r"\.verify-[a-z0-9_]{8}")
 
 
 class BackupKeyError(RuntimeError):
@@ -509,6 +524,29 @@ def startup_backup_due(
     return age < timedelta(0) or age >= min_age
 
 
+def orphan_victims(
+    entries, now: float, min_age: float = ORPHAN_MIN_AGE_SECONDS
+) -> list[str]:
+    """Return the names of leftover temp files to delete, sorted.
+
+    ``entries`` are ``(name, mtime)`` pairs for the regular files of the
+    backups dir; ``now`` is a ``time.time()``-style timestamp. A name qualifies
+    only if it is exactly a shape this module creates - a dump name plus
+    ``.part``, or a verify_backup temp file - AND its mtime is more than
+    ``min_age`` seconds old. Finished dumps, foreign files and anything young
+    enough to belong to a run still in progress are never returned.
+    """
+    victims = []
+    for name, mtime in entries:
+        if name.endswith(_PART_SUFFIX):
+            ours = _parse_ts(name[: -len(_PART_SUFFIX)]) is not None
+        else:
+            ours = _VERIFY_TEMP_RE.fullmatch(name) is not None
+        if ours and now - mtime > min_age:
+            victims.append(name)
+    return sorted(victims)
+
+
 def newest_dump(existing_names) -> tuple[datetime, str] | None:
     """Return ``(timestamp, name)`` of the newest recognised dump, or None.
 
@@ -776,6 +814,8 @@ async def verify_backup(path: str, *, key_path: str | None = None) -> VerifyResu
     if enc is None:
         return await _pg_restore_list(path)  # legacy plaintext dump
 
+    # A verify killed mid-decrypt left its plaintext copy here: clear it first.
+    sweep_orphans(os.path.dirname(os.path.abspath(path)))
     floor = _check_size_floor(path)
     if not floor.ok:
         return floor
@@ -895,6 +935,7 @@ async def run_backup(
         os.chmod(backups_dir, 0o700)
     except OSError as exc:
         return BackupResult(ok=False, error=f"cannot create backups dir: {exc}")
+    sweep_orphans(backups_dir)
 
     # datetime.now(timezone.utc) is the non-deprecated equivalent of
     # datetime.utcnow(): backup_filename formats only the Y/M/D/H/M/S fields,
@@ -1047,6 +1088,33 @@ def _fsync_dir(path: str) -> None:
         pass
     finally:
         os.close(fd)
+
+
+def sweep_orphans(backups_dir: str) -> int:
+    """Delete stale ``.part`` / ``.verify-*`` leftovers; return how many went.
+
+    Best-effort and never raises: an unreadable directory or a file that
+    vanishes mid-sweep just counts as nothing removed. See orphan_victims.
+    """
+    entries = []
+    try:
+        with os.scandir(backups_dir) as it:
+            for entry in it:
+                try:
+                    if entry.is_file(follow_symlinks=False):
+                        entries.append(
+                            (entry.name, entry.stat(follow_symlinks=False).st_mtime)
+                        )
+                except OSError:
+                    continue
+    except OSError:
+        return 0
+    removed = 0
+    for name in orphan_victims(entries, time.time()):
+        if _safe_unlink(os.path.join(backups_dir, name)):
+            log.warning("backup: removed leftover %s from an interrupted run", name)
+            removed += 1
+    return removed
 
 
 def _safe_unlink(path: str) -> bool:

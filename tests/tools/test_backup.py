@@ -12,6 +12,7 @@ import os
 import shutil
 import signal
 import subprocess
+import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -456,6 +457,125 @@ def test_backup_report_age_is_now_minus_timestamp():
     )
     age = report.age(datetime(2026, 7, 6, 12, 0, 0))
     assert age == timedelta(hours=24)
+
+
+# ---------------------------------------------------------------------------
+# orphan_victims / sweep_orphans
+# ---------------------------------------------------------------------------
+
+_NOW = 1_800_000_000.0
+_OLD = _NOW - backup.ORPHAN_MIN_AGE_SECONDS - 1
+
+
+def test_orphan_min_age_outlives_every_live_run():
+    # A dump, or a decrypt followed by pg_restore --list, still running must
+    # never look stale.
+    assert backup.ORPHAN_MIN_AGE_SECONDS > backup.DUMP_TIMEOUT_SECONDS
+    assert backup.ORPHAN_MIN_AGE_SECONDS > (
+        backup.DUMP_TIMEOUT_SECONDS + backup.VERIFY_LIST_TIMEOUT_SECONDS
+    )
+
+
+def test_orphan_victims_takes_stale_part_and_verify_files():
+    entries = [
+        (_dump("20260701-120000") + ".part", _OLD),
+        ("yasuho-20260701-120000.dump.enc.part", _OLD),
+        (".verify-ab_9xz01", _OLD),
+    ]
+    assert backup.orphan_victims(entries, _NOW) == sorted(n for n, _ in entries)
+
+
+def test_orphan_victims_spares_files_of_a_run_still_in_progress():
+    at_limit = _NOW - backup.ORPHAN_MIN_AGE_SECONDS
+    entries = [
+        (_dump("20260701-120000") + ".part", _NOW - 5),
+        (".verify-abcdefgh", _NOW - backup.DUMP_TIMEOUT_SECONDS),
+        (_dump("20260701-130000") + ".part", at_limit),
+        (".verify-ijklmnop", _NOW + 60),  # mtime in the future (clock skew)
+    ]
+    assert backup.orphan_victims(entries, _NOW) == []
+
+
+def test_orphan_victims_never_touches_dumps_or_foreign_files():
+    entries = [
+        (_dump("20260701-120000"), _OLD),
+        ("yasuho-20260701-120000.dump.enc", _OLD),
+        ("yasuho-20260701-120000.dump", _OLD),
+        ("backup.key", _OLD),
+        ("notes.part", _OLD),
+        ("yasuho-garbage.dump.gpg.part", _OLD),
+        (".verify-short", _OLD),
+        (".verify-toolong123", _OLD),
+        (".verify-ABCDEFGH", _OLD),
+        (".verify-abcdefgh.bak", _OLD),
+        ("x.verify-abcdefgh", _OLD),
+    ]
+    assert backup.orphan_victims(entries, _NOW) == []
+
+
+def test_orphan_victims_leaves_the_prod_listing_alone():
+    names = [
+        "yasuho-20261125-153839.dump.gpg",
+        "yasuho-20261125-160026.dump.gpg",
+        "yasuho-20261204-225440.dump.gpg",
+        "yasuho-20261205-115816.dump.gpg",
+        "yasuho-20261217-073733.dump.gpg",
+        "yasuho-20261217-090645.dump.gpg",
+        "yasuho-20261217-151214.dump.gpg",
+    ]
+    assert backup.orphan_victims([(n, _OLD) for n in names], _NOW) == []
+
+
+def test_sweep_orphans_deletes_only_stale_leftovers(tmp_path):
+    old = time.time() - 10 * backup.ORPHAN_MIN_AGE_SECONDS
+    keep = [
+        _dump("20260701-120000"),
+        _dump("20260701-130000") + ".part",  # fresh: a live dump
+        "notes.txt",
+    ]
+    stale = [_dump("20260701-110000") + ".part", ".verify-abcdefgh"]
+    for name in keep + stale:
+        (tmp_path / name).write_bytes(b"x")
+    for name in stale + [keep[0], keep[2]]:
+        os.utime(tmp_path / name, (old, old))
+
+    assert backup.sweep_orphans(str(tmp_path)) == 2
+    assert sorted(os.listdir(tmp_path)) == sorted(keep)
+
+
+def test_sweep_orphans_tolerates_a_missing_dir(tmp_path):
+    assert backup.sweep_orphans(str(tmp_path / "missing")) == 0
+
+
+async def test_verify_backup_sweeps_an_orphaned_decrypted_copy(tmp_path):
+    # A previous verify killed mid-decrypt left its plaintext copy behind.
+    orphan = tmp_path / ".verify-abcdefgh"
+    orphan.write_bytes(b"plaintext")
+    old = time.time() - 10 * backup.ORPHAN_MIN_AGE_SECONDS
+    os.utime(orphan, (old, old))
+    path = tmp_path / _dump("20260701-120000")
+    path.write_bytes(b"x" * backup._MIN_ENCRYPTED_BYTES)
+
+    await backup.verify_backup(str(path), key_path=str(tmp_path / "missing.key"))
+    assert not orphan.exists()
+
+
+async def test_run_backup_sweeps_an_orphaned_part(tmp_path, monkeypatch):
+    key = tmp_path / "backup.key"
+    backup.ensure_key(str(key))
+    backups = tmp_path / "backups"
+    backups.mkdir()
+    orphan = backups / (_dump("20260701-120000") + ".part")
+    orphan.write_bytes(b"x")
+    old = time.time() - 10 * backup.ORPHAN_MIN_AGE_SECONDS
+    os.utime(orphan, (old, old))
+    monkeypatch.setattr(backup, "resolve_encryptor", lambda: backup.GpgEncryptor())
+    _fake_pipeline(monkeypatch, _FakeProc(1, b"boom"), _FakeProc(0))
+
+    await backup.run_backup(
+        "postgresql://u:p@localhost/db", str(backups), key_path=str(key)
+    )
+    assert not orphan.exists()
 
 
 # ---------------------------------------------------------------------------
