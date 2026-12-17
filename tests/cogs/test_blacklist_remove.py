@@ -125,6 +125,10 @@ def test_bot_ban_reasons_keep_the_strings_already_stored_on_bans():
 async def test_join_ban_uses_a_reason_blacklist_remove_lifts():
     class _JoinGuild:
         id = 42
+        owner_id = 1
+        me = types.SimpleNamespace(
+            guild_permissions=discord.Permissions(ban_members=True), top_role=10
+        )
 
         def __init__(self):
             self.bans = []
@@ -134,6 +138,7 @@ async def test_join_ban_uses_a_reason_blacklist_remove_lifts():
 
     class _Member:
         id = 20
+        top_role = 5
 
         def __init__(self, guild):
             self.guild = guild

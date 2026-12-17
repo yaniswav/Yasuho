@@ -14,6 +14,22 @@ log = logging.getLogger(__name__)
 status = cycle(["@Yasuho help", "https://yasuho.xyz"])
 
 
+def _ban_can_succeed(member) -> bool:
+    """Whether the bot can ban ``member`` here, from its cached permissions.
+
+    Without this, a guild where the bot lacks Ban Members (or sits below the
+    member) would DM the blacklist notice on every join for a ban that never
+    happens. Only gates the DM: the ban itself is still attempted.
+    """
+    guild = member.guild
+    me = guild.me
+    if me is None or not me.guild_permissions.ban_members:
+        return False
+    if member.id == guild.owner_id:
+        return False
+    return member.top_role < me.top_role
+
+
 class Events(commands.Cog):
     """Global event listeners (status loop, guild joins/leaves, member events)."""
 
@@ -143,20 +159,31 @@ class Events(commands.Cog):
 
         # Verify if the member is blacklisted (cached in memory at startup).
         if member.id in self.bot.blacklist:
-            try:
-                await member.guild.ban(member, reason=BLACKLIST_JOIN_BAN_REASON)
+            # Once banned the user usually shares no guild with the bot, so
+            # Discord refuses the DM: send it first, and take it back if the
+            # ban then fails.
+            dm = None
+            if _ban_can_succeed(member):
                 try:
-                    await member.send(
+                    dm = await member.send(
                         _(
                             "You are blacklisted from bot. You can ask to be "
                             "unblacklisted by send a message to "
                             "<@228895251576782858>"
                         )
                     )
-                except discord.HTTPException:
+                except discord.DiscordException:
+                    # Broader than HTTPException on purpose: a RateLimited
+                    # raised from the DM must never skip the ban below.
                     pass
+            try:
+                await member.guild.ban(member, reason=BLACKLIST_JOIN_BAN_REASON)
             except discord.HTTPException:
-                pass
+                if dm is not None:
+                    try:
+                        await dm.delete()
+                    except discord.HTTPException:
+                        pass
             return
 
         # Attribute a role to the member if the guild has autorole (cached).
