@@ -14,16 +14,30 @@ import pytest
 from cogs.moderation.moderation import Moderation
 
 
+class _Rank:
+    def __init__(self, position):
+        self.position = position
+
+    def __ge__(self, other):
+        return self.position >= other.position
+
+
 class _FakeGuild:
     def __init__(self, guild_id=1):
         self.id = guild_id
+        self.owner_id = 999
+        self.me = types.SimpleNamespace(top_role=_Rank(60))
         self.roles = []  # no mute role exists
+
+    def get_member(self, uid):
+        return None
 
 
 class _FakeMember:
     def __init__(self, uid=2):
         self.id = uid
         self.mention = f"<@{uid}>"
+        self.top_role = _Rank(5)
         self.roles = []
 
     async def remove_roles(self, *roles, reason=None):
@@ -33,7 +47,7 @@ class _FakeMember:
 class _FakeCtx:
     def __init__(self, guild):
         self.guild = guild
-        self.author = types.SimpleNamespace(id=1, mention="<@1>")
+        self.author = types.SimpleNamespace(id=1, mention="<@1>", top_role=_Rank(50))
         self.sends = []
 
     async def send(self, *args, **kwargs):

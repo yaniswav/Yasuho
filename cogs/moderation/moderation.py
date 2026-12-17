@@ -1093,6 +1093,13 @@ class Moderation(commands.Cog):
     async def unmute(self, ctx, user: discord.Member):
         """Unmute a member."""
 
+        # check_bot=False: removing the Muted role only needs the bot above
+        # that role, not above the member, so a muted member promoted past the
+        # bot can still be unmuted.
+        err = modchecks.hierarchy_error(ctx, user, check_bot=False)
+        if err:
+            return await ctx.send(err, delete_after=10)
+
         role_id = await self._get_mute_role_id(ctx.guild.id)
         mutedrole = (
             discord.utils.get(ctx.guild.roles, id=role_id)

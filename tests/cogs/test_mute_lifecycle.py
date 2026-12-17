@@ -6,6 +6,9 @@
 * ``add_roles`` succeeds on a member who already has the role, so the
   "Already Muted" reply (parked in the except block) never fired and every
   re-mute filed a duplicate case: mute now checks membership first.
+* ``unmute`` ran no hierarchy check, so a muted moderator who kept Manage
+  Messages could ``/unmute`` themselves, or lift a mute a superior applied.
+  It now runs ``modchecks.hierarchy_error`` like mute/kick/ban.
 
 Pure fakes only - no Discord, DB or network.
 """
@@ -13,6 +16,7 @@ Pure fakes only - no Discord, DB or network.
 import types
 
 import discord
+from discord.ext import commands
 
 from cogs.moderation import moderation
 
@@ -146,3 +150,72 @@ async def test_mute_on_an_already_muted_member_files_no_case(monkeypatch):
     assert cog.bot.db_pool.executed == []
     embed = ctx.sent[-1][1]["embed"]
     assert embed.title == "Already Muted"
+
+
+async def test_unmute_refuses_self(monkeypatch):
+    role = _Role(99)
+    cog, cases = _cog(monkeypatch, mute_role_id=99)
+    mod = _Member(1, top_pos=50, roles=[role])
+    ctx = _Ctx(mod, mod, roles=[role])
+
+    await cog.unmute.callback(cog, ctx, mod)
+
+    assert mod.removed == []
+    assert cases == []
+    assert "yourself" in ctx.sent[-1][0][0]
+
+
+async def test_unmute_refuses_a_target_ranked_at_or_above_the_invoker(monkeypatch):
+    role = _Role(99)
+    cog, cases = _cog(monkeypatch, mute_role_id=99)
+    senior = _Member(2, top_pos=50, roles=[role])
+    ctx = _Ctx(_author(top_pos=50), senior, roles=[role])
+
+    await cog.unmute.callback(cog, ctx, senior)
+
+    assert senior.removed == []
+    assert cases == []
+
+
+async def test_unmute_still_lifts_a_lower_ranked_members_mute(monkeypatch):
+    role = _Role(99)
+    cog, cases = _cog(monkeypatch, mute_role_id=99)
+    user = _Member(2, top_pos=5, roles=[role])
+    ctx = _Ctx(_author(), user, roles=[role])
+
+    await cog.unmute.callback(cog, ctx, user)
+
+    assert user.removed == [role]
+    assert cases == [("unmute", 2)]
+
+
+async def test_owner_may_unmute_a_member_ranked_above_them(monkeypatch):
+    role = _Role(99)
+    cog, cases = _cog(monkeypatch, mute_role_id=99)
+    user = _Member(2, top_pos=55, roles=[role])
+    ctx = _Ctx(_author(uid=1, top_pos=10), user, roles=[role], owner_id=1)
+
+    await cog.unmute.callback(cog, ctx, user)
+
+    assert user.removed == [role]
+
+
+def test_unmute_slash_and_prefix_share_the_checked_callback():
+    # /unmute and ?unmute are one hybrid command: the slash side invokes the
+    # same callback, so the check above guards both.
+    assert isinstance(moderation.Moderation.unmute, commands.HybridCommand)
+    assert moderation.Moderation.unmute.app_command is not None
+
+
+async def test_unmute_works_on_a_member_ranked_above_the_bot(monkeypatch):
+    # Removing the Muted role only needs the bot above that role, so a muted
+    # member promoted past the bot (but still below the invoker) is unmuted.
+    role = _Role(99)
+    cog, cases = _cog(monkeypatch, mute_role_id=99)
+    user = _Member(2, top_pos=70, roles=[role])
+    ctx = _Ctx(_author(top_pos=80), user, roles=[role], bot_top_pos=60)
+
+    await cog.unmute.callback(cog, ctx, user)
+
+    assert user.removed == [role]
+    assert cases == [("unmute", 2)]
