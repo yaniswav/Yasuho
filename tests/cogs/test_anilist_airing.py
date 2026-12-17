@@ -40,7 +40,6 @@ def test_documented_constants():
     assert LIST_FETCH_BUDGET == 10
     assert LIST_FAIL_THRESHOLD == 3
     assert LIST_TTL == 1800.0
-    assert ai.LIST_SWEEP_AT == 500
 
 
 # ---------------------------------------------------------------------------
@@ -340,3 +339,42 @@ async def test_refresh_lists_one_dead_user_does_not_stall_the_healthy_majority()
     assert holding is False  # cursor released despite the dead account
     assert cog._list_cache_get(dead) == {}  # dead account cached empty
     assert all(cog._list_cache_get(a) for a in tracked if a != dead)
+
+
+async def test_refresh_lists_warmup_releases_above_500_tracked_users():
+    # Regression: a TTL sweep once the cache passed 500 entries evicted the warmup's
+    # own (older than LIST_TTL) lists, so with 520 users the hold never released
+    # and no airing was ever sent. Every list fetched must stay cached.
+    cog = _airing_cog_no_loop()
+
+    async def _fetch(aid):
+        return {1000 + aid: 0}
+
+    cog._fetch_public_list = _fetch
+    tracked = set(range(520))
+    ticks = ceil(len(tracked) / LIST_FETCH_BUDGET)
+
+    holding = True
+    for tick in range(ticks):
+        cog._spaced = False
+        await cog._refresh_lists(tracked, now=1000.0 + tick * POLL_SECONDS)
+        _l, _t, holding = warmup_status(tracked, cog._list_cache)
+    assert holding is False
+    assert len(cog._list_cache) == len(tracked)
+
+
+async def test_refresh_lists_prunes_users_who_left_the_tracked_set():
+    # Memory stays bounded by the opt-in set: a user who opted out or relinked is
+    # dropped (list and failure counter), while a tracked user's list is kept
+    # however old it is - a stale list is refreshed, never evicted.
+    cog = _airing_cog_no_loop()
+    cog._list_cache = {1: (0.0, {10: 1}), 2: (0.0, {20: 1})}
+    cog._list_fail_counts = {2: 1, 3: 1}
+
+    async def _fail(_aid):
+        raise ai._FetchError("down")
+
+    cog._fetch_public_list = _fail
+    await cog._refresh_lists({1}, now=10 * LIST_TTL)
+    assert cog._list_cache == {1: (0.0, {10: 1})}
+    assert 2 not in cog._list_fail_counts and 3 not in cog._list_fail_counts

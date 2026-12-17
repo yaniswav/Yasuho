@@ -100,8 +100,9 @@ MAX_SCHEDULE_PAGES = 5
 
 # Per-user CURRENT-list cache TTL. A Watching list changes rarely relative to a
 # 10-min tick, so a cached list is reused for ~30 min before a lazy refresh.
+# The cache is bounded by the current opt-in set (pruned each tick in
+# _refresh_lists), never by age: the warmup hold needs every tracked list cached.
 LIST_TTL = 1800.0
-LIST_SWEEP_AT = 500
 
 # CONSTANT per-tick watch-list request budget, covering missing AND stale
 # refreshes together (missing prioritised so the warmup completes). Sized so a
@@ -763,15 +764,9 @@ class AniListAiring(NoPingReplies, commands.Cog):
         return now - hit[0] >= LIST_TTL
 
     def _list_cache_put(self, anilist_user_id, entries, now):
-        """Cache a user's list, sweeping stale rows once past the size cap."""
+        """Cache a user's list (the size bound lives in :meth:`_refresh_lists`)."""
 
         self._list_cache[anilist_user_id] = (now, entries)
-        if len(self._list_cache) > LIST_SWEEP_AT:
-            cutoff = now - LIST_TTL
-            for key in [
-                k for k, (ts, _e) in self._list_cache.items() if ts < cutoff
-            ]:
-                del self._list_cache[key]
 
     async def _fetch_public_list(self, anilist_user_id):
         """Fetch a user's PUBLIC CURRENT anime list as ``{media_id: progress}``.
@@ -825,6 +820,15 @@ class AniListAiring(NoPingReplies, commands.Cog):
         ticks into a service-wide outage - cache an EMPTY list for every tracked
         user and release the global cursor over a union missing everybody.
         """
+
+        # Bound the cache by the CURRENT tracked set, never by age: an age sweep
+        # once past a size cap evicted lists the warmup still counted as loaded,
+        # so above ~500 users the hold never released. Dropping only users who
+        # left the opt-in set keeps memory at one list per tracked user.
+        for aid in [k for k in self._list_cache if k not in anilist_user_ids]:
+            del self._list_cache[aid]
+        for aid in [k for k in self._list_fail_counts if k not in anilist_user_ids]:
+            del self._list_fail_counts[aid]
 
         missing = [aid for aid in anilist_user_ids if aid not in self._list_cache]
         stale = [
