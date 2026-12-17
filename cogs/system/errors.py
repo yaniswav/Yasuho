@@ -385,15 +385,9 @@ class Errors(commands.Cog):
         self.bot = bot
         bot.on_command_error = self._on_command_error
 
-    async def _on_command_error(self, ctx, error, bypass=False):
-        # Parenthesise the whole "command handles its own error" test so that
-        # bypass=True always forces the global handler to run; without the
-        # parens `and not bypass` bound only to the second operand and a command
-        # with its own on_error could never be bypassed.
-        if (
-            hasattr(ctx.command, "on_error")
-            or (ctx.command and hasattr(ctx.cog, f"_{ctx.command.cog_name}__error"))
-        ) and not bypass:
+    async def _on_command_error(self, ctx, error):
+        # A command with its own on_error already answered the user.
+        if hasattr(ctx.command, "on_error"):
             return
 
         # A hybrid command invoked as a slash re-wraps every app_commands

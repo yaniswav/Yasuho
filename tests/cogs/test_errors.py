@@ -386,10 +386,9 @@ async def test_wrapped_http_error_other_than_403_stays_a_crash_report(
     assert "cafebabe" in sent[0][1]["embed"].fields[0].value
 
 
-async def test_bypass_forces_handler_past_command_on_error():
-    """With bypass=True the handler must run even when the command defines its
-    own on_error; with bypass=False that same command short-circuits (no send).
-    """
+async def test_command_with_own_on_error_is_left_alone():
+    """A command defining on_error already answered the user; the global
+    handler must not send a second reply."""
     command = types.SimpleNamespace(
         qualified_name="owned",
         cog_name="Test",
@@ -400,12 +399,8 @@ async def test_bypass_forces_handler_past_command_on_error():
 
     sent = []
     cog, ctx = _handler_ctx(sent, command=command)
-    await cog._on_command_error(ctx, commands.NotOwner(), bypass=False)
+    await cog._on_command_error(ctx, commands.NotOwner())
     assert sent == []
-
-    await cog._on_command_error(ctx, commands.NotOwner(), bypass=True)
-    assert len(sent) == 1
-    assert "do not have permission" in sent[0][0][0]
 
 
 class _FakeCommand:
