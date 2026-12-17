@@ -213,3 +213,35 @@ def test_scripts_are_syntactically_valid_bash(script: str):
         text=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_run_sh_refuses_a_python_older_than_312_without_a_venv(tmp_path: Path):
+    # No .venv and only an old python3 on PATH: sonolink cannot install there,
+    # so run.sh must stop once with a clear message rather than restart-loop
+    # on an import error.
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("bash not available on this host")
+
+    shutil.copy(REPO_ROOT / "run.sh", tmp_path / "run.sh")
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    for tool in ("dirname", "sha256sum", "awk"):
+        found = shutil.which(tool)
+        if found is None:
+            pytest.skip(f"{tool} not available on this host")
+        (bindir / tool).symlink_to(found)
+    fake = bindir / "python3"
+    fake.write_text("#!/bin/sh\nexit 1\n")  # fails the >= 3.12 probe, like 3.11
+    fake.chmod(0o755)
+
+    result = subprocess.run(
+        [bash, str(tmp_path / "run.sh")],
+        capture_output=True,
+        text=True,
+        env={"PATH": str(bindir), "HOME": str(tmp_path)},
+        timeout=10,
+    )
+
+    assert result.returncode == 1
+    assert "Python 3.12+ required" in result.stderr

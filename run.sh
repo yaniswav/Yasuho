@@ -57,8 +57,14 @@ SELF_FINGERPRINT_AT_LAUNCH="$(sha256sum "$SELF" 2>/dev/null | awk '{print $1}')"
 if [ -x ./.venv/bin/python ]; then
     PY=./.venv/bin/python
 else
-    PY="$(command -v python3.11 || command -v python3.10 || command -v python3)"
+    PY="$(command -v python3.13 || command -v python3.12 || command -v python3)"
     echo "[run] No .venv found - using $PY (run ./setup.sh to create one)."
+    # Same floor as setup.sh: the music backend (sonolink) needs 3.12+. Fail
+    # once with a clear message instead of restart-looping on an import error.
+    if [ -z "$PY" ] || ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 12))'; then
+        echo "[run] Python 3.12+ required (found: ${PY:-none}). Install python3.12+ or run ./setup.sh." >&2
+        exit 1
+    fi
 fi
 
 # --- Out-of-repo backup of the gitignored secrets -----------------------------
