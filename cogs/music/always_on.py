@@ -486,7 +486,8 @@ def classify_player_disconnect(event: typing.Any) -> str:
 
     Anything else (a future sonolink trigger this module does not know about)
     returns :data:`UNKNOWN`, treated identically to :data:`NODE` by every
-    caller: no suspension, no destructive action, on the same "a premium
+    caller: no suspension, no destructive 24/7 action (music.py still
+    clears a non-24/7 guild's ended session for it), on the same "a premium
     lookup must never crash, or silently misbehave" posture as the rest of
     this codebase's defensive reads.
     """

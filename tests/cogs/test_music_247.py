@@ -1130,6 +1130,129 @@ async def test_player_disconnect_ignores_a_guild_without_247(fake_pool):
     assert not c.always_on.is_suspended(1)
 
 
+# A disconnect no call site of ours initiated must clear the session itself:
+# nothing else runs _clear for it, so the music_state row would let a restart
+# rejoin and replay, and an effect slot would leak.
+
+
+class _PanelMessage:
+    def __init__(self):
+        self.deleted = False
+
+    async def delete(self):
+        self.deleted = True
+
+
+class _Panel:
+    def __init__(self):
+        self.stopped = False
+        self.message = _PanelMessage()
+
+    def stop(self):
+        self.stopped = True
+
+
+def _ended_session(fake_pool, *, voice_client=None):
+    """A guild-1 session whose player sonolink just disconnected (so it is no
+    longer the guild's voice client), holding an effect slot and a panel."""
+    bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
+    c = _make_cog(bot)
+    channel = _RealVoiceChannel(10)
+    guild = _FakeGuild(1, channels={10: channel}, voice_client=voice_client)
+    channel.guild = guild
+    bot._guilds = {1: guild}
+    player = _FakePlayer(channel=channel)
+    player.controller = _Panel()
+    c._controllers[1] = player.controller
+    assert c.quotas.filtered_players.acquire(1)
+    return c, player
+
+
+def _cleared(fake_pool):
+    return any(
+        call[0] == "execute" and "DELETE FROM music_state" in call[1]
+        for call in fake_pool.calls
+    )
+
+
+def _kicked():
+    ws_closed = types.SimpleNamespace(code=4014, reason="disconnected", by_remote=True)
+    return _event(sonolink.DisconnectTriggerType.ERROR, ws_closed)
+
+
+async def test_player_disconnect_external_clears_a_non_247_session(fake_pool):
+    c, player = _ended_session(fake_pool)
+    panel = player.controller
+
+    await c.on_sonolink_player_disconnect(player, _kicked())
+
+    assert _cleared(fake_pool)
+    assert 1 not in c.quotas.filtered_players
+    assert panel.stopped and panel.message.deleted
+    assert player.controller is None
+    assert 1 not in c._controllers
+
+
+async def test_player_disconnect_external_clears_and_suspends_a_247_session(fake_pool):
+    c, player = _ended_session(fake_pool)
+    await c.always_on.enable(fake_pool, 1, 10)
+
+    await c.on_sonolink_player_disconnect(player, _kicked())
+
+    assert _cleared(fake_pool)
+    assert 1 not in c.quotas.filtered_players
+    assert c.always_on.is_suspended(1)
+
+
+async def test_player_disconnect_node_error_clears_a_non_247_session(fake_pool):
+    c, player = _ended_session(fake_pool)
+    event = _event(sonolink.DisconnectTriggerType.ERROR, TimeoutError("session lost"))
+
+    await c.on_sonolink_player_disconnect(player, event)
+
+    assert _cleared(fake_pool)
+    assert 1 not in c.quotas.filtered_players
+
+
+async def test_player_disconnect_node_error_keeps_a_247_guilds_row(fake_pool):
+    # NEGATIVE CONTROL: the reconnect-rejoin pass restores a 24/7 queue from
+    # this row, so a node failure must leave it in place.
+    c, player = _ended_session(fake_pool)
+    await c.always_on.enable(fake_pool, 1, 10)
+    event = _event(sonolink.DisconnectTriggerType.ERROR, TimeoutError("session lost"))
+
+    await c.on_sonolink_player_disconnect(player, event)
+
+    assert not _cleared(fake_pool)
+    assert 1 in c.quotas.filtered_players
+
+
+async def test_player_disconnect_own_manual_leaves_clearing_to_its_call_site(fake_pool):
+    c, player = _ended_session(fake_pool)
+
+    await c.on_sonolink_player_disconnect(
+        player, _event(sonolink.DisconnectTriggerType.MANUAL)
+    )
+
+    assert not _cleared(fake_pool)
+    assert not player.controller.stopped
+
+
+async def test_player_disconnect_external_spares_a_session_already_replaced(fake_pool):
+    # NEGATIVE CONTROL: _clear is keyed by guild, so once a NEW player is the
+    # guild's voice client, clearing would wipe that session instead.
+    new = _FakePlayer(channel=None)
+    c, player = _ended_session(fake_pool, voice_client=new)
+    registered = c._controllers[1]
+
+    await c.on_sonolink_player_disconnect(player, _kicked())
+
+    assert not _cleared(fake_pool)
+    assert 1 in c.quotas.filtered_players
+    assert not registered.stopped
+    assert c._controllers[1] is registered
+
+
 # ---------------------------------------------------------------------------
 # /music alwayson enable|disable|status
 # ---------------------------------------------------------------------------

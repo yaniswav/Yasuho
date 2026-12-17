@@ -3288,24 +3288,40 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
     @commands.Cog.listener()
     async def on_sonolink_player_disconnect(self, player: Player, event) -> None:
-        """Decide what a sonolink disconnect means for 24/7 - nothing else.
+        """Retire a session no call site of ours ended, then decide 24/7.
 
-        Every other effect of a disconnect (clearing ``music_state``,
-        dropping the controller) already happens at whichever call site
-        triggered it (our own ``/music disconnect``, the idle teardown, the
-        empty-channel auto-leave) or is simply not this listener's job (node
-        churn is recovered by ``_rejoin_247_after_reconnect`` instead). This
-        listener only reacts when :func:`always_on.classify_player_disconnect`
-        says :data:`always_on.EXTERNAL` - Discord itself ended the call, with
+        Our own disconnects (:data:`always_on.OWN`: ``/music disconnect``, the
+        idle teardown, the empty-channel auto-leave, the 24/7 rejoin pass)
+        already drop the controller and ``_clear`` at their call site. A
+        disconnect nothing of ours initiated - Discord ending the call
+        (:data:`always_on.EXTERNAL`: a moderator kick, 4014/4022), or a
+        Lavalink failure (NODE/UNKNOWN) - reaches no such call site, so it is
+        cleared here: otherwise its ``music_state`` row lets a restart rejoin
+        and replay, and its effect slot leaks. NODE/UNKNOWN keep the row of a
+        24/7 guild: ``_rejoin_247_after_reconnect`` restores the queue from it.
+
+        Then, for 24/7 only, :data:`always_on.EXTERNAL` suspends (or turns off
+        when the channel is gone) - Discord itself ended the call, with
         nothing our own code decided.
         """
         guild_id = playerinfo.guild_id_of(player)
-        if guild_id is None or not self.always_on.is_enabled(guild_id):
+        if guild_id is None:
             return
         kind = always_on.classify_player_disconnect(event)
-        if kind != always_on.EXTERNAL:
-            return
         guild = self.bot.get_guild(guild_id)
+        # sonolink's cleanup() already took this player out of voice_clients,
+        # so a Player here is a NEW session: _clear is keyed by guild and would
+        # wipe its state instead.
+        replaced = isinstance(getattr(guild, "voice_client", None), Player)
+        if (
+            kind != always_on.OWN
+            and not replaced
+            and (kind == always_on.EXTERNAL or not self.always_on.is_enabled(guild_id))
+        ):
+            await self._drop_controller(player, guild_id)
+            await self._clear(guild_id)
+        if not self.always_on.is_enabled(guild_id) or kind != always_on.EXTERNAL:
+            return
         channel_id = self.always_on.channel_id(guild_id)
         channel = guild.get_channel(channel_id) if guild and channel_id else None
         if not isinstance(channel, (discord.VoiceChannel, discord.StageChannel)):
