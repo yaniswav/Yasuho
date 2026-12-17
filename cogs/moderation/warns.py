@@ -366,28 +366,54 @@ class Warns(commands.Cog):
 
         # A threshold was crossed - apply its action. The action rides this warn
         # case (no separate case row, exactly like the historical auto-kick); a
-        # failure degrades to a clear notice while the warn stays recorded.
-        ok = await modactions.apply_escalation_action(
-            self.bot, ctx.guild, member, rule
-        )
+        # failure degrades to a clear notice while the warn stays recorded. The
+        # case embed reads the same either way, so it answers first and the
+        # DM and action below never hold up the interaction.
         embed.add_field(
             name=_("Auto-action"),
             value=escalation_summary(new_count, rule),
             inline=False,
         )
         await ctx.send(embed=embed)
+
+        # A kicked or banned member usually shares no guild with the bot any
+        # more, so Discord refuses a DM sent afterwards: tell them first, and
+        # take the DM back if the action then fails.
+        removes = rule["action"] in (warn_escalation.KICK, warn_escalation.BAN)
+        dm = None
+        if removes:
+            dm = await self._escalation_dm(member, ctx.guild, new_count, rule)
+
+        ok = await modactions.apply_escalation_action(
+            self.bot, ctx.guild, member, rule
+        )
         await self._post_modlog(ctx.guild, embed)
 
         if not ok:
             await ctx.send(
                 escalation_failure_notice(member.mention, new_count, rule)
             )
+            if dm is not None:
+                try:
+                    await dm.delete()
+                except discord.HTTPException:
+                    log.debug("Could not retract the warn escalation DM")
             return
 
+        if not removes:
+            await self._escalation_dm(member, ctx.guild, new_count, rule)
+
+    @staticmethod
+    async def _escalation_dm(member, guild, count, rule):
+        """Best-effort escalation DM; returns the message, or None if refused."""
         try:
-            await member.send(escalation_dm(ctx.guild.name, new_count, rule))
+            return await member.send(escalation_dm(guild.name, count, rule))
+        except discord.HTTPException:
+            # Closed DMs or no shared guild: routine, not an error.
+            log.debug("Could not DM member %s after warn escalation", member.id)
         except Exception:
             log.exception("Failed to DM member after warn escalation")
+        return None
 
     @commands.hybrid_command(aliases=["rmwarn", "removewarn"])
     @commands.guild_only()

@@ -77,6 +77,11 @@ class _FakeMember:
     async def send(self, content):
         self.dms.append(content)
 
+        async def _delete():
+            self.dms.remove(content)
+
+        return types.SimpleNamespace(delete=_delete)
+
 
 class _FakeBot:
     def __init__(self, pool):
@@ -554,8 +559,8 @@ async def test_warn_action_failure_degrades(fake_pool):
     await Warns.warn.callback(cog, ctx, member, reason="oops")
 
     # The warn is still recorded (a case embed was sent) and the Auto-action
-    # line still explains the intent, but a clear failure notice follows and no
-    # DM is sent.
+    # line still explains the intent, but a clear failure notice follows and the
+    # DM sent ahead of the kick is retracted.
     assert _warn_field(ctx, "Auto-action") is not None
     assert member.dms == []
     text_sends = [

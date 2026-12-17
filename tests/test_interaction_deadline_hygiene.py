@@ -1059,11 +1059,6 @@ ACCEPTED = {
         "The first candidate to revisit if a 10062 ever shows up in the log",
         4,
     ),
-    "cogs.moderation.warns:Warns.warn": (
-        "one REST call, and only when a warn crosses an escalation threshold "
-        "(timeout/kick/ban); the no-rule path answers with no round trip at all",
-        1,
-    ),
     # -- one REST call on an admin setup command -----------------------------
     "cogs.config.tickets.panel:Tickets.ticket_setup": (
         "one channel.send to post the panel; the writes around it are local "
