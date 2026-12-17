@@ -118,13 +118,17 @@ def _handler_ctx(sent, *, command=None, bot=None):
             display_avatar=types.SimpleNamespace(url="https://example.com/a.png"),
         ),
         guild=types.SimpleNamespace(id=7),
-        message=types.SimpleNamespace(created_at=discord.utils.utcnow()),
+        message=types.SimpleNamespace(
+            id=1, content="!xyz", created_at=discord.utils.utcnow()
+        ),
         prefix="!",
         clean_prefix="!",
         me=types.SimpleNamespace(mention="<@1>"),
         bot=bot,
         send=send,
         invoked_with="xyz",
+        # The parser's position after the command word: nothing follows it.
+        view=types.SimpleNamespace(buffer="!xyz", index=4),
     )
     return cog, ctx
 
@@ -420,11 +424,17 @@ async def test_command_with_own_on_error_is_left_alone():
 
 
 class _FakeCommand:
-    """Visible bot command for the suggestion scan (name, hidden, str())."""
+    """Visible, runnable top-level bot command for the suggestion scan."""
 
     def __init__(self, name):
         self.name = name
+        self.qualified_name = name
+        self.aliases = []
+        self.parents = []
         self.hidden = False
+
+    async def can_run(self, _ctx):
+        return True
 
     def __str__(self):
         return self.name

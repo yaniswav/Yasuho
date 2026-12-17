@@ -3,10 +3,9 @@ import secrets
 from datetime import timedelta
 
 import discord
-import Levenshtein as lv
 from discord.ext import commands
 
-from . import arg_completion
+from . import arg_completion, suggestions
 from tools import botstats_health, interactions
 from tools.formats import random_colour
 from tools.i18n import _
@@ -209,10 +208,14 @@ async def _safe_send(
     *,
     embed=None,
     delete_after=None,
+    view=None,
     surface="error-report",
     error_id=None,
 ):
     """Deliver one error report. NEVER raises. The only send in this module.
+
+    Returns the message the primary reply produced (so a caller can bind a
+    ``view`` to it), or None when a fallback rung delivered it or nothing did.
 
     Prod incident 2026-08-25 03:23:03: ``/anilist login`` failed with
     ``NotFound: 404 (error code 10062): Unknown interaction`` (the interaction
@@ -292,6 +295,10 @@ async def _safe_send(
     kwargs = dict(embed_kwargs)
     if delete_after is not None:
         kwargs["delete_after"] = delete_after
+    # Components ride on the primary reply only: a fallback rung delivers the
+    # report itself, without the buttons.
+    if view is not None:
+        kwargs["view"] = view
     # Match the command's own privacy on the interaction rungs. `Context.send`
     # forwards `ephemeral` (default False) on every interaction path, so without
     # this a crash inside an ephemerally-deferred command - `/anilist login`,
@@ -305,8 +312,7 @@ async def _safe_send(
 
     # Rung 1 + the half of rung 2 discord.py already knows about.
     try:
-        await ctx.send(*args, **kwargs)
-        return
+        return await ctx.send(*args, **kwargs)
     except Exception as exc:
         failure = exc
         log.debug("Error report: primary reply failed on %s", surface, exc_info=True)
@@ -504,27 +510,35 @@ class Errors(commands.Cog):
                     log.exception("Custom command dispatch failed")
 
             try:
-                suggestions = " | ".join(
-                    str(command)
-                    for command in self.bot.commands
-                    if lv.distance(ctx.invoked_with, command.name) < 4
-                    and not command.hidden
-                )
+                picked = await suggestions.pick(ctx)
                 # Nothing close enough to suggest: a reply would carry no
                 # information ("no similar commands found"), so stay silent.
-                if not suggestions:
+                if not picked:
                     log.debug("No suggestion for unknown command %r", invoked)
                     return
-                await _safe_send(
+                listing = " | ".join(command.qualified_name for command, _rest in picked)
+                # A line already re-invoked from a Run button that still names
+                # no command gets the plain list: no second button, no loop.
+                view = (
+                    None
+                    if ctx.message.id in suggestions._inflight
+                    else suggestions.SuggestionView(ctx, picked)
+                )
+                message = await _safe_send(
                     ctx,
                     embed=_error_embed(
                         ctx,
                         _("**Invalid command entered. Did you mean:**"),
-                        f"`{suggestions}`",
+                        f"`{listing}`",
                     ),
-                    delete_after=10,
+                    view=view,
                     surface="command-not-found",
                 )
+                if view is not None:
+                    if message is None:
+                        view.stop()
+                    else:
+                        view.message = message
 
             except Exception:
                 pass
