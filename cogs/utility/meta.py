@@ -93,7 +93,7 @@ class Meta(commands.Cog):
 
     @commands.command(name="weather")
     @commands.guild_only()
-    async def weather(self, ctx, city: str):
+    async def weather(self, ctx, *, city: str):
         """Show the current weather for a given city."""
 
         await self.cmd_weather(ctx, city)

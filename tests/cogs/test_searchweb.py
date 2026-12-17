@@ -312,3 +312,28 @@ async def test_apod_does_not_log_the_api_key(caplog, monkeypatch):
         await cog.cmd_apod(ctx)
 
     _assert_key_not_logged(caplog, ctx, status=200)
+
+
+async def test_prefix_weather_takes_the_whole_city_name(monkeypatch):
+    # `?weather New York` must look up "New York", not just "New": the prefix
+    # parser would otherwise bind the first word and drop the rest.
+    from discord.ext.commands.view import StringView
+
+    seen = []
+
+    async def cmd_weather(self, ctx, city):
+        seen.append(city)
+
+    monkeypatch.setattr(meta.Meta, "cmd_weather", cmd_weather)
+    cog = meta.Meta(_bot())
+    command = cog.weather
+    command.cog = cog  # what add_cog does; the parser prepends it to the args
+    ctx = _Ctx()
+    ctx.command = command
+    ctx.message = types.SimpleNamespace(attachments=[])
+    ctx.view = StringView("New York")
+
+    await command._parse_arguments(ctx)
+    await command.callback(*ctx.args, **ctx.kwargs)
+
+    assert seen == ["New York"]
