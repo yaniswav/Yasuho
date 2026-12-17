@@ -568,6 +568,13 @@ class Yasuho(commands.Bot):
                 # music.py's IDLE_TIMEOUT is unchanged (still 300s) so a FREE
                 # guild's behaviour is byte-identical to before this.
                 inactivity_settings=sonolink.models.InactivitySettings(timeout=None),
+                # No search-result cache. sonolink's default LFU cache has no TTL
+                # and stores error and empty results too, so one transient
+                # YouTube/Lavalink failure answered "nothing found" for that
+                # exact query (and that genre's station) until eviction or a
+                # restart. It also handed the same Playable objects to every
+                # guild that ran the same search.
+                cache_settings=sonolink.models.CacheSettings(enabled=False),
             )
         except Exception:
             log.exception("Failed to register the Lavalink node; music disabled")

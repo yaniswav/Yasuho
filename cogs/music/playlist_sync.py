@@ -293,11 +293,12 @@ class PlaylistSyncMixin:
     async def _load_uncached(self, url: str):
         """One Lavalink load that bypasses sonolink's per-node result cache.
 
-        ``Node.search_track`` caches EVERY result forever (errors included), so a
-        resync or a re-import through it would return the first answer for ever.
-        This goes straight to the REST manager and builds the same
-        ``SearchResult`` the cached path returns, caching nothing; ``/play`` keeps
-        its cached path untouched. Raises ``RuntimeError`` when no node is up.
+        ``Node.search_track`` caches EVERY result forever (errors included) by
+        default, so a resync or a re-import through it would return the first
+        answer for ever. core.py now builds the node with that cache disabled;
+        this stays uncached by construction either way, going straight to the
+        REST manager and building the same ``SearchResult`` the search path
+        returns. Raises ``RuntimeError`` when no node is up.
         """
         node = self.bot.sl_client.get_best_node()
         data = await node._manager.load_track(url)

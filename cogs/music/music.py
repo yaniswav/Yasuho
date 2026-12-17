@@ -1,8 +1,10 @@
 import asyncio
 import contextlib
+import copy
 import logging
 import math
 import time
+import types
 import typing
 from datetime import datetime, timezone
 
@@ -783,6 +785,21 @@ def fit_queue_additions(
     candidates = list(tracks)
     accepted = candidates[: queue_room_left(queue)]
     return accepted, len(candidates) - len(accepted)
+
+
+def own_track(track: typing.Any) -> typing.Any:
+    """A private copy of ``track`` with its own ``extras``, safe to tag.
+
+    sonolink hands the SAME ``Playable`` objects to every caller that loads the
+    same thing (a search result's ``tracks`` list, a history entry), so tagging
+    the original in place would rewrite the requester of every queue that holds
+    it, in this guild or another. Every seam that sets ``requester``/``radio``
+    tags the copy instead. Shallow on purpose: the immutable track data, client
+    and playlist are shared; only the mutable ``extras`` namespace is new.
+    """
+    clone = copy.copy(track)
+    clone.extras = types.SimpleNamespace(**vars(track.extras))
+    return clone
 
 
 def queue_full_message() -> str:
@@ -1838,6 +1855,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         """
         plan = await self._queue_plan(player, actor)
         accepted, room_dropped = fit_queue_additions(player.queue, tracks)
+        accepted = [own_track(track) for track in accepted]
         for track in accepted:
             track.extras.requester = actor.id
         if plan is None:
@@ -3790,6 +3808,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # already full, so the caller reports "nothing found right now" and
             # the player is left exactly as it was.
             return tier, []
+        tracks = [own_track(track) for track in tracks]
         for track in tracks:
             track.extras.requester = requester_id
             track.extras.radio = True
@@ -3887,6 +3906,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                     guild_id,
                 )
                 return
+            tracks = [own_track(track) for track in tracks]
             for track in tracks:
                 if requester_id is not None:
                     track.extras.requester = requester_id

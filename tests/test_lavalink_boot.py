@@ -298,6 +298,40 @@ async def test_create_node_gets_a_small_finite_retries(monkeypatch):
     assert kwargs["id"] == music_state.MUSIC_NODE_ID
 
 
+async def test_create_node_disables_the_search_result_cache(monkeypatch):
+    """sonolink's default LFU cache has no TTL and keeps error and empty results,
+    so one transient failure answered "nothing found" for that query until a
+    restart, and the same Playable objects went to every guild. The node is
+    built with the cache off (and resume_timeout stays 0 on purpose).
+    """
+    from sonolink.gateway.cache import UNSET, LFUCache
+
+    monkeypatch.setattr(core, "config_loader", _lavalink_configured_config())
+
+    bot = core.Yasuho.__new__(core.Yasuho)
+    bot._lavalink_task = None
+    client = FakeSonolinkClient()
+    client.start_hangs = True
+    bot.sl_client = client
+
+    try:
+        await asyncio.wait_for(bot._start_lavalink(), timeout=2.0)
+    finally:
+        if bot._lavalink_task is not None:
+            bot._lavalink_task.cancel()
+            with contextlib.suppress(BaseException):
+                await bot._lavalink_task
+
+    kwargs = client.create_node_calls[0]
+    assert kwargs["resume_timeout"] == 0
+    settings = kwargs.get("cache_settings")
+    assert settings is not None and settings.enabled is False
+    # The real cache sonolink builds from these settings never serves a result.
+    cache = LFUCache(settings=settings)
+    cache.put("ytsearch:daft%20punk", object())
+    assert cache.get("ytsearch:daft%20punk") is UNSET
+
+
 async def test_start_lavalink_is_a_noop_without_a_configured_uri(monkeypatch):
     """The pre-existing "music disabled" path must survive the refactor."""
 

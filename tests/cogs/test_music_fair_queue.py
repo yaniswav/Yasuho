@@ -256,12 +256,33 @@ async def test_off_is_byte_identical_fifo_with_the_legacy_put(blob, plus):
     player = _player()
     one = _Track("A1")
     placed = await cog._put_requested(player, [one], _actor(1))
-    assert player.queue.puts == [one]  # a lone track goes in as itself
+    # A lone track goes in as itself (a private copy of it, see below).
+    assert player.queue.puts == placed.accepted
+    assert isinstance(player.queue.puts[0], _Track)
     batch = [_Track("B1"), _Track("B2")]
     await cog._put_requested(player, batch, _actor(2))
-    assert player.queue.puts[-1] == batch
-    assert placed.accepted == [one] and one.extras.requester == 1
+    assert isinstance(player.queue.puts[-1], list)
+    assert [t.title for t in player.queue.puts[-1]] == ["B1", "B2"]
+    assert placed.accepted[0].extras.requester == 1
     assert _names(player.queue) == ["A1", "B1", "B2"]
+
+
+async def test_a_shared_track_keeps_each_queue_its_own_requester(blob, plus):
+    """sonolink hands the SAME Playable to every caller of the same search, in
+    any guild. Tagging it in place rewrote the requester of a track another
+    guild had already queued; each queue now holds its own tagged copy."""
+    plus["on"] = False
+    cog = _cog()
+    shared = _Track("Daft Punk - One More Time")
+    guild_a, guild_b = _player(), _player()
+
+    await cog._put_requested(guild_a, [shared], _actor(1))
+    await cog._put_requested(guild_b, [shared], _actor(2))
+
+    assert guild_a.queue.tracks[0].extras.requester == 1
+    assert guild_b.queue.tracks[0].extras.requester == 2
+    assert guild_a.queue.tracks[0] is not guild_b.queue.tracks[0]
+    assert shared.extras.requester is None  # the search result is never tagged
 
 
 async def test_fair_mode_on_interleaves_through_the_seam(blob, plus):

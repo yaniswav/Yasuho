@@ -459,7 +459,11 @@ async def test_play_query_only_tags_the_playlist_tracks_it_queued():
 
     await cog._play_query(_ctx(player), "a playlist url")
 
-    assert [t.extras.requester for t in tracks] == [7, 7, None, None, None]
+    queued = player.queue.tracks[-2:]
+    assert [t.title for t in queued] == ["p0", "p1"]
+    assert [t.extras.requester for t in queued] == [7, 7]
+    # The tags went on the queued copies: the loaded tracks stay untouched.
+    assert [t.extras.requester for t in tracks] == [None] * 5
 
 
 # ---------------------------------------------------------------------------
@@ -965,6 +969,30 @@ async def test_radio_refill_still_fills_a_queue_with_room():
 
     assert len(player.queue.tracks) == 14
     assert cog.snapshots == 1
+
+
+async def test_a_shared_genre_result_is_tagged_per_guild_never_in_place():
+    """Genre stations search fixed queries, so every guild on the same station
+    gets the SAME track objects back. The seed and the refill each queue their
+    own tagged copy; the other guild's requester and the result stay intact."""
+    found = [_Track("g{0}".format(i)) for i in range(3)]
+
+    async def search_genre(_genre, _seen):
+        return 1, list(found)
+
+    seeded = _Player(current=_Track("Now"))
+    cog = _cog()
+    cog._search_genre_tracks = search_genre
+    await cog._apply_genre(seeded, _Genre(), 7, replace=False)
+
+    refilled = _Player(current=_Track("Now"))
+    refilled.dj = types.SimpleNamespace(id=8)
+    await cog._radio_refill(refilled)
+
+    assert [t.extras.requester for t in seeded.queue.tracks] == [7, 7, 7]
+    assert [t.extras.requester for t in refilled.queue.tracks] == [8, 8, 8]
+    assert all(t.extras.radio for t in seeded.queue.tracks + refilled.queue.tracks)
+    assert [(t.extras.requester, t.extras.radio) for t in found] == [(None, False)] * 3
 
 
 # ---------------------------------------------------------------------------
