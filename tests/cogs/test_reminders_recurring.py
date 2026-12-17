@@ -1517,6 +1517,63 @@ async def test_remind_rejects_a_bad_repeat_before_parsing_anything(fake_pool):
     assert fake_pool.calls == []
 
 
+async def test_remind_refuses_an_over_long_message_before_storing_it(fake_pool):
+    """A slash option takes up to 6000 characters; past the modal's cap the
+    confirmation and every delivery would break Discord's 2000 limit after the
+    row was already committed."""
+    from cogs.community.reminders import MAX_REMINDER_MESSAGE
+
+    cog = _make_cog(fake_pool)
+    ctx = _CommandCtx()
+    future = datetime.datetime.now(UTC) + datetime.timedelta(minutes=10)
+
+    await cog.remind.callback(
+        cog, ctx, future, when="x" * (MAX_REMINDER_MESSAGE + 1)
+    )
+
+    assert "too long" in ctx.sends[0]
+    assert fake_pool.calls == []  # no cap query, no insert
+
+
+async def test_a_legacy_over_long_reminder_is_clipped_at_delivery():
+    """Rows stored before the cap can be longer; the delivery must still fit,
+    with the author mention and the recurrence footer intact."""
+    from cogs.community.reminders import reminder_confirmation
+
+    sent = []
+
+    class _Ch:
+        async def send(self, content=None, **kwargs):
+            sent.append(content)
+
+    cog = _make_cog(None)
+    cog.bot.get_channel = lambda _cid: _Ch()
+    row = {
+        "id": 1,
+        "event": "reminder",
+        "created": datetime.datetime.now(UTC) - datetime.timedelta(days=1),
+        "extra": {
+            "author_id": 5,
+            "channel_id": 9,
+            "message": "y" * 2500,
+            "repeat_seconds": DAY,
+            "next_at": (
+                datetime.datetime.now(UTC) + datetime.timedelta(days=1)
+            ).isoformat(),
+        },
+    }
+
+    await cog.call_timer(row)
+
+    assert len(sent[0]) <= 2000
+    assert sent[0].startswith("<@5>,")
+    assert "y...\n-# Repeats" in sent[0]
+    confirmation = reminder_confirmation(
+        datetime.datetime.now(UTC), "z" * 2500, DAY
+    )
+    assert len(confirmation) <= 2000 and confirmation.endswith("z...")
+
+
 async def test_remind_with_a_repeat_but_no_time_prefills_the_form(fake_pool):
     from cogs.community.reminders import RemindModal
 

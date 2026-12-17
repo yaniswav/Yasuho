@@ -27,6 +27,10 @@ log = logging.getLogger(__name__)
 # Fallback reminder body when the user leaves the message blank; mirrors the
 # free-text command's UserFriendlyTime(default="something").
 DEFAULT_REMINDER_MESSAGE = "something"
+# The longest reminder text accepted, on every surface (the modal's field and
+# the command). It leaves room under Discord's 2000-character message limit for
+# the confirmation and delivery wording around it, recurrence footer included.
+MAX_REMINDER_MESSAGE = 1500
 
 # Cap pending reminders per user so nobody can flood the timers table.
 #
@@ -319,6 +323,18 @@ def recurring_limit_message(max_recurring_reminders=MAX_RECURRING_REMINDERS):
     ).format(count=max_recurring_reminders)
 
 
+def clip_reminder_message(message):
+    """``message`` cut to :data:`MAX_REMINDER_MESSAGE` with a ``...`` marker.
+
+    New reminders are refused past the cap, but rows stored before it existed
+    can be longer, and their delivery must still fit in one message. Text
+    within the cap is returned untouched (``truncate`` would also strip it).
+    """
+    if not isinstance(message, str) or len(message) <= MAX_REMINDER_MESSAGE:
+        return message
+    return reminders_tool.truncate(message, MAX_REMINDER_MESSAGE)
+
+
 def reminder_confirmation(dt, message, repeat_seconds):
     """The 'Okay, reminding you ...' acknowledgement, shared by both surfaces.
 
@@ -327,6 +343,7 @@ def reminder_confirmation(dt, message, repeat_seconds):
     interval, so nobody has to guess whether the repeat was accepted.
     """
     when = discord.utils.format_dt(dt, "R")
+    message = clip_reminder_message(message)
     if repeat_seconds is None:
         return _("Okay, reminding you {when}: {message}").format(
             when=when, message=message
@@ -380,7 +397,7 @@ class RemindModal(LocaleModal):
             placeholder=_("What should I remind you about?"),
             style=discord.TextStyle.paragraph,
             required=False,
-            max_length=1500,
+            max_length=MAX_REMINDER_MESSAGE,
         )
         self.add_item(self.message_input)
 
@@ -1887,7 +1904,7 @@ class Reminder(commands.Cog):
                 _("<@{author_id}>, {when}: {message}").format(
                     author_id=extra["author_id"],
                     when=human_timedelta(row["created"]),
-                    message=extra["message"],
+                    message=clip_reminder_message(extra["message"]),
                 )
                 + self._recurrence_footer(extra),
                 # The body is free text the author typed, and a recurring
@@ -2020,6 +2037,17 @@ class Reminder(commands.Cog):
             ).convert(ctx, when)
             dt = result.dt
             message = result.arg
+
+        # The modal caps its field; the command path has no such bound, and a
+        # slash option takes up to 6000 characters. Refused before anything is
+        # stored, so an over-long reminder is never half-created.
+        if len(message) > MAX_REMINDER_MESSAGE:
+            return await ctx.send(
+                _(
+                    "That reminder is too long - keep it to {limit} characters "
+                    "or fewer."
+                ).format(limit=MAX_REMINDER_MESSAGE)
+            )
 
         # Effective caps (M4c): see RemindModal.on_submit's own comment.
         limits = premium.resolve_user_limits(self.bot, ctx.author.id)
