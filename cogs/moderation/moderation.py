@@ -1008,17 +1008,23 @@ class Moderation(commands.Cog):
             return await ctx.send(err, delete_after=10)
 
         role_id = await self._get_mute_role_id(ctx.guild.id)
+        mutedrole = (
+            discord.utils.get(ctx.guild.roles, id=role_id)
+            if role_id is not None
+            else None
+        )
 
         try:
-            if role_id is None:
+            if mutedrole is None:
+                # Never configured, or the configured role was deleted: a stale
+                # id would otherwise fail every mute until someone edited the
+                # DB. _ensure_mute_role upserts the new id over the old one.
                 await ctx.send(_("Mute role is not defined"), delete_after=3)
                 await ctx.send(_("Creating role..."), delete_after=1)
                 mutedrole = await self._ensure_mute_role(ctx.guild)
                 await ctx.send(content=_("Mute role created!"), delete_after=5)
-            else:
-                mutedrole = discord.utils.get(ctx.guild.roles, id=role_id)
 
-            if mutedrole is not None and role_audit.refuse_dangerous_role(
+            if role_audit.refuse_dangerous_role(
                 mutedrole, surface=role_audit.SURFACE_MUTEROLE, guild_id=ctx.guild.id
             ):
                 return await ctx.send(
