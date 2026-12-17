@@ -63,11 +63,15 @@ from tools.quotas import SlidingWindowQuota
 
 log = logging.getLogger(__name__)
 
-# Per-IP AniList allows ~90 requests/min (30 when degraded), SHARED with the
-# pollers. The interactive backstop sits well under that ceiling so the pollers
-# always keep headroom: even a sustained click/search storm cannot burn more
-# than GLOBAL_LIMIT requests per window across the whole process.
-GLOBAL_LIMIT = 60
+# AniList's per-IP limit as its own X-RateLimit-Limit header reports it (the
+# "degraded" 30/min, confirmed by a live probe on 2026-12-17), SHARED
+# with the pollers. The interactive backstop takes the limit minus a reserve
+# for the pollers, so a click/search storm cannot starve them: three weeks of
+# LOAD lines (2026-11-25..12-17) never showed more than 3 requests a minute
+# from every source together, so 6 is ample headroom at today's size.
+ANILIST_IP_LIMIT = 30
+POLLER_RESERVE = 6
+GLOBAL_LIMIT = ANILIST_IP_LIMIT - POLLER_RESERVE
 GLOBAL_WINDOW = 60.0
 
 # One member hammering buttons: a slot roughly every ~5s mirrors the
@@ -75,9 +79,10 @@ GLOBAL_WINDOW = 60.0
 USER_LIMIT = 12
 USER_WINDOW = 60.0
 
-# One hyped guild (a promo drop) across all of its members at once, kept well
-# above the per-user limit so a busy-but-legitimate guild is not starved by it.
-GUILD_LIMIT = 30
+# One hyped guild (a promo drop) across all of its members at once: above the
+# per-user limit so a busy-but-legitimate guild is not starved by it, and below
+# the global ceiling so one guild cannot take the whole interactive budget.
+GUILD_LIMIT = 20
 GUILD_WINDOW = 60.0
 
 # Single constant key for the process-wide window (one shared bucket).

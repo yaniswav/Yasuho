@@ -12,6 +12,7 @@ from cogs.anilist import AniList, account, airing, chapters, edit_forms, feed_de
 from cogs.anilist.base import AniListBase
 from cogs.anilist.feed import AniListFeed
 from cogs.anilist.throttle import (
+    ANILIST_IP_LIMIT,
     GLOBAL_LIMIT,
     GUILD_LIMIT,
     USER_LIMIT,
@@ -68,6 +69,15 @@ class _Clock:
 # ---------------------------------------------------------------------------
 # Pure throttle behaviour.
 # ---------------------------------------------------------------------------
+def test_global_ceiling_leaves_the_pollers_a_reserve():
+    # AniList's X-RateLimit-Limit is 30/min per IP, shared with the pollers: the
+    # interactive surface alone must never be able to spend all of it.
+    assert GLOBAL_LIMIT < ANILIST_IP_LIMIT
+    # The per-user and per-guild windows trip before one member or one guild
+    # can drain the whole interactive ceiling.
+    assert USER_LIMIT < GUILD_LIMIT < GLOBAL_LIMIT
+
+
 def test_global_ceiling_bounds_then_frees():
     clock = _Clock()
     throttle = AniListThrottle(clock=clock)

@@ -150,8 +150,10 @@ async def fetch_airing_titles(cog):
         # wizard has no reason to hit a service they already know is down.
         if breaker_for(cog.bot).is_open():
             raise SeasonUnavailable("breaker open")
+        # Peek only: cog._graphql takes the global slot itself, so allow_global
+        # here would charge one wire request twice.
         throttle = _throttle_for(cog.bot)
-        if throttle is not None and not throttle.allow_global():
+        if throttle is not None and not throttle.global_available():
             raise SeasonUnavailable("interactive ceiling")
         try:
             data = await cog._graphql(AIRING_NOW_QUERY, {})
