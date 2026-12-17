@@ -34,6 +34,15 @@ def _keep_floor(threshold):
     return max(1, threshold - _UNSTAR_MARGIN)
 
 
+# The threshold columns are Postgres INTEGER with CHECK (threshold >= 1): a value
+# outside this range would surface as a raw DB error instead of a refusal.
+_MAX_THRESHOLD = 2**31 - 1
+
+
+def _valid_threshold(value):
+    return 1 <= value <= _MAX_THRESHOLD
+
+
 def emoji_key(value):
     """The identity of a reaction emoji: a custom emoji's id, else its unicode
     with the variation selector stripped. The animated flag and the name can
@@ -208,7 +217,7 @@ class StarboardSetModal(LocaleModal):
                 threshold = int(raw)
             except ValueError:
                 threshold = 0
-            if threshold < 1:
+            if not _valid_threshold(threshold):
                 return await embed_creator.notify_failure(
                     interaction,
                     _("The star threshold must be a positive whole number."),
@@ -401,6 +410,8 @@ class Starboard(commands.Cog):
             view.message = await ctx.send(embed=embed, view=view)
             return
 
+        if not _valid_threshold(threshold):
+            return await ctx.send(_("The star threshold must be a positive whole number."))
         await self._apply_set(ctx.guild.id, channel.id, threshold)
         await ctx.send(embed=self._set_embed(channel, threshold))
 
@@ -416,13 +427,18 @@ class Starboard(commands.Cog):
 
         if board != 1:
             return await self._set_extra_threshold(ctx, board, value)
+        if not _valid_threshold(value):
+            return await ctx.send(_("The star threshold must be a positive whole number."))
 
         query = """
             UPDATE starboard SET threshold = $2
-            WHERE guild_id = $1;
+            WHERE guild_id = $1 RETURNING guild_id;
             """
 
-        await self.bot.db_pool.execute(query, ctx.guild.id, value)
+        if await self.bot.db_pool.fetchrow(query, ctx.guild.id, value) is None:
+            return await ctx.send(
+                _("Set up the main starboard first with `/starboard set`.")
+            )
         current = self._config.get(ctx.guild.id)
         if current is not None:
             self._config[ctx.guild.id] = (current[0], value)
@@ -483,7 +499,7 @@ class Starboard(commands.Cog):
     ):
         """Add another starboard with its own channel, emoji and threshold (Yasuho+)."""
         await ctx.defer()
-        if threshold < 1:
+        if not _valid_threshold(threshold):
             return await ctx.send(_("The star threshold must be a positive whole number."))
         reaction = parse_emoji(emoji)
         if reaction is None or emoji_key(reaction) == STAR:
@@ -555,7 +571,7 @@ class Starboard(commands.Cog):
         await ctx.send(_("Board {slot} removed.").format(slot=board))
 
     async def _set_extra_threshold(self, ctx, board, value):
-        if value < 1:
+        if not _valid_threshold(value):
             return await ctx.send(_("The star threshold must be a positive whole number."))
         row = await self.bot.db_pool.fetchrow(
             "UPDATE starboard_boards SET threshold = $3 "
