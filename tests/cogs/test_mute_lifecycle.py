@@ -3,6 +3,9 @@
 * A Muted role deleted by an admin left its id in the cache and the muterole
   row, so every later mute called ``add_roles(None)`` and failed for good:
   mute now treats a stale id like a missing role and recreates it.
+* ``add_roles`` succeeds on a member who already has the role, so the
+  "Already Muted" reply (parked in the except block) never fired and every
+  re-mute filed a duplicate case: mute now checks membership first.
 
 Pure fakes only - no Discord, DB or network.
 """
@@ -128,3 +131,18 @@ async def test_mute_reuses_a_mute_role_that_still_exists(monkeypatch):
 
     assert user.added == [role]
     assert cases == [("mute", 2)]
+
+
+async def test_mute_on_an_already_muted_member_files_no_case(monkeypatch):
+    role = _Role(99)
+    cog, cases = _cog(monkeypatch, mute_role_id=99)
+    user = _Member(2, top_pos=5, roles=[role])
+    ctx = _Ctx(_author(), user, roles=[role])
+
+    await cog.mute.callback(cog, ctx, user, reason="again")
+
+    assert user.added == []
+    assert cases == []
+    assert cog.bot.db_pool.executed == []
+    embed = ctx.sent[-1][1]["embed"]
+    assert embed.title == "Already Muted"

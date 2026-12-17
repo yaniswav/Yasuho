@@ -1036,6 +1036,20 @@ class Moderation(commands.Cog):
                     delete_after=15,
                 )
 
+            # add_roles is an idempotent PUT that succeeds on a member who
+            # already has the role, so this has to be asked up front or a
+            # re-mute files a second case.
+            if mutedrole in user.roles:
+                embed = discord.Embed(
+                    title=_("Already Muted"),
+                    colour=random_colour(),
+                    description=_(":red_circle: {user} is already muted!").format(
+                        user=user
+                    ),
+                    timestamp=discord.utils.utcnow(),
+                )
+                return await ctx.send(embed=embed)
+
             await user.add_roles(
                 mutedrole, reason=f"""Muted By: {ctx.author} for: {reason} """
             )
@@ -1059,27 +1073,6 @@ class Moderation(commands.Cog):
             await self._post_modlog(ctx.guild, embed)
 
         except Exception:
-            # "Already muted" is the only benign outcome here; treat anything
-            # else as a real failure (missing permissions, DB error, deleted
-            # role) and log it instead of mislabelling it as "already muted".
-            mute_role_id = self.bot.muteroles.get(ctx.guild.id)
-            mute_role = (
-                discord.utils.get(ctx.guild.roles, id=mute_role_id)
-                if mute_role_id is not None
-                else None
-            )
-            if mute_role is not None and mute_role in user.roles:
-                embed = discord.Embed(
-                    title=_("Already Muted"),
-                    colour=random_colour(),
-                    description=_(":red_circle: {user} is already muted!").format(
-                        user=user
-                    ),
-                    timestamp=discord.utils.utcnow(),
-                )
-                await ctx.send(embed=embed)
-                return
-
             log.exception("Failed to mute member")
             embed = discord.Embed(
                 title=_("Mute failed"),
