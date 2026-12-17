@@ -84,6 +84,12 @@ class _Queue:
     def autoplay_tracks(self):
         return list(self._autoplay_items)
 
+    def remove_at(self, index):
+        # sonolink >= 1.3.0: index-faithful, no promotion, no history push.
+        track = self._items[index]
+        del self._items[index]
+        return track
+
     def pop_at(self, index):
         track = self._items[index]
         del self._items[index]
@@ -271,9 +277,9 @@ def test_remove_queue_index_leaves_the_current_track_and_autoplay_lane_alone():
     assert [t.title for t in queue.autoplay_tracks] == ["Staged"]
 
 
-def test_remove_queue_index_prefers_the_public_remove_at_when_present():
-    # sonolink >= 1.3.0's public Queue.remove_at - used in preference to the
-    # private deque access, once a queue offers it.
+def test_remove_queue_index_goes_through_the_public_remove_at():
+    # sonolink >= 1.3.0's public Queue.remove_at does the delete, not a direct
+    # poke at the private deque.
     queue = _Queue(_tracks("A", "B", "C"))
     calls = []
     real_items = queue._items

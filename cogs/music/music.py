@@ -937,27 +937,16 @@ def remove_queue_index(
     ``[A, B, X, C, D, X]`` leaves ``[A, B, C, D, X]`` instead of
     ``[A, B, X, C, D]``, a different playback order. ``Queue.pop_at`` IS
     index-faithful but also PROMOTES the popped track to ``current_track`` (it is
-    the jump primitive), so it cannot serve a removal either. The user lane is a
-    plain ``deque`` (``Queue._items``), so the index-faithful delete is a direct
-    ``del`` - the same grounded private access :func:`purge_queue_lanes` already
-    makes on ``_autoplay_items``, verified against the installed sonolink source.
+    the jump primitive), so it cannot serve a removal either. ``Queue.remove_at``
+    (sonolink >= 1.3.0) is the index-faithful delete: no promotion to
+    ``current_track``, no history push.
 
     ``queue.tracks`` is ``list(queue._items)``, so the index read and the delete
     address the same slot, and nothing is awaited between them.
     """
-    track = queued_track_at(queue, index, expected)
-    if track is None:
+    if queued_track_at(queue, index, expected) is None:
         return None
-    # sonolink >= 1.3.0 exposes a public, index-faithful remove (Queue.remove_at:
-    # same semantics as the del below - no promotion to current_track, no
-    # history push). Prefer it; fall back to the private deque access for
-    # sonolink 1.2.x, still installed in production until the next restart
-    # picks up the 1.4.0 lock. Drop the fallback once 1.4+ is everywhere.
-    remove_at = getattr(queue, "remove_at", None)
-    if remove_at is not None:
-        return remove_at(index)
-    del queue._items[index]
-    return track
+    return queue.remove_at(index)
 
 
 def history_entries(queue: typing.Any) -> typing.List[typing.Any]:
