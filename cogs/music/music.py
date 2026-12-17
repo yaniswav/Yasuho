@@ -2742,13 +2742,13 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Captured BEFORE _maybe_restore (which flips it True on its one run):
         # True here means the startup restore already happened, so THIS
         # node_ready is a genuine RECONNECT, not the first connect - see
-        # _rejoin_247_after_reconnect for why 24/7 needs its own rejoin pass
-        # for one of those and not the other.
+        # _rejoin_247_after_reconnect for why every live session needs a
+        # rejoin pass for one of those and not the other.
         was_restored = self._restored
         await self._maybe_restore()
         # A RESUMED session kept every player alive on the node, so there is
         # nothing to rebuild - the rejoin pass force-disconnects first and would
-        # cut healthy 24/7 sessions. Never true with resume_timeout=0 (core.py),
+        # cut healthy sessions. Never true with resume_timeout=0 (core.py),
         # but the pass must not depend on that setting staying as it is.
         if was_restored and not getattr(event, "resumed", False):
             await self._rejoin_247_after_reconnect()
@@ -2819,12 +2819,29 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         rows = await music_state.load_all_states(self.bot.db_pool)
         if not rows:
             return
-        now = datetime.now(timezone.utc)
+        await self._restore_rows(rows)
+        log.info("Music restore complete: processed %d player(s)", len(rows))
 
+    async def _restore_rows(self, rows, *, torn_down=None) -> None:
+        """Run :meth:`_restore_one` over ``rows``, bounded and isolated.
+
+        ``torn_down`` maps guild id -> the stale Player the reconnect pass just
+        disconnected. A guild whose voice client is by now another Player got
+        a new session (someone ran /play once the bot left) and is skipped,
+        checked when its restore starts, so the old row never replaces it.
+        """
+        now = datetime.now(timezone.utc)
         semaphore = asyncio.Semaphore(RESTORE_CONCURRENCY)
 
         async def _guarded(row) -> None:
             async with semaphore:
+                if torn_down is not None:
+                    guild = self.bot.get_guild(row["guild_id"])
+                    live = getattr(guild, "voice_client", None)
+                    if isinstance(live, Player) and live is not torn_down.get(
+                        row["guild_id"]
+                    ):
+                        return
                 try:
                     await self._restore_one(row, now)
                 except Exception:
@@ -2833,7 +2850,6 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                     )
 
         await asyncio.gather(*(_guarded(row) for row in rows))
-        log.info("Music restore complete: processed %d player(s)", len(rows))
 
     async def _restore_one(self, row, now: datetime) -> None:
         """Cold-restore a single guild's playback, or forget a stale/unusable row.
@@ -3079,8 +3095,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         await self._admit_and_join(candidates, by_guild, label="boot")
 
     async def _rejoin_247_after_reconnect(self) -> None:
-        """After a Lavalink node RECONNECT (not the first connect), rejoin
-        every 24/7 guild whose player the node drop killed server-side.
+        """After a Lavalink node RECONNECT (not the first connect), rebuild
+        every session whose player the node drop killed server-side.
 
         core.py's node is created with ``resume_timeout=0`` (no cross-restart
         OR cross-reconnect session resume), so when the node comes back every
@@ -3096,6 +3112,13 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         external disconnect) and then rejoined exactly like a cold restore:
         with its saved queue/position if ``music_state`` still has a fresh
         row, bare otherwise.
+
+        A guild WITHOUT 24/7 that still holds a music Player gets the same
+        force-disconnect and then only the saved-row restore: no bare join,
+        no 24/7 ceiling, and ``_restore_one``'s listener check drops it when
+        nobody is left in the room. Left alone, it would stay connected and
+        silent, its panel ticking on local time, with no track_end ever
+        coming to end it.
 
         Guarded against overlapping itself (``_reconnect_rejoin_running``) so
         a rapid flap of node_ready events cannot run two passes at once. A
@@ -3125,12 +3148,28 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             for guild_id in self.always_on.ordered_guild_ids()
             if self._is_247_active(guild_id)
         ]
-        if not guild_ids:
+        # Every other live music session, and which of them had a track: a
+        # queue that already ended keeps a fresh row too, and restoring it
+        # would replay its last track's tail and set autoplay going.
+        others = []
+        playing = set()
+        for voice_client in list(getattr(self.bot, "voice_clients", ()) or ()):
+            if not isinstance(voice_client, Player):
+                continue
+            guild_id = playerinfo.guild_id_of(voice_client)
+            if guild_id is not None and guild_id not in guild_ids + others:
+                others.append(guild_id)
+                if voice_client.current is not None:
+                    playing.add(guild_id)
+        if not guild_ids and not others:
             return
         log.info(
-            "Lavalink node reconnected; re-checking %d 24/7 guild(s)",
+            "Lavalink node reconnected; re-checking %d 24/7 and %d other guild(s)",
             len(guild_ids),
+            len(others),
         )
+        # Loaded BEFORE the _clear below deletes the rows: _restore_one
+        # rebuilds each session from this in-memory copy.
         rows = await music_state.load_all_states(self.bot.db_pool)
         by_guild = {row["guild_id"]: row for row in rows}
         # Where each player really was before the reset. A moderator may have
@@ -3138,22 +3177,30 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # was put - the bare rejoin below must not drag it back to the
         # configured channel just because the node blinked.
         current_channels: typing.Dict[int, typing.Any] = {}
-        for guild_id in guild_ids:
+        torn_down: typing.Dict[int, typing.Any] = {}
+        for guild_id in guild_ids + others:
             guild = self.bot.get_guild(guild_id)
             existing = getattr(guild, "voice_client", None) if guild else None
             if isinstance(existing, Player):
                 current_channels[guild_id] = getattr(existing, "channel", None)
+                torn_down[guild_id] = existing
                 try:
                     await existing.disconnect(force=True)
                 except Exception:
                     log.exception(
-                        "Failed to clear a stale 24/7 player for guild %s",
+                        "Failed to clear a stale player for guild %s",
                         guild_id,
                     )
                 await self._drop_controller(existing, guild_id)
                 await self._clear(guild_id)
-        await self._admit_and_join(
-            guild_ids, by_guild, label="reconnect", channels=current_channels
+        await asyncio.gather(
+            self._admit_and_join(
+                guild_ids, by_guild, label="reconnect", channels=current_channels
+            ),
+            self._restore_rows(
+                [by_guild[guild_id] for guild_id in playing if guild_id in by_guild],
+                torn_down=torn_down,
+            ),
         )
 
     async def _admit_and_join(

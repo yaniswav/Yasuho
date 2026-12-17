@@ -1603,14 +1603,115 @@ async def test_reconnect_pass_without_a_row_bare_joins(fake_pool, monkeypatch):
     assert connects == [10]
 
 
-async def test_reconnect_pass_does_not_rejoin_a_non_247_guild(fake_pool, monkeypatch):
-    # NEGATIVE CONTROL: the same connected guild without 24/7 is not touched.
-    c, guild, player, connects = _reconnect_setup(fake_pool, monkeypatch, rows=[])
+def _non_247_reconnect_setup(fake_pool, monkeypatch, *, members, current="T"):
+    """Guild 1 without 24/7, its Player live in channel 10 with ``members``,
+    playing ``current``, and a fresh saved row. Returns (cog, player,
+    connects)."""
+    row = _restore_row(1, 10)
+    row["updated_at"] = datetime.now(UTC)
+    c, guild, player, connects = _reconnect_setup(
+        fake_pool, monkeypatch, rows=[row]
+    )
+    player._queue.current_track = current
+    guild.get_channel(10)._members = list(members)
+    c.bot.voice_clients = [player]
+    return c, player, connects
+
+
+async def test_reconnect_pass_restores_a_non_247_session_with_a_listener(
+    fake_pool, monkeypatch
+):
+    # The node came back with resume_timeout=0: Lavalink dropped this
+    # player, so the local one is a silent zombie. It must be rebuilt from
+    # its saved row, like a 24/7 session, not left playing nothing.
+    c, player, connects = _non_247_reconnect_setup(
+        fake_pool, monkeypatch, members=[_FakeMember(5)]
+    )
 
     await c._rejoin_247_after_reconnect()
 
-    assert player.disconnect_calls == 0
+    assert player.disconnect_calls == 1
+    assert c.bot.decode_calls == 1  # _restore_one ran on the saved row
+    assert connects == []  # never a 24/7 bare join
+
+
+async def test_reconnect_pass_drops_a_non_247_session_in_an_empty_room(
+    fake_pool, monkeypatch
+):
+    # NEGATIVE CONTROL: nobody left to listen - the zombie is still cleared,
+    # but _restore_one's listener check does not rejoin the room.
+    c, player, connects = _non_247_reconnect_setup(
+        fake_pool, monkeypatch, members=[_FakeMember(9, bot=True)]
+    )
+
+    await c._rejoin_247_after_reconnect()
+
+    assert player.disconnect_calls == 1
+    assert c.bot.decode_calls == 0
     assert connects == []
+
+
+async def test_reconnect_pass_does_not_restore_a_session_whose_queue_ended(
+    fake_pool, monkeypatch
+):
+    # NEGATIVE CONTROL: a natural queue end keeps a fresh row, but nothing
+    # was playing - restoring it would replay the last track's tail and
+    # start autoplay in a room that had gone quiet.
+    c, player, connects = _non_247_reconnect_setup(
+        fake_pool, monkeypatch, members=[_FakeMember(5)], current=None
+    )
+
+    await c._rejoin_247_after_reconnect()
+
+    assert player.disconnect_calls == 1
+    assert c.bot.decode_calls == 0
+    assert connects == []
+
+
+async def test_reconnect_pass_keeps_a_session_started_while_the_bot_was_away(
+    fake_pool, monkeypatch
+):
+    # A listener ran /play once the zombie left: their new session owns the
+    # guild, and the old row must not replace its track, queue and DJ.
+    c, player, connects = _non_247_reconnect_setup(
+        fake_pool, monkeypatch, members=[_FakeMember(5)]
+    )
+    guild = player._guild_ref
+    fresh = _FakePlayer(channel=guild.get_channel(10))
+
+    async def _leave_then_replay(*, force=False):
+        player.disconnect_calls += 1
+        guild.voice_client = fresh
+
+    player.disconnect = _leave_then_replay
+
+    await c._rejoin_247_after_reconnect()
+
+    assert player.disconnect_calls == 1
+    assert c.bot.decode_calls == 0  # the old row was not restored over it
+    assert guild.voice_client is fresh
+
+
+async def test_reconnect_pass_still_restores_when_the_stale_player_lingers(
+    fake_pool, monkeypatch
+):
+    # NEGATIVE CONTROL: disconnect(force=True) raised and the zombie is still
+    # the voice client. It is the player we tore down, not a new session, so
+    # the saved row is still restored instead of leaving a silent zombie.
+    c, player, connects = _non_247_reconnect_setup(
+        fake_pool, monkeypatch, members=[_FakeMember(5)]
+    )
+
+    async def _fails(*, force=False):
+        player.disconnect_calls += 1
+        raise RuntimeError("node gone")
+
+    player.disconnect = _fails
+
+    await c._rejoin_247_after_reconnect()
+
+    assert player.disconnect_calls >= 1
+    assert c.bot.decode_calls == 1
 
 
 async def test_reconnect_pass_keeps_a_moved_bot_where_it_was_put(
