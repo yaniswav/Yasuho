@@ -46,6 +46,11 @@ NOTICE_COOLDOWN_SECONDS = 60.0
 # which is the harmless direction.
 _NOTICE_DEBOUNCE = Cooldowns(NOTICE_COOLDOWN_SECONDS)
 
+# The longest status accepted. The notice wraps it in the display name and a
+# duration, and the confirmation embed echoes it, so a bound well under
+# Discord's 2000-character message limit keeps every send deliverable.
+MAX_AFK_MESSAGE = 500
+
 # Sentinel for "this member has no AFK status at all", so that a real stored
 # NULL guild (a legacy row) is never confused with an absent entry.
 _NOT_AFK = object()
@@ -72,6 +77,14 @@ class AFK(commands.Cog):
     @discord.app_commands.describe(message="Why you're away (shown to anyone who pings you).")
     async def afk(self, ctx, *, message: str = "AFK"):
         """Set your AFK status, with an optional message."""
+
+        if len(message) > MAX_AFK_MESSAGE:
+            return await ctx.send(
+                _(
+                    "That AFK message is too long - keep it to {limit} "
+                    "characters or fewer."
+                ).format(limit=MAX_AFK_MESSAGE)
+            )
 
         # guild_id travels with the text: this status was written for THIS
         # server and is announced in no other (see _notify_one_mention).
@@ -166,10 +179,15 @@ class AFK(commands.Cog):
             )
             if not r:
                 continue
+            # Clipped as well as capped at input: a row stored before the cap
+            # existed can be long enough to push the notice past 2000.
+            status = r["message"]
+            if isinstance(status, str) and len(status) > MAX_AFK_MESSAGE:
+                status = status[: MAX_AFK_MESSAGE - 3] + "..."
             await message.channel.send(
                 _("{name} is AFK: {message} ({duration})").format(
                     name=user.display_name,
-                    message=r["message"],
+                    message=status,
                     duration=human_timedelta(r["since"]),
                 ),
                 # The status text (and the display name) are free text

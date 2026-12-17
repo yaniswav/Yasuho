@@ -225,6 +225,43 @@ async def _noop():
     return None
 
 
+async def test_an_over_long_status_is_refused_before_it_is_stored():
+    """The notice wraps the status in more text, so past the cap every ping
+    would cost a read and a failing 400 send, and nobody would learn the
+    member is away."""
+    pool = _Pool()
+    cog = _make_cog(pool, {})
+    sent = []
+
+    async def _send(*args, **kwargs):
+        sent.append(args[0] if args else kwargs)
+
+    ctx = types.SimpleNamespace(
+        author=_user(AFK_ID), guild=types.SimpleNamespace(id=GUILD_ID), send=_send
+    )
+
+    await AFK.afk.callback(
+        cog, ctx, message="x" * (afk_module.MAX_AFK_MESSAGE + 1)
+    )
+
+    assert "too long" in sent[0]
+    assert pool.calls == []
+    assert cog.afk_users == {}
+
+
+async def test_a_legacy_over_long_status_is_clipped_in_the_notice():
+    channel = _Channel()
+    afk_member = _user(AFK_ID)
+    pool = _Pool({(AFK_ID, GUILD_ID): {"message": "z" * 2500, "since": _SINCE}})
+    cog = _make_cog(pool, {AFK_ID: GUILD_ID})
+
+    await cog.on_message(_message(_user(222), [afk_member], channel))
+
+    content = channel.sent[0][0]
+    assert len(content) <= 2000
+    assert "z... (" in content  # the duration survives the clip
+
+
 # ---------------------------------------------------------------------------
 # Volume: one notice per message, one per window
 # ---------------------------------------------------------------------------
