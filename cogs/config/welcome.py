@@ -722,7 +722,7 @@ class WelcomeStatusView(LocaleLayoutView):
             container.add_item(discord.ui.Separator())
             container.add_item(
                 discord.ui.TextDisplay(
-                    "-# " + _("Use `/welcome` to open the full builder.")
+                    "-# " + _("Use `/welcome panel` to open the full builder.")
                 )
             )
         self.add_item(container)
@@ -914,7 +914,7 @@ class Welcome(commands.Cog):
         await interaction.followup.send(**kwargs)
 
     # -- commands -------------------------------------------------------
-    @commands.hybrid_group(name="welcome")
+    @commands.hybrid_group(name="welcome", fallback="panel")
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def welcome(self, ctx):
@@ -953,7 +953,7 @@ class Welcome(commands.Cog):
             value=(message if len(message) <= 1024 else message[:1021] + "..."),
             inline=False,
         )
-        embed.set_footer(text=_("Use /welcome to open the full builder."))
+        embed.set_footer(text=_("Use /welcome panel to open the full builder."))
         await ctx.send(embed=embed)
 
     @welcome.command(name="disable")

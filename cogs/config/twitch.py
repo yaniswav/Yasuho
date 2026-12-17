@@ -787,7 +787,7 @@ class Twitch(commands.Cog):
         await self._assign_role(member, config)
 
     # -- commands -------------------------------------------------------
-    @commands.hybrid_group(name="twitch", aliases=["stream"])
+    @commands.hybrid_group(name="twitch", aliases=["stream"], fallback="panel")
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def twitch(self, ctx: commands.Context):
@@ -848,7 +848,7 @@ class Twitch(commands.Cog):
         embed = discord.Embed(title=_("Twitch watchlist"), colour=random_colour())
         embed.add_field(name=_("Now watching"), value=member.mention, inline=True)
         embed.add_field(name=_("Alerts in"), value=where, inline=True)
-        embed.set_footer(text=_("Use /twitch to open the builder."))
+        embed.set_footer(text=_("Use /twitch panel to open the builder."))
         await ctx.send(embed=embed)
 
     @twitch.command(name="unwatch", aliases=["remove", "del"])
@@ -968,7 +968,7 @@ class Twitch(commands.Cog):
                 err
                 + "\n\n"
                 + _(
-                    "To just unlink it without deleting it, open `/twitch` and "
+                    "To just unlink it without deleting it, open `/twitch panel` and "
                     "clear the Live role select."
                 )
             )

@@ -9,8 +9,10 @@ conftest fakes: ``fake_pool`` (records every DB call).
 import types
 
 import discord
+import pytest
 
 import cogs.config.welcome as welcome_module
+from cogs.config.twitch import Twitch
 from cogs.config.welcome import Welcome, WelcomeStatusView, _default_config
 from tools import card_themes
 
@@ -63,6 +65,17 @@ def _card_text(view):
 
 
 # ---------------------------------------------------------------------------
+# Slash entry point to the builders
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("group", [Welcome.welcome, Twitch.twitch])
+def test_builder_panel_is_reachable_from_slash(group):
+    # A hybrid group's own body (the builder panel) only becomes a slash
+    # subcommand through ``fallback``; without it the hints pointing slash
+    # users at the builder lead nowhere.
+    assert group.app_command.get_command("panel") is not None
+
+
+# ---------------------------------------------------------------------------
 # WelcomeStatusView rendering
 # ---------------------------------------------------------------------------
 def test_status_card_unconfigured_shows_disabled_and_hint():
@@ -73,7 +86,7 @@ def test_status_card_unconfigured_shows_disabled_and_hint():
     text = _card_text(view)
     assert "Disabled" in text
     assert "Not set" in text
-    assert "/welcome" in text
+    assert "/welcome panel" in text
 
 
 def test_status_card_configured_shows_channel_and_toggles():
