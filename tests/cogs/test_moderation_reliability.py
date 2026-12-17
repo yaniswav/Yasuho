@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 import datetime
 import types
 
@@ -289,3 +291,97 @@ async def test_unban_cancels_pending_tempban_timer(fake_pool):
 
     assert guild.unbans and guild.unbans[0][0] == 20
     assert _timer_deletes(fake_pool) == [("10", "20")]
+
+
+class _TypingContext(_Context):
+    def typing(self):
+        return contextlib.nullcontext()
+
+
+class _MembersGuild(_Guild):
+    def __init__(self, members, *, chunk_error=None):
+        super().__init__()
+        self.members = members
+        self.chunked = False
+        self.chunk_error = chunk_error
+        self.chunk_calls = 0
+
+    async def chunk(self):
+        self.chunk_calls += 1
+        if self.chunk_error:
+            raise self.chunk_error
+        self.chunked = True
+
+
+def _dated_member(member_id, joined_days_ago):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    joined = (
+        None
+        if joined_days_ago is None
+        else now - datetime.timedelta(days=joined_days_ago)
+    )
+    return types.SimpleNamespace(
+        id=member_id,
+        mention=f"<@{member_id}>",
+        joined_at=joined,
+        created_at=now - datetime.timedelta(days=400),
+        display_avatar=types.SimpleNamespace(url="https://cdn.example/a.png"),
+    )
+
+
+async def test_newusers_chunks_guild_and_tolerates_missing_join_date(
+    fake_pool, monkeypatch
+):
+    shown = []
+    monkeypatch.setattr(
+        moderation, "NewUsersView", lambda members: shown.append(members)
+    )
+    guild = _MembersGuild(
+        [_dated_member(1, 30), _dated_member(2, None), _dated_member(3, 1)]
+    )
+    ctx = _TypingContext(guild)
+    cog = moderation.Moderation(_Bot(fake_pool, None))
+
+    await moderation.Moderation.newusers.callback(cog, ctx, count=5)
+
+    assert guild.chunk_calls == 1
+    # The member without a join date has nothing to rank (and the view would
+    # fail to render it): left out, the rest still listed.
+    assert [m.id for m in shown[0]] == [3, 1]
+    assert len(ctx.sent) == 1 and "view" in ctx.sent[0][1]
+
+
+async def test_newusers_view_renders_the_listed_members(fake_pool):
+    guild = _MembersGuild([_dated_member(1, 30), _dated_member(2, None)])
+    ctx = _TypingContext(guild)
+    cog = moderation.Moderation(_Bot(fake_pool, None))
+
+    await moderation.Moderation.newusers.callback(cog, ctx, count=5)
+
+    assert "view" in ctx.sent[-1][1]
+
+
+async def test_newusers_replies_when_the_member_chunk_hangs(fake_pool, monkeypatch):
+    monkeypatch.setattr(moderation, "NEWUSERS_CHUNK_TIMEOUT", 0.01)
+
+    class _Hanging(_MembersGuild):
+        async def chunk(self):
+            self.chunk_calls += 1
+            await asyncio.Event().wait()
+
+    ctx = _TypingContext(_Hanging([]))
+    cog = moderation.Moderation(_Bot(fake_pool, None))
+
+    await moderation.Moderation.newusers.callback(cog, ctx, count=5)
+
+    assert "couldn't load the newest members" in ctx.sent[-1][0][0]
+
+
+async def test_newusers_replies_when_member_fetch_fails(fake_pool):
+    guild = _MembersGuild([], chunk_error=RuntimeError("gateway down"))
+    ctx = _TypingContext(guild)
+    cog = moderation.Moderation(_Bot(fake_pool, None))
+
+    await moderation.Moderation.newusers.callback(cog, ctx, count=5)
+
+    assert "couldn't load the newest members" in ctx.sent[-1][0][0]

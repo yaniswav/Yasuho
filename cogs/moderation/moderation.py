@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 import discord
@@ -19,6 +20,9 @@ from tools.time import ShortTime
 from tools.views import AuthorView, LocaleLayoutView, LocaleModal
 
 log = logging.getLogger(__name__)
+
+# Seconds /newusers waits for a member chunk before giving up.
+NEWUSERS_CHUNK_TIMEOUT = 30
 
 E_VERIF = config_loader.getstr("Emojis", "verif")
 CASE_HISTORY_CAP = 250
@@ -290,10 +294,19 @@ class Moderation(commands.Cog):
 
             async with ctx.typing():
                 if not ctx.guild.chunked:
-                    await self.bot.request_offline_members(ctx.guild)
+                    # discord.py waits on a chunk request with no timeout (only
+                    # a new READY ends a lost one): bound it so the command
+                    # always answers.
+                    await asyncio.wait_for(
+                        ctx.guild.chunk(), timeout=NEWUSERS_CHUNK_TIMEOUT
+                    )
 
+                # joined_at can be None (members cached from a partial payload):
+                # they have no join date to rank, and the view renders it.
                 members = sorted(
-                    ctx.guild.members, key=lambda m: m.joined_at, reverse=True
+                    (m for m in ctx.guild.members if m.joined_at is not None),
+                    key=lambda m: m.joined_at,
+                    reverse=True,
                 )[:count]
 
                 # A LayoutView carries its own content, so it is sent with no
@@ -307,6 +320,7 @@ class Moderation(commands.Cog):
 
         except Exception:
             log.exception("Failed to send new members view")
+            await ctx.send(_("Sorry, I couldn't load the newest members."))
 
     @commands.hybrid_command(name="kick", aliases=["k"])
     @commands.guild_only()
