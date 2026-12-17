@@ -341,6 +341,7 @@ async def test_feature_role_rules_are_reapplied():
         "format": "yasuho-config", "version": 1, "sections": {
             "birthdays": {"enabled": True, "role_id": {"id": "1", "name": "Above"}},
             "event_reminders": {"enabled": True, "role_id": {"id": "2", "name": "Quiet"}},
+            "youtube": {"role_id": {"id": "2", "name": "Quiet"}},
             "suggestions": {"staff_role_id": {"id": "3", "name": "@everyone"}},
         },
     }
@@ -348,6 +349,7 @@ async def test_feature_role_rules_are_reapplied():
     plans = by_name(await ct.build_plan(pool, target, member(), ct.parse_document(json.dumps(payload).encode())))
     assert plans["birthdays"].new["role_id"] is None  # above Yasuho: she cannot hand it out
     assert plans["event_reminders"].new["role_id"] is None  # nobody can ping it
+    assert plans["youtube"].new["role_id"] is None  # same rule as /youtube settings
     assert plans["suggestions"].new["staff_role_id"] is None  # @everyone
     assert {n.outcome for p in plans.values() for n in p.notes} == {"unusable"}
 

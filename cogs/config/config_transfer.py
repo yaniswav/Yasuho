@@ -396,7 +396,8 @@ SECTIONS = {
             "youtube",
             N_("YouTube alerts"),
             youtube._config_from,
-            refs=(Ref("role_id", "role"),),
+            # /youtube settings holds the ping role to the same rule.
+            refs=(Ref("role_id", "role", usable=_ping_role_usable),),
             blob_key=youtube.SETTINGS_KEY,
             texts=(("message",),),
         ),
