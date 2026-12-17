@@ -421,3 +421,46 @@ async def test_check_backups_logs_error_on_corrupt_dump(monkeypatch, caplog):
     assert any("BACKUP-CORRUPT" in r.message for r in caplog.records)
     # Still consumes the one-shot: we do not re-probe a known-bad file each tick.
     assert cog._backup_verified is True
+
+
+async def test_purges_list_pages_a_long_queue_instead_of_one_message(
+    monkeypatch,
+):
+    """One row is ~92 characters, so a single message broke Discord's 2000
+    limit from about 21 queued jobs and the owner could not see the queue."""
+    import datetime
+
+    jobs = [
+        {
+            "guild_id": 1000 + i,
+            "purge_after": datetime.datetime(2027, 1, 1),
+            "claimed_at": None,
+            "attempts": 0,
+        }
+        for i in range(50)
+    ]
+
+    async def _list(_pool):
+        return jobs
+
+    monkeypatch.setattr(retention_cog.retention, "list_guild_jobs", _list)
+    cog = _cog(types.SimpleNamespace(db_pool=None, get_guild=lambda _gid: None))
+    cog._paused = False
+    sent = []
+
+    async def _send(*args, **kwargs):
+        sent.append((args, kwargs))
+
+    ctx = types.SimpleNamespace(author=types.SimpleNamespace(id=1), send=_send)
+
+    await retention_cog.DataRetention.purges_list.callback(cog, ctx)
+
+    assert len(sent) == 1
+    args, kwargs = sent[0]
+    assert not args, "no plain-text content that could pass 2000 characters"
+    pages = kwargs["view"].embeds
+    assert len(pages) > 1
+    text = "".join(page.description for page in pages)
+    assert all(str(1000 + i) in text for i in range(50))
+    assert all(len(page.description) <= 4096 for page in pages)
+    assert "50 scheduled purge job(s)" in pages[0].title

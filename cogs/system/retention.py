@@ -7,6 +7,7 @@ import os
 from discord.ext import commands, tasks
 
 from tools import backup, retention
+from tools.paginator import Paginator, paginate_lines
 
 log = logging.getLogger(__name__)
 
@@ -19,6 +20,11 @@ GUILD_COUNT_HEALTH_RATIO = 0.5
 _BACKUPS_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "backups")
 )
+
+
+# Rows per ?purges list page: 15 rows of ~92 characters stay well under the
+# 4096-character embed description.
+PURGES_PER_PAGE = 15
 
 
 class DataRetention(commands.Cog):
@@ -305,10 +311,7 @@ class DataRetention(commands.Cog):
                 f"Maintenance is {state}. No scheduled purge jobs."
             )
             return
-        lines = [
-            f"Maintenance is {state}. {len(jobs)} scheduled purge job(s):",
-            "```",
-        ]
+        rows = []
         for job in jobs:
             guild_id = int(job["guild_id"])
             guild = self.bot.get_guild(guild_id)
@@ -316,12 +319,23 @@ class DataRetention(commands.Cog):
             due = job["purge_after"]
             due_str = due.strftime("%Y-%m-%d %H:%M UTC") if due else "?"
             claimed = "claimed" if job["claimed_at"] is not None else "pending"
-            lines.append(
+            rows.append(
                 f"{guild_id}  {name[:24]:<24}  due {due_str}  "
                 f"{claimed}  attempts={job['attempts']}"
             )
-        lines.append("```")
-        await ctx.send("\n".join(lines))
+        # Paged: one row is ~92 characters, so a single message broke
+        # Discord's 2000 limit from about 21 jobs. Each page is its own code
+        # block so the columns stay aligned.
+        pages = [
+            "```\n" + "\n".join(rows[i : i + PURGES_PER_PAGE]) + "\n```"
+            for i in range(0, len(rows), PURGES_PER_PAGE)
+        ]
+        embeds = paginate_lines(
+            pages,
+            title=f"Maintenance is {state}. {len(jobs)} scheduled purge job(s)",
+            per_page=1,
+        )
+        await Paginator(embeds, author_id=ctx.author.id).start(ctx)
 
     @purges.command(name="cancel")
     async def purges_cancel(self, ctx, guild_id: int):
