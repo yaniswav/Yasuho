@@ -388,7 +388,9 @@ class Moderation(commands.Cog):
         if reason is None:
             reason = "No reason specified"
 
-        err = modchecks.hierarchy_error(ctx, user)
+        err = modchecks.hierarchy_error(ctx, user) or modchecks.voice_source_error(
+            ctx, user
+        )
         if err:
             return await ctx.send(err, delete_after=10)
 
@@ -439,7 +441,9 @@ class Moderation(commands.Cog):
         # move_members moderator could eject staff ranked above them (or the
         # owner) just by typing a room that does not exist - the exact
         # escalation voicekick refuses. Runs before anything is resolved.
-        err = modchecks.hierarchy_error(ctx, user)
+        err = modchecks.hierarchy_error(ctx, user) or modchecks.voice_source_error(
+            ctx, user
+        )
         if err:
             return await ctx.send(err, delete_after=10)
 

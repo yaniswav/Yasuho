@@ -109,6 +109,24 @@ def hierarchy_error(ctx, target, *, check_bot=True):
     return hierarchy_error_with_member(ctx, target, member, check_bot=check_bot)
 
 
+def voice_source_error(ctx, member):
+    """A refusal when ctx.author lacks Move Members where ``member`` sits now.
+
+    The commands are gated on the guild-level permission (they run from a text
+    channel), but the bot moves with its OWN permission, so a moderator denied
+    Move Members on - or hidden from - one voice channel could still pull
+    people out of it. ``permissions_for`` already clears every channel
+    permission when View Channel is denied, so one flag covers both. A member
+    not in voice has no channel to protect. The reply never names the channel:
+    it may be one the invoker cannot see.
+    """
+    voice = member.voice
+    channel = voice.channel if voice is not None else None
+    if channel is None or channel.permissions_for(ctx.author).move_members:
+        return None
+    return _("You can't move members out of the voice channel they are in.")
+
+
 async def hierarchy_error_resolved(ctx, target, *, check_bot=True):
     """:func:`hierarchy_error`, resolving an uncached target before deciding.
 

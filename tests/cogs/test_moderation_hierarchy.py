@@ -16,7 +16,9 @@ Covers the privilege-escalation fixes:
 * ``move``/``voicekick`` are gated on Move Members (guild-level), not Kick
   Members, and ``move`` refuses a destination the invoker cannot see or join:
   the bot moves with its own permission, so a moderator could otherwise drop
-  an alt into a private channel they have no access to.
+  an alt into a private channel they have no access to. Both also refuse when
+  the invoker lacks Move Members in the member's CURRENT voice channel (a
+  channel overwrite, or one hidden from them).
 
 Pure fakes only - no Discord, DB or network.
 """
@@ -258,11 +260,15 @@ async def test_moverole_owner_below_role_still_moves():
 class _VoiceMember:
     """A move target that records every move_to it is asked to perform."""
 
-    def __init__(self, uid, top_pos):
+    def __init__(self, uid, top_pos, in_room=None):
         self.id = uid
         self.name = f"member-{uid}"
         self.mention = f"<@{uid}>"
         self.top_role = _Role(top_pos, f"member-{uid}")
+        self.voice = (
+            types.SimpleNamespace(channel=in_room) if in_room is not None else None
+        )
+        self.display_avatar = types.SimpleNamespace(url="https://example.invalid/a.png")
         self.moves = []
 
     async def move_to(self, channel, reason=None):
@@ -272,10 +278,12 @@ class _VoiceMember:
 class _VoiceRoom:
     """A voice channel granting the invoker the given view/connect access."""
 
-    def __init__(self, cid, name, view=True, connect=True):
+    def __init__(self, cid, name, view=True, connect=True, move=True):
         self.id = cid
         self.name = name
-        self._perms = discord.Permissions(view_channel=view, connect=connect)
+        self._perms = discord.Permissions(
+            view_channel=view, connect=connect, move_members=move
+        )
 
     def permissions_for(self, _obj):
         return self._perms
@@ -371,6 +379,58 @@ async def test_move_refuses_a_destination_the_invoker_cannot_join():
 
     assert target.moves == []
     assert "can't join" in _last_text(ctx)
+
+
+# --- the member's CURRENT channel counts too -------------------------------
+# The gate is guild-level, but the bot moves with its own permission: a
+# moderator denied Move Members on (or hidden from) the channel the member sits
+# in must not be able to pull them out of it.
+async def _run_voicekick(ctx, user):
+    ctx.message = types.SimpleNamespace(created_at=discord.utils.utcnow())
+    ctx.author.name = ctx.author.mention = "mod"
+    ctx.guild.icon = None
+    await moderation.Moderation._voicekick.callback(_mod_cog(), ctx, user)
+
+
+@pytest.mark.parametrize("view", [True, False])
+async def test_move_refuses_when_the_source_channel_denies_move_members(view):
+    author = _author(1, top_pos=10)
+    source = _VoiceRoom(9, "staff-room", view=view, move=False)
+    target = _VoiceMember(2, top_pos=5, in_room=source)
+    guild = _voice_guild(100, bot_top_pos=50, members=[target], rooms=["afk"])
+    ctx = _Ctx(author, guild)
+
+    await _run_move(ctx, target, "afk")
+
+    assert target.moves == []
+    assert "out of the voice channel" in _last_text(ctx)
+    assert "staff-room" not in _last_text(ctx)  # may be hidden from them
+
+
+async def test_voicekick_refuses_when_the_source_channel_denies_move_members():
+    author = _author(1, top_pos=10)
+    source = _VoiceRoom(9, "staff-room", move=False)
+    target = _VoiceMember(2, top_pos=5, in_room=source)
+    ctx = _Ctx(author, _voice_guild(100, bot_top_pos=50, members=[target]))
+
+    await _run_voicekick(ctx, target)
+
+    assert target.moves == []
+    assert "out of the voice channel" in _last_text(ctx)
+
+
+async def test_move_and_voicekick_still_work_from_an_allowed_source_channel():
+    author = _author(1, top_pos=10)
+    source = _VoiceRoom(9, "general")
+    target = _VoiceMember(2, top_pos=5, in_room=source)
+    guild = _voice_guild(100, bot_top_pos=50, members=[target], rooms=["afk"])
+
+    await _run_move(_Ctx(author, guild), target, "afk")
+    ctx = _Ctx(author, guild)
+    await _run_voicekick(ctx, target)
+
+    assert [getattr(c, "name", c) for c in target.moves] == ["afk", None]
+    assert "embed" in ctx.sent[-1][1]
 
 
 def _gate_ctx(perms):
