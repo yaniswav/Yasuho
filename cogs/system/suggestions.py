@@ -21,6 +21,7 @@ import typing
 import discord
 from discord.ext import commands
 
+from .arg_completion import UsageCounter
 from tools.i18n import _
 from tools.views import AuthorView
 
@@ -29,6 +30,9 @@ log = logging.getLogger(__name__)
 MAX_SUGGESTIONS = 3
 # A button label holds at most 80 characters.
 _LABEL_LIMIT = 80
+
+# shown: a suggestion reply was sent; run: a Run button re-invoked a command.
+counters = UsageCounter("shown", "run")
 
 # Message ids already re-invoked from a Run button, so a rebuilt line that
 # somehow still names no command (unloaded between the suggestion and the
@@ -242,6 +246,7 @@ class SuggestionView(AuthorView):
             return
         self.used = True
         self.stop()
+        counters.bump("run")
         for child in self.children:
             child.disabled = True
         try:

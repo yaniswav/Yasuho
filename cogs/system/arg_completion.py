@@ -61,6 +61,29 @@ def _remember(message_id: int) -> None:
     _inflight.add(message_id)
 
 
+class UsageCounter:
+    """Named in-memory counters for the periodic LOAD line (cogs.system.health).
+
+    Counts only: never a command name, an argument or anything typed. Lifetime
+    of the process, reset on restart, like the health cog's gateway counters.
+    """
+
+    def __init__(self, *names):
+        self._counts = dict.fromkeys(names, 0)
+
+    def bump(self, name: str) -> None:
+        self._counts[name] += 1
+
+    def stats(self) -> dict:
+        return dict(self._counts)
+
+
+# opened: prompt sent; run: command re-invoked (fixed: of those, after a value
+# was flagged by its converter and corrected); fallback: the member was left to
+# type the command (form refused, or a value that cannot be typed back).
+counters = UsageCounter("opened", "run", "cancelled", "timed_out", "fixed", "fallback")
+
+
 class _UnrepresentableValue(Exception):
     """A collected value cannot be re-encoded as a safe command-line token."""
 
@@ -485,6 +508,8 @@ class _CompletionView(AuthorView):
         self.provided = set()
         # field name -> converter message, for values that failed the check.
         self.errors = {}
+        # Set once the converter check flags a value, for the "fixed" count.
+        self.flagged = False
         self.finished = False
 
         self.primary = _ActionButton(self, _("Complete"), discord.ButtonStyle.primary, "modal")
@@ -716,6 +741,7 @@ class _CompletionView(AuthorView):
         """Replace the prompt with the command's usage line and stop."""
         self.finished = True
         self.stop()
+        counters.bump("fallback")
         usage = _("Type the full command instead: `{prefix}{command} {signature}`").format(
             prefix=self.prefix,
             command=self.command.qualified_name,
@@ -749,6 +775,7 @@ class _CompletionView(AuthorView):
             return
         missing = self._first_missing_page()
         if self.errors:
+            self.flagged = True
             # Stay on (or go back to) the first page with a rejected value.
             self.page = next(
                 i for i, p in enumerate(self.pages) if any(f.name in self.errors for f in p)
@@ -781,6 +808,7 @@ class _CompletionView(AuthorView):
             content = self._reconstruct()
         except _UnrepresentableValue as exc:
             self.stop()
+            counters.bump("fallback")
             log.info(
                 "arg completion: %s for %s cannot be re-encoded safely",
                 exc.field.name,
@@ -818,6 +846,9 @@ class _CompletionView(AuthorView):
                 except discord.HTTPException:
                     pass
         self.stop()
+        counters.bump("run")
+        if self.flagged:
+            counters.bump("fixed")
         await self._reinvoke(content)
 
     async def _reinvoke(self, content):
@@ -865,6 +896,7 @@ class _CompletionView(AuthorView):
     async def cancel(self, interaction):
         self.finished = True
         self.stop()
+        counters.bump("cancelled")
         try:
             await interaction.response.edit_message(
                 content=_("Cancelled."), embed=None, view=None
@@ -877,6 +909,7 @@ class _CompletionView(AuthorView):
             return
         # Record the timed-out state so a late modal submit short-circuits.
         self.finished = True
+        counters.bump("timed_out")
         if self.message is None:
             return
         for child in self.children:
@@ -1160,4 +1193,5 @@ async def start(ctx, error) -> bool:
     except discord.HTTPException:
         log.exception("arg completion: failed to send prompt")
         return False
+    counters.bump("opened")
     return True

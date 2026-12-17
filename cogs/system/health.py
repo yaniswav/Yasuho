@@ -19,7 +19,9 @@ The periodic load line folds the ALREADY-EXISTING per-subsystem
 instrumentation - :class:`tools.quotas.QuotaRegistry` (owned by the Music
 cog), the webhook :class:`tools.rate_limit.FixedWindowRateLimiter` (owned by
 Webstats), the interactive :class:`cogs.anilist.throttle.AniListThrottle`
-(owned by the AniList cog), the DB pool, and the gateway counters above -
+(owned by the AniList cog), the DB pool, the gateway counters above, and
+the usage counts of the argument-completion prompt and the unknown-command
+suggestions (module-level in cogs.system.arg_completion / .suggestions) -
 into one compact, grep-able INFO line every 60s. Every read is O(1)
 (counters, dict sizes, or asyncpg's own
 get_size()/get_idle_size()/get_max_size() getters), so the loop can never
@@ -75,6 +77,8 @@ def format_load_line(
     anilist_stats: dict | None,
     gw_resumes: int,
     gw_disconnects: int,
+    completion_stats: dict | None = None,
+    suggest_stats: dict | None = None,
 ) -> str:
     """Fold every subsystem's counters into one compact, grep-able line.
 
@@ -95,6 +99,14 @@ def format_load_line(
     )
     parts.append(f"gw_resumes={gw_resumes}")
     parts.append(f"gw_disconnects={gw_disconnects}")
+    # Appended last so the fields above keep their positions for parsers.
+    parts.append(
+        "completion="
+        + (f"({_format_kv(completion_stats)})" if completion_stats else "n/a")
+    )
+    parts.append(
+        "suggest=" + (f"({_format_kv(suggest_stats)})" if suggest_stats else "n/a")
+    )
     return "LOAD " + " ".join(parts)
 
 
@@ -200,11 +212,32 @@ class Health(commands.Cog):
             stats.update(breaker.health_fields())
         return stats or None
 
+    def _usage_stats(self):
+        """Lifetime (since boot) usage counts of the argument-completion prompt
+        and the unknown-command suggestions, as ``(completion, suggest)``.
+
+        Imported here and caught, like the AniList breaker above: a fault in
+        either module drops its own field and leaves the LOAD line standing.
+        """
+        try:
+            from cogs.system.arg_completion import counters as completion
+        except Exception:
+            completion = None
+        try:
+            from cogs.system.suggestions import counters as suggest
+        except Exception:
+            suggest = None
+        return (
+            completion.stats() if completion is not None else None,
+            suggest.stats() if suggest is not None else None,
+        )
+
     @tasks.loop(seconds=LOAD_LOG_INTERVAL)
     async def load_line(self):
         try:
             pool = self.bot.db_pool
             pool_idle = pool.get_idle_size()
+            completion_stats, suggest_stats = self._usage_stats()
             line = format_load_line(
                 pool_size=pool.get_size(),
                 pool_idle=pool_idle,
@@ -214,6 +247,8 @@ class Health(commands.Cog):
                 anilist_stats=self._anilist_stats(),
                 gw_resumes=self.gw_resumes,
                 gw_disconnects=self.gw_disconnects,
+                completion_stats=completion_stats,
+                suggest_stats=suggest_stats,
             )
             if pool_idle == 0 and pool.get_size() >= pool.get_max_size():
                 # True saturation only: zero idle AND the pool is already at

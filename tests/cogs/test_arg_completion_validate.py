@@ -291,3 +291,72 @@ async def test_a_stale_submit_after_the_defer_follows_up():
     await view._stale(interaction)
 
     assert len(interaction.followup.sent) == 1
+
+
+# --- usage counters ---------------------------------------------------------
+
+
+def _fresh_usage(monkeypatch):
+    usage = ac.UsageCounter("opened", "run", "cancelled", "timed_out", "fixed", "fallback")
+    monkeypatch.setattr(ac, "counters", usage)
+    return usage
+
+
+async def test_usage_counts_an_opened_prompt(monkeypatch):
+    usage = _fresh_usage(monkeypatch)
+    ctx = _ctx(_count)
+
+    async def send(**kwargs):
+        return _Message()
+
+    ctx.send = send
+    assert await ac.start(ctx, None) is True
+    assert usage.stats()["opened"] == 1
+
+
+async def test_usage_counts_a_run_and_a_fixed_run(monkeypatch):
+    usage = _fresh_usage(monkeypatch)
+    ctx = _ctx(_count)
+    view = ac._CompletionView(ctx, ac._build_fields(_count))
+    await _submit(view, {"amount": "3", "note": "hi"})
+    assert usage.stats() == {
+        "opened": 0, "run": 1, "cancelled": 0, "timed_out": 0, "fixed": 0, "fallback": 0,
+    }
+
+    ctx = _ctx(_count)
+    view = ac._CompletionView(ctx, ac._build_fields(_count))
+    await _submit(view, {"amount": "lots", "note": "hi"})
+    assert usage.stats()["run"] == 1  # flagged, not run yet
+    await _submit(view, {"amount": "3", "note": "hi"})
+    assert ctx.bot.invoked == ["?count 3 hi"]
+    assert usage.stats()["run"] == 2
+    assert usage.stats()["fixed"] == 1
+
+
+async def test_usage_counts_cancel_and_timeout_once(monkeypatch):
+    usage = _fresh_usage(monkeypatch)
+    view = ac._CompletionView(_ctx(_count), ac._build_fields(_count))
+    await view.cancel(_interaction())
+    await view.on_timeout()  # already finished: not a timeout
+    assert usage.stats()["cancelled"] == 1
+    assert usage.stats()["timed_out"] == 0
+
+    view = ac._CompletionView(_ctx(_count), ac._build_fields(_count))
+    view.message = _Message()
+    await view.on_timeout()
+    await view.on_timeout()
+    assert usage.stats()["timed_out"] == 1
+
+
+async def test_usage_counts_a_refused_form_as_a_fallback(monkeypatch):
+    usage = _fresh_usage(monkeypatch)
+    view = ac._CompletionView(_ctx(_count), ac._build_fields(_count))
+    view.message = _Message()
+    interaction = types.SimpleNamespace(
+        response=_RejectingResponse(),
+        followup=_Followup(),
+        user=types.SimpleNamespace(id=AUTHOR_ID),
+    )
+    await view.primary.callback(interaction)
+    assert usage.stats()["fallback"] == 1
+    assert usage.stats()["run"] == 0

@@ -434,3 +434,23 @@ def test_a_one_letter_word_skips_other_one_letter_aliases():
 def test_a_one_letter_word_still_matches_its_own_alias_in_another_case():
     play = _cmd("play", aliases=["p"])
     assert _names(suggestions.match([play, _cmd("ban", aliases=["b"])], "P", "")) == ["play"]
+
+
+async def test_usage_counts_shown_replies_and_runs(monkeypatch):
+    usage = arg_completion.UsageCounter("shown", "run")
+    monkeypatch.setattr(suggestions, "counters", usage)
+    cog, ctx, sent = _handler([_cmd("ban")], "bam")
+    await cog._on_command_error(ctx, commands.CommandNotFound())
+    assert usage.stats() == {"shown": 1, "run": 0}
+
+    # Nothing close enough: no reply, nothing counted.
+    cog, ctx, sent = _handler([_cmd("ban")], "zzzzzz")
+    await cog._on_command_error(ctx, commands.CommandNotFound())
+    assert sent == []
+    assert usage.stats() == {"shown": 1, "run": 0}
+
+    view = suggestions.SuggestionView(_view_ctx(_Bot()), [(_cmd("ban"), "")])
+    (button,) = view.children
+    await button.callback(_interaction())
+    await button.callback(_interaction())  # second click runs nothing
+    assert usage.stats() == {"shown": 1, "run": 1}

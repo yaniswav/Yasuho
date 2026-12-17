@@ -534,6 +534,7 @@ class Errors(commands.Cog):
                     view=view,
                     surface="command-not-found",
                 )
+                suggestions.counters.bump("shown")
                 if view is not None:
                     if message is None:
                         view.stop()

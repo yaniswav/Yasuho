@@ -58,7 +58,32 @@ def test_format_load_line_renders_all_fields():
         "quotas=effects_guild(hits=3 rejections=1) "
         "webhook=hits=10 rejections=0 tracked=2 "
         "anilist=throttled_429=4 global_hits=12 global_rejections=1 "
-        "gw_resumes=1 gw_disconnects=0"
+        "gw_resumes=1 gw_disconnects=0 "
+        "completion=n/a suggest=n/a"
+    )
+
+
+def test_format_load_line_appends_usage_counters_last():
+    common = dict(
+        pool_size=8,
+        pool_idle=2,
+        pool_max=30,
+        quota_stats=None,
+        webhook_stats=None,
+        anilist_stats=None,
+        gw_resumes=1,
+        gw_disconnects=0,
+    )
+    line = health.format_load_line(
+        **common,
+        completion_stats={"opened": 4, "run": 2, "cancelled": 1},
+        suggest_stats={"shown": 3, "run": 1},
+    )
+    old = health.format_load_line(**common)
+    # The existing fields keep their text and positions; the new ones follow.
+    assert line == (
+        old.removesuffix(" completion=n/a suggest=n/a")
+        + " completion=(opened=4 run=2 cancelled=1) suggest=(shown=3 run=1)"
     )
 
 
@@ -221,6 +246,42 @@ async def test_load_line_logs_info_when_zero_idle_but_below_max_size(caplog):
     assert not any(r.levelno == logging.WARNING for r in caplog.records)
     infos = [r for r in caplog.records if r.levelno == logging.INFO]
     assert any(r.message.startswith("LOAD ") for r in infos)
+
+
+async def test_load_line_folds_in_completion_and_suggestion_usage(
+    caplog, monkeypatch
+):
+    from cogs.system import arg_completion, suggestions
+
+    monkeypatch.setattr(arg_completion, "counters", arg_completion.UsageCounter("opened", "run"))
+    monkeypatch.setattr(suggestions, "counters", arg_completion.UsageCounter("shown", "run"))
+    arg_completion.counters.bump("opened")
+    suggestions.counters.bump("shown")
+    suggestions.counters.bump("shown")
+    cog = _cog(bot=types.SimpleNamespace(
+        db_pool=_Pool(size=5, idle=3, max_size=30),
+        get_cog=lambda name: None,
+    ))
+    with caplog.at_level(logging.INFO, logger=health.log.name):
+        await _run_tick(cog)
+    (info,) = [r for r in caplog.records if r.levelno == logging.INFO]
+    assert info.message.endswith(
+        "gw_resumes=0 gw_disconnects=0 "
+        "completion=(opened=1 run=0) suggest=(shown=2 run=0)"
+    )
+
+
+def test_usage_stats_degrade_to_none_when_a_module_fails(monkeypatch):
+    import sys
+
+    # A None entry in sys.modules makes the import raise ImportError.
+    monkeypatch.setitem(sys.modules, "cogs.system.suggestions", None)
+    cog = _cog(bot=types.SimpleNamespace())
+    completion, suggest = cog._usage_stats()
+    assert suggest is None
+    assert set(completion) == {
+        "opened", "run", "cancelled", "timed_out", "fixed", "fallback"
+    }
 
 
 async def test_load_line_folds_in_anilist_throttle_segment(caplog):
