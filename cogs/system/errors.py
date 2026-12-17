@@ -540,7 +540,7 @@ class Errors(commands.Cog):
                 surface="missing-required-argument",
             )
 
-        elif isinstance(error, commands.BadArgument):
+        elif isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
             await _safe_send(
                 ctx,
                 embed=_error_embed(

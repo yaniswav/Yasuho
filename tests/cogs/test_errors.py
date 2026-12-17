@@ -551,3 +551,23 @@ def test_command_naming_rejects_punctuation_only_names():
         assert (
             cn.validate_name(name, reserved=set(), existing=set()) == "bad_chars"
         )
+
+
+async def test_bad_union_argument_takes_the_bad_argument_branch(caplog):
+    """A Member-or-User argument that converts to neither (``?cases typo``)
+    gets the conversion error and usage line, not the generic help reply.
+    """
+    sent = []
+    cog, ctx = _handler_ctx(sent)
+    param = commands.Parameter("member", commands.Parameter.POSITIONAL_OR_KEYWORD)
+    error = commands.BadUnionArgument(
+        param,
+        (discord.Member, discord.User),
+        [commands.MemberNotFound("typo"), commands.UserNotFound("typo")],
+    )
+    with caplog.at_level("ERROR"):
+        await cog._on_command_error(ctx, error)
+
+    assert caplog.text == ""
+    field = sent[0][1]["embed"].fields[0]
+    assert "bad argument" in field.name

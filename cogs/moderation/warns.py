@@ -297,7 +297,7 @@ class Warns(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(kick_members=True)
     @discord.app_commands.describe(member="The member to check.")
-    async def warninfo(self, ctx, member: discord.Member = None):
+    async def warninfo(self, ctx, member: discord.Member | discord.User = None):
         """Show how many warns a member currently has."""
 
         if member is None:

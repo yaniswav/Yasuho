@@ -1362,7 +1362,7 @@ class Moderation(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_messages=True)
     @discord.app_commands.describe(member="Only show cases for this member (optional).")
-    async def cases(self, ctx, member: discord.Member = None):
+    async def cases(self, ctx, member: discord.Member | discord.User = None):
         """Paginated moderation case history (optionally filtered to a member)."""
 
         if member is None:
