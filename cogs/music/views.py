@@ -799,6 +799,16 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         """
         if not await super().interaction_check(interaction):
             return False
+        # A panel left over from an ended session is bound to a dead Player,
+        # yet Lavalink addresses players by guild: its buttons would drive (or
+        # destroy) whatever session the guild runs NOW. Only the panel of the
+        # guild's live voice client may act.
+        guild = getattr(interaction, "guild", None)
+        if getattr(guild, "voice_client", None) is not self.player:
+            await interaction.response.send_message(
+                _("The player is no longer active."), ephemeral=True
+            )
+            return False
         return await _ensure_in_voice(self.player, interaction)
 
     async def on_timeout(self) -> None:

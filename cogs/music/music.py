@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import logging
 import math
 import time
@@ -2047,6 +2048,40 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         await asyncio.gather(*(_guarded(player) for player in players))
 
+    async def _drop_controller(
+        self, player: Player, guild_id: typing.Optional[int]
+    ) -> None:
+        """Stop and delete a disconnected session's controller (best-effort).
+
+        A controller is a ``timeout=None`` view bound to one Player. Left up
+        after a disconnect, its buttons stay live, and since Lavalink addresses
+        players by guild they would drive (or destroy) the guild's NEXT
+        session. Every disconnect path calls this BEFORE :meth:`_clear` pops
+        the registry, so both the player's own panel and the registry entry (a
+        panel bound to another Player instance) are retired, under the same
+        per-guild lock as :meth:`_send_controller` so a post in flight cannot
+        slip past it.
+        """
+        lock = (
+            self._controller_locks.setdefault(guild_id, asyncio.Lock())
+            if guild_id is not None
+            else contextlib.nullcontext()
+        )
+        async with lock:
+            registered = (
+                self._controllers.get(guild_id) if guild_id is not None else None
+            )
+            for old in {getattr(player, "controller", None), registered}:
+                if old is None:
+                    continue
+                old.stop()
+                if old.message is not None:
+                    try:
+                        await old.message.delete()
+                    except Exception:  # best effort: never abort a teardown
+                        log.exception("Failed to delete a disconnected controller")
+            player.controller = None
+
     async def _clear(self, guild_id: int) -> None:
         """Forget a guild's persisted player state (best-effort).
 
@@ -2402,6 +2437,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         await asyncio.sleep(15)
 
+        # The session may have ended (and a new one started) during the sleep:
+        # disconnecting this stale Player would tear down the NEW one, since
+        # Lavalink and discord.py both key the voice client by guild.
+        if member.guild.voice_client is not player:
+            return
         channel = player.channel
         if channel is None:
             return
@@ -2413,6 +2453,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await player.disconnect()
         except Exception:
             log.exception("Failed to auto-disconnect from an empty channel")
+        await self._drop_controller(player, guild_id)
         await self._clear(guild_id)
 
     # ------------------------------------------------------------------
@@ -2421,16 +2462,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
     async def _teardown(self, player: Player) -> None:
         """Disconnect a player cleanly and drop its controller message."""
-        controller = getattr(player, "controller", None)
-        if controller is not None:
-            controller.stop()
-            if controller.message is not None:
-                try:
-                    await controller.message.delete()
-                except discord.HTTPException:
-                    log.exception("Failed to delete controller during idle teardown")
-            player.controller = None
         guild = getattr(player.channel, "guild", None)
+        await self._drop_controller(player, getattr(guild, "id", None))
         try:
             await player.disconnect()
         except Exception:
@@ -3096,6 +3129,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                         "Failed to clear a stale 24/7 player for guild %s",
                         guild_id,
                     )
+                await self._drop_controller(existing, guild_id)
                 await self._clear(guild_id)
         await self._admit_and_join(
             guild_ids, by_guild, label="reconnect", channels=current_channels
@@ -4754,6 +4788,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if player is None:
             return
         await player.disconnect()
+        await self._drop_controller(player, ctx.guild.id)
         await self._clear(ctx.guild.id)
         # An explicit disconnect by someone with DJ rights pauses 24/7 for the
         # rest of the session (classify_player_disconnect will read this as

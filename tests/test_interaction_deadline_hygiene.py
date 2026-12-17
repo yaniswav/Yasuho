@@ -1105,6 +1105,10 @@ ACCEPTED = {
     "cogs.music.music:Music.skip": (
         "posting or joining a public skip vote - one channel send", 1,
     ),
+    "cogs.music.music:Music.disconnect": (
+        "deleting the ended session's controller message (one REST DELETE) "
+        "before _clear drops the registry entry it is read from", 1,
+    ),
 }
 
 

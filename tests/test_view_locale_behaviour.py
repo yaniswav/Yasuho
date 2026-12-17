@@ -176,7 +176,12 @@ async def click(view, item, interaction):
     which copies the context it is called in - so pinning the locale to the
     default here reproduces the gateway task exactly. The whole point of the bug
     is that this copy says "en".
+
+    A music panel's player is made the guild's live voice client: the
+    controller refuses clicks on a panel left over from an ended session.
     """
+    if hasattr(view, "player") and not hasattr(interaction, "guild"):
+        interaction.guild = types.SimpleNamespace(voice_client=view.player)
     i18n.current_locale.set(i18n.DEFAULT_LOCALE)
     task = view._dispatch_item(item, interaction)
     assert task is not None, "the view refused to dispatch - it is already stopped"
