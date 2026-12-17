@@ -3,6 +3,7 @@ import logging
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
+import aiohttp
 import discord
 import requests
 import wikipedia
@@ -294,6 +295,15 @@ class SearchWeb(commands.Cog):
                 embed.set_thumbnail(url=f"https://a.ppy.sh/{u['user_id']}")
                 await ctx.send(embed=embed)
 
+            except aiohttp.ClientError as exc:
+                # Never the exception itself: aiohttp puts the request URL in
+                # its message (a non-JSON 5xx page raises ContentTypeError),
+                # and this URL carries the bot's osu! API key as ``k=``.
+                log.warning(
+                    "osu! API request failed: %s (HTTP %s)",
+                    type(exc).__name__, getattr(exc, "status", None),
+                )
+                await ctx.send(_("Something went wrong while fetching osu! data."))
             except Exception:
                 log.exception("failed to fetch osu! user")
                 await ctx.send(_("Something went wrong while fetching osu! data."))

@@ -1,6 +1,7 @@
 
 import logging
 
+import aiohttp
 import discord
 from discord.ext import commands
 
@@ -116,6 +117,17 @@ class Meta(commands.Cog):
                             )
                         )
                     cont = await resp.json()
+            except aiohttp.ClientError as exc:
+                # Never the exception itself: aiohttp puts the request URL,
+                # and so ``api_key=``, in its message (e.g. ContentTypeError
+                # on a 200 that is not JSON).
+                log.warning(
+                    "APOD fetch failed: %s (HTTP %s)",
+                    type(exc).__name__, getattr(exc, "status", None),
+                )
+                return await ctx.send(
+                    _("Could not fetch the Astronomy Picture of the Day right now.")
+                )
             except Exception:
                 log.exception("APOD fetch failed")
                 return await ctx.send(
@@ -162,6 +174,15 @@ class Meta(commands.Cog):
                     timeout=TIMEOUT,
                 ) as r:
                     res = await r.json()
+            except aiohttp.ClientError as exc:
+                # Never the exception itself: aiohttp puts the request URL,
+                # and so ``appid=``, in its message (e.g. ContentTypeError on
+                # an HTML 5xx page).
+                log.warning(
+                    "Weather fetch failed: %s (HTTP %s)",
+                    type(exc).__name__, getattr(exc, "status", None),
+                )
+                return await ctx.send(_("Could not fetch the weather right now."))
             except Exception:
                 log.exception("Weather fetch failed")
                 return await ctx.send(_("Could not fetch the weather right now."))

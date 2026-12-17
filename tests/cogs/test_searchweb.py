@@ -7,11 +7,15 @@ behaviour and that the wikipedia module actually picked it up on import.
 """
 
 import asyncio
+import logging
 import types
 
+import aiohttp
 import wikipedia
+import yarl
+from multidict import CIMultiDict, CIMultiDictProxy
 
-from cogs.utility import searchweb
+from cogs.utility import meta, searchweb
 
 
 def test_timeout_requests_injects_default(monkeypatch):
@@ -209,3 +213,102 @@ async def test_imagesource_mention_path_reads_the_message_attachment():
     ctx = _ImageCtx(attachments=[types.SimpleNamespace(url="https://cdn.example/m.png")])
     await callback(cog, ctx, None, None)
     assert ctx.sent[0][1]["embed"].thumbnail.url == "https://cdn.example/m.png"
+
+
+# ---------------------------------------------------------------------------
+# API keys must never reach the log. aiohttp's ClientResponseError (and its
+# ContentTypeError subclass, raised by .json() on an HTML 5xx page) puts the
+# request URL - query string and so the API key included - in str(exc), which
+# log.exception would write out with the traceback.
+# ---------------------------------------------------------------------------
+SECRET = "sekrit-api-key-0123456789"
+
+
+class _Resp:
+    def __init__(self, url, status):
+        self.status = status
+        self._url = url
+
+    async def json(self):
+        info = aiohttp.RequestInfo(
+            url=self._url, method="GET", headers=CIMultiDictProxy(CIMultiDict())
+        )
+        raise aiohttp.ContentTypeError(
+            info, (), status=self.status, message="Attempt to decode JSON with "
+            "unexpected mimetype: text/html"
+        )
+
+
+class _Get:
+    def __init__(self, resp):
+        self._resp = resp
+
+    async def __aenter__(self):
+        return self._resp
+
+    async def __aexit__(self, *exc):
+        return False
+
+
+class _Session:
+    closed = False
+
+    def __init__(self, status):
+        self._status = status
+
+    def get(self, url, params=None, **kwargs):
+        url = yarl.URL(url).update_query(params or {})
+        return _Get(_Resp(url, self._status))
+
+
+def _bot(status=502):
+    return types.SimpleNamespace(http_session=_Session(status), loop=None)
+
+
+def _assert_key_not_logged(caplog, ctx, status=502):
+    assert caplog.records, "the failure is still visible to an operator"
+    assert "ContentTypeError" in caplog.text
+    assert f"HTTP {status}" in caplog.text
+    assert SECRET not in caplog.text
+    for record in caplog.records:
+        assert record.exc_info is None
+    assert len(ctx.sends) == 1  # the user still gets the error reply
+
+
+async def test_osu_lookup_does_not_log_the_api_key(caplog, monkeypatch):
+    monkeypatch.setattr(
+        searchweb.config_loader, "get", lambda *a, **k: SECRET
+    )
+    cog = object.__new__(searchweb.SearchWeb)
+    cog.bot = _bot()
+    ctx = _Ctx()
+
+    with caplog.at_level(logging.DEBUG):
+        await searchweb.SearchWeb.lookup_osu.callback(cog, ctx, username="peppy")
+
+    _assert_key_not_logged(caplog, ctx)
+
+
+async def test_weather_does_not_log_the_api_key(caplog, monkeypatch):
+    monkeypatch.setattr(meta, "WEATHER_KEY", SECRET)
+    cog = object.__new__(meta.Meta)
+    cog.bot = _bot()
+    ctx = _Ctx()
+
+    with caplog.at_level(logging.DEBUG):
+        await cog.cmd_weather(ctx, "Paris")
+
+    _assert_key_not_logged(caplog, ctx)
+
+
+async def test_apod_does_not_log_the_api_key(caplog, monkeypatch):
+    monkeypatch.setattr(meta, "NASA_KEY", SECRET)
+    cog = object.__new__(meta.Meta)
+    # APOD checks the status first; a 200 that is not JSON still raises.
+    cog.bot = _bot(status=200)
+    ctx = _Ctx()
+
+    with caplog.at_level(logging.DEBUG):
+        await cog.cmd_apod(ctx)
+
+    _assert_key_not_logged(caplog, ctx, status=200)
