@@ -155,7 +155,11 @@ async def _request(method, user, extra=None):
     except base.ConnectorError:
         raise
     except Exception as exc:  # timeout / connection reset / ...
-        raise base.ConnectorUnavailable("lastfm", "remote") from exc
+        # The exception TYPE only, and ``from None``: aiohttp puts the request
+        # URL - ``api_key=`` included - in its message, and a chained cause is
+        # printed whenever this error ends up in a traceback.
+        log.warning("Last.fm API request failed: %s", type(exc).__name__)
+        raise base.ConnectorUnavailable("lastfm", "remote") from None
     if not isinstance(data, dict):
         raise base.ConnectorUnavailable("lastfm", "remote")
     error = data.get("error")

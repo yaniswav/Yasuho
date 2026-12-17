@@ -8,6 +8,7 @@ ever reaches a real network, database or Discord.
 
 import asyncio
 import importlib
+import logging
 import sys
 import types
 
@@ -18,6 +19,7 @@ from cogs.community.profile import views as profile_views
 from cogs.community.profile.connectors import (
     anilist,
     base,
+    lastfm,
     osu,
     sessions,
     steam,
@@ -1239,6 +1241,52 @@ async def test_a_failed_request_logs_the_exception_type_not_the_exception(
     for record in caplog.records:
         assert "SUPERSECRETKEY" not in record.getMessage()
     assert "ConnectionError" in caplog.records[-1].getMessage()
+
+
+@pytest.mark.parametrize(
+    "module, connector_class, handle",
+    (
+        (steam, steam.SteamConnector, "76561197960265728"),
+        (osu, osu.OsuConnector, "76561197960265728"),
+        (lastfm, lastfm.LastFmConnector, "someone"),
+    ),
+)
+async def test_a_failed_request_keeps_the_keyed_url_out_of_any_traceback(
+    module, connector_class, handle, monkeypatch, caplog
+):
+    """The typed failure must not CHAIN the aiohttp exception either: a
+    reply that fails inside ``except ConnectorUnavailable`` (an expired
+    interaction, a Discord 5xx) reaches cogs/system/errors.py, which logs
+    the full traceback - every ``__cause__``/``__context__`` link included -
+    and aiohttp's own message carries the keyed request URL."""
+
+    class _Leaky:
+        closed = False
+
+        def get(self, *args, **kwargs):
+            raise ConnectionError(
+                "Connection timeout to host https://api.example/x?key=SUPERSECRETKEY"
+            )
+
+    _patch_session(monkeypatch, module, _Leaky())
+    connector = connector_class()
+    monkeypatch.setattr(module, "_api_key", lambda: "SUPERSECRETKEY", raising=False)
+    connector._api_key = lambda: "SUPERSECRETKEY"
+    try:
+        await connector.link(1, handle)
+    except base.ConnectorUnavailable:
+        try:
+            raise RuntimeError("the reply failed too")
+        except RuntimeError as secondary:
+            logging.getLogger("test.errors").error(
+                "Command invocation failed",
+                exc_info=(type(secondary), secondary, secondary.__traceback__),
+            )
+    else:
+        pytest.fail("the link should have failed")
+
+    assert "Command invocation failed" in caplog.text
+    assert "SUPERSECRETKEY" not in caplog.text
 
 
 # ---------------------------------------------------------------------------

@@ -102,9 +102,10 @@ async def _fetch_user(connector_name, key, handle, kind=None):
         # The exception TYPE only, never the exception: aiohttp puts the
         # request URL in its message, and every url here carries ``k=`` -
         # this bot's osu! API key - in its query string. A log line is not a
-        # place to leak a credential.
+        # place to leak a credential. Nor is a traceback: ``from None``, as a
+        # chained cause is printed whenever this error ends up in one.
         log.warning("osu! API request failed: %s", type(exc).__name__)
-        raise ConnectorUnavailable(connector_name, "remote") from exc
+        raise ConnectorUnavailable(connector_name, "remote") from None
     if not data:
         return None
     return data[0]

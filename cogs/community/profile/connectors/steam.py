@@ -136,9 +136,10 @@ async def _get_json(connector_name, path, params):
         # The exception TYPE only, never the exception: aiohttp puts the
         # request URL in its message, and every url here carries ``key=`` -
         # this bot's Steam API key - in its query string. A log line is not a
-        # place to leak a credential.
+        # place to leak a credential. Nor is a traceback: ``from None``, as a
+        # chained cause is printed whenever this error ends up in one.
         log.warning("Steam API request to %s failed: %s", path, type(exc).__name__)
-        raise ConnectorUnavailable(connector_name, "remote") from exc
+        raise ConnectorUnavailable(connector_name, "remote") from None
     return (data or {}).get("response") or {}
 
 
