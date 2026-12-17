@@ -67,7 +67,7 @@ class _FetchError(Exception):
 
 
 class _AuthError(Exception):
-    """A 401 on an authenticated call: the user's AniList link is invalid now."""
+    """A 401 or "Invalid token" answer: the user's AniList link is invalid now."""
 
     # About one user's token, not about the service.
     service_down = False
@@ -78,6 +78,24 @@ class _GoneError(Exception):
 
     # About one activity, not about the service.
     service_down = False
+
+
+def _is_invalid_token(data):
+    """True when an AniList error body rejects the bearer token itself.
+
+    AniList answers a revoked/garbage token with HTTP 400 and
+    ``{"errors": [{"message": "Invalid token", "status": 400}]}``, not a 401,
+    so the status code alone would misread it as a deleted activity.
+    """
+
+    errors = data.get("errors") if isinstance(data, dict) else None
+    if not isinstance(errors, list):
+        return False
+    return any(
+        isinstance(err, dict)
+        and (err.get("message") == "Invalid token" or err.get("status") == 401)
+        for err in errors
+    )
 
 
 def _parse_retry_after(value, default=60):
@@ -221,7 +239,8 @@ async def _authed_graphql(bot, token, query, variables):
     errors so the click handlers can render a clean, localised hint:
 
       * 429            -> :class:`_RateLimited` (with Retry-After seconds);
-      * 401            -> :class:`_AuthError` (link revoked/invalid);
+      * 401, or an "Invalid token" error body (AniList sends it as a 400)
+                       -> :class:`_AuthError` (link revoked/invalid);
       * 400 / 404      -> :class:`_GoneError` (activity deleted);
       * a data-less GraphQL error -> :class:`_GoneError` (most often deleted);
       * anything else  -> :class:`_FetchError` (generic failure).
@@ -261,6 +280,8 @@ async def _authed_graphql(bot, token, query, variables):
                 data = await r.json()
             except Exception:
                 data = None
+            if _is_invalid_token(data):
+                raise _AuthError()
             if status in (400, 404):
                 raise _GoneError()
             if data is None:

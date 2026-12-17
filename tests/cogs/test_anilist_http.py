@@ -63,3 +63,30 @@ async def test_authed_graphql_preserves_rate_limit_signal():
         await feed._authed_graphql(bot, "token", "query { ok }", {})
 
     assert caught.value.retry_after == 12
+
+
+async def test_authed_graphql_maps_invalid_token_400_to_auth_error():
+    # AniList's real answer to a revoked/garbage bearer token.
+    session = _Session(
+        _Response(
+            400,
+            {"data": None, "errors": [{"message": "Invalid token", "status": 400}]},
+        )
+    )
+    bot = types.SimpleNamespace(http_session=session)
+
+    with pytest.raises(feed._AuthError):
+        await feed._authed_graphql(bot, "token", "query { ok }", {})
+
+
+async def test_authed_graphql_keeps_other_400_as_gone():
+    session = _Session(
+        _Response(
+            400,
+            {"data": None, "errors": [{"message": "Not Found.", "status": 404}]},
+        )
+    )
+    bot = types.SimpleNamespace(http_session=session)
+
+    with pytest.raises(feed._GoneError):
+        await feed._authed_graphql(bot, "token", "query { ok }", {})
