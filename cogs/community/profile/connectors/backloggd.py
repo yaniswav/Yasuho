@@ -18,8 +18,9 @@ Scraping is a courtesy, not a right, so three things are deliberate:
   it never raises on a page that looks different than expected. A vendored
   fixture pins today's markup (``tests/fixtures/backloggd/*.html``); if
   Backloggd changes its layout, the FIXTURE TEST goes red (a human notices),
-  while production degrades to less data or, if the whole page shape is gone,
-  an empty section - never a crash. The framework's own
+  while production degrades to less data or, if the whole page shape is gone
+  (no profile header at all), a typed "unavailable" that keeps the last
+  stored payload - never a crash. The framework's own
   ``render_sections`` (views.py) is the second line of defence: an exception
   from this connector's renderer still falls back to the "Linked" badge
   rather than taking the whole profile card down.
@@ -493,6 +494,14 @@ class BackloggdConnector(base.Connector):
         except Exception as exc:
             log.exception("Failed to parse the Backloggd profile page for %r", handle)
             raise base.ConnectorUnavailable("backloggd", "remote") from exc
+        # Every real profile, even a brand-new empty one, has its username
+        # header. A 200 without it is not a profile - today that is the Anubis
+        # bot-challenge page backloggd.com serves to scrapers - and taking it
+        # as one would link any username and let a refresh wipe the last good
+        # payload with empty lists.
+        if not parsed.get("display_name"):
+            log.warning("Backloggd served a non-profile page for %r", handle)
+            raise base.ConnectorUnavailable("backloggd", "remote")
         payload = {
             key: value for key, value in parsed.items() if key != "display_name"
         }

@@ -296,6 +296,39 @@ async def test_refresh_refuses_a_connection_with_no_handle():
         await connector.refresh(USER, {"external_id": "", "payload": {}})
 
 
+# The shape backloggd.com answers a scraper with since late 2026: an Anubis
+# proof-of-work page, HTTP 200, no profile markup at all.
+_ANUBIS_CHALLENGE = (
+    "<!doctype html><html lang=\"en\"><head><title>Making sure you&#39;re not "
+    "a bot!</title><link rel=\"stylesheet\" href=\"/.within.website/x/xess/"
+    "xess.min.css\"></head><body><script id=\"anubis_challenge\" "
+    "type=\"application/json\">{}</script></body></html>"
+)
+
+
+async def test_link_refuses_a_bot_challenge_page_instead_of_linking(monkeypatch):
+    async def _fake_fetch(username):
+        return _ANUBIS_CHALLENGE
+
+    monkeypatch.setattr(backloggd, "_fetch_profile_html", _fake_fetch)
+    with pytest.raises(base.ConnectorUnavailable) as caught:
+        await backloggd.BackloggdConnector().link(USER, "zzzz_not_a_user")
+    assert caught.value.reason == "remote"
+
+
+async def test_refresh_fails_on_a_bot_challenge_page_so_the_cache_survives(
+    monkeypatch,
+):
+    async def _fake_fetch(username):
+        return _ANUBIS_CHALLENGE
+
+    monkeypatch.setattr(backloggd, "_fetch_profile_html", _fake_fetch)
+    with pytest.raises(base.ConnectorUnavailable):
+        await backloggd.BackloggdConnector().refresh(
+            USER, {"external_id": "Qewertyy", "payload": {"stats": {"played": 2}}}
+        )
+
+
 # ---------------------------------------------------------------------------
 # _fetch_profile_html: 404 vs "the site had a bad day" (offline, fake session)
 # ---------------------------------------------------------------------------
