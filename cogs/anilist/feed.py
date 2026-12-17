@@ -199,6 +199,14 @@ MAX_PAGES_PER_CHUNK = 4
 # per 2s) so a backlogged install cannot 429 itself mid-tick.
 REQUEST_SPACING = 2.0
 
+# Every chunk request of a tick is bounded by ONE ``createdAt_lesser`` taken
+# before the first request, this many seconds in the past. The chunks are
+# fetched seconds apart, so without a shared upper bound a later chunk can
+# return an activity newer than one an earlier chunk missed, and the global
+# marks would then skip the missed one forever. The margin absorbs clock skew
+# and AniList's write lag; anything newer simply rides the next tick.
+ACTIVITY_SETTLE_SECONDS = 10
+
 # Auto-disable a feed after this many consecutive delivery failures.
 MAX_DELIVERY_FAILURES = 10
 
@@ -292,12 +300,13 @@ IN_FILTER_WARN_AT = 9000
 # selections apart (TextActivity has no media; MessageActivity - excluded via
 # type_in - has no user). sort: ID returns ascending by id.
 ACTIVITY_QUERY = """
-query ($userIds: [Int], $types: [ActivityType], $createdAtGreater: Int, $page: Int, $perPage: Int) {
+query ($userIds: [Int], $types: [ActivityType], $createdAtGreater: Int, $createdAtLesser: Int, $page: Int, $perPage: Int) {
   Page(page: $page, perPage: $perPage) {
     activities(
       userId_in: $userIds
       type_in: $types
       createdAt_greater: $createdAtGreater
+      createdAt_lesser: $createdAtLesser
       sort: ID
     ) {
       __typename
@@ -618,8 +627,13 @@ class AniListFeed(NoPingReplies, commands.Cog):
         Chunks the ids by 50 and paginates each chunk while a page is full, up
         to ``MAX_PAGES_PER_CHUNK``. ``createdAt_greater`` is ``last_created - 1``
         so the boundary second is re-included (dedup then drops the already-seen
-        ids client-side). Requests are spaced by ``REQUEST_SPACING`` so a large,
-        backlogged install cannot burst past the rate limit mid-tick. May raise
+        ids client-side). Every request shares one ``createdAt_lesser`` taken
+        before the first one (``ACTIVITY_SETTLE_SECONDS`` in the past), so all
+        chunks see the same window and the global marks cannot jump past an
+        activity an earlier chunk was fetched too soon to see; anything at or
+        past that bound is dropped here too and rides the next tick. Requests
+        are spaced by ``REQUEST_SPACING`` so a large, backlogged install
+        cannot burst past the rate limit mid-tick. May raise
         :class:`_RateLimited` / :class:`_FetchError`, or
         :class:`~cogs.anilist.breaker.CircuitOpen` when the shared breaker
         tripped mid-tick (which is what stops the remaining chunks dead instead
@@ -634,6 +648,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
         """
 
         created_greater = max(0, last_created - 1)
+        created_lesser = int(time.time()) - ACTIVITY_SETTLE_SECONDS
         activities = []
         safe_id = None
         safe_created = None
@@ -651,6 +666,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
                         "userIds": chunk,
                         "types": POLL_TYPES,
                         "createdAtGreater": created_greater,
+                        "createdAtLesser": created_lesser,
                         "page": page,
                         "perPage": PER_PAGE,
                     },
@@ -662,6 +678,12 @@ class AniListFeed(NoPingReplies, commands.Cog):
                 if len(batch) < PER_PAGE:
                     capped = False
                     break
+            chunk_batch = [
+                raw
+                for raw in chunk_batch
+                if isinstance(raw, dict)
+                and (raw.get("createdAt") or 0) < created_lesser
+            ]
             activities.extend(chunk_batch)
             if capped:
                 # Every page (including the last) was full: we hit the cap with
