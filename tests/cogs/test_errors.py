@@ -324,10 +324,10 @@ async def test_unknown_error_type_is_logged_and_reported(monkeypatch, caplog):
     assert "deadbeef" in value
 
 
-def _forbidden():
+def _forbidden(code=50013, message="Missing Permissions"):
     return discord.Forbidden(
         types.SimpleNamespace(status=403, reason="", headers={}),
-        {"code": 50013, "message": "Missing Permissions"},
+        {"code": code, "message": message},
     )
 
 
@@ -364,6 +364,22 @@ async def test_wrapped_forbidden_asks_for_permissions(monkeypatch, caplog, wrap)
     assert caplog.text == ""
     assert noted == []
     assert sent[0][0][0] == "I need more permissions!"
+
+
+async def test_wrapped_cannot_dm_forbidden_says_dms_are_closed(caplog):
+    """50007 is a 403 too, but no permission would fix it: the recipient has
+    DMs closed. Say so instead of asking the server for more permissions, and
+    keep the one INFO line."""
+    sent = []
+    cog, ctx = _handler_ctx(sent)
+    error = _forbidden(50007, "Cannot send messages to this user")
+
+    with caplog.at_level("INFO"):
+        await cog._on_command_error(ctx, commands.CommandInvokeError(error))
+
+    assert "DMs closed" in sent[0][0][0]
+    assert "more permissions" not in sent[0][0][0]
+    assert "Forbidden in" in caplog.text and "code 50007" in caplog.text
 
 
 async def test_wrapped_http_error_other_than_403_stays_a_crash_report(

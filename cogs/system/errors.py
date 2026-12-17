@@ -84,6 +84,10 @@ def _generic_report(ctx, error_id):
 # to notice a message and copy an error_id out of it.
 _FALLBACK_DELETE_AFTER = 120.0
 
+# Discord's "Cannot send messages to this user": a 403 that is the DM
+# recipient's choice, not a permission the bot is missing.
+CANNOT_DM_USER = 50007
+
 
 def _fallback_delete_after(delete_after):
     """How long the CHANNEL fallback lives: the caller's wish, floored."""
@@ -464,10 +468,11 @@ class Errors(commands.Cog):
         # discord.py wraps anything a command body raises that is not a
         # CommandError in CommandInvokeError (and the hybrid unwrap above does
         # the same), so a raw discord.Forbidden never reaches this handler. A
-        # 403 means a permission I lack (Manage Roles, Embed Links...), not a
-        # bug: peel it so it gets "I need more permissions!" instead of a crash
-        # report. Other HTTPExceptions stay wrapped on purpose: a 400 or 5xx is
-        # a real failure that deserves a traceback and an error_id.
+        # 403 means a permission I lack (Manage Roles, Embed Links...) or a DM
+        # the recipient refuses (50007), not a bug: peel it so it gets a short
+        # reply instead of a crash report. Other HTTPExceptions stay wrapped on
+        # purpose: a 400 or 5xx is a real failure that deserves a traceback and
+        # an error_id.
         if isinstance(error, commands.CommandInvokeError) and isinstance(
             error.original, discord.Forbidden
         ):
@@ -584,12 +589,26 @@ class Errors(commands.Cog):
                 ctx.guild.id if ctx.guild else None,
                 getattr(error, "code", None),
             )
-            await _safe_send(
-                ctx,
-                _("I need more permissions!"),
-                delete_after=3,
-                surface="forbidden",
-            )
+            if getattr(error, "code", None) == CANNOT_DM_USER:
+                # Not a permission I lack: the DM recipient has DMs closed or
+                # blocked me, and asking for more permissions would send the
+                # admin hunting for the wrong problem.
+                await _safe_send(
+                    ctx,
+                    _(
+                        "I couldn't send that direct message: the recipient "
+                        "has DMs closed or has blocked me."
+                    ),
+                    delete_after=10,
+                    surface="forbidden",
+                )
+            else:
+                await _safe_send(
+                    ctx,
+                    _("I need more permissions!"),
+                    delete_after=3,
+                    surface="forbidden",
+                )
 
         elif isinstance(error, commands.NoPrivateMessage):
             await _safe_send(
