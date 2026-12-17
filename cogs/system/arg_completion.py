@@ -1,12 +1,12 @@
 """Interactive completion for commands used without their required arguments.
 
 When a prefix command is invoked with a missing required argument, instead of
-only printing a usage line we send a small guided form:
-
-- member / role / channel arguments become select menus,
-- a yes/no argument becomes a two-choice menu,
-- every other argument (free text, numbers, ids, durations, a user to ban by
-  id, ...) is gathered through a modal.
+only printing a usage line we send a short prompt with a **Complete** button.
+The button opens one modal form with a labelled field per parameter: member /
+role / channel arguments become select menus, a yes/no argument a two-choice
+menu, and every other argument (free text, numbers, ids, durations, a user to
+ban by id, ...) a text box. A modal holds at most five fields, so a longer
+command is collected over several pages (the button then reads **Continue**).
 
 Once everything is filled the original command is rebuilt as a normal command
 line and re-invoked, so every existing converter and permission check runs
@@ -31,10 +31,13 @@ from tools.views import AuthorView, LocaleModal
 
 log = logging.getLogger(__name__)
 
-# Parameter kinds rendered as select menus; everything else becomes a text box.
-_SELECT_KINDS = frozenset({"member", "role", "channel", "bool"})
 # Select kinds that need a guild to populate, so they are skipped in DMs.
 _GUILD_SELECT_KINDS = frozenset({"member", "role", "channel"})
+# Discord caps a modal at five top-level components (one Label per field), so
+# longer commands are split into pages of this size.
+_PAGE_SIZE = 5
+# One embed field per parameter, and an embed holds at most 25.
+_MAX_FIELDS = 25
 
 # Message ids whose completion is already running, so a rebuilt command that
 # somehow still misses an argument cannot loop back into a brand new form.
@@ -61,12 +64,12 @@ class _Field:
 
     __slots__ = (
         "name", "kind", "required", "consume_rest", "channel_types",
-        "optional_annotation",
+        "optional_annotation", "description",
     )
 
     def __init__(
         self, name, kind, required, consume_rest, channel_types,
-        optional_annotation=False,
+        optional_annotation=False, description=None,
     ):
         self.name = name
         self.kind = kind
@@ -74,6 +77,9 @@ class _Field:
         self.consume_rest = consume_rest
         self.channel_types = channel_types
         self.optional_annotation = optional_annotation
+        # The parameter's own description as an untranslated msgid (or None);
+        # it is translated when the form is drawn, in the clicker's locale.
+        self.description = description
 
 
 # --- parameter inspection -------------------------------------------------
@@ -159,22 +165,50 @@ def _channel_types(param):
     return None
 
 
+def _param_description(command, name, param):
+    """The parameter's description as written in the code, or None.
+
+    A hybrid command's slash side carries the ``app_commands.describe`` text
+    (the same msgid the tree translator localises), a plain prefix command may
+    carry ``commands.parameter(description=...)``. ``'\u2026'`` is discord.py's
+    placeholder for "nothing described".
+    """
+    app_command = getattr(command, "app_command", None)
+    get_parameter = getattr(app_command, "get_parameter", None)
+    if get_parameter is not None:
+        app_param = get_parameter(name)
+        text = getattr(app_param, "description", None)
+        if isinstance(text, str) and text.strip() and text != "\u2026":
+            return text
+    text = getattr(param, "description", None)
+    if isinstance(text, str) and text.strip():
+        return text
+    return None
+
+
 def _build_fields(command):
     """Build the ordered list of fields for a command's parameters."""
     fields = []
     for name, param in command.clean_params.items():
         kind = _categorize(param)
         ctypes = _channel_types(param) if kind == "channel" else None
+        consume_rest = param.kind == param.KEYWORD_ONLY
         fields.append(
             _Field(
                 name=name,
                 kind=kind,
                 required=param.required,
-                consume_rest=param.kind == param.KEYWORD_ONLY,
+                consume_rest=consume_rest,
                 channel_types=ctypes,
                 optional_annotation=_is_optional_annotation(param.annotation),
+                description=_param_description(command, name, param),
             )
         )
+        if consume_rest:
+            # discord.py stops parsing at the first keyword-only ("rest")
+            # parameter, so anything after it can never come from a prefix
+            # line: a token rendered for it would just land inside the rest.
+            break
     # A positional field with a bare (non-Optional) default that is followed by
     # another field cannot be safely skipped: discord.py will not backtrack on a
     # failed conversion, so its slot would swallow a later token and corrupt the
@@ -194,6 +228,32 @@ def _build_fields(command):
 def _clip(text: str, limit: int) -> str:
     """Plain ASCII clip to a length limit (used for labels and previews)."""
     return text if len(text) <= limit else text[: max(0, limit - 3)] + "..."
+
+
+def _display_name(name: str) -> str:
+    """A readable title for a parameter name: ``save_as_default`` -> ``Save as default``."""
+    text = name.replace("_", " ").strip() or name
+    return text[:1].upper() + text[1:]
+
+
+def _label_text(field) -> str:
+    """The Label title above a field, saying clearly when it may be skipped."""
+    title = _display_name(field.name)
+    if not field.required:
+        title = _("{name} (optional)").format(name=title)
+    return _clip(title, 45)
+
+
+def _label_description(field):
+    """The Label's small print: the parameter's description, translated."""
+    if not field.description:
+        return None
+    return _clip(_(field.description), 100)
+
+
+def _paginate(fields):
+    """Split the fields into modal-sized pages."""
+    return [fields[i:i + _PAGE_SIZE] for i in range(0, len(fields), _PAGE_SIZE)]
 
 
 # --- the cooldown the failed attempt already paid ------------------------
@@ -258,9 +318,9 @@ def _refund_one_token(ctx) -> bool:
 
 
 class _CompletionView(AuthorView):
-    """Guided form that collects a command's arguments then re-invokes it."""
+    """Prompt that opens the completion form, page by page, then re-invokes."""
 
-    def __init__(self, ctx, fields, select_fields, text_fields, timeout=180.0):
+    def __init__(self, ctx, fields, timeout=180.0):
         super().__init__(
             ctx.author.id, timeout=timeout, deny_message="This prompt isn't for you."
         )
@@ -268,28 +328,25 @@ class _CompletionView(AuthorView):
         self.command = ctx.command
         self.prefix = ctx.prefix
         self.fields = fields
-        self.select_fields = select_fields
-        self.text_fields = text_fields
+        self.pages = _paginate(fields)
+        self.page = 0
         self.collected = {}
         self.provided = set()
         self.finished = False
 
-        button_row = len(select_fields)
-        for index, field in enumerate(select_fields):
-            self.add_item(_make_select(self, field, index))
-        if not select_fields and text_fields:
-            self.add_item(_ActionButton(self, _("Fill in"), discord.ButtonStyle.primary, "modal", button_row))
-        else:
-            if text_fields:
-                self.add_item(_ActionButton(self, _("Enter details"), discord.ButtonStyle.secondary, "modal", button_row))
-            self.add_item(_ActionButton(self, _("Run"), discord.ButtonStyle.success, "run", button_row))
-        self.add_item(_ActionButton(self, _("Cancel"), discord.ButtonStyle.danger, "cancel", button_row))
+        self.primary = _ActionButton(self, _("Complete"), discord.ButtonStyle.primary, "modal")
+        self.add_item(self.primary)
+        self.add_item(_ActionButton(self, _("Cancel"), discord.ButtonStyle.danger, "cancel"))
 
     # -- value handling ---------------------------------------------------
 
     def set_value(self, field, value):
         self.collected[field.name] = value
         self.provided.add(field.name)
+
+    def clear_value(self, field):
+        self.collected.pop(field.name, None)
+        self.provided.discard(field.name)
 
     def _render_token(self, field, value) -> str:
         if field.kind in ("member", "role", "channel"):
@@ -347,14 +404,26 @@ class _CompletionView(AuthorView):
             parts.append(token)
         return " ".join(parts)
 
+    def _first_missing_page(self):
+        """Index of the first page still missing a required value, or None."""
+        for index, page in enumerate(self.pages):
+            if any(f.required and f.name not in self.provided for f in page):
+                return index
+        return None
+
     # -- embed ------------------------------------------------------------
 
+    def _sync_button(self) -> None:
+        self.primary.label = _("Complete") if self.page == 0 else _("Continue")
+
     def _instructions(self) -> str:
-        if self.select_fields and self.text_fields:
-            return _("Pick from the menus, use **Enter details** for the rest, then press **Run**.")
-        if self.select_fields:
-            return _("Pick from the menus, then press **Run**.")
-        return _("Press **Fill in** to type the details.")
+        if len(self.pages) > 1:
+            return _("Press **{button}** to fill in part {page} of {pages}.").format(
+                button=self.primary.label, page=self.page + 1, pages=len(self.pages)
+            )
+        return _("Press **{button}** to fill in the details.").format(
+            button=self.primary.label
+        )
 
     def _preview(self, field) -> str:
         value = self.collected.get(field.name)
@@ -382,7 +451,7 @@ class _CompletionView(AuthorView):
                 value = _("Required")
             else:
                 value = _("Optional - you can skip this")
-            embed.add_field(name=field.name, value=value, inline=False)
+            embed.add_field(name=_display_name(field.name), value=value, inline=False)
         embed.set_footer(text=_("Only you can use this - it times out in 3 minutes."))
         return embed
 
@@ -422,15 +491,8 @@ class _CompletionView(AuthorView):
             interaction, _("Something went wrong with that prompt.")
         )
 
-    async def on_select(self, interaction, field, value):
-        try:
-            self.set_value(field, value)
-            await self._rerender(interaction)
-        except Exception:
-            log.exception("arg completion: select handling failed")
-            await self._report(interaction)
-
-    async def maybe_finish(self, interaction):
+    async def page_submitted(self, interaction, page):
+        """Move on after a modal page: the next page, or run the command."""
         # A modal can be submitted after the view timed out; bail out cleanly.
         if self.finished:
             try:
@@ -441,14 +503,19 @@ class _CompletionView(AuthorView):
             except discord.HTTPException:
                 log.debug("arg completion: stale finish notice failed", exc_info=True)
             return
-        missing = [f for f in self.fields if f.required and f.name not in self.provided]
-        if missing:
-            await self._rerender(interaction)
+        if page + 1 < len(self.pages):
+            self.page = page + 1
         else:
-            await self.finish(interaction)
+            missing = self._first_missing_page()
+            if missing is None:
+                await self.finish(interaction)
+                return
+            self.page = missing
+        self._sync_button()
+        await self._rerender(interaction)
 
     async def finish(self, interaction):
-        # Idempotency guard: two Run clicks (or Run racing a modal submit) can be
+        # Idempotency guard: two submits (a modal opened twice) can be
         # dispatched concurrently. There is no await before this set, so the
         # check-and-set is atomic on the event loop and the loser returns here
         # before re-invoking, preventing a destructive command from running twice.
@@ -565,102 +632,21 @@ class _CompletionView(AuthorView):
             log.debug("arg completion: timeout edit failed", exc_info=True)
 
 
-# --- selects --------------------------------------------------------------
-
-
-class _MemberSelect(discord.ui.UserSelect):
-    def __init__(self, parent, field, row):
-        super().__init__(
-            placeholder=_clip(_("Choose {name}").format(name=field.name), 100),
-            min_values=1,
-            max_values=1,
-            row=row,
-        )
-        self._owner = parent
-        self.field = field
-
-    async def callback(self, interaction):
-        await self._owner.on_select(interaction, self.field, self.values[0])
-
-
-class _RoleSelect(discord.ui.RoleSelect):
-    def __init__(self, parent, field, row):
-        super().__init__(
-            placeholder=_clip(_("Choose {name}").format(name=field.name), 100),
-            min_values=1,
-            max_values=1,
-            row=row,
-        )
-        self._owner = parent
-        self.field = field
-
-    async def callback(self, interaction):
-        await self._owner.on_select(interaction, self.field, self.values[0])
-
-
-class _ChannelSelect(discord.ui.ChannelSelect):
-    def __init__(self, parent, field, row):
-        kwargs = {}
-        if field.channel_types:
-            kwargs["channel_types"] = field.channel_types
-        super().__init__(
-            placeholder=_clip(_("Choose {name}").format(name=field.name), 100),
-            min_values=1,
-            max_values=1,
-            row=row,
-            **kwargs,
-        )
-        self._owner = parent
-        self.field = field
-
-    async def callback(self, interaction):
-        await self._owner.on_select(interaction, self.field, self.values[0])
-
-
-class _BoolSelect(discord.ui.Select):
-    def __init__(self, parent, field, row):
-        super().__init__(
-            placeholder=_clip(_("Choose {name}").format(name=field.name), 100),
-            min_values=1,
-            max_values=1,
-            row=row,
-            options=[
-                discord.SelectOption(label=_("Yes"), value="true"),
-                discord.SelectOption(label=_("No"), value="false"),
-            ],
-        )
-        self._owner = parent
-        self.field = field
-
-    async def callback(self, interaction):
-        await self._owner.on_select(interaction, self.field, self.values[0] == "true")
-
-
-def _make_select(parent, field, row):
-    if field.kind == "member":
-        return _MemberSelect(parent, field, row)
-    if field.kind == "role":
-        return _RoleSelect(parent, field, row)
-    if field.kind == "channel":
-        return _ChannelSelect(parent, field, row)
-    return _BoolSelect(parent, field, row)
-
-
 # --- buttons + modal ------------------------------------------------------
 
 
 class _ActionButton(discord.ui.Button):
-    def __init__(self, parent, label, style, action, row):
-        super().__init__(label=label, style=style, row=row)
+    def __init__(self, parent, label, style, action):
+        super().__init__(label=label, style=style)
         self._owner = parent
         self.action = action
 
     async def callback(self, interaction):
         try:
             if self.action == "modal":
-                await interaction.response.send_modal(_CompletionModal(self._owner))
-            elif self.action == "run":
-                await self._owner.maybe_finish(interaction)
+                await interaction.response.send_modal(
+                    _CompletionModal(self._owner, self._owner.page)
+                )
             else:
                 await self._owner.cancel(interaction)
         except Exception:
@@ -683,42 +669,92 @@ def _prefill_default(value):
     return str(value)
 
 
-class _CompletionModal(LocaleModal):
-    def __init__(self, parent):
-        super().__init__(
-            title=_clip(
-                _("Complete {command}").format(
-                    command=f"{parent.prefix}{parent.command.qualified_name}"
-                ),
-                45,
+def _make_component(field, current):
+    """The modal component that collects ``field``, prefilled with ``current``."""
+    # A modal select left empty must be allowed to submit when optional.
+    picks = {"min_values": 1 if field.required else 0, "max_values": 1}
+    if field.kind in _GUILD_SELECT_KINDS:
+        defaults = [discord.Object(id=current.id)] if hasattr(current, "id") else []
+        if field.kind == "member":
+            return discord.ui.UserSelect(
+                required=field.required, default_values=defaults, **picks
             )
+        if field.kind == "role":
+            return discord.ui.RoleSelect(
+                required=field.required, default_values=defaults, **picks
+            )
+        kwargs = {"channel_types": field.channel_types} if field.channel_types else {}
+        return discord.ui.ChannelSelect(
+            required=field.required, default_values=defaults, **picks, **kwargs
         )
+    if field.kind == "bool":
+        return discord.ui.Select(
+            required=field.required,
+            options=[
+                discord.SelectOption(label=_("Yes"), value="true", default=current is True),
+                discord.SelectOption(label=_("No"), value="false", default=current is False),
+            ],
+            **picks,
+        )
+    return discord.ui.TextInput(
+        required=field.required,
+        style=(
+            discord.TextStyle.paragraph if field.consume_rest else discord.TextStyle.short
+        ),
+        max_length=2000 if field.consume_rest else 400,
+        default=_prefill_default(current),
+    )
+
+
+def _read_value(field, component):
+    """The value a submitted component holds for ``field``, or None if left empty."""
+    if isinstance(component, discord.ui.TextInput):
+        raw = str(component.value or "")
+        return raw if raw.strip() else None
+    values = component.values
+    if not values:
+        return None
+    if field.kind == "bool":
+        return values[0] == "true"
+    return values[0]
+
+
+class _CompletionModal(LocaleModal):
+    """One page of the completion form: a Label per field."""
+
+    def __init__(self, parent, page):
+        title = _("Complete {command}").format(
+            command=f"{parent.prefix}{parent.command.qualified_name}"
+        )
+        if len(parent.pages) > 1:
+            suffix = f" ({page + 1}/{len(parent.pages)})"
+            title = _clip(title, 45 - len(suffix)) + suffix
+        super().__init__(title=_clip(title, 45))
         self._owner = parent
-        self.inputs = {}
-        for field in parent.text_fields:
-            existing = parent.collected.get(field.name)
-            text_input = discord.ui.TextInput(
-                label=_clip(field.name, 45),
-                required=field.required,
-                style=(
-                    discord.TextStyle.paragraph
-                    if field.consume_rest
-                    else discord.TextStyle.short
-                ),
-                max_length=2000 if field.consume_rest else 400,
-                default=_prefill_default(existing),
+        self.page = page
+        self.inputs = []
+        for field in parent.pages[page]:
+            component = _make_component(field, parent.collected.get(field.name))
+            self.add_item(
+                discord.ui.Label(
+                    text=_label_text(field),
+                    description=_label_description(field),
+                    component=component,
+                )
             )
-            self.add_item(text_input)
-            self.inputs[field.name] = text_input
+            self.inputs.append((field, component))
 
     async def on_submit(self, interaction):
         try:
-            for field in self._owner.text_fields:
-                raw = str(self.inputs[field.name].value or "")
-                if raw.strip() == "":
-                    continue
-                self._owner.set_value(field, raw)
-            await self._owner.maybe_finish(interaction)
+            # The whole page is resubmitted every time, so a field cleared here
+            # is cleared in the form too (an optional prefill can be dropped).
+            for field, component in self.inputs:
+                value = _read_value(field, component)
+                if value is None:
+                    self._owner.clear_value(field)
+                else:
+                    self._owner.set_value(field, value)
+            await self._owner.page_submitted(interaction, self.page)
         except Exception:
             log.exception("arg completion: modal submit failed")
             await self._owner._report(interaction)
@@ -769,15 +805,12 @@ async def start(ctx, error) -> bool:
     if not fields:
         return False
 
-    select_fields = [f for f in fields if f.kind in _SELECT_KINDS]
-    text_fields = [f for f in fields if f.kind not in _SELECT_KINDS]
-
     if ctx.guild is None and any(f.kind in _GUILD_SELECT_KINDS for f in fields):
         return False
-    if len(select_fields) > 4 or len(text_fields) > 5:
+    if len(fields) > _MAX_FIELDS:
         return False
 
-    view = _CompletionView(ctx, fields, select_fields, text_fields)
+    view = _CompletionView(ctx, fields)
     _prefill(view, ctx)
     try:
         view.message = await ctx.send(embed=view.build_embed(), view=view)
