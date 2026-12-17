@@ -105,8 +105,9 @@ POLL_SECONDS = 1800
 
 # Per-user CURRENT manga-list cache TTL. A Reading list changes rarely relative
 # to a 30-min tick, so a cached list is reused for ~30 min before a lazy refresh.
+# The cache is bounded by the current opt-in set (pruned each tick in
+# _refresh_lists), never by age: an evicted list would drop that user's DMs.
 LIST_TTL = 1800.0
-LIST_SWEEP_AT = 500
 
 # CONSTANT per-tick watch-list request budget, covering missing AND stale
 # refreshes together (missing prioritised). Unlike airing, deferring a never-cached
@@ -1101,15 +1102,9 @@ class AniListChapters(NoPingReplies, commands.Cog):
         return now - hit[0] >= LIST_TTL
 
     def _list_cache_put(self, anilist_user_id, entries, now):
-        """Cache a user's list, sweeping stale rows once past the size cap."""
+        """Cache a user's list (the size bound lives in :meth:`_refresh_lists`)."""
 
         self._list_cache[anilist_user_id] = (now, entries)
-        if len(self._list_cache) > LIST_SWEEP_AT:
-            cutoff = now - LIST_TTL
-            for key in [
-                k for k, (ts, _e) in self._list_cache.items() if ts < cutoff
-            ]:
-                del self._list_cache[key]
 
     async def _fetch_public_list(self, anilist_user_id):
         """Fetch a user's PUBLIC CURRENT manga list as ``{media_id: media_dict}``.
@@ -1159,6 +1154,14 @@ class AniListChapters(NoPingReplies, commands.Cog):
         ``_FetchError``, so the per-user handler below never swallows it) and
         the tick carries on with MangaDex.
         """
+
+        # Bound the cache by the CURRENT tracked set, never by age: an age sweep
+        # once past a size cap evicted most users' lists, and the tick then planned
+        # their manga without them, so the per-manga cursor moved past chapters
+        # they never got. Dropping only users who left the opt-in set keeps memory
+        # at one list per tracked user.
+        for aid in [k for k in self._list_cache if k not in anilist_user_ids]:
+            del self._list_cache[aid]
 
         if breaker_for(self.bot).is_open():
             return

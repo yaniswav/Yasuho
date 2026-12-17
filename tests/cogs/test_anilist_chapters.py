@@ -12,6 +12,8 @@ click. Importing the cog module is enough; nothing in it runs at import time.
 
 import re
 from datetime import datetime, timedelta, timezone
+from math import ceil
+from types import SimpleNamespace
 
 from cogs.anilist import chapters as ch
 from cogs.anilist.airing import SEEN_TEMPLATE
@@ -1269,3 +1271,51 @@ def test_the_language_preference_key_matches_the_panel():
     assert len(match) == 1
     assert match[0].default == md.DEFAULT_LANGUAGE
     assert match[0].options == md.LANGUAGES
+
+
+def _refresh_cog():
+    """A bare AniListChapters with only the _refresh_lists state, no task loop."""
+
+    cog = object.__new__(ch.AniListChapters)
+    cog.bot = SimpleNamespace()  # a closed breaker: nothing has failed on it
+    cog._list_cache = {}
+    cog._missing_wheel_after = None
+    cog._stale_wheel_after = None
+    cog._spaced = False
+
+    async def _no_space():
+        return None
+
+    cog._space = _no_space
+    return cog
+
+
+async def test_refresh_lists_keeps_every_tracked_list_above_500_users():
+    # Regression: a TTL sweep once the cache passed 500 entries evicted all but the
+    # last tick's lists, and the tick skips an uncached user, so most of 600 users
+    # silently missed chapter DMs. Every tracked list must stay cached.
+    cog = _refresh_cog()
+
+    async def _fetch(aid):
+        return {1000 + aid: {"id": 1000 + aid}}
+
+    cog._fetch_public_list = _fetch
+    tracked = set(range(600))
+    for tick in range(ceil(len(tracked) / ch.LIST_FETCH_BUDGET)):
+        cog._spaced = False
+        await cog._refresh_lists(tracked, now=1000.0 + tick * POLL_SECONDS)
+    assert all(cog._list_cache_get(aid) is not None for aid in tracked)
+
+
+async def test_refresh_lists_prunes_users_who_left_the_tracked_set():
+    # Memory stays bounded by the opt-in set; a tracked user's old list is kept
+    # (refreshed, never evicted) even when its refresh fails.
+    cog = _refresh_cog()
+    cog._list_cache = {1: (0.0, {10: {}}), 2: (0.0, {20: {}})}
+
+    async def _fail(_aid):
+        raise ch._FetchError("down")
+
+    cog._fetch_public_list = _fail
+    await cog._refresh_lists({1}, now=10 * ch.LIST_TTL)
+    assert cog._list_cache == {1: (0.0, {10: {}})}
