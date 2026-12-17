@@ -26,6 +26,10 @@ TOKEN = config_loader.get("Bot_Token", "Token")
 POSTGRESQL_URI = config_loader.get("Database", "PostgreSQL")
 BACKUPS_DIR = os.path.join(os.path.dirname(__file__), "backups")
 PROJECT_ROOT = os.path.dirname(__file__)
+# How long schema.sql may wait for any one table lock at boot. The script
+# itself takes milliseconds; a wait this long means another session is in
+# the way, and failing beats queueing every query on that table behind us.
+SCHEMA_LOCK_TIMEOUT = "5s"
 
 # Strong references to fire-and-forget background tasks (the startup backup),
 # so the loop does not garbage-collect a task that is still running. Mirrors the
@@ -417,6 +421,32 @@ class Yasuho(commands.Bot):
                 "defaulting everyone to the free tier"
             )
 
+    async def _apply_schema(self, script: str) -> None:
+        """Run schema.sql with a short lock wait, failing the boot on a timeout.
+
+        The script ALTERs tables, which needs ACCESS EXCLUSIVE locks. Without
+        a lock_timeout, one session holding a conflicting lock (a long query,
+        an idle-in-transaction dashboard) parks the boot, and the queued lock
+        request stalls every other query on that table behind it. SET LOCAL
+        is the script's first statement, so it lives exactly as long as the
+        implicit transaction and never leaks onto the pooled connection
+        (checked on Postgres 18: no warning, session value unchanged after).
+        On a timeout the whole script rolls back; the error is logged and
+        re-raised so startup fails and the restart policy retries.
+        """
+        try:
+            await self.db_pool.execute(
+                f"SET LOCAL lock_timeout = '{SCHEMA_LOCK_TIMEOUT}';\n{script}"
+            )
+        except asyncpg.exceptions.LockNotAvailableError:
+            log.error(
+                "schema.sql could not take a table lock within %s: another "
+                "session holds a conflicting lock (long query or idle in "
+                "transaction). Schema rolled back, aborting startup.",
+                SCHEMA_LOCK_TIMEOUT,
+            )
+            raise
+
     async def setup_hook(self) -> None:
         # schema.sql is THE schema source of truth and is applied on every boot.
         # It is idempotent (CREATE ... IF NOT EXISTS, additive ALTER ... IF NOT
@@ -426,7 +456,7 @@ class Yasuho(commands.Bot):
         schema_path = os.path.join(PROJECT_ROOT, "schema.sql")
         if os.path.exists(schema_path):
             with open(schema_path, "r", encoding="utf-8") as fp:
-                await self.db_pool.execute(fp.read())
+                await self._apply_schema(fp.read())
 
         # One-shot, idempotent DATA repairs that DDL cannot express. This NEVER
         # blocks startup: run_fixups swallows per-fixup errors, and the outer

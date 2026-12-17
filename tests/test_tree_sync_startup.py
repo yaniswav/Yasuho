@@ -420,3 +420,11 @@ def test_a_readable_file_answers_on_its_contents_and_not_on_the_fallback(tmp_pat
     # A DIRECTORY is the other OSError shape (IsADirectoryError): unreadable,
     # so it answers with the fallback rather than with False.
     assert core._module_has_setup(str(tmp_path)) is True
+
+
+async def test_setup_hook_applies_schema_behind_a_lock_timeout(monkeypatch):
+    """The real boot path sends schema.sql through ``_apply_schema``."""
+    _, bot = await _run_setup_hook(monkeypatch, extensions=[])
+    assert bot.db_pool.executed[0].startswith(
+        f"SET LOCAL lock_timeout = '{core.SCHEMA_LOCK_TIMEOUT}';\n"
+    )
