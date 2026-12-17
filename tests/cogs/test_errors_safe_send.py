@@ -704,10 +704,8 @@ async def test_no_branch_can_raise_out_of_the_handler(monkeypatch):
         commands.CommandOnCooldown(
             commands.Cooldown(1, 60), 30.0, commands.BucketType.default
         ),
-        discord.Forbidden(
-            types.SimpleNamespace(status=403, reason="", headers={}),
-            {"code": 50013, "message": "no"},
-        ),
+        # discord.py hands a Forbidden raised by a command body over wrapped.
+        commands.CommandInvokeError(_http_error(403, 50013)),
         commands.NoPrivateMessage(),
         commands.TooManyArguments(),
         commands.MissingPermissions(["manage_guild"]),

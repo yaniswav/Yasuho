@@ -324,6 +324,68 @@ async def test_unknown_error_type_is_logged_and_reported(monkeypatch, caplog):
     assert "deadbeef" in value
 
 
+def _forbidden():
+    return discord.Forbidden(
+        types.SimpleNamespace(status=403, reason="", headers={}),
+        {"code": 50013, "message": "Missing Permissions"},
+    )
+
+
+@pytest.mark.parametrize(
+    "wrap",
+    [
+        pytest.param(commands.CommandInvokeError, id="prefix"),
+        pytest.param(
+            lambda exc: commands.HybridCommandError(
+                discord.app_commands.CommandInvokeError(
+                    types.SimpleNamespace(name="explode"), exc
+                )
+            ),
+            id="hybrid-slash",
+        ),
+    ],
+)
+async def test_wrapped_forbidden_asks_for_permissions(monkeypatch, caplog, wrap):
+    """A 403 inside a command (add_roles without Manage Roles...) reaches the
+    handler wrapped in CommandInvokeError, never raw. It is a missing bot
+    permission, not a crash: "I need more permissions!", no ERROR traceback,
+    no crash counted on the health page.
+    """
+    noted = []
+    monkeypatch.setattr(
+        errors.botstats_health, "note_error", lambda *a: noted.append(a)
+    )
+    sent = []
+    cog, ctx = _handler_ctx(sent)
+
+    with caplog.at_level("ERROR"):
+        await cog._on_command_error(ctx, wrap(_forbidden()))
+
+    assert caplog.text == ""
+    assert noted == []
+    assert sent[0][0][0] == "I need more permissions!"
+
+
+async def test_wrapped_http_error_other_than_403_stays_a_crash_report(
+    monkeypatch, caplog
+):
+    """Only Forbidden is peeled: a wrapped 400/5xx is a real failure and keeps
+    the error_id report plus the logged traceback."""
+    monkeypatch.setattr(errors.secrets, "token_hex", lambda _size: "cafebabe")
+    sent = []
+    cog, ctx = _handler_ctx(sent)
+    http_error = discord.HTTPException(
+        types.SimpleNamespace(status=500, reason="", headers={}),
+        {"code": 0, "message": "Internal Server Error"},
+    )
+
+    with caplog.at_level("ERROR"):
+        await cog._on_command_error(ctx, commands.CommandInvokeError(http_error))
+
+    assert "Command invocation failed" in caplog.text
+    assert "cafebabe" in sent[0][1]["embed"].fields[0].value
+
+
 async def test_bypass_forces_handler_past_command_on_error():
     """With bypass=True the handler must run even when the command defines its
     own on_error; with bypass=False that same command short-circuits (no send).

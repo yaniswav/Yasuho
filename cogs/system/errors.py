@@ -467,6 +467,18 @@ class Errors(commands.Cog):
                 error = commands.BadArgument(str(app_error))
                 error.__cause__ = app_error
 
+        # discord.py wraps anything a command body raises that is not a
+        # CommandError in CommandInvokeError (and the hybrid unwrap above does
+        # the same), so a raw discord.Forbidden never reaches this handler. A
+        # 403 means a permission I lack (Manage Roles, Embed Links...), not a
+        # bug: peel it so it gets "I need more permissions!" instead of a crash
+        # report. Other HTTPExceptions stay wrapped on purpose: a 400 or 5xx is
+        # a real failure that deserves a traceback and an error_id.
+        if isinstance(error, commands.CommandInvokeError) and isinstance(
+            error.original, discord.Forbidden
+        ):
+            error = error.original
+
         if isinstance(error, commands.CommandNotFound):
             # No built-in or custom command can START with a non-alphanumeric
             # character (command_naming's _NAME_RE requires an alnum first
@@ -570,6 +582,14 @@ class Errors(commands.Cog):
             )
 
         elif isinstance(error, discord.Forbidden):
+            # No traceback (a missing permission, not a bug), but keep one
+            # line so the owner can see which command hit which 403.
+            log.info(
+                "Forbidden in %s (guild %s, code %s)",
+                ctx.command.qualified_name if ctx.command else None,
+                ctx.guild.id if ctx.guild else None,
+                getattr(error, "code", None),
+            )
             await _safe_send(
                 ctx,
                 _("I need more permissions!"),
