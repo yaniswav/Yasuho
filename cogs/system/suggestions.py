@@ -11,6 +11,12 @@ suggested command with the rest of the original line through the full
 the member had typed it right. The re-invoked run is billed like any other
 invocation: the failed attempt matched no command and so charged nothing, which
 means there is no cooldown to refund here (unlike :mod:`.arg_completion`).
+
+A correctly typed group followed by a mistyped subcommand (``?music sekk
+1:30``) never raises CommandNotFound: discord.py runs the group body with the
+word as leftover text. ``Yasuho.invoke`` asks :func:`mistyped_subcommand`
+first and, when :func:`unknown_subcommand` finds a close subcommand, raises the
+same suggestion reply instead of the group's help or panel.
 """
 
 from __future__ import annotations
@@ -200,21 +206,105 @@ async def _runnable(ctx, command) -> bool:
     return True
 
 
-async def pick(ctx):
+async def _pick_runnable(ctx, matches):
     """Up to :data:`MAX_SUGGESTIONS` ``(command, remainder)`` the invoker can run.
 
     Checks run lazily, closest match first, so a typo costs at most a handful
     of ``can_run`` calls rather than one per command in the bot.
     """
-    view = ctx.view
-    rest = view.buffer[view.index :]
     picked = []
-    for _dist, command, remainder in match(ctx.bot.commands, ctx.invoked_with, rest):
+    for _dist, command, remainder in matches:
         if await _runnable(ctx, command):
             picked.append((command, remainder))
             if len(picked) == MAX_SUGGESTIONS:
                 break
     return picked
+
+
+async def pick(ctx):
+    """The commands an unknown prefix command most likely meant."""
+    view = ctx.view
+    rest = view.buffer[view.index :]
+    return await _pick_runnable(ctx, match(ctx.bot.commands, ctx.invoked_with, rest))
+
+
+class UnknownSubcommand(commands.CommandError):
+    """A prefix call named a real group, then no subcommand of it.
+
+    Dispatched by ``Yasuho.invoke`` straight to the global error handler,
+    which answers with the same suggestion reply as CommandNotFound.
+    ``picked`` is what :func:`unknown_subcommand` found, never empty.
+    """
+
+    def __init__(self, group, word, picked):
+        super().__init__(
+            f'Subcommand "{word}" of "{group.qualified_name}" is not found'
+        )
+        self.group = group
+        self.word = word
+        self.picked = picked
+
+
+def takes_subcommand_typos(group) -> bool:
+    """Whether a word no subcommand of ``group`` matches may be a typo.
+
+    Only when the group body runs INSTEAD of a subcommand
+    (``invoke_without_command``; otherwise it already ran before the lookup)
+    and takes no argument of its own: the word after ``?poll`` is the
+    question, not a misspelt subcommand. Hidden groups are left alone.
+    """
+    return (
+        group.invoke_without_command
+        and not group.clean_params
+        and not group.hidden
+    )
+
+
+def mistyped_subcommand(ctx):
+    """``(group, word, rest)`` when a prefix call mistypes a subcommand.
+
+    Walks the words after the invoked group the way ``Group.invoke`` will,
+    descending through exact subgroup names, and stops at the first word that
+    names no subcommand of the deepest group reached. ``rest`` is the verbatim
+    text after that word. None when there is no such word, it names a
+    subcommand exactly, or that group does not take typos
+    (:func:`takes_subcommand_typos`). A peek: the view is left exactly where
+    it was, so the normal invocation parses the same line.
+    """
+    group = ctx.command
+    if ctx.interaction is not None or not isinstance(group, commands.Group):
+        return None
+    view = ctx.view
+    index, previous = view.index, view.previous
+    try:
+        while True:
+            if not group.invoke_without_command:
+                return None
+            view.skip_ws()
+            word = view.get_word()
+            if not word:
+                return None
+            child = group.all_commands.get(word)
+            if child is None:
+                break
+            if not isinstance(child, commands.Group):
+                return None
+            group = child
+        if not takes_subcommand_typos(group):
+            return None
+        return group, word, view.buffer[view.index :]
+    finally:
+        view.index, view.previous = index, previous
+
+
+async def unknown_subcommand(ctx, group, word, rest):
+    """An :class:`UnknownSubcommand` when ``word`` is close to a subcommand.
+
+    None when nothing close enough is runnable by the invoker: the group body
+    then runs as it always did.
+    """
+    picked = await _pick_runnable(ctx, match(group.commands, word, rest))
+    return UnknownSubcommand(group, word, picked) if picked else None
 
 
 class SuggestionView(AuthorView):

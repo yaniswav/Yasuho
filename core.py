@@ -13,6 +13,7 @@ import discord
 import sonolink
 from discord.ext import commands
 
+from cogs.system import suggestions
 from tools import backup, fixups, i18n, music_state, premium, tree_sync
 from tools.config_loader import config_loader
 from tools.http import TIMEOUT
@@ -299,6 +300,37 @@ class Yasuho(commands.Bot):
             except Exception:
                 i18n.current_locale.set(i18n.DEFAULT_LOCALE)
         return ctx
+
+    async def invoke(self, ctx, /):
+        """Offer the subcommand a mistyped prefix group call meant.
+
+        discord.py runs a group's own body when the word after it names no
+        subcommand, so "?music sekk 1:30" printed the music help and the typo
+        went unnoticed. When that word is close to a subcommand the member can
+        run, the global error handler offers it (Run buttons, never an
+        auto-run) and the group body is skipped. Detection only lives here:
+        cogs/system/suggestions.py decides, cogs/system/errors.py answers.
+
+        The global once-checks super().invoke runs before any command are
+        checked first, so a member refused the group sees no suggestion. They
+        run here only on a typo, so a normal call still runs them once; a
+        refused typo falls through and super() refuses it as usual. Any
+        failure here falls through to the normal invocation too.
+        """
+        try:
+            typo = suggestions.mistyped_subcommand(ctx)
+            if typo is not None and await self.can_run(ctx, call_once=True):
+                error = await suggestions.unknown_subcommand(ctx, *typo)
+                if error is not None:
+                    # Straight to on_command_error: a cog or command error
+                    # handler must not swallow it.
+                    self.dispatch("command_error", ctx, error)
+                    return
+        except commands.CommandError:
+            pass  # a refusing once-check: super() reports it as usual
+        except Exception:
+            log.exception("Subcommand typo detection failed")
+        await super().invoke(ctx)
 
     def _schedule_startup_backup(self) -> None:
         """Kick off a pg_dump in the background; never blocks or fails startup.

@@ -395,7 +395,44 @@ class Errors(commands.Cog):
         self.bot = bot
         bot.on_command_error = self._on_command_error
 
+    async def _suggest(self, ctx, picked, surface):
+        """The "did you mean" reply, one Run button per suggestion."""
+        listing = " | ".join(command.qualified_name for command, _rest in picked)
+        # A line already re-invoked from a Run button that still names
+        # no command gets the plain list: no second button, no loop.
+        view = (
+            None
+            if ctx.message.id in suggestions._inflight
+            else suggestions.SuggestionView(ctx, picked)
+        )
+        message = await _safe_send(
+            ctx,
+            embed=_error_embed(
+                ctx,
+                _("**Invalid command entered. Did you mean:**"),
+                f"`{listing}`",
+            ),
+            view=view,
+            surface=surface,
+        )
+        suggestions.counters.bump("shown")
+        if view is not None:
+            if message is None:
+                view.stop()
+            else:
+                view.message = message
+
     async def _on_command_error(self, ctx, error):
+        # A mistyped subcommand of a real group (core.Yasuho.invoke). Before
+        # the on_error guard: ctx.command is the group, whose own handler
+        # never saw this and must not silence it.
+        if isinstance(error, suggestions.UnknownSubcommand):
+            try:
+                await self._suggest(ctx, error.picked, "unknown-subcommand")
+            except Exception:
+                log.debug("Subcommand suggestion reply failed", exc_info=True)
+            return
+
         # A command with its own on_error already answered the user.
         if hasattr(ctx.command, "on_error"):
             return
@@ -516,30 +553,7 @@ class Errors(commands.Cog):
                 if not picked:
                     log.debug("No suggestion for unknown command %r", invoked)
                     return
-                listing = " | ".join(command.qualified_name for command, _rest in picked)
-                # A line already re-invoked from a Run button that still names
-                # no command gets the plain list: no second button, no loop.
-                view = (
-                    None
-                    if ctx.message.id in suggestions._inflight
-                    else suggestions.SuggestionView(ctx, picked)
-                )
-                message = await _safe_send(
-                    ctx,
-                    embed=_error_embed(
-                        ctx,
-                        _("**Invalid command entered. Did you mean:**"),
-                        f"`{listing}`",
-                    ),
-                    view=view,
-                    surface="command-not-found",
-                )
-                suggestions.counters.bump("shown")
-                if view is not None:
-                    if message is None:
-                        view.stop()
-                    else:
-                        view.message = message
+                await self._suggest(ctx, picked, "command-not-found")
 
             except Exception:
                 pass
