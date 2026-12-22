@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 20:05+0000\n"
+"POT-Creation-Date: 2026-12-22 21:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1035,7 +1035,7 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "Flux AniList supprimé dans {channel}."
 
 #: cogs/anilist/feed_delivery.py:118 cogs/anilist/feed_views.py:356
-#: cogs/music/music.py:5888 cogs/music/search.py:342 cogs/music/views.py:2282
+#: cogs/music/music.py:5896 cogs/music/search.py:342 cogs/music/views.py:2282
 #: cogs/music/views.py:2465 cogs/music/views.py:2599 cogs/music/views.py:2732
 msgid "Unknown title"
 msgstr "Titre inconnu"
@@ -2230,7 +2230,7 @@ msgid "You already have {count} reminders pending - wait for some to fire before
 msgstr "Tu as deja {count} rappels en attente - attends que certains se declenchent avant d'en ajouter d'autres."
 
 #: cogs/community/reminders.py:598 cogs/community/reminders.py:675
-#: cogs/community/reminders.py:732 cogs/utility/extras.py:90
+#: cogs/community/reminders.py:732 cogs/utility/extras.py:92
 msgid "(no text)"
 msgstr "(aucun texte)"
 
@@ -6157,11 +6157,11 @@ msgid "Header"
 msgstr "En-tete"
 
 #: cogs/config/rolemenus.py:711 cogs/config/rolemenus.py:1020
-#: cogs/system/dashboard_actions.py:1509
+#: cogs/system/dashboard_actions.py:1526
 msgid "Pick your roles"
 msgstr "Choisis tes roles"
 
-#: cogs/config/rolemenus.py:718 cogs/system/dashboard_actions.py:1514
+#: cogs/config/rolemenus.py:718 cogs/system/dashboard_actions.py:1531
 #: cogs/utility/info.py:158
 msgid "Roles"
 msgstr "Rôles"
@@ -6980,7 +6980,7 @@ msgid "No starred messages yet."
 msgstr "Aucun message étoilé pour l'instant."
 
 #: cogs/config/starboard.py:680 cogs/config/starboard.py:839
-#: cogs/utility/extras.py:100
+#: cogs/utility/extras.py:102
 #, python-brace-format
 msgid "[Jump]({url})"
 msgstr "[Aller au message]({url})"
@@ -7228,11 +7228,11 @@ msgstr ""
 msgid "Use `/verify setup` to turn on verification."
 msgstr "Utilise `/verify setup` pour activer la vérification."
 
-#: cogs/config/verification.py:203 cogs/system/dashboard_actions.py:588
+#: cogs/config/verification.py:203 cogs/system/dashboard_actions.py:605
 msgid "Verification"
 msgstr "Vérification"
 
-#: cogs/config/verification.py:206 cogs/system/dashboard_actions.py:591
+#: cogs/config/verification.py:206 cogs/system/dashboard_actions.py:608
 msgid "Click the button below to verify and unlock the server."
 msgstr "Cliquez sur le bouton ci-dessous pour vérifier et déverrouiller le serveur."
 
@@ -9031,7 +9031,7 @@ msgid "Content"
 msgstr "Contenu"
 
 #: cogs/moderation/modlog.py:615 cogs/moderation/modlog.py:733
-#: cogs/utility/extras.py:99
+#: cogs/utility/extras.py:101
 msgid "Jump"
 msgstr "Aller"
 
@@ -9568,28 +9568,28 @@ msgstr "La file est pleine ({cap} pistes). Passe ou retire quelques pistes d'abo
 msgid "I'm not connected to a voice channel."
 msgstr "Je ne suis pas connectée à un salon vocal."
 
-#: cogs/music/music.py:1342 cogs/music/music.py:3732
+#: cogs/music/music.py:1342 cogs/music/music.py:3739
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr "Tu dois etre dans mon salon vocal pour faire ca."
 
-#: cogs/music/music.py:1401 cogs/music/playlists_shared.py:1610
+#: cogs/music/music.py:1406 cogs/music/playlists_shared.py:1610
 msgid "I can only play public links - I can't reach that one."
 msgstr "Je ne peux lire que des liens publics - celui-ci m'est inaccessible."
 
-#: cogs/music/music.py:2287
+#: cogs/music/music.py:2294
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr "Un problème est survenu lors de la lecture de **{title}**, on la passe."
 
-#: cogs/music/music.py:2321
+#: cogs/music/music.py:2328
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] "{count} autre piste n'a pas pu etre lue, je la passe."
 msgstr[1] "{count} autres pistes n'ont pas pu etre lues, je les passe."
 
-#: cogs/music/music.py:3491
+#: cogs/music/music.py:3498
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, resume, stop, volume, nowplaying - stay on their own):\n"
@@ -9616,18 +9616,18 @@ msgstr ""
 "- `{p}music filter <preset>` - appliquer un effet audio\n"
 "- `{p}music disconnect` - quitter le salon vocal"
 
-#: cogs/music/music.py:3614
+#: cogs/music/music.py:3621
 msgid "Here is the player."
 msgstr "Voici le lecteur."
 
-#: cogs/music/music.py:3617 cogs/music/music.py:3739
+#: cogs/music/music.py:3624 cogs/music/music.py:3746
 #: cogs/system/onboarding.py:191
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "Le lecteur est déjà actif dans {channel}."
 
-#: cogs/music/music.py:3695 cogs/music/music.py:3758 cogs/music/music.py:4270
-#: cogs/music/music.py:5673 cogs/music/music.py:5803
+#: cogs/music/music.py:3702 cogs/music/music.py:3765 cogs/music/music.py:4277
+#: cogs/music/music.py:5681 cogs/music/music.py:5811
 #: cogs/music/playlists_shared.py:1098 cogs/music/playlists_shared.py:1150
 #: cogs/music/playlists_shared.py:1542 cogs/music/playlists_shared.py:1615
 #: cogs/music/search.py:516 cogs/music/views.py:2656
@@ -9635,396 +9635,396 @@ msgstr "Le lecteur est déjà actif dans {channel}."
 msgid "Music is currently unavailable - no Lavalink node is connected."
 msgstr "La musique est actuellement indisponible - aucun nœud Lavalink n'est connecté."
 
-#: cogs/music/music.py:3705 cogs/music/music.py:4265 cogs/music/music.py:5699
+#: cogs/music/music.py:3712 cogs/music/music.py:4272 cogs/music/music.py:5707
 #: cogs/music/playlists_shared.py:944
 msgid "You must be in a voice channel first."
 msgstr "Vous devez d'abord être dans un salon vocal."
 
-#: cogs/music/music.py:3763 cogs/music/music.py:5809
+#: cogs/music/music.py:3770 cogs/music/music.py:5817
 msgid "Could not find any tracks for that query."
 msgstr "Aucune piste trouvée pour cette recherche."
 
-#: cogs/music/music.py:3791
+#: cogs/music/music.py:3798
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] "Playlist **{name}** ajoutée à la file ({count} piste)."
 msgstr[1] "Playlist **{name}** ajoutée à la file ({count} pistes)."
 
-#: cogs/music/music.py:3812
+#: cogs/music/music.py:3819
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr "**{title}** par `{author}` ajouté à la file d'attente."
 
-#: cogs/music/music.py:4303 cogs/music/views.py:1231
+#: cogs/music/music.py:4310 cogs/music/views.py:1231
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr "Seul le DJ ({dj}) peut changer de station."
 
-#: cogs/music/music.py:4321 cogs/music/views.py:1251
+#: cogs/music/music.py:4328 cogs/music/views.py:1251
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr "Je n'ai trouvé aucune piste {genre} pour le moment."
 
-#: cogs/music/music.py:4330 cogs/music/views.py:1258
+#: cogs/music/music.py:4337 cogs/music/views.py:1258
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr "Station {genre} lancée ({count} piste(s))."
 
-#: cogs/music/music.py:4337
+#: cogs/music/music.py:4344
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr "Lancement d'une session {genre} avec {count} piste(s). Profite bien !"
 
-#: cogs/music/music.py:4379
+#: cogs/music/music.py:4386
 msgid "The player is already paused."
 msgstr "Le lecteur est déjà en pause."
 
-#: cogs/music/music.py:4384
+#: cogs/music/music.py:4391
 msgid "Paused the player."
 msgstr "Lecteur mis en pause."
 
-#: cogs/music/music.py:4394
+#: cogs/music/music.py:4401
 msgid "The player is not paused."
 msgstr "Le lecteur n'est pas en pause."
 
-#: cogs/music/music.py:4399
+#: cogs/music/music.py:4406
 msgid "Resumed the player."
 msgstr "Lecture du lecteur reprise."
 
-#: cogs/music/music.py:4593 cogs/music/voteskip.py:168
+#: cogs/music/music.py:4600 cogs/music/voteskip.py:168
 msgid "There are no more tracks in the queue to skip to."
 msgstr "Il n'y a plus de pistes dans la file vers lesquelles passer."
 
-#: cogs/music/music.py:4596
+#: cogs/music/music.py:4603
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "Passé à **{title}** par `{author}`."
 
-#: cogs/music/music.py:4602
+#: cogs/music/music.py:4609
 msgid "Skipped. The queue is now empty."
 msgstr "Passé. La file d'attente est maintenant vide."
 
-#: cogs/music/music.py:4668
+#: cogs/music/music.py:4675
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "Utilise `{p}music requests post [channel]` pour publier un panneau de demandes et `{p}music requests remove [channel]` pour le retirer."
 
-#: cogs/music/music.py:4703
+#: cogs/music/music.py:4710
 msgid "Fair queue is now on: requesters take turns."
 msgstr "La file équitable est activée : les demandeurs passent à tour de rôle."
 
-#: cogs/music/music.py:4705
+#: cogs/music/music.py:4712
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "La file équitable est désactivée : les morceaux sont joués dans l'ordre d'arrivée."
 
-#: cogs/music/music.py:4720 cogs/music/views.py:981
+#: cogs/music/music.py:4727 cogs/music/views.py:981
 msgid "There's no previous track to go back to."
 msgstr "Il n'y a pas de piste précédente où revenir."
 
-#: cogs/music/music.py:4725 cogs/music/views.py:987
+#: cogs/music/music.py:4732 cogs/music/views.py:987
 msgid "I can't go back - the previous track is no longer available."
 msgstr "Je ne peux pas revenir en arrière - la piste précédente n'est plus disponible."
 
-#: cogs/music/music.py:4729 cogs/music/views.py:992
+#: cogs/music/music.py:4736 cogs/music/views.py:992
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "Retour à **{title}** par `{author}`."
 
-#: cogs/music/music.py:4747 cogs/music/music.py:5484
+#: cogs/music/music.py:4754 cogs/music/music.py:5492
 msgid "There's nothing playing right now."
 msgstr "Rien n'est en cours de lecture pour le moment."
 
-#: cogs/music/music.py:4750
+#: cogs/music/music.py:4757
 msgid "I can't seek within a live stream."
 msgstr "Je ne peux pas me déplacer dans un stream en direct."
 
-#: cogs/music/music.py:4755
+#: cogs/music/music.py:4762
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "Je n'ai pas compris cette position. Essaie `1:23`, `90` ou `+30`."
 
-#: cogs/music/music.py:4767
+#: cogs/music/music.py:4774
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "Sauté à {position}."
 
-#: cogs/music/music.py:4782
+#: cogs/music/music.py:4789
 msgid "Stopped playback and cleared the queue."
 msgstr "Lecture arrêtée et file d'attente vidée."
 
-#: cogs/music/music.py:4795
+#: cogs/music/music.py:4802
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "Volume réglé sur {volume}%."
 
-#: cogs/music/music.py:4805
+#: cogs/music/music.py:4812
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "Ajoutez quelques pistes supplémentaires à la file avant de mélanger."
 
-#: cogs/music/music.py:4808 cogs/music/views.py:1091 cogs/music/views.py:1944
+#: cogs/music/music.py:4815 cogs/music/views.py:1091 cogs/music/views.py:1944
 msgid "Shuffled the queue."
 msgstr "File d'attente mélangée."
 
-#: cogs/music/music.py:4819 cogs/music/views.py:1961
+#: cogs/music/music.py:4826 cogs/music/views.py:1961
 msgid "The queue is already empty."
 msgstr "La file d'attente est déjà vide."
 
-#: cogs/music/music.py:4829 cogs/music/views.py:1969
+#: cogs/music/music.py:4836 cogs/music/views.py:1969
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "{count} piste(s) retirée(s) de la file d'attente."
 
-#: cogs/music/music.py:4850
+#: cogs/music/music.py:4857
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "Mode de boucle réglé sur `{mode}`."
 
-#: cogs/music/music.py:4885 cogs/music/views.py:2078
+#: cogs/music/music.py:4892 cogs/music/views.py:2078
 msgid "Nothing has played yet in this session."
 msgstr "Rien n'a encore été joué dans cette session."
 
-#: cogs/music/music.py:4899 cogs/music/views.py:464
+#: cogs/music/music.py:4906 cogs/music/views.py:464
 msgid "Nothing is playing right now."
 msgstr "Rien n'est en lecture pour le moment."
 
-#: cogs/music/music.py:4930
+#: cogs/music/music.py:4937
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "Déconnecté du salon vocal. Le 24/7 est en pause sur ce serveur jusqu'à ton prochain /play ou sa réactivation."
 
-#: cogs/music/music.py:4935
+#: cogs/music/music.py:4942
 msgid "Disconnected from the voice channel."
 msgstr "Déconnectée du salon vocal."
 
-#: cogs/music/music.py:4962
+#: cogs/music/music.py:4969
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "La musique 24/7 fait partie de Yasuho+. Vois /premium pour les options."
 
-#: cogs/music/music.py:5002 cogs/music/music.py:5074
+#: cogs/music/music.py:5009 cogs/music/music.py:5081
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "Je n'ai pas la permission de rejoindre {channel} (il me faut Se connecter et Parler). Le 24/7 n'a pas été activé."
 
-#: cogs/music/music.py:5021
+#: cogs/music/music.py:5028
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Le 24/7 de Yasuho+ est complet pour le moment ({max} serveurs). Réessaie plus tard."
 
-#: cogs/music/music.py:5041 cogs/music/music.py:5057
+#: cogs/music/music.py:5048 cogs/music/music.py:5064
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "Le 24/7 est maintenant configuré pour {channel}, mais je n'ai pas encore pu rejoindre : {reason}"
 
-#: cogs/music/music.py:5062 cogs/music/player.py:289
+#: cogs/music/music.py:5069 cogs/music/player.py:298
 msgid "I was unable to join your voice channel. Please try again."
 msgstr "Je n'ai pas pu rejoindre votre salon vocal. Veuillez réessayer."
 
-#: cogs/music/music.py:5083
+#: cogs/music/music.py:5090
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "Le 24/7 est activé pour {channel}. Je resterai connecté là-bas."
 
-#: cogs/music/music.py:5095
+#: cogs/music/music.py:5103
 msgid "24/7 is already off for this server."
 msgstr "Le 24/7 est déjà désactivé sur ce serveur."
 
-#: cogs/music/music.py:5100
+#: cogs/music/music.py:5108
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "Le 24/7 est maintenant désactivé sur ce serveur. Je partirai normalement en cas d'inactivité ou de salon vide."
 
-#: cogs/music/music.py:5161
+#: cogs/music/music.py:5169
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "Le 24/7 n'est pas encore activé. Utilise d'abord /music alwayson enable."
 
-#: cogs/music/music.py:5166 cogs/music/playlists_shared.py:1106
+#: cogs/music/music.py:5174 cogs/music/playlists_shared.py:1106
 #: cogs/music/playlists_shared.py:1290 cogs/music/playlists_shared.py:1331
 #: cogs/music/playlists_shared.py:1719
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "Il n'y a pas de playlist de serveur nommée **{name}**."
 
-#: cogs/music/music.py:5173
+#: cogs/music/music.py:5181
 msgid "The 24/7 playlist is off."
 msgstr "La playlist 24/7 est désactivée."
 
-#: cogs/music/music.py:5176
+#: cogs/music/music.py:5184
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "La playlist 24/7 est maintenant **{name}** ({order})."
 
-#: cogs/music/music.py:5193
+#: cogs/music/music.py:5201
 msgid "24/7 playlist: off"
 msgstr "Playlist 24/7 : désactivée"
 
-#: cogs/music/music.py:5198
+#: cogs/music/music.py:5206
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "Playlist 24/7 : **{name}** ({order})"
 
-#: cogs/music/music.py:5216
+#: cogs/music/music.py:5224
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "Le 24/7 est désactivé sur ce serveur. Vois /premium pour l'activer."
 
-#: cogs/music/music.py:5221
+#: cogs/music/music.py:5229
 msgid "an unknown channel"
 msgstr "un salon inconnu"
 
-#: cogs/music/music.py:5228
+#: cogs/music/music.py:5236
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "Le 24/7 est configuré pour {channel} (inactif - nécessite Yasuho+)."
 
-#: cogs/music/music.py:5238
+#: cogs/music/music.py:5246
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "Le 24/7 est configuré pour {channel}, mais en pause jusqu'au prochain /play ou redémarrage (quelqu'un m'a déconnecté)."
 
-#: cogs/music/music.py:5246
+#: cogs/music/music.py:5254
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "Le 24/7 est activé pour {channel}."
 
-#: cogs/music/music.py:5268
+#: cogs/music/music.py:5276
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} seconde"
 msgstr[1] "{count} secondes"
 
-#: cogs/music/music.py:5272
+#: cogs/music/music.py:5280
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} minute"
 msgstr[1] "{count} minutes"
 
-#: cogs/music/music.py:5296 cogs/music/music.py:5412
+#: cogs/music/music.py:5304 cogs/music/music.py:5420
 msgid "That effect isn't available."
 msgstr "Cet effet n'est pas disponible."
 
-#: cogs/music/music.py:5305
+#: cogs/music/music.py:5313
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "Tu changes d'effet trop vite. Réessaie dans {delay}."
 
-#: cogs/music/music.py:5310
+#: cogs/music/music.py:5318
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "Beaucoup de serveurs utilisent les effets en ce moment - réessaie dans un instant."
 
-#: cogs/music/music.py:5313
+#: cogs/music/music.py:5321
 msgid "Something went wrong applying that effect."
 msgstr "Un problème est survenu en appliquant cet effet."
 
-#: cogs/music/music.py:5322
+#: cogs/music/music.py:5330
 msgid "Effects cleared."
 msgstr "Effets retirés."
 
-#: cogs/music/music.py:5323
+#: cogs/music/music.py:5331
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "Effet réglé sur {emoji} {label}."
 
-#: cogs/music/music.py:5386
+#: cogs/music/music.py:5394
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "Seuls les membres avec la permission Gérer le serveur ou le rôle DJ peuvent enregistrer l'effet par défaut du serveur."
 
-#: cogs/music/music.py:5393
+#: cogs/music/music.py:5401
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "Enregistrer un effet par défaut est un avantage Yasuho+."
 
-#: cogs/music/music.py:5409
+#: cogs/music/music.py:5417
 msgid "Saved as this server's default effect."
 msgstr "Enregistré comme effet par défaut de ce serveur."
 
-#: cogs/music/music.py:5411
+#: cogs/music/music.py:5419
 msgid "The server's default effect was cleared."
 msgstr "L'effet par défaut du serveur a été effacé."
 
-#: cogs/music/music.py:5499
+#: cogs/music/music.py:5507
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "Tu as consulté trop de paroles. Réessaie dans {delay}."
 
-#: cogs/music/music.py:5510
+#: cogs/music/music.py:5518
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "Ce serveur a consulté trop de paroles. Réessaie dans {delay}."
 
-#: cogs/music/music.py:5524
+#: cogs/music/music.py:5532
 msgid "I couldn't find any lyrics for this track."
 msgstr "Je n'ai trouvé aucune parole pour cette piste."
 
-#: cogs/music/music.py:5632 cogs/music/views.py:2456
+#: cogs/music/music.py:5640 cogs/music/views.py:2456
 msgid "You have no saved favourites yet."
 msgstr "Vous n'avez pas encore de favoris enregistrés."
 
-#: cogs/music/music.py:5635
+#: cogs/music/music.py:5643
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} n'a pas encore de favoris enregistrés."
 
-#: cogs/music/music.py:5688
+#: cogs/music/music.py:5696
 msgid "You have no saved favourites to play."
 msgstr "Vous n'avez aucun favori enregistré à lire."
 
-#: cogs/music/music.py:5714
+#: cogs/music/music.py:5722
 msgid "None of your favourites could be loaded right now."
 msgstr "Aucun de vos favoris n'a pu être chargé pour le moment."
 
-#: cogs/music/music.py:5720 cogs/music/music.py:5774
+#: cogs/music/music.py:5728 cogs/music/music.py:5782
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " {deferred} ancien favori attend encore - relance la commande pour l'ajouter."
 msgstr[1] " {deferred} anciens favoris attendent encore - relance la commande pour les ajouter."
 
-#: cogs/music/music.py:5757
+#: cogs/music/music.py:5765
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "{count} piste de tes favoris ajoutée à la file."
 msgstr[1] "{count} pistes de tes favoris ajoutées à la file."
 
-#: cogs/music/music.py:5765 cogs/music/playlists_shared.py:1209
+#: cogs/music/music.py:5773 cogs/music/playlists_shared.py:1209
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " {skipped} piste a été ignorée - impossible de la charger."
 msgstr[1] " {skipped} pistes ont été ignorées - impossible de les charger."
 
-#: cogs/music/music.py:5796
+#: cogs/music/music.py:5804
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "Rien n'est en lecture - donnez-moi un nom de chanson ou une URL à enregistrer."
 
-#: cogs/music/music.py:5815
+#: cogs/music/music.py:5823
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "**{title}** par `{author}` ajouté à vos favoris."
 
-#: cogs/music/music.py:5825 cogs/music/views.py:1138
+#: cogs/music/music.py:5833 cogs/music/views.py:1138
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "Vos favoris sont complets (max {max}). Retirez-en quelques-uns d'abord."
 
-#: cogs/music/music.py:5857 cogs/music/views.py:1158
+#: cogs/music/music.py:5865 cogs/music/views.py:1158
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** est déjà dans vos favoris."
 
-#: cogs/music/music.py:5875
+#: cogs/music/music.py:5883
 msgid "You have no saved favourites to remove."
 msgstr "Vous n'avez aucun favori enregistré à retirer."
 
-#: cogs/music/music.py:5879
+#: cogs/music/music.py:5887
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "Choisissez un nombre entre 1 et {max}."
 
-#: cogs/music/music.py:5886 cogs/music/views.py:2734
+#: cogs/music/music.py:5894 cogs/music/views.py:2734
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "**{title}** retiré de vos favoris."
 
-#: cogs/music/player.py:299
+#: cogs/music/player.py:308
 msgid "I am still starting up - try again in a moment."
 msgstr "Je suis encore en train de demarrer - reessaie dans un instant."
 
@@ -10380,6 +10380,16 @@ msgstr "Aucun résultat dans cette catégorie pour **{query}**."
 #: cogs/music/search.py:705
 msgid "-# Only you can use this browser - pick as many as you like."
 msgstr "-# Toi seul peux utiliser ce navigateur - choisis autant que tu veux."
+
+#: cogs/music/stage.py:28
+#, python-brace-format
+msgid "Nobody can hear me in {channel} yet: a Stage puts me in the audience. I asked to speak, and a moderator must accept my request. With the Mute Members permission I can speak on my own next time."
+msgstr "Personne ne m'entend encore dans {channel} : une conférence me place dans le public. J'ai demandé la parole, et un modérateur doit accepter ma demande. Avec la permission de rendre les membres muets, je pourrai parler sans aide la prochaine fois."
+
+#: cogs/music/stage.py:34
+#, python-brace-format
+msgid "Nobody can hear me in {channel}: a Stage puts me in the audience, and I am not allowed to ask to speak. Please give me the Mute Members or the Request to Speak permission there."
+msgstr "Personne ne m'entend dans {channel} : une conférence me place dans le public, et je n'ai pas le droit de demander la parole. Donne-moi là-bas la permission de rendre les membres muets ou celle de demander la parole."
 
 #: cogs/music/vibes.py:432
 msgid "Dark, drift-ready beats"
@@ -12162,11 +12172,11 @@ msgstr "CGU"
 msgid "Run {command}"
 msgstr "Lancer {command}"
 
-#: cogs/utility/extras.py:86
+#: cogs/utility/extras.py:88
 msgid "I can only quote messages from this server."
 msgstr "Je ne peux citer que des messages de ce serveur."
 
-#: cogs/utility/extras.py:129
+#: cogs/utility/extras.py:131
 #, python-brace-format
 msgid ""
 "Here is your password:\n"
@@ -12175,7 +12185,7 @@ msgstr ""
 "Voici votre mot de passe :\n"
 "||`{secret}`||"
 
-#: cogs/utility/extras.py:135
+#: cogs/utility/extras.py:137
 #, python-brace-format
 msgid ""
 "I could not DM you, here it is instead:\n"
@@ -12184,49 +12194,49 @@ msgstr ""
 "Je n'ai pas pu vous envoyer de message privé, le voici à la place :\n"
 "||`{secret}`||"
 
-#: cogs/utility/extras.py:140
+#: cogs/utility/extras.py:142
 msgid "I could not DM you - please enable direct messages and try again."
 msgstr "Je n'ai pas pu vous envoyer de message privé - veuillez activer les messages privés et réessayer."
 
-#: cogs/utility/extras.py:145
+#: cogs/utility/extras.py:147
 msgid "Something went wrong while generating your password."
 msgstr "Une erreur est survenue lors de la génération de votre mot de passe."
 
-#: cogs/utility/extras.py:149
+#: cogs/utility/extras.py:151
 msgid "Sent you a DM"
 msgstr "Message privé envoyé"
 
-#: cogs/utility/extras.py:166
+#: cogs/utility/extras.py:168
 #, python-brace-format
 msgid "{member} is not listening to Spotify."
 msgstr "{member} n'écoute pas Spotify."
 
-#: cogs/utility/extras.py:176
+#: cogs/utility/extras.py:178
 msgid "Artist"
 msgstr "Artiste"
 
-#: cogs/utility/extras.py:177
+#: cogs/utility/extras.py:179
 msgid "Album"
 msgstr "Album"
 
-#: cogs/utility/extras.py:179
+#: cogs/utility/extras.py:181
 msgid "Duration"
 msgstr "Durée"
 
-#: cogs/utility/extras.py:191
+#: cogs/utility/extras.py:193
 msgid "Uptime"
 msgstr "Temps de fonctionnement"
 
-#: cogs/utility/extras.py:207 cogs/utility/extras.py:223
+#: cogs/utility/extras.py:209 cogs/utility/extras.py:225
 #, python-brace-format
 msgid "Permissions for {member}"
 msgstr "Permissions de {member}"
 
-#: cogs/utility/extras.py:236
+#: cogs/utility/extras.py:238
 msgid "Invite me"
 msgstr "Invitez-moi"
 
-#: cogs/utility/extras.py:237
+#: cogs/utility/extras.py:239
 #, python-brace-format
 msgid "[Click here to invite me]({url})"
 msgstr "[Cliquez ici pour m'inviter]({url})"
