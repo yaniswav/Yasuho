@@ -187,6 +187,19 @@ async def test_a_leaver_cannot_post_a_link_through_their_name(mode, embed):
     assert text == "\\[Free Nitro]\\(https://evil.co) is no longer in Hub."
 
 
+async def test_a_name_or_a_server_called_like_a_token_is_left_as_it_is():
+    embed = {
+        "description": "{user} left {server}",
+        "footer": {"text": "{user} left {server}"},
+        "thumbnail": "{avatar}",
+    }
+    cog, guild = _cog({**SAVED, "embed": embed})
+    guild.name = "{count}{avatar}"
+    await _leave(cog, _user(name="{server}{avatar}"))
+    sent = guild.channel.sent[0]["embed"]
+    assert sent.description == sent.footer.text == "{server}{avatar} left {count}{avatar}"
+
+
 async def test_a_name_is_escaped_only_where_the_backslashes_do_not_show():
     embed = {
         "description": "{user}",

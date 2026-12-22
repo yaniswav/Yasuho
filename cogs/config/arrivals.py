@@ -18,6 +18,7 @@ No listener and no command here: they live in welcome.py and goodbye.py.
 """
 
 import copy
+import re
 import time
 from collections import deque
 
@@ -110,6 +111,17 @@ def render_dm(message, guild, substitute):
     return f"{origin}\n{text}"[:MAX_CONTENT]
 
 
+def substitution(replacements):
+    """A function that fills the ``{token}`` keys of ``replacements`` in a text.
+
+    In one pass: a value is never read again, so a member or a server named like a
+    token keeps its name.
+    """
+
+    tokens = re.compile("|".join(map(re.escape, replacements)))
+    return lambda text: tokens.sub(lambda match: replacements[match[0]], text)
+
+
 def keep_unknown(stored, config):
     """Add to ``config`` the keys of ``stored`` it does not have, recursively.
 
@@ -167,20 +179,15 @@ def _goodbye_substitution(user, guild, *, markdown=True):
 
     name = user.display_name
     count = "" if guild.member_count is None else str(guild.member_count)
-    replacements = {
-        "{user}": public_echo(name) if markdown else name,
-        "{server}": guild.name,
-        "{count}": count,
-        "{membercount}": count,
-        "{avatar}": user.display_avatar.url,
-    }
-
-    def substitute(text):
-        for key, value in replacements.items():
-            text = text.replace(key, value)
-        return text
-
-    return substitute
+    return substitution(
+        {
+            "{user}": public_echo(name) if markdown else name,
+            "{server}": guild.name,
+            "{count}": count,
+            "{membercount}": count,
+            "{avatar}": user.display_avatar.url,
+        }
+    )
 
 
 def build_goodbye(config, user, guild):

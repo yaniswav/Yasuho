@@ -225,6 +225,17 @@ async def test_the_dm_names_its_server_and_does_not_need_greetings(waits):
     assert waits == [welcome_module.DM_DELAY, welcome_module.DM_INTERVAL]
 
 
+async def test_a_name_or_a_server_called_like_a_token_is_left_as_it_is():
+    guild = _Guild(name="{user}{count}")
+    member = _Member(guild)
+    member.display_name = "{server}{avatar}"
+    text = "{user} in {server}"
+    greeting = {**GREETING, "embed": {"description": text}}
+    await _join(_cog({**ON, "welcome_dm_message": text, "welcome": greeting}), member)
+    assert guild.posted == ["{server}{avatar} in {user}{count}"]
+    assert member.dms[0][0].splitlines()[1] == guild.posted[0]
+
+
 @pytest.mark.parametrize("message", [None, "", "  ", 12, ["x"]])
 def test_a_missing_text_is_the_default_one(message):
     text = arrivals.render_dm(message, _Guild(), lambda t: t.replace("{server}", "Hub"))

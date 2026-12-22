@@ -1005,21 +1005,16 @@ class Welcome(PanelStore, commands.Cog):
         count = guild.member_count if guild else None
         count_text = str(count) if count is not None else ""
         avatar = member.display_avatar.url if member else ""
-        replacements = {
-            "{mention}": member.mention if member else "",
-            "{user}": public_echo(name) if markdown else name,
-            "{server}": guild.name if guild else "",
-            "{count}": count_text,
-            "{membercount}": count_text,
-            "{avatar}": avatar,
-        }
-
-        def substitute(text):
-            for key, value in replacements.items():
-                text = text.replace(key, value)
-            return text
-
-        return substitute
+        return arrivals.substitution(
+            {
+                "{mention}": member.mention if member else "",
+                "{user}": public_echo(name) if markdown else name,
+                "{server}": guild.name if guild else "",
+                "{count}": count_text,
+                "{membercount}": count_text,
+                "{avatar}": avatar,
+            }
+        )
 
     def _compose(self, config, member):
         """Build the (content, embed) of a greeting; either can be None."""
