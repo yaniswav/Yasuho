@@ -211,6 +211,7 @@ def _clean_welcome(blob):
         {
             "channel_id": blob.get("channel_id"),
             "enabled": bool(blob.get("enabled", False)),
+            "mode": blob.get("mode"),
             "ping": bool(blob.get("ping", True)),
             "card": bool(blob.get("card", True)),
             "random_gif": bool(blob.get("random_gif", False)),

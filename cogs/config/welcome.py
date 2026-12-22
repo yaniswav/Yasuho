@@ -36,6 +36,17 @@ ASSET_HINT = "https://... or {avatar}"
 # configured welcome embed carries no colour of its own (Discord blurple).
 PANEL_ACCENT_DEFAULT = 0x5865F2
 
+# What a greeting is made of (the "mode" key, also written by the web dashboard):
+# "embed" - the embed, plus the card image when "card" is on; "text" - the embed's
+# description as a plain message; "card" - the card image alone.
+MODE_EMBED = "embed"
+MODE_TEXT = "text"
+MODE_CARD = "card"
+MODES = (MODE_EMBED, MODE_TEXT, MODE_CARD)
+
+# Discord's limit on a message's text (an embed description allows 4096).
+MAX_CONTENT = 2000
+
 
 def _default_config():
     """A fresh, fully-populated welcome config blob (no shared references)."""
@@ -43,6 +54,7 @@ def _default_config():
     return {
         "channel_id": None,
         "enabled": False,
+        "mode": MODE_EMBED,
         "ping": True,
         "card": True,
         "gifs": [],
@@ -80,6 +92,20 @@ def _clean_colour(value):
     except rank_card.InvalidAccent:
         return None
     return None if accent is None else "#{:06X}".format(accent)
+
+
+def wants_card(config):
+    """Whether a greeting sent with ``config`` carries the card image."""
+
+    mode = config.get("mode")
+    return mode == MODE_CARD or (mode != MODE_TEXT and bool(config.get("card")))
+
+
+def _mode_label(mode):
+    return {
+        MODE_TEXT: _("Text only"),
+        MODE_CARD: _("Card only"),
+    }.get(mode) or _("Embed")
 
 
 def _keep_unknown(stored, config):
@@ -153,6 +179,8 @@ def _merge_defaults(blob):
     # just never send. Coerce at this single read seam (every reader goes
     # through get_config -> _merge_defaults).
     config["channel_id"] = coerce_id(config.get("channel_id"))
+    if blob.get("mode") in MODES:
+        config["mode"] = blob["mode"]
     config["gifs"] = list(blob.get("gifs") or [])
     config["card_greeting"] = _clean_line(blob.get("card_greeting"))
     config["card_subtitle"] = _clean_line(blob.get("card_subtitle"))
@@ -284,10 +312,45 @@ class WelcomeChannelSelect(discord.ui.ChannelSelect):
             await self.panel._error(interaction)
 
 
+class WelcomeModeSelect(discord.ui.Select):
+    """Pick what the greeting is made of: the embed, plain text or the card."""
+
+    def __init__(self, panel):
+        self.panel = panel
+        descriptions = {
+            MODE_EMBED: _("The embed, with the card image when Card is on"),
+            MODE_TEXT: _("The embed's description as a plain message, no image"),
+            MODE_CARD: _("The card image on its own"),
+        }
+        super().__init__(
+            placeholder=_("Greeting style"),
+            min_values=1,
+            max_values=1,
+            options=[
+                discord.SelectOption(
+                    label=_mode_label(mode),
+                    value=mode,
+                    description=descriptions[mode],
+                    default=mode == panel.config.get("mode"),
+                )
+                for mode in MODES
+            ],
+        )
+
+    async def callback(self, interaction):
+        try:
+            self.panel.config["mode"] = self.values[0]
+            await self.panel.save()
+            await self.panel._rerender(interaction)
+        except Exception:
+            log.exception("Welcome mode select failed")
+            await self.panel._error(interaction)
+
+
 class _ToggleButton(discord.ui.Button):
     """A boolean config toggle, green when on and grey when off."""
 
-    def __init__(self, panel, key, label):
+    def __init__(self, panel, key, label, *, disabled=False):
         self.panel = panel
         self.key = key
         on = bool(panel.config.get(key))
@@ -298,6 +361,7 @@ class _ToggleButton(discord.ui.Button):
                 if on
                 else discord.ButtonStyle.secondary
             ),
+            disabled=disabled,
         )
 
     async def callback(self, interaction):
@@ -628,6 +692,10 @@ class WelcomePanel(AuthorLayoutView):
                 channel=_("Channel"),
                 channel_value=channel_value,
             ),
+            "**{style}:** {style_value}".format(
+                style=_("Greeting style"),
+                style_value=_mode_label(config.get("mode")),
+            ),
             "**{pool}:** {pool_value}".format(
                 pool=_("GIF pool"),
                 pool_value=_("{count} saved").format(
@@ -655,6 +723,7 @@ class WelcomePanel(AuthorLayoutView):
 
         container.add_item(discord.ui.Separator())
         container.add_item(discord.ui.ActionRow(WelcomeChannelSelect(self)))
+        container.add_item(discord.ui.ActionRow(WelcomeModeSelect(self)))
         container.add_item(
             discord.ui.ActionRow(
                 embed_creator.make_edit_select(
@@ -662,10 +731,12 @@ class WelcomePanel(AuthorLayoutView):
                 )
             )
         )
+        # Neither choice changes anything outside the embed style.
+        unused = config.get("mode") != MODE_EMBED
         container.add_item(
             discord.ui.ActionRow(
-                _ToggleButton(self, "card", _("Card")),
-                _ToggleButton(self, "random_gif", _("Random GIF")),
+                _ToggleButton(self, "card", _("Card"), disabled=unused),
+                _ToggleButton(self, "random_gif", _("Random GIF"), disabled=unused),
                 _ToggleButton(self, "ping", _("Ping")),
                 _ManageGifsButton(self),
                 _PreviewButton(self),
@@ -764,6 +835,10 @@ class WelcomeStatusView(LocaleLayoutView):
                 rgif_value=_("On") if config.get("random_gif") else _("Off"),
                 ping=_("Ping"),
                 ping_value=_("On") if config.get("ping") else _("Off"),
+            ),
+            "**{style}:** {style_value}".format(
+                style=_("Greeting style"),
+                style_value=_mode_label(config.get("mode")),
             ),
             "**{pool}:** {pool_value}".format(
                 pool=_("GIF pool"),
@@ -901,21 +976,64 @@ class Welcome(commands.Cog):
         return substitute
 
     def _compose(self, config, member):
-        """Build (content, embed) exactly as a real join would render."""
+        """Build the (content, embed) of a greeting; either can be None."""
 
         substitute = self._substitution(member)
-        embed = embed_creator.render(
-            config.get("embed") or {}, substitute=substitute
-        )
+        embed_cfg = config.get("embed") or {}
+        ping = bool(config.get("ping"))
+        content = member.mention if ping else None
+        mode = config.get("mode")
+        if mode == MODE_CARD:
+            return content, None
+        if mode == MODE_TEXT:
+            text = substitute(embed_cfg.get("description") or "").strip()
+            text = (text or substitute(_("Welcome {mention}!")))[:MAX_CONTENT]
+            if ping and member.mention not in text:
+                text = f"{member.mention} {text}"[:MAX_CONTENT]
+            return text, None
+
+        embed = embed_creator.render(embed_cfg, substitute=substitute)
         gifs = config.get("gifs") or []
         if config.get("random_gif") and gifs:
             embed.set_image(url=random.choice(gifs))
 
         if not embed_creator.embed_has_content(embed):
             embed.description = substitute(_("Welcome {mention}!"))
-
-        content = member.mention if config.get("ping") else None
         return content, embed
+
+    async def build_greeting(self, config, member):
+        """The ``send`` keywords of the greeting ``member`` gets under ``config``.
+
+        The one builder behind a real join, both previews and the dashboard's test, so
+        what an admin is shown is what gets posted. A card that cannot be drawn is
+        logged and left out (no "file" key while :func:`wants_card` says there should
+        be one); a card-only greeting then falls back to a line of text.
+        """
+
+        content, embed = self._compose(config, member)
+        file = (
+            await self._render_card_file(member, config)
+            if wants_card(config)
+            else None
+        )
+        if embed is None and file is None and config.get("mode") == MODE_CARD:
+            content = self._substitution(member)(_("Welcome {mention}!"))
+        kwargs = {
+            # The text style posts the admin's own words as content, where a role or
+            # @everyone mention would ping: only the member ever can.
+            "allowed_mentions": discord.AllowedMentions(
+                everyone=False,
+                roles=False,
+                users=[member] if config.get("ping") else False,
+            )
+        }
+        if content:
+            kwargs["content"] = content
+        if embed is not None:
+            kwargs["embed"] = embed
+        if file is not None:
+            kwargs["file"] = file
+        return kwargs
 
     # -- welcome card ---------------------------------------------------
     async def render_welcome_card(self, member, config=None):
@@ -985,19 +1103,8 @@ class Welcome(commands.Cog):
     async def send_preview(self, interaction, config):
         """Render the welcome exactly as a real join would, shown to the admin."""
 
-        member = interaction.user
-        content, embed = self._compose(config, member)
-        file = (
-            await self._render_card_file(member, config)
-            if config.get("card")
-            else None
-        )
-        kwargs = {"embed": embed, "ephemeral": True}
-        if content:
-            kwargs["content"] = content
-        if file is not None:
-            kwargs["file"] = file
-        await interaction.followup.send(**kwargs)
+        kwargs = await self.build_greeting(config, interaction.user)
+        await interaction.followup.send(**kwargs, ephemeral=True)
 
     # -- commands -------------------------------------------------------
     @commands.hybrid_group(name="welcome", fallback="panel")
@@ -1031,6 +1138,9 @@ class Welcome(commands.Cog):
         config["channel_id"] = channel.id
         config["enabled"] = True
         config["embed"]["description"] = message
+        # A card-only greeting would never show the message just set.
+        if config["mode"] == MODE_CARD:
+            config["mode"] = MODE_EMBED
         await self.save_changes(ctx.guild.id, base, config)
 
         embed = discord.Embed(title=_("Welcome message"), colour=random_colour())
@@ -1082,7 +1192,7 @@ class Welcome(commands.Cog):
 
         config = await self.get_config(ctx.guild.id)
 
-        # SLOW WORK past this point when the card is on: _render_card_file
+        # SLOW WORK past this point when a card is sent: _render_card_file
         # downloads the avatar and hands a Pillow decode + encode to
         # rendering.run_image_job, which runs in the executor BEHIND a shared
         # image semaphore - so the wait is not just the render, it is the queue
@@ -1095,18 +1205,7 @@ class Welcome(commands.Cog):
         # already-answered defer on the slash side.
         await ctx.defer()
         async with ctx.typing():
-            content, embed = self._compose(config, ctx.author)
-            file = (
-                await self._render_card_file(ctx.author, config)
-                if config.get("card")
-                else None
-            )
-            kwargs = {"embed": embed}
-            if content:
-                kwargs["content"] = content
-            if file is not None:
-                kwargs["file"] = file
-            await ctx.send(**kwargs)
+            await ctx.send(**await self.build_greeting(config, ctx.author))
 
     # -- join listener --------------------------------------------------
     @commands.Cog.listener()
@@ -1127,18 +1226,7 @@ class Welcome(commands.Cog):
             if channel is None:
                 return
 
-            content, embed = self._compose(config, member)
-            file = (
-                await self._render_card_file(member, config)
-                if config.get("card")
-                else None
-            )
-            kwargs = {"embed": embed}
-            if content:
-                kwargs["content"] = content
-            if file is not None:
-                kwargs["file"] = file
-            await channel.send(**kwargs)
+            await channel.send(**await self.build_greeting(config, member))
         except Exception:
             log.exception("Welcome on_member_join failed")
             # A join must never break: fall back to a minimal text welcome.
