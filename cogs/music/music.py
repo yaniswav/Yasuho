@@ -2398,8 +2398,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         Three concerns share this listener: fire a pending "join a voice channel"
         watch the moment the invoker joins (or moves into) any voice channel of
         this guild; follow OUR OWN bot's move (persist + refresh the controller
-        when a mod drags it to another room); then run the DJ handoff and the
-        empty-channel auto-disconnect for a departing human.
+        when a mod drags it to another room); then run the DJ handoff (or give the
+        role back to a DJ who returns) and the empty-channel auto-disconnect.
         """
         if (
             not member.bot
@@ -2445,7 +2445,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # role to the first remaining human so control never dies with them.
         # Runs before, and independent of, the empty-channel sleep below - if the
         # room is now empty the handoff clears the DJ (None) and that block then
-        # handles the disconnect.
+        # handles the disconnect. A DJ who left an empty room is the DJ again when
+        # they come back to it, if nobody took over: under 24/7 the bot stays, and
+        # the server's DJ role would lock them out of what they started.
         dj = getattr(player, "dj", None)
         if (
             dj is not None
@@ -2454,6 +2456,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             and member.id == dj.id
         ):
             player.dj = vibes.next_dj(channel.members, leaving_id=member.id)
+            player.absent_dj_id = member.id if player.dj is None else None
+        elif (
+            dj is None
+            and before.channel != channel
+            and after.channel == channel
+            and member.id == getattr(player, "absent_dj_id", None)
+        ):
+            player.dj = member
+            player.absent_dj_id = None
+        if getattr(player, "dj", None) is not dj:
             await self._snapshot(player)
             controller = getattr(player, "controller", None)
             if controller is not None:
@@ -4465,10 +4477,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         is enforced separately (``_require_player``/``_ensure_in_voice``).
 
         While 24/7 is on, a session can have no DJ for good: nobody started it, or
-        its DJ left the bot behind. The server's DJ role, if it set one, then decides
-        instead of the whole room. Any other session ends soon after its last
-        listener leaves, so there the fallback stays open: a DJ who steps out for a
-        moment keeps their controls.
+        its DJ left the bot behind and is not back. The server's DJ role, if it set
+        one, then decides instead of the whole room. Any other session ends soon
+        after its last listener leaves, so there the fallback stays open.
 
         A stored DJ role that was deleted in Discord counts as no DJ role here:
         nobody can hold it, so it would lock every listener out for good.

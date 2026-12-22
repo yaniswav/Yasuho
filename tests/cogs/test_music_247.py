@@ -732,13 +732,8 @@ async def test_empty_channel_autoleave_still_fires_for_a_non_247_guild(
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("always_on, may_control", [(False, True), (True, False)])
-async def test_a_starter_who_comes_back_can_still_pause(
-    fake_pool, monkeypatch, always_on, may_control
-):
-    """The server set a DJ role the starter does not have. Alone, they leave (which
-    clears the DJ) and come back before the bot does. Only a 24/7 session, which
-    outlives its starter, then belongs to the DJ role."""
+async def _dj_role_session(fake_pool, *, always_on):
+    """A server with a DJ role nobody here has, and the bot alone in its room."""
     fake_pool.fetchval_return = '{"music_dj_role": 111}'
     settings.invalidate_guild(1)
     bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
@@ -752,6 +747,30 @@ async def test_a_starter_who_comes_back_can_still_pause(
     channel = _FakeChannel(guild=guild, members=[bot.user])
     player = _FakePlayer(channel=channel)
     guild.voice_client = player
+    return c, guild, channel, player
+
+
+async def _walks(c, member, before, after):
+    """``member`` goes from one room to another, None being out of voice."""
+    if before is not None and member in before.members:
+        before.members.remove(member)
+    if after is not None:
+        after.members.append(member)
+    await c.on_voice_state_update(
+        member,
+        types.SimpleNamespace(channel=before),
+        types.SimpleNamespace(channel=after),
+    )
+
+
+@pytest.mark.parametrize("always_on", [False, True])
+async def test_a_starter_who_comes_back_can_still_pause(
+    fake_pool, monkeypatch, always_on
+):
+    """The server set a DJ role the starter does not have. Alone, they leave (which
+    clears the DJ) and come back before the bot leaves, which it never does under
+    24/7. They started this session, so they are its DJ again."""
+    c, guild, channel, player = await _dj_role_session(fake_pool, always_on=always_on)
     starter = _FakeMember(5, guild=guild)
     player.dj = starter
     inside = types.SimpleNamespace(channel=channel)
@@ -767,7 +786,59 @@ async def test_a_starter_who_comes_back_can_still_pause(
     await c.on_voice_state_update(starter, outside, inside)
 
     assert player.disconnect_calls == 0
-    assert await c._can_control(player, starter) is may_control
+    assert player.dj is starter
+    assert await c._can_control(player, starter) is True
+    settings.invalidate_guild(1)
+
+
+async def test_only_the_dj_who_left_an_empty_247_room_gets_it_back(fake_pool):
+    c, guild, channel, player = await _dj_role_session(fake_pool, always_on=True)
+    other_room = _FakeChannel(id=11, guild=guild, members=[])
+    starter, visitor = _FakeMember(5, guild=guild), _FakeMember(6, guild=guild)
+    channel.members.append(starter)
+    player.dj = starter
+
+    await _walks(c, starter, channel, other_room)
+    await _walks(c, visitor, None, channel)
+    assert player.dj is None
+    assert await c._can_control(player, visitor) is False
+
+    await _walks(c, starter, other_room, None)
+    await _walks(c, starter, None, other_room)  # voice, but not the bot's room
+    assert player.dj is None
+
+    await _walks(c, starter, other_room, channel)
+    assert player.dj is starter
+    assert await c._can_control(player, visitor) is False
+    settings.invalidate_guild(1)
+
+
+async def test_a_dj_whose_role_was_taken_over_does_not_get_it_back(fake_pool):
+    c, guild, channel, player = await _dj_role_session(fake_pool, always_on=True)
+    starter, heir = _FakeMember(5, guild=guild), _FakeMember(6, guild=guild)
+    channel.members += [starter, heir]
+    player.dj = starter
+
+    await _walks(c, starter, channel, None)
+    await _walks(c, starter, None, channel)
+    assert player.dj is heir
+
+    await _walks(c, starter, channel, None)
+    await _walks(c, heir, channel, None)  # the last DJ is now the heir
+    await _walks(c, starter, None, channel)
+    assert player.dj is None
+    settings.invalidate_guild(1)
+
+
+async def test_a_247_session_nobody_started_gives_no_one_the_controls(fake_pool):
+    c, guild, channel, player = await _dj_role_session(fake_pool, always_on=True)
+    listener = _FakeMember(5, guild=guild)
+
+    for _ in range(2):
+        await _walks(c, listener, None, channel)
+        assert player.dj is None
+        assert await c._can_control(player, listener) is False
+        await _walks(c, listener, channel, None)
     settings.invalidate_guild(1)
 
 

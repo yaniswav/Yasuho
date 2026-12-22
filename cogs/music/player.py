@@ -157,6 +157,9 @@ class Player(sonolink.Player):
                 )
         super().__init__(*args, **kwargs)
         self.dj: typing.Optional[discord.Member] = None
+        # Id of the DJ who left the room empty: they are the DJ again when they come
+        # back. None in a session nobody started, or once someone took over.
+        self.absent_dj_id: typing.Optional[int] = None
         self.home: typing.Optional[discord.abc.MessageableChannel] = None
         # True while ``home`` is only a default nobody chose (a 24/7 join): see
         # :func:`claim_home`.
