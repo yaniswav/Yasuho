@@ -769,7 +769,8 @@ async def test_a_starter_who_comes_back_can_still_pause(
 ):
     """The server set a DJ role the starter does not have. Alone, they leave (which
     clears the DJ) and come back before the bot leaves, which it never does under
-    24/7. They started this session, so they are its DJ again."""
+    24/7. There they are the DJ again, or the DJ role would lock them out; in an
+    ordinary session the controls are open to the room anyway."""
     c, guild, channel, player = await _dj_role_session(fake_pool, always_on=always_on)
     starter = _FakeMember(5, guild=guild)
     player.dj = starter
@@ -786,7 +787,7 @@ async def test_a_starter_who_comes_back_can_still_pause(
     await c.on_voice_state_update(starter, outside, inside)
 
     assert player.disconnect_calls == 0
-    assert player.dj is starter
+    assert player.dj is (starter if always_on else None)
     assert await c._can_control(player, starter) is True
     settings.invalidate_guild(1)
 
@@ -810,6 +811,28 @@ async def test_only_the_dj_who_left_an_empty_247_room_gets_it_back(fake_pool):
     await _walks(c, starter, other_room, channel)
     assert player.dj is starter
     assert await c._can_control(player, visitor) is False
+    settings.invalidate_guild(1)
+
+
+@pytest.mark.parametrize(
+    ("always_on", "dj_role"), [(False, True), (False, False), (True, False)]
+)
+async def test_a_returning_dj_does_not_take_open_controls_from_the_room(
+    fake_pool, always_on, dj_role
+):
+    c, guild, channel, player = await _dj_role_session(fake_pool, always_on=always_on)
+    if not dj_role:
+        fake_pool.fetchval_return = "{}"
+        settings.invalidate_guild(1)
+    starter, visitor = _FakeMember(5, guild=guild), _FakeMember(6, guild=guild)
+    player.absent_dj_id = starter.id  # left the room empty, then the visitor came
+    channel.members.append(visitor)
+    assert await c._can_control(player, visitor) is True
+
+    await _walks(c, starter, None, channel)
+
+    assert await c._can_control(player, visitor) is True
+    assert await c._can_control(player, starter) is True
     settings.invalidate_guild(1)
 
 

@@ -2446,8 +2446,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Runs before, and independent of, the empty-channel sleep below - if the
         # room is now empty the handoff clears the DJ (None) and that block then
         # handles the disconnect. A DJ who left an empty room is the DJ again when
-        # they come back to it, if nobody took over: under 24/7 the bot stays, and
-        # the server's DJ role would lock them out of what they started.
+        # they come back to it and would be refused the controls: under 24/7 the bot
+        # stays, and the server's DJ role would lock them out of what they started.
+        # Where the controls are open to the room they stay open, or the listeners
+        # who came in the meantime would lose them.
         dj = getattr(player, "dj", None)
         if (
             dj is not None
@@ -2462,6 +2464,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             and before.channel != channel
             and after.channel == channel
             and member.id == getattr(player, "absent_dj_id", None)
+            and not await self._can_control(player, member)
+            and getattr(player, "dj", None) is None
         ):
             player.dj = member
             player.absent_dj_id = None
