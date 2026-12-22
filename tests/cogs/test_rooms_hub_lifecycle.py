@@ -563,6 +563,28 @@ async def test_add_hub_saves_and_reports_the_created_hub():
     guild_id, saved = cog.saved[0]
     assert (guild_id, len(saved)) == (100, 1)
     assert saved[0]["hub_channel_id"] == TRIGGER_ID
+    assert (saved[0]["max_rooms"], saved[0]["private"]) == (
+        autoroom.DEFAULT_MAX_ROOMS,
+        False,
+    )
+
+
+async def test_add_hub_saves_the_optional_room_settings():
+    cog = _cog()
+
+    await cog._add_hub(
+        _Guild(),
+        label="Ranked",
+        category_name="RANKED",
+        hub_name="Join to create",
+        template="{user}'s room",
+        user_limit=4,
+        max_rooms=8,
+        private=True,
+    )
+
+    (hub,) = cog.saved[0][1]
+    assert (hub["max_rooms"], hub["private"]) == (8, True)
 
 
 @pytest.mark.parametrize(

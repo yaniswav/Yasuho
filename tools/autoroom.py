@@ -23,7 +23,7 @@ Hub dict shape::
         "template":        str,   # room-name pattern, {user}/{count}/{n}
         "user_limit":      int,   # 0 = unlimited, else 1..99
         "max_rooms":       int,   # concurrent temp rooms, 1..50
-        "private":         bool,  # grant the creator manage perms on the room
+        "private":         bool,  # every new room starts locked
     }
 """
 

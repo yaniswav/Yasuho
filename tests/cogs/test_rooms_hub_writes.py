@@ -225,7 +225,9 @@ async def test_the_last_free_slot_is_not_filled_twice_from_two_surfaces():
 
     await asyncio.gather(
         _panel_add(cog, guild, "From Discord"),
-        dashboard_actions._exec_autoroom_hub_create(cog.bot, GUILD_ID, dict(_NEW)),
+        dashboard_actions._exec_autoroom_hub_create(
+            cog.bot, GUILD_ID, dict(_NEW), guild.me
+        ),
     )
 
     assert len(pool.blob["autorooms"]) == autoroom.MAX_HUBS

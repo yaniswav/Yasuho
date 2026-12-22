@@ -3428,7 +3428,16 @@ class FakeRoomsCog:
         return [dict(hub) for hub in self.hubs]
 
     async def _add_hub(
-        self, guild, *, label, category_name, hub_name, template, user_limit
+        self,
+        guild,
+        *,
+        label,
+        category_name,
+        hub_name,
+        template,
+        user_limit,
+        max_rooms,
+        private,
     ):
         self.locales.append(i18n.current_locale.get())
         self.add_calls.append(
@@ -3439,6 +3448,8 @@ class FakeRoomsCog:
                 "hub_name": hub_name,
                 "template": template,
                 "user_limit": user_limit,
+                "max_rooms": max_rooms,
+                "private": private,
             }
         )
         if self._refuse_add:
@@ -3499,7 +3510,7 @@ class SlowRoomsCog(FakeRoomsCog):
         self._created = 0
 
     async def _add_hub(
-        self, guild, *, label, category_name, hub_name, template, user_limit
+        self, guild, *, label, **_fields
     ):
         self.locales.append(i18n.current_locale.get())
         self.add_calls.append({"label": label})
@@ -3518,13 +3529,22 @@ class SlowRoomsCog(FakeRoomsCog):
 
 
 class FakeRoomsPermissions:
-    def __init__(self, manage_channels=True):
+    def __init__(self, manage_channels=True, manage_roles=True, move_members=True):
         self.manage_channels = manage_channels
+        self.manage_roles = manage_roles
+        self.move_members = move_members
 
 
 class FakeRoomsMe:
-    def __init__(self, manage_channels=True):
-        self.guild_permissions = FakeRoomsPermissions(manage_channels)
+    def __init__(self, **permissions):
+        self.guild_permissions = FakeRoomsPermissions(**permissions)
+
+
+def _ar_actor(manage_channels=True):
+    """The person who asked, as resolved by the dispatcher."""
+    return types.SimpleNamespace(
+        id=ACTOR_ID, guild_permissions=FakeRoomsPermissions(manage_channels)
+    )
 
 
 class FakeRoomsGuild:
@@ -3536,10 +3556,20 @@ class FakeRoomsGuild:
         has_me=True,
         manage_channels=True,
         preferred_locale="en",
+        actor=None,
+        **permissions,
     ):
         self.id = guild_id
-        self.me = FakeRoomsMe(manage_channels) if has_me else None
+        self.me = (
+            FakeRoomsMe(manage_channels=manage_channels, **permissions)
+            if has_me
+            else None
+        )
         self.preferred_locale = preferred_locale
+        self._actor = actor or _ar_actor()
+
+    def get_member(self, user_id):
+        return self._actor if user_id == self._actor.id else None
 
 
 def _ar_hub(hub_id="abc12345", hub_channel_id=555, label="Ranked"):
@@ -3581,7 +3611,7 @@ async def test_autoroom_hub_create_calls_add_hub_with_exact_kwargs():
     bot = _ar_bot(guild=guild, cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload(label="  Ranked  ")  # stripped before the cog sees it
+        bot, 100, _hub_payload(label="  Ranked  "), _ar_actor()  # stripped before the cog sees it
     )
 
     assert cog.add_calls == [
@@ -3592,6 +3622,9 @@ async def test_autoroom_hub_create_calls_add_hub_with_exact_kwargs():
             "hub_name": "Join to create",
             "template": "{user}'s room",
             "user_limit": 4,
+            # Absent from the payload: the hub defaults.
+            "max_rooms": autoroom.DEFAULT_MAX_ROOMS,
+            "private": False,
         }
     ]
     # ok is derived from the hub actually appearing in the saved list, not from
@@ -3600,6 +3633,94 @@ async def test_autoroom_hub_create_calls_add_hub_with_exact_kwargs():
     assert result["hub_id"] == FakeRoomsCog.CREATED_HUB_ID
     assert result["hub_channel_id"] == "4242"  # snowflake as a STRING
     assert "Created the **Ranked** hub" in result["message"]
+    assert result["warnings"] == []
+
+
+async def test_autoroom_hub_create_forwards_max_rooms_and_private():
+    cog = FakeRoomsCog()
+
+    result = await dashboard_actions._exec_autoroom_hub_create(
+        _ar_bot(cog=cog), 100, _hub_payload(max_rooms=8, private=True), _ar_actor()
+    )
+
+    assert result["ok"] is True
+    assert (cog.add_calls[0]["max_rooms"], cog.add_calls[0]["private"]) == (8, True)
+
+
+@pytest.mark.parametrize(
+    "field, value, error",
+    [
+        ("max_rooms", 0, "bad_max_rooms"),
+        ("max_rooms", autoroom.MAX_ROOMS + 1, "bad_max_rooms"),
+        ("max_rooms", True, "bad_max_rooms"),
+        ("max_rooms", "many", "bad_max_rooms"),
+        ("private", "false", "bad_private"),  # a truthy string must not lock rooms
+        ("private", 1, "bad_private"),
+    ],
+)
+async def test_autoroom_hub_create_rejects_a_bad_option(field, value, error):
+    cog = FakeRoomsCog()
+
+    result = await dashboard_actions._exec_autoroom_hub_create(
+        _ar_bot(cog=cog), 100, _hub_payload(**{field: value}), _ar_actor()
+    )
+
+    assert result == {"ok": False, "error": error}
+    assert cog.add_calls == []
+
+
+@pytest.mark.parametrize(
+    "permissions, warnings",
+    [
+        ({"manage_roles": False}, ["missing_manage_roles"]),
+        ({"move_members": False}, ["missing_move_members"]),
+        (
+            {"manage_roles": False, "move_members": False},
+            ["missing_manage_roles", "missing_move_members"],
+        ),
+    ],
+)
+async def test_autoroom_hub_create_warns_about_rooms_that_will_half_work(
+    permissions, warnings
+):
+    """The hub is created all the same: a warning, not a refusal."""
+    bot = _ar_bot(guild=FakeRoomsGuild(**permissions), cog=FakeRoomsCog())
+
+    result = await dashboard_actions._exec_autoroom_hub_create(
+        bot, 100, _hub_payload(), _ar_actor()
+    )
+
+    assert result["ok"] is True
+    assert result["warnings"] == warnings
+
+
+@pytest.mark.parametrize(
+    "kind, payload",
+    [
+        ("autoroom_hub_create", _hub_payload()),
+        ("autoroom_hub_delete", {"hub_id": "abc12345"}),
+    ],
+)
+@pytest.mark.parametrize("requested_by", [ACTOR_ID, None])
+async def test_autoroom_actions_refuse_a_person_without_manage_channels(
+    kind, payload, requested_by
+):
+    """The dashboard lets Manage Server in; ``/autoroom`` asks for Manage Channels.
+
+    Through the queue, so the row's ``requested_by`` is what is checked, and a row
+    naming nobody is refused as well.
+    """
+    cog = FakeRoomsCog(hubs=[_ar_hub(hub_id="abc12345")])
+    pool = ActionsPool()
+    pool.add(1, guild_id=100, kind=kind, payload=payload, requested_by=requested_by)
+    guild = FakeRoomsGuild(actor=_ar_actor(manage_channels=False))
+    bot = _ar_bot(pool=pool, guild=guild, cog=cog)
+
+    assert await dashboard_actions.handle_action(bot, 1) == "failed"
+
+    code = "actor_missing_manage_channels" if requested_by else "actor_missing"
+    assert pool.rows[1]["result"] == {"ok": False, "error": code}
+    assert cog.add_calls == [] and cog.remove_calls == []
 
 
 async def test_autoroom_hub_create_reports_refusal_as_create_failed():
@@ -3609,7 +3730,7 @@ async def test_autoroom_hub_create_reports_refusal_as_create_failed():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
 
     assert result["ok"] is False
@@ -3627,7 +3748,7 @@ async def test_autoroom_hub_create_enforces_max_hubs_before_creating():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
 
     assert result == {"ok": False, "error": "too_many_hubs"}
@@ -3654,7 +3775,7 @@ async def test_autoroom_hub_create_rejects_bad_text(field, error, value):
     else:
         payload[field] = value
 
-    result = await dashboard_actions._exec_autoroom_hub_create(bot, 100, payload)
+    result = await dashboard_actions._exec_autoroom_hub_create(bot, 100, payload, _ar_actor())
 
     assert result == {"ok": False, "error": error}
     # Validated BEFORE the cog is touched: no channel is ever created.
@@ -3672,7 +3793,7 @@ async def test_autoroom_hub_create_rejects_bad_user_limit(value):
     else:
         payload["user_limit"] = value
 
-    result = await dashboard_actions._exec_autoroom_hub_create(bot, 100, payload)
+    result = await dashboard_actions._exec_autoroom_hub_create(bot, 100, payload, _ar_actor())
 
     assert result == {"ok": False, "error": "bad_user_limit"}
     assert cog.add_calls == []
@@ -3685,7 +3806,7 @@ async def test_autoroom_hub_create_accepts_in_range_user_limit(user_limit):
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload(user_limit=user_limit)
+        bot, 100, _hub_payload(user_limit=user_limit), _ar_actor()
     )
 
     assert result["ok"] is True
@@ -3696,7 +3817,7 @@ async def test_autoroom_hub_create_guild_unavailable():
     cog = FakeRoomsCog()
     bot = _ar_bot(guild=False, cog=cog)  # bot is not in guild 100
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
     assert result == {"ok": False, "error": "guild_unavailable"}
     assert cog.add_calls == []
@@ -3705,7 +3826,7 @@ async def test_autoroom_hub_create_guild_unavailable():
 async def test_autoroom_hub_create_without_cog():
     bot = _ar_bot(cog=None)  # TemporaryRooms not loaded: the bot cannot act
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
     assert result == {"ok": False, "error": "guild_unavailable"}
 
@@ -3731,7 +3852,7 @@ async def test_autoroom_hub_delete_calls_remove_hub():
     bot = _ar_bot(guild=guild, cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "  abc12345  "}  # stripped before the cog sees it
+        bot, 100, {"hub_id": "  abc12345  "}, _ar_actor()  # stripped before the cog sees it
     )
 
     assert result["ok"] is True
@@ -3756,7 +3877,7 @@ async def test_autoroom_hub_delete_reports_the_channels_discord_refused():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "abc12345"}
+        bot, 100, {"hub_id": "abc12345"}, _ar_actor()
     )
 
     assert result["ok"] is True  # the durable half DID happen
@@ -3776,7 +3897,7 @@ async def test_autoroom_hub_delete_reports_an_empty_failed_list_when_gone():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "abc12345"}
+        bot, 100, {"hub_id": "abc12345"}, _ar_actor()
     )
 
     assert result["ok"] is True
@@ -3791,7 +3912,7 @@ async def test_autoroom_hub_delete_reports_the_channels_it_left_alone():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "abc12345"}
+        bot, 100, {"hub_id": "abc12345"}, _ar_actor()
     )
 
     assert result["ok"] is True
@@ -3810,7 +3931,7 @@ async def test_autoroom_hub_delete_hub_vanished_under_the_pre_check():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "abc12345"}
+        bot, 100, {"hub_id": "abc12345"}, _ar_actor()
     )
 
     assert result == {"ok": False, "error": "hub_not_found"}
@@ -3828,7 +3949,7 @@ async def test_autoroom_hub_create_forwards_the_category_it_could_not_roll_back(
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
 
     assert result["ok"] is False
@@ -3847,7 +3968,7 @@ async def test_autoroom_hub_create_omits_the_orphan_key_when_nothing_was_left():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
 
     assert result["ok"] is False
@@ -3859,7 +3980,7 @@ async def test_autoroom_hub_delete_unknown_hub_is_not_found():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "deadbeef"}  # not one of THIS guild's hubs
+        bot, 100, {"hub_id": "deadbeef"}, _ar_actor()  # not one of THIS guild's hubs
     )
 
     assert result == {"ok": False, "error": "hub_not_found"}
@@ -3872,7 +3993,7 @@ async def test_autoroom_hub_delete_bad_hub_id(hub_id):
     bot = _ar_bot(cog=cog)
     payload = {} if hub_id is None else {"hub_id": hub_id}
 
-    result = await dashboard_actions._exec_autoroom_hub_delete(bot, 100, payload)
+    result = await dashboard_actions._exec_autoroom_hub_delete(bot, 100, payload, _ar_actor())
 
     assert result == {"ok": False, "error": "bad_hub_id"}
     assert cog.remove_calls == []
@@ -3883,7 +4004,7 @@ async def test_autoroom_hub_delete_guild_unavailable():
     cog = FakeRoomsCog(hubs=[_ar_hub()])
     bot = _ar_bot(guild=False, cog=cog)
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "abc12345"}
+        bot, 100, {"hub_id": "abc12345"}, _ar_actor()
     )
     assert result == {"ok": False, "error": "guild_unavailable"}
     assert cog.remove_calls == []
@@ -3892,7 +4013,7 @@ async def test_autoroom_hub_delete_guild_unavailable():
 async def test_autoroom_hub_delete_without_cog():
     bot = _ar_bot(cog=None)
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "abc12345"}
+        bot, 100, {"hub_id": "abc12345"}, _ar_actor()
     )
     assert result == {"ok": False, "error": "guild_unavailable"}
 
@@ -3937,7 +4058,7 @@ async def test_autoroom_hub_create_invalidates_cache_before_reading(monkeypatch)
     )
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
 
     assert result["ok"] is True
@@ -3956,7 +4077,7 @@ async def test_autoroom_hub_delete_invalidates_cache_before_reading(monkeypatch)
     )
 
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "abc12345"}
+        bot, 100, {"hub_id": "abc12345"}, _ar_actor()
     )
 
     assert result["ok"] is True
@@ -3976,10 +4097,10 @@ async def test_autoroom_hub_create_serialises_concurrent_actions_for_one_guild()
 
     results = await asyncio.gather(
         dashboard_actions._exec_autoroom_hub_create(
-            bot, 100, _hub_payload(label="One")
+            bot, 100, _hub_payload(label="One"), _ar_actor()
         ),
         dashboard_actions._exec_autoroom_hub_create(
-            bot, 100, _hub_payload(label="Two")
+            bot, 100, _hub_payload(label="Two"), _ar_actor()
         ),
     )
 
@@ -4013,7 +4134,7 @@ async def test_autoroom_hub_create_reports_the_hub_it_created():
     bot = _ar_bot(cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
 
     assert result["ok"] is True
@@ -4031,7 +4152,7 @@ async def test_autoroom_hub_create_requires_manage_channels(has_me, manage_chann
     bot = _ar_bot(guild=guild, cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_create(
-        bot, 100, _hub_payload()
+        bot, 100, _hub_payload(), _ar_actor()
     )
 
     assert result == {"ok": False, "error": "missing_manage_channels"}
@@ -4049,7 +4170,7 @@ async def test_autoroom_hub_delete_requires_manage_channels(has_me, manage_chann
     bot = _ar_bot(guild=guild, cog=cog)
 
     result = await dashboard_actions._exec_autoroom_hub_delete(
-        bot, 100, {"hub_id": "abc12345"}
+        bot, 100, {"hub_id": "abc12345"}, _ar_actor()
     )
 
     assert result == {"ok": False, "error": "missing_manage_channels"}
@@ -4073,8 +4194,8 @@ async def test_autoroom_hub_messages_render_in_the_guild_locale(monkeypatch):
     cog = FakeRoomsCog(hubs=[_ar_hub(hub_id="abc12345")])
     bot = _ar_bot(guild=guild, cog=cog)
 
-    await dashboard_actions._exec_autoroom_hub_delete(bot, 100, {"hub_id": "abc12345"})
-    await dashboard_actions._exec_autoroom_hub_create(bot, 100, _hub_payload())
+    await dashboard_actions._exec_autoroom_hub_delete(bot, 100, {"hub_id": "abc12345"}, _ar_actor())
+    await dashboard_actions._exec_autoroom_hub_create(bot, 100, _hub_payload(), _ar_actor())
 
     assert calls == [guild, guild]  # resolved from the LIVE guild both times
     assert cog.locales == ["fr", "fr"]
@@ -4449,6 +4570,9 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
         # Can make the bot ping a role (cogs/system/dashboard_announcement_actions.py).
         "announcement_create",
         "announcement_update",
+        # Create and delete real channels.
+        "autoroom_hub_create",
+        "autoroom_hub_delete",
     }
 
 

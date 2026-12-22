@@ -93,6 +93,7 @@ from tools import premium, roomprefs, roomrecords, settings
 from tools.autoroom import (
     CREATE_COOLDOWN_SECONDS,
     DEFAULT_LABEL,
+    DEFAULT_MAX_ROOMS,
     GUILD_CHANNEL_BUDGET,
     HUB_OVERHEAD_CHANNELS,
     MAX_CATEGORIES,
@@ -666,7 +667,18 @@ class TemporaryRooms(commands.Cog):
     # executors, which hold tools.autoroom.HUB_LOCKS[guild.id] around the call)
     # ------------------------------------------------------------------
 
-    async def _add_hub(self, guild, *, label, category_name, hub_name, template, user_limit):
+    async def _add_hub(
+        self,
+        guild,
+        *,
+        label,
+        category_name,
+        hub_name,
+        template,
+        user_limit,
+        max_rooms=DEFAULT_MAX_ROOMS,
+        private=False,
+    ):
         """Create the hub's category + trigger channel, then save the config.
 
         Returns a :class:`tools.autoroom.HubCreation` on EVERY path (a refusal
@@ -747,6 +759,8 @@ class TemporaryRooms(commands.Cog):
             hub_channel_id=hub_channel.id,
             template=template,
             user_limit=user_limit,
+            max_rooms=max_rooms,
+            private=private,
         )
         hubs = await self._fresh_hubs(guild.id)
         hubs.append(hub)

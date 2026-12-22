@@ -91,6 +91,10 @@ executor is entered - the same discipline :func:`_scope_id` has: an executor of
 one of these kinds can never run without a resolved actor, so it has nothing to
 defend itself against.
 
+The same resolved actor gates the autoroom kinds, which create and delete real
+channels: Manage Channels, the permission ``/autoroom`` asks for
+(:func:`_autoroom_gate`, refused as ``actor_missing_manage_channels``).
+
 FAIL CLOSED, always. ``requested_by`` is nullable in the schema (it predates this
 gate as an audit column) and ``guild.get_member`` is a SPARSE cache here
 (``chunk_guilds_at_startup=False`` in core.py), so "I could not check" must never
@@ -1613,6 +1617,64 @@ async def _exec_role_menu_delete(bot, guild_id, payload):
 _MAX_HUB_ID_LEN = 64
 
 
+# What a hub needs beyond Manage Channels to work fully, and the warning code a
+# creation returns for each one Yasuho does not have.
+_HUB_WARNINGS = (
+    # Every room stamps its owner through a permission overwrite.
+    ("manage_roles", "missing_manage_roles"),
+    # The member is moved into their new room; one left empty is deleted.
+    ("move_members", "missing_move_members"),
+)
+
+
+def _autoroom_gate(bot, guild_id, actor):
+    """Resolve what an autoroom action acts on: ``(guild, cog, refusal)``.
+
+    ``refusal`` is ``None`` when the action may run. The same two halves as the
+    ``/autoroom`` command: the person who asked must hold Manage Channels in the
+    server (``actor_missing_manage_channels`` - the dashboard itself only asks for
+    Manage Server), and so must Yasuho (``missing_manage_channels``), or every
+    channel call would raise Forbidden inside the cog.
+    """
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        return None, None, "guild_unavailable"
+    if not actor.guild_permissions.manage_channels:
+        return None, None, "actor_missing_manage_channels"
+    me = guild.me
+    if me is None or not me.guild_permissions.manage_channels:
+        return None, None, "missing_manage_channels"
+    # The cog owns both the Discord side effects and the hub index, so without it
+    # loaded the bot simply cannot act on this guild - reported with the SAME code
+    # a missing guild uses rather than inventing a code the dashboard can't map.
+    cog = bot.get_cog("TemporaryRooms")
+    if cog is None:
+        return None, None, "guild_unavailable"
+    return guild, cog, None
+
+
+def _bounded_int(value, low, high):
+    """``value`` as an int within ``low..high``, or ``None``. Never raises."""
+    if isinstance(value, bool):  # a stray True must never read as 1
+        return None
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        return None
+    return value if low <= value <= high else None
+
+
+def _hub_id(payload):
+    """``payload["hub_id"]`` stripped, or ``None`` when it is not usable."""
+    hub_id = payload.get("hub_id")
+    if not isinstance(hub_id, str):
+        return None
+    hub_id = hub_id.strip()
+    if not hub_id or len(hub_id) > _MAX_HUB_ID_LEN:
+        return None
+    return hub_id
+
+
 def _hub_text(payload, key):
     """Return ``payload[key]`` stripped, or ``None`` when it is not usable.
 
@@ -1632,10 +1694,12 @@ def _hub_text(payload, key):
     return value
 
 
-async def _exec_autoroom_hub_create(bot, guild_id, payload):
+async def _exec_autoroom_hub_create(bot, guild_id, payload, actor):
     """Create a join-to-create voice hub: real Discord channels + saved config.
 
-    Payload: ``{"label", "category_name", "hub_name", "template", "user_limit"}``.
+    Payload: ``{"label", "category_name", "hub_name", "template", "user_limit"}``,
+    plus the optional ``max_rooms`` (1..50) and ``private`` (a boolean: every new
+    room starts locked), which fall back to the hub defaults when absent.
     This runs through the QUEUE rather than as a plain dashboard settings write
     because creating a hub creates actual Discord channels (a category + a voice
     trigger) and updates the TemporaryRooms cog's in-memory ``_hub_index`` -
@@ -1649,6 +1713,7 @@ async def _exec_autoroom_hub_create(bot, guild_id, payload):
     name limit, ``user_limit`` must be an int in 0..99 (0 = unlimited, Discord's
     voice cap is 99) - all checked BEFORE the cog is touched, so a bad payload
     never creates a channel - and the guild must be present with the cog loaded.
+    ``actor`` must hold Manage Channels, as for ``/autoroom`` (:func:`_autoroom_gate`).
     The per-guild ``MAX_HUBS`` cap is enforced before anything is created, exactly
     as ``_exec_role_menu_post`` gates on ``MAX_MENUS_PER_GUILD``.
 
@@ -1671,6 +1736,11 @@ async def _exec_autoroom_hub_create(bot, guild_id, payload):
     is absent whenever nothing was left behind, so the dashboard can tell "your
     hub was not created" from "your hub was not created and there is now an
     empty category to delete". It never turns the refusal into a success.
+
+    A success always carries ``warnings``, a list that is empty when all is well:
+    ``missing_manage_roles`` (Yasuho cannot make a member the owner of their room)
+    and ``missing_move_members`` (Yasuho cannot move them into it). The hub exists,
+    but its rooms will not work properly until the permission is given.
 
     Because the whole thing is a read-modify-write of one JSONB blob it runs
     under the guild's ``autoroom.HUB_LOCKS`` entry, after dropping the settings LRU
@@ -1696,31 +1766,24 @@ async def _exec_autoroom_hub_create(bot, guild_id, payload):
     if template is None:
         return {"ok": False, "error": "bad_template"}
 
-    user_limit = payload.get("user_limit")
-    if isinstance(user_limit, bool):  # a stray True must never read as 1
+    user_limit = _bounded_int(payload.get("user_limit"), 0, 99)
+    if user_limit is None:
         return {"ok": False, "error": "bad_user_limit"}
-    try:
-        user_limit = int(user_limit)
-    except (TypeError, ValueError):
-        return {"ok": False, "error": "bad_user_limit"}
-    if not 0 <= user_limit <= 99:
-        return {"ok": False, "error": "bad_user_limit"}
+    max_rooms = payload.get("max_rooms")
+    if max_rooms is None:
+        max_rooms = autoroom.DEFAULT_MAX_ROOMS
+    max_rooms = _bounded_int(max_rooms, 1, autoroom.MAX_ROOMS)
+    if max_rooms is None:
+        return {"ok": False, "error": "bad_max_rooms"}
+    private = payload.get("private")
+    if private is None:
+        private = False
+    if not isinstance(private, bool):
+        return {"ok": False, "error": "bad_private"}
 
-    guild = bot.get_guild(guild_id)
-    if guild is None:
-        return {"ok": False, "error": "guild_unavailable"}
-    # Same gate the /autoroom group carries (bot_has_permissions(manage_channels)):
-    # without it the category/voice creation raises Forbidden inside the cog,
-    # which swallows it and returns a failure message - reported here as a code.
-    me = guild.me
-    if me is None or not me.guild_permissions.manage_channels:
-        return {"ok": False, "error": "missing_manage_channels"}
-    # The cog owns both the Discord side effects and the hub index, so without it
-    # loaded the bot simply cannot act on this guild - reported with the SAME code
-    # a missing guild uses rather than inventing a code the dashboard can't map.
-    cog = bot.get_cog("TemporaryRooms")
-    if cog is None:
-        return {"ok": False, "error": "guild_unavailable"}
+    guild, cog, refusal = _autoroom_gate(bot, guild_id, actor)
+    if refusal is not None:
+        return {"ok": False, "error": refusal}
 
     # The cog's messages are translated against the AMBIENT locale, and this runs
     # on a background queue task with no interaction context, so resolve the
@@ -1750,6 +1813,8 @@ async def _exec_autoroom_hub_create(bot, guild_id, payload):
                 hub_name=hub_name,
                 template=template,
                 user_limit=user_limit,
+                max_rooms=max_rooms,
+                private=private,
             )
 
         created = [
@@ -1774,11 +1839,16 @@ async def _exec_autoroom_hub_create(bot, guild_id, payload):
         "ok": True,
         "hub_id": hub["id"],
         "hub_channel_id": str(hub["hub_channel_id"]),
+        "warnings": [
+            code
+            for permission, code in _HUB_WARNINGS
+            if not getattr(guild.me.guild_permissions, permission)
+        ],
         "message": outcome.message,
     }
 
 
-async def _exec_autoroom_hub_delete(bot, guild_id, payload):
+async def _exec_autoroom_hub_delete(bot, guild_id, payload, actor):
     """Delete a join-to-create hub: its Discord channels + its stored config.
 
     Payload: ``{"hub_id"}`` (the 8-hex id from the hub dict). Like the create
@@ -1788,7 +1858,9 @@ async def _exec_autoroom_hub_delete(bot, guild_id, payload):
     work. ``guild_id`` is authoritative (the claimed row), and the hub id is
     re-validated against THIS guild's saved hubs, so a crafted request can never
     reach into another guild's config (the cog only ever looks at the hubs stored
-    under the guild it is handed).
+    under the guild it is handed). ``actor`` must hold Manage Channels, as for
+    ``/autoroom`` (:func:`_autoroom_gate`); Yasuho too, or the config row would be
+    dropped while the category and its rooms stayed on Discord.
 
     The existence pre-check is what turns the cog's translated "That hub no
     longer exists." into a short machine code, mirroring how the reaction/button
@@ -1815,26 +1887,13 @@ async def _exec_autoroom_hub_delete(bot, guild_id, payload):
     nothing more (the hub is already out of the config, so the replay answers
     ``hub_not_found``).
     """
-    hub_id = payload.get("hub_id")
-    if not isinstance(hub_id, str):
-        return {"ok": False, "error": "bad_hub_id"}
-    hub_id = hub_id.strip()
-    if not hub_id or len(hub_id) > _MAX_HUB_ID_LEN:
+    hub_id = _hub_id(payload)
+    if hub_id is None:
         return {"ok": False, "error": "bad_hub_id"}
 
-    guild = bot.get_guild(guild_id)
-    if guild is None:
-        return {"ok": False, "error": "guild_unavailable"}
-    # Without manage_channels the cog's channel deletions all raise Forbidden and
-    # are swallowed: the config row would be dropped while the category and its
-    # live rooms stayed on Discord, and the dashboard would be told ok. Refuse
-    # up front instead (parity with the /autoroom group's bot_has_permissions).
-    me = guild.me
-    if me is None or not me.guild_permissions.manage_channels:
-        return {"ok": False, "error": "missing_manage_channels"}
-    cog = bot.get_cog("TemporaryRooms")
-    if cog is None:
-        return {"ok": False, "error": "guild_unavailable"}
+    guild, cog, refusal = _autoroom_gate(bot, guild_id, actor)
+    if refusal is not None:
+        return {"ok": False, "error": refusal}
 
     loc = await i18n.resolve_guild_locale(bot, guild)
 
@@ -1962,11 +2021,13 @@ _EXECUTORS = {
 # test suite asserts the two agree, so they cannot drift apart in practice.
 _USER_KINDS = frozenset({"mydata_export"})
 
-# The kinds that PUBLISH a role a member can then obtain by clicking, and are
-# therefore dispatched with a fourth argument: the ``actor``, the Member behind
-# the row's ``requested_by``, resolved once by :func:`_handle_action`. See the
-# module docstring for the whole contract (why requested_by is now
-# security-bearing, and the three refusal codes a failed resolution yields).
+# The kinds that carry a decision about what the person who ASKED may do: those that
+# PUBLISH a role a member can then obtain by clicking, those that can ping a role,
+# and those that create or delete channels. They are therefore dispatched with a
+# fourth argument: the ``actor``, the Member behind the row's ``requested_by``,
+# resolved once by :func:`_handle_action`. See the module docstring for the whole
+# contract (why requested_by is now security-bearing, and the three refusal codes a
+# failed resolution yields).
 #
 # Spelled out as a literal for the same reason :data:`_USER_KINDS` is: "this kind
 # carries a privilege decision" is a fact that must be reviewable in ONE place.
@@ -1976,7 +2037,7 @@ _USER_KINDS = frozenset({"mydata_export"})
 # swallowed as ``internal_error``), and listing a kind whose executor does not
 # take one would do the mirror image.
 #
-# All five are guild-scoped: the actor is resolved against the row's SCOPE id via
+# All of them are guild-scoped: the actor is resolved against the row's SCOPE id via
 # ``bot.get_guild``, so a kind in both this set and _USER_KINDS would look a guild
 # up by a user snowflake, find nothing and refuse - fail-closed, but nonsense, and
 # a test keeps the two sets disjoint.
@@ -1990,6 +2051,9 @@ _ACTOR_KINDS = frozenset(
         # role past the gate, rewrite the rows, edit to republish unchecked.
         "button_panel_edit",
         "role_menu_post",
+        # Create and delete real channels: the actor needs Manage Channels.
+        "autoroom_hub_create",
+        "autoroom_hub_delete",
     }
     # Announcements can make the bot ping a role: the actor must be able to.
     | _ANNOUNCEMENT_ACTOR_KINDS
@@ -2194,17 +2258,17 @@ async def _handle_action(bot, action_id):
         await _finalise(pool, action_id, {"ok": False, "error": "bad_scope"})
         return "failed"
 
-    # The ACTOR gate, for the kinds that publish a role. Resolved HERE, before
+    # The ACTOR gate, for the kinds in _ACTOR_KINDS. Resolved HERE, before
     # the executor is entered, for the same reason the scope is: an executor of
     # such a kind must never have to defend itself against a missing or
     # unverifiable actor. Every failure below is a REFUSAL with its own code -
-    # there is no path where a role publication runs on the bot half alone.
+    # there is no path where such an action runs on the bot half alone.
     extra_args = ()
     if kind in _ACTOR_KINDS:
         guild = bot.get_guild(scope_id)
         if guild is None:
             # Same code the executors use for it: without the guild there is
-            # neither a member to resolve nor anything to publish into.
+            # neither a member to resolve nor anything to act on.
             await _finalise(pool, action_id, {"ok": False, "error": "guild_unavailable"})
             return "failed"
         try:
