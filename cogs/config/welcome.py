@@ -1215,11 +1215,13 @@ class Welcome(PanelStore, commands.Cog):
         await self.save_changes(ctx.guild.id, base, config)
 
         embed = discord.Embed(title=_("Welcome message"), colour=random_colour())
-        embed.add_field(
-            name=_("Disabled"),
-            value=_("Welcome messages have been turned off."),
-            inline=False,
-        )
+        text = _("Welcome messages have been turned off.")
+        if await self._setting(ctx.guild.id, arrivals.KEY_DM):  # its own switch
+            text += "\n" + _(
+                "New members still get the welcome DM. To turn it off, use "
+                "`/welcome dm` with `enabled` set to False."
+            )
+        embed.add_field(name=_("Disabled"), value=text, inline=False)
         await ctx.send(embed=embed)
 
     @welcome.command(name="status")

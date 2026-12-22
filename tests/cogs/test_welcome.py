@@ -372,6 +372,19 @@ async def test_the_commands_keep_a_dashboard_save_and_unknown_keys(
     assert stored.welcome["later"] == 1
 
 
+@pytest.mark.parametrize("stored, told", [(None, False), (False, False), (True, True)])
+async def test_disable_says_when_the_dm_still_goes_out(_cold_settings, stored, told):
+    row = _Stored({"enabled": True})
+    if stored is not None:
+        row.settings["welcome_dm"] = stored
+    ctx = _Ctx(_FakeGuild())
+    await Welcome.welcome_disable.callback(_make_cog(row), ctx)
+    text = ctx.sends[0][1]["embed"].fields[0].value
+    assert text.startswith("Welcome messages have been turned off.")
+    assert ("`/welcome dm`" in text) is told
+    assert row.settings.get("welcome_dm") is stored  # its own switch
+
+
 async def test_two_controls_at_once_both_land(_cold_settings):
     stored = _Stored({"enabled": True, "ping": True, "card": True})
     _cog, panel = await _open_panel(stored)
