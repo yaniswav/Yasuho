@@ -35,6 +35,9 @@ def _reparse(token):
         "back\\slash in the middle",
         "ends right before a quote\\\" marker",
         "multiple\\\\backslashes\\\\here",
+        # Typographic quotes are quote characters to discord.py too.
+        "l\u2019\u00e9t\u00e9",
+        "\u00abguillemets\u00bb",
     ],
 )
 def test_render_then_reparse_is_identity(value):
@@ -56,3 +59,9 @@ def test_trailing_backslash_with_a_space_is_refused_not_corrupted():
     value = "needs space\\"
     with pytest.raises(_UnrepresentableValue):
         _render(value)
+
+
+def test_trailing_backslash_without_a_space_is_refused_too():
+    # Unquoted, get_quoted_word silently drops a backslash that ends the line.
+    with pytest.raises(_UnrepresentableValue):
+        _render("C:\\")

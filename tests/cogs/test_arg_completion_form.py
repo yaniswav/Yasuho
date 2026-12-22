@@ -19,6 +19,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.system import arg_completion as ac
+from tools.time import ShortTime
 
 AUTHOR_ID = 4242
 # Unique message ids: a completed run marks its message id in-flight for good.
@@ -427,3 +428,25 @@ async def test_start_prefills_what_was_already_typed(prefilled):
     await ac.start(ctx, None)
 
     assert ("title" in sent["view"].provided) is prefilled
+
+
+async def test_start_declines_a_parsed_value_it_cannot_type_back():
+    """A duration parsed before the gap is an object whose str() is its repr:
+    the rebuilt line would carry "<tools.time.ShortTime object at ...>"."""
+
+    @commands.command(name="mute")
+    async def mute(ctx, duration: ShortTime, *, reason: str):  # pragma: no cover
+        return None
+
+    ctx = _ctx(mute)
+    ctx.args = [ctx, ShortTime("10m")]
+
+    assert await ac.start(ctx, None) is False
+
+
+@pytest.mark.parametrize("typed", ["two\nlines", ""])
+async def test_start_declines_a_parsed_text_no_token_spells(typed):
+    ctx = _ctx(_note)
+    ctx.args = [ctx, typed]
+
+    assert await ac.start(ctx, None) is False

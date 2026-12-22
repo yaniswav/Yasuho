@@ -31,6 +31,7 @@ import typing
 
 import discord
 from discord.ext import commands
+from discord.ext.commands.view import StringView
 
 from tools import interactions
 from tools.formats import random_colour
@@ -491,6 +492,15 @@ def _refund_one_token(ctx) -> bool:
 # --- the interactive view -------------------------------------------------
 
 
+def _reads_as(token: str, text: str) -> bool:
+    """True if discord.py reads ``token`` off a command line as ``text``."""
+    line = StringView(token)
+    try:
+        return line.get_quoted_word() == text and line.eof
+    except commands.ArgumentParsingError:
+        return False
+
+
 class _CompletionView(AuthorView):
     """Prompt that opens the completion form, page by page, then re-invokes."""
 
@@ -526,6 +536,27 @@ class _CompletionView(AuthorView):
         self.collected.pop(field.name, None)
         self.provided.discard(field.name)
 
+    def keep(self, field, value) -> bool:
+        """Store a value read from the member's own line, if it can be typed back.
+
+        False when the rebuilt line would not say the same thing: a converted
+        object whose str() is not what was typed (a duration, a message...), or
+        a text that no single token spells (a line break in it, nothing at all).
+        """
+        if field.kind in ("text", "user") and not isinstance(
+            value, (discord.abc.User, discord.Object)
+        ):
+            if not isinstance(value, (str, int, float)):
+                return False
+            try:
+                token = self._render_token(field, value)
+            except _UnrepresentableValue:
+                return False
+            if not field.consume_rest and not _reads_as(token, str(value)):
+                return False
+        self.set_value(field, value)
+        return True
+
     def _render_token(self, field, value) -> str:
         if field.kind in ("member", "role", "channel"):
             return str(value.id)
@@ -542,29 +573,20 @@ class _CompletionView(AuthorView):
         text = text.replace("\n", " ").strip()
         if not text:
             return ""
-        if any(ch.isspace() for ch in text) or '"' in text:
-            # discord.ext.commands.view.StringView's get_quoted_word only
-            # unescapes a backslash when it is immediately followed by the
-            # closing quote character; any other backslash (including a run
-            # of several) passes through completely literally. So escaping
-            # ONLY the quote character - never doubling backslashes - is
-            # what makes render then parse the identity: a backslash that
-            # already sits right before a quote in the original value gets
-            # exactly one backslash inserted ahead of that quote, and the
-            # view's "drop one backslash, keep the quote" rule removes
-            # exactly that one back out again, however many backslashes
-            # came before it.
-            #
-            # The one case this cannot represent is a value ending in a
-            # backslash: that trailing backslash would sit right before OUR
-            # closing quote, and the view would consume the closing quote as
-            # an escaped character instead of ending the string, leaving it
-            # looking for a closing quote that is never found. Refuse rather
-            # than hand back a token that corrupts or breaks re-parsing.
-            if text.endswith("\\"):
-                raise _UnrepresentableValue(field)
-            return '"' + text.replace('"', '\\"') + '"'
-        return text
+        if _reads_as(text, text):
+            return text
+        # Not one plain word: spaces, or a quote character (to discord.py a
+        # typographic apostrophe inside a word is one too, and would not
+        # parse). Escape ONLY the quote we use, never the backslashes:
+        # get_quoted_word drops a backslash that sits right before that quote
+        # and passes every other one through literally.
+        quoted = '"' + text.replace('"', '\\"') + '"'
+        if not _reads_as(quoted, text):
+            # A trailing backslash: unquoted it is dropped, quoted it would
+            # escape our closing quote. Refuse rather than hand back a token
+            # that corrupts or breaks re-parsing.
+            raise _UnrepresentableValue(field)
+        return quoted
 
     def _reconstruct(self) -> str:
         """Rebuild the command line, or raise :class:`_UnrepresentableValue`.
@@ -1130,29 +1152,19 @@ class _CompletionModal(LocaleModal):
 # --- entry point ----------------------------------------------------------
 
 
-def _prefill(view, ctx) -> None:
+def _prefill(view, ctx) -> bool:
     """Seed the form with the arguments discord.py already parsed before the gap.
 
     At MissingRequiredArgument time ctx.args/ctx.kwargs already hold the
     successfully converted leading arguments, so the user is not asked again for
-    what they already typed. Best-effort: any problem just leaves the form empty.
+    what they already typed. Returns False when one of them cannot be typed back
+    (see :meth:`_CompletionView.keep`): the form must not lose or alter it.
     """
-    try:
-        # ctx.args == [cog, ctx, *positionals] for a cog command, else [ctx, ...].
-        offset = 2 if ctx.command.cog is not None else 1
-        positional = list(ctx.args[offset:])
-        for field, value in zip(view.fields, positional):
-            if value is not None:
-                view.set_value(field, value)
-        for name, value in (ctx.kwargs or {}).items():
-            if value is None:
-                continue
-            for field in view.fields:
-                if field.name == name:
-                    view.set_value(field, value)
-                    break
-    except Exception:
-        log.debug("arg completion: prefill failed", exc_info=True)
+    # ctx.args == [cog, ctx, *positionals] for a cog command, else [ctx, ...].
+    offset = 2 if ctx.command.cog is not None else 1
+    parsed = list(zip(view.fields, ctx.args[offset:]))
+    parsed += [(f, ctx.kwargs[f.name]) for f in view.fields if f.name in ctx.kwargs]
+    return all(view.keep(field, value) for field, value in parsed if value is not None)
 
 
 async def start(ctx, error) -> bool:
@@ -1187,7 +1199,8 @@ async def start(ctx, error) -> bool:
         return False
 
     view = _CompletionView(ctx, fields)
-    _prefill(view, ctx)
+    if not _prefill(view, ctx):
+        return False
     try:
         view.message = await ctx.send(embed=view.build_embed(), view=view)
     except discord.HTTPException:
