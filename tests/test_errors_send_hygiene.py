@@ -28,10 +28,10 @@ before it is trusted on the real file:
 
 SCOPE, STATED (what this guard does NOT cover)
 ----------------------------------------------
-* ONE file: ``cogs/system/errors.py``. The handler also delegates the
-  MissingRequiredArgument branch to ``arg_completion.start``, which sends from
-  its own module and is therefore invisible here. That is a chosen boundary, not
-  an oversight: the call site wraps it in ``try/except Exception`` and falls
+* ONE file: ``cogs/system/errors.py``. The handler also delegates missing and
+  invalid arguments to ``arg_completion.start``, which sends from its own module
+  and is therefore invisible here. That is a chosen boundary, not an oversight:
+  ``_offer_form`` wraps the call in ``try/except Exception`` and the branch falls
   through to the usage text, so it cannot raise out of the handler either -
   pinned at runtime by ``test_no_branch_can_raise_out_of_the_handler`` in
   ``tests/cogs/test_errors_safe_send.py``, which makes that helper explode.

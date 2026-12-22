@@ -1,4 +1,4 @@
-"""Interactive completion for commands used without their required arguments.
+"""Interactive completion for commands used with missing or invalid arguments.
 
 When a prefix command is invoked with a missing required argument, instead of
 only printing a usage line we send a short prompt with a **Complete** button.
@@ -16,7 +16,16 @@ user id, a malformed duration) keeps the prompt open, flags that field with the
 converter's short message and keeps everything typed so far. Once everything is
 filled the original command is rebuilt as a normal command line and
 re-invoked, so every existing converter and permission check runs exactly as
-it would have. The flow is best-effort: :func:`start` returns False
+it would have.
+
+An argument that does not convert (``?ban @unknwn spam``) opens the same form
+straight on that flagged field, with the rest of the line kept. discord.py
+stops parsing there, so what follows the bad argument is read from the live
+``ctx.view`` with the library's own rules (:func:`_recover`). Whatever was
+typed must show in the form, or the form does not open: a command can never run
+without an argument its author wrote.
+
+The flow is best-effort: :func:`start` returns False
 whenever it cannot help (hidden owner commands, unknown parameter shapes, a DM
 with no guild for the entity menus, ...) and the caller falls back to the
 classic usage message. It can never make a command less usable than before.
@@ -49,6 +58,17 @@ _PAGE_SIZE = 5
 _MAX_FIELDS = 25
 # A select menu offers at most 25 options; a longer choice list stays a text box.
 _MAX_OPTIONS = 25
+
+# The most text Discord accepts in one modal text box.
+_MAX_TEXT = 4000
+
+# What a converter raises for a value it refuses. BadLiteralArgument is not a
+# BadArgument subclass.
+_BAD_ARGUMENT = (
+    commands.BadArgument,
+    commands.BadUnionArgument,
+    commands.BadLiteralArgument,
+)
 
 # Message ids whose completion is already running, so a rebuilt command that
 # somehow still misses an argument cannot loop back into a brand new form.
@@ -98,7 +118,7 @@ class _Field:
 
     __slots__ = (
         "name", "kind", "required", "consume_rest", "channel_types",
-        "optional_annotation", "description", "annotation", "choices",
+        "optional_annotation", "description", "annotation", "choices", "forced",
     )
 
     def __init__(
@@ -119,6 +139,8 @@ class _Field:
         self.annotation = annotation
         # (label msgid, value) pairs for a "choice" field.
         self.choices = choices
+        # Optional to the command, required only so the line can be rebuilt.
+        self.forced = False
 
 
 # --- parameter inspection -------------------------------------------------
@@ -346,7 +368,7 @@ def _build_fields(command):
             and not field.optional_annotation
             and index < len(fields) - 1
         ):
-            field.required = True
+            field.required = field.forced = True
     return fields
 
 
@@ -542,11 +564,17 @@ class _CompletionView(AuthorView):
         False when the rebuilt line would not say the same thing: a converted
         object whose str() is not what was typed (a duration, a message...), or
         a text that no single token spells (a line break in it, nothing at all).
+        False too when the form could not show it: a choice the menu does not
+        list, a text longer than a box holds.
         """
+        if field.kind == "choice":
+            value = str(getattr(value, "value", value))  # an Enum member
+            if value not in [option for _label, option in field.choices]:
+                return False
         if field.kind in ("text", "user") and not isinstance(
             value, (discord.abc.User, discord.Object)
         ):
-            if not isinstance(value, (str, int, float)):
+            if not isinstance(value, (str, int, float)) or len(str(value)) > _MAX_TEXT:
                 return False
             try:
                 token = self._render_token(field, value)
@@ -556,6 +584,16 @@ class _CompletionView(AuthorView):
                 return False
         self.set_value(field, value)
         return True
+
+    def reject(self, field, exc, raw) -> bool:
+        """Flag a value its converter refused. A text box keeps it to be edited;
+        a menu has nothing to show, only the converter's message. Returns False
+        when the box could not hold it faithfully (see :meth:`keep`)."""
+        self.errors[field.name] = _error_text(exc)
+        self.flagged = True
+        if field.kind not in ("text", "user") or not raw:
+            return True
+        return self.keep(field, raw)
 
     def _render_token(self, field, value) -> str:
         if field.kind in ("member", "role", "channel"):
@@ -615,35 +653,49 @@ class _CompletionView(AuthorView):
         crashes or needs more than this context offers - is left to the real
         invocation, so the check can never make a command less usable.
         """
-        params = self.command.clean_params
         for field in self.pages[page]:
-            self.errors.pop(field.name, None)
-            value = self.collected.get(field.name)
-            if field.kind not in ("text", "user") or not isinstance(value, str):
-                continue
-            # What the converter will receive once the line is re-parsed.
-            if field.consume_rest:
-                argument = value.strip()
+            # An earlier flag stands until the new value has been checked.
+            error = await self._value_error(field)
+            if error is None:
+                self.errors.pop(field.name, None)
             else:
-                argument = value.replace("\n", " ").strip()
-            param = params.get(field.name)
-            converter = _plain_converter(param.converter) if param is not None else None
-            if not argument or converter is None:
-                continue
-            # Range names the parameter being parsed in its message.
-            self.ctx.current_parameter = param
-            try:
-                await commands.run_converters(self.ctx, converter, argument, param)
-            except commands.UserInputError as exc:
-                self.errors[field.name] = _error_text(exc)
-            except Exception as exc:
-                # The type only: a converter's message may quote the value.
-                log.debug(
-                    "arg completion: cannot pre-check %s of %s (%s)",
-                    field.name,
-                    self.command.qualified_name,
-                    type(exc).__name__,
-                )
+                self.errors[field.name] = error
+
+    async def _value_error(self, field):
+        """The converter's message for a typed value it refuses, else None."""
+        value = self.collected.get(field.name)
+        if field.kind not in ("text", "user") or not isinstance(value, str):
+            return None
+        # What the converter will receive once the line is re-parsed.
+        if field.consume_rest:
+            argument = value.strip()
+        else:
+            argument = value.replace("\n", " ").strip()
+        param = self.command.clean_params.get(field.name)
+        converter = _plain_converter(param.converter) if param is not None else None
+        if not argument or converter is None:
+            return None
+        # Range names the parameter being parsed in its message.
+        self.ctx.current_parameter = param
+        try:
+            await commands.run_converters(self.ctx, converter, argument, param)
+        except commands.UserInputError as exc:
+            return _error_text(exc)
+        except Exception as exc:
+            # The type only: a converter's message may quote the value.
+            log.debug(
+                "arg completion: cannot pre-check %s of %s (%s)",
+                field.name,
+                self.command.qualified_name,
+                type(exc).__name__,
+            )
+        return None
+
+    def _first_error_page(self) -> int:
+        """Index of the first page with a rejected value (there is one)."""
+        return next(
+            i for i, p in enumerate(self.pages) if any(f.name in self.errors for f in p)
+        )
 
     def _first_missing_page(self):
         """Index of the first page still missing a required value, or None."""
@@ -676,7 +728,8 @@ class _CompletionView(AuthorView):
     def _preview(self, field) -> str:
         value = self.collected.get(field.name)
         if field.kind in ("member", "role", "channel", "user"):
-            return getattr(value, "mention", str(value))
+            # A "user" box can hold the member's own text, of any length.
+            return _clip(getattr(value, "mention", str(value)), 60)
         if field.kind == "bool":
             return _("Yes") if value else _("No")
         return _clip(str(value), 60)
@@ -694,12 +747,15 @@ class _CompletionView(AuthorView):
         )
         for field in self.fields:
             if field.name in self.errors:
-                value = _("Set: {preview}\n:warning: {error}").format(
-                    preview=self._preview(field),
-                    error=discord.utils.escape_mentions(
-                        discord.utils.escape_markdown(self.errors[field.name])
-                    ),
+                error = discord.utils.escape_mentions(
+                    discord.utils.escape_markdown(self.errors[field.name])
                 )
+                if field.name in self.provided:
+                    value = _("Set: {preview}\n:warning: {error}").format(
+                        preview=self._preview(field), error=error
+                    )
+                else:
+                    value = f":warning: {error}"
             elif field.name in self.provided:
                 value = _("Set: {preview}").format(preview=self._preview(field))
             elif field.required:
@@ -801,9 +857,7 @@ class _CompletionView(AuthorView):
         if self.errors:
             self.flagged = True
             # Stay on (or go back to) the first page with a rejected value.
-            self.page = next(
-                i for i, p in enumerate(self.pages) if any(f.name in self.errors for f in p)
-            )
+            self.page = self._first_error_page()
         elif missing is not None and missing <= page:
             # A required user left with neither a pick nor an id (Discord
             # cannot enforce "one of the two"): back to that page.
@@ -992,6 +1046,13 @@ def _prefill_default(value):
     return str(value)
 
 
+def _box_length(limit, default) -> int:
+    """A text box's max_length: Discord rejects a form whose default is longer,
+    and a recovered value must not be clipped (:meth:`_CompletionView.keep`
+    already refused one that no box can hold)."""
+    return max(limit, len(default or ""))
+
+
 def _make_component(field, current):
     """The modal component that collects ``field``, prefilled with ``current``."""
     # A modal select left empty must be allowed to submit when optional.
@@ -1031,14 +1092,15 @@ def _make_component(field, current):
             ],
             **picks,
         )
+    default = _prefill_default(current)
     return discord.ui.TextInput(
         required=field.required,
         placeholder=_placeholder(field),
         style=(
             discord.TextStyle.paragraph if field.consume_rest else discord.TextStyle.short
         ),
-        max_length=2000 if field.consume_rest else 400,
-        default=_prefill_default(current),
+        max_length=_box_length(2000 if field.consume_rest else 400, default),
+        default=default,
     )
 
 
@@ -1052,11 +1114,12 @@ def _make_user_components(field, current):
         max_values=1,
         default_values=[discord.Object(id=member.id)] if member is not None else [],
     )
+    default = None if member is not None else _prefill_default(current)
     typed = discord.ui.TextInput(
         required=False,
         placeholder=_clip(_hint(field) or "", 100) or None,
-        max_length=400,
-        default=None if member is not None else _prefill_default(current),
+        max_length=_box_length(400, default),
+        default=default,
     )
     return pick, typed
 
@@ -1064,10 +1127,11 @@ def _make_user_components(field, current):
 def _read_value(field, component):
     """The value a submitted component holds for ``field``, or None if left empty."""
     if isinstance(component, tuple):
-        # A "user" field: a typed id wins over the picker.
+        # A "user" field: a typed id wins over the picker, unless it is only
+        # the prefill (a refused name) left behind by a member who picked.
         pick, typed = component
         raw = str(typed.value or "").strip()
-        if raw:
+        if raw and not (pick.values and raw == (typed.default or "").strip()):
             return raw
         return pick.values[0] if pick.values else None
     if isinstance(component, discord.ui.TextInput):
@@ -1154,24 +1218,106 @@ class _CompletionModal(LocaleModal):
 # --- entry point ----------------------------------------------------------
 
 
-def _prefill(view, ctx) -> bool:
-    """Seed the form with the arguments discord.py already parsed before the gap.
+def _args_offset(ctx) -> int:
+    """ctx.args == [cog, ctx, *positionals] for a cog command, else [ctx, ...]."""
+    return 2 if ctx.command.cog is not None else 1
 
-    At MissingRequiredArgument time ctx.args/ctx.kwargs already hold the
-    successfully converted leading arguments, so the user is not asked again for
-    what they already typed. Returns False when one of them cannot be typed back
+
+def _stopped_converting(ctx) -> bool:
+    """True if a prefix line stopped parsing on ``ctx.current_parameter``.
+
+    A check, a before-invoke hook or the command body can raise BadArgument too
+    (tools.time does), possibly after side effects, and must not offer a second
+    run. discord.py gives a parameter its value once converted, so only the one
+    that failed to convert is current and has none yet.
+    """
+    param = ctx.current_parameter
+    if ctx.interaction is not None or param is None or param.kind == param.VAR_POSITIONAL:
+        return False
+    params = ctx.command.params
+    if params.get(param.name) is not param:
+        return False  # left by a parent group
+    parsed = len(ctx.args) - _args_offset(ctx)
+    return parsed == list(params).index(param.name) and param.name not in ctx.kwargs
+
+
+def _prefill(view, ctx) -> bool:
+    """Seed the form with the arguments discord.py already parsed.
+
+    When parsing stops, ctx.args/ctx.kwargs already hold the successfully
+    converted leading arguments, so the user is not asked again for what they
+    already typed. Returns False when one of them cannot be typed back
     (see :meth:`_CompletionView.keep`): the form must not lose or alter it.
     """
-    # ctx.args == [cog, ctx, *positionals] for a cog command, else [ctx, ...].
-    offset = 2 if ctx.command.cog is not None else 1
-    parsed = list(zip(view.fields, ctx.args[offset:]))
+    parsed = list(zip(view.fields, ctx.args[_args_offset(ctx):]))
     parsed += [(f, ctx.kwargs[f.name]) for f in view.fields if f.name in ctx.kwargs]
     return all(view.keep(field, value) for field, value in parsed if value is not None)
 
 
+async def _recover(view, ctx, error) -> bool:
+    """Flag the argument that did not convert and read the rest of the line.
+
+    ``ctx.view`` stands right after the bad argument. The parameters after it
+    are read by discord.py's own ``Command.transform`` (quotes, consume-rest,
+    Optional backtracking), a value that does not convert being flagged like
+    the first one. Text keeps what was typed, a menu the converted object.
+    Returns False when something typed would not show in the form.
+    """
+    command, line = ctx.command, ctx.view
+    before = line.index, line.previous, ctx.current_parameter, ctx.current_argument
+    at = list(command.params).index(ctx.current_parameter.name)
+    if not view.reject(view.fields[at], error, ctx.current_argument):
+        return False
+    try:
+        for field in view.fields[at + 1:]:
+            line.skip_ws()
+            if line.eof:
+                break
+            param = command.params[field.name]
+            if param.kind == param.VAR_POSITIONAL or isinstance(
+                param.converter, commands.Greedy
+            ):
+                return False  # several values, one field
+            ctx.current_parameter = param
+            start_index = line.index
+            try:
+                value = await command.transform(ctx, param, None)
+            except _BAD_ARGUMENT as exc:
+                kept = view.reject(field, exc, ctx.current_argument)
+            except commands.CommandError:
+                return False  # an unbalanced quote, a converter that crashed
+            else:
+                if line.index == start_index:
+                    continue  # an Optional left the word to the next parameter
+                if field.kind in ("text", "user"):
+                    value = ctx.current_argument
+                kept = view.keep(field, value)
+            if not kept:
+                return False
+        line.skip_ws()
+        if not line.eof:
+            return False  # words no parameter takes
+    finally:
+        line.index, line.previous, ctx.current_parameter, ctx.current_argument = before
+    if any(
+        f.forced and f.name not in view.provided and f.name not in view.errors
+        for f in view.fields
+    ):
+        # The form would demand an option the member left out, to overwrite a
+        # setting they never meant to touch.
+        return False
+    view.page = view._first_error_page()
+    view._sync_button()
+    return True
+
+
 async def start(ctx, error) -> bool:
-    """Try to launch an interactive completion. Returns True if a prompt was
-    sent (the caller should not show the usage message), False otherwise."""
+    """Try to launch an interactive completion for a missing argument, or for
+    one that did not convert. Returns True if a prompt was sent (the caller
+    should not show the usage message), False otherwise."""
+    invalid = isinstance(error, _BAD_ARGUMENT)
+    if invalid and not _stopped_converting(ctx):
+        return False
     command = ctx.command
     if command is None or command.hidden:
         return False
@@ -1202,6 +1348,8 @@ async def start(ctx, error) -> bool:
 
     view = _CompletionView(ctx, fields)
     if not _prefill(view, ctx):
+        return False
+    if invalid and not await _recover(view, ctx, error):
         return False
     try:
         view.message = await ctx.send(embed=view.build_embed(), view=view)

@@ -129,6 +129,9 @@ def _handler_ctx(sent, *, command=None, bot=None):
         invoked_with="xyz",
         # The parser's position after the command word: nothing follows it.
         view=types.SimpleNamespace(buffer="!xyz", index=4),
+        interaction=None,
+        # The parser is not stopped on an argument.
+        current_parameter=None,
     )
     return cog, ctx
 

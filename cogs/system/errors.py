@@ -47,6 +47,18 @@ def _usage(ctx):
     )
 
 
+async def _offer_form(ctx, error):
+    """Guide the user through a missing or invalid argument with an interactive
+    form (select menus / a modal). False when that is not possible for this
+    command, and the caller sends its plain usage message instead.
+    """
+    try:
+        return await arg_completion.start(ctx, error)
+    except Exception:
+        log.exception("Interactive arg completion failed; using usage text")
+        return False
+
+
 def _generic_report(ctx, error_id):
     """The generic "something broke, report this id" embed.
 
@@ -559,14 +571,8 @@ class Errors(commands.Cog):
                 pass
 
         elif isinstance(error, commands.MissingRequiredArgument):
-            # First try to guide the user through the missing arguments with an
-            # interactive form (select menus / a modal). Only fall back to the
-            # plain usage message when that is not possible for this command.
-            try:
-                if await arg_completion.start(ctx, error):
-                    return
-            except Exception:
-                log.exception("Interactive arg completion failed; using usage text")
+            if await _offer_form(ctx, error):
+                return
 
             await _safe_send(
                 ctx,
@@ -581,6 +587,9 @@ class Errors(commands.Cog):
             )
 
         elif isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
+            if await _offer_form(ctx, error):
+                return
+
             await _safe_send(
                 ctx,
                 embed=_error_embed(
@@ -671,6 +680,12 @@ class Errors(commands.Cog):
             )
 
         elif isinstance(error, commands.UserInputError):
+            # Not a BadArgument subclass, but the same mistake.
+            if isinstance(error, commands.BadLiteralArgument) and await _offer_form(
+                ctx, error
+            ):
+                return
+
             await _safe_send(
                 ctx,
                 embed=_error_embed(
