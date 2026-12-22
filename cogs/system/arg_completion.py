@@ -630,6 +630,8 @@ class _CompletionView(AuthorView):
             converter = _plain_converter(param.converter) if param is not None else None
             if not argument or converter is None:
                 continue
+            # Range names the parameter being parsed in its message.
+            self.ctx.current_parameter = param
             try:
                 await commands.run_converters(self.ctx, converter, argument, param)
             except commands.UserInputError as exc:

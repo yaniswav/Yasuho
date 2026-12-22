@@ -228,6 +228,24 @@ async def test_a_converter_that_crashes_is_left_to_the_real_run():
     assert ctx.bot.invoked == ["?boom x y"]
 
 
+async def test_a_range_error_names_its_own_parameter():
+    @commands.command(name="birthday")
+    async def birthday(
+        ctx, day: commands.Range[int, 1, 31], month: commands.Range[int, 1, 12]
+    ):  # pragma: no cover - never run
+        return None
+
+    ctx = _ctx(birthday)
+    # Where the failed attempt stopped parsing.
+    ctx.current_parameter = birthday.clean_params["day"]
+    view = ac._CompletionView(ctx, ac._build_fields(birthday))
+
+    await _submit(view, {"day": "3", "month": "may"})
+
+    assert list(view.errors) == ["month"]
+    assert '"month"' in view.errors["month"]
+
+
 def test_the_error_line_is_one_short_line():
     text = ac._error_text(commands.BadArgument("bad\n\n" + "x" * 300))
     assert "\n" not in text and len(text) <= 90
