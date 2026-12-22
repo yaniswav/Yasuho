@@ -229,6 +229,8 @@ async def test_the_last_free_slot_is_not_filled_twice_from_two_surfaces():
     )
 
     assert len(pool.blob["autorooms"]) == autoroom.MAX_HUBS
+    # The loser was refused before it created anything: one category, one trigger.
+    assert guild._next_id == 9002
 
 
 @pytest.mark.parametrize(
