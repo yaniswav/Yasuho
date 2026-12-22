@@ -8,6 +8,7 @@ the rule blocked a message.
 """
 
 import asyncio
+import datetime
 import re
 import types
 
@@ -16,10 +17,12 @@ import pytest
 
 from cogs.moderation import automod
 from cogs.moderation.automod import AutoMod
+from cogs.system import dashboard_sync
 
 GUILD = 9
 NAME = AutoMod.FILTER_RULE_NAME
 KEY = AutoMod.FILTER_RULE_KEY
+STATE = AutoMod.SYNC_STATE_KEY
 
 
 class _Rule:
@@ -158,6 +161,69 @@ async def test_nothing_is_created_while_both_filters_are_off(monkeypatch):
 async def test_a_refused_sync_reports_failure(monkeypatch, error):
     cog = _cog(monkeypatch, antilink=True)
     assert await cog.sync_native_filters(_Guild(error=error)) is False
+
+
+@pytest.mark.parametrize("error, reason", [
+    (discord.Forbidden(types.SimpleNamespace(status=403, reason="x"), "no"), "forbidden"),
+    (_http_error(400), "discord_error"),
+])
+async def test_a_failed_sync_is_stored_for_the_dashboard_then_cleared(
+    monkeypatch, error, reason
+):
+    cog = _cog(monkeypatch, antilink=True)
+    guild = _Guild(error=error)
+    assert await cog.sync_native_filters(guild) is False
+    first = cog.blob[STATE]
+    assert first["ok"] is False and first["reason"] == reason
+    assert datetime.datetime.fromisoformat(first["at"]).tzinfo is not None
+
+    # The same outcome again is not written again (the boot pass syncs every guild).
+    await cog.sync_native_filters(guild)
+    assert cog.blob[STATE] is first
+
+    guild.error = None
+    assert await cog.sync_native_filters(guild) is True
+    assert cog.blob[STATE]["ok"] is True and cog.blob[STATE]["reason"] is None
+
+
+async def test_cut_exemptions_and_a_crash_have_their_own_reason(monkeypatch):
+    cog = _cog(monkeypatch, antilink=True, roles=range(1, 26))
+    assert await cog.sync_native_filters(_Guild()) is False
+    assert cog.blob[STATE]["reason"] == "exemptions_truncated"
+
+    with pytest.raises(RuntimeError):
+        await cog.sync_native_filters(_Guild(error=RuntimeError("boom")))
+    assert cog.blob[STATE]["reason"] == "unexpected"
+
+
+async def test_the_dashboard_and_the_panel_store_the_outcome(monkeypatch):
+    """Both go through the one sync: the listener's invalidator after a web save,
+    set_custom_rule from the panel and the commands."""
+    refused = discord.Forbidden(types.SimpleNamespace(status=403, reason="x"), "no")
+
+    async def _fetchrow(*_args):
+        return None
+
+    for push in ("dashboard", "panel"):
+        cog = _cog(monkeypatch, antiinvite=True)
+        cog.bot.db_pool = types.SimpleNamespace(fetchrow=_fetchrow)
+        cog.bot.get_guild = lambda _gid: _Guild(error=refused)
+        cog.bot.get_cog = lambda _name: cog
+        if push == "dashboard":
+            await dashboard_sync._invalidate_automod(cog.bot, GUILD)
+        else:
+            assert await cog.set_custom_rule(GUILD, "invite", True) is False
+        assert cog.blob[STATE]["reason"] == "forbidden", push
+
+
+async def test_failing_to_store_the_outcome_never_fails_the_sync(monkeypatch):
+    cog = _cog(monkeypatch, antilink=True, stored=5)
+
+    async def _down(*_args):
+        raise OSError("database is down")
+
+    monkeypatch.setattr(automod.settings, "set_guild", _down)
+    assert await cog.sync_native_filters(_Guild(rules=[_Rule(5, NAME)])) is True
 
 
 async def test_moderator_roles_are_exempt_and_caps_are_reported(monkeypatch):

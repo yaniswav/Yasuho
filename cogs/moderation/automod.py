@@ -207,6 +207,13 @@ class AutoMod(commands.Cog):
     # guild_settings key holding the managed rule's id: ownership is by id, so
     # an admin renaming the rule neither orphans it nor makes us create a twin.
     FILTER_RULE_KEY = "automod_native_filter_rule"
+    # guild_settings key holding how the last sync went, for the web dashboard (its
+    # saves are synced after the fact, with nobody there to be told):
+    # {"ok": bool, "reason": str | None, "at": ISO UTC time it became so}. Reasons:
+    # "forbidden" / "discord_error" (Discord refused or failed, the rule is not up to
+    # date), "exemptions_truncated" (the rule is up to date but Discord's caps cut the
+    # exemptions), "unexpected".
+    SYNC_STATE_KEY = "automod_native_sync"
     # Discord caps a rule's exemptions.
     _NATIVE_MAX_EXEMPT_ROLES = 20
     _NATIVE_MAX_EXEMPT_CHANNELS = 50
@@ -523,12 +530,41 @@ class AutoMod(commands.Cog):
         action, enabled flag, exemptions. Returns False when Discord refused or
         failed (permission, the six-keyword-rule limit) or an exemption list
         had to be cut to Discord's caps; the settings stay saved either way.
+        Whoever asked for the sync, the outcome is stored (:attr:`SYNC_STATE_KEY`).
         """
         lock = self._sync_locks.setdefault(guild.id, asyncio.Lock())
         async with lock:
-            return await self._sync_native_filters(guild)
+            try:
+                reason = await self._sync_native_filters(guild)
+            except Exception:
+                await self._record_sync(guild.id, "unexpected")
+                raise
+            await self._record_sync(guild.id, reason)
+            return reason is None
+
+    async def _record_sync(self, guild_id, reason):
+        """Store the outcome of a sync, only when it changed: the boot
+        reconciliation goes through every managed guild. Never raises."""
+        pool = self.bot.db_pool
+        try:
+            last = await settings.get_guild(pool, guild_id, self.SYNC_STATE_KEY)
+            if last is not None and last.get("reason") == reason:
+                return
+            await settings.set_guild(
+                pool,
+                guild_id,
+                self.SYNC_STATE_KEY,
+                {
+                    "ok": reason is None,
+                    "reason": reason,
+                    "at": discord.utils.utcnow().isoformat(),
+                },
+            )
+        except Exception:
+            log.exception("AUTOMOD-NATIVE-STATE-FAILED guild=%s", guild_id)
 
     async def _sync_native_filters(self, guild):
+        """The sync itself. Returns None, or the reason it is not all applied."""
         pool = self.bot.db_pool
         antilink, _antispam, antiinvite = await self._enabled(guild.id)
         patterns = []
@@ -564,7 +600,7 @@ class AutoMod(commands.Cog):
                 rule = discord.utils.get(rules, name=self.FILTER_RULE_NAME)
             if rule is None:
                 if not patterns:
-                    return True
+                    return None
                 rule = await guild.create_automod_rule(
                     name=self.FILTER_RULE_NAME,
                     event_type=discord.AutoModRuleEventType.message_send,
@@ -574,15 +610,16 @@ class AutoMod(commands.Cog):
                 await rule.edit(**shape)
         except discord.Forbidden:
             log.warning("AUTOMOD-NATIVE-REFUSED guild=%s (no Manage Server)", guild.id)
-            return False
+            return "forbidden"
         except discord.HTTPException:
             log.exception("AUTOMOD-NATIVE-FAILED guild=%s", guild.id)
-            return False
+            return "discord_error"
         if stored is None or int(stored) != rule.id:
             await settings.set_guild(pool, guild.id, self.FILTER_RULE_KEY, rule.id)
         if not complete:
             log.warning("AUTOMOD-EXEMPT-TRUNCATED guild=%s", guild.id)
-        return complete
+            return "exemptions_truncated"
+        return None
 
     @commands.Cog.listener()
     async def on_ready(self):
