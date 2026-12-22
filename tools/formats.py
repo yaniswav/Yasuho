@@ -81,9 +81,11 @@ def public_echo(text: Any, *, limit: int = ECHO_LIMIT) -> str:
     ``discord.utils.escape_markdown``, which neutralises ``* _ ~ | `` ` `` \\``,
     a line-leading ``>`` and a complete ``[text](url)`` - so a name like
     ``[click here](https://evil.example)`` is quoted as visible text instead of
-    becoming a link the bot appears to endorse. Clipping happens BEFORE the
-    escape so the cap governs what the member wrote, not how many backslashes it
-    took to defuse it (and so the clip can never cut a ``\\x`` pair in half).
+    becoming a link the bot appears to endorse. Every ``](`` is escaped as well,
+    since the text around the value could close a link it leaves open. Clipping
+    happens BEFORE the escape so the cap governs what the member wrote, not how
+    many backslashes it took to defuse it (and so the clip can never cut a
+    ``\\x`` pair in half).
 
     This is only half the guard: it stops the MARKUP. The PINGS are stopped at
     the send, by passing ``allowed_mentions=discord.AllowedMentions.none()`` -
@@ -92,4 +94,4 @@ def public_echo(text: Any, *, limit: int = ECHO_LIMIT) -> str:
     flattened = one_line(text)
     if len(flattened) > limit:
         flattened = flattened[: max(0, limit - 3)] + "..."
-    return discord.utils.escape_markdown(flattened)
+    return discord.utils.escape_markdown(flattened).replace("](", "]\\(")

@@ -102,6 +102,11 @@ def test_a_masked_link_is_quoted_as_text_not_published_as_a_link():
     assert "click here" in echoed  # defused, not deleted
 
 
+def test_a_link_left_open_cannot_be_closed_by_the_text_around_it():
+    echoed = safetext.public_echo("[click here](https://evil.example")
+    assert _link_targets(f"({echoed})") == []
+
+
 @pytest.mark.parametrize("raw", ["**bold**", "`code`", "~~strike~~", "||spoiler||"])
 def test_inline_markdown_is_neutralised(raw):
     assert "\\" in safetext.public_echo(raw)
