@@ -406,6 +406,33 @@ async def test_titles_are_asked_once_a_day_and_forgotten_with_the_subscription()
     assert set(cog._media_cache) == {30}
 
 
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"errors": [{"message": "Internal Server Error"}], "data": {"Page": None}},
+        {"errors": [{"message": "x"}], "data": {"Page": {"media": []}}},
+        {"data": {"Page": None}},
+        {"data": {"Page": ["x"]}},
+        {"data": {"Page": {"media": None}}},
+        {"data": None},
+        ["x"],
+    ],
+)
+async def test_a_broken_answer_about_titles_is_not_remembered(answer):
+    cog, log = _subs_tick_cog([_sub_row(1, "x")], anilist={30: ANILIST_30}, mapping=FOUND_30)
+    working = cog._graphql
+
+    async def _broken(_query, _variables):
+        return answer
+
+    cog._graphql = _broken
+    await cog._tick()
+    assert cog._media_cache == {}
+    cog._graphql = working
+    await cog._tick()
+    assert log.posts == [(1, "x"), (1, "Berserk")]
+
+
 async def test_a_429_on_titles_embargoes_the_next_tick_not_this_one():
     cog, log = _subs_tick_cog(
         [_sub_row(1, "server text"), _sub_row(1, "other", media_id=31)],

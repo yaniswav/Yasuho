@@ -1260,8 +1260,14 @@ class AniListChapters(NoPingReplies, commands.Cog):
         except _FetchError as exc:
             log.warning("AniList chapters: could not read titles (%s)", exc)
             return
-        page = ((data or {}).get("data") or {}).get("Page") or {}
-        found = {media["id"]: media for media in page.get("media") or [] if media}
+        body = data if isinstance(data, dict) else {}
+        page = body["data"].get("Page") if isinstance(body.get("data"), dict) else None
+        listed = page.get("media") if isinstance(page, dict) else None
+        if body.get("errors") or not isinstance(listed, list):
+            # Not an answer about these ids: caching it would call them unknown for a day.
+            log.warning("AniList chapters: unusable answer about titles")
+            return
+        found = {media["id"]: media for media in listed if media}
         for mid in wanted:
             self._media_cache[mid] = (now, found.get(mid))
             if mid in found:
