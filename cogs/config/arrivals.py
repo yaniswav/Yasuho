@@ -60,13 +60,22 @@ class Burst:
 
     def __init__(self):
         self._times = BoundedLRU(4096)
+        self._last = BoundedLRU(4096)  # when a burst was last seen
 
     def record(self, guild_id, *, now=None):
         """Count one event; True when it is part of a burst."""
 
         now = time.monotonic() if now is None else now
         self._times.setdefault(guild_id, deque(maxlen=BURST_SIZE)).append(now)
-        return self.active(guild_id, now=now)
+        burst = self.active(guild_id, now=now)
+        if burst:
+            self._last[guild_id] = now
+        return burst
+
+    def seen_since(self, guild_id, moment):
+        """Whether a burst is on, or was at any time since ``moment``."""
+
+        return self.active(guild_id) or self._last.get(guild_id, moment - 1) >= moment
 
     def active(self, guild_id, *, now=None):
         """Whether the last BURST_SIZE events all happened within BURST_SECONDS."""

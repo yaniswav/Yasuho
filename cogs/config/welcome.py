@@ -1374,6 +1374,7 @@ class Welcome(PanelStore, commands.Cog):
         """Send the welcome DM, when the server turned it on and no burst is on."""
 
         guild = member.guild
+        joined = time.monotonic()
         if member.bot or member.id in self.bot.blacklist:
             return
         try:
@@ -1388,23 +1389,24 @@ class Welcome(PanelStore, commands.Cog):
             try:
                 await asyncio.sleep(DM_DELAY)
                 async with self._dm_turn:
-                    if await self._deliver_dm(member):
+                    if await self._deliver_dm(member, joined):
                         await asyncio.sleep(DM_INTERVAL)
             finally:
                 self._dm_waiting -= 1
         except Exception:
             log.exception("Welcome DM failed in guild %s", guild.id)
 
-    async def _deliver_dm(self, member):
+    async def _deliver_dm(self, member, joined):
         """Send the DM if it is still wanted now; True when Discord was asked to."""
 
         guild = member.guild
         if not await self._setting(guild.id, arrivals.KEY_DM):
             return False
         text = await self.render_dm(member)
-        # Nothing awaits between here and the send: a burst never gets a DM.
+        # Nothing awaits between here and the send. The wait for a turn can outlast a
+        # burst, so one that came and went since the join counts too.
         if (
-            self.joins.active(guild.id)
+            self.joins.seen_since(guild.id, joined)
             or time.monotonic() < self._dm_paused_until
             or guild.get_member(member.id) is None  # left while waiting
         ):

@@ -255,6 +255,27 @@ async def test_a_burst_never_gets_a_dm_whatever_the_pause_says(pause):
     assert [m.dms for m in crowd] == [[]] * 30
 
 
+async def test_a_burst_that_ended_while_the_dm_waited_still_counts(monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(arrivals.time, "monotonic", lambda: clock[0])
+    guild = _Guild()
+    cog = _cog(ON)
+    crowd = _crowd(guild, 10)
+    await cog._dm_turn.acquire()  # another server's DM is taking its time
+    joining = asyncio.create_task(_join(cog, *crowd))
+    while not cog.joins.active(GID) or cog._dm_waiting != 9:
+        await asyncio.sleep(0)
+    clock[0] += arrivals.BURST_SECONDS + 1
+    assert not cog.joins.active(GID)
+    cog._dm_turn.release()
+    await joining
+    assert [m.dms for m in crowd] == [[]] * 10
+    # Someone who joins after it does get one.
+    late = _Member(guild)
+    await _join(cog, late)
+    assert len(late.dms) == 1
+
+
 async def test_a_burst_elsewhere_changes_nothing():
     cog = _cog(ON)
     await _join(cog, *_crowd(_Guild(1), 12))
