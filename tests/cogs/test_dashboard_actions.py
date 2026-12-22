@@ -249,12 +249,12 @@ def _clear_settings_cache():
 
 @pytest.fixture(autouse=True)
 def _clear_autoroom_locks():
-    """The per-guild autoroom lock map is module-global (one lock per guild that
-    has ever run a dashboard autoroom action); each test gets its own event loop,
-    so start from an empty map rather than reusing a lock across loops."""
-    dashboard_actions._AUTOROOM_LOCKS.clear()
+    """The per-guild autoroom lock map is module-global (one lock per guild whose
+    hubs were ever changed); each test gets its own event loop, so start from an
+    empty map rather than reusing a lock across loops."""
+    autoroom.HUB_LOCKS.clear()
     yield
-    dashboard_actions._AUTOROOM_LOCKS.clear()
+    autoroom.HUB_LOCKS.clear()
 
 
 # ---------------------------------------------------------------------------

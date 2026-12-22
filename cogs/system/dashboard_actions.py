@@ -246,7 +246,6 @@ import asyncio
 import contextlib
 import json
 import logging
-from collections import defaultdict
 
 import asyncpg
 import discord
@@ -1613,28 +1612,6 @@ async def _exec_role_menu_delete(bot, guild_id, payload):
 # cog's linear scan over the guild's hubs.
 _MAX_HUB_ID_LEN = 64
 
-# Per-guild serialisation of the autoroom read-modify-write.
-#
-# Both autoroom executors LOAD the guild's hub list, mutate it and SAVE it back
-# into the single ``autorooms`` JSONB blob. Every notification is handled in its
-# own task (``_on_notify`` creates one per notify), so two autoroom actions for
-# the SAME guild can interleave: the second one's save is computed from a list
-# read before the first one's save and silently drops the first hub - while its
-# category and voice trigger stay alive on Discord, orphaned. This lock makes
-# each guild's load -> act -> re-read sequence atomic within this process.
-#
-# Deliberately NOT ``TemporaryRooms._locks``: that one gates the voice-join hot
-# path, and holding it across the seconds a channel-creation round trip takes
-# would stall every join-to-create in the guild.
-#
-# The mapping is unbounded on purpose. It grows one ``asyncio.Lock`` (a few
-# hundred bytes, and no event-loop binding at all while uncontended) per guild
-# that has ever run a dashboard autoroom action - an operator-driven set far
-# smaller than the guild count. A BoundedLRU would be worse than useless here:
-# evicting an entry while its lock is HELD hands the next caller a brand-new
-# lock and silently destroys the mutual exclusion this exists to provide.
-_AUTOROOM_LOCKS = defaultdict(asyncio.Lock)
-
 
 def _hub_text(payload, key):
     """Return ``payload[key]`` stripped, or ``None`` when it is not usable.
@@ -1696,7 +1673,7 @@ async def _exec_autoroom_hub_create(bot, guild_id, payload):
     empty category to delete". It never turns the refusal into a success.
 
     Because the whole thing is a read-modify-write of one JSONB blob it runs
-    under the guild's ``_AUTOROOM_LOCKS`` entry, after dropping the settings LRU
+    under the guild's ``autoroom.HUB_LOCKS`` entry, after dropping the settings LRU
     entry for the guild (the dashboard's Node process writes the same key, and a
     NOTIFY missed during a listener reconnect would leave the cache stale).
 
@@ -1750,7 +1727,7 @@ async def _exec_autoroom_hub_create(bot, guild_id, payload):
     # guild's language explicitly (the _exec_verify_button_post pattern).
     loc = await i18n.resolve_guild_locale(bot, guild)
 
-    async with _AUTOROOM_LOCKS[guild_id]:
+    async with autoroom.HUB_LOCKS[guild_id]:
         # Read from Postgres, not from a possibly stale LRU entry: the dashboard
         # writes this same blob, and a NOTIFY emitted while the sync listener was
         # reconnecting is lost. Inside the lock, so a concurrent action of this
@@ -1820,7 +1797,7 @@ async def _exec_autoroom_hub_delete(bot, guild_id, payload):
     between that pre-check and the cog's re-read). The cog's message is passed
     back for display (rendered under the guild's language), as in the create
     executor - and, exactly as there, the whole load -> remove -> save sequence
-    runs under the guild's ``_AUTOROOM_LOCKS`` entry with the settings LRU
+    runs under the guild's ``autoroom.HUB_LOCKS`` entry with the settings LRU
     dropped first, so it can neither read a stale hub list nor lose a concurrent
     action's write.
 
@@ -1861,7 +1838,7 @@ async def _exec_autoroom_hub_delete(bot, guild_id, payload):
 
     loc = await i18n.resolve_guild_locale(bot, guild)
 
-    async with _AUTOROOM_LOCKS[guild_id]:
+    async with autoroom.HUB_LOCKS[guild_id]:
         settings.invalidate_guild(guild_id)
 
         hubs = await cog._load_hubs(guild_id)

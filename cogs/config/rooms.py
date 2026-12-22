@@ -610,6 +610,18 @@ class TemporaryRooms(commands.Cog):
         blob = await settings.get_guild(self.bot.db_pool, guild_id, "autorooms", [])
         return normalize_hubs(blob, max_hubs=premium.GUILD_CEILINGS["max_hubs"])
 
+    async def _fresh_hubs(self, guild_id):
+        """The hub list as stored right now, past the settings cache.
+
+        Every write below saves the WHOLE list, and the dashboard edits it from
+        another process: the list is read here again just before it is changed
+        and saved, or an edit made while Discord was creating or deleting
+        channels would be reverted. The cache is dropped first because the
+        notification of that edit may be late, or lost.
+        """
+        settings.invalidate_guild(guild_id)
+        return await self._load_hubs(guild_id)
+
     async def _save_hubs(self, guild_id, hubs):
         """Persist ``hubs`` to settings and refresh the in-memory index.
 
@@ -650,7 +662,8 @@ class TemporaryRooms(commands.Cog):
         return classify_archival(resources, max_hubs)
 
     # ------------------------------------------------------------------
-    # Add / edit / remove (called from the panel/modals)
+    # Add / edit / remove (called from the panel/modals and the dashboard
+    # executors, which hold tools.autoroom.HUB_LOCKS[guild.id] around the call)
     # ------------------------------------------------------------------
 
     async def _add_hub(self, guild, *, label, category_name, hub_name, template, user_limit):
@@ -674,7 +687,7 @@ class TemporaryRooms(commands.Cog):
         uncategorised voice channel survives that ``orphan_category_id=None``
         cannot report, because from this side that call simply failed.
         """
-        hubs = await self._load_hubs(guild.id)
+        hubs = await self._fresh_hubs(guild.id)
         max_hubs = self.effective_max_hubs(guild.id)
         if not can_add_hub(hubs, max_hubs):
             return HubCreation(
@@ -735,6 +748,7 @@ class TemporaryRooms(commands.Cog):
             template=template,
             user_limit=user_limit,
         )
+        hubs = await self._fresh_hubs(guild.id)
         hubs.append(hub)
         await self._save_hubs(guild.id, hubs)
         return HubCreation(
@@ -747,7 +761,7 @@ class TemporaryRooms(commands.Cog):
         self, guild, hub_id, *, label, template, user_limit, max_rooms, private
     ):
         """Update the editable fields of an existing hub."""
-        hubs = await self._load_hubs(guild.id)
+        hubs = await self._fresh_hubs(guild.id)
         hub = next((h for h in hubs if h["id"] == hub_id), None)
         if hub is None:
             return _("That hub no longer exists.")
@@ -825,7 +839,7 @@ class TemporaryRooms(commands.Cog):
         refusal, then a single aggregate WARNING naming every refused id, rather
         than one traceback per channel of a category that can hold fifty.
         """
-        hubs = await self._load_hubs(guild.id)
+        hubs = await self._fresh_hubs(guild.id)
         hub = next((h for h in hubs if h["id"] == hub_id), None)
         if hub is None:
             return HubRemoval(message=_("That hub no longer exists."), removed=False)
@@ -889,7 +903,9 @@ class TemporaryRooms(commands.Cog):
             )
 
         self._active.pop((guild.id, hub_id), None)
-        remaining = [h for h in hubs if h["id"] != hub_id]
+        remaining = [
+            h for h in await self._fresh_hubs(guild.id) if h["id"] != hub_id
+        ]
         await self._save_hubs(guild.id, remaining)
         # The hub is gone, so what it could not delete is the admin's to decide:
         # no later start-up may delete it from a leftover row.

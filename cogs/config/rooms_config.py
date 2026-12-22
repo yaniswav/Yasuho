@@ -19,6 +19,7 @@ from tools.autoroom import (
     DEFAULT_LABEL,
     DEFAULT_TEMPLATE,
     GUILD_CHANNEL_BUDGET,
+    HUB_LOCKS,
     SLOT_VALUES,
     can_add_hub,
     channels_needed,
@@ -156,15 +157,16 @@ class AddHubModal(LocaleModal):
         # ``.message`` already says whether a half-created hub left an empty
         # category behind, so this surface tells the same truth the dashboard
         # reads out of the executor's result.
-        outcome = await self.cog._add_hub(
-            interaction.guild,
-            label=(self.label_input.value or "").strip() or DEFAULT_LABEL,
-            category_name=(self.category_input.value or "").strip()
-            or DEFAULT_CATEGORY_NAME,
-            hub_name=(self.hub_input.value or "").strip() or DEFAULT_HUB_NAME,
-            template=(self.template_input.value or "").strip() or DEFAULT_TEMPLATE,
-            user_limit=_parse_int(limit_values[0], 0) if limit_values else 0,
-        )
+        async with HUB_LOCKS[interaction.guild.id]:
+            outcome = await self.cog._add_hub(
+                interaction.guild,
+                label=(self.label_input.value or "").strip() or DEFAULT_LABEL,
+                category_name=(self.category_input.value or "").strip()
+                or DEFAULT_CATEGORY_NAME,
+                hub_name=(self.hub_input.value or "").strip() or DEFAULT_HUB_NAME,
+                template=(self.template_input.value or "").strip() or DEFAULT_TEMPLATE,
+                user_limit=_parse_int(limit_values[0], 0) if limit_values else 0,
+            )
         message = outcome.message
         send_kwargs = {"ephemeral": True}
         # M5: a TOCTOU loss against the panel's own _on_add pre-check (another
@@ -249,15 +251,16 @@ class EditHubModal(LocaleModal):
     async def on_submit(self, interaction):
         await interaction.response.defer(ephemeral=True, thinking=True)
         limit_values = self.limit_select.values
-        message = await self.cog._edit_hub(
-            interaction.guild,
-            self.hub_id,
-            label=(self.label_input.value or "").strip() or DEFAULT_LABEL,
-            template=(self.template_input.value or "").strip() or DEFAULT_TEMPLATE,
-            user_limit=_parse_int(limit_values[0], 0) if limit_values else 0,
-            max_rooms=_parse_int(self.rooms_input.value, 20),
-            private=self.private_radio.value == "private",
-        )
+        async with HUB_LOCKS[interaction.guild.id]:
+            message = await self.cog._edit_hub(
+                interaction.guild,
+                self.hub_id,
+                label=(self.label_input.value or "").strip() or DEFAULT_LABEL,
+                template=(self.template_input.value or "").strip() or DEFAULT_TEMPLATE,
+                user_limit=_parse_int(limit_values[0], 0) if limit_values else 0,
+                max_rooms=_parse_int(self.rooms_input.value, 20),
+                private=self.private_radio.value == "private",
+            )
         await interaction.followup.send(message, ephemeral=True)
         await self.panel._rerender()
 
@@ -579,7 +582,8 @@ class AutoroomPanel(LocaleLayoutView):
             # one ("... but N of its channels could not be deleted") whenever
             # Discord refused a delete, so this panel never claims a hub is gone
             # over a category the user can still see in their channel list.
-            outcome = await self.cog._remove_hub(interaction.guild, hub_id)
+            async with HUB_LOCKS[interaction.guild.id]:
+                outcome = await self.cog._remove_hub(interaction.guild, hub_id)
             await interaction.followup.send(outcome.message, ephemeral=True)
             await self._rerender()
         except Exception:

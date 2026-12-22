@@ -6,7 +6,9 @@ channel and a room-name template. The live configuration is stored in the
 guild_settings JSONB (see tools/settings.py) under the "autorooms" key as a
 list of hub dicts.
 
-This module is deliberately free of any discord.py, database or network use:
+Apart from the per-guild write lock (:data:`HUB_LOCKS`), which the cog, its
+panel and the dashboard executors must share, this module is deliberately free of
+any discord.py, database or network use:
 it only knows how to shape, validate and describe hub configuration so the
 cog can lean on well-tested logic and the tests can run without a bot. All
 Discord/DB side effects live in the cog.
@@ -27,7 +29,9 @@ Hub dict shape::
 
 from __future__ import annotations
 
+import asyncio
 import uuid
+from collections import defaultdict
 from dataclasses import dataclass
 
 from tools.snowflake import coerce_id
@@ -51,6 +55,30 @@ CREATE_COOLDOWN_SECONDS = 5  # per-user anti-spam window (used by the cog)
 # Each hub permanently occupies its category plus its trigger channel; the rest
 # of its footprint is the temp rooms it may spin up (max_rooms).
 HUB_OVERHEAD_CHANNELS = 2
+
+# Per-guild serialisation of the hub list writes: ``HUB_LOCKS[guild_id]``.
+#
+# Adding, editing or removing a hub LOADS the guild's hub list, changes it and
+# SAVES it back into the single ``autorooms`` JSONB value. Two of them for the
+# SAME guild - two dashboard actions (each notification is its own task), two
+# Discord panels, or one of each - could interleave: the second save, computed
+# from a list read before the first one, silently drops the first hub while its
+# category and voice trigger stay alive on Discord, orphaned. Every caller of
+# ``TemporaryRooms._add_hub`` / ``._edit_hub`` / ``._remove_hub`` takes this lock
+# around the call; those methods do not take it themselves, because an
+# asyncio.Lock is not re-entrant and the executors hold it for longer.
+#
+# Deliberately NOT ``TemporaryRooms._locks``: that one gates the voice-join hot
+# path, and holding it across the seconds a channel-creation round trip takes
+# would stall every join-to-create in the guild.
+#
+# The mapping is unbounded on purpose. It grows one ``asyncio.Lock`` (a few
+# hundred bytes, and no event-loop binding at all while uncontended) per guild
+# whose hubs were ever changed - an operator-driven set far smaller than the guild
+# count. A BoundedLRU would be worse than useless here: evicting an entry while
+# its lock is HELD hands the next caller a brand-new lock and silently destroys
+# the mutual exclusion this exists to provide.
+HUB_LOCKS = defaultdict(asyncio.Lock)
 
 
 def _coerce_int(value):
