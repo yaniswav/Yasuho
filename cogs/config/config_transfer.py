@@ -8,14 +8,15 @@ The commands live on the `/config` group (cogs/config/settings.py); this module
 holds the logic and owns no cog (no ``setup``).
 
 SCOPE (v1). Only the ``guild_settings`` configuration blobs and keys that already
-have a normaliser on read: language, welcome, tickets (all but the panel
-channel), music, member milestones, birthdays, suggestions, event reminders,
-YouTube alert settings, server statistics channels. NOT included: per-user data,
-content tables (custom commands, playlists, reaction/button roles, role menus,
-starboards, YouTube follows), anything holding a secret, token or webhook, the
-tickets panel channel (it is the on-switch of a panel message only `/ticket
-setup` posts), the forum "solved" tags (forum-scoped tag ids, not channels or
-roles) and the music default effect / request panels (bot-only writes).
+have a normaliser on read: language, welcome, the welcome DM and burst pause,
+tickets (all but the panel channel), music, member milestones, birthdays,
+suggestions, event reminders, YouTube alert settings, server statistics channels.
+NOT included: per-user data, content tables (custom commands, playlists,
+reaction/button roles, role menus, starboards, YouTube follows), anything holding a
+secret, token or webhook, the tickets panel channel (it is the on-switch of a panel
+message only `/ticket setup` posts), the forum "solved" tags (forum-scoped tag ids,
+not channels or roles) and the music default effect / request panels (bot-only
+writes).
 
 TRUST. Every snowflake in a file refers to the SOURCE server, and the file is
 untrusted input. So:
@@ -62,7 +63,7 @@ from cogs.community.birthdays import store as birthdays_store
 from cogs.community.serverstats import daily as stats_daily
 from cogs.community.serverstats import digest as stats_digest
 from cogs.community.suggestions import store as suggestions_store
-from cogs.config import event_reminders, milestones, welcome, youtube
+from cogs.config import arrivals, event_reminders, milestones, welcome, youtube
 from cogs.config.tickets import guild_config as tickets_config
 from cogs.music import guild_config as music_config
 from tools import embed_creator, i18n, premium, premium_upsell, role_audit, settings
@@ -226,6 +227,14 @@ def _clean_welcome(blob):
     )
 
 
+def _clean_arrivals(raw):
+    return {
+        arrivals.KEY_DM: True if raw.get(arrivals.KEY_DM) is True else None,
+        arrivals.KEY_DM_MESSAGE: arrivals.clean_dm(raw.get(arrivals.KEY_DM_MESSAGE)),
+        arrivals.KEY_BURST_PAUSE: True if raw.get(arrivals.KEY_BURST_PAUSE) is True else None,
+    }
+
+
 def _clean_language(raw):
     return {"locale": i18n.normalize(raw.get("locale")) if isinstance(raw.get("locale"), str) else None}
 
@@ -328,6 +337,13 @@ SECTIONS = {
                 ("card_greeting",),
                 ("card_subtitle",),
             ),
+        ),
+        Section(
+            "arrivals",
+            N_("Welcome DM and burst pause"),
+            _clean_arrivals,
+            keys=(arrivals.KEY_DM, arrivals.KEY_DM_MESSAGE, arrivals.KEY_BURST_PAUSE),
+            texts=((arrivals.KEY_DM_MESSAGE,),),
         ),
         Section(
             "tickets",

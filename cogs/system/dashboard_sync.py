@@ -328,8 +328,9 @@ async def _invalidate_modlog(bot, gid):
 async def _invalidate_welcome(bot, gid):
     """Evict the guild's cached settings blob so the next read re-fetches it.
 
-    Welcome state lives under the ``guild_settings`` JSONB key ``'welcome'`` and is
-    served from the ``tools.settings`` LRU. ``invalidate_guild`` drops the guild's
+    Welcome state lives under the ``guild_settings`` JSONB key ``'welcome'``, plus the
+    three flat keys of ``cogs/config/arrivals.py`` (the welcome DM and the burst
+    pause), and is served from the ``tools.settings`` LRU. ``invalidate_guild`` drops the guild's
     cached blob (the same helper retention uses), so the next
     ``settings.get_guild(..., 'welcome', ...)`` re-reads the authoritative row.
     """

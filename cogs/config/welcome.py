@@ -3,15 +3,18 @@ import copy
 import dataclasses
 import logging
 import random
+import time
+import typing
 
 import discord
 from discord.ext import commands
 
-from . import welcome_card
+from . import arrivals, welcome_card
 from cogs.community.leveling import rank_card
 from tools import (
     card_themes,
     embed_creator,
+    i18n,
     interactions,
     premium,
     premium_upsell,
@@ -45,7 +48,18 @@ MODE_CARD = "card"
 MODES = (MODE_EMBED, MODE_TEXT, MODE_CARD)
 
 # Discord's limit on a message's text (an embed description allows 4096).
-MAX_CONTENT = 2000
+MAX_CONTENT = arrivals.MAX_CONTENT
+
+# The welcome DM goes out DM_DELAY seconds after the join, long enough for a burst to
+# show itself, and one DM at a time for the whole bot, DM_INTERVAL seconds apart. When
+# DM_BACKLOG members are already waiting, a new one gets none: it would come too late.
+DM_DELAY = 5
+DM_INTERVAL = 2
+DM_BACKLOG = 30
+# Discord's error code for "you are opening direct messages too fast", and how long no
+# welcome DM is tried after it.
+OPENING_DMS_TOO_FAST = 40003
+DM_BACKOFF = 600
 
 
 def _default_config():
@@ -752,6 +766,10 @@ class WelcomePanel(AuthorLayoutView):
                 + _(
                     "Only you can use these controls. Placeholders: {placeholders}"
                 ).format(placeholders=PLACEHOLDER_HINT)
+                + "\n-# "
+                + _("See also: {commands}").format(
+                    commands="`/welcome dm`, `/welcome burst`"
+                )
             )
         )
         self.add_item(container)
@@ -792,12 +810,12 @@ class WelcomeStatusView(LocaleLayoutView):
     """Single-page Components V2 card: the current welcome configuration for a
     guild (read-only, no controls)."""
 
-    def __init__(self, guild, config, *, timeout=180):
+    def __init__(self, guild, config, *, dm=False, burst_pause=False, timeout=180):
         super().__init__(timeout=timeout)
         self.message = None
-        self._build(guild, config)
+        self._build(guild, config, dm, burst_pause)
 
-    def _build(self, guild, config):
+    def _build(self, guild, config, dm, burst_pause):
         embed_cfg = config.get("embed") or {}
         enabled = bool(config.get("enabled"))
         colour = embed_cfg.get("color")
@@ -854,6 +872,17 @@ class WelcomeStatusView(LocaleLayoutView):
                 "**" + _("Embed") + "**\n" + embed_creator.summarise(embed_cfg)
             )
         )
+        container.add_item(discord.ui.Separator())
+        container.add_item(
+            discord.ui.TextDisplay(
+                "**{dm}:** {dm_value}   **{burst}:** {burst_value}".format(
+                    dm=_("Welcome DM"),
+                    dm_value=_("On") if dm else _("Off"),
+                    burst=_("Pause during a burst of joins"),
+                    burst_value=_("On") if burst_pause else _("Off"),
+                )
+            )
+        )
         if not enabled or not cid:
             container.add_item(discord.ui.Separator())
             container.add_item(
@@ -884,6 +913,10 @@ class Welcome(commands.Cog):
         self._no_legacy_row = set()
         # guild_id -> asyncio.Lock: one read-merge-write at a time per guild.
         self._save_locks = {}
+        self.joins = arrivals.Burst()
+        self._dm_turn = asyncio.Lock()
+        self._dm_waiting = 0
+        self._dm_paused_until = 0
 
     # -- config storage (single JSONB blob per guild) -------------------
     async def get_config(self, guild_id):
@@ -921,6 +954,11 @@ class Welcome(commands.Cog):
 
     async def save(self, guild_id, config):
         await settings.set_guild(self.bot.db_pool, guild_id, "welcome", config)
+
+    async def _setting(self, guild_id, key):
+        """Whether one of the on/off keys of arrivals.py is on."""
+
+        return await settings.get_guild(self.bot.db_pool, guild_id, key, None) is True
 
     async def save_changes(self, guild_id, base, config):
         """Save what changed from ``base`` to ``config`` over the stored blob.
@@ -1179,7 +1217,12 @@ class Welcome(commands.Cog):
         """Show the current welcome configuration."""
 
         config = await self.get_config(ctx.guild.id)
-        view = WelcomeStatusView(ctx.guild, config)
+        view = WelcomeStatusView(
+            ctx.guild,
+            config,
+            dm=await self._setting(ctx.guild.id, arrivals.KEY_DM),
+            burst_pause=await self._setting(ctx.guild.id, arrivals.KEY_BURST_PAUSE),
+        )
         view.message = await ctx.send(
             view=view, allowed_mentions=discord.AllowedMentions.none()
         )
@@ -1207,17 +1250,89 @@ class Welcome(commands.Cog):
         async with ctx.typing():
             await ctx.send(**await self.build_greeting(config, ctx.author))
 
+    @welcome.command(name="dm")
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    @discord.app_commands.describe(
+        enabled="Send new members a direct message. Leave both empty to see the current one.",
+        message="The message text (supports {mention} {user} {server} {count} {membercount}).",
+    )
+    async def welcome_dm(
+        self,
+        ctx,
+        enabled: typing.Optional[bool] = None,
+        *,
+        message: commands.Range[str, 1, arrivals.DM_MAX_LENGTH] = None,
+    ):
+        """Show or set the direct message new members receive.
+
+        Placeholders: {mention}, {user}, {server}, {count}, {membercount}.
+        """
+
+        pool, guild_id = self.bot.db_pool, ctx.guild.id
+        if message is not None:
+            await settings.set_guild(
+                pool, guild_id, arrivals.KEY_DM_MESSAGE, arrivals.clean_dm(message)
+            )
+        if enabled is not None:
+            await settings.set_guild(pool, guild_id, arrivals.KEY_DM, enabled)
+
+        on = await self._setting(guild_id, arrivals.KEY_DM)
+        embed = discord.Embed(
+            title=_("Welcome DM"),
+            description=await self.render_dm(ctx.author),
+            colour=random_colour(),
+        )
+        embed.add_field(name=_("Status"), value=_("On") if on else _("Off"), inline=False)
+        embed.set_footer(
+            text=_(
+                "Shown with you as the new member. Members with closed DMs do not "
+                "receive it, and none is sent during a burst of joins."
+            )
+        )
+        await ctx.send(embed=embed, ephemeral=True)
+
+    @welcome.command(name="burst")
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    @discord.app_commands.describe(
+        enabled="Pause welcome messages during a burst. Leave empty to see the setting."
+    )
+    async def welcome_burst(self, ctx, enabled: bool = None):
+        """Pause welcome messages while many members join at once."""
+
+        guild_id = ctx.guild.id
+        if enabled is not None:
+            await settings.set_guild(
+                self.bot.db_pool, guild_id, arrivals.KEY_BURST_PAUSE, enabled
+            )
+        on = await self._setting(guild_id, arrivals.KEY_BURST_PAUSE)
+        embed = discord.Embed(
+            title=_("Pause during a burst of joins"),
+            description=_(
+                "When on, no welcome message is posted while {count} or more members "
+                "join within {seconds} seconds. The auto-role is not affected, and the "
+                "welcome DM always stops during a burst."
+            ).format(count=arrivals.BURST_SIZE, seconds=arrivals.BURST_SECONDS),
+            colour=random_colour(),
+        )
+        embed.add_field(name=_("Status"), value=_("On") if on else _("Off"), inline=False)
+        await ctx.send(embed=embed, ephemeral=True)
+
     # -- join listener --------------------------------------------------
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member):
         try:
             if member.bot:
                 return
+            burst = self.joins.record(member.guild.id)
             if member.id in self.bot.blacklist:
                 return
 
             config = await self.get_config(member.guild.id)
             if not config.get("enabled"):
+                return
+            if burst and await self._setting(member.guild.id, arrivals.KEY_BURST_PAUSE):
                 return
             channel_id = config.get("channel_id")
             if not channel_id:
@@ -1239,6 +1354,67 @@ class Welcome(commands.Cog):
                     )
             except Exception:
                 log.exception("Welcome fallback send failed")
+
+    # Its own listener: a greeting that fails must not cost the DM, nor the reverse.
+    @commands.Cog.listener("on_member_join")
+    async def send_welcome_dm(self, member: discord.Member):
+        """Send the welcome DM, when the server turned it on and no burst is on."""
+
+        guild = member.guild
+        if member.bot or member.id in self.bot.blacklist:
+            return
+        try:
+            if self.joins.active(guild.id):
+                return
+            if not await self._setting(guild.id, arrivals.KEY_DM):
+                return
+            if self._dm_waiting >= DM_BACKLOG:
+                log.info("Welcome DM skipped in guild %s: too many waiting", guild.id)
+                return
+            self._dm_waiting += 1
+            try:
+                await asyncio.sleep(DM_DELAY)
+                async with self._dm_turn:
+                    if await self._deliver_dm(member):
+                        await asyncio.sleep(DM_INTERVAL)
+            finally:
+                self._dm_waiting -= 1
+        except Exception:
+            log.exception("Welcome DM failed in guild %s", guild.id)
+
+    async def _deliver_dm(self, member):
+        """Send the DM if it is still wanted now; True when Discord was asked to."""
+
+        guild = member.guild
+        if not await self._setting(guild.id, arrivals.KEY_DM):
+            return False
+        text = await self.render_dm(member)
+        # Nothing awaits between here and the send: a burst never gets a DM.
+        if (
+            self.joins.active(guild.id)
+            or time.monotonic() < self._dm_paused_until
+            or guild.get_member(member.id) is None  # left while waiting
+        ):
+            return False
+        try:
+            await member.send(text, allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException as exc:
+            if exc.code == OPENING_DMS_TOO_FAST:
+                self._dm_paused_until = time.monotonic() + DM_BACKOFF
+                log.warning("Welcome DMs paused: Discord says they open too fast")
+            elif not isinstance(exc, discord.Forbidden):  # closed DMs: their choice
+                log.info("Welcome DM not delivered (HTTP %s)", exc.status)
+        return True
+
+    async def render_dm(self, member):
+        """The DM ``member`` gets, in the server's language."""
+
+        guild = member.guild
+        message = await settings.get_guild(
+            self.bot.db_pool, guild.id, arrivals.KEY_DM_MESSAGE, None
+        )
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            return arrivals.render_dm(message, guild, self._substitution(member))
 
 
 async def setup(bot):
