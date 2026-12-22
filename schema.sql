@@ -1122,6 +1122,15 @@ CREATE TABLE IF NOT EXISTS anilist_airing_state (
 -- filters are ignored, not deleted.
 ALTER TABLE anilist_feeds ADD COLUMN IF NOT EXISTS filters TEXT[] NOT NULL DEFAULT '{}';
 
+-- Episode / chapter posts that did not reach the feed channel, so the web dashboard
+-- can say so: how many in a row, when the last one failed and why (the reasons are
+-- helpers.RELEASE_FAIL_REASONS). The next post that goes out clears all three.
+-- Recorded only: unlike fail_count (the activity feed) this never pauses the feed.
+-- cogs/anilist/helpers.py
+ALTER TABLE anilist_feeds ADD COLUMN IF NOT EXISTS release_fail_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE anilist_feeds ADD COLUMN IF NOT EXISTS release_failed_at TIMESTAMPTZ;
+ALTER TABLE anilist_feeds ADD COLUMN IF NOT EXISTS release_fail_reason TEXT;
+
 -- Role pinged on a title's airing post in this guild's feed channels. One row per
 -- (guild, title). Rows over the guild's current max_airing_roles are ARCHIVED
 -- lazily (oldest created_at kept, ties by media_id): stored, never pinged.

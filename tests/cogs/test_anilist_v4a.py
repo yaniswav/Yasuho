@@ -156,7 +156,7 @@ async def test_channel_post_pings_only_the_role():
     channel = Channel(guild)
     cog = object.__new__(ai.AniListAiring)
     cog.bot = types.SimpleNamespace(get_channel=lambda cid: channel)
-    await cog._deliver_channel(10, _row(), role_id=42)
+    await cog._deliver_channel(1, 10, _row(), role_id=42)
     (sent,) = channel.sent
     assert sent["allowed_mentions"].to_dict() == {"parse": [], "roles": [42]}
     assert "<@&42>" in _texts(sent["view"])[0]
@@ -177,7 +177,7 @@ async def test_channel_post_without_a_usable_role_pings_nobody(role_id, roles, m
     channel = Channel(Guild(roles=roles, me=me))
     cog = object.__new__(ai.AniListAiring)
     cog.bot = types.SimpleNamespace(get_channel=lambda cid: channel)
-    await cog._deliver_channel(10, _row(), role_id=role_id)
+    await cog._deliver_channel(1, 10, _row(), role_id=role_id)
     (sent,) = channel.sent
     assert sent["allowed_mentions"].to_dict() == {"parse": []}
     assert not any("<@&" in t for t in _texts(sent["view"]))
@@ -230,7 +230,9 @@ async def test_lapsed_mapping_is_not_pinged_but_stays_stored():
     rows = {(20, 3): _row(20, 3)}
     await cog._deliver_channel_posts([(1, 10, 20, 3)], rows)  # archived mapping
     assert channel.sent[0]["allowed_mentions"].to_dict() == {"parse": []}
-    assert writes == [] and len(stored) == 3  # nothing deleted
+    # Nothing deleted (the only write is the delivery record on the feed itself).
+    assert not any("anilist_airing_roles" in sql for sql in writes)
+    assert len(stored) == 3
 
 
 # --- 2. feed filters ----------------------------------------------------------
@@ -757,11 +759,11 @@ async def test_post_time_ping_check_uses_the_channel_overwrites():
     denied = Channel(Guild(roles=[locked], me=Me(True)), mention_everyone=False)
     cog = object.__new__(ai.AniListAiring)
     cog.bot = types.SimpleNamespace(get_channel=lambda cid: denied)
-    await cog._deliver_channel(10, _row(), role_id=42)
+    await cog._deliver_channel(1, 10, _row(), role_id=42)
     assert denied.sent[0]["allowed_mentions"].to_dict() == {"parse": []}
     allowed = Channel(Guild(roles=[locked], me=Me(False)), mention_everyone=True)
     cog.bot = types.SimpleNamespace(get_channel=lambda cid: allowed)
-    await cog._deliver_channel(10, _row(), role_id=42)
+    await cog._deliver_channel(1, 10, _row(), role_id=42)
     assert allowed.sent[0]["allowed_mentions"].to_dict() == {"parse": [], "roles": [42]}
 
 
@@ -774,7 +776,7 @@ async def test_a_missing_bot_member_never_aborts_the_post():
     channel.permissions_for = lambda member: member.guild_permissions
     cog = object.__new__(ai.AniListAiring)
     cog.bot = types.SimpleNamespace(get_channel=lambda cid: channel)
-    await cog._deliver_channel(10, _row(), role_id=42)
+    await cog._deliver_channel(1, 10, _row(), role_id=42)
     assert len(channel.sent) == 1
     assert channel.sent[0]["allowed_mentions"].to_dict() == {"parse": []}
 

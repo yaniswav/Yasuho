@@ -69,7 +69,7 @@ from .feed import (
     _RateLimited,
     _resolve_token,
 )
-from .helpers import API_URL, filter_active_channel_subs
+from .helpers import API_URL, filter_active_channel_subs, record_release_post
 from .queries import SAVE_ENTRY_QUERY, VIEWER_QUERY
 from .replies import NoPingReplies
 from .throttle import note_response, recorder_for
@@ -1250,9 +1250,9 @@ class AniListAiring(NoPingReplies, commands.Cog):
             role_id = roles.get((guild_id, media_id))
             if pinged is not None and (guild_id, media_id, role_id) in pinged:
                 role_id = None
-            if await self._deliver_channel(channel_id, row, role_id=role_id) and (
-                pinged is not None
-            ):
+            if await self._deliver_channel(
+                guild_id, channel_id, row, role_id=role_id
+            ) and (pinged is not None):
                 pinged.add((guild_id, media_id, role_id))
 
     async def _deliver_one(self, user_id, row):
@@ -1300,15 +1300,16 @@ class AniListAiring(NoPingReplies, commands.Cog):
             log.exception("AniList airing: could not resolve the ping role")
         return None
 
-    async def _deliver_channel(self, channel_id, row, role_id=None):
+    async def _deliver_channel(self, guild_id, channel_id, row, role_id=None):
         """Post one airing card once in a feed channel (guarded; never raises).
 
         The card is the same :class:`AiringCard` the DM path sends; its Seen button
         is per-clicker (it writes the CLICKER's own progress at click time), so it is
         safe to post publicly. Rendered in the guild's locale. ``role_id`` is the
         server's ping role for this title (V4a): mentioned, and ONLY it allowed to
-        ping, when the role still exists and the bot can make it ping. Returns True
-        when the post went out pinging that role, else False/None.
+        ping, when the role still exists and the bot can make it ping. The outcome is
+        recorded for the dashboard (:func:`~cogs.anilist.helpers.record_release_post`).
+        Returns True when the post went out pinging that role, else False.
         """
 
         channel = self.bot.get_channel(channel_id)
@@ -1316,12 +1317,18 @@ class AniListAiring(NoPingReplies, commands.Cog):
             log.warning(
                 "AniList airing: feed channel %s is unresolvable", channel_id
             )
-            return
+            await record_release_post(self.bot, guild_id, channel_id, "unreachable")
+            return False
+        if not hasattr(channel, "send"):
+            log.warning("AniList airing: cannot post in channel %s", channel_id)
+            await record_release_post(self.bot, guild_id, channel_id, "wrong_type")
+            return False
 
         loc = await i18n.resolve_guild_locale(
             self.bot, getattr(channel, "guild", None)
         )
         role = self._ping_role(channel, role_id)
+        reason = None
         try:
             with i18n.locale(loc):
                 await channel.send(
@@ -1332,17 +1339,21 @@ class AniListAiring(NoPingReplies, commands.Cog):
                         else discord.AllowedMentions.none()
                     ),
                 )
-            return role is not None  # True = this post pinged its role
-        except (discord.Forbidden, discord.NotFound):
+        except (discord.Forbidden, discord.NotFound) as exc:
+            reason = "forbidden" if isinstance(exc, discord.Forbidden) else "not_found"
             log.warning(
                 "AniList airing: delivery to channel %s failed (forbidden/gone)",
                 channel_id,
             )
         except discord.HTTPException:
+            reason = "http_error"
             log.warning(
                 "AniList airing: HTTP error posting to channel %s", channel_id
             )
         except Exception:
+            reason = "unexpected"
             log.exception(
                 "AniList airing: unexpected error posting to channel %s", channel_id
             )
+        await record_release_post(self.bot, guild_id, channel_id, reason)
+        return reason is None and role is not None  # True = this post pinged its role

@@ -1161,7 +1161,7 @@ async def test_fan_out_points_each_recipient_at_their_own_language():
     async def _dm(user_id, _media, chapter):
         dms.append((user_id, chapter["id"]))
 
-    async def _post(channel_id, _media, chapter):
+    async def _post(_guild_id, channel_id, _media, chapter):
         posts.append((channel_id, chapter["id"]))
 
     cog._deliver_dm = _dm
@@ -1176,7 +1176,11 @@ async def test_fan_out_points_each_recipient_at_their_own_language():
     # translation is not out yet - gets the row the alert fired on rather than
     # nothing. NOBODY is skipped: that is the invariant that keeps at-most-once safe.
     await cog._deliver_alert(
-        {}, en, variants, [(1, "fr"), (2, "en"), (3, "de")], [(900, "fr"), (901, "en")]
+        {},
+        en,
+        variants,
+        [(1, "fr"), (2, "en"), (3, "de")],
+        [((8, 900), "fr"), ((9, 901), "en")],
     )
     assert dms == [(1, "fr-386"), (2, "en-386"), (3, "en-386")]
     assert posts == [(900, "fr-386"), (901, "en-386")]

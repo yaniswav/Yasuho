@@ -9,10 +9,13 @@ import types
 import uuid
 from pathlib import Path
 
+import discord
 import pytest
 
+from cogs.anilist import airing, chapters, helpers
 from cogs.anilist import feed_policy as af
 from cogs.anilist.feed import AniListFeed
+from tools import i18n
 
 PG_DSN = os.environ.get("YASUHO_TEST_PG_DSN")
 pytestmark = pytest.mark.skipif(PG_DSN is None, reason="YASUHO_TEST_PG_DSN not set")
@@ -105,3 +108,110 @@ async def test_moving_a_feed_keeps_its_filters_and_its_age(pool):
     assert row["filters"] == ["completed_only"]
     assert row["created_at"] == before["created_at"]
     assert await pool.fetchval("SELECT channel_id FROM anilist_channel_subs") == 8
+
+
+# ---------------------------------------------------------------------------
+# Episode / chapter posts that did not reach the channel
+# ---------------------------------------------------------------------------
+
+
+class _Channel:
+    guild = None
+
+    def __init__(self, error=None):
+        self.error = error
+
+    async def send(self, **_kwargs):
+        if self.error is not None:
+            raise self.error
+
+
+def _http(cls, status):
+    return cls(types.SimpleNamespace(status=status, reason="x"), "x")
+
+
+def _release_cog(cls, pool, channel, guild):
+    cog = cls.__new__(cls)
+    cog.bot = types.SimpleNamespace(
+        db_pool=pool, get_channel=lambda _id: channel, get_guild=lambda _id: guild
+    )
+    return cog
+
+
+async def _post_episode(cog):
+    row = {"media_id": 1, "episode": 3, "airing_at": 1_700_000_100, "media": {"id": 1}}
+    return await cog._deliver_channel(G, 7, row)
+
+
+async def _post_chapter(cog):
+    return await cog._deliver_channel(G, 7, {"id": 1}, {"chapter": "3"})
+
+
+RELEASES = [
+    (airing.AniListAiring, _post_episode),
+    (chapters.AniListChapters, _post_chapter),
+]
+
+
+@pytest.fixture
+def _no_guild_locale(monkeypatch):
+    async def _en(_bot, _guild):
+        return "en"
+
+    monkeypatch.setattr(i18n, "resolve_guild_locale", _en)
+
+
+@pytest.mark.parametrize("cls, post", RELEASES)
+@pytest.mark.parametrize(
+    "channel, reason",
+    [
+        (None, "unreachable"),
+        (types.SimpleNamespace(guild=None), "wrong_type"),
+        (_Channel(_http(discord.Forbidden, 403)), "forbidden"),
+        (_Channel(_http(discord.NotFound, 404)), "not_found"),
+        (_Channel(_http(discord.HTTPException, 500)), "http_error"),
+        (_Channel(RuntimeError()), "unexpected"),
+    ],
+)
+async def test_a_release_that_did_not_go_out_is_recorded_then_cleared(
+    pool, _no_guild_locale, cls, post, channel, reason
+):
+    await _cog(pool)._create_feed(G, 7)
+    await _cog(pool)._create_feed(G, 8)  # another feed of the server: untouched
+    guild = types.SimpleNamespace(unavailable=False)
+    assert reason in helpers.RELEASE_FAIL_REASONS
+
+    failing = _release_cog(cls, pool, channel, guild)
+    await post(failing)
+    await post(failing)
+    row = await pool.fetchrow("SELECT * FROM anilist_feeds WHERE channel_id = 7")
+    assert (row["release_fail_count"], row["release_fail_reason"]) == (2, reason)
+    assert row["release_failed_at"] is not None
+    # Recorded only: the feed is not paused and its own counter is not spent.
+    assert row["enabled"] is True and row["fail_count"] == 0
+
+    await post(_release_cog(cls, pool, _Channel(), guild))
+    for row in await pool.fetch("SELECT * FROM anilist_feeds"):
+        assert row["release_fail_count"] == 0
+        assert row["release_failed_at"] is None and row["release_fail_reason"] is None
+
+
+@pytest.mark.parametrize("cls, post", RELEASES)
+@pytest.mark.parametrize("guild", [None, types.SimpleNamespace(unavailable=True)])
+async def test_a_server_outage_is_not_blamed_on_the_channel(pool, cls, post, guild):
+    await _cog(pool)._create_feed(G, 7)
+    await post(_release_cog(cls, pool, None, guild))
+    assert await pool.fetchval("SELECT release_fail_count FROM anilist_feeds") == 0
+
+
+@pytest.mark.parametrize("cls, post", RELEASES)
+async def test_a_failed_record_never_reaches_the_poller(cls, post, _no_guild_locale):
+    """The poller saves its cursor after the posts: a raise would repeat them."""
+
+    class _Down:
+        async def execute(self, *_args):
+            raise OSError("database is down")
+
+    guild = types.SimpleNamespace(unavailable=False)
+    await post(_release_cog(cls, _Down(), None, guild))
+    await post(_release_cog(cls, _Down(), _Channel(), guild))

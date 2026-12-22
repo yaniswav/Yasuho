@@ -28,6 +28,60 @@ def resolve_guild_limits(bot, guild_id):
     return _premium.resolve_guild_limits(bot, guild_id)
 
 
+# Why an episode / chapter post did not reach its feed channel, as stored in
+# ``anilist_feeds.release_fail_reason`` and read by the web dashboard:
+# ``unreachable`` - the bot does not see the channel (deleted, hidden from it, or an
+# archived thread); ``wrong_type`` - a channel nobody can post in directly (a forum);
+# ``forbidden`` / ``not_found`` - Discord's 403 / 404; ``http_error`` - any other
+# refusal from Discord; ``unexpected`` - our own failure.
+RELEASE_FAIL_REASONS = (
+    "unreachable",
+    "wrong_type",
+    "forbidden",
+    "not_found",
+    "http_error",
+    "unexpected",
+)
+
+
+async def record_release_post(bot, guild_id, channel_id, reason):
+    """Remember how the last episode / chapter post to a feed channel went.
+
+    ``reason`` is one of :data:`RELEASE_FAIL_REASONS`, or None when the post went
+    out. Record only, never a pause: ``enabled`` is shared with the activity feed,
+    and one tick can carry several releases for one channel, so a short outage would
+    turn a healthy feed off. A server the bot is not in right now (an outage, or it
+    was removed) says nothing about the channel and is not recorded. Never raises: the
+    caller has a cursor to save.
+    """
+
+    try:
+        if reason is None:
+            await bot.db_pool.execute(
+                "UPDATE anilist_feeds SET release_fail_count = 0, "
+                "release_failed_at = NULL, release_fail_reason = NULL "
+                "WHERE guild_id = $1 AND channel_id = $2 AND release_fail_count > 0;",
+                guild_id,
+                channel_id,
+            )
+            return
+        guild = bot.get_guild(guild_id)
+        if guild is None or guild.unavailable:
+            return
+        await bot.db_pool.execute(
+            "UPDATE anilist_feeds SET release_fail_count = release_fail_count + 1, "
+            "release_failed_at = now(), release_fail_reason = $3 "
+            "WHERE guild_id = $1 AND channel_id = $2;",
+            guild_id,
+            channel_id,
+            reason,
+        )
+    except Exception:
+        log.exception(
+            "AniList: could not record a release post for channel %s", channel_id
+        )
+
+
 def filter_active_channel_subs(bot, rows):
     """Drop every ARCHIVED row from a channel-sub query's result (M4a-2).
 

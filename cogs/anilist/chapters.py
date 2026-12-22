@@ -83,7 +83,7 @@ from .feed import (
     _RateLimited,
     _resolve_token,
 )
-from .helpers import API_URL, filter_active_channel_subs
+from .helpers import API_URL, filter_active_channel_subs, record_release_post
 from .queries import SAVE_ENTRY_QUERY, VIEWER_QUERY
 from .replies import NoPingReplies
 from .throttle import note_response, recorder_for
@@ -1584,8 +1584,8 @@ class AniListChapters(NoPingReplies, commands.Cog):
                 for uid in dm_user_ids
             ]
             channel_targets = [
-                (channel_id, await self._guild_language(guild_id, guild_langs))
-                for guild_id, channel_id in channel_keys
+                (key, await self._guild_language(key[0], guild_langs))
+                for key in channel_keys
             ]
             languages = self._feed_languages(
                 mangadex_id, dm_targets, channel_targets
@@ -1737,7 +1737,8 @@ class AniListChapters(NoPingReplies, commands.Cog):
         :meth:`_tick` (which threaded it into :meth:`_fetch_feed` to page back to it),
         so it is passed in rather than re-read here. ``dm_targets`` /
         ``channel_targets`` are the ``(recipient, language)`` pairs :meth:`_tick`
-        resolved for this manga - the same audience whose languages shaped the feed
+        resolved for this manga (a channel recipient is its ``(guild_id, channel_id)``
+        feed key) - the same audience whose languages shaped the feed
         request. Loads the seen memory, runs the pure planner (which anchors silently
         on the first run), persists the advanced cursor and the fresh seen rows,
         prunes the seen memory, caps the alerts newest-first and fans each survivor
@@ -1802,9 +1803,12 @@ class AniListChapters(NoPingReplies, commands.Cog):
             await self._deliver_dm(
                 user_id, media, md.pick_variant(variants, chapter, language)
             )
-        for channel_id, language in channel_targets:
+        for (guild_id, channel_id), language in channel_targets:
             await self._deliver_channel(
-                channel_id, media, md.pick_variant(variants, chapter, language)
+                guild_id,
+                channel_id,
+                media,
+                md.pick_variant(variants, chapter, language),
             )
 
     async def _deliver_dm(self, user_id, media, chapter):
@@ -1835,14 +1839,23 @@ class AniListChapters(NoPingReplies, commands.Cog):
         except Exception:
             log.exception("AniList chapters: unexpected error DMing user %s", user_id)
 
-    async def _deliver_channel(self, channel_id, media, chapter):
-        """Post one chapter card once in a feed channel (guarded; never raises)."""
+    async def _deliver_channel(self, guild_id, channel_id, media, chapter):
+        """Post one chapter card once in a feed channel (guarded; never raises).
+
+        The outcome is recorded for the dashboard
+        (:func:`~cogs.anilist.helpers.record_release_post`).
+        """
 
         channel = self.bot.get_channel(channel_id)
         if channel is None:
             log.warning(
                 "AniList chapters: feed channel %s is unresolvable", channel_id
             )
+            await record_release_post(self.bot, guild_id, channel_id, "unreachable")
+            return
+        if not hasattr(channel, "send"):
+            log.warning("AniList chapters: cannot post in channel %s", channel_id)
+            await record_release_post(self.bot, guild_id, channel_id, "wrong_type")
             return
 
         # PRESENTATION only, so the full chain (inferred ``preferred_locale``
@@ -1852,22 +1865,27 @@ class AniListChapters(NoPingReplies, commands.Cog):
         loc = await i18n.resolve_guild_locale(
             self.bot, getattr(channel, "guild", None)
         )
+        reason = None
         try:
             with i18n.locale(loc):
                 await channel.send(
                     view=ChapterCard(media, chapter),
                     allowed_mentions=discord.AllowedMentions.none(),
                 )
-        except (discord.Forbidden, discord.NotFound):
+        except (discord.Forbidden, discord.NotFound) as exc:
+            reason = "forbidden" if isinstance(exc, discord.Forbidden) else "not_found"
             log.warning(
                 "AniList chapters: delivery to channel %s failed (forbidden/gone)",
                 channel_id,
             )
         except discord.HTTPException:
+            reason = "http_error"
             log.warning(
                 "AniList chapters: HTTP error posting to channel %s", channel_id
             )
         except Exception:
+            reason = "unexpected"
             log.exception(
                 "AniList chapters: unexpected error posting to channel %s", channel_id
             )
+        await record_release_post(self.bot, guild_id, channel_id, reason)
