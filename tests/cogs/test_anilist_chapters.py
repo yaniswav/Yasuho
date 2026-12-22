@@ -15,6 +15,8 @@ from datetime import datetime, timedelta, timezone
 from math import ceil
 from types import SimpleNamespace
 
+import pytest
+
 from cogs.anilist import chapters as ch
 from cogs.anilist.airing import SEEN_TEMPLATE
 from cogs.anilist.chapters import (
@@ -27,10 +29,15 @@ from cogs.anilist.chapters import (
     _deserialize_key,
     _search_title,
     _serialize_key,
-    _sub_media,
     plan_chapter_targets,
 )
-from cogs.anilist.feed import ADD_TEMPLATE, LIKE_TEMPLATE, REPLY_TEMPLATE
+from cogs.anilist.feed import (
+    ADD_TEMPLATE,
+    LIKE_TEMPLATE,
+    REPLY_TEMPLATE,
+    _FetchError,
+    _RateLimited,
+)
 from tools import mangadex as md
 from tools import round_robin as rr
 
@@ -246,24 +253,170 @@ def test_plan_targets_dm_and_channel_are_independent():
 
 
 # ---------------------------------------------------------------------------
-# _sub_media - the synthesised media for a channel-subscribed manga
+# A channel-only manga: AniList's own title, never another server's text
+#
+# Each subscription stores a display title that came from its server. The tick is
+# shared by every server, so that text may name the manga in that server's own posts
+# and nowhere else.
 # ---------------------------------------------------------------------------
 
 
-def test_sub_media_carries_id_and_searchable_title():
-    media = _sub_media(4321, "Berserk")
-    assert media["id"] == 4321
-    # The cached title rides under romaji so the mapping search finds it exactly
-    # like a list-derived manga.
-    assert _search_title(media) == "Berserk"
+ANILIST_30 = {"id": 30, "title": {"romaji": "Berserk"}, "coverImage": {}}
 
 
-def test_sub_media_none_title_is_unsearchable_not_a_crash():
-    # A subscription that never captured a title yields a media the search simply
-    # skips (left unmapped, retried later), never a raise.
-    media = _sub_media(7, None)
-    assert media["id"] == 7
-    assert _search_title(media) is None
+def _sub_row(guild_id, title, media_id=30):
+    return {
+        "guild_id": guild_id,
+        "channel_id": guild_id * 10,
+        "media_id": media_id,
+        "title": title,
+    }
+
+
+def _subs_tick_cog(subs, *, anilist=None, mapping=None):
+    """A real tick over recorded seams. ``anilist`` answers the media query (a dict
+    of media by id, or an exception); ``mapping`` is what the database knows."""
+
+    cog = object.__new__(ch.AniListChapters)
+    cog.bot = SimpleNamespace(get_cog=lambda _name: None)
+    cog._embargo_until = 0
+    cog._list_cache = {}
+    cog._media_cache = {}
+    cog._missing_wheel_after = cog._stale_wheel_after = cog._feed_wheel_after = None
+    log = SimpleNamespace(asked=[], searched=[], posts=[])
+    rows = dict(mapping or {})
+
+    async def _none(*_args):
+        return None
+
+    async def _optins():
+        return []
+
+    async def _subs():
+        return list(subs)
+
+    async def _mappings(_ids):
+        return {mid: dict(row) for mid, row in rows.items()}
+
+    async def _upsert(mid, uuid, status):
+        rows[mid] = {
+            "mangadex_id": uuid,
+            "status": status,
+            "retry_due": False,
+            "checked_at": None,
+        }
+
+    async def _graphql(_query, variables):
+        log.asked.append(variables["ids"])
+        if isinstance(anilist, Exception):
+            raise anilist
+        media = [anilist[mid] for mid in variables["ids"] if mid in (anilist or {})]
+        return {"data": {"Page": {"media": media}}}
+
+    async def _search(title):
+        log.searched.append(title)
+        return {}
+
+    async def _languages(_users):
+        return {}
+
+    async def _guild_language(_guild_id, _memo):
+        return "en"
+
+    async def _feed(*_args):
+        return [_lang_chapter("c1", 1, "en")]
+
+    async def _process(_uuid, _cursor, chapters, media, dms, channels):
+        await cog._deliver_alert(
+            media, chapters[0], md.index_variants(chapters), dms, channels
+        )
+
+    async def _post(guild_id, _channel_id, media, _chapter):
+        log.posts.append((guild_id, ch._media_title(media)))
+
+    cog._space = _none
+    cog._load_dm_optins = _optins
+    cog._load_channel_subs = _subs
+    cog._load_mappings = _mappings
+    cog._upsert_mapping = _upsert
+    cog._graphql = _graphql
+    cog._search_manga = _search
+    cog._load_dm_languages = _languages
+    cog._guild_language = _guild_language
+    cog._load_chapter_cursor = _none
+    cog._fetch_feed = _feed
+    cog._process_manga = _process
+    cog._deliver_channel = _post
+    return cog, log
+
+
+FOUND_30 = {
+    30: {"mangadex_id": "uuid-30", "status": "found", "retry_due": True, "checked_at": None}
+}
+
+
+async def test_the_shared_search_uses_anilists_title_not_a_servers():
+    cog, log = _subs_tick_cog(
+        [_sub_row(1, "whatever server one wrote"), _sub_row(2, "Berserk")],
+        anilist={30: ANILIST_30},
+    )
+    await cog._tick()
+    assert log.asked == [[30]]
+    assert log.searched == ["Berserk"]
+
+
+@pytest.mark.parametrize("anilist", [{}, _FetchError("down")])
+async def test_no_search_is_spent_on_a_title_anilist_did_not_give(anilist):
+    cog, log = _subs_tick_cog([_sub_row(1, "server text")], anilist=anilist)
+    await cog._tick()
+    assert log.searched == []
+
+
+async def test_posts_carry_anilists_title_in_every_server():
+    cog, log = _subs_tick_cog(
+        [_sub_row(1, "server one text"), _sub_row(2, "server two text")],
+        anilist={30: ANILIST_30},
+        mapping=FOUND_30,
+    )
+    await cog._tick()
+    assert log.posts == [(1, "Berserk"), (2, "Berserk")]
+
+
+async def test_without_anilist_each_server_reads_only_its_own_title():
+    cog, log = _subs_tick_cog(
+        [_sub_row(1, "server one text"), _sub_row(2, "server two text")],
+        anilist=_FetchError("down"),
+        mapping=FOUND_30,
+    )
+    await cog._tick()
+    assert log.posts == [(1, "server one text"), (2, "server two text")]
+
+
+async def test_titles_are_asked_once_a_day_and_forgotten_with_the_subscription():
+    subs = [_sub_row(1, "x"), _sub_row(1, "y", media_id=31)]
+    # AniList does not know 31: that answer is remembered as well.
+    cog, log = _subs_tick_cog(subs, anilist={30: ANILIST_30}, mapping=FOUND_30)
+    await cog._tick()
+    await cog._tick()
+    assert sorted(mid for ids in log.asked for mid in ids) == [30, 31]
+    assert set(cog._media_cache) == {30, 31}
+
+    subs.pop()
+    await cog._tick()
+    assert set(cog._media_cache) == {30}
+
+
+async def test_a_429_on_titles_embargoes_the_next_tick_not_this_one():
+    cog, log = _subs_tick_cog(
+        [_sub_row(1, "server text"), _sub_row(1, "other", media_id=31)],
+        anilist=_RateLimited(60),
+        mapping=FOUND_30,
+    )
+    await cog._tick()
+    assert len(log.asked) == 1  # the second lookup respects the embargo
+    assert log.posts == [(1, "server text")]
+    await cog._tick()
+    assert len(log.posts) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -1180,7 +1333,7 @@ async def test_fan_out_points_each_recipient_at_their_own_language():
         en,
         variants,
         [(1, "fr"), (2, "en"), (3, "de")],
-        [((8, 900), "fr"), ((9, 901), "en")],
+        [((8, 900, None), "fr"), ((9, 901, None), "en")],
     )
     assert dms == [(1, "fr-386"), (2, "en-386"), (3, "en-386")]
     assert posts == [(900, "fr-386"), (901, "en-386")]

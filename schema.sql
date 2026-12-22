@@ -1253,8 +1253,8 @@ ALTER TABLE anilist_feeds ADD COLUMN IF NOT EXISTS airing_in_channel BOOLEAN NOT
 -- opt-ins and of who the feed follows: the two circuits share no rows. Capped at
 -- 50 subscriptions per feed (MAX_SUBS_PER_FEED, enforced in code). ``title`` caches
 -- the chosen display title so the manage panel renders the list without an AniList
--- call, and (for manga) seeds the MangaDex mapping search so a subscribed title the
--- poller has never otherwise seen can still be resolved. ``media_type`` is the
+-- call; it is only ever shown to this server (the shared MangaDex mapping search
+-- uses AniList's own title). ``media_type`` is the
 -- AniList MediaType ('ANIME' | 'MANGA'). Lookups by feed ride the
 -- (guild_id, channel_id, ...) PK prefix.  cogs/anilist/feed.py
 CREATE TABLE IF NOT EXISTS anilist_channel_subs (

@@ -753,6 +753,7 @@ def _chapters_tick_cog(clock):
     cog.bot = _bot(_Session(_Response(403, DISABLED_403_BODY)), clock)
     cog._embargo_until = 0
     cog._list_cache = {7: (clock.now, {101: {"id": 101, "title": {"romaji": "M"}}})}
+    cog._media_cache = {}
     cog._missing_wheel_after = None
     cog._stale_wheel_after = None
     cog._feed_wheel_after = None

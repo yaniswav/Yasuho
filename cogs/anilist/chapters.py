@@ -109,6 +109,12 @@ POLL_SECONDS = 1800
 # _refresh_lists), never by age: an evicted list would drop that user's DMs.
 LIST_TTL = 1800.0
 
+# How long AniList's own media object is trusted for a manga only a channel follows,
+# and how many one request asks for (AniList's page size). A title or a cover hardly
+# ever changes, so a day keeps this to about one request per tick at most.
+MEDIA_TTL = 86400.0
+MEDIA_PER_REQUEST = 50
+
 # CONSTANT per-tick watch-list request budget, covering missing AND stale
 # refreshes together (missing prioritised). Unlike airing, deferring a never-cached
 # user here is SAFE - the chapter cursors are PER-MANGA, so a not-yet-loaded user
@@ -215,6 +221,22 @@ query ($userId: Int) {
           siteUrl
         }
       }
+    }
+  }
+}
+"""
+
+# The same media fields for manga that no opted-in user reads: a feed subscribes to
+# them by id, and nothing else in the tick asks AniList about them.
+CHAPTER_MEDIA_QUERY = """
+query ($ids: [Int], $perPage: Int) {
+  Page(perPage: $perPage) {
+    media(id_in: $ids, type: MANGA) {
+      id
+      title { romaji english userPreferred }
+      coverImage { large medium color }
+      isAdult
+      siteUrl
     }
   }
 }
@@ -467,18 +489,18 @@ def _feed_language_union(dm_targets, channel_targets):
     return md.feed_languages(codes)
 
 
-def _sub_media(media_id, title):
-    """Minimal AniList media dict for a channel-subscribed manga not on any list.
+def _media_for_channel(media, stored_title):
+    """The media one channel's card is built from.
 
-    A feed may subscribe to a manga that no DM opt-in user reads, so it never
-    arrives via a cached Reading list. This synthesises just enough of a media
-    object for the pipeline: the id, and the cached display title under ``romaji``
-    so :func:`_search_title` can drive the MangaDex mapping search exactly as a
-    list-derived manga does. The chapter card degrades on the fields this omits
-    (cover, url, adult flag). Pure and total.
+    AniList's own media whenever it is known. Until then the card names the manga
+    with ``stored_title``, the title saved with THIS server's subscription: that text
+    came from the server, so it must never be shown to another one (nor drive the
+    MangaDex search, which every server shares). Pure and total.
     """
 
-    return {"id": media_id, "title": {"romaji": title}}
+    if media.get("title") or not stored_title:
+        return media
+    return {**media, "title": {"romaji": stored_title}}
 
 
 # --- Read button ------------------------------------------------------------
@@ -852,6 +874,10 @@ class AniListChapters(NoPingReplies, commands.Cog):
         # anilist_user_id -> (monotonic_ts, {media_id: media_dict}). Bounded cache,
         # swept past a hard size cap - the house pattern (see cogs/anilist/account).
         self._list_cache: dict = {}
+        # AniList media id -> (monotonic_ts, media_dict or None when AniList does not
+        # know it), for the manga only a channel follows. Bounded by the subscribed
+        # set, pruned each tick like the lists.
+        self._media_cache: dict = {}
         # Fair round-robin wheel markers (tools.round_robin), in-memory only (a
         # restart restarts the wheel, which is harmless): two for the watch-list
         # refresh budget (missing + stale slices) and one for the per-manga feed
@@ -1197,6 +1223,50 @@ class AniListChapters(NoPingReplies, commands.Cog):
                 continue
             self._list_cache_put(aid, entries, now)
 
+    async def _load_sub_media(self, media_ids, media_by_id, now):
+        """Ask AniList about up to one page of the channel-only manga ``media_ids``.
+
+        Writes what it knows into ``media_by_id``. Ids asked recently are not asked
+        again, unknown ones included. Every failure is quiet and leaves the media
+        without a title for this tick: the MangaDex search then waits, and a card
+        falls back to the server's own stored title (:func:`_media_for_channel`). A 429
+        sets the embargo, which stops the NEXT tick; this one goes on, because what is
+        left of it talks to MangaDex.
+        """
+
+        def fresh(mid):
+            hit = self._media_cache.get(mid)
+            return hit is not None and now - hit[0] < MEDIA_TTL
+
+        wanted = sorted(mid for mid in media_ids if not fresh(mid))[:MEDIA_PER_REQUEST]
+        if not wanted or breaker_for(self.bot).is_open():
+            return
+        if time.time() < self._embargo_until:
+            return
+        await self._space()
+        try:
+            data = await self._graphql(
+                CHAPTER_MEDIA_QUERY, {"ids": wanted, "perPage": MEDIA_PER_REQUEST}
+            )
+        except CircuitOpen:
+            return
+        except _RateLimited as exc:
+            self._embargo_until = int(time.time()) + exc.retry_after
+            log.warning(
+                "AniList chapters: rate limited reading titles, backing off %ss",
+                exc.retry_after,
+            )
+            return
+        except _FetchError as exc:
+            log.warning("AniList chapters: could not read titles (%s)", exc)
+            return
+        page = ((data or {}).get("data") or {}).get("Page") or {}
+        found = {media["id"]: media for media in page.get("media") or [] if media}
+        for mid in wanted:
+            self._media_cache[mid] = (now, found.get(mid))
+            if mid in found:
+                media_by_id[mid] = found[mid]
+
     # ------------------------------------------------------------------
     # Database access
     # ------------------------------------------------------------------
@@ -1246,9 +1316,9 @@ class AniListChapters(NoPingReplies, commands.Cog):
         The channel fan-out is driven ONLY by these rows now
         (``anilist_channel_subs``): a feed posts a subscribed manga's new chapters
         in its channel, independently of the DM opt-ins and of who the feed
-        follows. The cached ``title`` seeds the MangaDex mapping search for a
-        subscribed manga no opted-in user reads. A disabled feed is excluded (its
-        channel must stay quiet).
+        follows. The cached ``title`` only names the manga in that server's own
+        posts while AniList's title is unknown (:func:`_media_for_channel`). A
+        disabled feed is excluded (its channel must stay quiet).
 
         M4a-2: see :func:`cogs.anilist.helpers.filter_active_channel_subs` -
         an archived FEED (over its guild's max_feeds_per_guild) or an
@@ -1500,7 +1570,7 @@ class AniListChapters(NoPingReplies, commands.Cog):
             dm_lists_by_user[row["user_id"]] = set(cached.keys())
 
         media_by_id = {}
-        for aid in tracked_users:
+        for aid in sorted(tracked_users):
             cached = self._list_cache_get(aid)
             if cached is None:
                 continue
@@ -1508,17 +1578,26 @@ class AniListChapters(NoPingReplies, commands.Cog):
                 media_by_id.setdefault(mid, media)
 
         # Channel fan-out is driven ONLY by explicit subscriptions. Each subscribed
-        # manga joins the tracked-media union with a minimal media dict carrying its
-        # cached title, so it enters the mapping-resolution pipeline (max 3
-        # searches/tick) exactly like a list-derived manga - the C4 invariant that
-        # keeps the shared cursors from advancing past a subscribed title's chapters.
+        # manga joins the tracked-media union, so it enters the mapping-resolution
+        # pipeline (max 3 searches/tick) exactly like a list-derived manga - the C4
+        # invariant that keeps the shared cursors from advancing past a subscribed
+        # title's chapters. Its media is AniList's own (cached, else a bare id until
+        # _load_sub_media reads it): the title stored with the subscription belongs
+        # to one server and is kept aside for that server's posts only.
         channel_media = {}
+        channel_titles = {}
+        channel_only = set()
         for row in channel_subs:
             key = (row["guild_id"], row["channel_id"])
-            channel_media.setdefault(key, set()).add(row["media_id"])
-            media_by_id.setdefault(
-                row["media_id"], _sub_media(row["media_id"], row["title"])
-            )
+            mid = row["media_id"]
+            channel_media.setdefault(key, set()).add(mid)
+            channel_titles[key, mid] = row["title"]
+            if mid not in media_by_id:
+                channel_only.add(mid)
+                cached = self._media_cache.get(mid)
+                media_by_id[mid] = (cached and cached[1]) or {"id": mid}
+        for mid in [k for k in self._media_cache if k not in channel_only]:
+            del self._media_cache[mid]
 
         union_media = set(media_by_id)
         if not union_media:
@@ -1526,6 +1605,20 @@ class AniListChapters(NoPingReplies, commands.Cog):
 
         # b. Resolve up to a few new mappings this tick (searches are expensive).
         mapping_rows = await self._load_mappings(union_media)
+        # Only the ones a search could be spent on need their title now.
+        await self._load_sub_media(
+            [
+                mid
+                for mid in channel_only
+                if mid not in mapping_rows
+                or (
+                    mapping_rows[mid]["status"] == "missing"
+                    and mapping_rows[mid]["retry_due"]
+                )
+            ],
+            media_by_id,
+            now_mono,
+        )
         if not await self._resolve_new_mappings(
             union_media, media_by_id, mapping_rows, now
         ):
@@ -1567,6 +1660,11 @@ class AniListChapters(NoPingReplies, commands.Cog):
         batch, self._feed_wheel_after = rr.next_batch(
             mapped, self._feed_wheel_after, FEED_BUDGET
         )
+        await self._load_sub_media(
+            channel_only.intersection(mdx_to_media[uuid] for uuid in batch),
+            media_by_id,
+            now_mono,
+        )
         # Each DM opt-in's language in ONE read, plus a per-tick memo for the guild
         # languages resolved lazily below (only the guilds this batch touches).
         dm_lang_by_user = await self._load_dm_languages(dm_lists_by_user.keys())
@@ -1584,7 +1682,10 @@ class AniListChapters(NoPingReplies, commands.Cog):
                 for uid in dm_user_ids
             ]
             channel_targets = [
-                (key, await self._guild_language(key[0], guild_langs))
+                (
+                    (*key, channel_titles[key, media_id]),
+                    await self._guild_language(key[0], guild_langs),
+                )
                 for key in channel_keys
             ]
             languages = self._feed_languages(
@@ -1737,8 +1838,8 @@ class AniListChapters(NoPingReplies, commands.Cog):
         :meth:`_tick` (which threaded it into :meth:`_fetch_feed` to page back to it),
         so it is passed in rather than re-read here. ``dm_targets`` /
         ``channel_targets`` are the ``(recipient, language)`` pairs :meth:`_tick`
-        resolved for this manga (a channel recipient is its ``(guild_id, channel_id)``
-        feed key) - the same audience whose languages shaped the feed
+        resolved for this manga (a channel recipient is ``(guild_id, channel_id,
+        stored_title)``) - the same audience whose languages shaped the feed
         request. Loads the seen memory, runs the pure planner (which anchors silently
         on the first run), persists the advanced cursor and the fresh seen rows,
         prunes the seen memory, caps the alerts newest-first and fans each survivor
@@ -1803,11 +1904,11 @@ class AniListChapters(NoPingReplies, commands.Cog):
             await self._deliver_dm(
                 user_id, media, md.pick_variant(variants, chapter, language)
             )
-        for (guild_id, channel_id), language in channel_targets:
+        for (guild_id, channel_id, title), language in channel_targets:
             await self._deliver_channel(
                 guild_id,
                 channel_id,
-                media,
+                _media_for_channel(media, title),
                 md.pick_variant(variants, chapter, language),
             )
 
