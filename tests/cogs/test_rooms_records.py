@@ -40,11 +40,16 @@ class _Pool:
 
     def __init__(self, rows=None, broken=False):
         self.rows = dict(rows or {})
-        self.broken = broken
+        self.broken = broken  # True: always; a number: that many calls
+
+    def _fail(self):
+        if self.broken:
+            if self.broken is not True:
+                self.broken -= 1
+            raise RuntimeError("db down")
 
     async def fetch(self, query, *args):
-        if self.broken:
-            raise RuntimeError("db down")
+        self._fail()
         assert "FROM autoroom_rooms" in query
         return [
             {"channel_id": cid, "guild_id": gid, "hub_id": hub_id}
@@ -53,8 +58,7 @@ class _Pool:
         ]
 
     async def execute(self, query, *args):
-        if self.broken:
-            raise RuntimeError("db down")
+        self._fail()
         if query.startswith("INSERT INTO autoroom_rooms"):
             channel_id, guild_id, hub_id = args
             self.rows[channel_id] = (guild_id, hub_id)
@@ -318,6 +322,21 @@ async def test_the_sweep_leaves_a_room_this_process_just_spawned_alone():
     assert room.deletes == 0
 
 
+async def test_a_failed_read_is_tried_again_at_the_next_ready():
+    room = _Voice(ROOM_ID)
+    guild = _Guild(_Category(CATEGORY_ID, [room]), room)
+    cog = _cog(guild, {ROOM_ID: (GUILD_ID, HUB_ID)}, broken=1)
+
+    await cog.on_ready()
+    assert room.deletes == 0
+    await cog.on_ready()
+    assert room.deletes == 1
+
+    cog.bot.db_pool.fetch = mock.AsyncMock()
+    await cog.on_ready()  # done: once is enough
+    cog.bot.db_pool.fetch.assert_not_awaited()
+
+
 async def test_an_unreadable_table_deletes_nothing():
     room = _Voice(ROOM_ID)
     category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID), room])
@@ -474,13 +493,17 @@ async def test_a_new_room_is_recorded_before_anything_else_can_fail(monkeypatch)
     assert cog.bot.db_pool.rows == {ROOM_ID: (GUILD_ID, HUB_ID)}
 
 
-async def test_a_failed_record_does_not_cost_the_member_their_room(monkeypatch):
+@pytest.mark.parametrize("broken, rows", [(1, {ROOM_ID: (GUILD_ID, HUB_ID)}), (True, {})])
+async def test_a_failed_record_does_not_cost_the_member_their_room(
+    monkeypatch, broken, rows
+):
+    """It is tried twice: without a row the room would never be cleaned up."""
     monkeypatch.setattr(rooms.roomprefs, "load", mock.AsyncMock(return_value=None))
     category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID)])
     guild = _Guild(category, *category.children)
     room = _Voice(ROOM_ID)
     guild.create_voice_channel = mock.AsyncMock(return_value=room)
-    cog = _cog(guild, broken=True)
+    cog = _cog(guild, broken=broken)
     cog._grant_room_owner = mock.AsyncMock()
     member = types.SimpleNamespace(
         id=OWNER_ID, display_name="Ann", guild=guild, move_to=mock.AsyncMock()
@@ -488,6 +511,7 @@ async def test_a_failed_record_does_not_cost_the_member_their_room(monkeypatch):
 
     await cog._create_room(member, category.children[0], _hub())
 
+    assert cog.bot.db_pool.rows == rows
     member.move_to.assert_awaited_once_with(room)
     cog._cleanup_room.assert_called_once_with(ROOM_ID, GUILD_ID, HUB_ID)
 

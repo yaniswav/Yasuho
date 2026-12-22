@@ -1130,13 +1130,16 @@ class TemporaryRooms(commands.Cog):
             new_channel = await guild.create_voice_channel(name, **kwargs)
             active.add(new_channel.id)
             # Recorded before anything else can fail: without a row, neither the
-            # next start-up nor a hub removal may ever delete this channel.
-            try:
-                await roomrecords.record(
-                    self.bot.db_pool, guild.id, hub["id"], new_channel.id
-                )
-            except Exception:
-                log.exception("Could not record temp room %s", new_channel.id)
+            # next start-up nor a hub removal may ever delete this channel. Hence
+            # the second try.
+            for _attempt in range(2):
+                try:
+                    await roomrecords.record(
+                        self.bot.db_pool, guild.id, hub["id"], new_channel.id
+                    )
+                    break
+                except Exception:
+                    log.exception("Could not record temp room %s", new_channel.id)
             # Cache the owner in memory (fast path) AND stamp a manage_channels
             # overwrite on the channel itself: that overwrite is the source of
             # truth, so ownership survives a restart that wipes this map.
@@ -1215,8 +1218,9 @@ class TemporaryRooms(commands.Cog):
         This is the guaranteed survive-restart mechanism: it needs no persistent
         views, only the rooms recorded in ``autoroom_rooms`` when they were
         created. ``on_ready`` can fire repeatedly on
-        reconnects, so a flag keeps the sweep to a single run. It must never
-        crash startup, hence the broad guard.
+        reconnects, so a flag keeps the sweep to a single run; when the records
+        cannot be read, the next ``on_ready`` tries again. It must never crash
+        startup, hence the broad guard.
         """
         if self._adopted:
             return
@@ -1224,6 +1228,7 @@ class TemporaryRooms(commands.Cog):
         try:
             await self._adopt_existing_rooms()
         except Exception:
+            self._adopted = False
             log.exception("Autoroom startup re-adoption failed")
 
     async def _adopt_existing_rooms(self):
