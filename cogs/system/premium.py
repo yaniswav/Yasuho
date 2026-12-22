@@ -84,7 +84,7 @@ gate - nothing about them is a user-invoked command.
 M5 (this lot) DMs the bot owner (Team-aware: every admin/developer Team
 member if the application is Team-owned, same resolution
 ``discord.ext.commands.Bot.is_owner`` itself uses - see
-:meth:`Premium._resolve_owner_ids`) one short, plain-English message for
+:func:`tools.owner_dm.resolve_owner_ids`) one short, plain-English message for
 every genuine sale-relevant transition, EXACTLY ONCE:
 
 * a NEW entitlement (:meth:`Premium._handle_entitlement_event`'s own
@@ -148,7 +148,7 @@ import logging
 import discord
 from discord.ext import commands, tasks
 
-from tools import premium, premium_usage
+from tools import owner_dm, premium, premium_usage
 from tools.formats import format_dt, random_colour
 from tools.i18n import _
 from tools.time import ShortTime
@@ -983,79 +983,13 @@ class Premium(commands.Cog):
             )
             return _UNKNOWN_PRIOR_STATE
 
-    async def _resolve_owner_ids(self):
-        """Every id this bot currently resolves as an owner - mirrors
-        ``discord.ext.commands.Bot.is_owner`` exactly (``discord/ext/
-        commands/bot.py``): the bot owner alone, or every admin/developer
-        Team member if the application is Team-owned, with no ``user`` to
-        check against since this is resolving the SET, not answering "is
-        this one person an owner". Caches onto ``bot.owner_id``/
-        ``bot.owner_ids`` exactly like ``is_owner`` itself does (the same
-        attributes, the same shape), so this - or any later
-        ``?premiumadmin`` command's own owner check - never re-fetches
-        ``application_info`` once either is set.
-        """
-        owner_id = getattr(self.bot, "owner_id", None)
-        if owner_id:
-            return {owner_id}
-        owner_ids = getattr(self.bot, "owner_ids", None)
-        if owner_ids:
-            return set(owner_ids)
-        application_info = getattr(self.bot, "application_info", None)
-        if application_info is None:
-            return set()
-        app = await application_info()
-        if app.team:
-            ids = {
-                member.id
-                for member in app.team.members
-                if member.role
-                in (discord.TeamMemberRole.admin, discord.TeamMemberRole.developer)
-            }
-            self.bot.owner_ids = ids
-            return ids
-        self.bot.owner_id = app.owner.id
-        return {app.owner.id}
-
-    async def _send_one_owner_dm(self, owner_id, text, *, kind):
-        try:
-            user = self.bot.get_user(owner_id)
-            if user is None:
-                user = await self.bot.fetch_user(owner_id)
-            await user.send(text)
-        except discord.Forbidden:
-            log.warning(
-                "PREMIUM-OWNER-DM-FAILED reason=forbidden owner=%s", owner_id
-            )
-            return
-        except discord.HTTPException as error:
-            log.warning(
-                "PREMIUM-OWNER-DM-FAILED reason=http-%s owner=%s",
-                error.status,
-                owner_id,
-            )
-            return
-        except Exception:
-            log.exception(
-                "PREMIUM-OWNER-DM-FAILED reason=unexpected owner=%s", owner_id
-            )
-            return
-        log.info("PREMIUM-OWNER-DM kind=%s", kind)
-
     async def _deliver_owner_dm(self, text, *, kind):
         """The background task body for an already-built DM (the
-        reconciliation storm summary below) - resolve the owner(s), then
-        send to each, one failure never stopping delivery to the others."""
-        try:
-            owner_ids = await self._resolve_owner_ids()
-        except Exception:
-            log.exception("PREMIUM-OWNER-DM-FAILED reason=owner-resolve-error")
-            return
-        if not owner_ids:
-            log.warning("PREMIUM-OWNER-DM-FAILED reason=no-owner-resolved")
-            return
-        for owner_id in owner_ids:
-            await self._send_one_owner_dm(owner_id, text, kind=kind)
+        reconciliation storm summary below) - see
+        :func:`tools.owner_dm.deliver_owner_dm`."""
+        return await owner_dm.deliver_owner_dm(
+            self.bot, text, kind=kind, prefix="PREMIUM-OWNER-DM", log=log
+        )
 
     async def _deliver_sale_dm(self, kind, row, *, found_by_reconciliation=False):
         """The background task body :meth:`_dispatch_sale_dm` schedules.
