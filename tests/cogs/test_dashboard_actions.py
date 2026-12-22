@@ -3403,6 +3403,7 @@ class FakeRoomsCog:
         removal_deleted=(444, 555),
         removal_failed=(),
         removal_removed=True,
+        removal_kept=(),
     ):
         self.hubs = list(hubs or [])
         self.loads = []
@@ -3420,6 +3421,7 @@ class FakeRoomsCog:
         self._removal_deleted = tuple(removal_deleted)
         self._removal_failed = tuple(removal_failed)
         self._removal_removed = removal_removed
+        self._removal_kept = tuple(removal_kept)
 
     async def _load_hubs(self, guild_id):
         self.loads.append(guild_id)
@@ -3476,7 +3478,9 @@ class FakeRoomsCog:
                 failed=self._removal_failed,
             )
         return autoroom.HubRemoval(
-            message="Removed the **Ranked** hub.", deleted=self._removal_deleted
+            message="Removed the **Ranked** hub.",
+            deleted=self._removal_deleted,
+            kept=self._removal_kept,
         )
 
 
@@ -3779,6 +3783,20 @@ async def test_autoroom_hub_delete_reports_an_empty_failed_list_when_gone():
     assert result["failed"] == []
     assert result["deleted"] == ["444", "555"]
     assert result["message"] == "Removed the **Ranked** hub."
+
+
+async def test_autoroom_hub_delete_reports_the_channels_it_left_alone():
+    """Kept on purpose is not refused: the two lists must stay apart."""
+    cog = FakeRoomsCog(hubs=[_ar_hub(hub_id="abc12345")], removal_kept=(777,))
+    bot = _ar_bot(cog=cog)
+
+    result = await dashboard_actions._exec_autoroom_hub_delete(
+        bot, 100, {"hub_id": "abc12345"}
+    )
+
+    assert result["ok"] is True
+    assert result["failed"] == []
+    assert result["kept"] == ["777"]
 
 
 async def test_autoroom_hub_delete_hub_vanished_under_the_pre_check():

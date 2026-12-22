@@ -1806,7 +1806,7 @@ async def _exec_autoroom_hub_delete(bot, guild_id, payload):
 
     Payload: ``{"hub_id"}`` (the 8-hex id from the hub dict). Like the create
     path this must run through the queue: ``TemporaryRooms._remove_hub`` deletes
-    the hub's trigger channel AND its category with every live temp room inside,
+    the hub's trigger channel, the temp rooms recorded for it and its category,
     drops the hub's ``_active`` room set and re-indexes the guild - all live-bot
     work. ``guild_id`` is authoritative (the claimed row), and the hub id is
     re-validated against THIS guild's saved hubs, so a crafted request can never
@@ -1827,11 +1827,14 @@ async def _exec_autoroom_hub_delete(bot, guild_id, payload):
     The Discord teardown is BEST-EFFORT by design - the config row is dropped
     whatever Discord answers, because a hub stuck in the settings behind a
     refused delete would be worse - so a success here is a QUALIFIED one: the
-    result carries ``deleted`` and ``failed`` (channel ids, as strings) from the
-    cog's ``HubRemoval``. ``failed == []`` is the only thing that means "gone";
-    a non-empty ``failed`` means "config cleared, those channels are still in
-    the guild" and the banner must say so instead of "Hub deleted". It is NOT
-    reported as an error and must not be re-queued: replaying it would delete
+    result carries ``deleted``, ``failed`` and ``kept`` (channel ids, as strings)
+    from the cog's ``HubRemoval``. ``failed == []`` with ``kept == []`` is the only
+    thing that means "gone"; a non-empty ``failed`` means "config cleared, those
+    channels are still in the guild" and the banner must say so instead of "Hub
+    deleted". A non-empty ``kept`` is not a refusal: those channels of the
+    category are not recorded as the hub's rooms, so they and the category were
+    left alone on purpose. Neither is
+    reported as an error, nor to be re-queued: replaying it would delete
     nothing more (the hub is already out of the config, so the replay answers
     ``hub_not_found``).
     """
@@ -1884,6 +1887,7 @@ async def _exec_autoroom_hub_delete(bot, guild_id, payload):
         "hub_id": hub_id,
         "deleted": [str(channel_id) for channel_id in outcome.deleted],
         "failed": [str(channel_id) for channel_id in outcome.failed],
+        "kept": [str(channel_id) for channel_id in outcome.kept],
         "message": outcome.message,
     }
 

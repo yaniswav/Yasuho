@@ -98,6 +98,7 @@ GUILD_DELETE_QUERIES = (
     ("anilist_watchalongs", "DELETE FROM anilist_watchalongs WHERE guild_id = $1"),
     ("room_prefs", "DELETE FROM room_prefs WHERE guild_id = $1"),
     ("room_prefs_off", "DELETE FROM room_prefs_off WHERE guild_id = $1"),
+    ("autoroom_rooms", "DELETE FROM autoroom_rooms WHERE guild_id = $1"),
     ("starboard", "DELETE FROM starboard WHERE guild_id = $1"),
     ("prefixes", "DELETE FROM prefixes WHERE guild_id = $1"),
     ("autorole", "DELETE FROM autorole WHERE guild_id = $1"),
@@ -277,6 +278,7 @@ UNION SELECT guild_id FROM anilist_airing_roles
 UNION SELECT guild_id FROM anilist_watchalongs
 UNION SELECT guild_id FROM room_prefs
 UNION SELECT guild_id FROM room_prefs_off
+UNION SELECT guild_id FROM autoroom_rooms
 UNION SELECT guild_id FROM welcome
 UNION SELECT guild_id FROM reaction_roles
 UNION SELECT guild_id FROM automod

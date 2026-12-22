@@ -291,9 +291,12 @@ class HubRemoval:
     in which case nothing at all was touched. ``deleted`` holds the ids of the
     channels that ARE gone now - including any Discord answered 404 for, since
     that is the same end state - and ``failed`` the ids Discord refused, which
-    are STILL visible in the guild.
+    are STILL visible in the guild. ``kept`` holds the channels of the hub's
+    category that are not recorded as its rooms: they were left alone, and a
+    non-empty ``kept`` means the category itself was kept with them.
 
-    An empty ``failed`` is the only proof that the hub is really gone. The
+    An empty ``failed`` AND an empty ``kept`` are the only proof that the hub is
+    really gone. The
     config is dropped either way, on purpose: a hub stuck in the settings
     because Discord refused a delete would be worse than a leftover channel.
     That makes a removal with a non-empty ``failed`` a QUALIFIED success, not a
@@ -304,6 +307,7 @@ class HubRemoval:
     removed: bool = True
     deleted: tuple[int, ...] = ()
     failed: tuple[int, ...] = ()
+    kept: tuple[int, ...] = ()
 
 
 def summarise_hub(hub):

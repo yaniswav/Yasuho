@@ -991,6 +991,17 @@ CREATE TABLE IF NOT EXISTS room_prefs_off (
     PRIMARY KEY (guild_id, user_id)
 );
 
+-- Voice rooms Yasuho spawned from a join-to-create hub, one row per live room. The
+-- only proof that a channel is a temporary room: a channel without a row is never
+-- deleted by the start-up sweep or by a hub removal. No user id. tools/roomrecords.py
+CREATE TABLE IF NOT EXISTS autoroom_rooms (
+    channel_id BIGINT      PRIMARY KEY,
+    guild_id   BIGINT      NOT NULL,
+    hub_id     TEXT        NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS autoroom_rooms_hub_idx ON autoroom_rooms (guild_id, hub_id);
+
 -- Self-assignable role menus (Components V2). One row per posted menu message;
 -- config is a JSONB blob holding the menu kind (buttons/select), its options
 -- (role_id/label/emoji/description) and its rules (min/max, exclusive).

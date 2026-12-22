@@ -80,7 +80,7 @@ from .rooms_panels import (
     _ACTION_RENAME,  # noqa: F401
     _ACTION_TRANSFER,  # noqa: F401
     _ACTION_UNBLACKLIST,  # noqa: F401
-    _CLAIM_CUSTOM_ID,  # noqa: F401
+    _CLAIM_CUSTOM_ID,
     _MEMBER_OPTION_CAP,  # noqa: F401
     RoomControlView,
     _MemberActionSelect,  # noqa: F401
@@ -89,7 +89,7 @@ from .rooms_panels import (
     _RoomSubView,  # noqa: F401
     _SlotSelect,  # noqa: F401
 )
-from tools import premium, roomprefs, settings
+from tools import premium, roomprefs, roomrecords, settings
 from tools.autoroom import (
     CREATE_COOLDOWN_SECONDS,
     DEFAULT_LABEL,
@@ -167,6 +167,17 @@ def room_overwrites(guild, category, member, locked, hidden):
     me.manage_channels = True
     me.move_members = True
     return overwrites
+
+
+def _is_room_panel(message):
+    """True when ``message`` carries a room control panel (its Claim button)."""
+    pending = list(message.components)
+    while pending:
+        component = pending.pop()
+        if getattr(component, "custom_id", None) == _CLAIM_CUSTOM_ID:
+            return True
+        pending.extend(getattr(component, "children", ()))
+    return False
 
 
 def _rebuild_lock(cog):
@@ -405,6 +416,16 @@ class TemporaryRooms(commands.Cog):
         view = self._room_views.pop(channel_id, None)
         if view is not None:
             view.stop()
+
+    async def _unrecord_room(self, channel_id):
+        """Drop the stored record of a room that is gone (best-effort).
+
+        A row that outlives its channel is harmless: the next start-up drops it.
+        """
+        try:
+            await roomrecords.forget(self.bot.db_pool, channel_id)
+        except Exception:
+            log.exception("Could not drop the record of temp room %s", channel_id)
 
     async def _grant_room_owner(self, channel, member):
         """Grant ``member`` owner-level perms on a temp room (best-effort).
@@ -724,9 +745,9 @@ class TemporaryRooms(commands.Cog):
     async def _delete_hub_channel(self, channel, *, log_traceback=True):
         """Delete one channel of a hub; return True when it is gone.
 
-        The single place a hub's Discord teardown touches Discord, shared by
-        ``_remove_hub`` and by ``_add_hub``'s rollback so both classify a
-        refusal the same way.
+        The single place a hub's or a room's teardown touches Discord, shared by
+        ``_remove_hub``, ``_add_hub``'s rollback and the empty-room cleanup so all
+        of them classify a refusal the same way.
 
         ``NotFound`` counts as GONE: a 404 means the channel does not exist any
         more, which is exactly the end state the caller wanted (it is also what
@@ -764,7 +785,14 @@ class TemporaryRooms(commands.Cog):
         return True
 
     async def _remove_hub(self, guild, hub_id):
-        """Delete a hub's category + trigger channel and drop its config.
+        """Delete a hub's trigger, recorded rooms and category; drop its config.
+
+        Only channels proved to be the hub's are deleted: its trigger, the rooms
+        recorded for it (wherever they sit) and its stored category. Anything
+        else found in that category - a channel an admin put there, another hub's
+        trigger, a room older than the records - is left alone, and the category
+        is then kept too (``kept``): deleting it would only strip those channels
+        of it.
 
         Returns a :class:`tools.autoroom.HubRemoval`. The Discord teardown stays
         BEST-EFFORT and the config is dropped whatever Discord answers - a hub
@@ -783,8 +811,11 @@ class TemporaryRooms(commands.Cog):
         if hub is None:
             return HubRemoval(message=_("That hub no longer exists."), removed=False)
 
-        # The trigger channel first, then the category and everything left in it
-        # (its live temp rooms), then the category itself.
+        # Read before anything is deleted: without the records nothing here can
+        # tell a room from a permanent channel, so a failed read aborts.
+        room_ids = await roomrecords.load_hub(self.bot.db_pool, guild.id, hub_id)
+
+        # The trigger channel first, then the hub's rooms, then the category.
         category = guild.get_channel(hub["category_id"]) if hub.get("category_id") else None
         hub_channel = (
             guild.get_channel(hub["hub_channel_id"]) if hub.get("hub_channel_id") else None
@@ -792,24 +823,18 @@ class TemporaryRooms(commands.Cog):
         targets = []
         if hub_channel is not None:
             targets.append(hub_channel)
-        if isinstance(category, discord.CategoryChannel):
-            for child in list(category.channels):
-                self._forget_room(child.id)
-                targets.append(child)
-            targets.append(category)
+        for room_id in room_ids:
+            self._forget_room(room_id)
+            room = guild.get_channel(room_id)
+            if room is not None:
+                targets.append(room)
+        ours = {channel.id for channel in targets}
 
         deleted = []
         failed = []
-        seen = set()
-        for channel in targets:
-            # The trigger channel is normally a CHILD of the hub's category, and
-            # a delete only leaves the local cache when the gateway says so - so
-            # the channel deleted a moment ago is still listed here. Attempting
-            # it twice would double-count it: a second 404 as another success,
-            # or a second refusal as two stuck channels.
-            if channel.id in seen:
-                continue
-            seen.add(channel.id)
+        kept = []
+
+        async def tear_down(channel):
             # One traceback per teardown, not per channel: a full hub category
             # holds up to tools.autoroom.CATEGORY_CHILD_LIMIT (50) children, so a
             # guild that revoked manage_channels would put ~51 warning-level
@@ -821,6 +846,16 @@ class TemporaryRooms(commands.Cog):
                 deleted.append(channel.id)
             else:
                 failed.append(channel.id)
+
+        for channel in targets:
+            await tear_down(channel)
+        if isinstance(category, discord.CategoryChannel):
+            # Compared by id, not by "what is left": a deleted channel only leaves
+            # the local cache when the gateway says so. Read now, so a channel that
+            # appeared during the deletions above counts too.
+            kept = [child.id for child in category.channels if child.id not in ours]
+            if not kept:
+                await tear_down(category)
 
         if len(failed) > 1:
             # Only past the first: a lone refusal is already fully described by
@@ -837,6 +872,12 @@ class TemporaryRooms(commands.Cog):
         self._active.pop((guild.id, hub_id), None)
         remaining = [h for h in hubs if h["id"] != hub_id]
         await self._save_hubs(guild.id, remaining)
+        # The hub is gone, so what it could not delete is the admin's to decide:
+        # no later start-up may delete it from a leftover row.
+        try:
+            await roomrecords.forget_hub(self.bot.db_pool, guild.id, hub_id)
+        except Exception:
+            log.exception("Could not drop the room records of hub %s", hub_id)
         label = hub.get("label") or DEFAULT_LABEL
         if failed:
             # BOTH forms carry {count}, never a hardcoded "1" in the singular.
@@ -853,10 +894,19 @@ class TemporaryRooms(commands.Cog):
             ).format(label=label, count=len(failed))
         else:
             message = _("Removed the **{label}** hub.").format(label=label)
+        if kept:
+            message += " " + ngettext(
+                "Its category was kept: it still holds {count} channel that is not "
+                "recorded as one of its temporary rooms.",
+                "Its category was kept: it still holds {count} channels that are not "
+                "recorded as its temporary rooms.",
+                len(kept),
+            ).format(count=len(kept))
         return HubRemoval(
             message=message,
             deleted=tuple(deleted),
             failed=tuple(failed),
+            kept=tuple(kept),
         )
 
     async def _rename_hub_channels(self, guild, hub_id, *, category_name, hub_name):
@@ -988,6 +1038,14 @@ class TemporaryRooms(commands.Cog):
 
             new_channel = await guild.create_voice_channel(name, **kwargs)
             active.add(new_channel.id)
+            # Recorded before anything else can fail: without a row, neither the
+            # next start-up nor a hub removal may ever delete this channel.
+            try:
+                await roomrecords.record(
+                    self.bot.db_pool, guild.id, hub["id"], new_channel.id
+                )
+            except Exception:
+                log.exception("Could not record temp room %s", new_channel.id)
             # Cache the owner in memory (fast path) AND stamp a manage_channels
             # overwrite on the channel itself: that overwrite is the source of
             # truth, so ownership survives a restart that wipes this map.
@@ -1037,14 +1095,19 @@ class TemporaryRooms(commands.Cog):
                 if channel is None:
                     self._active[(guild_id, hub_id)].discard(channel_id)
                     self._forget_room(channel_id)
+                    # A server missing from the cache (outage, reconnect) says
+                    # nothing about its channels: keep the row for the next start.
+                    guild = self.bot.get_guild(guild_id)
+                    if guild is not None and not guild.unavailable:
+                        await self._unrecord_room(channel_id)
                     return
                 if len(channel.members) == 0:
-                    try:
-                        await channel.delete()
-                    except discord.HTTPException:
-                        pass
+                    # A refused delete keeps the row: the next start-up retries it.
+                    gone = await self._delete_hub_channel(channel, log_traceback=False)
                     self._active[(guild_id, hub_id)].discard(channel_id)
                     self._forget_room(channel_id)
+                    if gone:
+                        await self._unrecord_room(channel_id)
                     return
             except Exception:
                 log.exception("Failed to clean up temp room %s", channel_id)
@@ -1059,7 +1122,8 @@ class TemporaryRooms(commands.Cog):
         """Re-adopt temp rooms left behind by a restart, exactly once.
 
         This is the guaranteed survive-restart mechanism: it needs no persistent
-        views and no per-room DB state. ``on_ready`` can fire repeatedly on
+        views, only the rooms recorded in ``autoroom_rooms`` when they were
+        created. ``on_ready`` can fire repeatedly on
         reconnects, so a flag keeps the sweep to a single run. It must never
         crash startup, hence the broad guard.
         """
@@ -1072,42 +1136,50 @@ class TemporaryRooms(commands.Cog):
             log.exception("Autoroom startup re-adoption failed")
 
     async def _adopt_existing_rooms(self):
-        """Sweep every configured hub's category for orphaned temp rooms."""
+        """Reap or re-arm every recorded room, then give older ones their panel.
+
+        Only a recorded room can be deleted here. A channel of a hub's category
+        without a record may be a permanent one an admin put there.
+        """
+        rows = await roomrecords.load_all(self.bot.db_pool)
+        for row in rows:
+            try:
+                await self._adopt_recorded_room(
+                    row["guild_id"], row["hub_id"], row["channel_id"]
+                )
+            except Exception:
+                log.exception("Failed to re-adopt temp room %s", row["channel_id"])
+
+        recorded = {row["channel_id"] for row in rows}
         for guild_id, hub_map in list(self._hub_index.items()):
             guild = self.bot.get_guild(guild_id)
             if guild is None:
                 continue
-            for hub in list(hub_map.values()):
-                try:
-                    await self._adopt_hub_rooms(guild, hub)
-                except Exception:
-                    log.exception(
-                        "Failed to re-adopt rooms for hub %s in guild %s",
-                        hub.get("id"),
-                        guild_id,
-                    )
-
-    async def _adopt_hub_rooms(self, guild, hub):
-        """Re-adopt (or reap) the temp rooms sitting in one hub's category.
-
-        Every voice channel in the hub's category other than the trigger channel
-        is treated as a temp room: empty ones are reaped, live ones are re-armed.
-        """
-        category_id = hub.get("category_id")
-        category = guild.get_channel(category_id) if category_id else None
-        if not isinstance(category, discord.CategoryChannel):
-            return
-        hub_channel_id = hub.get("hub_channel_id")
-        for channel in list(category.voice_channels):
-            if channel.id == hub_channel_id:
-                continue  # the join-to-create trigger, never a temp room
             try:
-                await self._adopt_room(channel, guild, hub)
+                await self._restore_unrecorded_panels(guild, hub_map, recorded)
             except Exception:
-                log.exception("Failed to re-adopt temp room %s", channel.id)
+                log.exception("Failed to restore room panels in guild %s", guild_id)
 
-    async def _adopt_room(self, channel, guild, hub):
-        """Reap an empty leftover room, or re-arm a live one after a restart.
+    async def _adopt_recorded_room(self, guild_id, hub_id, channel_id):
+        """Re-adopt one recorded room, wherever it sits in its server.
+
+        Driven by the record and not by the hub's category, so it also covers a
+        room spawned in the trigger's current category (the stored one was gone)
+        and a room whose hub no longer exists.
+        """
+        guild = self.bot.get_guild(guild_id)
+        if guild is None or guild.unavailable:
+            return  # says nothing about the channel: keep the record
+        if channel_id in self._active.get((guild_id, hub_id), ()):
+            return  # spawned by this process a moment ago, maybe still empty
+        channel = guild.get_channel(channel_id)
+        if channel is None:
+            await self._unrecord_room(channel_id)
+            return
+        await self._adopt_room(channel, guild, hub_id)
+
+    async def _adopt_room(self, channel, guild, hub_id):
+        """Reap an empty recorded room, or re-arm a live one after a restart.
 
         Live rooms: re-seed ownership from the channel's ``manage_channels``
         overwrite (may be absent -> left unowned so the panel offers Claim),
@@ -1115,34 +1187,58 @@ class TemporaryRooms(commands.Cog):
         empty-room reaper. All Discord calls are best-effort.
         """
         if len(channel.members) == 0:
-            try:
-                await channel.delete()
-            except discord.HTTPException:
-                log.debug("Could not reap empty leftover room", exc_info=True)
+            if await self._delete_hub_channel(channel):
+                await self._unrecord_room(channel.id)
             self._forget_room(channel.id)
             return
 
-        owner_id = self._owner_from_channel(channel)
-        if owner_id is not None:
-            self._room_owners[channel.id] = owner_id
-        self._active[(guild.id, hub["id"])].add(channel.id)
+        self._active[(guild.id, hub_id)].add(channel.id)
+        await self._restore_panel(channel, self._owner_from_channel(channel))
 
-        await self._purge_stale_panels(channel)
-        await self._post_room_controls(channel, None)
-
-        task = asyncio.create_task(
-            self._cleanup_room(channel.id, guild.id, hub["id"])
-        )
+        task = asyncio.create_task(self._cleanup_room(channel.id, guild.id, hub_id))
         self._cleanup_tasks.add(task)
         task.add_done_callback(self._cleanup_tasks.discard)
 
-    async def _purge_stale_panels(self, channel):
-        """Delete the bot's own recent messages in a room's voice text chat.
+    async def _restore_unrecorded_panels(self, guild, hub_map, recorded):
+        """Give occupied rooms that predate the records their panel back.
 
-        After a restart the old control panel is inert (its view is dead), so we
-        clear the bot's recent messages before posting a fresh panel. Deleted one
-        by one (not bulk) so it works regardless of message age and needs no
-        manage_messages permission for the bot's own messages. Best-effort.
+        Nothing proves such a channel is a temporary room, so it is never deleted
+        and gets no reaper: only an owner marker on an occupied voice channel of
+        the hub's own category brings its (inert since the restart) panel back.
+        """
+        seen = set(recorded)
+        for hub in list(hub_map.values()):
+            category = (
+                guild.get_channel(hub["category_id"]) if hub.get("category_id") else None
+            )
+            if not isinstance(category, discord.CategoryChannel):
+                continue
+            for channel in list(category.voice_channels):
+                if channel.id in seen or channel.id in hub_map:
+                    continue
+                seen.add(channel.id)
+                if self._hub_channel_of_room(guild.id, channel.id) is not None:
+                    continue  # spawned by this process since the records were read
+                owner_id = self._owner_from_channel(channel)
+                if owner_id is None or len(channel.members) == 0:
+                    continue
+                await self._restore_panel(channel, owner_id)
+
+    async def _restore_panel(self, channel, owner_id):
+        """Re-seed a room's owner and replace its inert panel with a live one."""
+        if owner_id is not None:
+            self._room_owners[channel.id] = owner_id
+        await self._purge_stale_panels(channel)
+        await self._post_room_controls(channel, None)
+
+    async def _purge_stale_panels(self, channel):
+        """Delete the bot's stale control panels in a room's voice text chat.
+
+        After a restart the old control panel is inert (its view is dead), so it
+        is cleared before a fresh one is posted. Only panels go: the bot may have
+        posted something else in there. Deleted one by one (not bulk) so it works
+        regardless of message age and needs no manage_messages permission for the
+        bot's own messages. Best-effort.
         """
         me = self.bot.user
         if me is None:
@@ -1150,7 +1246,8 @@ class TemporaryRooms(commands.Cog):
         try:
             await channel.purge(
                 limit=10,
-                check=lambda message: message.author.id == me.id,
+                check=lambda message: message.author.id == me.id
+                and _is_room_panel(message),
                 bulk=False,
             )
         except (discord.HTTPException, AttributeError):

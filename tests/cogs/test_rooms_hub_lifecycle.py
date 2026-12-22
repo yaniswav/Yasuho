@@ -159,13 +159,32 @@ def _hub(hub_id="abc12345", label="Ranked"):
     }
 
 
-def _cog(hubs=()):
-    """A TemporaryRooms with its DB seams stubbed and its in-memory maps live."""
+class _RecordsPool:
+    """Answers the ``autoroom_rooms`` queries: these rooms were spawned by the hub."""
+
+    def __init__(self, room_ids):
+        self.room_ids = room_ids
+
+    async def fetch(self, query, guild_id, hub_id):
+        assert "FROM autoroom_rooms" in query
+        return [{"channel_id": room_id} for room_id in self.room_ids]
+
+    async def execute(self, query, guild_id, hub_id):
+        assert "DELETE FROM autoroom_rooms" in query
+
+
+def _cog(hubs=(), recorded=(ROOM_ID,)):
+    """A TemporaryRooms with its DB seams stubbed and its in-memory maps live.
+
+    ``recorded`` are the rooms on record for the hub: a removal only deletes
+    those (test_rooms_records.py covers the channels it must leave alone).
+    """
     cog = rooms.TemporaryRooms.__new__(rooms.TemporaryRooms)
     cog._hub_index = {}
     cog._active = defaultdict(set)
     cog._room_owners = {}
     cog._room_views = {}
+    cog.bot = types.SimpleNamespace(db_pool=_RecordsPool(recorded))
     cog.saved = []
     stored = [dict(hub) for hub in hubs]
 
@@ -359,7 +378,7 @@ async def test_remove_hub_keeps_one_traceback_and_one_summary_for_a_full_hub(cap
         channel.guild = guild
     # The trigger channel is not in this guild's channel list, so the teardown
     # is exactly the category and its twelve children: 13 refusals.
-    cog = _cog([_hub()])
+    cog = _cog([_hub()], recorded=[child.id for child in children])
 
     with caplog.at_level(logging.DEBUG, logger="cogs.config.rooms"):
         outcome = await cog._remove_hub(guild, "abc12345")
