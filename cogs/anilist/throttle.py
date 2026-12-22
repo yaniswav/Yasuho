@@ -12,8 +12,8 @@ Two layers, deliberately separate:
 * A process-wide aggregate ceiling on user-driven interactive calls (a single-
   key :class:`~tools.quotas.SlidingWindowQuota`). This is the hard backstop: no
   burst of interactive calls can sustain more than ``GLOBAL_LIMIT`` requests per
-  window across the WHOLE process, so the pollers always keep their share of the
-  per-IP budget. It spans the ENTIRE interactive surface - the lookup commands
+  window across the WHOLE process, so the pollers and the web dashboard always
+  keep their shares of the per-IP budget. It spans the ENTIRE interactive surface - the lookup commands
   (``AniListBase._graphql``), the feed card actions (like / reply / add, which
   act as the clicking user through ``feed_delivery._authed_graphql``) and the
   admin feed searches (follow-lookup and title-search). The airing / feed /
@@ -64,25 +64,30 @@ from tools.quotas import SlidingWindowQuota
 log = logging.getLogger(__name__)
 
 # AniList's per-IP limit as its own X-RateLimit-Limit header reports it (the
-# "degraded" 30/min, confirmed by a live probe on 2026-12-17), SHARED
-# with the pollers. The interactive backstop takes the limit minus a reserve
-# for the pollers, so a click/search storm cannot starve them: three weeks of
-# LOAD lines (2026-11-25..12-17) never showed more than 3 requests a minute
-# from every source together, so 6 is ample headroom at today's size.
+# "degraded" 30/min, confirmed by a live probe on 2026-12-17). THREE spenders
+# share that one IP, so it is split into fixed shares: the web dashboard's title
+# and user searches (its own process, held to DASHBOARD_RESERVE by its own
+# budget), the pollers, and the interactive surface bounded here, which takes
+# what is left. Three weeks of LOAD lines (2026-11-25..12-17) never showed more
+# than 3 requests a minute from every source of the bot together, so each share
+# is ample at today's size. Changing one share means changing another: the
+# dashboard's constant must stay equal to DASHBOARD_RESERVE.
 ANILIST_IP_LIMIT = 30
+DASHBOARD_RESERVE = 12
 POLLER_RESERVE = 6
-GLOBAL_LIMIT = ANILIST_IP_LIMIT - POLLER_RESERVE
+GLOBAL_LIMIT = ANILIST_IP_LIMIT - POLLER_RESERVE - DASHBOARD_RESERVE
 GLOBAL_WINDOW = 60.0
 
-# One member hammering buttons: a slot roughly every ~5s mirrors the
-# @commands.cooldown(1, 5) rhythm the lookup commands already use.
-USER_LIMIT = 12
+# One member hammering buttons: a slot roughly every 7.5s once the burst is
+# spent, a little under the @commands.cooldown(1, 5) rhythm of the lookup
+# commands, because one member must not reach the guild's window alone.
+USER_LIMIT = 8
 USER_WINDOW = 60.0
 
 # One hyped guild (a promo drop) across all of its members at once: above the
 # per-user limit so a busy-but-legitimate guild is not starved by it, and below
 # the global ceiling so one guild cannot take the whole interactive budget.
-GUILD_LIMIT = 20
+GUILD_LIMIT = 10
 GUILD_WINDOW = 60.0
 
 # Single constant key for the process-wide window (one shared bucket).
