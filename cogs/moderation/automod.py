@@ -591,7 +591,14 @@ class AutoMod(commands.Cog):
             reason="Yasuho AutoMod",
         )
         try:
-            rules = await guild.fetch_automod_rules()
+            try:
+                rules = await guild.fetch_automod_rules()
+            except discord.HTTPException:
+                if patterns or stored is not None:
+                    raise
+                # No filter on and no rule of ours known: there was nothing to
+                # apply, only a leftover to look for, so nothing has failed.
+                return None
             if stored is not None:
                 # Ours by id. If an admin deleted it, a rule that merely bears
                 # the name is NOT adopted: a replacement is created instead.

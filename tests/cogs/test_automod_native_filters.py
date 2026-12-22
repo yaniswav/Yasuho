@@ -186,6 +186,28 @@ async def test_a_failed_sync_is_stored_for_the_dashboard_then_cleared(
     assert cog.blob[STATE]["ok"] is True and cog.blob[STATE]["reason"] is None
 
 
+async def test_a_refusal_is_no_failure_while_there_is_nothing_to_apply(monkeypatch):
+    """No filter on, no rule of ours: the lack of Manage Server costs nothing."""
+    refused = discord.Forbidden(types.SimpleNamespace(status=403, reason="x"), "no")
+    cog = _cog(monkeypatch)
+    assert await cog.sync_native_filters(_Guild(error=refused)) is True
+    assert cog.blob[STATE]["ok"] is True and cog.blob[STATE]["reason"] is None
+
+    # A known rule may still be blocking messages: that one stays a failure.
+    cog = _cog(monkeypatch, stored=5)
+    assert await cog.sync_native_filters(_Guild(error=refused)) is False
+    assert cog.blob[STATE]["reason"] == "forbidden"
+
+
+async def test_a_leftover_rule_found_by_name_is_turned_off(monkeypatch):
+    """Why Discord is asked even then: the rule's id may never have been stored."""
+    cog = _cog(monkeypatch)
+    rule = _Rule(7, NAME)
+    assert await cog.sync_native_filters(_Guild(rules=[rule])) is True
+    assert rule.edits[-1]["enabled"] is False
+    assert cog.blob[KEY] == 7
+
+
 async def test_cut_exemptions_and_a_crash_have_their_own_reason(monkeypatch):
     cog = _cog(monkeypatch, antilink=True, roles=range(1, 26))
     assert await cog.sync_native_filters(_Guild()) is False
