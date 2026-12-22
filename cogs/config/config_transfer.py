@@ -8,8 +8,8 @@ The commands live on the `/config` group (cogs/config/settings.py); this module
 holds the logic and owns no cog (no ``setup``).
 
 SCOPE (v1). Only the ``guild_settings`` configuration blobs and keys that already
-have a normaliser on read: language, welcome, the welcome DM and burst pause,
-tickets (all but the panel channel), music, member milestones, birthdays,
+have a normaliser on read: language, welcome, goodbye, the welcome DM and
+burst pause, tickets (all but the panel channel), music, member milestones, birthdays,
 suggestions, event reminders, YouTube alert settings, server statistics channels.
 NOT included: per-user data, content tables (custom commands, playlists,
 reaction/button roles, role menus, starboards, YouTube follows), anything holding a
@@ -43,8 +43,8 @@ A section whose imported values equal the current ones is left untouched, which
 is what makes an export imported back into the same server a no-op.
 
 SCALE. Export: one settings-blob read (LRU-cached, shared by every section) and a
-few KB of JSON. Import: a file capped at 64 KB, one per guild per 30 s, then at
-most ten ``jsonb_set`` writes plus a handful of hook calls on confirm. Templates:
+few KB of JSON. Import: a file capped at MAX_BYTES, one per guild per 30 s, then at
+most one write per section plus a handful of hook calls on confirm. Templates:
 at most ``max_config_templates`` (10) rows per guild, each one capped like a file;
 save is one short transaction under a per-guild advisory lock.
 
@@ -77,12 +77,12 @@ log = logging.getLogger(__name__)
 
 FORMAT = "yasuho-config"
 VERSION = 1
-# A fully loaded export (every welcome embed text at its Discord limit, every
-# other text field full, even all of it as \u00XX escapes) is ~310 KB worst case
+# A fully loaded export (every welcome and goodbye embed text at its Discord limit,
+# every other text field full, even all of it as \u00XX escapes) is ~560 KB worst case
 # with 50 max-length gifs; tests/cogs/test_config_transfer.py pins that it fits.
 # Only a welcome GIF pool far larger than that (the UI sets no count cap) can
 # exceed it, and is then refused whole rather than silently truncated.
-MAX_BYTES = 384 * 1024
+MAX_BYTES = 640 * 1024
 MAX_NAME = 100  # Discord's channel / role name limit
 TEMPLATE_NAME_MAX = 32
 IMPORT_COOLDOWN_SECONDS = 30
@@ -227,6 +227,14 @@ def _clean_welcome(blob):
     )
 
 
+def _clean_goodbye(blob):
+    blob = blob if isinstance(blob, dict) else {}
+    kept = {key: blob.get(key) for key in ("channel_id", "enabled", "mode", "skip_removed")}
+    if "embed" in blob:
+        kept["embed"] = _clean_embed(blob["embed"])
+    return arrivals.merge_goodbye(kept)
+
+
 def _clean_arrivals(raw):
     return {
         arrivals.KEY_DM: True if raw.get(arrivals.KEY_DM) is True else None,
@@ -336,6 +344,20 @@ SECTIONS = {
                 ("embed", "fields"),
                 ("card_greeting",),
                 ("card_subtitle",),
+            ),
+        ),
+        Section(
+            "goodbye",
+            N_("Goodbye message"),
+            _clean_goodbye,
+            refs=(Ref("channel_id", "channel", (discord.ChannelType.text,), _POST),),
+            blob_key=arrivals.KEY_GOODBYE,
+            texts=(
+                ("embed", "title"),
+                ("embed", "description"),
+                ("embed", "author", "name"),
+                ("embed", "footer", "text"),
+                ("embed", "fields"),
             ),
         ),
         Section(

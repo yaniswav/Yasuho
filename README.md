@@ -19,7 +19,8 @@ You can add the bot to your server using this [invite link](https://invite.yasuh
   package (result pickers, section buttons, edit modals, your stats).
 - **Engagement 🎭** - a starboard (with a `top` leaderboard of the most-starred
   messages), reaction roles, customizable **button roles**, a full **welcome
-  embed builder**, a **Twitch live-alert builder** (embed or plain message),
+  embed builder** with goodbye messages and an optional welcome DM, a **Twitch
+  live-alert builder** (embed or plain message),
   AFK, temporary voice rooms, and avatar / banner history.
 - **Fun & tools 🎲** - games, **native Discord polls**, image commands, snipe,
   translate, wiki / lyrics, gaming profiles, reminders, and more.

@@ -42,8 +42,8 @@ PANEL_ACCENT_DEFAULT = 0x5865F2
 # What a greeting is made of (the "mode" key, also written by the web dashboard):
 # "embed" - the embed, plus the card image when "card" is on; "text" - the embed's
 # description as a plain message; "card" - the card image alone.
-MODE_EMBED = "embed"
-MODE_TEXT = "text"
+MODE_EMBED = arrivals.MODE_EMBED
+MODE_TEXT = arrivals.MODE_TEXT
 MODE_CARD = "card"
 MODES = (MODE_EMBED, MODE_TEXT, MODE_CARD)
 
@@ -122,21 +122,6 @@ def _mode_label(mode):
     }.get(mode) or _("Embed")
 
 
-def _keep_unknown(stored, config):
-    """Add to ``config`` the keys of ``stored`` it does not have, recursively.
-
-    The web dashboard writes the same blob and may know a key this version does
-    not: a panel save must hand it back, not erase it.
-    """
-
-    for key, value in stored.items():
-        if key not in config:
-            config[key] = copy.deepcopy(value)
-        elif isinstance(value, dict) and isinstance(config[key], dict):
-            _keep_unknown(value, config[key])
-    return config
-
-
 def _apply_changes(base, mine, fresh):
     """``fresh`` with what changed between ``base`` and ``mine`` applied to it.
 
@@ -177,7 +162,7 @@ def _merge_defaults(blob):
 
     Every nested container is rebuilt so the result never aliases the settings
     cache; the panel can mutate it freely. Keys nobody here knows are kept
-    (:func:`_keep_unknown`). The "embed" sub-blob is normalised by
+    (:func:`arrivals.keep_unknown`). The "embed" sub-blob is normalised by
     embed_creator.merge_embed, the shared spine for every embed-builder cog.
     """
 
@@ -200,7 +185,7 @@ def _merge_defaults(blob):
     config["card_subtitle"] = _clean_line(blob.get("card_subtitle"))
     config["card_color"] = _clean_colour(blob.get("card_color"))
     config["embed"] = embed_creator.merge_embed(blob.get("embed"))
-    return _keep_unknown(blob, config)
+    return arrivals.keep_unknown(blob, config)
 
 
 # ----------------------------------------------------------------------
@@ -298,9 +283,9 @@ class CardModal(LocaleModal):
 # Panel components
 # ----------------------------------------------------------------------
 class WelcomeChannelSelect(discord.ui.ChannelSelect):
-    """Pick the channel welcome messages are sent to."""
+    """Pick the channel welcome (or goodbye) messages are sent to."""
 
-    def __init__(self, panel):
+    def __init__(self, panel, placeholder=None):
         self.panel = panel
         defaults = []
         cid = panel.config.get("channel_id")
@@ -310,7 +295,7 @@ class WelcomeChannelSelect(discord.ui.ChannelSelect):
                 defaults = [channel]
         super().__init__(
             channel_types=[discord.ChannelType.text],
-            placeholder=_("Select the welcome channel..."),
+            placeholder=placeholder or _("Select the welcome channel..."),
             min_values=1,
             max_values=1,
             default_values=defaults,
@@ -327,17 +312,21 @@ class WelcomeChannelSelect(discord.ui.ChannelSelect):
 
 
 class WelcomeModeSelect(discord.ui.Select):
-    """Pick what the greeting is made of: the embed, plain text or the card."""
+    """Pick what the greeting is made of: the embed, plain text or the card.
 
-    def __init__(self, panel):
+    The goodbye panel offers its own modes: ``descriptions``, by mode.
+    """
+
+    def __init__(self, panel, descriptions=None):
         self.panel = panel
-        descriptions = {
+        placeholder = _("Message style") if descriptions else _("Greeting style")
+        descriptions = descriptions or {
             MODE_EMBED: _("The embed, with the card image when Card is on"),
             MODE_TEXT: _("The embed's description as a plain message, no image"),
             MODE_CARD: _("The card image on its own"),
         }
         super().__init__(
-            placeholder=_("Greeting style"),
+            placeholder=placeholder,
             min_values=1,
             max_values=1,
             options=[
@@ -347,7 +336,7 @@ class WelcomeModeSelect(discord.ui.Select):
                     description=descriptions[mode],
                     default=mode == panel.config.get("mode"),
                 )
-                for mode in MODES
+                for mode in descriptions
             ],
         )
 
@@ -639,6 +628,10 @@ class WelcomePanel(AuthorLayoutView):
     and ``asset_hint`` feed the shared modals' input placeholders.
     """
 
+    # Read by the embed_creator modals via getattr.
+    placeholder_hint = PLACEHOLDER_HINT
+    asset_hint = ASSET_HINT
+
     def __init__(self, cog, guild, author_id, config, timeout=180, *, base=None):
         super().__init__(author_id, timeout=timeout)
         self.cog = cog
@@ -647,9 +640,6 @@ class WelcomePanel(AuthorLayoutView):
         # The config as last read or saved: what differs from it is this panel's own
         # change. Like ``config``, the same dict follows every rebuilt panel.
         self.base = copy.deepcopy(config) if base is None else base
-        # Read by the embed_creator modals via getattr.
-        self.placeholder_hint = PLACEHOLDER_HINT
-        self.asset_hint = ASSET_HINT
         self._build()
 
     # -- embed_creator.EmbedEditorHost contract -------------------------
@@ -768,7 +758,7 @@ class WelcomePanel(AuthorLayoutView):
                 ).format(placeholders=PLACEHOLDER_HINT)
                 + "\n-# "
                 + _("See also: {commands}").format(
-                    commands="`/welcome dm`, `/welcome burst`"
+                    commands="`/welcome goodbye`, `/welcome dm`, `/welcome burst`"
                 )
             )
         )
@@ -777,7 +767,7 @@ class WelcomePanel(AuthorLayoutView):
     async def _rerender(self, interaction):
         """Rebuild a fresh panel from current config and show it in place."""
 
-        new = WelcomePanel(
+        new = type(self)(
             self.cog, self.guild, self.author_id, self.config, base=self.base
         )
         new.message = self.message
@@ -789,7 +779,7 @@ class WelcomePanel(AuthorLayoutView):
 
         if self.message is None:
             return
-        new = WelcomePanel(
+        new = type(self)(
             self.cog, self.guild, self.author_id, self.config, base=self.base
         )
         new.message = self.message
@@ -810,12 +800,12 @@ class WelcomeStatusView(LocaleLayoutView):
     """Single-page Components V2 card: the current welcome configuration for a
     guild (read-only, no controls)."""
 
-    def __init__(self, guild, config, *, dm=False, burst_pause=False, timeout=180):
+    def __init__(self, guild, config, *, goodbye=None, dm=False, burst_pause=False, timeout=180):
         super().__init__(timeout=timeout)
         self.message = None
-        self._build(guild, config, dm, burst_pause)
+        self._build(guild, config, goodbye or {}, dm, burst_pause)
 
-    def _build(self, guild, config, dm, burst_pause):
+    def _build(self, guild, config, goodbye, dm, burst_pause):
         embed_cfg = config.get("embed") or {}
         enabled = bool(config.get("enabled"))
         colour = embed_cfg.get("color")
@@ -872,10 +862,17 @@ class WelcomeStatusView(LocaleLayoutView):
                 "**" + _("Embed") + "**\n" + embed_creator.summarise(embed_cfg)
             )
         )
+        goodbye_value = _("Off")
+        if goodbye.get("enabled"):
+            goodbye_cid = goodbye.get("channel_id")
+            goodbye_value = f"<#{goodbye_cid}>" if goodbye_cid else _("*Not set.*")
         container.add_item(discord.ui.Separator())
         container.add_item(
             discord.ui.TextDisplay(
+                "**{goodbye}:** {goodbye_value}\n"
                 "**{dm}:** {dm_value}   **{burst}:** {burst_value}".format(
+                    goodbye=_("Goodbye message"),
+                    goodbye_value=goodbye_value,
                     dm=_("Welcome DM"),
                     dm_value=_("On") if dm else _("Off"),
                     burst=_("Pause during a burst of joins"),
@@ -896,10 +893,42 @@ class WelcomeStatusView(LocaleLayoutView):
 # ----------------------------------------------------------------------
 # Cog
 # ----------------------------------------------------------------------
-class Welcome(commands.Cog):
+class PanelStore:
+    """The save of a panel's config, for a cog with ``get_config`` and ``save``."""
+
+    def __init__(self):
+        # guild_id -> asyncio.Lock: one read-merge-write at a time per guild.
+        self._save_locks = {}
+
+    async def save_changes(self, guild_id, base, config):
+        """Save what changed from ``base`` to ``config`` over the stored blob.
+
+        The row is read again first, past the cache: a panel stays open for minutes,
+        and the web dashboard may have saved in the meantime. Both dicts are updated
+        in place to what is now stored.
+        """
+
+        async with self._save_locks.setdefault(guild_id, asyncio.Lock()):
+            mine = copy.deepcopy(config)
+            settings.invalidate_guild(guild_id)
+            merged = _apply_changes(base, mine, await self.get_config(guild_id))
+            fields = merged["embed"]["fields"]
+            merged["embed"]["fields"] = fields[: embed_creator.LIMIT_FIELDS]
+            await self.save(guild_id, merged)
+            # Another control of the panel may have changed ``config`` meanwhile: its
+            # change stays, for its own save.
+            current = _apply_changes(mine, copy.deepcopy(config), copy.deepcopy(merged))
+            base.clear()
+            base.update(copy.deepcopy(merged))
+            config.clear()
+            config.update(current)
+
+
+class Welcome(PanelStore, commands.Cog):
     """Greet new members with a configurable embed, card, and GIF pool."""
 
     def __init__(self, bot):
+        super().__init__()
         self.bot = bot
         # Guilds already confirmed to have no legacy ``welcome`` row, so the
         # lookup below is never repeated for them - same shape as the
@@ -911,8 +940,6 @@ class Welcome(commands.Cog):
         # Process-local and re-probed once per restart, which is fine: a
         # legacy table is migration-only and nothing still writes to it.
         self._no_legacy_row = set()
-        # guild_id -> asyncio.Lock: one read-merge-write at a time per guild.
-        self._save_locks = {}
         self.joins = arrivals.Burst()
         self._dm_turn = asyncio.Lock()
         self._dm_waiting = 0
@@ -959,29 +986,6 @@ class Welcome(commands.Cog):
         """Whether one of the on/off keys of arrivals.py is on."""
 
         return await settings.get_guild(self.bot.db_pool, guild_id, key, None) is True
-
-    async def save_changes(self, guild_id, base, config):
-        """Save what changed from ``base`` to ``config`` over the stored blob.
-
-        The row is read again first, past the cache: a panel stays open for minutes,
-        and the web dashboard may have saved in the meantime. Both dicts are updated
-        in place to what is now stored.
-        """
-
-        async with self._save_locks.setdefault(guild_id, asyncio.Lock()):
-            mine = copy.deepcopy(config)
-            settings.invalidate_guild(guild_id)
-            merged = _apply_changes(base, mine, await self.get_config(guild_id))
-            fields = merged["embed"]["fields"]
-            merged["embed"]["fields"] = fields[: embed_creator.LIMIT_FIELDS]
-            await self.save(guild_id, merged)
-            # Another control of the panel may have changed ``config`` meanwhile: its
-            # change stays, for its own save.
-            current = _apply_changes(mine, copy.deepcopy(config), copy.deepcopy(merged))
-            base.clear()
-            base.update(copy.deepcopy(merged))
-            config.clear()
-            config.update(current)
 
     # -- placeholder + embed building -----------------------------------
     def _substitution(self, member):
@@ -1220,6 +1224,7 @@ class Welcome(commands.Cog):
         view = WelcomeStatusView(
             ctx.guild,
             config,
+            goodbye=await arrivals.load_goodbye(self.bot.db_pool, ctx.guild.id),
             dm=await self._setting(ctx.guild.id, arrivals.KEY_DM),
             burst_pause=await self._setting(ctx.guild.id, arrivals.KEY_BURST_PAUSE),
         )
@@ -1249,6 +1254,14 @@ class Welcome(commands.Cog):
         await ctx.defer()
         async with ctx.typing():
             await ctx.send(**await self.build_greeting(config, ctx.author))
+
+    @welcome.command(name="goodbye")
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    async def welcome_goodbye(self, ctx):
+        """Open the goodbye panel: the message posted when a member leaves."""
+
+        await self.bot.get_cog("Goodbye").open_panel(ctx)
 
     @welcome.command(name="dm")
     @commands.guild_only()

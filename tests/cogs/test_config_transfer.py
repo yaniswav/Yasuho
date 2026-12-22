@@ -894,6 +894,7 @@ def _maximal_export():
                 "card_greeting": worst * 200, "card_subtitle": worst * 200, "card_color": "#FFFFFF",
                 "embed": embed,
             },
+            "goodbye": {"channel_id": ref, "enabled": True, "mode": "embed", "skip_removed": True, "embed": embed},
             "arrivals": {"welcome_dm": True, "welcome_dm_message": worst * 1500, "welcome_burst_pause": True},
             "tickets": {tickets_config.KEY_PANEL_MESSAGE: worst * tickets_config.MAX_PANEL_MESSAGE_LENGTH,
                         tickets_config.KEY_SUPPORT_ROLE: ref, tickets_config.KEY_LOG_CHANNEL: ref},
