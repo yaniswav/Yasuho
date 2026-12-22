@@ -14,6 +14,42 @@ from tools.time import human_timedelta
 
 log = logging.getLogger(__name__)
 
+# Request exactly what Yasuho's features use, never Administrator (a
+# blanket admin invite is a trust red flag and far more than she needs).
+INVITE_PERMISSIONS = discord.Permissions(
+    view_channel=True,
+    send_messages=True,
+    send_messages_in_threads=True,
+    embed_links=True,
+    attach_files=True,
+    read_message_history=True,
+    add_reactions=True,
+    external_emojis=True,
+    use_application_commands=True,
+    # The mute role denies it, and a bot can only deny what it holds.
+    send_tts_messages=True,
+    # ?poll posts a native Discord poll.
+    send_polls=True,
+    # Alerts and announcements may ping a role that is not mentionable.
+    mention_everyone=True,
+    # Tells a kick from a leave in the goodbye message.
+    view_audit_log=True,
+    manage_messages=True,
+    manage_roles=True,
+    manage_channels=True,
+    # Tickets run in private threads; /ticket setup refuses without these.
+    create_public_threads=True,
+    create_private_threads=True,
+    manage_threads=True,
+    kick_members=True,
+    ban_members=True,
+    moderate_members=True,
+    manage_guild=True,
+    connect=True,
+    speak=True,
+    move_members=True,
+)
+
 
 class Extras(commands.Cog):
     """Miscellaneous utility commands that need no database or external services."""
@@ -195,34 +231,7 @@ class Extras(commands.Cog):
     async def invite(self, ctx):
         """Get an invite link to add the bot to your server."""
 
-        # Request exactly what Yasuho's features use, never Administrator (a
-        # blanket admin invite is a trust red flag and far more than she needs).
-        perms = discord.Permissions(
-            view_channel=True,
-            send_messages=True,
-            send_messages_in_threads=True,
-            embed_links=True,
-            attach_files=True,
-            read_message_history=True,
-            add_reactions=True,
-            external_emojis=True,
-            use_application_commands=True,
-            manage_messages=True,
-            manage_roles=True,
-            manage_channels=True,
-            # Tickets run in private threads; /ticket setup refuses without these.
-            create_public_threads=True,
-            create_private_threads=True,
-            manage_threads=True,
-            kick_members=True,
-            ban_members=True,
-            moderate_members=True,
-            manage_guild=True,
-            connect=True,
-            speak=True,
-            move_members=True,
-        )
-        url = discord.utils.oauth_url(self.bot.user.id, permissions=perms)
+        url = discord.utils.oauth_url(self.bot.user.id, permissions=INVITE_PERMISSIONS)
         embed = discord.Embed(
             title=_("Invite me"),
             description=_("[Click here to invite me]({url})").format(url=url),
