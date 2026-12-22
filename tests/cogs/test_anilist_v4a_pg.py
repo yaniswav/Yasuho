@@ -92,3 +92,32 @@ async def test_guild_purge_deletes_both_tables(pool):
     for name in ("anilist_airing_roles", "anilist_watchalongs"):
         await pool.execute(queries[name], G)
         assert await pool.fetchval(f"SELECT count(*) FROM {name}") == 0
+
+
+async def test_tracked_title_goes_by_id_only_and_clear_stays_in_its_server(pool):
+    for guild_id in (G, G + 1):
+        await pool.execute(
+            "INSERT INTO anilist_feeds (guild_id, channel_id) VALUES ($1, 1)", guild_id
+        )
+    # "86" is both the title of one anime and the id of another.
+    await pool.executemany(
+        "INSERT INTO anilist_channel_subs (guild_id, channel_id, media_id, media_type, title) "
+        "VALUES ($1, $2, $3, $4, $5)",
+        [
+            (G, 1, 20, "ANIME", "86"),
+            (G, 1, 86, "ANIME", None),
+            (G, 1, 30, "MANGA", "A manga"),
+            (G + 1, 1, 40, "ANIME", "Elsewhere"),
+        ],
+    )
+    assert await airing_roles.tracked_title(pool, G, 20) == "86"
+    assert await airing_roles.tracked_title(pool, G, 86) == "86"  # no title: the id
+    for media_id in (30, 40, 50):
+        assert await airing_roles.tracked_title(pool, G, media_id) is None
+    await pool.execute("UPDATE anilist_channel_subs SET title = 'Named' WHERE media_id = 86")
+    assert await airing_roles.tracked_title(pool, G, 86) == "Named"
+
+    for guild_id in (G, G + 1):
+        await airing_roles.set_role(pool, guild_id, 20, 10, "86", 5)
+    await airing_roles.clear_role(pool, G, 20)
+    assert await pool.fetchval("SELECT guild_id FROM anilist_airing_roles") == G + 1

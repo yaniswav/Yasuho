@@ -4654,6 +4654,7 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
         # Can make the bot ping a role (cogs/system/dashboard_announcement_actions.py).
         "announcement_create",
         "announcement_update",
+        "anilist_pingrole_set",  # cogs/system/dashboard_anilist_actions.py
         # Create, delete and rename real channels.
         "autoroom_hub_create",
         "autoroom_hub_delete",

@@ -128,6 +128,16 @@ async def set_role(pool, guild_id, media_id, role_id, title, limit):
     return str(status).endswith(" 1")
 
 
+async def clear_role(pool, guild_id, media_id):
+    """Drop a title's mapping, tracked or not. A title without one is a no-op."""
+
+    await pool.execute(
+        "DELETE FROM anilist_airing_roles WHERE guild_id = $1 AND media_id = $2;",
+        guild_id,
+        media_id,
+    )
+
+
 async def load_roles_for_guilds(pool, guild_ids):
     """All role rows of the given guilds (archival needs the whole guild set)."""
 
@@ -165,6 +175,22 @@ async def find_tracked_title(pool, guild_id, text):
         (text or "").strip(),
     )
     return None if row is None else (row["media_id"], row["title"])
+
+
+async def tracked_title(pool, guild_id, media_id):
+    """The stored title of an anime this server tracks, by id only, else ``None``.
+
+    :func:`find_tracked_title` also matches titles, and some are numbers ("86").
+    """
+
+    # A title can be missing there; a mapping needs one, so the id stands in.
+    return await pool.fetchval(
+        "SELECT COALESCE(title, media_id::text) FROM anilist_channel_subs "
+        "WHERE guild_id = $1 AND media_type = 'ANIME' AND media_id = $2 "
+        "ORDER BY title NULLS LAST LIMIT 1;",
+        guild_id,
+        media_id,
+    )
 
 
 async def tracked_title_choices(pool, guild_id, current):

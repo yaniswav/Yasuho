@@ -94,7 +94,7 @@ defend itself against.
 The same resolved actor gates the autoroom kinds, which create, delete and rename
 real channels: Manage Channels, the permission ``/autoroom`` asks for
 (:func:`_autoroom_gate`, refused as ``actor_missing_manage_channels``). And the
-music kinds and the "Send a test" kinds, which need Manage Server
+music, AniList ping role and "Send a test" kinds, which need Manage Server
 (``actor_missing_manage_guild``).
 
 FAIL CLOSED, always. ``requested_by`` is nullable in the schema (it predates this
@@ -257,6 +257,8 @@ import asyncpg
 import discord
 from discord.ext import commands
 
+from cogs.system.dashboard_anilist_actions import ACTOR_KINDS as _ANILIST_ACTOR_KINDS
+from cogs.system.dashboard_anilist_actions import EXECUTORS as _ANILIST_EXECUTORS
 from cogs.system.dashboard_announcement_actions import (
     ACTOR_KINDS as _ANNOUNCEMENT_ACTOR_KINDS,
 )
@@ -2058,6 +2060,8 @@ _EXECUTORS = {
     **_ANNOUNCEMENT_EXECUTORS,
     # Server card background upload/clear (cogs/system/dashboard_card_actions.py).
     **_CARD_EXECUTORS,
+    # The role pinged for a tracked anime (cogs/system/dashboard_anilist_actions.py).
+    **_ANILIST_EXECUTORS,
     # "Send a test" (cogs/system/dashboard_test_actions.py).
     **_TEST_EXECUTORS,
     "event_reminders_reconcile": _exec_event_reminders_reconcile,
@@ -2117,6 +2121,8 @@ _ACTOR_KINDS = frozenset(
     }
     # Announcements can make the bot ping a role: the actor must be able to.
     | _ANNOUNCEMENT_ACTOR_KINDS
+    # So can the role of a tracked anime.
+    | _ANILIST_ACTOR_KINDS
     # The live player and its settings: the actor must still have Manage Server.
     | _MUSIC_ACTOR_KINDS
     # A public test message: the actor must still have Manage Server.
