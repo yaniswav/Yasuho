@@ -4,6 +4,7 @@ import discord
 from discord.ext import commands
 
 from cogs.moderation import modactions
+from tools import i18n
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.paginator import Paginator, paginate_lines
@@ -29,6 +30,61 @@ class Blacklist(commands.Cog):
     async def cog_check(self, ctx):
         return await self.bot.is_owner(ctx.author)
 
+    async def _find_memberships(self, user):
+        """The guilds ``user`` is in, and whether the bot can ban them in one.
+
+        Returns ``(guild_ids, bannable)``. Members are not chunked at startup,
+        so a cache miss proves nothing in a guild that is not fully cached and
+        costs one fetch there. A guild that cannot answer is not counted.
+        """
+        # Local import: events.py imports this module at its top.
+        from cogs.system.events import _ban_can_succeed
+
+        guild_ids = set()
+        bannable = False
+        for g in self.bot.guilds:
+            member = g.get_member(user.id)
+            if member is None and not g.chunked:
+                try:
+                    member = await g.fetch_member(user.id)
+                except discord.NotFound:
+                    pass
+                except Exception:
+                    log.warning(
+                        "Could not check whether %s is in %s", user, g, exc_info=True
+                    )
+            if member is None:
+                continue
+            guild_ids.add(g.id)
+            bannable = bannable or _ban_can_succeed(member)
+        return guild_ids, bannable
+
+    async def _send_notice(self, user):
+        """DM ``user`` that they are blacklisted; the message, or None.
+
+        Rendered in their own language: the command runs in the owner's. Never
+        raises, the bans come next.
+        """
+        loc = i18n.DEFAULT_LOCALE
+        try:
+            loc = await i18n.resolve_locale(self.bot, user_id=user.id)
+        except Exception:
+            log.warning("Locale lookup failed for blacklisted user %s", user.id)
+        with i18n.locale(loc):
+            # Same text as the join path (cogs/system/events.py).
+            text = _(
+                "You are blacklisted from bot. You can ask to be "
+                "unblacklisted by send a message to "
+                "<@228895251576782858>"
+            )
+        try:
+            return await user.send(text)
+        except discord.Forbidden:
+            pass  # closed DMs
+        except Exception:
+            log.warning("Failed to DM blacklisted user %s", user.id, exc_info=True)
+        return None
+
     @commands.hybrid_group(name="blacklist", aliases=["bl"])
     async def blacklist(self, ctx):
         """Manage the bot-wide blacklist: add, remove, list."""
@@ -53,19 +109,41 @@ class Blacklist(commands.Cog):
         # the set the rebind discards - and this one un-bans nobody, it just
         # stops refusing them.
         async with self.bot.eager_cache_lock:
+            already_blacklisted = user.id in self.bot.blacklist
             await self.bot.db_pool.execute(query, user.id)
             self.bot.blacklist.add(user.id)
         await ctx.send(_("{user} blacklisted.").format(user=user))
 
+        # Once banned the user usually shares no guild with the bot, so Discord
+        # refuses the DM: send it first, and take it back below if no ban landed
+        # in a guild they are in.
+        dm = None
+        member_guild_ids = set()
+        if not already_blacklisted and not user.bot:
+            member_guild_ids, bannable = await self._find_memberships(user)
+            if bannable:
+                dm = await self._send_notice(user)
+
+        banned_as_member = False
         for g in self.bot.guilds:
             try:
                 await g.ban(user, reason=BLACKLIST_BAN_REASON)
             except Exception:
                 log.exception("Failed to ban %s in %s", user, g)
                 continue
+            if g.id in member_guild_ids:
+                banned_as_member = True
             # An already banned user is a no-op ban: an older tempban expiry
             # would otherwise still lift the blacklist ban.
             await modactions.cancel_tempban_timers(self.bot.db_pool, g.id, user.id)
+
+        if dm is not None and not banned_as_member:
+            try:
+                await dm.delete()
+            except Exception:
+                log.warning(
+                    "Failed to take back the blacklist DM of %s", user.id, exc_info=True
+                )
 
     @blacklist.command(name="remove")
     @discord.app_commands.describe(user="The user to remove from the blacklist.")

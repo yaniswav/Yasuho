@@ -81,9 +81,13 @@ async def test_blacklist_remove_keeps_bans_issued_by_server_moderators():
 async def test_blacklist_add_bans_with_the_reason_remove_matches():
     class _BanGuild:
         id = 7
+        chunked = True
 
         def __init__(self):
             self.bans = []
+
+        def get_member(self, _user_id):
+            return None
 
         async def ban(self, user, *, reason=None):
             self.bans.append(reason)
@@ -93,7 +97,7 @@ async def test_blacklist_add_bans_with_the_reason_remove_matches():
     bot.blacklist = set()
     cog = blacklist.Blacklist(bot)
     await blacklist.Blacklist.blacklist_add.callback(
-        cog, _Context(), types.SimpleNamespace(id=20)
+        cog, _Context(), types.SimpleNamespace(id=20, bot=False)
     )
 
     assert guild.bans == [blacklist.BLACKLIST_BAN_REASON]
