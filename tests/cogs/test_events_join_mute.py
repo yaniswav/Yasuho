@@ -43,6 +43,7 @@ class _Guild:
 class _Member:
     def __init__(self, guild, member_id=7):
         self.id = member_id
+        self.bot = False
         self.guild = guild
         self.added_roles = []
 

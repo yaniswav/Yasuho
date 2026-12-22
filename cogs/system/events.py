@@ -6,12 +6,22 @@ from discord.ext import commands, tasks
 
 from cogs.moderation import mute_perms
 from cogs.moderation.blacklist import BLACKLIST_JOIN_BAN_REASON
-from tools import botstats_growth, retention, role_audit
+from tools import botstats_growth, retention, role_audit, settings
 from tools.i18n import _
 
 log = logging.getLogger(__name__)
 
 status = cycle(["@Yasuho help", "https://yasuho.xyz"])
+
+
+# guild_settings key, written by the web dashboard: true = the auto-role is for
+# people only. Absent, or anything but true, means bots receive it too.
+AUTOROLE_SKIP_BOTS_KEY = "autorole_skip_bots"
+
+
+async def autorole_skips_bots(pool, guild_id) -> bool:
+    """Whether this server keeps its auto-role from bots."""
+    return await settings.get_guild(pool, guild_id, AUTOROLE_SKIP_BOTS_KEY) is True
 
 
 def _ban_can_succeed(member) -> bool:
@@ -193,10 +203,19 @@ class Events(commands.Cog):
             if role and not role_audit.refuse_dangerous_role(
                 role, surface=role_audit.SURFACE_AUTOROLE, guild_id=guild_id
             ):
-                try:
-                    await member.add_roles(role)
-                except discord.HTTPException:
-                    pass
+                skip = False
+                if member.bot:  # only a bot's join pays this read
+                    try:
+                        skip = await autorole_skips_bots(pool, guild_id)
+                    except Exception:
+                        # Unreadable counts as the default, and must not cost the
+                        # re-mute below.
+                        log.exception("Failed to read the auto-role bot setting")
+                if not skip:
+                    try:
+                        await member.add_roles(role)
+                    except discord.HTTPException:
+                        pass
 
         # Re-apply the mute role to evaders who left while muted and rejoined.
         # The eager cache is consulted FIRST, exactly like the autorole above: a

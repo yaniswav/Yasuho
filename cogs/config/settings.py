@@ -4,6 +4,7 @@ import discord
 from discord.ext import commands
 
 from cogs.config import config_transfer
+from cogs.system.events import autorole_skips_bots
 from tools import db, modchecks, role_audit, settings
 from tools.formats import random_colour
 from tools.i18n import N_, _
@@ -514,6 +515,11 @@ class Settings(commands.Cog):
                 title=_("Auto-role"), colour=random_colour()
             )
             embed.add_field(name=_("Current auto-role"), value=f"<@&{role}>")
+            skips = await autorole_skips_bots(self.bot.db_pool, ctx.guild.id)
+            embed.add_field(
+                name=_("Bots"),
+                value=_("Never receive it") if skips else _("Receive it too"),
+            )
             await ctx.send(embed=embed)
 
         else:

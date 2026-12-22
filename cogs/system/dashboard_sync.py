@@ -282,7 +282,12 @@ async def _invalidate_prefix(bot, gid):
 
 
 async def _invalidate_autorole(bot, gid):
-    """Mirror ``settings.py`` autorole set/remove: ``bot.autoroles[gid]`` / pop."""
+    """Mirror ``settings.py`` autorole set/remove: ``bot.autoroles[gid]`` / pop.
+
+    The settings blob goes too: the dashboard saves the ``autorole_skip_bots`` key
+    (``cogs/system/events.py``) with the role, and it is served from that LRU.
+    """
+    settings.invalidate_guild(gid)
     await _refresh_eager_entry(
         bot, "autoroles", "SELECT role_id FROM autorole WHERE guild_id = $1", gid
     )
