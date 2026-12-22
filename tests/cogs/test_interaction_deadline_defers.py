@@ -369,6 +369,7 @@ async def test_welcome_test_defers_before_rendering_the_card(log):
         _compose=lambda config, member: ("hello", object()),
         _render_card_file=_render,
     )
+    cog.build_greeting = types.MethodType(Welcome.build_greeting, cog)
     ctx = _Ctx(log)
 
     await Welcome.welcome_test.callback(cog, ctx)
@@ -389,6 +390,7 @@ async def test_welcome_test_still_defers_when_the_card_is_off(log):
         _compose=lambda config, member: (None, object()),
         _render_card_file=None,
     )
+    cog.build_greeting = types.MethodType(Welcome.build_greeting, cog)
     ctx = _Ctx(log)
 
     await Welcome.welcome_test.callback(cog, ctx)
