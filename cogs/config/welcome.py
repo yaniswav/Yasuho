@@ -1,3 +1,5 @@
+import asyncio
+import copy
 import dataclasses
 import logging
 import random
@@ -80,13 +82,63 @@ def _clean_colour(value):
     return None if accent is None else "#{:06X}".format(accent)
 
 
+def _keep_unknown(stored, config):
+    """Add to ``config`` the keys of ``stored`` it does not have, recursively.
+
+    The web dashboard writes the same blob and may know a key this version does
+    not: a panel save must hand it back, not erase it.
+    """
+
+    for key, value in stored.items():
+        if key not in config:
+            config[key] = copy.deepcopy(value)
+        elif isinstance(value, dict) and isinstance(config[key], dict):
+            _keep_unknown(value, config[key])
+    return config
+
+
+def _apply_changes(base, mine, fresh):
+    """``fresh`` with what changed between ``base`` and ``mine`` applied to it.
+
+    Dicts are taken key by key and lists by the items added and removed, so two
+    people editing different things both keep their work. A single value both of
+    them changed goes to ``mine``. Pure.
+    """
+
+    if mine == base:
+        return fresh
+    if fresh == base:
+        return mine
+    if all(isinstance(side, dict) for side in (base, mine, fresh)):
+        changed = [key for key in mine if key not in base or mine[key] != base[key]]
+        return {
+            **fresh,
+            **{
+                key: _apply_changes(base.get(key), mine[key], fresh.get(key))
+                for key in changed
+            },
+        }
+    if all(isinstance(side, list) for side in (base, mine, fresh)):
+        merged, added, removed = list(fresh), [], list(base)
+        for item in mine:
+            if item in removed:
+                removed.remove(item)
+            else:
+                added.append(item)
+        for item in removed:
+            if item in merged:
+                merged.remove(item)
+        return merged + added
+    return mine
+
+
 def _merge_defaults(blob):
     """Return a fresh config merged over the defaults (fills missing keys).
 
     Every nested container is rebuilt so the result never aliases the settings
-    cache; the panel can mutate it freely and persist with one set_guild call.
-    The "embed" sub-blob is normalised by embed_creator.merge_embed, the shared
-    spine for every embed-builder cog.
+    cache; the panel can mutate it freely. Keys nobody here knows are kept
+    (:func:`_keep_unknown`). The "embed" sub-blob is normalised by
+    embed_creator.merge_embed, the shared spine for every embed-builder cog.
     """
 
     config = _default_config()
@@ -106,7 +158,7 @@ def _merge_defaults(blob):
     config["card_subtitle"] = _clean_line(blob.get("card_subtitle"))
     config["card_color"] = _clean_colour(blob.get("card_color"))
     config["embed"] = embed_creator.merge_embed(blob.get("embed"))
-    return config
+    return _keep_unknown(blob, config)
 
 
 # ----------------------------------------------------------------------
@@ -135,9 +187,7 @@ class AddGifModal(LocaleModal):
                 )
             gifs = self.manage_view.config.setdefault("gifs", [])
             gifs.append(url)
-            await self.manage_view.cog.save(
-                self.manage_view.guild.id, self.manage_view.config
-            )
+            await self.manage_view.panel.save()
             await self.manage_view.refresh(interaction)
         except Exception:
             log.exception("Welcome add-GIF modal failed")
@@ -187,7 +237,7 @@ class CardModal(LocaleModal):
             config["card_subtitle"] = _clean_line(self.subtitle_field.value)
             if not raw or colour is not None:
                 config["card_color"] = colour
-            await self.panel.cog.save(self.panel.guild.id, config)
+            await self.panel.save()
             if raw and colour is None:
                 return await interaction.response.send_message(
                     _(
@@ -227,7 +277,7 @@ class WelcomeChannelSelect(discord.ui.ChannelSelect):
     async def callback(self, interaction):
         try:
             self.panel.config["channel_id"] = self.values[0].id
-            await self.panel.cog.save(self.panel.guild.id, self.panel.config)
+            await self.panel.save()
             await self.panel._rerender(interaction)
         except Exception:
             log.exception("Welcome channel select failed")
@@ -255,7 +305,7 @@ class _ToggleButton(discord.ui.Button):
             self.panel.config[self.key] = not bool(
                 self.panel.config.get(self.key)
             )
-            await self.panel.cog.save(self.panel.guild.id, self.panel.config)
+            await self.panel.save()
             await self.panel._rerender(interaction)
         except Exception:
             log.exception("Welcome toggle button failed")
@@ -350,7 +400,7 @@ class _EnableButton(discord.ui.Button):
             self.panel.config["enabled"] = not bool(
                 self.panel.config.get("enabled")
             )
-            await self.panel.cog.save(self.panel.guild.id, self.panel.config)
+            await self.panel.save()
             await self.panel._rerender(interaction)
         except Exception:
             log.exception("Welcome enable button failed")
@@ -363,9 +413,11 @@ class _EnableButton(discord.ui.Button):
 class RemoveGifSelect(discord.ui.Select):
     def __init__(self, manage_view):
         self.manage_view = manage_view
-        gifs = manage_view.config.get("gifs") or []
+        # The pool as listed here: a save can bring in GIFs added from the web
+        # dashboard, so the choice is resolved against this list, not the live one.
+        self.shown = list((manage_view.config.get("gifs") or [])[:25])
         options = []
-        for index, url in enumerate(gifs[:25]):
+        for index, url in enumerate(self.shown):
             name = url.rsplit("/", 1)[-1] or url
             options.append(
                 discord.SelectOption(
@@ -383,14 +435,11 @@ class RemoveGifSelect(discord.ui.Select):
 
     async def callback(self, interaction):
         try:
-            index = int(self.values[0])
+            url = self.shown[int(self.values[0])]
             gifs = self.manage_view.config.get("gifs") or []
-            if 0 <= index < len(gifs):
-                gifs.pop(index)
-                self.manage_view.config["gifs"] = gifs
-                await self.manage_view.cog.save(
-                    self.manage_view.guild.id, self.manage_view.config
-                )
+            if url in gifs:
+                gifs.remove(url)
+                await self.manage_view.panel.save()
             await self.manage_view.refresh(interaction)
         except Exception:
             log.exception("Welcome remove-GIF select failed")
@@ -512,11 +561,14 @@ class WelcomePanel(AuthorLayoutView):
     and ``asset_hint`` feed the shared modals' input placeholders.
     """
 
-    def __init__(self, cog, guild, author_id, config, timeout=180):
+    def __init__(self, cog, guild, author_id, config, timeout=180, *, base=None):
         super().__init__(author_id, timeout=timeout)
         self.cog = cog
         self.guild = guild
         self.config = config
+        # The config as last read or saved: what differs from it is this panel's own
+        # change. Like ``config``, the same dict follows every rebuilt panel.
+        self.base = copy.deepcopy(config) if base is None else base
         # Read by the embed_creator modals via getattr.
         self.placeholder_hint = PLACEHOLDER_HINT
         self.asset_hint = ASSET_HINT
@@ -536,8 +588,13 @@ class WelcomePanel(AuthorLayoutView):
         mutate embed_config; mirrors the channel/toggle save + refresh flow.
         """
 
-        await self.cog.save(self.guild.id, self.config)
+        await self.save()
         await self._rerender(interaction)
+
+    async def save(self):
+        """Save this panel's changes over whatever is stored now."""
+
+        await self.cog.save_changes(self.guild.id, self.base, self.config)
 
     def _build(self):
         """(Re)assemble the layout from the current config."""
@@ -631,7 +688,9 @@ class WelcomePanel(AuthorLayoutView):
     async def _rerender(self, interaction):
         """Rebuild a fresh panel from current config and show it in place."""
 
-        new = WelcomePanel(self.cog, self.guild, self.author_id, self.config)
+        new = WelcomePanel(
+            self.cog, self.guild, self.author_id, self.config, base=self.base
+        )
         new.message = self.message
         self.stop()
         await _refresh_layout(interaction, self.message, new)
@@ -641,7 +700,9 @@ class WelcomePanel(AuthorLayoutView):
 
         if self.message is None:
             return
-        new = WelcomePanel(self.cog, self.guild, self.author_id, self.config)
+        new = WelcomePanel(
+            self.cog, self.guild, self.author_id, self.config, base=self.base
+        )
         new.message = self.message
         self.stop()
         try:
@@ -746,6 +807,8 @@ class Welcome(commands.Cog):
         # Process-local and re-probed once per restart, which is fine: a
         # legacy table is migration-only and nothing still writes to it.
         self._no_legacy_row = set()
+        # guild_id -> asyncio.Lock: one read-merge-write at a time per guild.
+        self._save_locks = {}
 
     # -- config storage (single JSONB blob per guild) -------------------
     async def get_config(self, guild_id):
@@ -783,6 +846,29 @@ class Welcome(commands.Cog):
 
     async def save(self, guild_id, config):
         await settings.set_guild(self.bot.db_pool, guild_id, "welcome", config)
+
+    async def save_changes(self, guild_id, base, config):
+        """Save what changed from ``base`` to ``config`` over the stored blob.
+
+        The row is read again first, past the cache: a panel stays open for minutes,
+        and the web dashboard may have saved in the meantime. Both dicts are updated
+        in place to what is now stored.
+        """
+
+        async with self._save_locks.setdefault(guild_id, asyncio.Lock()):
+            mine = copy.deepcopy(config)
+            settings.invalidate_guild(guild_id)
+            merged = _apply_changes(base, mine, await self.get_config(guild_id))
+            fields = merged["embed"]["fields"]
+            merged["embed"]["fields"] = fields[: embed_creator.LIMIT_FIELDS]
+            await self.save(guild_id, merged)
+            # Another control of the panel may have changed ``config`` meanwhile: its
+            # change stays, for its own save.
+            current = _apply_changes(mine, copy.deepcopy(config), copy.deepcopy(merged))
+            base.clear()
+            base.update(copy.deepcopy(merged))
+            config.clear()
+            config.update(current)
 
     # -- placeholder + embed building -----------------------------------
     def _substitution(self, member):
@@ -941,10 +1027,11 @@ class Welcome(commands.Cog):
         """
 
         config = await self.get_config(ctx.guild.id)
+        base = copy.deepcopy(config)
         config["channel_id"] = channel.id
         config["enabled"] = True
         config["embed"]["description"] = message
-        await self.save(ctx.guild.id, config)
+        await self.save_changes(ctx.guild.id, base, config)
 
         embed = discord.Embed(title=_("Welcome message"), colour=random_colour())
         embed.add_field(name=_("Channel"), value=channel.mention, inline=False)
@@ -963,8 +1050,9 @@ class Welcome(commands.Cog):
         """Disable the welcome message for your guild."""
 
         config = await self.get_config(ctx.guild.id)
+        base = copy.deepcopy(config)
         config["enabled"] = False
-        await self.save(ctx.guild.id, config)
+        await self.save_changes(ctx.guild.id, base, config)
 
         embed = discord.Embed(title=_("Welcome message"), colour=random_colour())
         embed.add_field(

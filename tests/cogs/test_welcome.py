@@ -6,15 +6,25 @@ description preview (via ``embed_creator.summarise``). Drives against the
 conftest fakes: ``fake_pool`` (records every DB call).
 """
 
+import asyncio
+import json
 import types
 
 import discord
 import pytest
 
 import cogs.config.welcome as welcome_module
+from cogs.config import config_transfer
 from cogs.config.twitch import Twitch
-from cogs.config.welcome import Welcome, WelcomeStatusView, _default_config
-from tools import card_themes
+from cogs.config.welcome import (
+    ManageGifsView,
+    RemoveGifSelect,
+    Welcome,
+    WelcomePanel,
+    WelcomeStatusView,
+    _default_config,
+)
+from tools import card_themes, settings
 
 
 # ---------------------------------------------------------------------------
@@ -243,3 +253,167 @@ async def test_render_welcome_card_routes_through_run_image_job(monkeypatch):
     assert args[1] == "Newbie"
     assert args[2] == 42
     assert args[4] is card_themes.DEFAULT.welcome
+
+
+# ---------------------------------------------------------------------------
+# Saving over a blob the web dashboard may have changed in the meantime
+# ---------------------------------------------------------------------------
+
+
+class _Stored:
+    """The guild's row, behind the real ``tools.settings`` cache."""
+
+    def __init__(self, welcome):
+        self.settings = {} if welcome is None else {"welcome": welcome}
+
+    async def fetchval(self, _query, _guild_id):
+        return json.dumps(self.settings)
+
+    async def fetchrow(self, _query, _guild_id):
+        return None
+
+    async def execute(self, _query, _guild_id, key, value):
+        self.settings[key] = json.loads(value)
+
+    def web_save(self, **changes):
+        """A dashboard save the bot has not been told about yet."""
+        self.settings["welcome"] = {**self.settings["welcome"], **changes}
+
+    @property
+    def welcome(self):
+        return self.settings["welcome"]
+
+
+@pytest.fixture
+def _cold_settings():
+    settings.invalidate_guild(1)
+    yield
+    settings.invalidate_guild(1)
+
+
+async def _open_panel(stored):
+    cog = _make_cog(stored)
+    guild = _FakeGuild()
+    guild.get_channel = lambda _cid: None
+    return cog, WelcomePanel(cog, guild, 1, await cog.get_config(1))
+
+
+async def test_a_panel_save_keeps_what_the_dashboard_saved_meanwhile(_cold_settings):
+    stored = _Stored({"enabled": True, "gifs": ["https://a/1.gif"], "ping": True})
+    _cog, panel = await _open_panel(stored)
+    embed = {**stored.welcome.get("embed", {}), "title": "From the web"}
+    stored.web_save(
+        channel_id="877293049194057728",
+        embed=embed,
+        gifs=["https://a/1.gif", "https://a/web.gif"],
+    )
+
+    panel.config["ping"] = False
+    panel.config["gifs"].append("https://a/panel.gif")
+    panel.embed_config["description"] = "From the panel"
+    await panel.save()
+
+    assert stored.welcome["ping"] is False
+    assert stored.welcome["channel_id"] == 877293049194057728
+    assert stored.welcome["embed"]["title"] == "From the web"
+    assert stored.welcome["embed"]["description"] == "From the panel"
+    assert stored.welcome["gifs"] == [
+        "https://a/1.gif", "https://a/web.gif", "https://a/panel.gif",
+    ]
+    # The panel now shows what is stored, and its next save starts from it.
+    assert panel.config == panel.base == stored.welcome
+    stored.web_save(card=False)
+    panel.config["ping"] = True
+    await panel.save()
+    assert stored.welcome["card"] is False and stored.welcome["ping"] is True
+
+
+async def test_a_save_keeps_the_keys_it_does_not_know(_cold_settings):
+    stored = _Stored(
+        {
+            "enabled": True,
+            "later": {"a": [1]},
+            "embed": {"title": "T", "url": "https://x", "footer": {"text": "f", "x": 1}},
+        }
+    )
+    cog, panel = await _open_panel(stored)
+    panel.config["enabled"] = False
+    await panel.save()
+    assert stored.welcome["later"] == {"a": [1]}
+    assert stored.welcome["embed"]["url"] == "https://x"
+    assert stored.welcome["embed"]["footer"] == {"text": "f", "icon": "", "x": 1}
+
+    # A key the dashboard dropped meanwhile does not come back.
+    del stored.settings["welcome"]["later"]
+    panel.config["enabled"] = True
+    await panel.save()
+    assert "later" not in stored.welcome
+
+
+async def test_the_commands_keep_a_dashboard_save_and_unknown_keys(
+    _cold_settings, monkeypatch
+):
+    stored = _Stored({"enabled": True, "later": 1})
+    cog = _make_cog(stored)
+    real = cog.get_config
+    reads = []
+
+    async def _get_config(guild_id):
+        config = await real(guild_id)
+        if not reads:
+            stored.web_save(card=False)  # lands right after the command's read
+        reads.append(guild_id)
+        return config
+
+    monkeypatch.setattr(cog, "get_config", _get_config)
+    await Welcome.welcome_disable.callback(cog, _Ctx(_FakeGuild()))
+    assert stored.welcome["enabled"] is False
+    assert stored.welcome["card"] is False
+    assert stored.welcome["later"] == 1
+
+
+async def test_two_controls_at_once_both_land(_cold_settings):
+    stored = _Stored({"enabled": True, "ping": True, "card": True})
+    _cog, panel = await _open_panel(stored)
+
+    async def _change(key):
+        panel.config[key] = False
+        await panel.save()
+
+    await asyncio.gather(_change("ping"), _change("card"))
+    assert stored.welcome["ping"] is False and stored.welcome["card"] is False
+    assert panel.config == panel.base == stored.welcome
+
+
+async def test_a_first_save_writes_the_full_config(_cold_settings):
+    stored = _Stored(None)
+    _cog, panel = await _open_panel(stored)
+    panel.config["enabled"] = True
+    await panel.save()
+    assert stored.welcome == {**_default_config(), "enabled": True}
+
+
+async def test_removing_a_gif_removes_the_one_that_was_listed(_cold_settings):
+    stored = _Stored({"gifs": ["https://a/1.gif", "https://a/2.gif"]})
+    _cog, panel = await _open_panel(stored)
+    view = ManageGifsView(panel)
+    (select,) = [
+        item for item in view.walk_children() if isinstance(item, RemoveGifSelect)
+    ]
+    # The dashboard removed the first one, and another control saved since.
+    stored.web_save(gifs=["https://a/2.gif", "https://a/3.gif"])
+    panel.config["ping"] = False
+    await panel.save()
+
+    async def _refresh(_interaction):
+        return None
+
+    view.refresh = _refresh
+    select._values = ["1"]
+    await select.callback(None)
+    assert stored.welcome["gifs"] == ["https://a/3.gif"]
+
+
+def test_an_import_cannot_bring_unknown_keys():
+    cleaned = config_transfer._clean_welcome({"later": 1, "embed": {"url": "x"}})
+    assert "later" not in cleaned and "url" not in cleaned["embed"]

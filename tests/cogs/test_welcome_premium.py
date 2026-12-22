@@ -118,18 +118,12 @@ def test_merge_defaults_sanitises_card_keys():
 async def _submit_modal(greeting, subtitle, colour, config):
     sent, saved = [], []
 
-    class _Cog:
-        bot = None
-
-        async def save(self, guild_id, cfg):
-            saved.append(dict(cfg))
-
     class _Panel:
-        guild = types.SimpleNamespace(id=1)
-        cog = _Cog()
-
         def __init__(self):
             self.config = config
+
+        async def save(self):
+            saved.append(dict(self.config))
 
         async def _rerender(self, interaction):
             sent.append("rerender")
