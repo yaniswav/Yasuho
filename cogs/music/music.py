@@ -1329,10 +1329,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         ``control`` adds the DJ/mod gate on top of same-voice for the DJ-locked
         mirror commands (pause/resume/volume/loop/shuffle/disconnect/stop/previous/
         seek/clearqueue/filter): only the session DJ or a Manage-Server member may
-        drive them, and a session with no DJ opens the gate to the room unless the
-        server set a DJ role. Gated identically to the controller buttons
-        (:meth:`_can_control`) so typing the command can never bypass the button
-        gate. The refusal is ephemeral.
+        drive them, and a session with no DJ opens the gate to the room unless 24/7
+        is on and the server set a DJ role. Gated identically to the controller
+        buttons (:meth:`_can_control`) so typing the command can never bypass the
+        button gate. The refusal is ephemeral.
         """
         player = ctx.voice_client
         if not isinstance(player, sonolink.Player):
@@ -4271,7 +4271,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # A pick that REPLACES a live session is the same destructive station zap
         # as the controller's station select, so it takes the same DJ/mod gate
         # (only the DJ or a Manage-Server member may zap; a no-DJ session opens
-        # unless the server set a DJ role).
+        # unless 24/7 is on and the server set a DJ role).
         # Starting from silence stays open - the vibe card is the /play entry for
         # everyone. Reuses the station wording and the whole-room seam via
         # _can_control, so this can never drift from _change_station.
@@ -4455,12 +4455,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         THE single gate behind every DJ-locked command and controller button:
         reuses the effects "trusted to drive the room" predicate plus the
-        no-DJ-opens fallback (:func:`effects.can_control_playback`) - closed again
-        when the server set a DJ role, or a session nobody started (24/7, a
-        restore) would hand its controls to everyone - threading the
+        no-DJ-opens fallback (:func:`effects.can_control_playback`), threading the
         shared :meth:`_is_music_manager` check so the rule lives in exactly one
         place and a button gate can never drift from its mirror command. Same-voice
         is enforced separately (``_require_player``/``_ensure_in_voice``).
+
+        While 24/7 is on, a session can have no DJ for good: nobody started it, or
+        its DJ left the bot behind. The server's DJ role, if it set one, then decides
+        instead of the whole room. Any other session ends soon after its last
+        listener leaves, so there the fallback stays open: a DJ who steps out for a
+        moment keeps their controls.
 
         A stored DJ role that was deleted in Discord counts as no DJ role here:
         nobody can hold it, so it would lock every listener out for good.
@@ -4468,10 +4472,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         Goes through :meth:`_privileged`, so the DJ driving their own session costs
         no settings read at all.
         """
-        if getattr(player, "dj", None) is None:
-            role_id = await guild_config.dj_role_id(
-                self._settings_pool(), playerinfo.guild_id_of(player)
-            )
+        guild_id = playerinfo.guild_id_of(player)
+        if getattr(player, "dj", None) is None and self._is_247_active(guild_id):
+            role_id = await guild_config.dj_role_id(self._settings_pool(), guild_id)
             guild = getattr(actor, "guild", None)
             # Only a server that is really there proves the role is gone.
             if role_id is not None and (

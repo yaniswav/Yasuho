@@ -193,6 +193,7 @@ def _make_cog(bot):
     cog._last_quota_log = time.monotonic()
     cog.always_on = ao.AlwaysOnStore()
     cog._reconnect_rejoin_running = False
+    cog._pending_watches = music_mod.vibes.PendingVoiceWatches()
     return cog
 
 
@@ -724,6 +725,50 @@ async def test_empty_channel_autoleave_still_fires_for_a_non_247_guild(
 
     assert slept == [15]
     assert player.disconnect_calls == 1
+
+
+# ---------------------------------------------------------------------------
+# The DJ role and a session whose DJ walked out (on_voice_state_update)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("always_on, may_control", [(False, True), (True, False)])
+async def test_a_starter_who_comes_back_can_still_pause(
+    fake_pool, monkeypatch, always_on, may_control
+):
+    """The server set a DJ role the starter does not have. Alone, they leave (which
+    clears the DJ) and come back before the bot does. Only a 24/7 session, which
+    outlives its starter, then belongs to the DJ role."""
+    fake_pool.fetchval_return = '{"music_dj_role": 111}'
+    settings.invalidate_guild(1)
+    bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
+    c = _make_cog(bot)
+    if always_on:
+        await c.always_on.enable(fake_pool, 1, 10)
+    guild = _FakeGuild(1)
+    guild.unavailable = False
+    guild.get_role = lambda role_id: types.SimpleNamespace(id=role_id)
+    bot.user = _FakeMember(99, bot=True)
+    channel = _FakeChannel(guild=guild, members=[bot.user])
+    player = _FakePlayer(channel=channel)
+    guild.voice_client = player
+    starter = _FakeMember(5, guild=guild)
+    player.dj = starter
+    inside = types.SimpleNamespace(channel=channel)
+    outside = types.SimpleNamespace(channel=None)
+
+    async def _comes_back(_seconds):
+        channel.members.append(starter)
+
+    monkeypatch.setattr(music_mod.asyncio, "sleep", _comes_back)
+    await c.on_voice_state_update(starter, inside, outside)
+    if always_on:  # no grace period to come back in
+        channel.members.append(starter)
+    await c.on_voice_state_update(starter, outside, inside)
+
+    assert player.disconnect_calls == 0
+    assert await c._can_control(player, starter) is may_control
+    settings.invalidate_guild(1)
 
 
 # ---------------------------------------------------------------------------

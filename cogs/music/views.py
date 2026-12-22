@@ -199,8 +199,8 @@ async def _ensure_in_voice(
 def control_refusal(player: "Player") -> str:
     """The words for a member :meth:`Music._can_control` just refused.
 
-    A session without a DJ is refused only where the server set a DJ role (a 24/7
-    or restored session), so there is nobody to name.
+    A session without a DJ is refused only under 24/7, where the server set a DJ
+    role, so there is nobody to name.
     """
     dj = getattr(player, "dj", None)
     if dj is None:
@@ -216,10 +216,11 @@ async def _ensure_can_control(
     """DJ/mod gate for a playback-control surface; same-voice is checked separately.
 
     Returns True when the clicker may drive playback: the session DJ, a
-    Manage-Server member, or anyone when the session has no DJ and the server set
-    no DJ role. Otherwise sends the ephemeral refusal and returns False. Reuses the cog's single :meth:`Music._can_control` predicate so
-    a button gate can never drift from its mirror command, and the message matches
-    the ``control=True`` command refusal verbatim.
+    Manage-Server member, or anyone when the session has no DJ (under 24/7, only
+    if the server set no DJ role). Otherwise sends the ephemeral refusal and returns
+    False. Reuses the cog's single :meth:`Music._can_control` predicate so a button
+    gate can never drift from its mirror command, and the message matches the
+    ``control=True`` command refusal verbatim.
     """
     if await cog._can_control(player, interaction.user):
         return True
@@ -1212,8 +1213,8 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         DJ or a member with Manage Server may change the station - then runs the
         shared replace sequence (:meth:`Music._apply_genre` with ``replace=True``)
         and confirms ephemerally. When no DJ is assigned (e.g. a restored session
-        whose DJ left the guild) and the server set no DJ role, the gate is open to
-        the channel's listeners.
+        whose DJ left the guild), the gate is open to the channel's listeners, unless
+        24/7 is on and the server set a DJ role.
         """
         try:
             if not await _check_station_debounce(interaction):

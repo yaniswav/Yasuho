@@ -483,9 +483,10 @@ async def test_birth_skips_sponsorblock_when_the_guild_turned_it_off(
 class _GateCog:
     """A Music stand-in wired with the REAL privilege methods."""
 
-    def __init__(self, pool, *, manager=False):
+    def __init__(self, pool, *, manager=False, always_on=False):
         self.bot = types.SimpleNamespace(db_pool=pool)
         self._has_manage_guild = lambda actor: manager
+        self._is_247_active = lambda guild_id: always_on
 
     _settings_pool = music.Music._settings_pool
     _is_music_manager = music.Music._is_music_manager
@@ -547,22 +548,32 @@ async def test_an_already_decided_gate_reads_no_settings_at_all(fake_pool):
 
 async def test_a_no_dj_session_stays_open_without_a_configured_dj_role(fake_pool):
     fake_pool.fetchval_return = None
+    cog = _GateCog(fake_pool, manager=False, always_on=True)
+
+    assert await cog._can_control(_gate_player(dj_id=None), _role_member(9)) is True
+
+
+async def test_an_ordinary_session_whose_dj_left_stays_open_with_a_dj_role(fake_pool):
+    # The DJ stepped out, or a restart did not find them again: the DJ role gives
+    # more people the controls, it never takes them from the room.
+    fake_pool.fetchval_return = None
+    await settings.set_guild(fake_pool, GUILD_ID, guild_config.KEY_DJ_ROLE, 111)
     cog = _GateCog(fake_pool, manager=False)
 
     assert await cog._can_control(_gate_player(dj_id=None), _role_member(9)) is True
 
 
-async def test_a_no_dj_session_is_closed_once_the_server_set_a_dj_role(fake_pool):
-    # A 24/7 or restored session has no DJ. That must not hand its controls to
+async def test_a_247_session_without_a_dj_belongs_to_the_dj_role(fake_pool):
+    # A 24/7 session can have no DJ for good. That must not hand its controls to
     # everyone on a server that named who drives the music.
     fake_pool.fetchval_return = None
     await settings.set_guild(fake_pool, GUILD_ID, guild_config.KEY_DJ_ROLE, 111)
     player = _gate_player(dj_id=None)
 
-    listener = _GateCog(fake_pool, manager=False)
+    listener = _GateCog(fake_pool, manager=False, always_on=True)
     assert await listener._can_control(player, _role_member(9)) is False
     assert await listener._can_control(player, _role_member(9, 111)) is True
-    assert await _GateCog(fake_pool, manager=True)._can_control(
+    assert await _GateCog(fake_pool, manager=True, always_on=True)._can_control(
         player, _role_member(9)
     )
 
@@ -575,12 +586,12 @@ async def test_a_no_dj_session_is_closed_once_the_server_set_a_dj_role(fake_pool
         (set(), True, False),  # an outage empties the cache, it deletes nothing
     ],
 )
-async def test_a_no_dj_session_opens_again_once_the_dj_role_is_deleted(
+async def test_a_247_session_opens_again_once_the_dj_role_is_deleted(
     fake_pool, roles, unavailable, may_control
 ):
     fake_pool.fetchval_return = None
     await settings.set_guild(fake_pool, GUILD_ID, guild_config.KEY_DJ_ROLE, 111)
-    cog = _GateCog(fake_pool, manager=False)
+    cog = _GateCog(fake_pool, manager=False, always_on=True)
     listener = _role_member(9)
     listener.guild = types.SimpleNamespace(
         id=GUILD_ID,

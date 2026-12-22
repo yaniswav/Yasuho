@@ -96,6 +96,7 @@ class _Cog:
 
     def __init__(self, manager):
         self._has_manage_guild = lambda actor: manager
+        self._is_247_active = lambda guild_id: False
 
     def _settings_pool(self):
         return None
@@ -161,6 +162,7 @@ class _GateCog:
 
     def __init__(self, manager):
         self._has_manage_guild = lambda actor: manager
+        self._is_247_active = lambda guild_id: False
 
     def _settings_pool(self):
         return None
@@ -238,8 +240,9 @@ class _GenreCog:
     ``_apply_genre`` records whether the destructive replace ran.
     """
 
-    def __init__(self, *, manager=False):
+    def __init__(self, *, manager=False, always_on=False):
         self._has_manage_guild = lambda actor: manager
+        self._is_247_active = lambda guild_id: always_on
         self.apply_calls = []
 
     def _nodes_available(self):
@@ -328,7 +331,7 @@ async def test_start_genre_refuses_a_listener_replacing_a_live_session(
 async def test_start_genre_refuses_a_listener_when_only_the_dj_role_decides(
     make_interaction, monkeypatch
 ):
-    """A session without a DJ (24/7, restored) on a server that set a DJ role."""
+    """A 24/7 session without a DJ on a server that set a DJ role."""
 
     class _FakePlayer:
         pass
@@ -337,7 +340,7 @@ async def test_start_genre_refuses_a_listener_when_only_the_dj_role_decides(
         return 111
 
     monkeypatch.setattr(music.guild_config, "dj_role_id", dj_role)
-    cog = _GenreCog(manager=False)
+    cog = _GenreCog(manager=False, always_on=True)
     player = _live_player(_FakePlayer, dj_id=None, current=object())
     interaction = _member_interaction(
         make_interaction, user_id=9, player=player, monkeypatch=monkeypatch
