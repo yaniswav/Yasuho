@@ -4,7 +4,7 @@ import discord
 from discord.ext import commands
 
 from cogs.config import config_transfer
-from tools import db, modchecks, settings
+from tools import db, modchecks, role_audit, settings
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.interactions import defer, notify_failure, refresh_layout, reply
@@ -440,6 +440,15 @@ class Settings(commands.Cog):
         # be able to grant it at all, or on_member_join would 403 forever with
         # nobody ever told.
         err = modchecks.self_assignable_role_error(ctx.author, ctx.guild, role)
+        # The grant (cogs/system/events.py) skips a role carrying one of these
+        # permissions, so storing it would look like success and never apply.
+        if err is None and role_audit.refuse_dangerous_role(
+            role, surface="autorole_set", guild_id=ctx.guild.id
+        ):
+            err = _(
+                "That role carries powerful permissions, so I won't hand it out "
+                "automatically."
+            )
         if err:
             await ctx.send(err)
             return

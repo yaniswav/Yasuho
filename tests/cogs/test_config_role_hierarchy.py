@@ -23,6 +23,8 @@ written and nothing is deleted. Pure fakes - no Discord, no DB.
 
 import types
 
+import discord
+
 from cogs.community.leveling.level_rewards import LevelRewards
 from cogs.config import settings as settings_cog
 from cogs.config import twitch as twitch_cog
@@ -223,6 +225,24 @@ async def test_autorole_set_allows_a_role_below_both(fake_pool):
 
     assert fake_pool.calls, "the row was upserted"
     assert bot.autoroles == {100: 888}
+
+
+async def test_autorole_set_refuses_a_role_the_join_grant_would_skip(fake_pool):
+    """on_member_join never grants a role with a moderation permission, so the
+    command must refuse it too - even from the owner, whose rank passes."""
+    guild = FakeGuild(bot_top=50, owner_id=7)
+    ctx = FakeCtx(FakeMember(7, top_position=40), guild)
+    bot = _AutoBot(fake_pool)
+    role = FakeRole(888, position=5)
+    role.permissions = discord.Permissions(kick_members=True)
+
+    await settings_cog.Settings.autorole_set.callback(
+        settings_cog.Settings(bot), ctx, role
+    )
+
+    assert fake_pool.calls == [], "nothing may be stored"
+    assert bot.autoroles == {}
+    assert "powerful permissions" in _text(ctx)
 
 
 async def test_autorole_set_allows_the_owner_any_role_under_the_bot(fake_pool):
