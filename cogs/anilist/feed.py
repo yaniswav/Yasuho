@@ -1648,6 +1648,11 @@ class AniListFeed(NoPingReplies, commands.Cog):
         mute would have been silently dropped, un-hiding someone who never asked
         to be un-hidden.
 
+        The row keeps its Yasuho+ filters and its ``created_at``: the oldest feeds
+        are the ones that survive a premium lapse (classify_archival), so a moved
+        feed must not become the newest. The source row is locked, so a dashboard
+        write to it waits instead of landing on a row about to be deleted.
+
         Returns an error string, else None.
         """
 
@@ -1674,8 +1679,9 @@ class AniListFeed(NoPingReplies, commands.Cog):
         async with self.bot.db_pool.acquire() as conn:
             async with conn.transaction():
                 row = await conn.fetchrow(
-                    "SELECT types, self_add, enabled, fail_count "
-                    "FROM anilist_feeds WHERE guild_id = $1 AND channel_id = $2;",
+                    "SELECT types, self_add, enabled, fail_count, filters, created_at "
+                    "FROM anilist_feeds WHERE guild_id = $1 AND channel_id = $2 "
+                    "FOR UPDATE;",
                     guild_id,
                     old_channel_id,
                 )
@@ -1683,14 +1689,17 @@ class AniListFeed(NoPingReplies, commands.Cog):
                     return _("That feed no longer exists.")
                 await conn.execute(
                     "INSERT INTO anilist_feeds "
-                    "(guild_id, channel_id, types, self_add, enabled, fail_count) "
-                    "VALUES ($1, $2, $3, $4, $5, $6);",
+                    "(guild_id, channel_id, types, self_add, enabled, fail_count, "
+                    " filters, created_at) "
+                    "VALUES ($1, $2, $3, $4, $5, $6, $7, $8);",
                     guild_id,
                     new_channel_id,
                     row["types"],
                     row["self_add"],
                     row["enabled"],
                     row["fail_count"],
+                    row["filters"],
+                    row["created_at"],
                 )
                 await conn.execute(
                     "UPDATE anilist_follows SET channel_id = $3 "

@@ -645,6 +645,8 @@ async def test_moving_a_feed_carries_its_mutes_to_the_new_channel():
                 "self_add": True,
                 "enabled": True,
                 "fail_count": 0,
+                "filters": [],
+                "created_at": None,
             },
             _FEEDS_FETCH_KEY: _active_feed_rows(100),
         }
@@ -678,6 +680,8 @@ async def test_moving_a_feed_inserts_before_it_moves_and_deletes_last():
                 "self_add": True,
                 "enabled": True,
                 "fail_count": 0,
+                "filters": [],
+                "created_at": None,
             },
             _FEEDS_FETCH_KEY: _active_feed_rows(100),
         }

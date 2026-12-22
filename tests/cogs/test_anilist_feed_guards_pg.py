@@ -84,3 +84,24 @@ async def test_readding_a_tracked_title_at_the_cap_is_allowed(pool):
     assert await pool.fetchval(
         "SELECT title FROM anilist_channel_subs WHERE media_id = 1"
     ) == "Renamed"
+
+
+async def test_moving_a_feed_keeps_its_filters_and_its_age(pool):
+    """A lost ``created_at`` made the moved feed the first one archived on a
+    premium lapse, and its filters vanished without a word."""
+    cog = _cog(pool)
+    assert await cog._create_feed(G, 7) is None
+    assert await cog._add_channel_sub(G, 7, 1, "ANIME", "T", 9) is None
+    await pool.execute(
+        "UPDATE anilist_feeds SET filters = '{completed_only}', "
+        "created_at = '2025-01-02T03:04:05.678901Z' WHERE channel_id = 7"
+    )
+    before = await pool.fetchrow("SELECT filters, created_at FROM anilist_feeds")
+
+    assert await cog._move_feed(G, 7, 8) is None
+
+    row = await pool.fetchrow("SELECT * FROM anilist_feeds")
+    assert row["channel_id"] == 8
+    assert row["filters"] == ["completed_only"]
+    assert row["created_at"] == before["created_at"]
+    assert await pool.fetchval("SELECT channel_id FROM anilist_channel_subs") == 8
