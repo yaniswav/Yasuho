@@ -22,6 +22,7 @@ trap this package has already been bitten by once.
 from __future__ import annotations
 
 import types
+from unittest.mock import AsyncMock
 
 import sonolink
 
@@ -96,6 +97,7 @@ class _Player(sonolink.Player):
             name="General", guild=types.SimpleNamespace(id=99)
         )
         self.home = types.SimpleNamespace(id=77)
+        self.stage = types.SimpleNamespace(member_started=AsyncMock())
         self.dj = None
         self.radio_genre = None
         self.played = []

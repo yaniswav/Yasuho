@@ -47,6 +47,8 @@ INVITE_PERMISSIONS = discord.Permissions(
     manage_guild=True,
     connect=True,
     speak=True,
+    # Lets the bot speak in a Stage channel without being accepted.
+    mute_members=True,
     move_members=True,
 )
 

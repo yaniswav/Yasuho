@@ -25,6 +25,7 @@ Everything runs on fakes (no node, no database, no gateway).
 
 import datetime
 import types
+from unittest.mock import AsyncMock
 
 import pytest
 import sonolink
@@ -112,6 +113,7 @@ class _Player(sonolink.Player):
             name="General", guild=types.SimpleNamespace(id=99)
         )
         self.home = None
+        self.stage = types.SimpleNamespace(member_started=AsyncMock())
         self.dj = None
         self.radio_genre = "lofi"
         self.played_ids = []

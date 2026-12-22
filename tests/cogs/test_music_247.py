@@ -25,6 +25,7 @@ from __future__ import annotations
 import time
 import types
 from datetime import datetime, timezone
+from unittest.mock import AsyncMock
 
 import discord
 import pytest
@@ -32,7 +33,7 @@ import sonolink
 
 import cogs.music.music as music_mod
 from cogs.music import always_on as ao
-from cogs.music import failures, lyrics, voteskip
+from cogs.music import failures, lyrics, stage, voteskip
 from cogs.music.player import Player
 from tools import premium, settings
 from tools.quotas import QuotaRegistry
@@ -131,6 +132,7 @@ class _FakePlayer(Player):
         )
         self.channel = channel
         self.home = channel
+        self.stage = stage.StageEntry(self)
         self.controller = None
         self.idle_since = None
         self.no_listener_since = None
@@ -1646,6 +1648,33 @@ async def test_enable_stores_and_joins_when_entitled(fake_pool, monkeypatch):
     assert c.always_on.channel_id(1) == 10
     assert joined.home is ctx.channel
     assert joined.home_provisional is True
+
+
+async def test_only_the_join_a_member_asked_for_may_talk_about_a_stage(
+    fake_pool, monkeypatch
+):
+    """/music alwayson enable may say that the bot is in a Stage's audience; the
+    24/7 join after a restart may not, or every restart would repeat it."""
+    bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
+    bot.voice_clients = []
+    c = _make_cog(bot)
+    channel = _RealVoiceChannel(10, guild=None)
+    guild = _FakeGuild(1, channels={10: channel})
+    bot._guilds = {1: guild}
+    joined = _FakePlayer(channel=channel)
+    joined.stage = types.SimpleNamespace(member_started=AsyncMock())
+
+    async def _connect(_channel):
+        return joined
+
+    monkeypatch.setattr(music_mod, "connect_player", _connect)
+
+    await c._bare_join_247(1, channel=channel)
+    assert joined.home is channel
+    joined.stage.member_started.assert_not_awaited()
+
+    await music_mod.Music.alwayson_enable.callback(c, _FakeCtx(guild), channel)
+    joined.stage.member_started.assert_awaited_once()
 
 
 async def test_enable_applies_the_server_settings(

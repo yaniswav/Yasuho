@@ -1365,9 +1365,14 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         A 24/7 session posts its controller in its default channel; a track change
         only edits it in place, so without this it would stay there.
+
+        A member now uses a session the bot may have restored by itself, so a
+        Stage notice that was only logged is due (stage.py).
         """
         previous = player.home
-        if not claim_home(player, channel):
+        claimed = claim_home(player, channel)
+        await player.stage.member_started()
+        if not claimed:
             return False
         if previous is not None and previous != channel:
             await self._send_controller(player)
@@ -1948,10 +1953,12 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         every HUMAN-initiated fresh connect (``/play``, the vibe card's genre
         start, the server-playlist / favourites connect) and NONE of the
         automatic ones (cold restore, the reconnect-rejoin pass), which is
-        exactly "the next explicit /play" the suspension rule calls for.
+        exactly "the next explicit /play" the suspension rule calls for. For the
+        same reason it is where a Stage's audience is worth a message (stage.py).
         """
         self.always_on.lift_suspend(playerinfo.guild_id_of(player))
         await self._apply_server_defaults(player, member.id)
+        await player.stage.member_started()
 
     async def _apply_server_defaults(
         self, player: Player, member_id: typing.Optional[int] = None
@@ -5084,6 +5091,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 channel=channel.mention
             )
         )
+        await player.stage.member_started()
 
     @alwayson.command(name="disable")
     @commands.guild_only()

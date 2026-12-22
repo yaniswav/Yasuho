@@ -27,6 +27,7 @@ controller buttons use.
 """
 
 import types
+from unittest.mock import AsyncMock
 
 import sonolink
 
@@ -88,6 +89,7 @@ class _Player(sonolink.Player):
         # Deliberately no super().__init__: a real Player wants a live node.
         self.channel = voice_channel
         self.home = home
+        self.stage = types.SimpleNamespace(member_started=AsyncMock())
         self.dj = dj
         self._current = current
         self._queue = _Queue()

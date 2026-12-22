@@ -201,6 +201,9 @@ def _scan_source(source, name="<synthetic>"):
             continue
         if func.attr not in EDIT_METHODS:
             continue
+        # The bot's own voice state (stage.py): there is no text to resend.
+        if [kw.arg for kw in node.keywords] == ["suppress"]:
+            continue
         examined += 1
         if not any(kw.arg == "allowed_mentions" for kw in node.keywords):
             offenders.append("{0}:{1}".format(name, node.lineno))
@@ -278,6 +281,12 @@ def test_the_detector_clears_an_edit_that_does_name_them():
     )
     assert offenders == []
     assert examined == 1
+
+
+def test_the_detector_skips_a_voice_state_edit_and_nothing_wider():
+    assert _scan_source("await me.edit(suppress=False)") == ([], 0)
+    offenders, _ = _scan_source("await msg.edit(content=x, suppress=True)")
+    assert offenders == ["<synthetic>:1"]
 
 
 @pytest.mark.parametrize("method", EDIT_METHODS)

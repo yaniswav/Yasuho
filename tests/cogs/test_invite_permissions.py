@@ -11,7 +11,7 @@ from cogs.utility import extras
 
 # The website's invite redirect (invite.yasuho.xyz) has to carry this same
 # number: when it changes here, change it there too.
-EXPECTED_VALUE = 564447038405878
+EXPECTED_VALUE = 564447042600182
 
 
 def _asked():

@@ -21,7 +21,14 @@ import types
 
 import pytest
 
-from cogs.music import always_on, guild_config, music, sponsorblock, voteskip
+from cogs.music import (
+    always_on,
+    guild_config,
+    music,
+    sponsorblock,
+    stage,
+    voteskip,
+)
 from cogs.system import dashboard_music_actions, dashboard_sync
 from tools import settings, snowflake
 
@@ -323,8 +330,10 @@ class _BirthPlayer:
 
     def __init__(self, guild_id=GUILD_ID):
         self.guild = types.SimpleNamespace(id=guild_id)
+        self.home = None
         self.autoplay = None
         self.volumes = []
+        self.stage = stage.StageEntry(self)
 
     async def set_volume(self, value):
         self.volumes.append(value)

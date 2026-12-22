@@ -18,7 +18,7 @@ import sonolink
 import sonolink.models
 from sonolink.rest.enums import TrackSourceType
 
-from cogs.music import vibes
+from cogs.music import stage, vibes
 from tools import music_health
 from tools.i18n import _
 
@@ -165,6 +165,8 @@ class Player(sonolink.Player):
         # :func:`claim_home`.
         self.home_provisional = False
         self.controller: typing.Optional["MusicController"] = None
+        # Gets the bot out of a Stage channel's audience (cogs/music/stage.py).
+        self.stage = stage.StageEntry(self)
         # Monotonic timestamp of when this player first became idle, or None
         # while it is active. Maintained by the cog's idle-timeout loop.
         self.idle_since: typing.Optional[float] = None
@@ -232,7 +234,12 @@ class Player(sonolink.Player):
         monkeypatching). A None channel_id (a real disconnect / kick) is left to
         sonolink and discord.py cleanup, which remove the voice client entirely.
         Best-effort: a resolution hiccup never propagates into the gateway.
+
+        Every arrival of the bot in a channel passes here too, so this is also
+        where it asks to speak in a Stage (see :mod:`cogs.music.stage`), after
+        sonolink so the voice handshake never waits for it.
         """
+        arrival = self.stage.arrive(data)
         await super().on_voice_state_update(data)
         try:
             channel_id = data.get("channel_id") if isinstance(data, dict) else None
@@ -243,6 +250,8 @@ class Player(sonolink.Player):
                 self.channel = new_channel
         except Exception:
             log.exception("Failed to sync player channel after a voice-state update")
+        if arrival is not None:
+            await self.stage.speak(arrival)
 
 
 class VoiceConnectFailed(Exception):
