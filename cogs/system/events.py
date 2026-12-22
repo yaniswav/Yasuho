@@ -233,8 +233,8 @@ class Events(commands.Cog):
         """Keep the mute role effective in a channel created after the mute.
 
         The deny shape is NOT written here. It is asked of
-        :func:`cogs.moderation.mute_perms.overwrite_for`, which is the same
-        answer the mute role's creation path and ``?mutesync`` get.
+        :func:`cogs.moderation.mute_perms.apply`, the one writer the mute
+        role's creation path and ``?mutesync`` also go through.
 
         It used to be written here, inline, and that copy is exactly how the
         thread hole survived being fixed: this listener re-applied the OLD shape
@@ -244,27 +244,13 @@ class Events(commands.Cog):
         threads, came up 100% unmuted. Two copies of a permission shape is one
         copy too many.
         """
-        overwrite = mute_perms.overwrite_for(channel)
-        if overwrite is None:
-            return
         mute_role_id = self.bot.muteroles.get(channel.guild.id)
         if not mute_role_id:
             return
         mute_role = channel.guild.get_role(mute_role_id)
         if mute_role is None:
             return
-        try:
-            # Merged, never written flat: a channel created from a template (or
-            # cloned) can already carry overwrites for this role, and a mute fix
-            # must not widen access anywhere as a side effect.
-            await channel.set_permissions(
-                mute_role,
-                overwrite=mute_perms.merged(
-                    channel.overwrites_for(mute_role), overwrite
-                ),
-            )
-        except discord.HTTPException:
-            log.exception("Failed to sync mute role perms")
+        await mute_perms.apply(channel, mute_role, channel.guild.me)
 
 async def setup(bot):
     await bot.add_cog(Events(bot))

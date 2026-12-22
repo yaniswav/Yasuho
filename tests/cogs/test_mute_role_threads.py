@@ -22,6 +22,7 @@ import asyncio
 import types
 
 import discord
+import pytest
 
 from cogs.moderation import moderation, mute_perms
 
@@ -36,14 +37,21 @@ THREAD_PERMS = (
 # Fakes: real discord channel types (for isinstance) + a recording set_permissions
 # ---------------------------------------------------------------------------
 class _Recording:
-    def __init__(self, name, existing=None):
+    def __init__(self, name, existing=None, bot_perms=None):
         self.name = name
+        # What permissions_for(guild.me) answers here; None = cannot be read.
+        self._bot_perms = bot_perms
         self.id = abs(hash(name)) % 100000
         self.applied = []
         # What the channel already has for the mute role. Everything but a fresh
         # guild has something here, and that is the case the re-apply path lives
         # or dies on.
         self._existing = existing or discord.PermissionOverwrite()
+
+    def permissions_for(self, _me):
+        if self._bot_perms is None:
+            raise AttributeError("permissions cannot be read")
+        return self._bot_perms
 
     def overwrites_for(self, _role):
         return self._existing
@@ -82,6 +90,8 @@ class _Guild:
     def __init__(self, channels):
         self.id = 42
         self.channels = channels
+        # Not cached: the full deny shape is written, unfiltered.
+        self.me = None
         self.created = []
         # Present so a reverted implementation walking the old three lists still
         # runs: the point of the forum assertion is that those lists MISS it.
@@ -408,3 +418,409 @@ async def test_a_guild_with_no_mute_role_still_costs_the_listener_nothing():
     await cog.on_guild_channel_create(channel)
 
     assert channel.applied == []
+
+
+# ---------------------------------------------------------------------------
+# Only what the bot itself holds may be denied
+# ---------------------------------------------------------------------------
+# Discord refuses the whole overwrite with a 403 when it touches a permission
+# the bot does not hold. Its documentation says "in the guild or parent channel",
+# and nobody has checked whether the channel's own overwrites count too. So
+# ``_strict`` channels can apply either reading, and the ``rule`` tests must end
+# in the same place under both.
+
+
+@pytest.fixture(params=["guild", "channel"])
+def rule(request):
+    return request.param
+
+
+def _without(*names):
+    perms = discord.Permissions.all()
+    perms.update(administrator=False, **dict.fromkeys(names, False))
+    return perms
+
+
+def _strict(
+    cls,
+    name,
+    bot_perms,
+    existing=None,
+    *,
+    guild_perms=None,
+    rule="channel",
+    exempt=False,
+):
+    """A channel that refuses what the bot lacks, judged by ``rule``.
+
+    ``guild_perms`` is what the bot holds outside the channel's own overwrites;
+    it defaults to the same as in the channel. ``exempt`` is the documented
+    exception: a bot with a Manage Permissions overwrite may write anything.
+    """
+    judged = bot_perms if rule == "channel" or guild_perms is None else guild_perms
+
+    class _StrictChannel(cls):
+        refusals = 0
+
+        async def set_permissions(self, role, *, overwrite=None, **kwargs):
+            held = dict(judged)
+            if not exempt and any(
+                value is not None and not held[key] for key, value in overwrite
+            ):
+                self.refusals += 1
+                raise discord.Forbidden(
+                    types.SimpleNamespace(status=403, reason="test"), "nope"
+                )
+            await super().set_permissions(role, overwrite=overwrite, **kwargs)
+
+    return _StrictChannel(name, existing=existing, bot_perms=bot_perms)
+
+
+def _with_bot(guild, guild_perms=None):
+    guild.me = types.SimpleNamespace(
+        guild_permissions=guild_perms or discord.Permissions.none()
+    )
+    return guild
+
+
+async def test_a_bot_without_tts_still_mutes_every_channel(fake_pool):
+    perms = _without("send_tts_messages")
+    channels = [
+        _strict(cls, cls.__name__, perms)
+        for cls in (_Text, _Forum, _Category, _Voice, _Stage)
+    ]
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(_with_bot(_Guild(channels)), _Role())
+
+    # Silent: a member denied send_messages cannot send a TTS message anyway.
+    assert counts == (5, 0)
+    for channel in channels:
+        full = _denied(mute_perms.overwrite_for(channel))
+        assert _denied(channel.applied[-1][1]) == full - {"send_tts_messages"}
+
+
+async def test_resyncing_a_filtered_overwrite_costs_no_api_calls(fake_pool):
+    text = _strict(_Text, "general", _without("send_tts_messages"))
+    guild = _with_bot(_Guild([text]))
+    cog = _sync_cog(fake_pool)
+
+    assert await cog._sync_mute_overwrites(guild, _Role()) == (1, 0)
+    assert await cog._sync_mute_overwrites(guild, _Role()) == (0, 0)
+    assert len(text.applied) == 1
+
+
+async def test_a_missing_deny_that_matters_is_counted_and_the_rest_applied(fake_pool):
+    partial = _strict(_Text, "rules", _without("send_messages", "send_tts_messages"))
+    ok = _strict(_Text, "general", _without())
+    guild = _with_bot(_Guild([partial, ok]))
+    cog = _sync_cog(fake_pool)
+
+    assert await cog._sync_mute_overwrites(guild, _Role()) == (1, 1)
+    denied = _denied(partial.applied[-1][1])
+    assert "send_messages" not in denied
+    assert set(THREAD_PERMS) | {"add_reactions"} == denied
+
+    # Still open, so still reported, but there is nothing left to write.
+    assert await cog._sync_mute_overwrites(guild, _Role()) == (0, 1)
+    assert len(partial.applied) == 1
+
+
+async def test_a_read_only_channel_is_muted_as_far_as_discord_allows(fake_pool, rule):
+    """The bot holds send_messages in the guild, and #rules takes it away."""
+    in_guild = _without("send_tts_messages")
+    in_channel = _without("send_tts_messages", "send_messages")
+    rules = _strict(_Text, "rules", in_channel, guild_perms=in_guild, rule=rule)
+    guild = _with_bot(_Guild([rules]), in_guild)
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(guild, _Role())
+
+    # Whatever Discord accepts is written, and the count says what is missing.
+    threads_and_reactions = set(THREAD_PERMS) | {"add_reactions"}
+    if rule == "guild":
+        assert counts == (1, 0)
+        assert _denied(rules._existing) == threads_and_reactions | {"send_messages"}
+    else:
+        assert counts == (0, 1)
+        assert _denied(rules._existing) == threads_and_reactions
+    assert rules.refusals == (0 if rule == "guild" else 1)
+
+    # A second pass writes nothing: only the incomplete channel is tried again.
+    again = await cog._sync_mute_overwrites(guild, _Role())
+    assert again == ((0, 0) if rule == "guild" else (0, 1))
+    assert len(rules.applied) == 1
+    assert rules.refusals == (0 if rule == "guild" else 2)
+
+
+async def test_a_permission_held_only_in_the_channel_is_not_fatal(fake_pool, rule):
+    in_guild = _without("send_tts_messages", "add_reactions")
+    in_channel = _without("send_tts_messages")
+    text = _strict(_Text, "bots", in_channel, guild_perms=in_guild, rule=rule)
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(
+        _with_bot(_Guild([text]), in_guild), _Role()
+    )
+
+    assert {"send_messages", *THREAD_PERMS} <= _denied(text._existing)
+    assert counts == ((0, 1) if rule == "guild" else (1, 0))
+
+
+async def test_what_the_bot_holds_in_the_category_counts(fake_pool):
+    in_category = _without("send_tts_messages")
+    in_channel = _without("send_tts_messages", "send_messages")
+
+    class _InCategory(_Text):
+        category = _Category("news", bot_perms=in_category)
+
+    rules = _strict(
+        _InCategory, "rules", in_channel, guild_perms=in_category, rule="guild"
+    )
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(_with_bot(_Guild([rules])), _Role())
+
+    assert counts == (1, 0)
+    assert "send_messages" in _denied(rules._existing)
+
+
+async def test_a_failure_that_is_not_a_refusal_is_not_tried_again(fake_pool):
+    in_guild = _without("send_tts_messages")
+    calls = []
+
+    class _Broken(_Text):
+        async def set_permissions(self, role, *, overwrite=None, **kwargs):
+            calls.append(overwrite)
+            raise discord.HTTPException(
+                types.SimpleNamespace(status=500, reason="test"), "nope"
+            )
+
+    broken = _Broken("rules", bot_perms=_without("send_messages"))
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(
+        _with_bot(_Guild([broken]), in_guild), _Role()
+    )
+
+    assert counts == (0, 1)
+    assert len(calls) == 1
+
+
+async def test_a_manage_permissions_overwrite_lets_the_bot_deny_everything(fake_pool):
+    perms = _without("send_tts_messages", "send_messages", "create_private_threads")
+    staff = _strict(_Text, "staff", perms, guild_perms=perms, exempt=True)
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(_with_bot(_Guild([staff]), perms), _Role())
+
+    assert counts == (1, 0)
+    assert {"send_messages", *THREAD_PERMS} <= _denied(staff._existing)
+
+
+async def test_each_side_holding_what_the_other_lacks_keeps_the_best(fake_pool, rule):
+    """A reaction-only channel: send_messages in the guild, add_reactions here."""
+    in_guild = _without("add_reactions", "send_tts_messages")
+    in_channel = _without("send_messages", "send_tts_messages")
+    text = _strict(_Text, "votes", in_channel, guild_perms=in_guild, rule=rule)
+    cog = _sync_cog(fake_pool)
+
+    await cog._sync_mute_overwrites(_with_bot(_Guild([text]), in_guild), _Role())
+
+    kept = "send_messages" if rule == "guild" else "add_reactions"
+    assert _denied(text._existing) == {kept, *THREAD_PERMS}
+
+
+async def test_the_larger_deny_is_tried_first(fake_pool, rule):
+    """One pass must reach the best deny: /mute and the listener run only once."""
+    in_guild = _without("send_messages", "create_private_threads", "send_tts_messages")
+    in_channel = _without("send_messages", "send_tts_messages")
+    text = _strict(_Text, "general", in_channel, guild_perms=in_guild, rule=rule)
+    cog = _sync_cog(fake_pool)
+
+    await cog._sync_mute_overwrites(_with_bot(_Guild([text]), in_guild), _Role())
+
+    missing = {"create_private_threads"} if rule == "guild" else set()
+    expected = {"add_reactions", *THREAD_PERMS} - missing
+    assert _denied(text._existing) == expected
+
+
+async def test_a_refused_request_is_not_repeated_through_the_existing_deny(fake_pool):
+    perms = _without("send_messages", "send_tts_messages")
+    text = _strict(
+        _Text,
+        "general",
+        perms,
+        guild_perms=perms,
+        existing=discord.PermissionOverwrite(send_messages=False),
+    )
+    cog = _sync_cog(fake_pool)
+
+    await cog._sync_mute_overwrites(_with_bot(_Guild([text]), perms), _Role())
+
+    assert text.refusals == 1
+
+
+async def test_tts_never_costs_a_call_or_a_deny_that_matters(fake_pool, rule):
+    in_guild = _without()
+    in_channel = _without("send_tts_messages")
+    text = _strict(_Text, "general", in_channel, guild_perms=in_guild, rule=rule)
+    guild = _with_bot(_Guild([text]), in_guild)
+    cog = _sync_cog(fake_pool)
+
+    assert await cog._sync_mute_overwrites(guild, _Role()) == (1, 0)
+    assert await cog._sync_mute_overwrites(guild, _Role()) == (0, 0)
+    assert (len(text.applied), text.refusals) == (1, 0)
+
+
+async def test_the_fallback_log_names_what_discord_accepted(fake_pool, rule, caplog):
+    in_guild = _without("add_reactions")
+    in_channel = _without("send_messages")
+    text = _strict(_Text, "votes", in_channel, guild_perms=in_guild, rule=rule)
+    cog = _sync_cog(fake_pool)
+
+    with caplog.at_level("INFO"):
+        await cog._sync_mute_overwrites(_with_bot(_Guild([text]), in_guild), _Role())
+
+    left_out = "add_reactions" if rule == "guild" else "send_messages"
+    assert f"accepted={rule} left_out={left_out}" in caplog.text
+
+
+async def test_the_same_deny_is_never_sent_twice(fake_pool):
+    calls = []
+
+    class _Refusing(_Text):
+        async def set_permissions(self, role, *, overwrite=None, **kwargs):
+            calls.append(overwrite)
+            raise discord.Forbidden(
+                types.SimpleNamespace(status=403, reason="test"), "nope"
+            )
+
+    refusing = _Refusing("locked", bot_perms=_without())
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(
+        _with_bot(_Guild([refusing]), _without()), _Role()
+    )
+
+    assert counts == (0, 1)
+    assert len(calls) == 1
+
+
+async def test_a_channel_the_bot_cannot_manage_costs_one_call(fake_pool):
+    hidden = _strict(_Text, "hidden", discord.Permissions.none())
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(
+        _with_bot(_Guild([hidden]), _without()), _Role()
+    )
+
+    assert counts == (0, 1)
+    assert hidden.applied == []
+    assert hidden.refusals == 1
+
+
+async def test_a_channel_already_fully_muted_is_not_reported(fake_pool):
+    text = _Text("hidden", bot_perms=discord.Permissions.none())
+    text._existing = mute_perms.overwrite_for(text)
+    cog = _sync_cog(fake_pool)
+
+    counts = await cog._sync_mute_overwrites(_with_bot(_Guild([text])), _Role())
+
+    assert counts == (0, 0)
+
+
+async def test_an_administrator_and_unreadable_permissions_keep_the_full_shape(
+    fake_pool,
+):
+    admin = _strict(_Text, "admin", discord.Permissions.all())
+    unreadable = _Text("unreadable")
+    guild = _with_bot(_Guild([admin, unreadable]), discord.Permissions.all())
+    cog = _sync_cog(fake_pool)
+
+    assert await cog._sync_mute_overwrites(guild, _Role()) == (2, 0)
+    for channel in (admin, unreadable):
+        assert _denied(channel.applied[-1][1]) == set(mute_perms.TEXT_DENIES)
+
+
+async def test_a_new_channel_is_muted_by_a_bot_without_tts(rule):
+    role = _Role()
+    in_guild = _without("send_tts_messages")
+    in_channel = _without("send_tts_messages", "add_reactions")
+    channel = _strict(
+        _Text, "brand-new", in_channel, guild_perms=in_guild, rule=rule
+    )
+    channel.guild = _with_bot(_RoleGuild([channel], role), in_guild)
+    cog = _events_cog(role, {channel.guild.id: role.id})
+
+    await cog.on_guild_channel_create(channel)
+
+    assert channel.applied
+    assert "send_messages" in _denied(channel.applied[-1][1])
+
+
+# --- /mute says so when the role it just created does not silence everywhere --
+async def _first_mute(monkeypatch, pool, channels):
+    """Run the real ``mute`` on a server with no mute role; what was sent."""
+    guild = _with_bot(_Guild(channels))
+    guild.roles = []
+    cases = []
+    posted = []
+
+    async def _create_case(_pool, _guild_id, user_id, _mod_id, action, _reason=None):
+        cases.append((action, user_id))
+        return 1
+
+    async def _post_modlog(_guild, embed):
+        posted.append(embed)
+
+    monkeypatch.setattr(moderation.modactions, "create_case", _create_case)
+    monkeypatch.setattr(moderation.modchecks, "hierarchy_error", lambda *_a, **_k: None)
+    monkeypatch.setattr(
+        moderation.role_audit, "refuse_dangerous_role", lambda *_a, **_k: False
+    )
+    cog = _sync_cog(pool, None)
+    monkeypatch.setattr(cog, "_post_modlog", _post_modlog)
+
+    added = []
+
+    async def _add_roles(role, reason=None):
+        added.append(role)
+
+    user = types.SimpleNamespace(
+        id=2, mention="<@2>", roles=[], add_roles=_add_roles
+    )
+    ctx = _Ctx(guild)
+    ctx.author = types.SimpleNamespace(id=1, mention="<@1>")
+
+    await cog.mute.callback(cog, ctx, user, reason="spam")
+
+    assert len(added) == 1
+    assert cases == [("mute", 2)]
+    assert len(posted) == 1
+    assert cog._mute_refusals == {}
+    return ctx.sent
+
+
+async def test_the_creating_mute_warns_about_channels_that_refused(
+    monkeypatch, fake_pool
+):
+    refused = _strict(_Text, "rules", _without("send_messages"))
+    ok = _strict(_Text, "general", _without())
+
+    sent = await _first_mute(monkeypatch, fake_pool, [refused, ok])
+
+    # Last, after the case embed (sent without content).
+    assert sent[-2] is None
+    assert sent[-1].startswith("1 channel refused the change")
+
+
+async def test_the_creating_mute_says_nothing_more_when_all_is_well(
+    monkeypatch, fake_pool
+):
+    ok = _strict(_Text, "general", _without("send_tts_messages"))
+
+    sent = await _first_mute(monkeypatch, fake_pool, [ok])
+
+    assert not any(text and "refused" in text for text in sent)
+    assert sent[-1] is None

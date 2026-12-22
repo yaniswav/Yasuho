@@ -27,6 +27,10 @@ admin re-apply (``?mutesync``) all ask this module the same question. That
 matters more than it looks: a fix living only in the creation path reaches
 exactly zero guilds that already have a Muted role, which is all of them.
 
+Discord only lets a bot allow or deny, in an overwrite, permissions it holds
+itself, and refuses the WHOLE edit otherwise. :func:`apply` is the one writer:
+it keeps a permission the bot lacks from costing the channel its entire mute.
+
 :func:`merged` and :func:`needs_update` are what make the re-apply safe and
 cheap on a role that has been live for years - see their docstrings.
 
@@ -35,7 +39,11 @@ Typography rule: ASCII '-' and '...' only.
 
 from __future__ import annotations
 
+import logging
+
 import discord
+
+log = logging.getLogger(__name__)
 
 # Denied wherever a member can produce text. The three thread bits are the fix:
 # without them, `send_messages=False` silences the channel body and nothing else.
@@ -60,6 +68,10 @@ VOICE_TEXT_DENIES = (
     "add_reactions",
     "send_tts_messages",
 )
+
+# Denies that change nothing when the bot cannot write them: a member who is
+# denied send_messages cannot send a TTS message either.
+REDUNDANT_DENIES = ("send_tts_messages",)
 
 
 def _deny(*groups):
@@ -136,6 +148,121 @@ def overwrite_for(channel):
     if isinstance(channel, (discord.VoiceChannel, discord.StageChannel)):
         return voice_overwrite()
     return None
+
+
+def _attempts(channel, overwrite, me):
+    """What to try for ``channel``, in order, as ``(basis, overwrite)`` pairs.
+
+    Discord documents that a bot may only allow or deny what it holds "in the
+    guild or parent channel", unless it has a Manage Permissions overwrite in the
+    channel. Whether the channel's own overwrites count as well is not said and
+    has not been tested, and it matters in a read-only channel, where the bot
+    holds send_messages in the guild but not in the channel. So nothing is
+    assumed: everything first, then what the bot holds in the guild or category
+    and what it holds in the channel, the larger of the two first. Whichever of
+    these rules Discord applies, the first one accepted is the most it accepts.
+
+    :data:`REDUNDANT_DENIES` go in only when the bot holds them everywhere, so
+    they never cost a refusal. When the bot cannot manage the channel at all, or
+    its permissions cannot be read, there is nothing to choose: one attempt.
+    """
+
+    full = [("full", overwrite)]
+    if me is None:
+        return full
+    try:
+        in_channel = channel.permissions_for(me)
+        in_guild = me.guild_permissions
+        category = getattr(channel, "category", None)
+        if category is not None:
+            in_guild = in_guild | category.permissions_for(me)
+    except Exception:
+        return full
+    if not in_channel.manage_roles:
+        return full
+    everywhere = in_guild & in_channel
+    denied = [
+        name
+        for name, value in overwrite
+        if value is False
+        and (name not in REDUNDANT_DENIES or getattr(everywhere, name))
+    ]
+    by_guild = [name for name in denied if getattr(in_guild, name)]
+    by_channel = [name for name in denied if getattr(in_channel, name)]
+    if by_guild == by_channel:
+        narrower = [("guild+channel", by_guild)]
+    else:
+        narrower = [("guild", by_guild), ("channel", by_channel)]
+        narrower.sort(key=lambda pair: len(pair[1]), reverse=True)
+    return [(basis, _deny(names)) for basis, names in [("full", denied), *narrower]]
+
+
+async def apply(channel, role, me):
+    """Deny ``role`` the right to talk in ``channel``: ``(written, complete)``.
+
+    ``written`` is True when an edit went through. ``complete`` is True when the
+    channel now carries every deny that matters (:data:`REDUNDANT_DENIES` do
+    not), judged on what is really there and not on what was tried. A channel
+    that takes no overwrite is complete.
+
+    Merged, never written flat: the channel can already carry overwrites for
+    this role, and a mute fix must not widen access anywhere as a side effect.
+
+    A complete channel costs no call. One that Discord keeps refusing costs at
+    most three refused calls per run. A refusal is never raised: it is logged and
+    reported as incomplete.
+    """
+
+    overwrite = overwrite_for(channel)
+    if overwrite is None:
+        return False, True
+    needed = _deny(
+        [
+            name
+            for name, value in overwrite
+            if value is False and name not in REDUNDANT_DENIES
+        ]
+    )
+    existing = channel.overwrites_for(role)
+    if not needs_update(existing, needed):
+        return False, True
+
+    written = False
+    error = None
+    refused = []
+    for basis, attempt in _attempts(channel, overwrite, me):
+        wanted = merged(existing, attempt)
+        if wanted in refused or not needs_update(existing, attempt):
+            continue
+        try:
+            await channel.set_permissions(role, overwrite=wanted)
+        except discord.Forbidden as exc:
+            error = exc
+            refused.append(wanted)
+            continue
+        except discord.HTTPException as exc:
+            error = exc
+            break
+        existing = wanted
+        written = True
+        if error is not None:
+            # "guild" or "channel" alone tells which permissions Discord really
+            # counts; "guild+channel" proves nothing, the bot holds both.
+            log.info(
+                "MUTE-FALLBACK channel=%s accepted=%s left_out=%s",
+                channel.id,
+                basis,
+                ",".join(
+                    name
+                    for name, value in needed
+                    if value is False and getattr(attempt, name) is not False
+                ),
+            )
+        break
+    complete = not needs_update(existing, needed)
+    if not complete:
+        log.warning("The mute is incomplete in channel %s: %s", channel.id, error)
+    return written, complete
 
 
 def merged(existing, overwrite):

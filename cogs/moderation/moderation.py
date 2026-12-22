@@ -191,11 +191,25 @@ class NewUsersView(LocaleLayoutView):
         self.add_item(container)
 
 
+def _refused_channels_line(count):
+    """The warning for channels where the mute role could not be fully applied."""
+    return ngettext(
+        "{count} channel refused the change - check my role position "
+        "and permissions there.",
+        "{count} channels refused the change - check my role position "
+        "and permissions there.",
+        count,
+    ).format(count=count)
+
+
 class Moderation(commands.Cog):
     """Ultracool moderator commands"""
 
     def __init__(self, bot):
         self.bot = bot
+        # {mute role id: refused channels}, left by _ensure_mute_role for the
+        # mute that created the role, which takes it out again.
+        self._mute_refusals = {}
         self.units = {
             "minute": 60,
             "hour": 3600,
@@ -925,36 +939,23 @@ class Moderation(commands.Cog):
         point: the fix that only the creation path knows about is a fix no
         existing guild ever receives.
 
-        Two properties come from :mod:`.mute_perms`. Channels already carrying
-        every deny are SKIPPED (``needs_update``), so re-running this on a
-        correct guild costs zero REST calls; and a channel that does need the
-        edit is written with its existing overwrite MERGED under ours
-        (``merged``), so an unrelated deny a server put there by hand survives.
+        The writing itself is :func:`.mute_perms.apply`: a channel already
+        carrying every deny is skipped, so re-running this on a correct guild
+        costs zero REST calls, and an unrelated deny a server put there by hand
+        survives.
 
         Per-channel failures are counted rather than raised: one channel the bot
         cannot edit (a staff category above its role) must not abort the other
-        four hundred.
+        four hundred. A channel left without one of the denies that matter counts
+        as failed, not applied, even when the rest was written.
         """
         applied = 0
         failed = 0
         for channel in guild.channels:
-            overwrite = mute_perms.overwrite_for(channel)
-            if overwrite is None:
-                continue
-            existing = channel.overwrites_for(role)
-            if not mute_perms.needs_update(existing, overwrite):
-                continue
-            try:
-                await channel.set_permissions(
-                    role, overwrite=mute_perms.merged(existing, overwrite)
-                )
-            except discord.HTTPException:
+            written, complete = await mute_perms.apply(channel, role, guild.me)
+            if not complete:
                 failed += 1
-                log.warning(
-                    "Could not apply the mute overwrite in channel %s",
-                    getattr(channel, "id", channel),
-                )
-            else:
+            elif written:
                 applied += 1
         return applied, failed
 
@@ -996,13 +997,7 @@ class Moderation(commands.Cog):
             applied,
         ).format(count=applied)
         if failed:
-            message += " " + ngettext(
-                "{count} channel refused the change - check my role position "
-                "and permissions there.",
-                "{count} channels refused the change - check my role position "
-                "and permissions there.",
-                failed,
-            ).format(count=failed)
+            message += " " + _refused_channels_line(failed)
         await ctx.send(message)
 
     async def _ensure_mute_role(self, guild):
@@ -1015,7 +1010,8 @@ class Moderation(commands.Cog):
 
         The deny shape itself lives in :mod:`cogs.moderation.mute_perms`, and the
         walk is :meth:`_sync_mute_overwrites`, shared with ``mutesync`` so this
-        path and the re-apply can never answer the question differently.
+        path and the re-apply can never answer the question differently. Channels
+        that refused it are counted in ``_mute_refusals`` under the role id.
         """
         mrole = await guild.create_role(
             name="Muted", permissions=mute_perms.role_permissions()
@@ -1030,7 +1026,9 @@ class Moderation(commands.Cog):
             )
             self.bot.muteroles[guild.id] = mrole.id
 
-        await self._sync_mute_overwrites(guild, mrole)
+        _applied, failed = await self._sync_mute_overwrites(guild, mrole)
+        if failed:
+            self._mute_refusals[mrole.id] = failed
         return mrole
 
     @commands.hybrid_command()
@@ -1058,6 +1056,7 @@ class Moderation(commands.Cog):
             if role_id is not None
             else None
         )
+        refused = 0
 
         try:
             if mutedrole is None:
@@ -1067,6 +1066,7 @@ class Moderation(commands.Cog):
                 await ctx.send(_("Mute role is not defined"), delete_after=3)
                 await ctx.send(_("Creating role..."), delete_after=1)
                 mutedrole = await self._ensure_mute_role(ctx.guild)
+                refused = self._mute_refusals.pop(mutedrole.id, 0)
                 await ctx.send(content=_("Mute role created!"), delete_after=5)
 
             if role_audit.refuse_dangerous_role(
@@ -1129,6 +1129,11 @@ class Moderation(commands.Cog):
             )
             await ctx.send(embed=embed)
             return
+
+        # The member has the role and the case is filed, but in these channels
+        # the role does not silence anybody yet.
+        if refused:
+            await ctx.send(_refused_channels_line(refused))
 
     @commands.hybrid_command()
     @commands.guild_only()
