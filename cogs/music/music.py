@@ -3710,7 +3710,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await ctx.send(_("You must be in my voice channel to do that."))
             return
 
-        if not await self._claim_home(player, ctx.channel):
+        # Only refused here: a home nobody chose (24/7) is taken once something is
+        # really queued, further down, not by a search that finds nothing.
+        if not home_is_free(player) and player.home != ctx.channel:
             await ctx.send(
                 _("The player is already active in {channel}.").format(
                     channel=player.home.mention
@@ -3794,6 +3796,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # An explicit query ends radio mode: a station session becomes a normal
         # one and the controller drops its station select on the next rerender.
         player.radio_genre = None
+        await self._claim_home(player, ctx.channel)
         if should_start_now(player):
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
@@ -4457,6 +4460,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         place and a button gate can never drift from its mirror command. Same-voice
         is enforced separately (``_require_player``/``_ensure_in_voice``).
 
+        A stored DJ role that was deleted in Discord counts as no DJ role here:
+        nobody can hold it, so it would lock every listener out for good.
+
         Goes through :meth:`_privileged`, so the DJ driving their own session costs
         no settings read at all.
         """
@@ -4464,7 +4470,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             role_id = await guild_config.dj_role_id(
                 self._settings_pool(), playerinfo.guild_id_of(player)
             )
-            if role_id is not None:
+            guild = getattr(actor, "guild", None)
+            # Only a server that is really there proves the role is gone.
+            if role_id is not None and (
+                guild is None or guild.unavailable or guild.get_role(role_id) is not None
+            ):
                 return await self._is_music_manager(player, actor)
         return await self._privileged(effects.can_control_playback, player, actor)
 

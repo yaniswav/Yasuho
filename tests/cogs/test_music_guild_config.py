@@ -567,6 +567,30 @@ async def test_a_no_dj_session_is_closed_once_the_server_set_a_dj_role(fake_pool
     )
 
 
+@pytest.mark.parametrize(
+    "roles, unavailable, may_control",
+    [
+        ({111}, False, False),
+        (set(), False, True),  # deleted in Discord: nobody could ever hold it
+        (set(), True, False),  # an outage empties the cache, it deletes nothing
+    ],
+)
+async def test_a_no_dj_session_opens_again_once_the_dj_role_is_deleted(
+    fake_pool, roles, unavailable, may_control
+):
+    fake_pool.fetchval_return = None
+    await settings.set_guild(fake_pool, GUILD_ID, guild_config.KEY_DJ_ROLE, 111)
+    cog = _GateCog(fake_pool, manager=False)
+    listener = _role_member(9)
+    listener.guild = types.SimpleNamespace(
+        id=GUILD_ID,
+        unavailable=unavailable,
+        get_role=lambda role_id: object() if role_id in roles else None,
+    )
+
+    assert await cog._can_control(_gate_player(dj_id=None), listener) is may_control
+
+
 async def test_a_refusal_on_a_no_dj_session_really_refuses():
     # Both deny sites used to let the member through when there was no DJ to name.
     from cogs.music import views

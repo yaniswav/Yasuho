@@ -676,6 +676,29 @@ async def test_play_from_a_text_channel_takes_over_a_247_home():
     assert player.home is text
 
 
+async def test_a_play_that_queues_nothing_leaves_a_247_home_free():
+    room, text = _Channel(3), _Channel(1)
+    player = _session_nobody_started(room, current=_Track())
+    cog = _cog()
+    nothing = _Result(None)
+    nothing.is_empty = lambda: True
+
+    async def search_track(_query, source=None):
+        return nothing
+
+    cog.bot.sl_client.search_track = search_track
+    ctx = _ctx(author=_member(9, room), channel=text, player=player)
+    await cog._play_query(ctx, "no such song")
+    assert _last(ctx) == "Could not find any tracks for that query."
+
+    player.queue.tracks = [_Track()] * music.MAX_QUEUE_TRACKS
+    await cog._play_query(ctx, "a real song")
+    assert _last(ctx) == music.queue_full_message()
+
+    assert player.home is room and player.home_provisional
+    assert cog.controllers_sent == []
+
+
 async def test_a_playlist_load_takes_over_a_247_home():
     from cogs.music import playlists_shared as ps
 
