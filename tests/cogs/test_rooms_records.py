@@ -207,32 +207,24 @@ async def test_the_sweep_never_deletes_another_hubs_trigger_in_the_same_category
     assert _panels(cog) == []  # nor does it get a room panel
 
 
-async def test_an_occupied_unrecorded_channel_is_never_handed_to_the_reaper():
-    """An older room gets its panel back; a permanent channel gets nothing at all."""
-    old_room = _Voice(
-        ROOM_ID, members=[_user(OWNER_ID)], overwrites={_user(OWNER_ID): _grant()}
+async def test_an_occupied_channel_without_a_record_gets_no_panel():
+    """Its Claim button would give a member manage rights on a permanent channel.
+
+    A member holding Manage Channels on it proves nothing: an admin can grant that
+    on any channel. The start-up used to read it as a room's owner marker.
+    """
+    permanent = _Voice(
+        PERMANENT_ID, members=[_user(9)], overwrites={_user(OWNER_ID): _grant()}
     )
-    permanent = _Voice(PERMANENT_ID, members=[_user(9)])
-    category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID), old_room, permanent])
+    category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID), permanent])
     cog = _cog(_Guild(category, *category.children))
 
     await cog.on_ready()
 
-    cog._cleanup_room.assert_not_called()  # emptying it later deletes nothing
-    assert _panels(cog) == [ROOM_ID]
-    assert cog._room_owners == {ROOM_ID: OWNER_ID}
-
-
-async def test_the_bots_own_grant_does_not_make_a_channel_a_room():
-    channel = _Voice(
-        PERMANENT_ID, members=[_user(9)], overwrites={_user(BOT_ID): _grant()}
-    )
-    category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID), channel])
-    cog = _cog(_Guild(category, *category.children))
-
-    await cog.on_ready()
-
+    cog._cleanup_room.assert_not_called()
     assert _panels(cog) == []
+    assert permanent.purge_checks == []  # its chat is not touched either
+    assert cog._room_owners == {}
 
 
 async def test_the_sweep_reaps_an_empty_recorded_room_and_drops_its_record():
@@ -269,6 +261,17 @@ async def test_the_sweep_re_arms_an_occupied_recorded_room():
     assert _panels(cog) == [ROOM_ID]
     assert cog._active[(GUILD_ID, HUB_ID)] == {ROOM_ID}
     cog._cleanup_room.assert_called_once_with(ROOM_ID, GUILD_ID, HUB_ID)
+
+
+async def test_the_bots_own_grant_does_not_make_it_the_owner_of_a_room():
+    room = _Voice(ROOM_ID, members=[_user(9)], overwrites={_user(BOT_ID): _grant()})
+    category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID), room])
+    cog = _cog(_Guild(category, *category.children), {ROOM_ID: (GUILD_ID, HUB_ID)})
+
+    await cog.on_ready()
+
+    assert _panels(cog) == [ROOM_ID]
+    assert cog._room_owners == {}  # left unowned, so the panel offers Claim
 
 
 async def test_the_sweep_finds_rooms_spawned_outside_a_missing_category():
@@ -330,7 +333,7 @@ async def test_only_stale_panels_are_purged_from_a_room_chat():
         ROOM_ID, members=[_user(OWNER_ID)], overwrites={_user(OWNER_ID): _grant()}
     )
     category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID), room])
-    cog = _cog(_Guild(category, *category.children))
+    cog = _cog(_Guild(category, *category.children), {ROOM_ID: (GUILD_ID, HUB_ID)})
     await cog.on_ready()
 
     # The real panel, sent and read back the way discord.py parses a message.
@@ -401,6 +404,44 @@ async def test_removing_a_hub_reaches_its_rooms_outside_a_missing_category():
     assert (trigger.deletes, room.deletes) == (1, 1)
     assert (permanent.deletes, current.deletes) == (0, 0)
     assert outcome.kept == ()
+
+
+async def test_removing_a_hub_also_deletes_the_room_being_created(monkeypatch):
+    """A member joined the trigger just before: their room is not recorded yet."""
+    monkeypatch.setattr(rooms.roomprefs, "load", mock.AsyncMock(return_value=None))
+    trigger, room = _Voice(TRIGGER_ID), _Voice(ROOM_ID)
+    category = _Category(CATEGORY_ID, [trigger])
+    guild = _Guild(category, trigger)
+    asked, answered = asyncio.Event(), asyncio.Event()
+
+    async def create_voice_channel(_name, **_kwargs):
+        asked.set()
+        await answered.wait()
+        room.guild = guild
+        guild.channels.append(room)
+        category.children.append(room)
+        return room
+
+    guild.create_voice_channel = create_voice_channel
+    cog = _cog(guild)
+    cog._grant_room_owner = mock.AsyncMock()
+    member = types.SimpleNamespace(
+        id=OWNER_ID, bot=False, display_name="Ann", guild=guild, move_to=mock.AsyncMock()
+    )
+    joined = types.SimpleNamespace(channel=trigger)
+
+    creation = asyncio.create_task(cog.on_voice_state_update(member, None, joined))
+    await asked.wait()
+    removal = asyncio.create_task(cog._remove_hub(guild, HUB_ID))
+    for _tick in range(20):
+        await asyncio.sleep(0)
+    answered.set()
+    _none, outcome = await asyncio.wait_for(asyncio.gather(creation, removal), 5)
+
+    assert (trigger.deletes, room.deletes, category.deletes) == (1, 1, 1)
+    assert outcome.kept == ()
+    assert outcome.message == "Removed the **Ranked** hub."
+    assert cog.bot.db_pool.rows == {}
 
 
 async def test_removing_a_hub_touches_nothing_when_the_records_cannot_be_read():

@@ -839,11 +839,11 @@ class TemporaryRooms(commands.Cog):
         """Delete a hub's trigger, recorded rooms and category; drop its config.
 
         Only channels proved to be the hub's are deleted: its trigger, the rooms
-        recorded for it (wherever they sit) and its stored category. Anything
-        else found in that category - a channel an admin put there, another hub's
-        trigger, a room older than the records - is left alone, and the category
-        is then kept too (``kept``): deleting it would only strip those channels
-        of it.
+        recorded for it or spawned by this process (wherever they sit) and its
+        stored category. Anything else found in that category - a channel an admin
+        put there, another hub's trigger, a room older than the records - is left
+        alone, and the category is then kept too (``kept``): deleting it would only
+        strip those channels of it.
 
         Returns a :class:`tools.autoroom.HubRemoval`. The Discord teardown stays
         BEST-EFFORT and the config is dropped whatever Discord answers - a hub
@@ -864,22 +864,13 @@ class TemporaryRooms(commands.Cog):
 
         # Read before anything is deleted: without the records nothing here can
         # tell a room from a permanent channel, so a failed read aborts.
-        room_ids = await roomrecords.load_hub(self.bot.db_pool, guild.id, hub_id)
+        room_ids = set(await roomrecords.load_hub(self.bot.db_pool, guild.id, hub_id))
 
         # The trigger channel first, then the hub's rooms, then the category.
         category = guild.get_channel(hub["category_id"]) if hub.get("category_id") else None
         hub_channel = (
             guild.get_channel(hub["hub_channel_id"]) if hub.get("hub_channel_id") else None
         )
-        targets = []
-        if hub_channel is not None:
-            targets.append(hub_channel)
-        for room_id in room_ids:
-            self._forget_room(room_id)
-            room = guild.get_channel(room_id)
-            if room is not None:
-                targets.append(room)
-        ours = {channel.id for channel in targets}
 
         deleted = []
         failed = []
@@ -898,12 +889,22 @@ class TemporaryRooms(commands.Cog):
             else:
                 failed.append(channel.id)
 
-        for channel in targets:
-            await tear_down(channel)
+        if hub_channel is not None:
+            await tear_down(hub_channel)
+        # A member may have joined the trigger just before: wait for the room being
+        # created, and count every room this process spawned, recorded or not.
+        async with self._locks[guild.id]:
+            room_ids |= self._active.get((guild.id, hub_id), set())
+        for room_id in sorted(room_ids):
+            self._forget_room(room_id)
+            room = guild.get_channel(room_id)
+            if room is not None:
+                await tear_down(room)
         if isinstance(category, discord.CategoryChannel):
             # Compared by id, not by "what is left": a deleted channel only leaves
             # the local cache when the gateway says so. Read now, so a channel that
             # appeared during the deletions above counts too.
+            ours = {hub.get("hub_channel_id"), *room_ids}
             kept = [child.id for child in category.channels if child.id not in ours]
             if not kept:
                 await tear_down(category)
@@ -1226,29 +1227,21 @@ class TemporaryRooms(commands.Cog):
             log.exception("Autoroom startup re-adoption failed")
 
     async def _adopt_existing_rooms(self):
-        """Reap or re-arm every recorded room, then give older ones their panel.
+        """Reap or re-arm every recorded room, and nothing else.
 
-        Only a recorded room can be deleted here. A channel of a hub's category
-        without a record may be a permanent one an admin put there.
+        A channel of a hub's category without a record may be a permanent one an
+        admin put there: it is never deleted, and it gets no room panel either,
+        since claiming it would grant manage rights on it. Neither a member's
+        Manage Channels grant nor an old panel in its chat proves otherwise: this
+        sweep used to post panels on every occupied channel of the category.
         """
-        rows = await roomrecords.load_all(self.bot.db_pool)
-        for row in rows:
+        for row in await roomrecords.load_all(self.bot.db_pool):
             try:
                 await self._adopt_recorded_room(
                     row["guild_id"], row["hub_id"], row["channel_id"]
                 )
             except Exception:
                 log.exception("Failed to re-adopt temp room %s", row["channel_id"])
-
-        recorded = {row["channel_id"] for row in rows}
-        for guild_id, hub_map in list(self._hub_index.items()):
-            guild = self.bot.get_guild(guild_id)
-            if guild is None:
-                continue
-            try:
-                await self._restore_unrecorded_panels(guild, hub_map, recorded)
-            except Exception:
-                log.exception("Failed to restore room panels in guild %s", guild_id)
 
     async def _adopt_recorded_room(self, guild_id, hub_id, channel_id):
         """Re-adopt one recorded room, wherever it sits in its server.
@@ -1283,43 +1276,15 @@ class TemporaryRooms(commands.Cog):
             return
 
         self._active[(guild.id, hub_id)].add(channel.id)
-        await self._restore_panel(channel, self._owner_from_channel(channel))
-
-        task = asyncio.create_task(self._cleanup_room(channel.id, guild.id, hub_id))
-        self._cleanup_tasks.add(task)
-        task.add_done_callback(self._cleanup_tasks.discard)
-
-    async def _restore_unrecorded_panels(self, guild, hub_map, recorded):
-        """Give occupied rooms that predate the records their panel back.
-
-        Nothing proves such a channel is a temporary room, so it is never deleted
-        and gets no reaper: only an owner marker on an occupied voice channel of
-        the hub's own category brings its (inert since the restart) panel back.
-        """
-        seen = set(recorded)
-        for hub in list(hub_map.values()):
-            category = (
-                guild.get_channel(hub["category_id"]) if hub.get("category_id") else None
-            )
-            if not isinstance(category, discord.CategoryChannel):
-                continue
-            for channel in list(category.voice_channels):
-                if channel.id in seen or channel.id in hub_map:
-                    continue
-                seen.add(channel.id)
-                if self._hub_channel_of_room(guild.id, channel.id) is not None:
-                    continue  # spawned by this process since the records were read
-                owner_id = self._owner_from_channel(channel)
-                if owner_id is None or len(channel.members) == 0:
-                    continue
-                await self._restore_panel(channel, owner_id)
-
-    async def _restore_panel(self, channel, owner_id):
-        """Re-seed a room's owner and replace its inert panel with a live one."""
+        owner_id = self._owner_from_channel(channel)
         if owner_id is not None:
             self._room_owners[channel.id] = owner_id
         await self._purge_stale_panels(channel)
         await self._post_room_controls(channel, None)
+
+        task = asyncio.create_task(self._cleanup_room(channel.id, guild.id, hub_id))
+        self._cleanup_tasks.add(task)
+        task.add_done_callback(self._cleanup_tasks.discard)
 
     async def _purge_stale_panels(self, channel):
         """Delete the bot's stale control panels in a room's voice text chat.

@@ -182,6 +182,7 @@ def _cog(hubs=(), recorded=(ROOM_ID,)):
     cog = rooms.TemporaryRooms.__new__(rooms.TemporaryRooms)
     cog._hub_index = {}
     cog._active = defaultdict(set)
+    cog._locks = defaultdict(asyncio.Lock)
     cog._room_owners = {}
     cog._room_views = {}
     cog.bot = types.SimpleNamespace(db_pool=_RecordsPool(recorded))
