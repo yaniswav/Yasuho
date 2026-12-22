@@ -118,6 +118,20 @@ async def test_text_mode_adds_the_mention_once():
     assert kwargs["content"] == "Hi <@9>"
 
 
+@pytest.mark.parametrize("mode", ["embed", "text"])
+async def test_a_joiner_cannot_post_a_link_through_their_name(mode):
+    member = _Member()
+    member.display_name = "[Free Nitro](https://evil.co)"
+    embed = {"description": "Welcome {user}", "footer": {"text": "{user}"}}
+    kwargs = await _cog().build_greeting(
+        _config(mode=mode, embed=embed, ping=False), member
+    )
+    text = kwargs["content"] if mode == "text" else kwargs["embed"].description
+    assert text == "Welcome \\[Free Nitro]\\(https://evil.co)"
+    if mode == "embed":  # a footer shows its text as is, backslashes included
+        assert kwargs["embed"].footer.text == member.display_name
+
+
 @pytest.mark.parametrize("ping", [True, False])
 async def test_text_mode_stays_within_the_message_limit(ping):
     # The mention sits past the limit, so it is cut out and has to be put back.

@@ -73,10 +73,10 @@ class _Guild:
         return self.channel if channel_id == CID else None
 
 
-def _user(user_id=9, *, bot=False):
+def _user(user_id=9, *, bot=False, name="Gone", avatar=None):
     """A real User: no guild, no nickname."""
-    data = {"id": str(user_id), "username": "gone", "global_name": "Gone", "discriminator": "0",
-            "avatar": None, "bot": bot}
+    data = {"id": str(user_id), "username": "gone", "global_name": name, "discriminator": "0",
+            "avatar": avatar, "bot": bot}
     return discord.User(state=types.SimpleNamespace(), data=data)
 
 
@@ -174,6 +174,34 @@ async def test_an_emptied_goodbye_still_says_something(mode):
     (sent,) = guild.channel.sent
     text = sent["content"] if mode == "text" else sent["embed"].description
     assert text == "Gone is no longer in Hub."
+
+
+@pytest.mark.parametrize("mode", ["embed", "text"])
+@pytest.mark.parametrize("embed", [None, {"description": ""}])
+async def test_a_leaver_cannot_post_a_link_through_their_name(mode, embed):
+    stored = {**SAVED, "mode": mode, **({"embed": embed} if embed else {})}
+    cog, guild = _cog(stored)
+    await _leave(cog, _user(name="[Free Nitro](https://evil.co)"))
+    (sent,) = guild.channel.sent
+    text = sent["content"] if mode == "text" else sent["embed"].description
+    assert text == "\\[Free Nitro]\\(https://evil.co) is no longer in Hub."
+
+
+async def test_a_name_is_escaped_only_where_the_backslashes_do_not_show():
+    embed = {
+        "description": "{user}",
+        "fields": [{"name": "Who", "value": "{user}"}],
+        "author": {"name": "{user}"},
+        "footer": {"text": "{user}"},
+        "thumbnail": "{avatar}",
+    }
+    cog, guild = _cog({**SAVED, "embed": embed})
+    user = _user(name="cool_guy_", avatar="a_1234")
+    await _leave(cog, user)
+    sent = guild.channel.sent[0]["embed"]
+    assert sent.description == sent.fields[0].value == "cool\\_guy\\_"
+    assert sent.author.name == sent.footer.text == "cool_guy_"
+    assert sent.thumbnail.url == user.display_avatar.url and "a_1234" in sent.thumbnail.url
 
 
 # ---------------------------------------------------------------------------

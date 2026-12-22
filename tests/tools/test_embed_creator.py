@@ -281,6 +281,20 @@ def test_render_substitute_applied_to_text_and_asset_urls():
     assert e.footer.icon_url is None
 
 
+def test_render_markdown_substitute_covers_the_description_and_field_values():
+    keys = {"title": "x", "description": "x", "author": {"name": "x"},
+            "footer": {"text": "x"}, "fields": [{"name": "x", "value": "x"}]}
+
+    def parts(**kwargs):
+        embed = render(keys, lambda text: "plain", **kwargs)
+        field = embed.fields[0]
+        others = {embed.title, embed.author.name, embed.footer.text, field.name}
+        return {embed.description, field.value}, others
+
+    assert parts(markdown_substitute=lambda text: "safe") == ({"safe"}, {"plain"})
+    assert parts() == ({"plain"}, {"plain"})
+
+
 def test_render_non_url_assets_are_dropped_without_substitute():
     config = {
         "thumbnail": "not-a-url",

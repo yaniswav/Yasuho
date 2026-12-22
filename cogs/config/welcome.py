@@ -21,7 +21,7 @@ from tools import (
     rendering,
     settings,
 )
-from tools.formats import random_colour
+from tools.formats import public_echo, random_colour
 from tools.i18n import _
 from tools.snowflake import coerce_id
 from tools.views import AuthorLayoutView, LocaleLayoutView, LocaleModal
@@ -988,22 +988,26 @@ class Welcome(PanelStore, commands.Cog):
         return await settings.get_guild(self.bot.db_pool, guild_id, key, None) is True
 
     # -- placeholder + embed building -----------------------------------
-    def _substitution(self, member):
-        """Build the token resolver passed to embed_creator.render.
+    def _substitution(self, member, *, markdown=True):
+        """Build the token resolver of a greeting or a welcome DM.
 
         Folds every welcome placeholder ({mention}/{user}/{server}/{count}/
         {membercount}) and the asset token {avatar} into one callable, so the
-        text parts and the thumbnail/image URLs all resolve through render's
-        single substitute path.
+        text parts and the thumbnail/image URLs all resolve through render.
+
+        A display name is chosen by the member, in a message the bot signs, so it is
+        made inert. ``markdown=False`` leaves it as is, for the parts of an embed that
+        would show the backslashes.
         """
 
         guild = member.guild if member else None
+        name = member.display_name if member else ""
         count = guild.member_count if guild else None
         count_text = str(count) if count is not None else ""
         avatar = member.display_avatar.url if member else ""
         replacements = {
             "{mention}": member.mention if member else "",
-            "{user}": member.display_name if member else "",
+            "{user}": public_echo(name) if markdown else name,
             "{server}": guild.name if guild else "",
             "{count}": count_text,
             "{membercount}": count_text,
@@ -1034,7 +1038,11 @@ class Welcome(PanelStore, commands.Cog):
                 text = f"{member.mention} {text}"[:MAX_CONTENT]
             return text, None
 
-        embed = embed_creator.render(embed_cfg, substitute=substitute)
+        embed = embed_creator.render(
+            embed_cfg,
+            substitute=self._substitution(member, markdown=False),
+            markdown_substitute=substitute,
+        )
         gifs = config.get("gifs") or []
         if config.get("random_gif") and gifs:
             embed.set_image(url=random.choice(gifs))

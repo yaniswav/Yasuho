@@ -211,7 +211,10 @@ def server_substitution(guild, channel):
 
 
 def render(
-    config: dict, substitute: Optional[Callable[[str], str]] = None
+    config: dict,
+    substitute: Optional[Callable[[str], str]] = None,
+    *,
+    markdown_substitute: Optional[Callable[[str], str]] = None,
 ) -> discord.Embed:
     """Build a discord.Embed from an embed-config dict (the single render path).
 
@@ -220,19 +223,24 @@ def render(
     validated by is_url(). Empty author/footer/thumbnail/image drop out cleanly,
     every part is capped to its Discord limit, and fields are capped at 25.
 
+    ``markdown_substitute`` replaces it for the description and the field values,
+    where a masked link works: a cog that interpolates a member's text escapes it
+    there, and only there, since a footer or a URL would show the backslashes.
+
     render() never raises on an all-empty config: it returns a bare coloured
     embed. Empty-embed policy (a default greeting, gating a preview) is left to
     the cog via embed_has_content().
     """
 
     config = config or {}
+    markdown_substitute = markdown_substitute or substitute
     color = config.get("color")
     embed = discord.Embed(colour=color if isinstance(color, int) else None)
 
     title = _substitute(substitute, config.get("title"))
     if title:
         embed.title = title[:LIMIT_TITLE]
-    description = _substitute(substitute, config.get("description"))
+    description = _substitute(markdown_substitute, config.get("description"))
     if description:
         embed.description = description[:LIMIT_DESC]
 
@@ -265,7 +273,7 @@ def render(
         if not isinstance(field, dict):
             continue
         name = _substitute(substitute, field.get("name")) or _ZERO_WIDTH
-        value = _substitute(substitute, field.get("value")) or _ZERO_WIDTH
+        value = _substitute(markdown_substitute, field.get("value")) or _ZERO_WIDTH
         embed.add_field(
             name=name[:LIMIT_FIELD_NAME],
             value=value[:LIMIT_FIELD_VALUE],

@@ -24,7 +24,7 @@ from collections import deque
 import discord
 
 from tools import embed_creator, settings
-from tools.formats import one_line
+from tools.formats import one_line, public_echo
 from tools.i18n import _
 from tools.lru_cache import BoundedLRU
 from tools.snowflake import coerce_id
@@ -162,16 +162,13 @@ async def load_goodbye(pool, guild_id):
     return merge_goodbye(await settings.get_guild(pool, guild_id, KEY_GOODBYE, None))
 
 
-def build_goodbye(config, user, guild):
-    """The ``send`` keywords of the goodbye to ``user``, who may not be a Member.
+def _goodbye_substitution(user, guild, *, markdown=True):
+    """The token resolver of a goodbye; ``markdown`` as in Welcome._substitution."""
 
-    The one builder behind a real leave, the preview and the dashboard's test. It can
-    ping nobody.
-    """
-
+    name = user.display_name
     count = "" if guild.member_count is None else str(guild.member_count)
     replacements = {
-        "{user}": user.display_name,
+        "{user}": public_echo(name) if markdown else name,
         "{server}": guild.name,
         "{count}": count,
         "{membercount}": count,
@@ -183,13 +180,28 @@ def build_goodbye(config, user, guild):
             text = text.replace(key, value)
         return text
 
+    return substitute
+
+
+def build_goodbye(config, user, guild):
+    """The ``send`` keywords of the goodbye to ``user``, who may not be a Member.
+
+    The one builder behind a real leave, the preview and the dashboard's test. It can
+    ping nobody.
+    """
+
+    substitute = _goodbye_substitution(user, guild)
     kwargs = {"allowed_mentions": discord.AllowedMentions.none()}
     fallback = substitute(_("{user} is no longer in {server}."))
     if config["mode"] == MODE_TEXT:
         text = substitute(config["embed"].get("description") or "").strip()
         kwargs["content"] = (text or fallback)[:MAX_CONTENT]
         return kwargs
-    embed = embed_creator.render(config["embed"], substitute=substitute)
+    embed = embed_creator.render(
+        config["embed"],
+        substitute=_goodbye_substitution(user, guild, markdown=False),
+        markdown_substitute=substitute,
+    )
     if not embed_creator.embed_has_content(embed):
         embed.description = fallback
     kwargs["embed"] = embed
