@@ -294,6 +294,9 @@ _KEEPALIVE_INTERVAL = 30.0
 # marked failed rather than replayed - a request enqueued long before a restart
 # is very likely no longer wanted. Generous enough to survive a slow restart.
 _STALE_ACTION_MINUTES = 60
+# A test post is for someone watching the channel right now: much later, it would
+# only surprise the members who read it.
+_STALE_TEST_MINUTES = 5
 
 # Grace window before boot reconciliation resets a 'running' row back to
 # 'pending'. The listener is attached BEFORE reconcile runs (see _supervise), so
@@ -2419,11 +2422,14 @@ async def reconcile(bot):
         "SET status = 'failed', result = $2::jsonb, payload = payload - 'image', "
         "updated_at = now() "
         "WHERE status IN ('pending', 'running') "
-        "AND created_at < now() - $1 * INTERVAL '1 minute' "
+        "AND created_at < now() - INTERVAL '1 minute' "
+        "* CASE WHEN kind = ANY($4::text[]) THEN $5::int ELSE $1::int END "
         "AND NOT (id = ANY($3::bigint[]))",
         _STALE_ACTION_MINUTES,
         json.dumps({"ok": False, "error": "expired"}),
         sorted(_INFLIGHT_ACTIONS),
+        sorted(_TEST_EXECUTORS),
+        _STALE_TEST_MINUTES,
     )
 
     # (2) Reset orphaned 'running' rows. Two guards, because neither alone is

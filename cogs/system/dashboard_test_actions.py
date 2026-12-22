@@ -43,6 +43,9 @@ Error codes (under ``error``):
   address);
 * ``discord_error``: any other error from Discord.
 
+A test still waiting after 5 minutes, because the bot was off, is not posted: the
+queue fails it with its own ``expired``.
+
 Typography rule: ASCII '-' and '...' only.
 """
 
