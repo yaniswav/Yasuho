@@ -269,3 +269,18 @@ async def test_welcome_set_never_leaves_its_message_unseen(mode, after):
     channel = types.SimpleNamespace(id=5, mention="<#5>")
     await Welcome.welcome_set.callback(cog, ctx, channel, message="Hello")
     assert saved[0]["mode"] == after and saved[0]["embed"]["description"] == "Hello"
+
+
+async def test_the_preview_shows_the_greeting_to_the_admin_only():
+    sent = []
+
+    async def _send(**kwargs):
+        sent.append(kwargs)
+
+    interaction = types.SimpleNamespace(
+        user=_Member(), followup=types.SimpleNamespace(send=_send)
+    )
+    await _cog().send_preview(interaction, _config(mode="card"))
+    (kwargs,) = sent
+    assert kwargs["ephemeral"] is True and kwargs["file"] is CARD
+    assert "embed" not in kwargs
