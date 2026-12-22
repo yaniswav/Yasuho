@@ -27,12 +27,13 @@ class _Followup:
     def __init__(self, log):
         self.log = log
 
-    async def send(self, *_args, **_kwargs):
+    async def send(self, content, **_kwargs):
         self.log.append("reply")
+        self.content = content
 
 
-async def test_claim_defers_before_transferring():
-    log = []
+async def _claim(log, granted):
+    """Claim an ownerless room; returns what the claimer was told."""
     claimer = types.SimpleNamespace(id=7)
     channel = types.SimpleNamespace(members=[claimer])
 
@@ -42,6 +43,7 @@ async def test_claim_defers_before_transferring():
 
         async def _transfer_room(self, _channel, _member):
             log.append("transfer")
+            return granted
 
     view = object.__new__(rooms_panels.RoomControlView)
     view.cog = _Cog()
@@ -57,5 +59,21 @@ async def test_claim_defers_before_transferring():
     )
 
     await view._do_claim(interaction)
+    return interaction.followup.content
+
+
+async def test_claim_defers_before_transferring():
+    log = []
+    told = await _claim(log, granted=True)
 
     assert log == ["defer", "transfer", "reply", "rerender"]
+    assert told == "You're now the owner of this room."
+
+
+async def test_a_claim_whose_grant_failed_is_not_reported_as_a_success():
+    log = []
+    told = await _claim(log, granted=False)
+
+    assert log == ["defer", "transfer", "reply"]
+    assert "now the owner" not in told
+    assert "Manage Roles" in told

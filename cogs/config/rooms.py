@@ -433,6 +433,7 @@ class TemporaryRooms(commands.Cog):
         The ``manage_channels`` grant is doubly meaningful: it hands the member
         real control of their own room AND marks ownership on the channel itself,
         which is the source of truth that lets ownership survive a restart.
+        Returns True when Discord accepted it.
         """
         try:
             overwrite = channel.overwrites_for(member)
@@ -440,8 +441,10 @@ class TemporaryRooms(commands.Cog):
             overwrite.move_members = True
             overwrite.connect = True
             await channel.set_permissions(member, overwrite=overwrite)
-        except discord.HTTPException:
+        except Exception:  # a transport failure is not a discord exception
             log.debug("Could not grant room owner perms", exc_info=True)
+            return False
+        return True
 
     async def _revoke_room_owner(self, channel, member):
         """Strip the ownership marker from ``member`` on a temp room (best-effort).
@@ -482,12 +485,18 @@ class TemporaryRooms(commands.Cog):
         ``manage_channels`` grant owns the room. Roles are ignored - only member
         overwrites can mark ownership. A member missing from the cache (e.g.
         after a restart) comes back as a ``discord.Object`` and still counts.
+        The bot never does: a locked or hidden room grants it ``manage_channels``
+        so it can keep managing the room (see ``room_overwrites``).
         """
+        me = self.bot.user
         pairs = [
             (target.id, overwrite.manage_channels)
             for target, overwrite in channel.overwrites.items()
-            if isinstance(target, discord.Member)
-            or (isinstance(target, discord.Object) and target.type is not discord.Role)
+            if (me is None or target.id != me.id)
+            and (
+                isinstance(target, discord.Member)
+                or (isinstance(target, discord.Object) and target.type is not discord.Role)
+            )
         ]
         return owner_from_overwrites(pairs)
 
@@ -528,16 +537,26 @@ class TemporaryRooms(commands.Cog):
     async def _transfer_room(self, channel, member):
         """Move room ownership to ``member`` on both the channel and the cache.
 
-        Revokes the previous owner's ``manage_channels`` marker (so exactly one
-        member owns the channel), grants it to ``member`` and updates the cache.
+        Grants the ``manage_channels`` marker to ``member``, then revokes the
+        previous owner's (so exactly one member owns the channel). Returns False,
+        with the previous owner left in place, when Discord refused the grant.
         """
         prev_id = self._owner_of(channel.id)
+        # Set before the first await: a second claim racing this one must see it
+        # as the owner to revoke, or both members would keep the marker.
+        self._room_owners[channel.id] = member.id
+        if not await self._grant_room_owner(channel, member):
+            if self._room_owners.get(channel.id) == member.id:
+                if prev_id is None:
+                    self._room_owners.pop(channel.id, None)
+                else:
+                    self._room_owners[channel.id] = prev_id
+            return False
         if prev_id is not None and prev_id != member.id:
             await self._revoke_room_owner(
                 channel, await self._previous_owner(channel.guild, prev_id)
             )
-        self._room_owners[channel.id] = member.id
-        await self._grant_room_owner(channel, member)
+        return True
 
     async def _post_room_controls(self, channel, owner):
         """Post the per-room voicemaster control panel in the room's chat.

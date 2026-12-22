@@ -73,6 +73,14 @@ _CLAIM_CUSTOM_ID = "autoroom:room:claim"
 _MEMBER_OPTION_CAP = 25
 
 
+def _ownership_refused():
+    """The answer when the owner grant of a claim or a transfer failed."""
+    return _(
+        "Could not change the owner of this room. A server admin can check that "
+        "I have the Manage Roles permission."
+    )
+
+
 class _SlotSelect(discord.ui.Select):
     """Ephemeral picker of sensible user-limit values for a room."""
 
@@ -624,7 +632,9 @@ class RoomControlView(LocaleLayoutView):
         except discord.HTTPException:
             pass
         # Move the channel-backed ownership marker to the claimer.
-        await self.cog._transfer_room(channel, interaction.user)
+        if not await self.cog._transfer_room(channel, interaction.user):
+            await interactions.reply(interaction, _ownership_refused())
+            return
         await interactions.reply(
             interaction, _("You're now the owner of this room.")
         )
@@ -672,10 +682,12 @@ class RoomControlView(LocaleLayoutView):
                 )
             elif action == _ACTION_TRANSFER:
                 # Move the channel-backed ownership marker to the new owner.
-                await self.cog._transfer_room(channel, member)
-                content = _("Transferred room ownership to {name}.").format(
-                    name=member.display_name
-                )
+                if await self.cog._transfer_room(channel, member):
+                    content = _("Transferred room ownership to {name}.").format(
+                        name=member.display_name
+                    )
+                else:
+                    content = _ownership_refused()
             else:
                 content = _("Unknown action.")
         except discord.HTTPException:

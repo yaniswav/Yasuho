@@ -222,6 +222,18 @@ async def test_an_occupied_unrecorded_channel_is_never_handed_to_the_reaper():
     assert cog._room_owners == {ROOM_ID: OWNER_ID}
 
 
+async def test_the_bots_own_grant_does_not_make_a_channel_a_room():
+    channel = _Voice(
+        PERMANENT_ID, members=[_user(9)], overwrites={_user(BOT_ID): _grant()}
+    )
+    category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID), channel])
+    cog = _cog(_Guild(category, *category.children))
+
+    await cog.on_ready()
+
+    assert _panels(cog) == []
+
+
 async def test_the_sweep_reaps_an_empty_recorded_room_and_drops_its_record():
     room = _Voice(ROOM_ID)
     category = _Category(CATEGORY_ID, [_Voice(TRIGGER_ID), room])

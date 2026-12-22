@@ -327,6 +327,7 @@ class _FakeRoomsCog:
 
     async def _transfer_room(self, channel, member):
         self.transfers.append((channel, member.id))
+        return True
 
 
 class _FakeResponse:
@@ -558,6 +559,7 @@ async def test_a_refused_owner_saves_nothing():
 
 OLD_OWNER = 501
 CLAIMER = 502
+BOT_ID = 503
 
 
 class _CachedMember(discord.Member):
@@ -623,6 +625,7 @@ def _rooms_cog(channel, fetchable=()):
         raise discord.NotFound(types.SimpleNamespace(status=404, reason="Not Found"), "")
 
     cog.bot = types.SimpleNamespace(
+        user=types.SimpleNamespace(id=BOT_ID),
         get_channel={channel.id: channel}.get,
         get_user=lambda _id: None,
         fetch_user=fetch_user,
@@ -722,3 +725,105 @@ async def test_a_refused_overwrite_for_a_departed_owner_falls_back_to_a_rewrite(
 
     assert len(channel.edited) == 1
     assert _owners(channel) == [CLAIMER]
+
+
+# ---------------------------------------------------------------------------
+# A locked or hidden room grants manage_channels to the bot too (room_overwrites).
+# Read back as the owner after a restart, it let any occupant claim the room while
+# the real owner was inside, and the claim then stripped the bot's own grant.
+# ---------------------------------------------------------------------------
+
+
+def _bot_grant():
+    return discord.PermissionOverwrite(
+        view_channel=True, connect=True, manage_channels=True, move_members=True
+    )
+
+
+def test_the_bot_is_never_read_as_the_owner_of_a_locked_room():
+    bot = _CachedMember(BOT_ID)
+    owner = discord.Object(OLD_OWNER, type=discord.Member)
+    channel = _OwnedChannel({bot: _bot_grant(), owner: _owner_grant()})
+    assert _rooms_cog(channel)._owner_of(channel.id) == OLD_OWNER
+
+    ownerless = _OwnedChannel({bot: _bot_grant()})
+    assert _rooms_cog(ownerless)._owner_of(ownerless.id) is None
+
+
+async def test_a_claim_leaves_the_bots_own_grant_alone():
+    bot = _CachedMember(BOT_ID)
+    channel = _OwnedChannel({bot: _bot_grant()}, cached=[bot])
+    cog = _rooms_cog(channel)
+
+    assert await cog._transfer_room(channel, _CachedMember(CLAIMER)) is True
+
+    assert dict(channel.overwrites_for(bot)) == dict(_bot_grant())
+    assert channel.overwrites_for(_CachedMember(CLAIMER)).manage_channels is True
+
+
+class _GrantRefusingChannel(_OwnedChannel):
+    def __init__(self, *args, error, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.error = error
+
+    async def set_permissions(self, target, overwrite=None):
+        raise self.error
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        discord.Forbidden(types.SimpleNamespace(status=403, reason="Forbidden"), "no"),
+        asyncio.TimeoutError(),
+    ],
+)
+@pytest.mark.parametrize("previous", [None, OLD_OWNER])
+async def test_a_refused_grant_leaves_the_ownership_as_it_was(error, previous):
+    old = _CachedMember(OLD_OWNER)
+    channel = _GrantRefusingChannel(
+        {old: _owner_grant()} if previous else {}, cached=[old], error=error
+    )
+    cog = _rooms_cog(channel)
+
+    assert await cog._transfer_room(channel, _CachedMember(CLAIMER)) is False
+
+    assert cog._owner_of(channel.id) == previous
+    assert channel.edited == []  # the previous owner was not revoked
+
+
+async def test_two_racing_claims_leave_a_single_owner():
+    channel = _OwnedChannel({})
+    grant = channel.set_permissions
+
+    async def slow_grant(target, overwrite=None):
+        await asyncio.sleep(0)  # the round trip
+        await grant(target, overwrite=overwrite)
+
+    channel.set_permissions = slow_grant
+    first, second = _CachedMember(OLD_OWNER), _CachedMember(CLAIMER)
+    channel.guild.get_member = {OLD_OWNER: first, CLAIMER: second}.get
+    cog = _rooms_cog(channel)
+
+    await asyncio.gather(
+        cog._transfer_room(channel, first), cog._transfer_room(channel, second)
+    )
+
+    assert _owners(channel) == [CLAIMER]
+    assert cog._owner_of(channel.id) == CLAIMER
+
+
+async def test_a_transfer_discord_refused_is_not_announced_as_done():
+    cog = _FakeRoomsCog(owner_id=OWNER_A)
+
+    async def refused(_channel, _member):
+        return False
+
+    cog._transfer_room = refused
+    view = _control_view(cog, _FakeChannel())
+    interaction = _FakeInteraction(OWNER_A)
+
+    await view._handle_member_action(interaction, rooms._ACTION_TRANSFER, TARGET_MEMBER)
+
+    (edit,) = interaction.response.edited
+    assert "Transferred" not in edit["content"]
+    assert "Manage Roles" in edit["content"]
