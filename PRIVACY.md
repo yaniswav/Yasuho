@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: November 2, 2026_
+_Last updated: December 22, 2026_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -16,10 +16,18 @@ question or request: **azellaxmc@gmail.com**.
 ## What we store
 
 **Server configuration** (per server, controlled by server managers): prefixes,
-welcome/autorole/automod/starboard/leveling/music settings, custom commands and
-their responses, role menus, and the configuration templates a server saves
+welcome/goodbye/autorole/automod/starboard/leveling/music settings, custom
+commands and their responses, role menus, and the configuration templates a server saves
 (copies of these settings, including the channel and role IDs and names they
 point to). This data belongs to the server, not to a user.
+
+**Welcome and goodbye messages** (per server, off by default): if a server
+manager turns them on, the bot posts a message in a channel of that server when
+you join or leave, which can show your display name and your avatar. It can also
+send you one direct message when you join, which says which server it comes from.
+The bot stores the text the manager wrote, not who joined, who left or who
+received a message. The posted messages stay in that Discord channel, under that
+server's control.
 
 **Moderation records** (per server): warnings and moderation cases created by
 that server's moderators (user ID, moderator ID, reason, timestamp). These exist
@@ -83,6 +91,12 @@ removes both.
 **Server statistics**: aggregate counters only (messages per day, joins/leaves
 per day). No message content and no per-user activity is stored. They are shown
 over up to 90 days, or up to 365 days on a server with Yasuho+.
+
+**Music playback** (per server): during a music session, the bot stores the
+current track (including its title and author), the queue, the voice and text
+channels, the playback settings and the user ID of the member who controls the
+session, so that playback can resume after a restart. This is deleted when the
+bot leaves the voice channel, or when the server's data is purged.
 
 **User preferences**: language, privacy toggles, and similar settings you set
 yourself.
