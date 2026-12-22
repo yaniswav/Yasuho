@@ -513,6 +513,20 @@ class AiringCard(LocaleLayoutView):
         self.add_item(container)
 
 
+def sample_airing_card():
+    """A static card for the dashboard's "Send a test": no real title, and none of the
+    links or buttons of a real one (Seen would write to the clicker's AniList list)."""
+
+    view = AiringCard({"episode": 1, "media": {"title": {"english": _("Sample anime")}}})
+    view.add_item(
+        discord.ui.TextDisplay(
+            "-# "
+            + _("This is a test sent from the dashboard. No episode has just aired.")
+        )
+    )
+    return view
+
+
 # --- Opt-in command (a subcommand of the shared ``anilist`` group) -----------
 
 

@@ -4666,6 +4666,9 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
         "music_stop",
         "music_default_effect_set",
         "music_247_radio_set",
+        # Post a test message (cogs/system/dashboard_test_actions.py).
+        "welcome_test",
+        "anilist_feed_test",
     }
 
 

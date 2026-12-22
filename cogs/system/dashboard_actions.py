@@ -94,7 +94,8 @@ defend itself against.
 The same resolved actor gates the autoroom kinds, which create, delete and rename
 real channels: Manage Channels, the permission ``/autoroom`` asks for
 (:func:`_autoroom_gate`, refused as ``actor_missing_manage_channels``). And the
-music kinds, which need Manage Server (``actor_missing_manage_guild``).
+music kinds and the "Send a test" kinds, which need Manage Server
+(``actor_missing_manage_guild``).
 
 FAIL CLOSED, always. ``requested_by`` is nullable in the schema (it predates this
 gate as an audit column) and ``guild.get_member`` is a SPARSE cache here
@@ -265,6 +266,8 @@ from cogs.system.dashboard_announcement_actions import (
 from cogs.system.dashboard_card_actions import EXECUTORS as _CARD_EXECUTORS
 from cogs.system.dashboard_music_actions import ACTOR_KINDS as _MUSIC_ACTOR_KINDS
 from cogs.system.dashboard_music_actions import EXECUTORS as _MUSIC_EXECUTORS
+from cogs.system.dashboard_test_actions import ACTOR_KINDS as _TEST_ACTOR_KINDS
+from cogs.system.dashboard_test_actions import EXECUTORS as _TEST_EXECUTORS
 from cogs.system.dashboard_user_actions import EXECUTORS as _USER_EXECUTORS
 from tools import autoroom, i18n, modchecks, premium, role_menus, settings
 from tools.config_loader import config_loader
@@ -2055,6 +2058,8 @@ _EXECUTORS = {
     **_ANNOUNCEMENT_EXECUTORS,
     # Server card background upload/clear (cogs/system/dashboard_card_actions.py).
     **_CARD_EXECUTORS,
+    # "Send a test" (cogs/system/dashboard_test_actions.py).
+    **_TEST_EXECUTORS,
     "event_reminders_reconcile": _exec_event_reminders_reconcile,
     "suggestions_reconcile": _exec_suggestions_reconcile,
     "birthdays_reconcile": _exec_birthdays_reconcile,
@@ -2077,9 +2082,9 @@ _USER_KINDS = frozenset({"mydata_export"})
 
 # The kinds that carry a decision about what the person who ASKED may do: those that
 # PUBLISH a role a member can then obtain by clicking, those that can ping a role,
-# those that change channels, and those that drive the music. They are therefore
-# dispatched with a fourth argument: the ``actor``, the Member behind the row's ``requested_by``,
-# resolved once by :func:`_handle_action`. See the module docstring for the whole
+# those that change channels, those that drive the music, and those that post a test
+# message in public. They are therefore dispatched with a fourth argument: the
+# ``actor``, the Member behind the row's ``requested_by``, resolved once by :func:`_handle_action`. See the module docstring for the whole
 # contract (why requested_by is now security-bearing, and the three refusal codes a
 # failed resolution yields).
 #
@@ -2114,6 +2119,8 @@ _ACTOR_KINDS = frozenset(
     | _ANNOUNCEMENT_ACTOR_KINDS
     # The live player and its settings: the actor must still have Manage Server.
     | _MUSIC_ACTOR_KINDS
+    # A public test message: the actor must still have Manage Server.
+    | _TEST_ACTOR_KINDS
 )
 
 
