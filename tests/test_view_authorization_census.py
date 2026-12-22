@@ -1168,8 +1168,9 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
         "A DynamicItem on a PUBLIC card, so its callback re-reads the live "
         "clicker: the alerts and settings kinds refuse anyone without "
         "manage_guild (callback, `needs_manager`), the help kind only opens an "
-        "ephemeral help menu. The guild comes from interaction.guild, never "
-        "from the custom_id.",
+        "ephemeral help menu, and the music kind only opens an ephemeral "
+        "VibeCard gated to the clicker, as any member may /play. The guild "
+        "comes from interaction.guild, never from the custom_id.",
     ),
     "cogs.system.onboarding.OnboardingCardView": (
         "DISPLAY_ONLY",

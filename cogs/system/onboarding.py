@@ -139,12 +139,13 @@ def _marker_is_recent(marker, *, now=None):
 # thing the id carries - the guild always comes from the click itself
 # (``interaction.guild``), never from a value a client could have edited.
 CUSTOM_ID_PREFIX = "onb:"
-_KIND_PATTERN = r"alerts|settings|help"
+_KIND_PATTERN = r"alerts|music|settings|help"
 BUTTON_TEMPLATE = r"onb:(?P<kind>" + _KIND_PATTERN + r")"
 
-# kind -> (label msgid, button style, needs Manage Server).
+# kind -> (label msgid, button style, needs Manage Server), in display order.
 _BUTTONS = {
     "alerts": (N_("Set up anime alerts"), discord.ButtonStyle.primary, True),
+    "music": (N_("Listen to music"), discord.ButtonStyle.primary, False),
     "settings": (N_("Server settings"), discord.ButtonStyle.secondary, True),
     "help": (N_("Help"), discord.ButtonStyle.secondary, False),
 }
@@ -156,6 +157,56 @@ async def _open_alerts(interaction):
     # The card sits in whatever channel the bot found: that says nothing about
     # where the alerts belong, so no channel is preselected.
     await open_anime_alerts_wizard(interaction, preselect_channel=False)
+
+
+async def _open_music(interaction):
+    """Answer like a bare ``/play``, privately: the pointer to a live session, or
+    the vibe card.
+
+    The join prompt is a plain line, not ``JoinVoiceCard``: that card promises to
+    update itself, which only the cog's pending watches can do.
+    """
+
+    cog = interaction.client.get_cog("Music")
+    if cog is None or not cog._nodes_connected():
+        return await interactions.reply(
+            interaction,
+            _("Music is currently unavailable - no Lavalink node is connected."),
+        )
+
+    # Imported only once the cog is known to be loaded, and from music.py: it is
+    # the package's import entry point (views.py first is a circular import).
+    import sonolink
+
+    from cogs.music.music import VibeCard
+
+    player = interaction.guild.voice_client
+    # Compared to None: a zero-length track is falsy even while it plays.
+    if isinstance(player, sonolink.Player) and player.current is not None:
+        # ``home`` is set by the cog just after the connect, so it can be missing.
+        channel = getattr(player, "home", None) or player.channel
+        if channel is not None:
+            return await interactions.reply(
+                interaction,
+                _("The player is already active in {channel}.").format(
+                    channel=channel.mention
+                ),
+            )
+        # Nowhere to point at: go on. A pick on the card still takes the DJ gate
+        # before it can replace the session.
+
+    voice = interaction.user.voice
+    if voice is None or voice.channel is None:
+        return await interactions.reply(
+            interaction, _("Join a voice channel, then press this button again.")
+        )
+
+    if not interaction.response.is_done():
+        await interactions.defer(
+            interaction, ephemeral=True, thinking=True, surface="onboarding music"
+        )
+    view = VibeCard(cog, interaction.user.id)
+    view.message = await interaction.followup.send(view=view, ephemeral=True, wait=True)
 
 
 async def _open_settings(interaction):
@@ -170,7 +221,12 @@ async def _open_help(interaction):
     await open_help_home(interaction)
 
 
-_OPENERS = {"alerts": _open_alerts, "settings": _open_settings, "help": _open_help}
+_OPENERS = {
+    "alerts": _open_alerts,
+    "music": _open_music,
+    "settings": _open_settings,
+    "help": _open_help,
+}
 
 
 class OnboardingButton(LocaleDynamicItem[discord.ui.Button], template=BUTTON_TEMPLATE):
@@ -214,7 +270,7 @@ class OnboardingButton(LocaleDynamicItem[discord.ui.Button], template=BUTTON_TEM
 
 
 class OnboardingCardView(LocaleLayoutView):
-    """Single-page Components V2 card: a short pitch and three persistent buttons.
+    """Single-page Components V2 card: a short pitch and four persistent buttons.
 
     ``timeout=None``: the buttons are DynamicItems (see :class:`OnboardingButton`),
     so discord.py retains no per-message entry and starts no timeout task, and

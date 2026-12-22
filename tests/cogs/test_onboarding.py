@@ -474,15 +474,23 @@ def _buttons(view):
     return [i for i in view.walk_children() if isinstance(i, onboarding.OnboardingButton)]
 
 
-def test_card_has_three_persistent_buttons_and_no_expiry():
+def test_card_has_four_persistent_buttons_and_no_expiry():
     view = OnboardingCardView(_FakeGuild(name="Guild"))
     buttons = _buttons(view)
-    assert [b.kind for b in buttons] == ["alerts", "settings", "help"]
-    assert buttons[0].item.style is discord.ButtonStyle.primary
-    # No timeout, so nothing can disable them; all three are dispatchable.
+    assert [b.kind for b in buttons] == ["alerts", "music", "settings", "help"]
+    assert [b.item.style for b in buttons] == [
+        discord.ButtonStyle.primary,
+        discord.ButtonStyle.primary,
+        discord.ButtonStyle.secondary,
+        discord.ButtonStyle.secondary,
+    ]
+    # No timeout, so nothing can disable them; all four are dispatchable.
     assert view.timeout is None
     assert all(b.is_dispatchable() for b in buttons)
-    assert {b.item.custom_id for b in buttons} == {"onb:alerts", "onb:settings", "onb:help"}
+    # Ids are permanent: the cards already posted keep dispatching on them.
+    assert {b.item.custom_id for b in buttons} == {
+        "onb:alerts", "onb:music", "onb:settings", "onb:help"
+    }
 
 
 def test_owner_dm_card_has_no_buttons():
@@ -501,7 +509,7 @@ async def test_dm_fallback_sends_the_card_without_buttons(monkeypatch):
     assert _buttons(owner.sent[0][1]["view"]) == []
 
 
-@pytest.mark.parametrize("kind", ["alerts", "settings", "help"])
+@pytest.mark.parametrize("kind", ["alerts", "music", "settings", "help"])
 async def test_custom_id_round_trips_through_from_custom_id(kind):
     import re
 
@@ -575,10 +583,11 @@ def openers(monkeypatch):
     monkeypatch.setattr("cogs.anilist.alerts_wizard.open_anime_alerts_wizard", fake("alerts"))
     monkeypatch.setattr("cogs.config.settings.open_config_panel", fake("settings"))
     monkeypatch.setattr("cogs.system.help.open_help_home", fake("help"))
+    monkeypatch.setitem(onboarding._OPENERS, "music", fake("music"))
     return calls
 
 
-@pytest.mark.parametrize("kind", ["alerts", "settings", "help"])
+@pytest.mark.parametrize("kind", ["alerts", "music", "settings", "help"])
 async def test_each_button_calls_its_entry_point_for_a_manager(kind, openers):
     inter = _click(manage=True)
     await onboarding.OnboardingButton(kind).callback(inter)
@@ -595,15 +604,204 @@ async def test_manager_buttons_refuse_everyone_else_ephemerally(kind, openers):
     assert "Manage Server" in text and kwargs["ephemeral"] is True
 
 
-async def test_help_button_is_open_to_everyone(openers):
-    await onboarding.OnboardingButton("help").callback(_click(manage=False))
-    assert openers == ["help"]
+@pytest.mark.parametrize("kind", ["music", "help"])
+async def test_music_and_help_buttons_are_open_to_everyone(kind, openers):
+    await onboarding.OnboardingButton(kind).callback(_click(manage=False))
+    assert openers == [kind]
 
 
 async def test_buttons_refuse_outside_a_server(openers):
     inter = _click(manage=True, guild=False)
     await onboarding.OnboardingButton("alerts").callback(inter)
     assert openers == [] and inter.response.sent
+
+
+# --- the music button --------------------------------------------------------
+class _ZeroLengthTrack:
+    """A playing track sonolink reports as falsy (``__len__`` is its length)."""
+
+    def __len__(self):
+        return 0
+
+
+def _channel(name):
+    return types.SimpleNamespace(mention="#" + name)
+
+
+def _player(monkeypatch, *, current=None, home=None, channel=None):
+    import sonolink
+
+    # Imported before the patch: cogs.music.player subclasses sonolink.Player,
+    # and must never be defined on top of the fake.
+    import cogs.music.music  # noqa: F401
+
+    class _FakePlayer:
+        pass
+
+    monkeypatch.setattr(sonolink, "Player", _FakePlayer)
+    player = _FakePlayer()
+    player.current, player.home, player.channel = current, home, channel
+    return player
+
+
+def _music_click(*, cog=True, connected=True, player=None, in_voice=True):
+    """A click by a member WITHOUT Manage Server, recording every answer."""
+
+    inter = _click(manage=False)
+    music = types.SimpleNamespace(_nodes_connected=lambda: connected)
+    inter.client = types.SimpleNamespace(
+        get_cog=lambda name: music if cog and name == "Music" else None
+    )
+    inter.guild.voice_client = player
+    inter.user.voice = (
+        types.SimpleNamespace(channel=_channel("voice")) if in_voice else None
+    )
+    inter.music = music
+    inter.deferred = []
+    inter.followups = []
+
+    async def defer(**kwargs):
+        inter.deferred.append(kwargs)
+
+    async def followup_send(content=None, **kwargs):
+        inter.followups.append((content, kwargs))
+        return "MESSAGE"
+
+    inter.response.defer = defer
+    inter.response.is_done = lambda: bool(inter.deferred)
+    inter.followup.send = followup_send
+    return inter
+
+
+async def _press_music(inter):
+    await onboarding.OnboardingButton("music").callback(inter)
+
+
+def _only_refusal(inter):
+    (text, kwargs), = inter.response.sent
+    assert kwargs == {"ephemeral": True}
+    assert inter.deferred == [] and inter.followups == []
+    return text
+
+
+def _only_card(inter):
+    from cogs.music.music import VibeCard
+
+    assert inter.response.sent == []
+    assert [d["ephemeral"] for d in inter.deferred] == [True]
+    (_text, kwargs), = inter.followups
+    assert kwargs["ephemeral"] is True
+    assert isinstance(kwargs["view"], VibeCard)
+    return kwargs["view"]
+
+
+@pytest.mark.parametrize("state", [{"cog": False}, {"connected": False}])
+async def test_music_button_says_when_music_is_unavailable(state, monkeypatch):
+    # Checked first: a live session and a member out of voice change nothing.
+    player = _player(monkeypatch, current=object(), home=_channel("music"))
+    inter = _music_click(player=player, in_voice=False, **state)
+    await _press_music(inter)
+    assert _only_refusal(inter) == (
+        "Music is currently unavailable - no Lavalink node is connected."
+    )
+
+
+@pytest.mark.parametrize("home, expected", [("music", "#music"), (None, "#lounge")])
+async def test_music_button_points_at_the_live_session(home, expected, monkeypatch):
+    # The track is falsy, and the member is not in voice: neither may matter.
+    player = _player(
+        monkeypatch,
+        current=_ZeroLengthTrack(),
+        home=_channel(home) if home else None,
+        channel=_channel("lounge"),
+    )
+    inter = _music_click(player=player, in_voice=False)
+    await _press_music(inter)
+    assert _only_refusal(inter) == f"The player is already active in {expected}."
+
+
+async def test_music_button_goes_on_when_the_session_has_no_known_channel(monkeypatch):
+    inter = _music_click(player=_player(monkeypatch, current=_ZeroLengthTrack()))
+    await _press_music(inter)
+    _only_card(inter)
+
+
+async def test_music_button_asks_a_member_out_of_voice_to_join():
+    inter = _music_click(in_voice=False)
+    await _press_music(inter)
+    assert _only_refusal(inter) == "Join a voice channel, then press this button again."
+
+
+async def test_music_button_opens_a_private_vibe_card_bound_for_its_timeout():
+    inter = _music_click()
+    await _press_music(inter)
+    view = _only_card(inter)
+    assert view.author_id == inter.user.id and view.cog is inter.music
+    assert view.message == "MESSAGE"
+
+
+async def test_music_button_opens_the_card_beside_an_idle_player(monkeypatch):
+    player = _player(monkeypatch, home=_channel("music"), channel=_channel("lounge"))
+    inter = _music_click(player=player)
+    await _press_music(inter)
+    _only_card(inter)
+
+
+async def test_music_card_speaks_the_clickers_locale(monkeypatch):
+    async def resolve(_interaction):
+        onboarding.i18n.current_locale.set("fr")
+
+    monkeypatch.setattr(onboarding.i18n, "apply_interaction_locale", resolve)
+    inter = _music_click()
+    button = onboarding.OnboardingButton("music")
+    # The order discord.py dispatches a dynamic item in: check, then callback.
+    assert await button.interaction_check(inter)
+    await button.callback(inter)
+    text = _card_text(_only_card(inter))
+    assert onboarding.i18n._("## \N{HEADPHONE} Choose your vibe") in text
+    assert "Choose your vibe" not in text
+
+
+@pytest.mark.parametrize("path", ["genre", "search"])
+async def test_a_voice_timeout_from_the_private_card_still_answers(path, monkeypatch):
+    # sonolink's connect timeout is a bare ConnectionError that connect_player
+    # re-raises; the REAL cog methods run here, from the card the button opened.
+    from cogs.music import music as music_module
+    from cogs.music import views as music_views
+
+    inter = _music_click()
+    await _press_music(inter)
+    card = _only_card(inter)
+
+    async def connect_player(_channel):
+        raise ConnectionError("Connecting exceeded the 10.00 seconds timeout")
+
+    async def guard(_ctx, _query):
+        return True
+
+    monkeypatch.setattr(music_module, "connect_player", connect_player)
+    monkeypatch.setattr(music_module.discord, "Member", types.SimpleNamespace)
+    cog = card.cog
+    cog._nodes_available = lambda: True
+    cog._guard_query = guard
+    cog._start_genre = types.MethodType(music_module.Music._start_genre, cog)
+    cog._play_query = types.MethodType(music_module.Music._play_query, cog)
+
+    pick = _music_click()
+    pick.channel = _channel("general")
+    if path == "genre":
+        select = next(
+            c for c in card.walk_children() if isinstance(c, music_views._GenreSelect)
+        )
+        select._values = [select.options[0].value]
+        await select.callback(pick)
+    else:
+        modal = music_views._VibeSearchModal(cog, pick.user.id)
+        modal.query_field._value = "a song"
+        await modal.on_submit(pick)
+
+    (text, kwargs), = pick.followups
+    assert "Something went wrong" in text and kwargs["ephemeral"] is True
 
 
 def test_onboarding_module_has_no_fstring_prose():
