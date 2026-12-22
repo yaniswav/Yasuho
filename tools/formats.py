@@ -74,7 +74,7 @@ def one_line(text: Any) -> str:
     return " ".join(str(text).split())
 
 
-def public_echo(text: Any, *, limit: int = ECHO_LIMIT) -> str:
+def public_echo(text: Any, *, limit: int = ECHO_LIMIT, links: bool = True) -> str:
     """A user-typed value made inert for quoting back into a PUBLIC message.
 
     Flattened, clipped to ``limit``, then markdown-escaped. The escape is
@@ -87,6 +87,9 @@ def public_echo(text: Any, *, limit: int = ECHO_LIMIT) -> str:
     many backslashes it took to defuse it (and so the clip can never cut a
     ``\\x`` pair in half).
 
+    A bare address stays clickable, unless ``links`` is False: its ``://`` is then
+    escaped too, which shows the same text without the link.
+
     This is only half the guard: it stops the MARKUP. The PINGS are stopped at
     the send, by passing ``allowed_mentions=discord.AllowedMentions.none()`` -
     the two always travel together.
@@ -94,4 +97,6 @@ def public_echo(text: Any, *, limit: int = ECHO_LIMIT) -> str:
     flattened = one_line(text)
     if len(flattened) > limit:
         flattened = flattened[: max(0, limit - 3)] + "..."
-    return discord.utils.escape_markdown(flattened).replace("](", "]\\(")
+    escaped = discord.utils.escape_markdown(flattened, ignore_links=links)
+    escaped = escaped.replace("](", "]\\(")
+    return escaped if links else escaped.replace("://", "\\://")

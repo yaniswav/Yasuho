@@ -181,7 +181,7 @@ def _goodbye_substitution(user, guild, *, markdown=True):
     count = "" if guild.member_count is None else str(guild.member_count)
     return substitution(
         {
-            "{user}": public_echo(name) if markdown else name,
+            "{user}": public_echo(name, links=False) if markdown else name,
             "{server}": guild.name,
             "{count}": count,
             "{membercount}": count,

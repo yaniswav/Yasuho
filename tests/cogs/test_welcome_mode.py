@@ -127,7 +127,7 @@ async def test_a_joiner_cannot_post_a_link_through_their_name(mode):
         _config(mode=mode, embed=embed, ping=False), member
     )
     text = kwargs["content"] if mode == "text" else kwargs["embed"].description
-    assert text == "Welcome \\[Free Nitro]\\(https://evil.co)"
+    assert text == "Welcome \\[Free Nitro]\\(https\\://evil.co)"
     if mode == "embed":  # a footer shows its text as is, backslashes included
         assert kwargs["embed"].footer.text == member.display_name
 

@@ -184,7 +184,7 @@ async def test_a_leaver_cannot_post_a_link_through_their_name(mode, embed):
     await _leave(cog, _user(name="[Free Nitro](https://evil.co)"))
     (sent,) = guild.channel.sent
     text = sent["content"] if mode == "text" else sent["embed"].description
-    assert text == "\\[Free Nitro]\\(https://evil.co) is no longer in Hub."
+    assert text == "\\[Free Nitro]\\(https\\://evil.co) is no longer in Hub."
 
 
 async def test_a_name_or_a_server_called_like_a_token_is_left_as_it_is():

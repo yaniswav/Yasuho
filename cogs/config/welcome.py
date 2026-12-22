@@ -1008,7 +1008,7 @@ class Welcome(PanelStore, commands.Cog):
         return arrivals.substitution(
             {
                 "{mention}": member.mention if member else "",
-                "{user}": public_echo(name) if markdown else name,
+                "{user}": public_echo(name, links=False) if markdown else name,
                 "{server}": guild.name if guild else "",
                 "{count}": count_text,
                 "{membercount}": count_text,

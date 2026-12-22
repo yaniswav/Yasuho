@@ -225,6 +225,23 @@ async def test_the_dm_names_its_server_and_does_not_need_greetings(waits):
     assert waits == [welcome_module.DM_DELAY, welcome_module.DM_INTERVAL]
 
 
+@pytest.mark.parametrize(
+    "name, shown",
+    [
+        ("Ann: a/b //c", "Ann: a/b //c"),  # an ordinary name is not touched
+        ("https://evil.co", "https\\://evil.co"),
+        ("HTTP://evil.co/a_b||", "HTTP\\://evil.co/a\\_b\\|\\|"),
+        ("https://evil.co/||x||", "https\\://evil.co/\\|\\|x\\|\\|"),
+        ("<https://evil.co>", "<https\\://evil.co>"),
+    ],
+)
+async def test_a_name_cannot_hold_a_clickable_address(name, shown):
+    member = _Member(_Guild())
+    member.display_name = name
+    await _join(_cog({**ON, "welcome_dm_message": "Hi {user}"}), member)
+    assert member.dms[0][0].splitlines()[1] == f"Hi {shown}"
+
+
 async def test_a_name_or_a_server_called_like_a_token_is_left_as_it_is():
     guild = _Guild(name="{user}{count}")
     member = _Member(guild)
