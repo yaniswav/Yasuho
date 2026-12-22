@@ -1,10 +1,10 @@
-"""Dashboard -> bot action queue: the five executors that drive the LIVE player.
+"""Dashboard -> bot action queue: the executors that drive the LIVE player.
 
 Companion module to ``cogs/system/dashboard_actions.py``: that module owns the
 queue itself (the dedicated LISTEN connection, the atomic claim, the boot
 reconciliation and the result write-back), this one owns the ``music_*``
 executors it dispatches to. Same handler contract - ``async
-handler(bot, guild_id, payload) -> result dict`` - and the registry stays
+handler(bot, guild_id, payload, actor) -> result dict`` - and the registry stays
 SINGLE-SOURCED: ``dashboard_actions`` merges the :data:`EXECUTORS` mapping below
 into its own ``_EXECUTORS`` at import time, so there is exactly one kind table.
 The dependency only ever points this way (this module never imports
@@ -23,10 +23,12 @@ Design:
   ``/pause``: the same Lavalink call, the same persisted snapshot, the same
   now-playing panel refresh, the same teardown of the lyrics session / skip vote
   / effect-ceiling slot on stop.
-* PRIVILEGED by construction. The dashboard writes an action row only under its
-  ``requireManageGuild`` gate, so the actor always holds Manage Server - which
-  passes ``effects.can_control_playback`` (the DJ lock) and
-  ``effects.is_effect_exempt`` (the vote-skip exemption) unconditionally. A
+* PRIVILEGED, and checked here. The dashboard asks Discord for Manage Server when
+  it writes the row, but its answer can be minutes old, so every executor asks the
+  live :class:`discord.Member` behind the row's ``requested_by`` again
+  (``actor_missing_manage_guild``). Manage Server passes
+  ``effects.can_control_playback`` (the DJ lock) and ``effects.is_effect_exempt``
+  (the vote-skip exemption) unconditionally. A
   ``music_skip`` is therefore a privileged DIRECT skip, exactly like a DJ's
   ``/skip``, and never opens a public vote. Same-voice - the other half of the
   in-Discord gate - is inapplicable: the actor is not in the voice channel at
@@ -39,10 +41,12 @@ Design:
 * Results are machine-facing: short, stable, NEVER localised identifiers, and
   never a stack or a secret.
 
-Failure-key note for the Node side: these five executors report a failure as
+Failure-key note for the Node side: these executors report a failure as
 ``{"ok": false, "reason": "<code>"}`` (the shape the dashboard team specified),
 while the QUEUE's own failure paths in ``dashboard_actions`` - ``unknown_kind``,
-``internal_error``, ``expired`` - report under ``error``. A consumer should read
+``internal_error``, ``expired`` and an actor it could not resolve
+(``actor_missing``, ``actor_left_guild``, ``actor_unverified``,
+``guild_unavailable``) - report under ``error``. A consumer should read
 ``result.reason ?? result.error``. See
 ``.claude/plans/dashboard-executors-contract-e.md``.
 """
@@ -134,7 +138,7 @@ def _voteskip_module():
 def _live_session(bot, guild_id):
     """Return ``(player, music_cog)`` for a LIVE session, or ``None``.
 
-    THE single liveness definition behind all five kinds, so ``no_session``
+    THE single liveness definition behind the live-player kinds, so ``no_session``
     means exactly one thing on both sides of the queue. A session is live when:
 
     * the guild is in the gateway cache;
@@ -180,6 +184,14 @@ def _live_session(bot, guild_id):
     return player, cog
 
 
+_NOT_A_MANAGER = {"ok": False, "reason": "actor_missing_manage_guild"}
+
+
+def _is_manager(actor):
+    """Whether ``actor`` (a Member of the action's guild) still has Manage Server."""
+    return actor.guild_permissions.manage_guild
+
+
 async def _refresh_controller(bot, guild_id, player):
     """Re-render the now-playing panel in place, best-effort.
 
@@ -211,7 +223,7 @@ async def _refresh_controller(bot, guild_id, player):
         )
 
 
-async def _exec_music_pause(bot, guild_id, payload):
+async def _exec_music_pause(bot, guild_id, payload, actor):
     """Pause the live player. Payload: ``{}``.
 
     Drives ``Player.pause()`` then ``Music._snapshot`` - the exact sequence of
@@ -227,6 +239,8 @@ async def _exec_music_pause(bot, guild_id, payload):
     snapshot that can be stale, so "pause" arriving for a player someone already
     paused in Discord is a normal race, not an error.
     """
+    if not _is_manager(actor):
+        return dict(_NOT_A_MANAGER)
     async with _MUSIC_LOCKS[guild_id]:
         session = _live_session(bot, guild_id)
         if session is None:
@@ -240,7 +254,7 @@ async def _exec_music_pause(bot, guild_id, payload):
     return {"ok": True, "paused": True}
 
 
-async def _exec_music_resume(bot, guild_id, payload):
+async def _exec_music_resume(bot, guild_id, payload, actor):
     """Resume the live player. Payload: ``{}``.
 
     The mirror of :func:`_exec_music_pause`: ``Player.resume()`` then
@@ -250,6 +264,8 @@ async def _exec_music_resume(bot, guild_id, payload):
     IDEMPOTENT: resuming a player that is already playing is a SUCCESS reporting
     the current state (``{"ok": true, "paused": false}``) with no side effect.
     """
+    if not _is_manager(actor):
+        return dict(_NOT_A_MANAGER)
     async with _MUSIC_LOCKS[guild_id]:
         session = _live_session(bot, guild_id)
         if session is None:
@@ -263,7 +279,7 @@ async def _exec_music_resume(bot, guild_id, payload):
     return {"ok": True, "paused": False}
 
 
-async def _exec_music_skip(bot, guild_id, payload):
+async def _exec_music_skip(bot, guild_id, payload, actor):
     """Skip the current track. Payload: ``{}``.
 
     Routes through ``Music._execute_skip`` - the SHARED skip engine behind
@@ -273,9 +289,8 @@ async def _exec_music_skip(bot, guild_id, payload):
     ``_clear`` teardown when the skip empties the queue are all the bot's own,
     not a reimplementation.
 
-    This is a PRIVILEGED DIRECT skip and never opens a vote: the action row was
-    written under the dashboard's Manage-Guild gate, and a Manage-Server actor is
-    exempt from vote-skip anyway (``voteskip.skip_mode(exempt=True)`` via
+    This is a PRIVILEGED DIRECT skip and never opens a vote: a Manage-Server actor
+    is exempt from vote-skip anyway (``voteskip.skip_mode(exempt=True)`` via
     ``Music._skip_exempt`` -> ``effects.is_effect_exempt``).
 
     A LIVE vote for the outgoing track is resolved through the registry's own
@@ -303,6 +318,8 @@ async def _exec_music_skip(bot, guild_id, payload):
     UNTOUCHED, so it is a success, not a failure. ``ended`` is true when the skip
     emptied the queue and the session state was cleared.
     """
+    if not _is_manager(actor):
+        return dict(_NOT_A_MANAGER)
     voteskip = _voteskip_module()
     loc = await i18n.resolve_guild_locale(bot, bot.get_guild(guild_id))
 
@@ -378,7 +395,7 @@ def _coerce_volume(raw):
     return value
 
 
-async def _exec_music_volume(bot, guild_id, payload):
+async def _exec_music_volume(bot, guild_id, payload, actor):
     """Set the player volume. Payload: ``{"volume": <int 0..200>}``.
 
     The value is validated BEFORE the session is touched, against the bounds the
@@ -391,6 +408,8 @@ async def _exec_music_volume(bot, guild_id, payload):
     nor the buttons write one for a volume change (the 60 s idle tick refreshes
     the persisted volume), and the executors deliberately do not diverge.
     """
+    if not _is_manager(actor):
+        return dict(_NOT_A_MANAGER)
     volume = _coerce_volume(payload.get("volume"))
     if volume is None:
         return {
@@ -410,7 +429,7 @@ async def _exec_music_volume(bot, guild_id, payload):
     return {"ok": True, "volume": volume}
 
 
-async def _exec_music_stop(bot, guild_id, payload):
+async def _exec_music_stop(bot, guild_id, payload, actor):
     """Stop playback and clear the queue, staying connected. Payload: ``{}``.
 
     ``Player.stop(clear_queue=True)`` then ``Music._clear`` - byte for byte the
@@ -434,6 +453,8 @@ async def _exec_music_stop(bot, guild_id, payload):
     No controller refresh: with nothing playing the panel's own ``_rerender``
     stands down anyway, exactly as after a ``/stop``.
     """
+    if not _is_manager(actor):
+        return dict(_NOT_A_MANAGER)
     loc = await i18n.resolve_guild_locale(bot, bot.get_guild(guild_id))
 
     async with _MUSIC_LOCKS[guild_id]:
@@ -449,15 +470,16 @@ async def _exec_music_stop(bot, guild_id, payload):
     return {"ok": True}
 
 
-async def _exec_music_default_effect_set(bot, guild_id, payload):
+async def _exec_music_default_effect_set(bot, guild_id, payload, actor):
     """Save or clear the server default effect. Payload: ``{"preset": key|null}``.
 
     Needs no live session: it writes the guild setting through the SAME seam as
     the slash option and the panel button (``Music._save_default_effect``), which
-    owns the Yasuho+ gate and the preset validation. Manage Server is the
-    dashboard's own gate (``requireManageGuild``). ``null`` (or the Off key)
+    owns the Yasuho+ gate and the preset validation. ``null`` (or the Off key)
     clears the saved effect.
     """
+    if not _is_manager(actor):
+        return dict(_NOT_A_MANAGER)
     cog = bot.get_cog("Music")
     if cog is None:
         return {"ok": False, "reason": "no_session"}
@@ -472,15 +494,16 @@ async def _exec_music_default_effect_set(bot, guild_id, payload):
     return {"ok": False, "reason": code}
 
 
-async def _exec_music_247_radio_set(bot, guild_id, payload):
+async def _exec_music_247_radio_set(bot, guild_id, payload, actor):
     """Pick or clear the 24/7 playlist. Payload: ``{"playlist": name_norm|null,
     "shuffle": bool}``.
 
     Needs no live session: it goes through the SAME seam as ``/music alwayson
     radio`` (``Music._set_radio_playlist``), which owns the Yasuho+ gate, the
-    "24/7 is on" check and the playlist lookup. Manage Server is the dashboard's
-    own gate. Codes: ``not_premium`` / ``not_247`` / ``playlist_not_found``.
+    "24/7 is on" check and the playlist lookup. Codes: ``not_premium`` / ``not_247`` / ``playlist_not_found``.
     """
+    if not _is_manager(actor):
+        return dict(_NOT_A_MANAGER)
     cog = bot.get_cog("Music")
     if cog is None:
         return {"ok": False, "reason": "no_session"}
@@ -509,3 +532,7 @@ EXECUTORS = {
     "music_default_effect_set": _exec_music_default_effect_set,
     "music_247_radio_set": _exec_music_247_radio_set,
 }
+
+# Every one of them acts on the word of the person who asked: see
+# ``dashboard_actions._ACTOR_KINDS``.
+ACTOR_KINDS = frozenset(EXECUTORS)

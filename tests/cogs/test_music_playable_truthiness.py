@@ -29,6 +29,10 @@ from cogs.music import music, voteskip
 from cogs.system import dashboard_music_actions as dma
 from tools import settings
 
+MANAGER = types.SimpleNamespace(
+    guild_permissions=types.SimpleNamespace(manage_guild=True)
+)
+
 # ---------------------------------------------------------------------------
 # Fakes
 # ---------------------------------------------------------------------------
@@ -363,7 +367,7 @@ async def test_dashboard_skip_zero_length_next_track_is_not_reported_ended(
     dma._MUSIC_LOCKS.clear()
     settings._cache.clear()
 
-    result = await dma._exec_music_skip(bot, guild_id, {})
+    result = await dma._exec_music_skip(bot, guild_id, {}, MANAGER)
 
     assert result == {"ok": True, "skipped": True, "ended": False}
     assert cog.cleared == []
@@ -384,7 +388,7 @@ async def test_dashboard_skip_real_end_still_reports_ended(monkeypatch):
     dma._MUSIC_LOCKS.clear()
     settings._cache.clear()
 
-    result = await dma._exec_music_skip(bot, guild_id, {})
+    result = await dma._exec_music_skip(bot, guild_id, {}, MANAGER)
 
     assert result == {"ok": True, "skipped": True, "ended": True}
     assert cog.cleared == [guild_id]

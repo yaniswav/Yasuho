@@ -93,7 +93,8 @@ defend itself against.
 
 The same resolved actor gates the autoroom kinds, which create, delete and rename
 real channels: Manage Channels, the permission ``/autoroom`` asks for
-(:func:`_autoroom_gate`, refused as ``actor_missing_manage_channels``).
+(:func:`_autoroom_gate`, refused as ``actor_missing_manage_channels``). And the
+music kinds, which need Manage Server (``actor_missing_manage_guild``).
 
 FAIL CLOSED, always. ``requested_by`` is nullable in the schema (it predates this
 gate as an audit column) and ``guild.get_member`` is a SPARSE cache here
@@ -262,6 +263,7 @@ from cogs.system.dashboard_announcement_actions import (
     EXECUTORS as _ANNOUNCEMENT_EXECUTORS,
 )
 from cogs.system.dashboard_card_actions import EXECUTORS as _CARD_EXECUTORS
+from cogs.system.dashboard_music_actions import ACTOR_KINDS as _MUSIC_ACTOR_KINDS
 from cogs.system.dashboard_music_actions import EXECUTORS as _MUSIC_EXECUTORS
 from cogs.system.dashboard_user_actions import EXECUTORS as _USER_EXECUTORS
 from tools import autoroom, i18n, modchecks, premium, role_menus, settings
@@ -368,7 +370,7 @@ def _coerce_payload(raw):
 # and returns a JSON-safe dict ``{"ok": bool, ...}``. A short ``error`` code on
 # failure - never a secret.
 #
-# The five live-player kinds follow the same contract but live in the sibling
+# The music kinds follow the same contract but live in the sibling
 # module ``dashboard_music_actions`` (they drive the music package's seams), and
 # the user-scoped ones in ``dashboard_user_actions``; both are merged into the
 # ONE registry below. They report a failure under ``reason`` rather than
@@ -2075,8 +2077,8 @@ _USER_KINDS = frozenset({"mydata_export"})
 
 # The kinds that carry a decision about what the person who ASKED may do: those that
 # PUBLISH a role a member can then obtain by clicking, those that can ping a role,
-# and those that change channels. They are therefore dispatched with a
-# fourth argument: the ``actor``, the Member behind the row's ``requested_by``,
+# those that change channels, and those that drive the music. They are therefore
+# dispatched with a fourth argument: the ``actor``, the Member behind the row's ``requested_by``,
 # resolved once by :func:`_handle_action`. See the module docstring for the whole
 # contract (why requested_by is now security-bearing, and the three refusal codes a
 # failed resolution yields).
@@ -2110,6 +2112,8 @@ _ACTOR_KINDS = frozenset(
     }
     # Announcements can make the bot ping a role: the actor must be able to.
     | _ANNOUNCEMENT_ACTOR_KINDS
+    # The live player and its settings: the actor must still have Manage Server.
+    | _MUSIC_ACTOR_KINDS
 )
 
 

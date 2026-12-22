@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import types
 
 import pytest
 
@@ -30,6 +31,12 @@ from cogs.system import dashboard_music_actions as dma
 from tools import i18n, settings
 
 GUILD_ID = 100
+ACTOR_ID = 7
+
+# The person who asked, resolved by the queue before an executor runs.
+MANAGER = types.SimpleNamespace(
+    guild_permissions=types.SimpleNamespace(manage_guild=True)
+)
 
 
 # ---------------------------------------------------------------------------
@@ -143,6 +150,9 @@ class FakeGuild:
         self.voice_client = voice_client
         self.preferred_locale = preferred_locale
 
+    def get_member(self, member_id):
+        return MANAGER if member_id == ACTOR_ID else None
+
 
 class MusicPool:
     """Minimal pool: the settings lookup behind resolve_guild_locale, plus the
@@ -156,6 +166,7 @@ class MusicPool:
             "guild_id": guild_id,
             "kind": kind,
             "payload": payload,
+            "requested_by": ACTOR_ID,
             "status": "pending",
             "result": None,
         }
@@ -173,6 +184,7 @@ class MusicPool:
                 "guild_id": row["guild_id"],
                 "kind": row["kind"],
                 "payload": row["payload"],
+                "requested_by": row["requested_by"],
             }
         raise AssertionError("unexpected fetchrow: %r" % query)  # pragma: no cover
 
@@ -237,7 +249,7 @@ async def test_music_pause_pauses_snapshots_and_refreshes_the_panel():
     controller = FakeController()
     bot, player, cog = _env(FakePlayer(paused=False, controller=controller))
 
-    result = await dma._exec_music_pause(bot, GUILD_ID, {})
+    result = await dma._exec_music_pause(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "paused": True}
     # The sonolink seam, not a reimplementation.
@@ -254,7 +266,7 @@ async def test_music_pause_on_an_already_paused_player_is_idempotent_success():
     controller = FakeController()
     bot, player, cog = _env(FakePlayer(paused=True, controller=controller))
 
-    result = await dma._exec_music_pause(bot, GUILD_ID, {})
+    result = await dma._exec_music_pause(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "paused": True}  # current state, reported back
     assert player.calls == []  # no Lavalink call
@@ -266,7 +278,7 @@ async def test_music_resume_resumes_snapshots_and_refreshes_the_panel():
     controller = FakeController()
     bot, player, cog = _env(FakePlayer(paused=True, controller=controller))
 
-    result = await dma._exec_music_resume(bot, GUILD_ID, {})
+    result = await dma._exec_music_resume(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "paused": False}
     assert player.calls == [("resume",)]
@@ -277,7 +289,7 @@ async def test_music_resume_resumes_snapshots_and_refreshes_the_panel():
 async def test_music_resume_on_a_playing_player_is_idempotent_success():
     bot, player, cog = _env(FakePlayer(paused=False))
 
-    result = await dma._exec_music_resume(bot, GUILD_ID, {})
+    result = await dma._exec_music_resume(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "paused": False}
     assert player.calls == []
@@ -295,7 +307,7 @@ async def test_pause_panel_refresh_uses_the_guild_locale(monkeypatch):
     controller = FakeController()
     bot, player, cog = _env(FakePlayer(paused=False, controller=controller))
 
-    await dma._exec_music_pause(bot, GUILD_ID, {})
+    await dma._exec_music_pause(bot, GUILD_ID, {}, MANAGER)
 
     assert controller.renders == ["fr"]
     # ... and the locale is scoped to the call, never leaked into the task.
@@ -309,7 +321,7 @@ async def test_panel_refresh_failure_never_fails_the_action():
 
     bot, player, cog = _env(FakePlayer(paused=False, controller=BrokenController()))
 
-    result = await dma._exec_music_pause(bot, GUILD_ID, {})
+    result = await dma._exec_music_pause(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "paused": True}
     assert player.calls == [("pause",)]  # the real work still happened
@@ -318,7 +330,7 @@ async def test_panel_refresh_failure_never_fails_the_action():
 async def test_pause_without_a_controller_is_still_ok():
     bot, player, cog = _env(FakePlayer(paused=False, controller=None))
 
-    assert await dma._exec_music_pause(bot, GUILD_ID, {}) == {"ok": True, "paused": True}
+    assert await dma._exec_music_pause(bot, GUILD_ID, {}, MANAGER) == {"ok": True, "paused": True}
 
 
 # ---------------------------------------------------------------------------
@@ -330,7 +342,7 @@ async def test_music_skip_routes_through_the_shared_skip_engine():
     cog = FakeMusicCog(skip_result=voteskip.SKIP_RESULT_ADVANCED)
     bot, player, cog = _env(cog=cog)
 
-    result = await dma._exec_music_skip(bot, GUILD_ID, {})
+    result = await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "skipped": True, "ended": False}
     # _execute_skip carries the can_skip pre-check + the QueueEmpty catch, so the
@@ -345,7 +357,7 @@ async def test_music_skip_with_nowhere_to_land_is_a_success_that_skipped_nothing
     cog = FakeMusicCog(skip_result=voteskip.SKIP_RESULT_NONE)
     bot, player, cog = _env(cog=cog)
 
-    result = await dma._exec_music_skip(bot, GUILD_ID, {})
+    result = await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "skipped": False, "ended": False}
     assert cog.cleared == []  # nothing was torn down
@@ -355,7 +367,7 @@ async def test_music_skip_that_empties_the_queue_reports_ended():
     cog = FakeMusicCog(skip_result=voteskip.SKIP_RESULT_ENDED)
     bot, player, cog = _env(cog=cog)
 
-    result = await dma._exec_music_skip(bot, GUILD_ID, {})
+    result = await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "skipped": True, "ended": True}
     # The engine's own teardown ran (music_state, lyrics, vote, effect slot).
@@ -386,7 +398,7 @@ async def test_music_skip_resolves_a_live_vote_for_the_outgoing_track():
     bot, player, cog = _env(cog=cog)
     vote = _live_vote(cog, player, track_id="track-1")
 
-    result = await dma._exec_music_skip(bot, GUILD_ID, {})
+    result = await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER)
 
     assert result["skipped"] is True
     assert vote.resolved is True
@@ -402,7 +414,7 @@ async def test_music_skip_keeps_a_vote_whose_track_is_still_the_one_playing():
     bot, player, cog = _env(cog=cog)
     vote = _live_vote(cog, player, track_id="track-1")
 
-    await dma._exec_music_skip(bot, GUILD_ID, {})
+    await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER)
 
     assert vote.resolved is False
     assert cog.skip_votes.get(GUILD_ID) is vote
@@ -417,7 +429,7 @@ async def test_music_skip_survives_a_vote_registry_failure():
     bot, player, cog = _env(cog=cog)
 
     # The skip already happened; a vote-message hiccup must never fail it.
-    assert await dma._exec_music_skip(bot, GUILD_ID, {}) == {
+    assert await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER) == {
         "ok": True,
         "skipped": True,
         "ended": False,
@@ -433,7 +445,7 @@ async def test_music_volume_sets_the_level_and_refreshes_the_panel():
     controller = FakeController()
     bot, player, cog = _env(FakePlayer(controller=controller))
 
-    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": 150})
+    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": 150}, MANAGER)
 
     assert result == {"ok": True, "volume": 150}
     assert player.calls == [("set_volume", 150)]
@@ -446,7 +458,7 @@ async def test_music_volume_sets_the_level_and_refreshes_the_panel():
 async def test_music_volume_accepts_the_bounds_and_the_string_spelling(raw):
     bot, player, cog = _env()
 
-    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": raw})
+    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": raw}, MANAGER)
 
     assert result["ok"] is True
     assert result["volume"] == int(str(raw).strip())
@@ -470,7 +482,7 @@ async def test_music_volume_accepts_the_bounds_and_the_string_spelling(raw):
 async def test_music_volume_rejects_bad_types(raw):
     bot, player, cog = _env()
 
-    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": raw})
+    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": raw}, MANAGER)
 
     assert result == {
         "ok": False,
@@ -487,7 +499,7 @@ async def test_music_volume_rejects_out_of_range_levels(raw):
     0..1000 - the dashboard must not reach a level a member cannot ask for."""
     bot, player, cog = _env()
 
-    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": raw})
+    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": raw}, MANAGER)
 
     assert result["reason"] == "invalid_volume"
     assert (result["min"], result["max"]) == (0, 200)
@@ -497,7 +509,7 @@ async def test_music_volume_rejects_out_of_range_levels(raw):
 async def test_music_volume_missing_key_is_invalid_volume():
     bot, player, cog = _env()
 
-    assert (await dma._exec_music_volume(bot, GUILD_ID, {}))["reason"] == "invalid_volume"
+    assert (await dma._exec_music_volume(bot, GUILD_ID, {}, MANAGER))["reason"] == "invalid_volume"
 
 
 async def test_music_volume_validates_before_looking_at_the_session():
@@ -505,7 +517,7 @@ async def test_music_volume_validates_before_looking_at_the_session():
     dashboard gets the precise reason instead of a misleading no_session."""
     bot = FakeBot(guild=False)
 
-    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": "loud"})
+    result = await dma._exec_music_volume(bot, GUILD_ID, {"volume": "loud"}, MANAGER)
 
     assert result["reason"] == "invalid_volume"
 
@@ -518,7 +530,7 @@ async def test_music_volume_validates_before_looking_at_the_session():
 async def test_music_stop_stops_with_the_queue_cleared_and_tears_the_session_down():
     bot, player, cog = _env()
 
-    result = await dma._exec_music_stop(bot, GUILD_ID, {})
+    result = await dma._exec_music_stop(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True}
     # clear_queue=True also resets the queue MODE, so a looping session cannot
@@ -575,7 +587,7 @@ async def test_every_executor_reports_no_session_when_nothing_is_live(
 ):
     bot = _dead_env(case)
 
-    result = await dma.EXECUTORS[kind](bot, GUILD_ID, payload)
+    result = await dma.EXECUTORS[kind](bot, GUILD_ID, payload, MANAGER)
 
     assert result == {"ok": False, "reason": "no_session"}
 
@@ -586,9 +598,24 @@ async def test_every_executor_reports_no_session_without_the_music_cog(kind, pay
     cannot act on the session at all."""
     bot = FakeBot(guild=FakeGuild(voice_client=FakePlayer()), cog=None)
 
-    result = await dma.EXECUTORS[kind](bot, GUILD_ID, payload)
+    result = await dma.EXECUTORS[kind](bot, GUILD_ID, payload, MANAGER)
 
     assert result == {"ok": False, "reason": "no_session"}
+
+
+@pytest.mark.parametrize("kind", sorted(dma.EXECUTORS))
+async def test_every_executor_refuses_someone_who_lost_manage_server(kind):
+    """The dashboard's own check can be minutes old, so the bot asks again - before
+    the payload or the session, and without touching either."""
+    bot, player, cog = _env()
+    former = types.SimpleNamespace(
+        guild_permissions=types.SimpleNamespace(manage_guild=False)
+    )
+
+    result = await dma.EXECUTORS[kind](bot, GUILD_ID, {}, former)
+
+    assert result == {"ok": False, "reason": "actor_missing_manage_guild"}
+    assert player.calls == []
 
 
 # ---------------------------------------------------------------------------
@@ -620,8 +647,8 @@ async def test_pause_and_stop_for_one_guild_are_serialised():
     bot, player, cog = _env(FakePlayer(paused=False), cog=cog)
 
     results = await asyncio.gather(
-        dma._exec_music_pause(bot, GUILD_ID, {}),
-        dma._exec_music_stop(bot, GUILD_ID, {}),
+        dma._exec_music_pause(bot, GUILD_ID, {}, MANAGER),
+        dma._exec_music_stop(bot, GUILD_ID, {}, MANAGER),
     )
 
     assert [r["ok"] for r in results] == [True, True]
@@ -654,9 +681,9 @@ async def test_a_pause_queued_behind_a_stop_reports_no_session():
     dashboard the player is paused."""
     bot, player, cog, entered, release = _gated_stop_env()
 
-    stop_task = asyncio.ensure_future(dma._exec_music_stop(bot, GUILD_ID, {}))
+    stop_task = asyncio.ensure_future(dma._exec_music_stop(bot, GUILD_ID, {}, MANAGER))
     await entered.wait()  # the stop holds the lock, playback already stopped
-    pause_task = asyncio.ensure_future(dma._exec_music_pause(bot, GUILD_ID, {}))
+    pause_task = asyncio.ensure_future(dma._exec_music_pause(bot, GUILD_ID, {}, MANAGER))
     await asyncio.sleep(0)  # ... and the pause is queued behind it
     release.set()
 
@@ -672,9 +699,9 @@ async def test_a_skip_queued_behind_a_stop_reports_no_session():
     fetch a recommendation and RESURRECT playback right after an explicit stop."""
     bot, player, cog, entered, release = _gated_stop_env()
 
-    stop_task = asyncio.ensure_future(dma._exec_music_stop(bot, GUILD_ID, {}))
+    stop_task = asyncio.ensure_future(dma._exec_music_stop(bot, GUILD_ID, {}, MANAGER))
     await entered.wait()
-    skip_task = asyncio.ensure_future(dma._exec_music_skip(bot, GUILD_ID, {}))
+    skip_task = asyncio.ensure_future(dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER))
     await asyncio.sleep(0)
     release.set()
 
@@ -696,7 +723,7 @@ async def test_the_skip_vote_is_finalised_outside_the_per_guild_lock():
     cog = FakeMusicCog(votes=WatchingVotes())
     bot, player, cog = _env(cog=cog)
 
-    await dma._exec_music_skip(bot, GUILD_ID, {})
+    await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER)
 
     assert held == [False]
 
@@ -718,7 +745,7 @@ async def test_stop_teardown_runs_under_the_guild_locale(monkeypatch):
     monkeypatch.setattr(i18n, "resolve_guild_locale", _spy)
     bot, player, cog = _env()
 
-    await dma._exec_music_stop(bot, GUILD_ID, {})
+    await dma._exec_music_stop(bot, GUILD_ID, {}, MANAGER)
 
     assert cog.clear_locales == ["fr"]
     assert i18n.current_locale.get() == i18n.DEFAULT_LOCALE  # scoped, never leaked
@@ -735,7 +762,7 @@ async def test_skip_teardown_runs_under_the_guild_locale(monkeypatch):
     cog = FakeMusicCog(skip_result=voteskip.SKIP_RESULT_ENDED)
     bot, player, cog = _env(cog=cog)
 
-    result = await dma._exec_music_skip(bot, GUILD_ID, {})
+    result = await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER)
 
     assert result == {"ok": True, "skipped": True, "ended": True}
     assert cog.skip_locales == ["ja"]
@@ -763,7 +790,7 @@ async def test_skip_vote_resolution_runs_under_the_guild_locale(monkeypatch):
     cog = FakeMusicCog(votes=WatchingVotes())
     bot, player, cog = _env(cog=cog)
 
-    await dma._exec_music_skip(bot, GUILD_ID, {})
+    await dma._exec_music_skip(bot, GUILD_ID, {}, MANAGER)
 
     assert locales == ["es"]
     assert len(seen) == 1  # resolved once, reused for the teardown and the vote
@@ -787,9 +814,9 @@ async def test_actions_for_different_guilds_do_not_block_each_other():
     bot = FakeBot(guild=FakeGuild(voice_client=player_a), cog=cog)
     bot._guilds[200] = FakeGuild(guild_id=200, voice_client=player_b)
 
-    first = asyncio.ensure_future(dma._exec_music_pause(bot, GUILD_ID, {}))
+    first = asyncio.ensure_future(dma._exec_music_pause(bot, GUILD_ID, {}, MANAGER))
     await asyncio.sleep(0)
-    second = await dma._exec_music_pause(bot, 200, {})  # completes while #1 waits
+    second = await dma._exec_music_pause(bot, 200, {}, MANAGER)  # completes while #1 waits
 
     assert second == {"ok": True, "paused": True}
     release.set()
@@ -859,5 +886,5 @@ async def test_music_results_are_json_safe():
     bot, player, cog = _env()
 
     for kind, payload in ALL_EXECUTORS:
-        result = await dma.EXECUTORS[kind](bot, GUILD_ID, payload)
+        result = await dma.EXECUTORS[kind](bot, GUILD_ID, payload, MANAGER)
         json.dumps(result)  # raises if anything unserialisable slipped in

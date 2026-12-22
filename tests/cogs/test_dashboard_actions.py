@@ -4658,6 +4658,14 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
         "autoroom_hub_create",
         "autoroom_hub_delete",
         "autoroom_hub_rename",
+        # Drive the live player and its settings (cogs/system/dashboard_music_actions.py).
+        "music_pause",
+        "music_resume",
+        "music_skip",
+        "music_volume",
+        "music_stop",
+        "music_default_effect_set",
+        "music_247_radio_set",
     }
 
 

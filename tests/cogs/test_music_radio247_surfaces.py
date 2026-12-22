@@ -20,6 +20,9 @@ import cogs.music.music as music_mod
 from cogs.system import dashboard_music_actions as dma
 
 GID = 1
+MANAGER = types.SimpleNamespace(
+    guild_permissions=types.SimpleNamespace(manage_guild=True)
+)
 
 
 class _Ctx(_FakeCtx):
@@ -151,12 +154,12 @@ def _bot(c):
 async def test_dashboard_set_and_off(fake_pool):
     c = await _cog(fake_pool)
     out = await dma._exec_music_247_radio_set(
-        _bot(c), GID, {"playlist": "chill mix", "shuffle": False}
+        _bot(c), GID, {"playlist": "chill mix", "shuffle": False}, MANAGER
     )
     assert out == {"ok": True}
     assert c.always_on.radio(GID) == ("chill mix", False)
     assert c.refreshed == [GID]
-    out = await dma._exec_music_247_radio_set(_bot(c), GID, {"playlist": None})
+    out = await dma._exec_music_247_radio_set(_bot(c), GID, {"playlist": None}, MANAGER)
     assert out == {"ok": True} and c.always_on.radio(GID) is None
     assert dma.EXECUTORS["music_247_radio_set"] is dma._exec_music_247_radio_set
 
@@ -172,7 +175,7 @@ async def test_dashboard_set_and_off(fake_pool):
 async def test_dashboard_reason_codes(fake_pool, kwargs, reason):
     c = await _cog(fake_pool, **kwargs)
     out = await dma._exec_music_247_radio_set(
-        _bot(c), GID, {"playlist": "chill mix", "shuffle": True}
+        _bot(c), GID, {"playlist": "chill mix", "shuffle": True}, MANAGER
     )
     assert out == {"ok": False, "reason": reason}
     assert not c.refreshed
@@ -189,14 +192,14 @@ async def test_dashboard_reason_codes(fake_pool, kwargs, reason):
 )
 async def test_dashboard_malformed_payload(fake_pool, payload):
     c = await _cog(fake_pool)
-    out = await dma._exec_music_247_radio_set(_bot(c), GID, payload)
+    out = await dma._exec_music_247_radio_set(_bot(c), GID, payload, MANAGER)
     assert out == {"ok": False, "reason": "bad_payload"}
     assert c.always_on.radio(GID) is None
 
 
 async def test_dashboard_blank_playlist_and_no_cog(fake_pool):
     c = await _cog(fake_pool)
-    out = await dma._exec_music_247_radio_set(_bot(c), GID, {"playlist": "  "})
+    out = await dma._exec_music_247_radio_set(_bot(c), GID, {"playlist": "  "}, MANAGER)
     assert out == {"ok": False, "reason": "playlist_not_found"}
-    out = await dma._exec_music_247_radio_set(_bot(None), GID, {"playlist": None})
+    out = await dma._exec_music_247_radio_set(_bot(None), GID, {"playlist": None}, MANAGER)
     assert out == {"ok": False, "reason": "no_session"}

@@ -18,6 +18,9 @@ from tools import settings
 from tools.quotas import QuotaRegistry
 
 GID = 42
+MANAGER = types.SimpleNamespace(
+    guild_permissions=types.SimpleNamespace(manage_guild=True)
+)
 
 
 class _Player:
@@ -258,13 +261,13 @@ def _bot(cog):
 )
 async def test_dashboard_action_codes(code, payload, expected):
     cog = _DashCog(code)
-    out = await dma._exec_music_default_effect_set(_bot(cog), GID, payload)
+    out = await dma._exec_music_default_effect_set(_bot(cog), GID, payload, MANAGER)
     assert out == expected
 
 
 async def test_dashboard_null_maps_to_off_and_registry():
     cog = _DashCog("cleared")
-    await dma._exec_music_default_effect_set(_bot(cog), GID, {"preset": None})
+    await dma._exec_music_default_effect_set(_bot(cog), GID, {"preset": None}, MANAGER)
     assert cog.calls == [(GID, effects.OFF_KEY)]
     assert dma.EXECUTORS["music_default_effect_set"] is dma._exec_music_default_effect_set
 
@@ -278,7 +281,7 @@ async def test_a_label_or_other_case_stores_the_canonical_key(cog, store, sent):
     insensitive, labels too) but stored the raw input, which apply_preset then
     could not find. The dashboard is the caller that sends labels."""
     bot = types.SimpleNamespace(get_cog=lambda name: cog)
-    out = await dma._exec_music_default_effect_set(bot, GID, {"preset": sent})
+    out = await dma._exec_music_default_effect_set(bot, GID, {"preset": sent}, MANAGER)
     assert out == {"ok": True}
     assert store[guild_config.KEY_DEFAULT_EFFECT] == "nightcore"
     player = _Player()
@@ -316,7 +319,7 @@ async def test_clearing_needs_no_premium_on_every_surface(cog, store, premium_on
 
     store[guild_config.KEY_DEFAULT_EFFECT] = "nightcore"
     bot = types.SimpleNamespace(get_cog=lambda name: cog)
-    out = await dma._exec_music_default_effect_set(bot, GID, {"preset": None})
+    out = await dma._exec_music_default_effect_set(bot, GID, {"preset": None}, MANAGER)
     assert out == {"ok": True}
     assert store[guild_config.KEY_DEFAULT_EFFECT] is None
     # Negative control: SAVING still needs Yasuho+.
