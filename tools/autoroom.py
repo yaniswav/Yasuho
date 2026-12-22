@@ -338,6 +338,24 @@ class HubRemoval:
     kept: tuple[int, ...] = ()
 
 
+@dataclass(frozen=True)
+class HubRename:
+    """Outcome of ``TemporaryRooms._rename_hub_channels``, one status per channel.
+
+    ``category`` and ``trigger`` are ``None`` when no new name was asked for, else:
+    ``renamed``; ``unchanged`` (it already had that name, no request was made);
+    ``missing`` (no such channel in the guild); ``failed`` (Discord answered with an
+    error); ``unconfirmed`` (no answer in time - Discord may still have applied it,
+    so this is never to be read as "not renamed"). ``found`` is False only when the
+    hub itself is not configured any more.
+    """
+
+    message: str
+    found: bool = True
+    category: str | None = None
+    trigger: str | None = None
+
+
 def summarise_hub(hub):
     """Return a one-line English summary of ``hub`` for the setup panel.
 

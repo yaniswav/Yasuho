@@ -91,8 +91,8 @@ executor is entered - the same discipline :func:`_scope_id` has: an executor of
 one of these kinds can never run without a resolved actor, so it has nothing to
 defend itself against.
 
-The same resolved actor gates the autoroom kinds, which create and delete real
-channels: Manage Channels, the permission ``/autoroom`` asks for
+The same resolved actor gates the autoroom kinds, which create, delete and rename
+real channels: Manage Channels, the permission ``/autoroom`` asks for
 (:func:`_autoroom_gate`, refused as ``actor_missing_manage_channels``).
 
 FAIL CLOSED, always. ``requested_by`` is nullable in the schema (it predates this
@@ -1928,6 +1928,57 @@ async def _exec_autoroom_hub_delete(bot, guild_id, payload, actor):
     }
 
 
+async def _exec_autoroom_hub_rename(bot, guild_id, payload, actor):
+    """Rename a hub's category and/or join-to-create channel on Discord.
+
+    Payload: ``{"hub_id"}`` plus ``category_name`` and/or ``hub_name`` (an absent
+    one is left alone; neither is ``nothing_to_rename``). The hub's own label is
+    config, edited by the dashboard directly. ``actor`` must hold Manage Channels
+    (:func:`_autoroom_gate`).
+
+    The result carries one status per channel, ``category`` and ``trigger`` (see
+    ``tools.autoroom.HubRename``; ``null`` when that name was not asked for), on
+    success and on refusal alike. ``ok`` means every requested name is in place;
+    otherwise the code is ``rename_incomplete`` and the statuses say what happened
+    to each. The wait is bounded by the cog, and no hub lock is held during it:
+    the hub list is only read.
+    """
+    hub_id = _hub_id(payload)
+    if hub_id is None:
+        return {"ok": False, "error": "bad_hub_id"}
+    names = {}
+    for key in ("category_name", "hub_name"):
+        names[key] = None
+        if payload.get(key) is not None:
+            names[key] = _hub_text(payload, key)
+            if names[key] is None:
+                return {"ok": False, "error": "bad_" + key}
+    if not any(names.values()):
+        return {"ok": False, "error": "nothing_to_rename"}
+
+    guild, cog, refusal = _autoroom_gate(bot, guild_id, actor)
+    if refusal is not None:
+        return {"ok": False, "error": refusal}
+
+    loc = await i18n.resolve_guild_locale(bot, guild)
+    settings.invalidate_guild(guild_id)
+    with i18n.locale(loc):
+        outcome = await cog._rename_hub_channels(guild, hub_id, **names)
+    if not outcome.found:
+        return {"ok": False, "error": "hub_not_found"}
+
+    result = {
+        "ok": {outcome.category, outcome.trigger} <= {None, "renamed", "unchanged"},
+        "hub_id": hub_id,
+        "category": outcome.category,
+        "trigger": outcome.trigger,
+        "message": outcome.message,
+    }
+    if not result["ok"]:
+        result["error"] = "rename_incomplete"
+    return result
+
+
 async def _exec_event_reminders_reconcile(bot, guild_id, payload):
     """Re-plan a guild's event reminders after a dashboard save of the
     ``event_reminders`` settings key. Payload ``{}``: the config is re-read
@@ -1985,6 +2036,7 @@ _EXECUTORS = {
     "role_menu_delete": _exec_role_menu_delete,
     "autoroom_hub_create": _exec_autoroom_hub_create,
     "autoroom_hub_delete": _exec_autoroom_hub_delete,
+    "autoroom_hub_rename": _exec_autoroom_hub_rename,
     # The five live-player kinds (music_pause / resume / skip / volume / stop)
     # live in cogs/system/dashboard_music_actions.py - they drive the music
     # package's own seams and would double this module's length - but they are
@@ -2023,7 +2075,7 @@ _USER_KINDS = frozenset({"mydata_export"})
 
 # The kinds that carry a decision about what the person who ASKED may do: those that
 # PUBLISH a role a member can then obtain by clicking, those that can ping a role,
-# and those that create or delete channels. They are therefore dispatched with a
+# and those that change channels. They are therefore dispatched with a
 # fourth argument: the ``actor``, the Member behind the row's ``requested_by``,
 # resolved once by :func:`_handle_action`. See the module docstring for the whole
 # contract (why requested_by is now security-bearing, and the three refusal codes a
@@ -2051,9 +2103,10 @@ _ACTOR_KINDS = frozenset(
         # role past the gate, rewrite the rows, edit to republish unchecked.
         "button_panel_edit",
         "role_menu_post",
-        # Create and delete real channels: the actor needs Manage Channels.
+        # Create, delete and rename real channels: the actor needs Manage Channels.
         "autoroom_hub_create",
         "autoroom_hub_delete",
+        "autoroom_hub_rename",
     }
     # Announcements can make the bot ping a role: the actor must be able to.
     | _ANNOUNCEMENT_ACTOR_KINDS

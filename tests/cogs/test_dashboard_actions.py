@@ -3409,6 +3409,8 @@ class FakeRoomsCog:
         self.loads = []
         self.add_calls = []
         self.remove_calls = []
+        self.rename_calls = []
+        self.rename_outcome = autoroom.HubRename(message="Renamed.", trigger="renamed")
         # The gettext locale that was ACTIVE on each call: the real cog builds
         # its messages with _(), so the executor must set the guild's language
         # around the call or every dashboard message comes back in English.
@@ -3493,6 +3495,12 @@ class FakeRoomsCog:
             deleted=self._removal_deleted,
             kept=self._removal_kept,
         )
+
+
+    async def _rename_hub_channels(self, guild, hub_id, *, category_name, hub_name):
+        self.locales.append(i18n.current_locale.get())
+        self.rename_calls.append((hub_id, category_name, hub_name))
+        return self.rename_outcome
 
 
 class SlowRoomsCog(FakeRoomsCog):
@@ -3699,6 +3707,7 @@ async def test_autoroom_hub_create_warns_about_rooms_that_will_half_work(
     [
         ("autoroom_hub_create", _hub_payload()),
         ("autoroom_hub_delete", {"hub_id": "abc12345"}),
+        ("autoroom_hub_rename", {"hub_id": "abc12345", "hub_name": "Join"}),
     ],
 )
 @pytest.mark.parametrize("requested_by", [ACTOR_ID, None])
@@ -3721,6 +3730,7 @@ async def test_autoroom_actions_refuse_a_person_without_manage_channels(
     code = "actor_missing_manage_channels" if requested_by else "actor_missing"
     assert pool.rows[1]["result"] == {"ok": False, "error": code}
     assert cog.add_calls == [] and cog.remove_calls == []
+    assert cog.rename_calls == []
 
 
 async def test_autoroom_hub_create_reports_refusal_as_create_failed():
@@ -4036,6 +4046,80 @@ async def test_autoroom_hub_delete_full_flow_via_handle_action():
     assert pool.rows[1]["result"]["failed"] == []
     assert len(cog.remove_calls) == 1
     assert cog.hubs == []
+
+
+# ---------------------------------------------------------------------------
+# autoroom_hub_rename: one status per channel, on success and on refusal alike.
+# ---------------------------------------------------------------------------
+
+
+async def test_autoroom_hub_rename_full_flow_via_handle_action():
+    cog = FakeRoomsCog()
+    pool = ActionsPool()
+    payload = {"hub_id": " abc12345 ", "hub_name": "  Join me  "}
+    pool.add(1, guild_id=100, kind="autoroom_hub_rename", payload=payload)
+
+    assert await dashboard_actions.handle_action(_ar_bot(pool=pool, cog=cog), 1) == "done"
+
+    assert cog.rename_calls == [("abc12345", None, "Join me")]
+    assert pool.rows[1]["result"] == {
+        "ok": True,
+        "hub_id": "abc12345",
+        "category": None,  # not asked for
+        "trigger": "renamed",
+        "message": "Renamed.",
+    }
+
+
+@pytest.mark.parametrize("status", ["missing", "failed", "unconfirmed"])
+async def test_autoroom_hub_rename_is_incomplete_when_one_name_is_not_in_place(status):
+    cog = FakeRoomsCog()
+    cog.rename_outcome = autoroom.HubRename(
+        message="Half.", category="renamed", trigger=status
+    )
+
+    result = await dashboard_actions._exec_autoroom_hub_rename(
+        _ar_bot(cog=cog),
+        100,
+        {"hub_id": "abc12345", "category_name": "NEW", "hub_name": "Join"},
+        _ar_actor(),
+    )
+
+    assert (result["ok"], result["error"]) == (False, "rename_incomplete")
+    assert (result["category"], result["trigger"]) == ("renamed", status)
+
+
+@pytest.mark.parametrize(
+    "fields, error",
+    [
+        ({"hub_id": 42, "hub_name": "Join"}, "bad_hub_id"),
+        ({"category_name": "   "}, "bad_category_name"),
+        ({"hub_name": "x" * 101}, "bad_hub_name"),
+        ({"hub_name": 5}, "bad_hub_name"),
+        ({}, "nothing_to_rename"),
+        ({"category_name": None, "hub_name": None}, "nothing_to_rename"),
+    ],
+)
+async def test_autoroom_hub_rename_rejects_a_bad_payload(fields, error):
+    cog = FakeRoomsCog()
+
+    result = await dashboard_actions._exec_autoroom_hub_rename(
+        _ar_bot(cog=cog), 100, {"hub_id": "abc12345", **fields}, _ar_actor()
+    )
+
+    assert result == {"ok": False, "error": error}
+    assert cog.rename_calls == []
+
+
+async def test_autoroom_hub_rename_of_an_unknown_hub():
+    cog = FakeRoomsCog()
+    cog.rename_outcome = autoroom.HubRename(message="Gone.", found=False)
+
+    result = await dashboard_actions._exec_autoroom_hub_rename(
+        _ar_bot(cog=cog), 100, {"hub_id": "abc12345", "hub_name": "J"}, _ar_actor()
+    )
+
+    assert result == {"ok": False, "error": "hub_not_found"}
 
 
 # ---------------------------------------------------------------------------
@@ -4570,9 +4654,10 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
         # Can make the bot ping a role (cogs/system/dashboard_announcement_actions.py).
         "announcement_create",
         "announcement_update",
-        # Create and delete real channels.
+        # Create, delete and rename real channels.
         "autoroom_hub_create",
         "autoroom_hub_delete",
+        "autoroom_hub_rename",
     }
 
 

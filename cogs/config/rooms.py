@@ -91,6 +91,7 @@ from .rooms_panels import (
 )
 from tools import premium, roomprefs, roomrecords, settings
 from tools.autoroom import (
+    CHANNEL_NAME_LIMIT,
     CREATE_COOLDOWN_SECONDS,
     DEFAULT_LABEL,
     DEFAULT_MAX_ROOMS,
@@ -99,6 +100,7 @@ from tools.autoroom import (
     MAX_CATEGORIES,
     HubCreation,
     HubRemoval,
+    HubRename,
     can_add_hub,
     default_hub,
     normalize_hubs,
@@ -114,6 +116,8 @@ log = logging.getLogger(__name__)
 
 # How often the empty-room reaper wakes to check a tracked room.
 CLEANUP_INTERVAL_SECONDS = 15
+# How long a hub channel rename may take before it is reported as unconfirmed.
+RENAME_TIMEOUT_SECONDS = 10
 
 
 def _hub_mapping(hubs):
@@ -961,40 +965,75 @@ class TemporaryRooms(commands.Cog):
     async def _rename_hub_channels(self, guild, hub_id, *, category_name, hub_name):
         """Rename a hub's category and join-to-create channel (best-effort).
 
-        Only the Discord channels are touched; the hub's stored config is
-        unchanged. Blank fields are skipped, and a missing channel is simply
-        reported rather than raising.
+        Returns a :class:`tools.autoroom.HubRename`. Only the Discord channels are
+        touched; the hub's stored config is unchanged, so no hub lock is needed.
+        Blank fields are skipped.
         """
         hubs = await self._load_hubs(guild.id)
         hub = next((h for h in hubs if h["id"] == hub_id), None)
         if hub is None:
-            return _("That hub no longer exists.")
+            return HubRename(message=_("That hub no longer exists."), found=False)
 
-        category = (
-            guild.get_channel(hub["category_id"]) if hub.get("category_id") else None
+        # Together, so the caller waits for one RENAME_TIMEOUT_SECONDS at most.
+        category, trigger = await asyncio.gather(
+            self._rename_channel(
+                guild, hub.get("category_id"), discord.CategoryChannel, category_name
+            ),
+            self._rename_channel(
+                guild, hub.get("hub_channel_id"), discord.VoiceChannel, hub_name
+            ),
         )
-        hub_channel = (
-            guild.get_channel(hub["hub_channel_id"])
-            if hub.get("hub_channel_id")
-            else None
-        )
-        renamed = []
-        if category_name and isinstance(category, discord.CategoryChannel):
-            try:
-                await category.edit(name=category_name[:100])
-                renamed.append(_("category"))
-            except discord.HTTPException:
-                log.debug("Could not rename hub category", exc_info=True)
-        if hub_name and isinstance(hub_channel, discord.VoiceChannel):
-            try:
-                await hub_channel.edit(name=hub_name[:100])
-                renamed.append(_("join-to-create channel"))
-            except discord.HTTPException:
-                log.debug("Could not rename hub channel", exc_info=True)
 
-        if not renamed:
-            return _("Nothing was renamed - those channels are missing.")
-        return _("Renamed the {targets}.").format(targets=" & ".join(renamed))
+        names = ((category, _("category")), (trigger, _("join-to-create channel")))
+        lines = []
+        for status, sentence in (
+            ("renamed", _("Renamed the {targets}.")),
+            ("unchanged", _("Already had that name: {targets}.")),
+            ("missing", _("Not found in this server: {targets}.")),
+            ("failed", _("Could not rename: {targets}.")),
+            (
+                "unconfirmed",
+                _(
+                    "Discord has not confirmed the new name yet: {targets}. A channel "
+                    "can only be renamed twice every ten minutes, so check it later."
+                ),
+            ),
+        ):
+            targets = " & ".join(name for got, name in names if got == status)
+            if targets:
+                lines.append(sentence.format(targets=targets))
+        return HubRename(
+            message=" ".join(lines) or _("Give at least one new name."),
+            category=category,
+            trigger=trigger,
+        )
+
+    async def _rename_channel(self, guild, channel_id, kind, name):
+        """Rename one hub channel; returns a ``HubRename`` status, or None if blank.
+
+        The wait is bounded: past two renames in ten minutes Discord answers with a
+        rate limit that discord.py sleeps out inside the request, for minutes.
+        """
+        name = (name or "")[:CHANNEL_NAME_LIMIT]
+        if not name:
+            return None
+        channel = guild.get_channel(channel_id) if channel_id else None
+        if not isinstance(channel, kind):
+            return "missing"
+        if channel.name == name:
+            return "unchanged"
+        try:
+            await asyncio.wait_for(channel.edit(name=name), RENAME_TIMEOUT_SECONDS)
+        except discord.NotFound:
+            return "missing"
+        except discord.HTTPException:
+            log.debug("Could not rename hub channel %s", channel_id, exc_info=True)
+            return "failed"
+        except Exception:
+            # The timeout above, or a transport failure: the request may have landed.
+            log.debug("Rename of hub channel %s unconfirmed", channel_id, exc_info=True)
+            return "unconfirmed"
+        return "renamed"
 
     # ------------------------------------------------------------------
     # Room creation + cleanup

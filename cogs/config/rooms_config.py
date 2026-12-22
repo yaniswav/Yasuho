@@ -295,13 +295,13 @@ class _RenameChannelsModal(LocaleModal):
 
     async def on_submit(self, interaction):
         await interaction.response.defer(ephemeral=True, thinking=True)
-        message = await self.cog._rename_hub_channels(
+        outcome = await self.cog._rename_hub_channels(
             interaction.guild,
             self.hub_id,
             category_name=(self.category_input.value or "").strip(),
             hub_name=(self.hub_input.value or "").strip(),
         )
-        await interaction.followup.send(message, ephemeral=True)
+        await interaction.followup.send(outcome.message, ephemeral=True)
         await self.panel._rerender()
 
 
