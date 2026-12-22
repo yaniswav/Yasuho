@@ -32,6 +32,7 @@ import typing
 import discord
 
 from cogs.music import guild_config
+from cogs.music.player import home_is_free
 from tools import interactions, premium_upsell, settings
 from tools.cooldowns import Cooldowns
 from tools.i18n import _, ngettext
@@ -389,7 +390,7 @@ class RequestPanelMixin:
         ctx = _ModalPlayContext(interaction)
         # A panel can live in any channel: a live session keeps its own home
         # channel (the /play home check then passes, and nothing is moved).
-        home = getattr(ctx.voice_client, "home", None)
-        if home is not None:
-            ctx.channel = home
+        player = ctx.voice_client
+        if not home_is_free(player):
+            ctx.channel = player.home
         await self._play_query(ctx, query)

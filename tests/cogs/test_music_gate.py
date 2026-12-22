@@ -257,6 +257,9 @@ class _GenreCog:
     async def _can_control(self, player, actor):
         return await music.Music._can_control(self, player, actor)
 
+    async def _claim_home(self, player, channel):
+        return False  # the fake player already has a home
+
     async def _apply_genre(self, player, genre, requester_id, *, replace):
         self.apply_calls.append((genre, requester_id, replace))
         return (None, [object()])
@@ -320,6 +323,33 @@ async def test_start_genre_refuses_a_listener_replacing_a_live_session(
     (args, kwargs) = interaction.followups[0]
     assert kwargs.get("ephemeral") is True
     assert args[0] == "Only the DJ (<@5>) can change the station."
+
+
+async def test_start_genre_refuses_a_listener_when_only_the_dj_role_decides(
+    make_interaction, monkeypatch
+):
+    """A session without a DJ (24/7, restored) on a server that set a DJ role."""
+
+    class _FakePlayer:
+        pass
+
+    async def dj_role(_pool, _guild_id):
+        return 111
+
+    monkeypatch.setattr(music.guild_config, "dj_role_id", dj_role)
+    cog = _GenreCog(manager=False)
+    player = _live_player(_FakePlayer, dj_id=None, current=object())
+    interaction = _member_interaction(
+        make_interaction, user_id=9, player=player, monkeypatch=monkeypatch
+    )
+    interaction.user.roles = []
+
+    await music.Music._start_genre(cog, interaction, types.SimpleNamespace(label="Lo-fi"))
+
+    assert cog.apply_calls == []
+    (args, kwargs) = interaction.followups[0]
+    assert args[0] == "Only a DJ or a moderator can control playback."
+    assert kwargs.get("ephemeral") is True
 
 
 async def test_start_genre_allows_the_dj_to_zap_a_live_session(

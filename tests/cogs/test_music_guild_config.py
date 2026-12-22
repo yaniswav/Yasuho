@@ -341,6 +341,7 @@ class _BirthCog:
     _init_autoplay = music.Music._init_autoplay
     _apply_default_volume = music.Music._apply_default_volume
     _init_session = music.Music._init_session
+    _apply_server_defaults = music.Music._apply_server_defaults
 
 
 @pytest.fixture
@@ -525,17 +526,16 @@ async def test_manage_guild_short_circuits_before_any_settings_read(fake_pool):
 
 
 async def test_an_already_decided_gate_reads_no_settings_at_all(fake_pool):
-    # The two commonest gated paths: a session with no DJ (every restored one)
-    # opens the control lock outright, and the session DJ is exempt everywhere.
-    # Neither answer can depend on the DJ role, so neither may pay a settings
-    # read - the guild blob is cold here, so a read would be a real round trip
-    # inside a button callback.
+    # The commonest gated path: the session DJ is exempt everywhere. The answer
+    # cannot depend on the DJ role, so it may not pay a settings read - the guild
+    # blob is cold here, so a read would be a real round trip inside a button
+    # callback. A session with NO DJ used to be here too; its answer now depends
+    # on the DJ role (test_a_no_dj_session_* below), so it has to read.
     # A COLD blob the pool would have to serve: nothing is cached, so any read
     # this gate performs shows up as a fetchval in fake_pool.calls.
     fake_pool.fetchval_return = '{"music_dj_role": 111}'
     cog = _GateCog(fake_pool, manager=False)
 
-    assert await cog._can_control(_gate_player(dj_id=None), _role_member(9)) is True
     assert await cog._can_control(_gate_player(dj_id=9), _role_member(9)) is True
     assert await cog._skip_exempt(_gate_player(dj_id=9), _role_member(9)) is True
     assert fake_pool.calls == []
@@ -543,6 +543,56 @@ async def test_an_already_decided_gate_reads_no_settings_at_all(fake_pool):
     # ... and the read DOES happen the moment it can change the answer.
     assert await cog._can_control(_gate_player(dj_id=5), _role_member(9, 111)) is True
     assert sum(1 for call in fake_pool.calls if call[0] == "fetchval") == 1
+
+
+async def test_a_no_dj_session_stays_open_without_a_configured_dj_role(fake_pool):
+    fake_pool.fetchval_return = None
+    cog = _GateCog(fake_pool, manager=False)
+
+    assert await cog._can_control(_gate_player(dj_id=None), _role_member(9)) is True
+
+
+async def test_a_no_dj_session_is_closed_once_the_server_set_a_dj_role(fake_pool):
+    # A 24/7 or restored session has no DJ. That must not hand its controls to
+    # everyone on a server that named who drives the music.
+    fake_pool.fetchval_return = None
+    await settings.set_guild(fake_pool, GUILD_ID, guild_config.KEY_DJ_ROLE, 111)
+    player = _gate_player(dj_id=None)
+
+    listener = _GateCog(fake_pool, manager=False)
+    assert await listener._can_control(player, _role_member(9)) is False
+    assert await listener._can_control(player, _role_member(9, 111)) is True
+    assert await _GateCog(fake_pool, manager=True)._can_control(
+        player, _role_member(9)
+    )
+
+
+async def test_a_refusal_on_a_no_dj_session_really_refuses():
+    # Both deny sites used to let the member through when there was no DJ to name.
+    from cogs.music import views
+
+    sent = []
+
+    async def send(*args, **kwargs):
+        sent.append((args[0], kwargs.get("ephemeral")))
+
+    async def refuse(_player, _actor):
+        return False
+
+    channel = object()
+    player = object.__new__(music.Player)
+    player.dj = None
+    player.channel = channel
+    member = types.SimpleNamespace(id=9, voice=types.SimpleNamespace(channel=channel))
+    cog = types.SimpleNamespace(_can_control=refuse)
+    interaction = types.SimpleNamespace(
+        user=member, response=types.SimpleNamespace(send_message=send)
+    )
+    ctx = types.SimpleNamespace(voice_client=player, author=member, send=send)
+
+    assert await views._ensure_can_control(cog, player, interaction) is False
+    assert await music.Music._require_player(cog, ctx, control=True) is None
+    assert sent == [("Only a DJ or a moderator can control playback.", True)] * 2
 
 
 async def test_a_no_dj_session_still_consults_the_dj_role_for_the_effects_quota(

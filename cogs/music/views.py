@@ -196,31 +196,34 @@ async def _ensure_in_voice(
     return True
 
 
+def control_refusal(player: "Player") -> str:
+    """The words for a member :meth:`Music._can_control` just refused.
+
+    A session without a DJ is refused only where the server set a DJ role (a 24/7
+    or restored session), so there is nobody to name.
+    """
+    dj = getattr(player, "dj", None)
+    if dj is None:
+        return _("Only a DJ or a moderator can control playback.")
+    return _("Only the DJ ({dj}) or a moderator can control playback.").format(
+        dj=dj.mention
+    )
+
+
 async def _ensure_can_control(
     cog: "Music", player: "Player", interaction: discord.Interaction
 ) -> bool:
     """DJ/mod gate for a playback-control surface; same-voice is checked separately.
 
     Returns True when the clicker may drive playback: the session DJ, a
-    Manage-Server member, or anyone when the session has no DJ (the radio/vote
-    precedent that "no DJ -> no gate"). Otherwise sends the ephemeral refusal and
-    returns False. Reuses the cog's single :meth:`Music._can_control` predicate so
+    Manage-Server member, or anyone when the session has no DJ and the server set
+    no DJ role. Otherwise sends the ephemeral refusal and returns False. Reuses the cog's single :meth:`Music._can_control` predicate so
     a button gate can never drift from its mirror command, and the message matches
     the ``control=True`` command refusal verbatim.
     """
     if await cog._can_control(player, interaction.user):
         return True
-    dj = getattr(player, "dj", None)
-    # _can_control returns True when the session has no DJ, so dj is a real member
-    # on this deny path; guard anyway so a racing clear never crashes .mention.
-    if dj is None:
-        return True
-    await interaction.response.send_message(
-        _("Only the DJ ({dj}) or a moderator can control playback.").format(
-            dj=dj.mention
-        ),
-        ephemeral=True,
-    )
+    await interaction.response.send_message(control_refusal(player), ephemeral=True)
     return False
 
 
@@ -1209,25 +1212,27 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         DJ or a member with Manage Server may change the station - then runs the
         shared replace sequence (:meth:`Music._apply_genre` with ``replace=True``)
         and confirms ephemerally. When no DJ is assigned (e.g. a restored session
-        whose DJ left the guild) the gate is open to the channel's listeners.
+        whose DJ left the guild) and the server set no DJ role, the gate is open to
+        the channel's listeners.
         """
         try:
             if not await _check_station_debounce(interaction):
                 return
 
-            # Same single DJ/mod decision as every other control (no-DJ opens the
-            # gate); the station keeps its own specific refusal wording.
+            # Same single DJ/mod decision as every other control; the station keeps
+            # its own specific refusal wording when there is a DJ to name.
             user = interaction.user
             if not await self.cog._can_control(self.player, user):
                 dj = self.player.dj
-                if dj is not None:
-                    await interaction.response.send_message(
-                        _("Only the DJ ({dj}) can change the station.").format(
-                            dj=dj.mention
-                        ),
-                        ephemeral=True,
-                    )
-                    return
+                await interaction.response.send_message(
+                    control_refusal(self.player)
+                    if dj is None
+                    else _("Only the DJ ({dj}) can change the station.").format(
+                        dj=dj.mention
+                    ),
+                    ephemeral=True,
+                )
+                return
 
             genre = vibes.GENRES_BY_KEY.get(key)
             if genre is None:

@@ -34,7 +34,7 @@ import cogs.music.music as music_mod
 from cogs.music import always_on as ao
 from cogs.music import failures, lyrics, voteskip
 from cogs.music.player import Player
-from tools import premium
+from tools import premium, settings
 from tools.quotas import QuotaRegistry
 
 UTC = timezone.utc
@@ -125,16 +125,26 @@ class _FakePlayer(Player):
         # real sonolink Player (current and queue both derive from
         # ``self._queue``) - write their backing attributes instead.
         self._paused = paused
-        self._queue = types.SimpleNamespace(tracks=list(queued), current_track=current)
+        self._queue = types.SimpleNamespace(
+            tracks=list(queued), current_track=current,
+            _history=types.SimpleNamespace(enabled=True),
+        )
         self.channel = channel
         self.home = channel
         self.controller = None
         self.idle_since = None
         self.no_listener_since = None
         self.dj = None
+        self.volumes = []
+        self._autoplay_handler = types.SimpleNamespace(
+            _settings=types.SimpleNamespace(mode=sonolink.AutoPlayMode.DISABLED)
+        )
         self.disconnect_calls = 0
         self.pause_calls = 0
         self.resume_calls = 0
+
+    async def set_volume(self, value):
+        self.volumes.append(value)
 
     async def disconnect(self, *, force=False):
         self.disconnect_calls += 1
@@ -881,6 +891,37 @@ def _restore_cog_for_play(fake_pool, monkeypatch, *, members):
     return c, player
 
 
+@pytest.mark.parametrize(
+    ("dj_id", "on_247", "home_id", "provisional"),
+    [
+        (None, True, 10, True),  # a 24/7 session nobody started
+        (5, True, 10, False),  # a member started this one, there
+        (None, False, 10, False),
+        (5, True, None, True),  # the saved channel is gone: voice fallback
+    ],
+)
+async def test_restore_does_not_pin_a_home_nobody_chose(
+    fake_pool, monkeypatch, dj_id, on_247, home_id, provisional
+):
+    c, player = _restore_cog_for_play(
+        fake_pool, monkeypatch, members=[_FakeMember(5)]
+    )
+    if on_247:
+        await c.always_on.enable(fake_pool, 1, 10)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    row = {
+        **_restore_row(1, 10),
+        "updated_at": now,
+        "dj_id": dj_id,
+        "home_channel_id": home_id,
+    }
+
+    await c._restore_one(row, now)
+
+    assert player.home is player.channel
+    assert player.home_provisional is provisional
+
+
 async def test_restore_one_forces_paused_when_the_channel_is_empty(
     fake_pool, monkeypatch
 ):
@@ -1083,6 +1124,48 @@ async def test_bare_join_succeeds_and_keeps_247_enabled(fake_pool, monkeypatch):
 
     assert c.always_on.is_enabled(1)  # still on - a successful join
     assert joined.home is channel
+
+
+@pytest.fixture
+def server_music_settings(fake_pool, monkeypatch):
+    """Guild 1 saved a volume and turned autoplay off; records SponsorBlock."""
+    fake_pool.fetchval_return = (
+        '{"music_default_volume": 35, "music_autoplay": false}'
+    )
+    settings.invalidate_guild(1)
+    armed = []
+    monkeypatch.setattr(music_mod.sponsorblock, "schedule_apply", armed.append)
+    yield armed
+    settings.invalidate_guild(1)
+
+
+async def test_bare_join_applies_the_server_settings(
+    fake_pool, monkeypatch, server_music_settings
+):
+    bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
+    c = _make_cog(bot)
+    await c.always_on.enable(fake_pool, 1, 10)
+    channel = _RealVoiceChannel(10)
+    guild = _FakeGuild(1, channels={10: channel})
+    channel.guild = guild
+    bot._guilds = {1: guild}
+    joined = _FakePlayer(channel=channel)
+    joined._autoplay_handler._settings.mode = sonolink.AutoPlayMode.ENABLED
+    joined.default_effect_done = False  # what Player.__init__ sets
+
+    async def _connect(_channel):
+        return joined
+
+    monkeypatch.setattr(music_mod, "connect_player", _connect)
+
+    await c._bare_join_247(1)
+
+    assert joined.volumes == [35]
+    assert music_mod._autoplay_on(joined) is False
+    assert server_music_settings == [joined]
+    # Left for the first track start, which applies the saved effect.
+    assert joined.default_effect_done is False
+    assert joined.home_provisional is True
 
 
 # ---------------------------------------------------------------------------
@@ -1407,6 +1490,28 @@ async def test_enable_stores_and_joins_when_entitled(fake_pool, monkeypatch):
     assert c.always_on.is_enabled(1)
     assert c.always_on.channel_id(1) == 10
     assert joined.home is ctx.channel
+    assert joined.home_provisional is True
+
+
+async def test_enable_applies_the_server_settings(
+    fake_pool, monkeypatch, server_music_settings
+):
+    bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
+    bot.voice_clients = []
+    c = _make_cog(bot)
+    guild = _FakeGuild(1)
+    channel = _RealVoiceChannel(10, guild=guild)
+    joined = _FakePlayer(channel=channel)
+
+    async def _connect(_channel):
+        return joined
+
+    monkeypatch.setattr(music_mod, "connect_player", _connect)
+
+    await music_mod.Music.alwayson_enable.callback(c, _FakeCtx(guild), channel)
+
+    assert joined.volumes == [35]
+    assert server_music_settings == [joined]
 
 
 async def test_enable_refuses_past_the_global_ceiling(fake_pool, monkeypatch):

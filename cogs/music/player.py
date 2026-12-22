@@ -108,6 +108,31 @@ def _resolve_history_max_items(args: typing.Tuple[typing.Any, ...]) -> int:
         return HISTORY_MAX_ITEMS
 
 
+def home_is_free(player: typing.Any) -> bool:
+    """Whether nobody has chosen where this session speaks yet.
+
+    A session the bot opened by itself (24/7) needs SOME output channel for its
+    controller, but that default must not lock the members out of ``/play`` in
+    their music channel, so it counts as free until somebody uses the player.
+    """
+    return getattr(player, "home", None) is None or getattr(
+        player, "home_provisional", False
+    )
+
+
+def claim_home(player: typing.Any, channel: typing.Any) -> bool:
+    """Make ``channel`` the session's output channel if it is still free.
+
+    Returns True when the session speaks in ``channel`` afterwards, False when it
+    already speaks somewhere else by a member's choice (nothing is changed).
+    """
+    if not home_is_free(player) and player.home != channel:
+        return False
+    player.home = channel
+    player.home_provisional = False
+    return True
+
+
 class Player(sonolink.Player):
     """A sonolink player that also tracks the DJ, home text channel, and controller.
 
@@ -133,6 +158,9 @@ class Player(sonolink.Player):
         super().__init__(*args, **kwargs)
         self.dj: typing.Optional[discord.Member] = None
         self.home: typing.Optional[discord.abc.MessageableChannel] = None
+        # True while ``home`` is only a default nobody chose (a 24/7 join): see
+        # :func:`claim_home`.
+        self.home_provisional = False
         self.controller: typing.Optional["MusicController"] = None
         # Monotonic timestamp of when this player first became idle, or None
         # while it is active. Maintained by the cog's idle-timeout loop.

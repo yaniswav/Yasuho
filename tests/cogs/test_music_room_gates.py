@@ -615,6 +615,7 @@ async def test_a_playlist_load_from_inside_the_room_still_works():
     home = _Channel(1)
     player = _Player(voice_channel=room, home=home, current=_Track())
     mixin = ps.ServerPlaylistMixin.__new__(ps.ServerPlaylistMixin)
+    mixin._claim_home = _cog()._claim_home
     ctx = _ctx(author=_member(9, room), channel=home, player=player)
 
     assert await mixin._connect_for_playlist(ctx) is player
@@ -643,3 +644,65 @@ async def test_starting_a_fresh_session_stays_open():
     assert [t.title for t in connected["player"].queue.tracks] == []
     assert connected["player"].current.title == "New"
     assert connected["player"].home is home
+
+
+# ---------------------------------------------------------------------------
+# A 24/7 session's home is a default nobody chose: the first listener takes it
+# ---------------------------------------------------------------------------
+
+
+def _session_nobody_started(room, *, current=None):
+    player = _Player(voice_channel=room, home=room, current=current)
+    player.home_provisional = True
+    return player
+
+
+async def test_play_from_a_text_channel_takes_over_a_247_home():
+    room, text = _Channel(3), _Channel(1)
+    player = _session_nobody_started(room, current=_Track())
+    cog = _cog()
+    ctx = _ctx(author=_member(9, room), channel=text, player=player)
+
+    await cog._play_query(ctx, "a real song")
+
+    assert len(player.queue.tracks) == 1
+    assert player.home is text
+    assert cog.controllers_sent == [player]  # the live controller came along
+
+    # Chosen now: another channel is refused exactly as before.
+    other = _ctx(author=_member(8, room), channel=_Channel(2), player=player)
+    await cog._play_query(other, "another song")
+    assert "already active" in _last(other)
+    assert player.home is text
+
+
+async def test_a_playlist_load_takes_over_a_247_home():
+    from cogs.music import playlists_shared as ps
+
+    room, text = _Channel(3), _Channel(1)
+    player = _session_nobody_started(room)
+    mixin = ps.ServerPlaylistMixin.__new__(ps.ServerPlaylistMixin)
+    mixin._claim_home = _cog()._claim_home
+    ctx = _ctx(author=_member(9, room), channel=text, player=player)
+
+    assert await mixin._connect_for_playlist(ctx) is player
+    assert player.home is text
+
+
+async def test_reposting_takes_over_a_247_home_only_from_inside_the_room():
+    room, text = _Channel(3), _Channel(1)
+    # A DJ, so that the ordinary move gate alone would refuse both members.
+    player = _session_nobody_started(room, current=_Track())
+    player.dj = _member(5, room)
+    cog = _cog()
+
+    outsider = _ctx(author=_member(8, None), channel=text, player=player)
+    await cog._repost_controller(outsider, player)
+    assert player.home is room and player.home_provisional
+    in_home = _ctx(author=_member(8, None), channel=room, player=player)
+    await cog._repost_controller(in_home, player)
+    assert player.home_provisional  # looking at it does not choose it
+
+    listener = _ctx(author=_member(9, room), channel=text, player=player)
+    await cog._repost_controller(listener, player)
+    assert player.home is text and not player.home_provisional

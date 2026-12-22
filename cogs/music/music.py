@@ -36,7 +36,9 @@ from cogs.music.player import (
     _first_track,
     _normalize_result_tracks,
     _YouTubeSeedAutoPlayHandler,  # noqa: F401
+    claim_home,
     connect_player,
+    home_is_free,
     resolve_voice_channel,  # noqa: F401
     seed_needs_youtube_resolution,  # noqa: F401
     youtube_seed_query,  # noqa: F401
@@ -1327,10 +1329,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         ``control`` adds the DJ/mod gate on top of same-voice for the DJ-locked
         mirror commands (pause/resume/volume/loop/shuffle/disconnect/stop/previous/
         seek/clearqueue/filter): only the session DJ or a Manage-Server member may
-        drive them, and a session with no DJ opens the gate to the room. Gated
-        identically to the controller buttons (:meth:`_can_control`) so typing the
-        command can never bypass the button gate. The refusal is ephemeral and
-        only formats the DJ mention when a DJ exists (a None DJ opens the gate).
+        drive them, and a session with no DJ opens the gate to the room unless the
+        server set a DJ role. Gated identically to the controller buttons
+        (:meth:`_can_control`) so typing the command can never bypass the button
+        gate. The refusal is ephemeral.
         """
         player = ctx.voice_client
         if not isinstance(player, sonolink.Player):
@@ -1340,17 +1342,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await ctx.send(_("You must be in my voice channel to do that."))
             return None
         if control and not await self._can_control(player, ctx.author):
-            dj = getattr(player, "dj", None)
-            # A None DJ opens the gate in _can_control, so dj is a real member on
-            # this deny path; guard anyway so a racing clear never crashes .mention.
-            if dj is None:
-                return player
-            await ctx.send(
-                _(
-                    "Only the DJ ({dj}) or a moderator can control playback."
-                ).format(dj=dj.mention),
-                ephemeral=True,
-            )
+            await ctx.send(control_refusal(player), ephemeral=True)
             return None
         return player
 
@@ -1367,6 +1359,19 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         return is_in_player_voice(player, actor) and await self._can_control(
             player, actor
         )
+
+    async def _claim_home(self, player: Player, channel: typing.Any) -> bool:
+        """:func:`player.claim_home`, bringing a controller already up along.
+
+        A 24/7 session posts its controller in its default channel; a track change
+        only edits it in place, so without this it would stay there.
+        """
+        previous = player.home
+        if not claim_home(player, channel):
+            return False
+        if previous is not None and previous != channel:
+            await self._send_controller(player)
+        return True
 
     async def _guard_query(self, ctx, query: str) -> bool:
         """Refuse a URL that would aim Lavalink at our own infrastructure.
@@ -1867,7 +1872,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             queue_cap=MAX_QUEUE_TRACKS,
         )
 
-    async def _init_autoplay(self, player: Player, member_id: int) -> None:
+    async def _init_autoplay(
+        self, player: Player, member_id: typing.Optional[int]
+    ) -> None:
         """Seed a NEW session's autoplay: personal preference, guild default, ON.
 
         Reads the starter's saved preference (deliverable 4) and this guild's
@@ -1879,15 +1886,17 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         guild read degrades to "unconfigured" (both leaving the ON default).
 
         With no personal preference and no guild default this arms autoplay ON,
-        byte-identically to before the guild default existed.
+        byte-identically to before the guild default existed. ``member_id`` is None
+        for a session nobody started (24/7): only the guild default applies.
         """
-        try:
-            pref = await settings.get_user(
-                self.bot.db_pool, member_id, AUTOPLAY_PREF_KEY, None
-            )
-        except Exception:
-            log.exception("Failed to read autoplay preference for %s", member_id)
-            pref = None
+        pref = None
+        if member_id is not None:
+            try:
+                pref = await settings.get_user(
+                    self.bot.db_pool, member_id, AUTOPLAY_PREF_KEY, None
+                )
+            except Exception:
+                log.exception("Failed to read autoplay preference for %s", member_id)
         guild_id = playerinfo.guild_id_of(player)
         guild_default = await guild_config.autoplay_default(
             self._settings_pool(), guild_id
@@ -1924,15 +1933,12 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
     async def _init_session(self, player: Player, member: typing.Any) -> None:
         """Configure a BRAND-NEW player: autoplay seed, default volume, SponsorBlock.
 
-        THE single player-birth seam, shared by every fresh-connect entry point
+        THE single player-birth seam for a member, shared by every fresh connect
         (``/play``, the vibe card's genre start, ``/playlist play`` and the shared
         server-playlist connect) so a new setting can never reach three of the four
         and be forgotten in the fourth. The caller has already assigned
-        ``player.dj`` and ``player.home``; this handles only what is configurable.
-
-        Order matters: autoplay is armed before anything can start playing, the
-        volume lands before the first track, and SponsorBlock's categories PUT is
-        backgrounded last so its 404-retry never delays the caller.
+        ``player.dj`` and ``player.home``; this handles only what is configurable
+        (:meth:`_apply_server_defaults`).
 
         Also lifts a 24/7 suspension (always_on.py): this seam is shared by
         every HUMAN-initiated fresh connect (``/play``, the vibe card's genre
@@ -1940,9 +1946,24 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         automatic ones (cold restore, the reconnect-rejoin pass), which is
         exactly "the next explicit /play" the suspension rule calls for.
         """
-        guild_id = playerinfo.guild_id_of(player)
-        self.always_on.lift_suspend(guild_id)
-        await self._init_autoplay(player, member.id)
+        self.always_on.lift_suspend(playerinfo.guild_id_of(player))
+        await self._apply_server_defaults(player, member.id)
+
+    async def _apply_server_defaults(
+        self, player: Player, member_id: typing.Optional[int] = None
+    ) -> None:
+        """Give a new player this server's saved music settings.
+
+        Shared by :meth:`_init_session` and the two 24/7 joins, which have no
+        starter (``member_id`` None) and must not lift a suspension. The saved
+        default effect is not here: the first track start applies it to every new
+        player (:meth:`_apply_default_effect`).
+
+        Order matters: autoplay is armed before anything can start playing, the
+        volume lands before the first track, and SponsorBlock's categories PUT is
+        backgrounded last so its 404-retry never delays the caller.
+        """
+        await self._init_autoplay(player, member_id)
         await self._apply_default_volume(player)
         if await guild_config.sponsorblock_enabled(
             self._settings_pool(), playerinfo.guild_id_of(player)
@@ -2933,6 +2954,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # traceback (nobody is standing there to be told).
             player = await connect_player(channel)
         player.home = home
+        # Still nobody's choice: the voice chat fallback, and the default home of
+        # a 24/7 session no member started.
+        player.home_provisional = home_text is None or (
+            row["dj_id"] is None and self._is_247_active(guild_id)
+        )
         player.dj = dj
         # Player birth: hand the node its SponsorBlock skip categories (best-effort,
         # backgrounded so the 404 retry never stalls the restore) - unless this
@@ -3318,7 +3344,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 exc_info=True,
             )
             return
+        # The controller needs a channel; the first member to use the player from
+        # another one takes it over (see player.claim_home).
         player.home = channel
+        player.home_provisional = True
+        await self._apply_server_defaults(player)
         log.info("24/7 bare-joined guild %s in channel %s", guild_id, channel_id)
 
     async def _turn_off_247(self, guild_id: int, *, reason: str) -> None:
@@ -3511,7 +3541,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         (:meth:`_may_rebind_home`). Two cases need no gate at all and keep the
         old behaviour for everyone: a session with no home yet (nothing to steal)
         and an invocation from the home channel itself (the controller is simply
-        re-posted where it already lives, which is the everyday case). Only a
+        re-posted where it already lives, which is the everyday case). A home nobody
+        chose (24/7) goes to the first listener in the voice channel. Only another
         genuine MOVE is gated, and a member who may not move it is not stonewalled
         - they get pointed at the channel the session already speaks in, in the
         wording ``/play <query>`` has always used for the same fact, and the live
@@ -3544,12 +3575,18 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         public controller in a channel the session was refused.
         """
         home = getattr(player, "home", None)
-        if (
+        may_move = (
             home is None
-            or home == ctx.channel
-            or await self._may_rebind_home(player, ctx.author)
-        ):
+            or (home_is_free(player) and is_in_player_voice(player, ctx.author))
+            or (
+                home != ctx.channel
+                and await self._may_rebind_home(player, ctx.author)
+            )
+        )
+        if may_move:
             player.home = ctx.channel
+            player.home_provisional = False
+        if may_move or home == ctx.channel:
             await self._send_controller(player)
             if ctx.interaction is not None:
                 await ctx.send(_("Here is the player."), ephemeral=True)
@@ -3673,9 +3710,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await ctx.send(_("You must be in my voice channel to do that."))
             return
 
-        if player.home is None:
-            player.home = ctx.channel
-        elif player.home != ctx.channel:
+        if not await self._claim_home(player, ctx.channel):
             await ctx.send(
                 _("The player is already active in {channel}.").format(
                     channel=player.home.mention
@@ -4226,34 +4261,33 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # Player birth: autoplay seed, this guild's default volume, and the
             # SponsorBlock categories - the one shared configuration seam.
             await self._init_session(player, author)
-        if player.home is None:
-            player.home = interaction.channel
 
         replace = player.current is not None
         # A pick that REPLACES a live session is the same destructive station zap
         # as the controller's station select, so it takes the same DJ/mod gate
-        # (only the DJ or a Manage-Server member may zap; a no-DJ session opens).
+        # (only the DJ or a Manage-Server member may zap; a no-DJ session opens
+        # unless the server set a DJ role).
         # Starting from silence stays open - the vibe card is the /play entry for
-        # everyone. Reuses the station wording (no new msgid), the whole-room seam
-        # via _can_control, so this can never drift from _change_station.
+        # everyone. Reuses the station wording and the whole-room seam via
+        # _can_control, so this can never drift from _change_station.
         if replace and not await self._can_control(player, author):
             dj = getattr(player, "dj", None)
-            # replace implies a live session and _can_control opens on a None DJ,
-            # so dj is a real member here; guard anyway against a racing clear.
-            if dj is not None:
-                await interaction.followup.send(
-                    _("Only the DJ ({dj}) can change the station.").format(
-                        dj=dj.mention
-                    ),
-                    ephemeral=True,
-                )
-                return
+            await interaction.followup.send(
+                control_refusal(player)
+                if dj is None
+                else _("Only the DJ ({dj}) can change the station.").format(
+                    dj=dj.mention
+                ),
+                ephemeral=True,
+            )
+            return
         # A zap purges both lanes before it seeds, so only the start-from-silence
         # pick can meet a full queue. Say so plainly here: the seed seam refuses
         # by returning nothing, and "I couldn't find any tracks" would be a lie.
         if not replace and queue_room_left(player.queue) <= 0:
             await interaction.followup.send(queue_full_message(), ephemeral=True)
             return
+        await self._claim_home(player, interaction.channel)
         _tier, tracks = await self._apply_genre(
             player, genre, author.id, replace=replace
         )
@@ -4385,13 +4419,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         predicate still owns the rule on both branches, and neither branch can
         answer something the one-call version would not have.
 
-        Why bother: the two commonest gated paths are already decided without the
-        manager bit - a session with no DJ (every restored session, and any session
-        whose DJ left) opens the control gate outright, and the DJ acting on their
-        own session is exempt everywhere. Both would otherwise pay a settings read
-        whose result is discarded, which on a cold guild blob is a real database
-        round trip inside a button callback. Warm reads were already free; this
-        makes the hot paths free even on an LRU miss.
+        Why bother: the commonest gated path, the DJ acting on their own session, is
+        already decided without the manager bit. It would otherwise pay a settings
+        read whose result is discarded, which on a cold guild blob is a real
+        database round trip inside a button callback. Warm reads were already free;
+        this makes that hot path free even on an LRU miss.
         """
         dj = getattr(player, "dj", None)
         dj_id = dj.id if dj is not None else None
@@ -4418,15 +4450,22 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         THE single gate behind every DJ-locked command and controller button:
         reuses the effects "trusted to drive the room" predicate plus the
-        no-DJ-opens fallback (:func:`effects.can_control_playback`), threading the
+        no-DJ-opens fallback (:func:`effects.can_control_playback`) - closed again
+        when the server set a DJ role, or a session nobody started (24/7, a
+        restore) would hand its controls to everyone - threading the
         shared :meth:`_is_music_manager` check so the rule lives in exactly one
         place and a button gate can never drift from its mirror command. Same-voice
         is enforced separately (``_require_player``/``_ensure_in_voice``).
 
-        Goes through :meth:`_privileged`, so the paths the predicate already
-        decides - a session with no DJ, or the DJ driving their own session - cost
+        Goes through :meth:`_privileged`, so the DJ driving their own session costs
         no settings read at all.
         """
+        if getattr(player, "dj", None) is None:
+            role_id = await guild_config.dj_role_id(
+                self._settings_pool(), playerinfo.guild_id_of(player)
+            )
+            if role_id is not None:
+                return await self._is_music_manager(player, actor)
         return await self._privileged(effects.can_control_playback, player, actor)
 
     async def _request_skip(
@@ -5004,6 +5043,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 )
                 return
             player.home = ctx.channel
+            player.home_provisional = True
+            await self._apply_server_defaults(player)
         await ctx.send(
             _("24/7 is on for {channel}. I will stay connected there.").format(
                 channel=channel.mention
@@ -5840,4 +5881,5 @@ from cogs.music.views import (
     MusicController,
     QueueView,
     VibeCard,
+    control_refusal,
 )

@@ -937,8 +937,7 @@ class ServerPlaylistMixin:
             if not is_in_player_voice(player, ctx.author):
                 await ctx.send(_("You must be in my voice channel to do that."))
                 return None
-            if player.home is None:
-                player.home = ctx.channel
+            await self._claim_home(player, ctx.channel)
             return player
 
         if not ctx.author.voice or not ctx.author.voice.channel:
