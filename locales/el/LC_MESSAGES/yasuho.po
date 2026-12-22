@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:23+0000\n"
+"POT-Creation-Date: 2026-12-22 16:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -9452,6 +9452,7 @@ msgid "Here is the player."
 msgstr "Ορίστε ο player."
 
 #: cogs/music/music.py:3558 cogs/music/music.py:3680
+#: cogs/system/onboarding.py:191
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "Ο player είναι ήδη ενεργός στο {channel}."
@@ -9461,6 +9462,7 @@ msgstr "Ο player είναι ήδη ενεργός στο {channel}."
 #: cogs/music/playlists_shared.py:1099 cogs/music/playlists_shared.py:1151
 #: cogs/music/playlists_shared.py:1543 cogs/music/playlists_shared.py:1616
 #: cogs/music/search.py:516 cogs/music/views.py:2650
+#: cogs/system/onboarding.py:174
 msgid "Music is currently unavailable - no Lavalink node is connected."
 msgstr "Η μουσική δεν είναι διαθέσιμη αυτή τη στιγμή - κανένας κόμβος Lavalink δεν είναι συνδεδεμένος."
 
@@ -9643,7 +9645,7 @@ msgstr "Το 24/7 του Yasuho+ είναι γεμάτο αυτή τη στιγ�
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "Το 24/7 ρυθμίστηκε για το {channel}, αλλά δεν μπόρεσα να συνδεθώ ακόμα: {reason}"
 
-#: cogs/music/music.py:4989 cogs/music/player.py:257
+#: cogs/music/music.py:4989 cogs/music/player.py:258
 msgid "I was unable to join your voice channel. Please try again."
 msgstr "Δεν μπόρεσα να μπω στο φωνητικό σου κανάλι. Δοκίμασε ξανά."
 
@@ -9853,7 +9855,7 @@ msgstr "Διάλεξε έναν αριθμό μεταξύ 1 και {max}."
 msgid "Removed **{title}** from your favourites."
 msgstr "Το **{title}** αφαιρέθηκε από τα αγαπημένα σου."
 
-#: cogs/music/player.py:267
+#: cogs/music/player.py:268
 msgid "I am still starting up - try again in a moment."
 msgstr "Ξεκινάω ακόμη - δοκίμασε ξανά σε λίγο."
 
@@ -10641,7 +10643,7 @@ msgstr "Κάτι πήγε στραβά κατά την αναζήτηση."
 msgid "Search for music instead"
 msgstr "Αναζήτηση μουσικής αντ' αυτού"
 
-#: cogs/music/views.py:2840
+#: cogs/music/views.py:2840 tests/cogs/test_onboarding.py:761
 msgid "## 🎧 Choose your vibe"
 msgstr "## 🎧 Διάλεξε το mood σου"
 
@@ -11655,7 +11657,7 @@ msgid "Something went wrong updating that preference."
 msgstr "Κάτι πήγε στραβά κατά την ενημέρωση αυτής της προτίμησης."
 
 #: cogs/system/help.py:824 cogs/system/help.py:864
-#: cogs/system/onboarding.py:149
+#: cogs/system/onboarding.py:150
 msgid "Help"
 msgstr "Βοήθεια"
 
@@ -11669,43 +11671,51 @@ msgid "Set up anime alerts"
 msgstr "Ρύθμιση ειδοποιήσεων anime"
 
 #: cogs/system/onboarding.py:148
+msgid "Listen to music"
+msgstr "Άκου μουσική"
+
+#: cogs/system/onboarding.py:149
 msgid "Server settings"
 msgstr "Ρυθμίσεις server"
 
-#: cogs/system/onboarding.py:203
+#: cogs/system/onboarding.py:201
+msgid "Join a voice channel, then press this button again."
+msgstr "Μπες σε ένα φωνητικό κανάλι και πάτησε ξανά αυτό το κουμπί."
+
+#: cogs/system/onboarding.py:259
 msgid "This only works in a server."
 msgstr "Αυτό λειτουργεί μόνο σε server."
 
-#: cogs/system/onboarding.py:211
+#: cogs/system/onboarding.py:267
 msgid "You need the Manage Server permission to use this button."
 msgstr "Χρειάζεσαι το δικαίωμα Manage Server για να χρησιμοποιήσεις αυτό το κουμπί."
 
-#: cogs/system/onboarding.py:235
+#: cogs/system/onboarding.py:291
 #, python-brace-format
 msgid "Hello, {guild}! I'm Yasuho."
 msgstr "Γεια σου, {guild}! Είμαι η Yasuho."
 
-#: cogs/system/onboarding.py:241
+#: cogs/system/onboarding.py:297
 msgid "I'm the bot for anime and manga servers."
 msgstr "Είμαι το bot για servers anime και manga."
 
-#: cogs/system/onboarding.py:244
+#: cogs/system/onboarding.py:300
 msgid "- **Anime & manga**: AniList feed, episode and chapter alerts, watch-alongs."
 msgstr "- **Anime και manga**: feed AniList, ειδοποιήσεις επεισοδίων και κεφαλαίων, παρακολούθηση μαζί."
 
-#: cogs/system/onboarding.py:247
+#: cogs/system/onboarding.py:303
 msgid "- **Music**: queues, effects and synced lyrics."
 msgstr "- **Μουσική**: ουρές, εφέ και συγχρονισμένοι στίχοι."
 
-#: cogs/system/onboarding.py:248
+#: cogs/system/onboarding.py:304
 msgid "- **Plus** levels, moderation, tickets and more."
 msgstr "- **Plus**: επίπεδα, moderation, tickets και άλλα."
 
-#: cogs/system/onboarding.py:251
+#: cogs/system/onboarding.py:307
 msgid "Use the buttons below to get started."
 msgstr "Χρησιμοποίησε τα κουμπιά παρακάτω για να ξεκινήσεις."
 
-#: cogs/system/onboarding.py:260
+#: cogs/system/onboarding.py:316
 msgid "Use `/language` to pick the language I speak in this server."
 msgstr "Χρησιμοποίησε `/language` για να επιλέξεις τη γλώσσα που μιλάω σε αυτόν τον server."
 

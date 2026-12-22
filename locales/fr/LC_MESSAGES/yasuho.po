@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:23+0000\n"
+"POT-Creation-Date: 2026-12-22 16:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -9452,6 +9452,7 @@ msgid "Here is the player."
 msgstr "Voici le lecteur."
 
 #: cogs/music/music.py:3558 cogs/music/music.py:3680
+#: cogs/system/onboarding.py:191
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "Le lecteur est déjà actif dans {channel}."
@@ -9461,6 +9462,7 @@ msgstr "Le lecteur est déjà actif dans {channel}."
 #: cogs/music/playlists_shared.py:1099 cogs/music/playlists_shared.py:1151
 #: cogs/music/playlists_shared.py:1543 cogs/music/playlists_shared.py:1616
 #: cogs/music/search.py:516 cogs/music/views.py:2650
+#: cogs/system/onboarding.py:174
 msgid "Music is currently unavailable - no Lavalink node is connected."
 msgstr "La musique est actuellement indisponible - aucun nœud Lavalink n'est connecté."
 
@@ -9643,7 +9645,7 @@ msgstr "Le 24/7 de Yasuho+ est complet pour le moment ({max} serveurs). Réessai
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "Le 24/7 est maintenant configuré pour {channel}, mais je n'ai pas encore pu rejoindre : {reason}"
 
-#: cogs/music/music.py:4989 cogs/music/player.py:257
+#: cogs/music/music.py:4989 cogs/music/player.py:258
 msgid "I was unable to join your voice channel. Please try again."
 msgstr "Je n'ai pas pu rejoindre votre salon vocal. Veuillez réessayer."
 
@@ -9853,7 +9855,7 @@ msgstr "Choisissez un nombre entre 1 et {max}."
 msgid "Removed **{title}** from your favourites."
 msgstr "**{title}** retiré de vos favoris."
 
-#: cogs/music/player.py:267
+#: cogs/music/player.py:268
 msgid "I am still starting up - try again in a moment."
 msgstr "Je suis encore en train de demarrer - reessaie dans un instant."
 
@@ -10641,7 +10643,7 @@ msgstr "Un problème est survenu pendant la recherche."
 msgid "Search for music instead"
 msgstr "Rechercher de la musique à la place"
 
-#: cogs/music/views.py:2840
+#: cogs/music/views.py:2840 tests/cogs/test_onboarding.py:761
 msgid "## 🎧 Choose your vibe"
 msgstr "## 🎧 Choisis ton ambiance"
 
@@ -11655,7 +11657,7 @@ msgid "Something went wrong updating that preference."
 msgstr "Une erreur est survenue lors de la mise à jour de cette préférence."
 
 #: cogs/system/help.py:824 cogs/system/help.py:864
-#: cogs/system/onboarding.py:149
+#: cogs/system/onboarding.py:150
 msgid "Help"
 msgstr "Aide"
 
@@ -11669,43 +11671,51 @@ msgid "Set up anime alerts"
 msgstr "Configurer les alertes anime"
 
 #: cogs/system/onboarding.py:148
+msgid "Listen to music"
+msgstr "Écouter de la musique"
+
+#: cogs/system/onboarding.py:149
 msgid "Server settings"
 msgstr "Paramètres du serveur"
 
-#: cogs/system/onboarding.py:203
+#: cogs/system/onboarding.py:201
+msgid "Join a voice channel, then press this button again."
+msgstr "Rejoins un salon vocal, puis appuie de nouveau sur ce bouton."
+
+#: cogs/system/onboarding.py:259
 msgid "This only works in a server."
 msgstr "Cela ne fonctionne que dans un serveur."
 
-#: cogs/system/onboarding.py:211
+#: cogs/system/onboarding.py:267
 msgid "You need the Manage Server permission to use this button."
 msgstr "Vous avez besoin de la permission Gérer le serveur pour utiliser ce bouton."
 
-#: cogs/system/onboarding.py:235
+#: cogs/system/onboarding.py:291
 #, python-brace-format
 msgid "Hello, {guild}! I'm Yasuho."
 msgstr "Bonjour, {guild} ! Je suis Yasuho."
 
-#: cogs/system/onboarding.py:241
+#: cogs/system/onboarding.py:297
 msgid "I'm the bot for anime and manga servers."
 msgstr "Je suis le bot des serveurs d'anime et de manga."
 
-#: cogs/system/onboarding.py:244
+#: cogs/system/onboarding.py:300
 msgid "- **Anime & manga**: AniList feed, episode and chapter alerts, watch-alongs."
 msgstr "- **Anime et manga** : flux AniList, alertes d'épisodes et de chapitres, visionnages communs."
 
-#: cogs/system/onboarding.py:247
+#: cogs/system/onboarding.py:303
 msgid "- **Music**: queues, effects and synced lyrics."
 msgstr "- **Musique** : files d'attente, effets et paroles synchronisées."
 
-#: cogs/system/onboarding.py:248
+#: cogs/system/onboarding.py:304
 msgid "- **Plus** levels, moderation, tickets and more."
 msgstr "- **Plus** : niveaux, modération, tickets et bien plus."
 
-#: cogs/system/onboarding.py:251
+#: cogs/system/onboarding.py:307
 msgid "Use the buttons below to get started."
 msgstr "Utilisez les boutons ci-dessous pour commencer."
 
-#: cogs/system/onboarding.py:260
+#: cogs/system/onboarding.py:316
 msgid "Use `/language` to pick the language I speak in this server."
 msgstr "Utilisez `/language` pour choisir la langue que je parle sur ce serveur."
 
