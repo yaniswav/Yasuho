@@ -1213,6 +1213,22 @@ async def test_bare_join_applies_the_server_settings(
     assert joined.home_provisional is True
 
 
+@pytest.mark.parametrize("stored, on", [("{}", False), ('{"music_autoplay": true}', True)])
+async def test_a_247_join_plays_recommendations_only_when_the_server_chose_so(
+    fake_pool, monkeypatch, stored, on
+):
+    fake_pool.fetchval_return = stored
+    settings.invalidate_guild(1)
+    monkeypatch.setattr(music_mod.sponsorblock, "schedule_apply", lambda _player: None)
+    c = _make_cog(_FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True)))
+    player = _FakePlayer(channel=_FakeChannel(guild=_FakeGuild(1)))
+
+    await c._apply_server_defaults(player)
+
+    assert music_mod._autoplay_on(player) is on
+    settings.invalidate_guild(1)
+
+
 # ---------------------------------------------------------------------------
 # _admit_and_join: the global ceiling
 # ---------------------------------------------------------------------------

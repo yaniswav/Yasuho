@@ -1887,7 +1887,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         With no personal preference and no guild default this arms autoplay ON,
         byte-identically to before the guild default existed. ``member_id`` is None
-        for a session nobody started (24/7): only the guild default applies.
+        for a session nobody started (24/7): it plays recommendations only when the
+        server chose so, never by the bot's own default.
         """
         pref = None
         if member_id is not None:
@@ -1901,7 +1902,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         guild_default = await guild_config.autoplay_default(
             self._settings_pool(), guild_id
         )
-        _set_autoplay(player, resolve_session_autoplay(pref, guild_default))
+        if member_id is None:
+            _set_autoplay(player, bool(guild_default))
+        else:
+            _set_autoplay(player, resolve_session_autoplay(pref, guild_default))
 
     async def _apply_default_volume(self, player: Player) -> None:
         """Apply this guild's configured starting volume to a BRAND-NEW player.
