@@ -345,9 +345,10 @@ class HubRename:
     ``category`` and ``trigger`` are ``None`` when no new name was asked for, else:
     ``renamed``; ``unchanged`` (it already had that name, no request was made);
     ``missing`` (no such channel in the guild); ``failed`` (Discord answered with an
-    error); ``unconfirmed`` (no answer in time - Discord may still have applied it,
-    so this is never to be read as "not renamed"). ``found`` is False only when the
-    hub itself is not configured any more.
+    error); ``unconfirmed`` (no answer in time, most often the rename limit: the
+    request was given up and nothing is pending, so the name is probably unchanged,
+    but that is not proved). ``found`` is False only when the hub itself is not
+    configured any more.
     """
 
     message: str

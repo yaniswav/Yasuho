@@ -994,8 +994,9 @@ class TemporaryRooms(commands.Cog):
             (
                 "unconfirmed",
                 _(
-                    "Discord has not confirmed the new name yet: {targets}. A channel "
-                    "can only be renamed twice every ten minutes, so check it later."
+                    "Discord did not answer in time, so the name may be unchanged: "
+                    "{targets}. A channel can only be renamed twice every ten "
+                    "minutes: try again later."
                 ),
             ),
         ):
@@ -1030,7 +1031,8 @@ class TemporaryRooms(commands.Cog):
             log.debug("Could not rename hub channel %s", channel_id, exc_info=True)
             return "failed"
         except Exception:
-            # The timeout above, or a transport failure: the request may have landed.
+            # The timeout above gave the request up (nothing is left pending), or the
+            # transport failed. Usually the name is unchanged, but it may have landed.
             log.debug("Rename of hub channel %s unconfirmed", channel_id, exc_info=True)
             return "unconfirmed"
         return "renamed"

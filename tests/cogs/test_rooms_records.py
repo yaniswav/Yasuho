@@ -13,14 +13,15 @@ Typography rule: ASCII '-' and '...' only.
 from __future__ import annotations
 
 import asyncio
+import copy
 import types
 from unittest import mock
 
 import discord
 import pytest
+from discord.components import _component_factory
 
 from cogs.config import rooms
-from cogs.config.rooms_panels import _CLAIM_CUSTOM_ID
 
 GUILD_ID = 100
 BOT_ID = 1
@@ -332,18 +333,24 @@ async def test_only_stale_panels_are_purged_from_a_room_chat():
     cog = _cog(_Guild(category, *category.children))
     await cog.on_ready()
 
-    def message(author_id, custom_id):
-        button = types.SimpleNamespace(custom_id=custom_id)
-        row = types.SimpleNamespace(children=[button])
+    # The real panel, sent and read back the way discord.py parses a message.
+    panel = rooms.RoomControlView(cog, 0).to_components()
+    other = copy.deepcopy(panel)
+    for row in other[0]["components"]:
+        for button in row.get("components", ()):
+            button["custom_id"] = "music:pause"
+
+    def message(author_id, components):
         return types.SimpleNamespace(
             author=types.SimpleNamespace(id=author_id),
-            components=[types.SimpleNamespace(children=[row])],
+            components=[_component_factory(c) for c in components],
         )
 
     (check,) = room.purge_checks
-    assert check(message(BOT_ID, _CLAIM_CUSTOM_ID)) is True
-    assert not check(message(BOT_ID, "music:pause"))
-    assert not check(message(9, _CLAIM_CUSTOM_ID))
+    assert check(message(BOT_ID, panel)) is True
+    assert not check(message(BOT_ID, other))
+    assert not check(message(BOT_ID, []))
+    assert not check(message(9, panel))
 
 
 # ---------------------------------------------------------------------------

@@ -136,7 +136,7 @@ async def test_a_rate_limited_rename_is_given_up_on_as_unconfirmed(monkeypatch):
     outcome = await asyncio.wait_for(_rename(cog, guild), 5)
 
     assert (outcome.category, outcome.trigger) == ("unconfirmed", "renamed")
-    assert "not confirmed" in outcome.message
+    assert "may be unchanged: category." in outcome.message
 
 
 async def test_an_unknown_hub_is_not_found():
