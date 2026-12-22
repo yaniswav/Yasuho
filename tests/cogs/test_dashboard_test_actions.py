@@ -11,6 +11,7 @@ import discord
 import pytest
 
 from cogs.anilist.airing import AiringCard, sample_airing_card
+from cogs.config.goodbye import Goodbye
 from cogs.config.welcome import Welcome
 from cogs.system import dashboard_actions
 from cogs.system import dashboard_test_actions as ta
@@ -51,6 +52,7 @@ class _Guild:
         self.id = GID
         self.name = "Hub"
         self.member_count = 3
+        self.preferred_locale = "en-US"
         self.me = object()
         self.channel = channel
 
@@ -61,15 +63,17 @@ class _Guild:
 
 
 class _Pool:
-    def __init__(self, welcome=None, *, feeds=((GID, CID),)):
+    def __init__(self, welcome=None, *, feeds=((GID, CID),), **others):
         self.welcome = welcome
+        self.others = others
         self.feeds = set(feeds)
 
     async def fetchval(self, query, *args):
         if "anilist_feeds" in query:
             return True if args in self.feeds else None
         assert "guild_settings" in query
-        return json.dumps({} if self.welcome is None else {"welcome": self.welcome})
+        blob = {} if self.welcome is None else {"welcome": self.welcome}
+        return json.dumps({**blob, **self.others})
 
     async def fetchrow(self, _query, *_args):
         return None
@@ -90,6 +94,7 @@ class _Bot:
     def __init__(self, guild, pool, *, card="card", welcome=True):
         self.db_pool = pool
         self.guild = guild
+        self.goodbye = Goodbye(self)
         self.renders = 0
         self.cog = Welcome(self) if welcome else None
 
@@ -104,7 +109,7 @@ class _Bot:
         return self.guild if self.guild and guild_id == self.guild.id else None
 
     def get_cog(self, name):
-        return self.cog if name == "Welcome" else None
+        return {"Welcome": self.cog, "Goodbye": self.goodbye}.get(name)
 
 
 @pytest.fixture(autouse=True)
@@ -238,6 +243,83 @@ async def test_welcome_test_cooldown_is_taken_by_a_test_not_by_a_refusal():
     result, bot = await _welcome(channel)
     assert result == {"ok": False, "error": "cooldown"}
     assert channel.sent == [] and bot.renders == 0
+
+
+# ---------------------------------------------------------------------------
+# goodbye_test
+# ---------------------------------------------------------------------------
+
+
+async def _goodbye(channel, saved=_SAVED, *, manage=True, loaded=True):
+    guild = _Guild(channel)
+    bot = _Bot(guild, _Pool(goodbye=saved))
+    if not loaded:
+        bot.goodbye = None
+    return await ta._exec_goodbye_test(bot, GID, {}, _actor(guild, manage=manage))
+
+
+_NOBODY_LEFT = "-# This is a test sent from the dashboard: nobody left."
+
+
+async def test_goodbye_test_never_claims_that_the_admin_left():
+    channel = _Channel()
+    saved = {**_SAVED, "mode": "text", "embed": {"description": "x" * 4000}}
+    assert await _goodbye(channel, saved) == _OK
+    content = channel.sent[0]["content"]
+    assert len(content) == 2000 and content.endswith("x\n" + _NOBODY_LEFT)
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+async def test_goodbye_test_posts_the_saved_goodbye(enabled):
+    channel = _Channel()
+    saved = {**_SAVED, "enabled": enabled, "embed": {"title": "Bye {user}"}}
+    assert await _goodbye(channel, saved) == _OK
+    (sent,) = channel.sent
+    assert set(sent) == {"content", "embed", "allowed_mentions"}
+    assert sent["embed"].title == "Bye Admin"
+    assert sent["content"] == _NOBODY_LEFT
+    assert sent["allowed_mentions"].to_dict()["parse"] == []
+
+
+@pytest.mark.parametrize(
+    "mode, denied, missing",
+    [
+        ("embed", {"embed_links", "attach_files"}, ["embed_links"]),
+        ("text", {"embed_links", "attach_files"}, None),
+        ("text", {"view_channel", "send_messages"}, ["view_channel", "send_messages"]),
+    ],
+)
+async def test_goodbye_test_names_only_what_it_needs(mode, denied, missing):
+    channel = _Channel(denied=denied)
+    result = await _goodbye(channel, {**_SAVED, "mode": mode})
+    if missing is None:
+        assert result == _OK and channel.sent[0]["content"]
+        return
+    assert result == {"ok": False, "error": "forbidden", "missing": missing}
+    assert channel.sent == []
+
+
+async def test_goodbye_test_refusals():
+    assert (await _goodbye(_Channel(), {"enabled": True}))["error"] == "no_channel"
+    assert (await _goodbye(_Channel(), None))["error"] == "no_channel"
+    assert (await _goodbye(None))["error"] == "channel_missing"
+    assert (await _goodbye(_Forum()))["error"] == "wrong_type"
+    assert (await _goodbye(_Channel(), loaded=False))["error"] == "engine_unavailable"
+    assert (await _goodbye(_Channel(), manage=False))["error"] == "actor_missing_manage_guild"
+    assert (await _goodbye(_Channel(error=_http(status=400))))["error"] == "goodbye_rejected"
+
+
+async def test_goodbye_test_reads_a_save_that_was_not_notified_yet():
+    settings._cache[(settings._GUILD[0], GID)] = {"goodbye": {"channel_id": None}}
+    assert await _goodbye(_Channel()) == _OK
+
+
+async def test_goodbye_test_has_a_cooldown_of_its_own():
+    assert await _goodbye(_Channel()) == _OK
+    channel = _Channel()
+    assert await _goodbye(channel) == {"ok": False, "error": "cooldown"}
+    assert channel.sent == []
+    assert (await _welcome(_Channel()))[0] == _OK
 
 
 # ---------------------------------------------------------------------------

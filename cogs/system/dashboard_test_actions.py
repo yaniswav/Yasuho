@@ -12,6 +12,9 @@ Payloads (snowflakes as strings):
 * ``welcome_test``: ``{}``. Posts the SAVED greeting with the actor as the new member,
   even while greetings are off. Only the actor can be pinged by it, and only when the
   greeting pings.
+* ``goodbye_test``: ``{}``. Posts the SAVED goodbye with the actor as the member who
+  left, even while goodbyes are off, with a line saying that nobody did. It pings
+  nobody.
 * ``anilist_feed_test``: ``{"channel_id"}``, the channel or thread of one of this
   server's feeds. Posts a static sample card that says it is a test: no AniList
   request, no ping, no button.
@@ -23,19 +26,21 @@ not be drawn, so the greeting went out without it, as a real one would have.
 Error codes (under ``error``):
 
 * ``actor_missing_manage_guild``, ``guild_unavailable``;
-* ``engine_unavailable``: the Welcome cog is not loaded (``welcome_test``);
-* ``no_channel``: no welcome channel is configured (``welcome_test``);
+* ``engine_unavailable``: the Welcome or Goodbye cog is not loaded (``welcome_test``,
+  ``goodbye_test``);
+* ``no_channel``: no channel is configured for it (``welcome_test``, ``goodbye_test``);
 * ``bad_channel_id``, ``feed_not_found`` (``anilist_feed_test``);
 * ``channel_missing``: Yasuho does not see the channel (deleted, hidden from her, or
   an archived thread);
 * ``wrong_type``: nobody can post directly in it (a forum, a category);
 * ``forbidden``, always with ``missing``: the permission names Yasuho lacks there,
   empty when Discord refused without one of them being missing;
-* ``cooldown``: one test per server (``welcome_test``) or per feed
+* ``cooldown``: one test per server (``welcome_test``, ``goodbye_test``) or per feed
   (``anilist_feed_test``) every :data:`COOLDOWN_SECONDS`, counted from the last test
   that got past every check above;
-* ``greeting_rejected``: Discord refused the content of the greeting (an embed over
-  6000 characters, an unusable image address; ``welcome_test``);
+* ``greeting_rejected`` (``welcome_test``), ``goodbye_rejected`` (``goodbye_test``):
+  Discord refused the content (an embed over 6000 characters, an unusable image
+  address);
 * ``discord_error``: any other error from Discord.
 
 Typography rule: ASCII '-' and '...' only.
@@ -46,9 +51,10 @@ import logging
 import discord
 
 from cogs.anilist.airing import sample_airing_card
-from cogs.config import welcome
+from cogs.config import arrivals, welcome
 from tools import i18n, settings
 from tools.cooldowns import Cooldowns
+from tools.i18n import _
 from tools.snowflake import coerce_id
 
 log = logging.getLogger(__name__)
@@ -144,6 +150,40 @@ async def _exec_welcome_test(bot, guild_id, payload, actor):
     )
 
 
+async def _exec_goodbye_test(bot, guild_id, payload, actor):
+    if not actor.guild_permissions.manage_guild:
+        return _error("actor_missing_manage_guild")
+    guild = bot.get_guild(guild_id)
+    if guild is None or guild.me is None:
+        return _error("guild_unavailable")
+    cog = bot.get_cog("Goodbye")
+    if cog is None:
+        return _error("engine_unavailable")
+
+    # The save this test follows may not have been notified yet.
+    settings.invalidate_guild(guild_id)
+    config = await cog.get_config(guild_id)
+    if not config["channel_id"]:
+        return _error("no_channel")
+    channel = guild.get_channel(config["channel_id"])
+    needed = ["view_channel", "send_messages"]
+    if config["mode"] == arrivals.MODE_EMBED:
+        needed.append("embed_links")
+    refusal = _channel_refusal(channel, guild.me, needed)
+    if refusal is not None:
+        return refusal
+    if not _claim_cooldown(("goodbye", guild_id)):
+        return _error("cooldown")
+
+    message = await cog.build(config, actor, guild)
+    # The members who read it would take it for true.
+    with i18n.locale(await i18n.resolve_guild_locale(bot, guild)):
+        note = "-# " + _("This is a test sent from the dashboard: nobody left.")
+    text = message.get("content", "")[: arrivals.MAX_CONTENT - len(note) - 1]
+    message["content"] = f"{text}\n{note}".strip()
+    return await _post(channel, rejected="goodbye_rejected", **message)
+
+
 async def _exec_anilist_feed_test(bot, guild_id, payload, actor):
     if not actor.guild_permissions.manage_guild:
         return _error("actor_missing_manage_guild")
@@ -185,9 +225,10 @@ async def _exec_anilist_feed_test(bot, guild_id, payload, actor):
 # Merged into ``dashboard_actions._EXECUTORS`` at import time.
 EXECUTORS = {
     "welcome_test": _exec_welcome_test,
+    "goodbye_test": _exec_goodbye_test,
     "anilist_feed_test": _exec_anilist_feed_test,
 }
 
-# Both post in public on the word of the person who asked: see
+# They post in public on the word of the person who asked: see
 # ``dashboard_actions._ACTOR_KINDS``.
 ACTOR_KINDS = frozenset(EXECUTORS)
