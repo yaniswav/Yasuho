@@ -1,12 +1,16 @@
-"""Tests for the pure position maths behind music-state restore.
+"""Tests for the music-state snapshot: the restore maths and what gets stored.
 
-The DB helpers are thin best-effort wrappers around asyncpg; the only real logic
-is extrapolating a track's current position from a slightly stale snapshot, which
-these tests pin down.
+The DB helpers are thin best-effort wrappers around asyncpg; the real logic is
+extrapolating a track's current position from a slightly stale snapshot, and
+making a track's title and author storable.
 """
 
+import types
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
+from cogs.music import music
 from tools import music_state
 
 
@@ -137,3 +141,71 @@ async def test_save_state_effect_defaults_none(fake_pool):
     await music_state.save_state(fake_pool, **_save_state_kwargs())
     _, _query, args = fake_pool.calls[0]
     assert args[-1] is None
+
+
+def _bound(call, column):
+    """The value bound to ``column`` by the recorded upsert."""
+    _kind, query, args = call
+    columns = query.split("(", 1)[1].split(")", 1)[0].replace("\n", " ").split(",")
+    return args[[name.strip() for name in columns].index(column)]
+
+
+async def test_save_state_persists_the_title_and_author(fake_pool):
+    await music_state.save_state(
+        fake_pool, **_save_state_kwargs(title="A  song\n# big", author="Someone")
+    )
+    call = fake_pool.calls[0]
+    assert _bound(call, "title") == "A song # big"
+    assert _bound(call, "author") == "Someone"
+    # A track without them clears what the previous one left.
+    await music_state.save_state(fake_pool, **_save_state_kwargs())
+    call = fake_pool.calls[1]
+    assert _bound(call, "title") is None and _bound(call, "author") is None
+    for column in ("title", "author"):
+        assert f"= EXCLUDED.{column}," in call[1]
+
+
+@pytest.mark.parametrize(
+    "value, stored",
+    [
+        (None, None),
+        ("", None),
+        (" \n\t ", None),
+        (12, None),
+        ("a\x00b", "ab"),
+        ("a\ud800b", "ab"),
+        ("<b>[x](https://evil.example)</b> @everyone", "<b>[x](https://evil.example)</b> @everyone"),
+        ("\U0001f3b5" * 400, "\U0001f3b5" * music_state.MAX_TRACK_TEXT),
+    ],
+)
+def test_track_text_is_one_capped_line_postgres_accepts(value, stored):
+    assert music_state.track_text(value) == stored
+
+
+async def test_a_snapshot_stores_the_track_that_just_started(fake_pool):
+    # During a queue advance player.current is still the previous track.
+    def track(title):
+        return types.SimpleNamespace(encoded=f"enc-{title}", title=title, author=f"by {title}")
+
+    channel = types.SimpleNamespace(id=2, guild=types.SimpleNamespace(id=1))
+    player = types.SimpleNamespace(
+        channel=channel,
+        current=track("old"),
+        volume=100,
+        autoplay=None,
+        queue=types.SimpleNamespace(mode=None, tracks=[]),
+    )
+    cog = types.SimpleNamespace(bot=types.SimpleNamespace(db_pool=fake_pool))
+    await music.Music._snapshot(cog, player, track("new"))
+    await music.Music._snapshot(cog, player)
+    # A track that carries neither is still persisted.
+    player.current = types.SimpleNamespace(encoded="enc-bare")
+    await music.Music._snapshot(cog, player)
+    assert [
+        (_bound(call, "current_track"), _bound(call, "title"), _bound(call, "author"))
+        for call in fake_pool.calls
+    ] == [
+        ("enc-new", "new", "by new"),
+        ("enc-old", "old", "by old"),
+        ("enc-bare", None, None),
+    ]

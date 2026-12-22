@@ -16,6 +16,8 @@ the DB helpers swallow and log their errors rather than propagate.
 
 import logging
 
+from tools.formats import one_line
+
 log = logging.getLogger(__name__)
 
 # Stable node id, shared by core.py (which creates the node) and the cog, so a
@@ -26,6 +28,22 @@ MUSIC_NODE_ID = "yasuho-main"
 LOOP_OFF = 0
 LOOP_TRACK = 1
 LOOP_QUEUE = 2
+
+# Longest title / author stored, in characters.
+MAX_TRACK_TEXT = 256
+
+
+def track_text(value):
+    """A track's title or author as stored: one plain line, capped, or None.
+
+    Third-party text (a stream can name itself anything), shown by the web
+    dashboard. Postgres refuses a NUL and a lone surrogate, which would cost the
+    whole snapshot, so both are dropped.
+    """
+    if not isinstance(value, str):
+        return None
+    text = value.replace("\x00", "").encode("utf-8", "ignore").decode("utf-8")
+    return one_line(text)[:MAX_TRACK_TEXT].strip() or None
 
 
 def extrapolate_position(position_ms, updated_at, now, *, paused, length_ms=None):
@@ -63,6 +81,8 @@ async def save_state(
     autoplay=True,
     radio_genre=None,
     effect=None,
+    title=None,
+    author=None,
 ):
     """Upsert one guild's player state (best-effort; never raises)."""
     try:
@@ -70,9 +90,11 @@ async def save_state(
             """
             INSERT INTO music_state (
                 guild_id, voice_channel_id, home_channel_id, dj_id, volume,
-                loop_mode, position_ms, paused, current_track, queue,
-                controller_message_id, autoplay, radio_genre, effect, updated_at
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, now())
+                loop_mode, position_ms, paused, current_track, title, author,
+                queue, controller_message_id, autoplay, radio_genre, effect,
+                updated_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
+                      $15, $16, now())
             ON CONFLICT (guild_id) DO UPDATE SET
                 voice_channel_id      = EXCLUDED.voice_channel_id,
                 home_channel_id       = EXCLUDED.home_channel_id,
@@ -82,6 +104,8 @@ async def save_state(
                 position_ms           = EXCLUDED.position_ms,
                 paused                = EXCLUDED.paused,
                 current_track         = EXCLUDED.current_track,
+                title                 = EXCLUDED.title,
+                author                = EXCLUDED.author,
                 queue                 = EXCLUDED.queue,
                 controller_message_id = EXCLUDED.controller_message_id,
                 autoplay              = EXCLUDED.autoplay,
@@ -98,6 +122,8 @@ async def save_state(
             position_ms,
             paused,
             current_track,
+            track_text(title),
+            track_text(author),
             queue,
             controller_message_id,
             autoplay,

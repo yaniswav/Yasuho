@@ -866,6 +866,8 @@ CREATE TABLE IF NOT EXISTS music_state (
     position_ms           BIGINT      NOT NULL DEFAULT 0,
     paused                BOOLEAN     NOT NULL DEFAULT FALSE,
     current_track         TEXT,                              -- Lavalink encoded string
+    title                 TEXT,                              -- current track's title, for display only (third-party text; NULL = unknown)
+    author                TEXT,                              -- its author, same rule
     queue                 TEXT[]      NOT NULL DEFAULT '{}', -- upcoming tracks, encoded
     controller_message_id BIGINT,                            -- now-playing controller, to delete the stale one on restore
     autoplay              BOOLEAN     NOT NULL DEFAULT TRUE,  -- session autoplay mode, restored on cold restart
@@ -878,6 +880,8 @@ ALTER TABLE music_state ADD COLUMN IF NOT EXISTS controller_message_id BIGINT;
 ALTER TABLE music_state ADD COLUMN IF NOT EXISTS autoplay BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE music_state ADD COLUMN IF NOT EXISTS radio_genre TEXT;
 ALTER TABLE music_state ADD COLUMN IF NOT EXISTS effect TEXT;
+ALTER TABLE music_state ADD COLUMN IF NOT EXISTS title TEXT;
+ALTER TABLE music_state ADD COLUMN IF NOT EXISTS author TEXT;
 
 -- Lavalink session id per node, so a restarting bot can resume the SAME Lavalink
 -- session (players kept alive by resume_timeout) instead of a fresh one - the

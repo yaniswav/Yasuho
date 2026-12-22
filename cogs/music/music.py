@@ -2026,6 +2026,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 autoplay=_autoplay_on(player),
                 radio_genre=getattr(player, "radio_genre", None),
                 effect=getattr(player, "effect_preset", None),
+                title=getattr(current, "title", None),
+                author=getattr(current, "author", None),
             )
         except Exception:
             log.exception("Failed to snapshot player state")
