@@ -19,6 +19,7 @@ there (it imports ``VerifyView`` LAZILY, so it never pulls in the 2.x-only
 from __future__ import annotations
 
 import asyncio
+import datetime
 import inspect
 import json
 import logging
@@ -226,13 +227,16 @@ class FakeActor:
 
     ``modchecks.role_hierarchy_error_for`` asks three things and nothing else -
     the actor's id (against ``guild.owner_id``), whether they are an
-    Administrator, and their top role - so the fake carries three attributes.
+    Administrator, and their top role. The two Manage permissions are what the
+    dispatcher asks before it; held here, their refusals have their own tests.
     """
 
     def __init__(self, top_role, user_id=ACTOR_ID, administrator=False):
         self.id = user_id
         self.top_role = top_role
-        self.guild_permissions = types.SimpleNamespace(administrator=administrator)
+        self.guild_permissions = types.SimpleNamespace(
+            administrator=administrator, manage_guild=True, manage_roles=True
+        )
 
 
 def _actor_with(top_role, **kwargs):
@@ -1267,7 +1271,7 @@ async def test_reaction_role_remove_deletes_and_pops_cache():
     bot = _rr_bot(pool, guild=None, cog=cog)  # no guild -> best-effort unreact skips
 
     result = await dashboard_actions._exec_reaction_role_remove(
-        bot, 100, {"message_id": "777", "emoji": "🎮"}
+        bot, 100, {"message_id": "777", "emoji": "🎮"}, None
     )
 
     assert result == {"ok": True}
@@ -1288,7 +1292,7 @@ async def test_reaction_role_remove_strips_variation_selector():
     bot = _rr_bot(pool, guild=None, cog=cog)
 
     await dashboard_actions._exec_reaction_role_remove(
-        bot, 100, {"message_id": "777", "emoji": "❤️"}
+        bot, 100, {"message_id": "777", "emoji": "❤️"}, None
     )
 
     _, args = pool.executed[0]
@@ -1301,7 +1305,7 @@ async def test_reaction_role_remove_bad_message_id_does_not_delete():
     pool = RRPool()
     bot = _rr_bot(pool, guild=None, cog=cog)
     result = await dashboard_actions._exec_reaction_role_remove(
-        bot, 100, {"message_id": "not-a-number", "emoji": "🎮"}
+        bot, 100, {"message_id": "not-a-number", "emoji": "🎮"}, None
     )
     assert result == {"ok": False, "error": "message_not_found"}
     assert pool.executed == []
@@ -1322,7 +1326,7 @@ async def test_reaction_role_remove_keeps_cache_when_no_row_matched():
     bot = _rr_bot(pool, guild=None, cog=cog)
 
     result = await dashboard_actions._exec_reaction_role_remove(
-        bot, 100, {"message_id": "777", "emoji": "🎮"}
+        bot, 100, {"message_id": "777", "emoji": "🎮"}, None
     )
 
     assert result == {"ok": True}
@@ -1334,7 +1338,7 @@ async def test_reaction_role_remove_works_without_cog_loaded():
     pool = RRPool()
     bot = _rr_bot(pool, guild=None, cog=None)
     result = await dashboard_actions._exec_reaction_role_remove(
-        bot, 100, {"message_id": "777", "emoji": "🎮"}
+        bot, 100, {"message_id": "777", "emoji": "🎮"}, None
     )
     assert result == {"ok": True}
     assert len(pool.executed) == 1  # still deleted
@@ -2042,7 +2046,7 @@ async def test_button_panel_delete_scoped(button_env):
     bot = _br_bot(pool, guild)
 
     result = await dashboard_actions._exec_button_panel_delete(
-        bot, 100, {"message_id": "777"}
+        bot, 100, {"message_id": "777"}, None
     )
 
     assert result == {"ok": True}
@@ -2057,7 +2061,7 @@ async def test_button_panel_delete_no_rows_is_still_ok(button_env):
     pool = BRPool(delete_return=[])  # nothing matched (e.g. wrong guild)
     bot = _br_bot(pool, guild)
     result = await dashboard_actions._exec_button_panel_delete(
-        bot, 100, {"message_id": "777"}
+        bot, 100, {"message_id": "777"}, None
     )
     assert result == {"ok": True}
     assert pool.delete_calls == [(777, 100)]
@@ -2068,7 +2072,7 @@ async def test_button_panel_delete_bad_message_id(button_env, message_id):
     pool = BRPool()
     bot = _br_bot(pool, BRGuild())
     payload = {} if message_id is None else {"message_id": message_id}
-    result = await dashboard_actions._exec_button_panel_delete(bot, 100, payload)
+    result = await dashboard_actions._exec_button_panel_delete(bot, 100, payload, None)
     assert result == {"ok": False, "error": "message_not_found"}
     assert pool.delete_calls == []
 
@@ -3303,7 +3307,7 @@ async def test_role_menu_delete_scoped(rolemenu_env):
     bot = _rm_bot(pool, guild, cog)
 
     result = await dashboard_actions._exec_role_menu_delete(
-        bot, 100, {"message_id": "777"}
+        bot, 100, {"message_id": "777"}, None
     )
 
     assert result == {"ok": True}
@@ -3319,7 +3323,7 @@ async def test_role_menu_delete_no_rows_is_still_ok(rolemenu_env):
     pool = RMPool(delete_return=[])  # nothing matched (e.g. wrong guild)
     bot = _rm_bot(pool, guild)
     result = await dashboard_actions._exec_role_menu_delete(
-        bot, 100, {"message_id": "777"}
+        bot, 100, {"message_id": "777"}, None
     )
     assert result == {"ok": True}
     assert pool.delete_calls == [(777, 100)]
@@ -3341,7 +3345,7 @@ async def test_role_menu_delete_keeps_menu_id_when_no_row_matched(rolemenu_env):
     bot = _rm_bot(pool, guild, cog)
 
     result = await dashboard_actions._exec_role_menu_delete(
-        bot, 100, {"message_id": "777"}
+        bot, 100, {"message_id": "777"}, None
     )
 
     assert result == {"ok": True}
@@ -3354,7 +3358,7 @@ async def test_role_menu_delete_bad_message_id(rolemenu_env, message_id):
     pool = RMPool()
     bot = _rm_bot(pool, RMGuild())
     payload = {} if message_id is None else {"message_id": message_id}
-    result = await dashboard_actions._exec_role_menu_delete(bot, 100, payload)
+    result = await dashboard_actions._exec_role_menu_delete(bot, 100, payload, None)
     assert result == {"ok": False, "error": "message_not_found"}
     assert pool.delete_calls == []
 
@@ -4646,14 +4650,23 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
     }
     assert takes_actor == dashboard_actions._ACTOR_KINDS
     assert dashboard_actions._ACTOR_KINDS == {
+        # Publish or remove self roles.
         "verify_button_post",
         "reaction_role_add",
+        "reaction_role_remove",
         "button_panel_post",
         "button_panel_edit",
+        "button_panel_delete",
         "role_menu_post",
-        # Can make the bot ping a role (cogs/system/dashboard_announcement_actions.py).
+        "role_menu_delete",
+        # cogs/system/dashboard_announcement_actions.py
         "announcement_create",
         "announcement_update",
+        "announcement_set_enabled",
+        "announcement_delete",
+        # cogs/system/dashboard_card_actions.py
+        "card_background_set",
+        "card_background_clear",
         "anilist_pingrole_set",  # cogs/system/dashboard_anilist_actions.py
         # Create, delete and rename real channels.
         "autoroom_hub_create",
@@ -4678,6 +4691,209 @@ def test_actor_kinds_are_all_guild_scoped():
     """The actor is resolved against ``bot.get_guild(scope_id)``, so an actor kind
     that read a USER id as its scope would look a guild up by a user snowflake."""
     assert not (dashboard_actions._ACTOR_KINDS & dashboard_actions._USER_KINDS)
+
+
+# --- what the actor may still do: one decision per guild kind --------------
+
+SELF_ROLE_KINDS = (
+    "verify_button_post",
+    "reaction_role_add",
+    "reaction_role_remove",
+    "button_panel_post",
+    "button_panel_edit",
+    "button_panel_delete",
+    "role_menu_post",
+    "role_menu_delete",
+)
+MANAGE_SERVER_KINDS = (
+    "announcement_create",
+    "announcement_update",
+    "announcement_set_enabled",
+    "announcement_delete",
+    "card_background_set",
+    "card_background_clear",
+)
+# Their executors ask by themselves, with the code each one answers.
+SELF_CHECKING_KINDS = {
+    **dict.fromkeys(
+        ("autoroom_hub_create", "autoroom_hub_delete", "autoroom_hub_rename"),
+        "actor_missing_manage_channels",
+    ),
+    **dict.fromkeys(
+        (
+            "music_pause",
+            "music_resume",
+            "music_skip",
+            "music_volume",
+            "music_stop",
+            "music_default_effect_set",
+            "music_247_radio_set",
+            "anilist_pingrole_set",
+            "welcome_test",
+            "goodbye_test",
+            "anilist_feed_test",
+        ),
+        "actor_missing_manage_guild",
+    ),
+}
+# They take nothing from the payload and only re-plan the configuration already
+# saved, so nobody gains anything by asking: no actor, no check.
+UNCHECKED_KINDS = {
+    "event_reminders_reconcile",
+    "suggestions_reconcile",
+    "birthdays_reconcile",
+}
+
+
+def _member(guild, *, owner=False, timed_out=False, **permissions):
+    """A real ``discord.Member`` holding ``permissions`` through @everyone, so that
+    ownership, Administrator and timeouts go through discord.py's own
+    ``guild_permissions``."""
+    member = discord.Member.__new__(discord.Member)
+    member._user = types.SimpleNamespace(id=ACTOR_ID)
+    member._roles = []
+    member.guild = guild
+    member.timed_out_until = (
+        discord.utils.utcnow() + datetime.timedelta(hours=1) if timed_out else None
+    )
+    guild.default_role = types.SimpleNamespace(
+        permissions=discord.Permissions(**permissions)
+    )
+    guild._cached = {ACTOR_ID: member}
+    if owner:
+        guild.owner_id = ACTOR_ID
+    return member
+
+
+async def _run_kind(monkeypatch, kind, **member):
+    """Drive a row of ``kind`` through the queue, its executor replaced by a recorder.
+
+    Returns ``(result, runs, actor, pool)``.
+    """
+    runs = []
+
+    async def _exec(bot, scope_id, payload, actor):
+        runs.append(actor)
+        return {"ok": True}
+
+    monkeypatch.setitem(dashboard_actions._EXECUTORS, kind, _exec)
+    guild = ActorGuild()
+    actor = _member(guild, **member)
+    pool = ActionsPool()
+    pool.add(1, guild_id=100, kind=kind, payload={"image": "QUJD"})
+    status = await dashboard_actions.handle_action(FakeBot(pool, guilds={100: guild}), 1)
+    result = pool.rows[1]["result"]
+    assert status == ("done" if result["ok"] else "failed")
+    return result, runs, actor, pool
+
+
+def test_every_guild_kind_has_a_decision_about_the_actor():
+    """A new guild kind fails here until someone decides what it asks of the actor."""
+    groups = [
+        set(dashboard_actions._REQUIRED_PERMISSIONS),
+        set(SELF_CHECKING_KINDS),
+        UNCHECKED_KINDS,
+    ]
+    guild_kinds = set(dashboard_actions._EXECUTORS) - dashboard_actions._USER_KINDS
+
+    assert set().union(*groups) == guild_kinds
+    assert sum(map(len, groups)) == len(guild_kinds)  # in one group only
+
+
+def test_the_permission_table_is_the_one_that_was_decided():
+    assert dashboard_actions._REQUIRED_PERMISSIONS == {
+        **dict.fromkeys(SELF_ROLE_KINDS, ("manage_guild", "manage_roles")),
+        **dict.fromkeys(MANAGE_SERVER_KINDS, ("manage_guild",)),
+    }
+
+
+@pytest.mark.parametrize(
+    "kind, member, code",
+    [
+        *(
+            (kind, member, "actor_missing_manage_guild")
+            for kind in SELF_ROLE_KINDS + MANAGE_SERVER_KINDS
+            for member in (
+                {},
+                {"manage_roles": True},
+                {"manage_guild": True, "manage_roles": True, "timed_out": True},
+            )
+        ),
+        *(
+            (kind, {"manage_guild": True}, "actor_missing_manage_roles")
+            for kind in SELF_ROLE_KINDS
+        ),
+    ],
+)
+async def test_an_actor_who_lost_the_permission_is_refused(
+    monkeypatch, kind, member, code
+):
+    result, runs, _actor, pool = await _run_kind(monkeypatch, kind, **member)
+
+    assert result == {"ok": False, "error": code}
+    assert runs == []
+    # The claim and the final status write, nothing else; that write is also what
+    # takes an uploaded image out of the payload.
+    assert [call[0] for call in pool.calls] == ["fetchrow", "execute"]
+    assert "payload = payload - 'image'" in pool.calls[1][1]
+
+
+@pytest.mark.parametrize(
+    "kind, member",
+    [
+        *((kind, {"manage_guild": True, "manage_roles": True}) for kind in SELF_ROLE_KINDS),
+        *((kind, {"manage_guild": True}) for kind in MANAGE_SERVER_KINDS),
+        *(
+            (kind, member)
+            for kind in SELF_ROLE_KINDS + MANAGE_SERVER_KINDS
+            for member in ({"owner": True}, {"administrator": True})
+        ),
+    ],
+)
+async def test_an_actor_who_has_the_permission_reaches_the_executor(
+    monkeypatch, kind, member
+):
+    result, runs, actor, _pool = await _run_kind(monkeypatch, kind, **member)
+
+    assert result == {"ok": True}
+    assert runs == [actor]
+
+
+@pytest.mark.parametrize("kind, code", SELF_CHECKING_KINDS.items())
+async def test_a_kind_that_checks_by_itself_really_does(kind, code):
+    """Through the real executor: being listed above is not enough."""
+    guild = ActorGuild()
+    _member(guild)
+    pool = ActionsPool()
+    # The autoroom kinds read their payload before they ask.
+    payload = {**_hub_payload(), "hub_id": "abc12345"}
+    pool.add(1, guild_id=100, kind=kind, payload=payload)
+    bot = FakeBot(pool, guilds={100: guild})
+
+    assert await dashboard_actions.handle_action(bot, 1) == "failed"
+
+    result = pool.rows[1]["result"]
+    assert (result.get("reason") or result["error"]) == code
+    assert [call[0] for call in pool.calls] == ["fetchrow", "execute"]
+
+
+async def test_a_permission_check_that_raises_is_refused_not_run(monkeypatch):
+    """Permissions that cannot be read are not permissions."""
+    ran = []
+
+    async def _exec(bot, scope_id, payload, actor):
+        ran.append(actor)
+        return {"ok": True}
+
+    monkeypatch.setitem(dashboard_actions._EXECUTORS, "role_menu_delete", _exec)
+    guild = ActorGuild(cached={ACTOR_ID: types.SimpleNamespace(id=ACTOR_ID)})
+    pool = ActionsPool()
+    pool.add(1, guild_id=100, kind="role_menu_delete", payload={})
+    bot = FakeBot(pool, guilds={100: guild})
+
+    assert await dashboard_actions.handle_action(bot, 1) == "failed"
+    assert pool.rows[1]["result"] == {"ok": False, "error": "actor_unverified"}
+    assert ran == []
 
 
 # --- resolution: the happy paths, and what they cost -----------------------

@@ -91,11 +91,30 @@ executor is entered - the same discipline :func:`_scope_id` has: an executor of
 one of these kinds can never run without a resolved actor, so it has nothing to
 defend itself against.
 
-The same resolved actor gates the autoroom kinds, which create, delete and rename
-real channels: Manage Channels, the permission ``/autoroom`` asks for
-(:func:`_autoroom_gate`, refused as ``actor_missing_manage_channels``). And the
-music, AniList ping role and "Send a test" kinds, which need Manage Server
-(``actor_missing_manage_guild``).
+WHAT THE ACTOR MAY STILL DO. The dashboard's own permission check is a snapshot
+taken at login, so the bot asks the live Member again when the action runs. Rank
+alone does not cover it: losing a permission does not have to move anybody's top
+role.
+
+* :data:`_REQUIRED_PERMISSIONS`, checked by :func:`_handle_action` before the
+  executor is entered, so before the rank and mention checks above and below:
+  Manage Server AND Manage Roles for everything that publishes or removes a self
+  role (the five kinds above, ``reaction_role_remove``, ``button_panel_delete``,
+  ``role_menu_delete``), Manage Server for the announcement and card background
+  kinds. Refused as ``actor_missing_manage_guild``, then
+  ``actor_missing_manage_roles``.
+* Checked by their own executors: Manage Channels for the autoroom kinds, the
+  permission ``/autoroom`` asks for (:func:`_autoroom_gate`, refused as
+  ``actor_missing_manage_channels``), and Manage Server for the music (code under
+  ``reason``), AniList ping role and "Send a test" kinds
+  (``actor_missing_manage_guild``).
+* Not checked, and dispatched without an actor: ``event_reminders_reconcile``,
+  ``suggestions_reconcile`` and ``birthdays_reconcile``. They take nothing from the
+  payload and only re-plan the configuration already saved, so a refusal would
+  just leave the timers out of step with it.
+
+``guild_permissions`` gives the owner and administrators everything, and a member in
+timeout nothing that is asked here.
 
 FAIL CLOSED, always. ``requested_by`` is nullable in the schema (it predates this
 gate as an audit column) and ``guild.get_member`` is a SPARSE cache here
@@ -178,8 +197,9 @@ an ungrantable option rather than refusing (documented at the call site), so
 ORDER MATTERS FOR THE CODES THE WEB APP RENDERS. On an actor kind the gate runs
 BEFORE the executor, so it also runs before the payload is validated: a
 malformed row now answers ``guild_unavailable`` / ``actor_*`` where it used to
-answer ``bad_channel_id`` / ``bad_role``, and it pays that one member fetch on a
-cache miss even though its payload was never going to be usable. Deliberate -
+answer ``bad_channel_id`` / ``bad_role`` / ``message_not_found``, and it pays
+that one member fetch on a cache miss even though its payload was never going to
+be usable. Deliberate -
 the actor must be established before anything else looks at attacker-supplied
 fields - and bounded by the dashboard's own enqueue rate.
 
@@ -259,9 +279,6 @@ from discord.ext import commands
 
 from cogs.system.dashboard_anilist_actions import ACTOR_KINDS as _ANILIST_ACTOR_KINDS
 from cogs.system.dashboard_anilist_actions import EXECUTORS as _ANILIST_EXECUTORS
-from cogs.system.dashboard_announcement_actions import (
-    ACTOR_KINDS as _ANNOUNCEMENT_ACTOR_KINDS,
-)
 from cogs.system.dashboard_announcement_actions import (
     EXECUTORS as _ANNOUNCEMENT_EXECUTORS,
 )
@@ -722,7 +739,7 @@ async def _exec_reaction_role_add(bot, guild_id, payload, actor):
     }
 
 
-async def _exec_reaction_role_remove(bot, guild_id, payload):
+async def _exec_reaction_role_remove(bot, guild_id, payload, actor):
     """Remove a reaction-role mapping: drop the row (guild-scoped) + cache entry.
 
     Payload: ``{"message_id", "emoji"}``. ``guild_id`` is authoritative (the
@@ -1286,7 +1303,7 @@ async def _exec_button_panel_edit(bot, guild_id, payload, actor):
     }
 
 
-async def _exec_button_panel_delete(bot, guild_id, payload):
+async def _exec_button_panel_delete(bot, guild_id, payload, actor):
     """Delete a button-role panel: drop its rows (guild-scoped) + strip the buttons.
 
     Payload: ``{"message_id"}``. ``guild_id`` is authoritative (the claimed row):
@@ -1562,7 +1579,7 @@ async def _exec_role_menu_post(bot, guild_id, payload, actor):
     return {"ok": True, "message_id": str(message.id), "menu": True}
 
 
-async def _exec_role_menu_delete(bot, guild_id, payload):
+async def _exec_role_menu_delete(bot, guild_id, payload, actor):
     """Delete a role menu: drop its row (guild-scoped) + strip the live select.
 
     Payload: ``{"message_id"}``. ``guild_id`` is authoritative (the claimed row):
@@ -2087,16 +2104,41 @@ _EXECUTORS = {
 # test suite asserts the two agree, so they cannot drift apart in practice.
 _USER_KINDS = frozenset({"mydata_export"})
 
-# The kinds that carry a decision about what the person who ASKED may do: those that
-# PUBLISH a role a member can then obtain by clicking, those that can ping a role,
-# those that change channels, those that drive the music, and those that post a test
-# message in public. They are therefore dispatched with a fourth argument: the
-# ``actor``, the Member behind the row's ``requested_by``, resolved once by :func:`_handle_action`. See the module docstring for the whole
-# contract (why requested_by is now security-bearing, and the three refusal codes a
-# failed resolution yields).
+# The server permissions the actor must hold NOW, in the order they are asked: the
+# first one missing is the refusal, ``actor_missing_<permission>``. Checked once, in
+# _handle_action. The kinds of _ACTOR_KINDS that are not here check by themselves
+# (module docstring, "WHAT THE ACTOR MAY STILL DO"); the test suite refuses a guild
+# kind that is in neither case and not a documented exception.
+_SELF_ROLES = ("manage_guild", "manage_roles")
+_REQUIRED_PERMISSIONS = {
+    "verify_button_post": _SELF_ROLES,
+    "reaction_role_add": _SELF_ROLES,
+    "reaction_role_remove": _SELF_ROLES,
+    "button_panel_post": _SELF_ROLES,
+    # RE-publishes stored roles, so it is gated exactly like the post kind.
+    # Leaving it out would be the whole gate's back door: post a harmless
+    # role past the gate, rewrite the rows, edit to republish unchecked.
+    "button_panel_edit": _SELF_ROLES,
+    "button_panel_delete": _SELF_ROLES,
+    "role_menu_post": _SELF_ROLES,
+    "role_menu_delete": _SELF_ROLES,
+    "announcement_create": ("manage_guild",),
+    "announcement_update": ("manage_guild",),
+    "announcement_set_enabled": ("manage_guild",),
+    "announcement_delete": ("manage_guild",),
+    "card_background_set": ("manage_guild",),
+    "card_background_clear": ("manage_guild",),
+}
+
+# The kinds that carry a decision about what the person who ASKED may do: every guild
+# kind except the three that only re-plan a saved configuration. They are therefore
+# dispatched with a fourth argument: the ``actor``, the Member behind the row's
+# ``requested_by``, resolved once by :func:`_handle_action`. See the module docstring
+# for the whole contract (why requested_by is now security-bearing, and the three
+# refusal codes a failed resolution yields).
 #
-# Spelled out as a literal for the same reason :data:`_USER_KINDS` is: "this kind
-# carries a privilege decision" is a fact that must be reviewable in ONE place.
+# Built from the table above and from each module's own ACTOR_KINDS, so a kind's
+# privilege decision is written down once, next to its check.
 # The test suite asserts it agrees EXACTLY with the executors whose signature
 # takes an actor, in both directions - registering an actor-taking executor
 # without listing it here would dispatch it with three arguments (a TypeError
@@ -2109,22 +2151,13 @@ _USER_KINDS = frozenset({"mydata_export"})
 # a test keeps the two sets disjoint.
 _ACTOR_KINDS = frozenset(
     {
-        "verify_button_post",
-        "reaction_role_add",
-        "button_panel_post",
-        # RE-publishes stored roles, so it is gated exactly like the post kind.
-        # Leaving it out would be the whole gate's back door: post a harmless
-        # role past the gate, rewrite the rows, edit to republish unchecked.
-        "button_panel_edit",
-        "role_menu_post",
         # Create, delete and rename real channels: the actor needs Manage Channels.
         "autoroom_hub_create",
         "autoroom_hub_delete",
         "autoroom_hub_rename",
     }
-    # Announcements can make the bot ping a role: the actor must be able to.
-    | _ANNOUNCEMENT_ACTOR_KINDS
-    # So can the role of a tracked anime.
+    | frozenset(_REQUIRED_PERMISSIONS)
+    # The role of a tracked anime gets pinged: the actor must be able to ping it.
     | _ANILIST_ACTOR_KINDS
     # The live player and its settings: the actor must still have Manage Server.
     | _MUSIC_ACTOR_KINDS
@@ -2242,6 +2275,17 @@ async def _resolve_actor(guild, actor_id):
     return member, None
 
 
+def _missing_permission(kind, actor):
+    """The refusal code for the first permission ``actor`` lacks, or ``None``.
+
+    Read from the live Member, by :data:`_REQUIRED_PERMISSIONS`.
+    """
+    for name in _REQUIRED_PERMISSIONS.get(kind, ()):
+        if not getattr(actor.guild_permissions, name):
+            return f"actor_missing_{name}"
+    return None
+
+
 async def _finish(pool, action_id, status, result):
     """Write the terminal ``status`` + ``result`` JSON back for an action."""
     await pool.execute(
@@ -2290,7 +2334,8 @@ async def handle_action(bot, action_id):
     :data:`_ACTOR_KINDS` additionally gets the resolved ``requested_by`` Member as
     a fourth argument, and is refused - again without ever running - when that
     actor cannot be established (``actor_missing`` / ``actor_left_guild`` /
-    ``actor_unverified``).
+    ``actor_unverified``) or lacks a permission of :data:`_REQUIRED_PERMISSIONS`
+    (``actor_missing_manage_guild`` / ``actor_missing_manage_roles``).
 
     The whole call is marked in :data:`_INFLIGHT_ACTIONS` - from BEFORE the claim
     (the mark must already be up when a concurrent reconcile looks) until after
@@ -2346,11 +2391,13 @@ async def _handle_action(bot, action_id):
             return "failed"
         try:
             actor, refusal = await _resolve_actor(guild, _actor_id(claimed))
+            if refusal is None:
+                refusal = _missing_permission(kind, actor)
         except Exception:
             # _resolve_actor swallows its own fetch failures; anything reaching
             # here is unexpected, and unexpected still means UNVERIFIED.
             log.exception(
-                "dashboard_actions: actor resolution raised for id=%s", action_id
+                "dashboard_actions: actor check raised for id=%s", action_id
             )
             actor, refusal = None, "actor_unverified"
         if refusal is not None:

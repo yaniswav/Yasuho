@@ -14,6 +14,9 @@ Payloads:
   BEFORE it is decoded.
 * ``card_background_clear``: ``{}``.
 
+The queue has already checked that the actor has Manage Server
+(``dashboard_actions._REQUIRED_PERMISSIONS``, refused as ``actor_missing_manage_guild``).
+
 The image never outlives the action: ``dashboard_actions`` blanks
 ``payload.image`` in every final status write.
 
@@ -49,7 +52,7 @@ _ERROR_CODES = (
 )
 
 
-async def _exec_set(bot, guild_id, payload):
+async def _exec_set(bot, guild_id, payload, actor):
     image = payload.get("image")
     if not isinstance(image, str) or not image:
         return {"ok": False, "error": "bad_payload"}
@@ -80,7 +83,7 @@ async def _exec_set(bot, guild_id, payload):
         _INFLIGHT.release()
 
 
-async def _exec_clear(bot, guild_id, payload):
+async def _exec_clear(bot, guild_id, payload, actor):
     engine = bot.get_cog("Leveling")
     if engine is None:
         return {"ok": False, "error": "engine_unavailable"}

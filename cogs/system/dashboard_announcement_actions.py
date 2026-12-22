@@ -7,7 +7,9 @@ exactly like ``dashboard_music_actions``. The dashboard never writes the
 ``AnnouncementStore`` here, so the exactly-once timer bookkeeping, the
 per-guild limit and the validation are the bot's own.
 
-Handler contract: ``async handler(bot, guild_id, payload[, actor]) -> dict``.
+Handler contract: ``async handler(bot, guild_id, payload, actor) -> dict``. The queue
+has already checked that the actor has Manage Server
+(``dashboard_actions._REQUIRED_PERMISSIONS``, refused as ``actor_missing_manage_guild``).
 ``guild_id`` is authoritative (the claimed row); every payload value is
 re-validated. Snowflakes travel as strings, both ways.
 
@@ -175,7 +177,7 @@ async def _exec_update(bot, guild_id, payload, actor):
     return _result(row)
 
 
-async def _exec_set_enabled(bot, guild_id, payload):
+async def _exec_set_enabled(bot, guild_id, payload, actor):
     store = _store(bot)
     if store is None:
         return {"ok": False, "error": "engine_unavailable"}
@@ -192,7 +194,7 @@ async def _exec_set_enabled(bot, guild_id, payload):
     return _result(row)
 
 
-async def _exec_delete(bot, guild_id, payload):
+async def _exec_delete(bot, guild_id, payload, actor):
     store = _store(bot)
     if store is None:
         return {"ok": False, "error": "engine_unavailable"}
@@ -210,6 +212,3 @@ EXECUTORS = {
     "announcement_set_enabled": _exec_set_enabled,
     "announcement_delete": _exec_delete,
 }
-
-# The two kinds that can make the bot ping a role take the requesting Member.
-ACTOR_KINDS = frozenset({"announcement_create", "announcement_update"})

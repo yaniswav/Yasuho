@@ -94,8 +94,8 @@ async def test_payload_values_are_revalidated():
 async def test_update_delete_and_enable_map_store_answers_to_codes():
     bot, store, actor = _world()
     assert (await actions._exec_update(bot, 3, {"announcement_id": "404"}, actor))["error"] == "not_found"
-    assert (await actions._exec_delete(bot, 3, {"announcement_id": "404"}))["error"] == "not_found"
-    assert (await actions._exec_delete(bot, 3, {"announcement_id": "8"}))["ok"] is True
-    enable = await actions._exec_set_enabled(bot, 3, {"announcement_id": "8", "enabled": True})
+    assert (await actions._exec_delete(bot, 3, {"announcement_id": "404"}, actor))["error"] == "not_found"
+    assert (await actions._exec_delete(bot, 3, {"announcement_id": "8"}, actor))["ok"] is True
+    enable = await actions._exec_set_enabled(bot, 3, {"announcement_id": "8", "enabled": True}, actor)
     assert enable["error"] == "invalid_announcement"
-    assert (await actions._exec_set_enabled(bot, 3, {"announcement_id": "8", "enabled": "yes"}))["error"] == "bad_payload"
+    assert (await actions._exec_set_enabled(bot, 3, {"announcement_id": "8", "enabled": "yes"}, actor))["error"] == "bad_payload"

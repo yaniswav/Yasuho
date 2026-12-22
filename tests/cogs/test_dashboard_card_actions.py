@@ -59,7 +59,7 @@ async def test_set_success_decodes_and_passes_the_content_type():
     engine = _Engine()
     data = _png()
     result = await card_actions._exec_set(
-        _bot(engine), 5, {"image": _b64(data), "content_type": "image/png"}
+        _bot(engine), 5, {"image": _b64(data), "content_type": "image/png"}, None
     )
     assert result == {"ok": True}
     assert engine.calls == [(5, data, "image/png")]
@@ -78,7 +78,7 @@ async def test_set_success_decodes_and_passes_the_content_type():
 )
 async def test_set_maps_each_typed_error(exc, code):
     result = await card_actions._exec_set(
-        _bot(_Engine(error=exc)), 5, {"image": _b64(_png())}
+        _bot(_Engine(error=exc)), 5, {"image": _b64(_png())}, None
     )
     assert result == {"ok": False, "error": code}
     assert card_actions._INFLIGHT.count == 0  # slot released on a rejection
@@ -87,7 +87,7 @@ async def test_set_maps_each_typed_error(exc, code):
 @pytest.mark.parametrize("payload", [{}, {"image": ""}, {"image": 12}, {"image": "!!notb64"}])
 async def test_set_bad_payload(payload):
     engine = _Engine()
-    assert await card_actions._exec_set(_bot(engine), 5, payload) == {
+    assert await card_actions._exec_set(_bot(engine), 5, payload, None) == {
         "ok": False,
         "error": "bad_payload",
     }
@@ -102,14 +102,14 @@ async def test_oversize_base64_is_rejected_before_decoding(monkeypatch):
     monkeypatch.setattr(card_actions.base64, "b64decode", _boom)
     engine = _Engine()
     result = await card_actions._exec_set(
-        _bot(engine), 5, {"image": "A" * (card_actions._MAX_B64_CHARS + 1)}
+        _bot(engine), 5, {"image": "A" * (card_actions._MAX_B64_CHARS + 1)}, None
     )
     assert result == {"ok": False, "error": "source_too_large"}
     assert engine.calls == []
 
 
 async def test_set_without_the_engine():
-    assert await card_actions._exec_set(_bot(None), 5, {"image": _b64(_png())}) == {
+    assert await card_actions._exec_set(_bot(None), 5, {"image": _b64(_png())}, None) == {
         "ok": False,
         "error": "engine_unavailable",
     }
@@ -118,16 +118,16 @@ async def test_set_without_the_engine():
 async def test_set_busy_when_two_uploads_are_in_flight():
     assert card_actions._INFLIGHT.acquire() and card_actions._INFLIGHT.acquire()
     engine = _Engine()
-    result = await card_actions._exec_set(_bot(engine), 5, {"image": _b64(_png())})
+    result = await card_actions._exec_set(_bot(engine), 5, {"image": _b64(_png())}, None)
     assert result == {"ok": False, "error": "busy"}
     assert engine.calls == []
 
 
 async def test_clear_and_clear_without_engine():
     engine = _Engine()
-    assert await card_actions._exec_clear(_bot(engine), 5, {}) == {"ok": True}
+    assert await card_actions._exec_clear(_bot(engine), 5, {}, None) == {"ok": True}
     assert engine.cleared == [(5, "background")]
-    assert await card_actions._exec_clear(_bot(None), 5, {}) == {
+    assert await card_actions._exec_clear(_bot(None), 5, {}, None) == {
         "ok": False,
         "error": "engine_unavailable",
     }
