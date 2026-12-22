@@ -29,6 +29,7 @@ import pytest
 
 from cogs.music import music, playlists_shared  # noqa: F401
 from cogs.music import player as player_module
+from tools import music_health
 
 NO_NODE = RuntimeError("No nodes are currently connected.")
 
@@ -103,6 +104,64 @@ async def test_an_unrelated_failure_is_not_swallowed():
 
     with pytest.raises(ValueError):
         await player_module.connect_player(channel)
+
+
+def _timed_out_channel(**perms):
+    """A channel whose handshake times out the way sonolink reports it."""
+
+    perms = {"view_channel": True, "connect": True, "move_members": False} | perms
+    channel = _Channel(error=ConnectionError("exceeded the 10.00 seconds timeout"))
+    channel.guild = types.SimpleNamespace(me=types.SimpleNamespace(id=7))
+    channel.permissions_for = lambda me: types.SimpleNamespace(**perms)
+    channel.user_limit = 2
+    channel.voice_states = {1: None}
+    return channel
+
+
+@pytest.fixture
+def health(monkeypatch):
+    fresh = music_health.MusicHealth()
+    monkeypatch.setattr(music_health, "health", fresh)
+    return fresh
+
+
+async def test_a_voice_timeout_is_counted_and_reaches_the_caller_as_is(health):
+    channel = _timed_out_channel()
+
+    with pytest.raises(ConnectionError) as caught:
+        await player_module.connect_player(channel)
+
+    assert caught.value is channel.error
+    assert health.failures(music_health.VOICE) == 1
+
+
+async def test_a_timeout_the_server_caused_is_not_counted(health):
+    full = _timed_out_channel()
+    full.voice_states = {1: None, 2: None}
+
+    for channel in (full, _timed_out_channel(connect=False)):
+        with pytest.raises(ConnectionError):
+            await player_module.connect_player(channel)
+
+    assert health.failures(music_health.VOICE) == 0
+
+
+async def test_the_other_failures_are_not_voice_failures(health):
+    for error in (NO_NODE, discord.ClientException("already connected")):
+        with pytest.raises(player_module.VoiceConnectFailed):
+            await player_module.connect_player(_Channel(error=error))
+
+    assert health.failures(music_health.VOICE) == 0
+
+
+async def test_a_broken_recorder_never_hides_the_timeout(monkeypatch):
+    monkeypatch.setattr(music_health, "health", None)
+    channel = _timed_out_channel()
+
+    with pytest.raises(ConnectionError) as caught:
+        await player_module.connect_player(channel)
+
+    assert caught.value is channel.error
 
 
 # --- The entry points -------------------------------------------------------

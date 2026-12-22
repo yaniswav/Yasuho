@@ -19,6 +19,7 @@ import sonolink.models
 from sonolink.rest.enums import TrackSourceType
 
 from cogs.music import vibes
+from tools import music_health
 from tools.i18n import _
 
 # sonolink's autoplay builds its discovery query from the seed track's raw
@@ -266,6 +267,11 @@ async def connect_player(channel: typing.Any) -> "Player":
         raise VoiceConnectFailed(
             _("I am still starting up - try again in a moment.")
         ) from exc
+    except ConnectionError:
+        # The voice handshake timed out. Callers still see it as is; it is only
+        # counted, so the owner hears about it (cogs/system/ops_alerts.py).
+        music_health.record_connect_failure(channel)
+        raise
 
 
 def _first_track(
