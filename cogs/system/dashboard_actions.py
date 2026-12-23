@@ -2319,10 +2319,19 @@ def _missing_permission(kind, actor):
 
 
 async def _finish(pool, action_id, status, result):
-    """Write the terminal ``status`` + ``result`` JSON back for an action."""
+    """Write the terminal ``status`` + ``result`` JSON back for an action.
+
+    A saved announcement also loses its ``content`` and ``embed``: they live in
+    its own table, and a copy here would outlive the announcement a manager
+    deletes (PRIVACY.md). A refused one keeps them, the dashboard refills its
+    form from the row. Every other key stays (``once`` spots a double submit).
+    """
     await pool.execute(
         "UPDATE dashboard_actions "
-        "SET status = $1, result = $2::jsonb, payload = payload - 'image', "
+        "SET status = $1::text, result = $2::jsonb, payload = payload - 'image' "
+        "- CASE WHEN $1::text = 'done' "
+        "AND kind IN ('announcement_create', 'announcement_update') "
+        "THEN ARRAY['content', 'embed'] ELSE ARRAY[]::text[] END, "
         "updated_at = now() "
         "WHERE id = $3",
         status,

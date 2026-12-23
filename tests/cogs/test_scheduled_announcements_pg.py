@@ -8,6 +8,7 @@ transactions, row locks, cascades and competing store writes are real SQL.
 
 import asyncio
 import datetime
+import json
 import os
 import uuid
 from contextlib import asynccontextmanager
@@ -18,6 +19,7 @@ import discord
 import pytest
 
 from cogs.community.announcements_store import AnnouncementStore
+from cogs.system import dashboard_actions
 
 PG_DSN = os.environ.get("YASUHO_TEST_PG_DSN")
 pytestmark = pytest.mark.skipif(
@@ -203,3 +205,31 @@ async def test_without_parent_lock_race_deadlocks(connections, operation):
     _row, results, _claim_store = await race(connections, operation, lock_parent=False)
     errors = [result for result in results if isinstance(result, BaseException)]
     assert len(errors) == 1 and isinstance(errors[0], asyncpg.DeadlockDetectedError), results
+
+
+@pytest.mark.parametrize(
+    ("kind", "status", "kept"),
+    [
+        ("announcement_create", "done", {"channel_id", "once"}),
+        ("announcement_update", "done", {"channel_id", "once"}),
+        ("announcement_create", "failed", {"channel_id", "once", "content", "embed"}),
+        ("button_panel_post", "done", {"channel_id", "once", "content", "embed"}),
+    ],
+)
+async def test_a_finished_action_keeps_the_text_only_when_refused(connections, kind, status, kept):
+    conn, _ = connections
+    payload = {
+        "channel_id": "1", "once": "h", "content": "hi", "embed": {"title": "t"}, "image": "x",
+    }
+    action_id = await conn.fetchval(
+        "INSERT INTO dashboard_actions (guild_id, kind, payload, status) "
+        "VALUES (5, $1, $2::jsonb, 'running') RETURNING id",
+        kind, json.dumps(payload),
+    )
+    await dashboard_actions._finish(conn, action_id, status, {"ok": status == "done"})
+    row = await conn.fetchrow(
+        "SELECT status, result, payload FROM dashboard_actions WHERE id = $1", action_id
+    )
+    assert row["status"] == status
+    assert json.loads(row["result"]) == {"ok": status == "done"}
+    assert set(json.loads(row["payload"])) == kept
