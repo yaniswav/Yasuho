@@ -22,13 +22,13 @@ AVATAR_PRUNE_BATCH_SIZE = 250
 AVATAR_PRUNE_MAX_BATCHES = 20
 GUILD_GRACE_DAYS = 30
 GUILD_PURGES_PER_RUN = 5
-# How long a TERMINAL user-scoped dashboard action stays readable before it is
-# pruned. Those rows are the user side of the queue ("you asked for an export at
-# T, it ended like this") and no guild purge can ever reach them - they carry no
-# guild_id by construction - so this is the only thing that bounds them. Long
-# enough that the dashboard can still show a recent history, short enough that
-# the table is not a permanent log of when somebody exported their data.
-USER_ACTION_AUDIT_DAYS = 30
+# How long a TERMINAL dashboard action stays readable before it is pruned. No
+# guild purge reaches the user rows (they carry no guild_id), and a guild that
+# stays would keep its own for ever, the text of a refused announcement included.
+# Long enough that the dashboard can still show a recent history, short enough
+# that the table is not a permanent log of who asked for what. PRIVACY.md
+# promises these 30 days.
+ACTION_AUDIT_DAYS = 30
 
 # How long a presence aggregate may sit untouched before it is emptied, and how
 # many rows one pass may empty.
@@ -193,9 +193,9 @@ GUILD_DELETE_QUERIES = (
         "DELETE FROM milestone_state WHERE guild_id = $1",
     ),
     (
-        # The dashboard -> bot action queue. Rows are terminal audit records
-        # (kind, payload, the requesting user's id) that nothing else ever
-        # deletes, so without this they would outlive the guild for good.
+        # The dashboard -> bot action queue (kind, payload, the requesting
+        # user's id). prune_finished_actions ages the finished rows out; this
+        # takes whatever is left when the guild goes.
         # Since the queue gained a USER scope this only ever matches the
         # guild-scoped rows - a user row carries guild_id NULL, which no
         # equality matches, so a departing guild cannot take a member's own
@@ -472,14 +472,12 @@ async def prune_avatar_history_batch(pool, batch_size=AVATAR_PRUNE_BATCH_SIZE):
     return len(rows), sum(int(row["bytes"] or 0) for row in rows)
 
 
-async def prune_user_scoped_actions(pool, max_age_days=USER_ACTION_AUDIT_DAYS):
-    """Delete TERMINAL user-scoped queue rows older than the audit window.
+async def prune_finished_actions(pool, max_age_days=ACTION_AUDIT_DAYS):
+    """Delete TERMINAL ``dashboard_actions`` rows older than the audit window.
 
-    The user side of ``dashboard_actions``. Guild rows die with their guild
-    (``GUILD_DELETE_QUERIES``); user rows carry ``guild_id NULL``, so that purge
-    cannot see them by construction and nothing else deletes them - they are
-    personal data (who asked for their own export, when, and how it ended) that
-    would otherwise be kept for good.
+    Both scopes. User rows are personal data (who asked for their own export,
+    when, and how it ended) that no guild purge can see; guild rows hold the id
+    of the manager who asked and, when refused, the text they had written.
 
     Only ``done``/``failed`` rows are pruned: a ``pending``/``running`` row is
     live work, and the queue's own boot reconciliation is what resolves a stale
@@ -488,8 +486,7 @@ async def prune_user_scoped_actions(pool, max_age_days=USER_ACTION_AUDIT_DAYS):
     """
     status = await pool.execute(
         "DELETE FROM dashboard_actions "
-        "WHERE user_id IS NOT NULL "
-        "AND status IN ('done', 'failed') "
+        "WHERE status IN ('done', 'failed') "
         "AND updated_at < now() - $1 * INTERVAL '1 day'",
         max_age_days,
     )

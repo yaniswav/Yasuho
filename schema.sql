@@ -1384,10 +1384,9 @@ CREATE TABLE IF NOT EXISTS applied_fixups (
 -- so a guild kind smuggled onto a user row (or the reverse) is refused instead of
 -- acting on the wrong scope.
 --
--- Lifecycle, per scope: guild rows die with their guild
--- (tools/retention.GUILD_DELETE_QUERIES); user rows carry no guild_id, so that
--- purge cannot reach them and the daily pass ages the TERMINAL ones out instead
--- (tools/retention.prune_user_scoped_actions). They are also in the personal-data
+-- Lifecycle: the daily pass deletes TERMINAL rows of both scopes 30 days after
+-- they ended (tools/retention.prune_finished_actions), and what a guild has left
+-- dies with it (GUILD_DELETE_QUERIES). User rows are also in the personal-data
 -- export, under `dashboard_requests` - a row saying "you asked for this, then"
 -- is that user's data and they must be able to see it.
 CREATE TABLE IF NOT EXISTS dashboard_actions (
@@ -1426,9 +1425,9 @@ CREATE INDEX IF NOT EXISTS dashboard_actions_user_idx
 ALTER TABLE dashboard_actions ADD COLUMN IF NOT EXISTS applied_at TIMESTAMPTZ;
 -- The dashboard's "latest successful action of this kind for this guild" read
 -- (WHERE guild_id, kind, status = 'done' ORDER BY updated_at DESC, id DESC).
--- Terminal rows are kept for the guild's whole life, so without it that read
--- scans the guild's full history. PARTIAL on 'done' because nothing reads the
--- other statuses this way; the bot stamps updated_at on every status change.
+-- Without it that read scans every row the guild has left. PARTIAL on 'done'
+-- because nothing reads the other statuses this way; the bot stamps updated_at on
+-- every status change.
 CREATE INDEX IF NOT EXISTS dashboard_actions_guild_kind_idx
     ON dashboard_actions (guild_id, kind, updated_at DESC) WHERE status = 'done';
 

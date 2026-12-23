@@ -311,9 +311,8 @@ TIMER_HEALTH = """
 # (by updated_at: the boot reconcile resets stale rows and stamps updated_at, so
 # a row it just put back to pending is not "stuck" because it was created long ago).
 # updated_at >= created_at, so everything created in the last 24 hours is inside
-# the slice. dashboard_actions has no time index; the table is bounded (user
-# rows are pruned at 30 days, guild rows die with their guild) and the read
-# runs under QUERY_TIMEOUT.
+# the slice. dashboard_actions has no time index; the table is bounded
+# (finished rows are pruned at 30 days) and the read runs under QUERY_TIMEOUT.
 ACTION_HEALTH = """
     WITH recent AS (
         SELECT status, kind, created_at, updated_at FROM dashboard_actions

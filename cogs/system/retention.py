@@ -138,11 +138,11 @@ class DataRetention(commands.Cog):
                 break
             await asyncio.sleep(0)
 
-        # The USER side of the lifecycle. Neither of these is reachable by the
-        # guild purge above (both hold rows keyed by user alone), and nothing
-        # else deletes them, so this pass is what bounds them. Both are single
-        # bounded statements over an indexed age predicate, not batched loops.
-        user_actions = await retention.prune_user_scoped_actions(
+        # Finished dashboard actions of both scopes, then the export limiter
+        # (keyed by user alone). The guild purge above reaches neither while the
+        # guild stays, so this pass is what bounds them. Both are single
+        # statements over small tables, not batched loops.
+        finished_actions = await retention.prune_finished_actions(
             self.bot.db_pool
         )
         export_slots = await retention.prune_expired_export_slots(
@@ -156,8 +156,8 @@ class DataRetention(commands.Cog):
         presence_rows = await retention.prune_stale_presence_aggregates(
             self.bot.db_pool
         )
-        # The dashboard's configuration journal. GUILD-scoped, unlike the three
-        # above, so the guild purge does cover a departure - but only a
+        # The dashboard's configuration journal. GUILD-scoped, like half of the
+        # finished actions, so the guild purge does cover a departure - but only a
         # departure, and a guild that stays would otherwise keep every "who
         # changed what" line for ever, since the bot never writes that table and
         # nothing else ages it out. Bounded per pass by a LIMITed ctid
@@ -182,7 +182,7 @@ class DataRetention(commands.Cog):
             scheduled_guilds
             or purged_guilds
             or avatar_rows
-            or user_actions
+            or finished_actions
             or export_slots
             or presence_rows
             or audit_rows
@@ -191,14 +191,14 @@ class DataRetention(commands.Cog):
         ):
             log.info(
                 "Retention pass complete: scheduled_guilds=%s guilds=%s "
-                "avatar_rows=%s avatar_bytes=%s user_actions=%s "
+                "avatar_rows=%s avatar_bytes=%s finished_actions=%s "
                 "export_slots=%s presence_rows=%s audit_rows=%s "
                 "upsell_rows=%s premium_rows=%s",
                 scheduled_guilds,
                 purged_guilds,
                 avatar_rows,
                 avatar_bytes,
-                user_actions,
+                finished_actions,
                 export_slots,
                 presence_rows,
                 audit_rows,
@@ -210,7 +210,7 @@ class DataRetention(commands.Cog):
             "guilds": purged_guilds,
             "avatar_rows": avatar_rows,
             "avatar_bytes": avatar_bytes,
-            "user_actions": user_actions,
+            "finished_actions": finished_actions,
             "export_slots": export_slots,
             "presence_rows": presence_rows,
             "audit_rows": audit_rows,

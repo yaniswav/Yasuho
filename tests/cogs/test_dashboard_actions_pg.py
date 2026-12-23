@@ -11,7 +11,7 @@ import pytest
 
 from cogs.config import youtube
 from cogs.system import dashboard_actions
-from tools import i18n, premium, settings
+from tools import i18n, premium, retention, settings
 from tools import youtube as yt
 
 PG_DSN = os.environ.get("YASUHO_TEST_PG_DSN")
@@ -140,3 +140,26 @@ async def test_the_configuration_kinds_run_from_the_row_to_the_tables(pool, monk
     }
     assert holder.roles == []
     settings.invalidate_all()
+
+
+async def test_only_finished_rows_older_than_thirty_days_are_pruned(pool):
+    async def row(scope, status, days):
+        return await pool.fetchval(
+            f"INSERT INTO dashboard_actions ({scope}, kind, status, created_at, updated_at) "
+            "VALUES (1, 'k', $1, now() - INTERVAL '90 days', now() - $2 * INTERVAL '1 day') "
+            "RETURNING id",
+            status,
+            days,
+        )
+
+    for scope in ("guild_id", "user_id"):
+        for status in ("done", "failed"):
+            await row(scope, status, 31)
+    kept = {
+        await row(scope, status, days)
+        for scope in ("guild_id", "user_id")
+        for status, days in (("done", 29), ("failed", 29), ("pending", 31), ("running", 31))
+    }
+
+    assert await retention.prune_finished_actions(pool) == 4
+    assert {r["id"] for r in await pool.fetch("SELECT id FROM dashboard_actions")} == kept

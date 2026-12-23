@@ -17,7 +17,7 @@ def _stub_user_prunes(monkeypatch):
         return 0
 
     monkeypatch.setattr(
-        retention_cog.retention, "prune_user_scoped_actions", _none
+        retention_cog.retention, "prune_finished_actions", _none
     )
     monkeypatch.setattr(
         retention_cog.retention, "prune_expired_export_slots", _none
@@ -254,7 +254,7 @@ async def test_avatar_cleanup_stops_after_short_batch(monkeypatch):
         "guilds": 0,
         "avatar_rows": 253,
         "avatar_bytes": 1020,
-        "user_actions": 0,
+        "finished_actions": 0,
         "export_slots": 0,
         "presence_rows": 0,
         "audit_rows": 0,
@@ -263,10 +263,10 @@ async def test_avatar_cleanup_stops_after_short_batch(monkeypatch):
     }
 
 
-async def test_the_pass_prunes_the_rows_no_guild_purge_can_reach(monkeypatch):
-    """Terminal user-scoped queue rows and elapsed export slots are keyed by
-    user alone, so the guild purge above is blind to them by construction. This
-    daily pass is the only thing that bounds them - it must actually run them."""
+async def test_the_pass_prunes_the_rows_the_guild_purge_leaves(monkeypatch):
+    """Finished queue rows and elapsed export slots outlive the guild purge above:
+    it is blind to rows keyed by user alone, and never runs for a guild that
+    stays. This daily pass is what bounds them - it must actually run them."""
     pruned = []
 
     async def claim(_pool):
@@ -302,7 +302,7 @@ async def test_the_pass_prunes_the_rows_no_guild_purge_can_reach(monkeypatch):
         retention_cog.retention, "prune_avatar_history_batch", prune
     )
     monkeypatch.setattr(
-        retention_cog.retention, "prune_user_scoped_actions", prune_actions
+        retention_cog.retention, "prune_finished_actions", prune_actions
     )
     monkeypatch.setattr(
         retention_cog.retention, "prune_expired_export_slots", prune_slots
@@ -325,13 +325,13 @@ async def test_the_pass_prunes_the_rows_no_guild_purge_can_reach(monkeypatch):
     result = await _cog(bot).run_once()
 
     assert pruned == ["actions", "slots", "presence", "audit"]
-    assert result["user_actions"] == 4
+    assert result["finished_actions"] == 4
     assert result["export_slots"] == 9
     # The presence aggregates ride this same pass: keyed by user alone like the
-    # other two, and the feature's own 30-day rule only ever fired for a member
+    # export slots, and the feature's own 30-day rule only ever fired for a member
     # who was still being seen - so this is what bounds the ones who stopped.
     assert result["presence_rows"] == 6
-    # The dashboard journal is the odd one out on this tick: it IS guild-scoped,
+    # The dashboard journal is guild-scoped,
     # so the purge covers a departure - but only a departure. A guild that never
     # leaves keeps every row for ever without this, since the bot never writes
     # that table and nothing else ages it out.

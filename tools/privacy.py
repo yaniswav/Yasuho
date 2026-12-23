@@ -493,8 +493,8 @@ async def collect_user_export(pool, user_id):
     # The dashboard -> bot queue, USER-scoped rows ONLY (WHERE user_id, never
     # WHERE id): "you asked for this, at this time, and here is how it ended".
     # Guild-scoped rows of the same table belong to the guild, are gated by
-    # manage-guild and die with it (tools/retention.GUILD_DELETE_QUERIES); they
-    # are none of this user's business and the predicate cannot reach them (a
+    # manage-guild, and go after 30 days or with it (tools/retention); PRIVACY.md
+    # says they are not in this export, and the predicate cannot reach them (a
     # guild row carries user_id NULL). ``payload`` is deliberately not selected:
     # it is written by the dashboard, is empty for every user kind today, and
     # would be the one field able to carry something that is not this user's.

@@ -1169,7 +1169,7 @@ async def test_the_export_carries_the_users_own_queue_rows():
     query = next(q for q in pool.queries if "FROM dashboard_actions" in q)
     # Scoped by USER: never by id (that would be somebody else's row), and never
     # the guild rows of the same table (they belong to the guild, are gated by
-    # manage-guild, and die with it).
+    # manage-guild, and go after 30 days or with it).
     assert "WHERE user_id = $1" in query
     assert "guild_id" not in query
     # The dashboard-written payload is deliberately not exported.

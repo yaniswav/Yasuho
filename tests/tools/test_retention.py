@@ -385,21 +385,21 @@ class _PrunePool:
         return self.status
 
 
-async def test_terminal_user_scoped_queue_rows_are_aged_out():
-    """Nothing else deletes them: the guild purge cannot see a row with
-    ``guild_id NULL``, and the user has no delete surface for the queue. Without
-    this prune, "so-and-so exported their data on this date" is kept for ever."""
+async def test_finished_queue_rows_are_aged_out():
+    """Nothing else deletes them while the guild stays: without this prune, "so-and-so
+    exported their data on this date" and the text of a refused announcement are
+    kept for ever."""
     pool = _PrunePool()
 
-    deleted = await retention.prune_user_scoped_actions(pool)
+    deleted = await retention.prune_finished_actions(pool)
 
     assert deleted == 3
     query, args = pool.calls[0]
-    assert args == (retention.USER_ACTION_AUDIT_DAYS,)
+    assert args == (retention.ACTION_AUDIT_DAYS,)
     assert "DELETE FROM dashboard_actions" in query
-    # The user rows ONLY: a guild row is the guild's, and dies with it.
-    assert "user_id IS NOT NULL" in query
-    # ... and only the TERMINAL ones: a pending/running row is live work that the
+    # Both scopes: a guild that stays would keep its own rows for ever.
+    assert "user_id" not in query and "guild_id" not in query
+    # Only the TERMINAL ones: a pending/running row is live work that the
     # queue's own boot reconciliation resolves.
     assert "status IN ('done', 'failed')" in query
     # Aged on the terminal write, not on the request time.

@@ -294,8 +294,11 @@ dashboard all stay in France.
   off your profile, and a whole aggregate nothing has added to for 30 days is
   emptied by the daily cleanup - so the 30 days is what we keep, not only what
   we show. Opting out deletes it immediately and entirely.
-- Dashboard request logs (your own actions on the web dashboard): 30 days after
-  completion.
+- Dashboard request logs (your own actions on the web dashboard, and the ones
+  you ask Yasuho to carry out in a server you manage): 30 days after completion.
+  If a scheduled announcement you wrote there is refused, its text stays in that
+  log for the same 30 days so the form can be filled in again. Requests made for
+  a server belong to that server and are not in your personal export.
 - Dashboard change log (server configuration changes made on the web
   dashboard): 90 days, and purged in full when the bot is removed from the
   server.
