@@ -33,9 +33,13 @@ from tools.i18n import N_
 # spread of individual tracks, so the top few already span the genre.
 TRACKS_PER_GENRE = 7
 
-# How long (seconds) a pending "join a voice channel" watch stays live. Doubles
-# as the join card's own view timeout so the card and its watch expire together.
+# How long (seconds) a pending "join a voice channel" watch stays live. Nothing
+# edits the card when it ends, so a card with a song shows this deadline itself.
 WATCH_TTL = 300.0
+
+# How long (seconds) a kept song waits after its member joined voice, before the
+# bot follows them.
+VOICE_SETTLE = 2.5
 
 
 # ---------------------------------------------------------------------------
@@ -537,6 +541,14 @@ class PlayedTracks:
         return len(self._ids)
 
 
+class KeptSong(typing.NamedTuple):
+    """A ``/play <query>`` typed out of voice, kept until its member joins."""
+
+    query: str
+    title: str  # how the card names it: untrusted text
+    home: typing.Any  # the text channel it was typed in
+
+
 class PendingVoiceWatches:
     """Bounded, self-pruning map of open "join a voice channel" cards.
 
@@ -549,9 +561,10 @@ class PendingVoiceWatches:
     discipline as :class:`tools.cooldowns.Cooldowns`.
 
     In-memory only: a restart forgets every pending watch. That is acceptable -
-    the orphaned card simply times out on its own view timeout, and the user can
-    re-run /play. Times default to ``time.monotonic()`` so a wall-clock change
-    cannot skew a window; callers may inject ``now`` (used by the tests).
+    the orphaned card simply stays as it is (one with a song shows its deadline),
+    and the user can re-run /play. Times default to ``time.monotonic()`` so a
+    wall-clock change cannot skew a window; callers may inject ``now`` (used by
+    the tests).
     """
 
     def __init__(self, ttl: float = WATCH_TTL, *, sweep_at: int = 256) -> None:

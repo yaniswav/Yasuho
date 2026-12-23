@@ -28,6 +28,10 @@ NODE = "node"
 # cogs/system/ops_alerts.py that found no connected node.
 THRESHOLDS = {VOICE: 2, TRACKS: 3, NODE: 5}
 
+# Why a server keeps the bot out of a voice channel, see join_refusal.
+ACCESS = "access"
+FULL = "full"
+
 # How long a playing track may report the same position before it is silent.
 SILENT_AFTER = 30.0  # seconds
 
@@ -149,29 +153,37 @@ class MusicHealth:
 health = MusicHealth()
 
 
-def _server_refused(channel):
-    """Whether the server itself keeps the bot out of this voice channel."""
-    me = channel.guild.me
-    perms = channel.permissions_for(me)
+def join_refusal(channel, who=None, *, ahead=0):
+    """Why the server keeps ``who`` out of this voice channel, None if it does not.
+
+    ``who`` is the bot by default, and ``ahead`` is how many people will take a
+    place there before them. Raises when the member or its permissions cannot be
+    read: each caller decides what an unknown answer means.
+    """
+    if who is None:
+        who = channel.guild.me
+    perms = channel.permissions_for(who)
     if not (perms.view_channel and perms.connect):
-        return True
+        return ACCESS
     # A half-finished join can still list the bot itself as an occupant.
-    others = sum(1 for user_id in channel.voice_states if user_id != me.id)
-    return bool(
+    others = sum(1 for user_id in channel.voice_states if user_id != who.id)
+    if (
         channel.user_limit
-        and others >= channel.user_limit
+        and others + ahead >= channel.user_limit
         and not perms.move_members
-    )
+    ):
+        return FULL
+    return None
 
 
 def record_connect_failure(channel):
     """Count a voice connect that timed out, unless the server refused it.
 
-    Called while the caller's own exception is propagating, so it never raises.
+    Called while the caller is handling that failure, so it never raises.
     """
     try:
         try:
-            refused = _server_refused(channel)
+            refused = join_refusal(channel) is not None
         except Exception:
             log.debug("could not read the voice channel's limits", exc_info=True)
             refused = False

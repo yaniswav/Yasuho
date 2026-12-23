@@ -763,23 +763,35 @@ async def test_music_card_speaks_the_clickers_locale(monkeypatch):
 
 
 @pytest.mark.parametrize("path", ["genre", "search"])
-async def test_a_voice_timeout_from_the_private_card_still_answers(path, monkeypatch):
-    # sonolink's connect timeout is a bare ConnectionError that connect_player
-    # re-raises; the REAL cog methods run here, from the card the button opened.
+@pytest.mark.parametrize(
+    "error, answer",
+    [
+        (ConnectionError("exceeded the 30.00 seconds timeout"), "problem is on my side"),
+        (ValueError("a bug"), "Something went wrong"),
+    ],
+)
+async def test_a_failed_join_from_the_private_card_still_answers(
+    path, error, answer, monkeypatch
+):
+    # sonolink's connect timeout is a bare ConnectionError; the REAL cog methods
+    # and connect_player run here, from the card the button opened.
     from cogs.music import music as music_module
     from cogs.music import views as music_views
+    from tools import music_health
 
     inter = _music_click()
     await _press_music(inter)
     card = _only_card(inter)
 
-    async def connect_player(_channel):
-        raise ConnectionError("Connecting exceeded the 10.00 seconds timeout")
+    async def connect(cls=None):
+        raise error
 
     async def guard(_ctx, _query):
         return True
 
-    monkeypatch.setattr(music_module, "connect_player", connect_player)
+    monkeypatch.setattr(
+        music_health, "health", music_health.MusicHealth()
+    )
     monkeypatch.setattr(music_module.discord, "Member", types.SimpleNamespace)
     cog = card.cog
     cog._nodes_available = lambda: True
@@ -789,6 +801,7 @@ async def test_a_voice_timeout_from_the_private_card_still_answers(path, monkeyp
 
     pick = _music_click()
     pick.channel = _channel("general")
+    pick.user.voice.channel.connect = connect
     if path == "genre":
         select = next(
             c for c in card.walk_children() if isinstance(c, music_views._GenreSelect)
@@ -800,8 +813,10 @@ async def test_a_voice_timeout_from_the_private_card_still_answers(path, monkeyp
         modal.query_field._value = "a song"
         await modal.on_submit(pick)
 
+    # A visible "thinking" state, which this one followup then fills.
+    assert pick.deferred == [{"ephemeral": True, "thinking": True}]
     (text, kwargs), = pick.followups
-    assert "Something went wrong" in text and kwargs["ephemeral"] is True
+    assert answer in text and kwargs["ephemeral"] is True
 
 
 def test_onboarding_module_has_no_fstring_prose():

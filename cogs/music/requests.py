@@ -384,7 +384,8 @@ class RequestPanelMixin:
             )
             return
         _REQUEST_DEBOUNCE.touch(interaction.user.id)
-        await interaction.response.defer(ephemeral=True)
+        # thinking: a plain defer shows nothing here. _play_query always answers.
+        await interaction.response.defer(ephemeral=True, thinking=True)
         from cogs.music.views import _ModalPlayContext
 
         ctx = _ModalPlayContext(interaction)

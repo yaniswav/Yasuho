@@ -399,6 +399,7 @@ def test_cog_registers_and_unregisters_the_dynamic_item():
     c._idle_check = types.SimpleNamespace(cancel=lambda: None)
     c.lyrics_sessions = types.SimpleNamespace(shutdown=lambda: None)
     c.track_failures = types.SimpleNamespace(shutdown=lambda: None)
+    c._kept_song_tasks = set()
     music_mod.Music.cog_unload(c)
     assert removed == [requests.RequestButton]
 
@@ -416,7 +417,7 @@ async def test_submit_defers_then_runs_play_for_that_member(cog, monkeypatch):
     guild = types.SimpleNamespace(voice_client=player)
     it = _interaction(guild, 10, uid=321)
     await cog.submit_request(it, "  lofi beats  ")
-    assert calls == [(321, home, "lofi beats", {"ephemeral": True})]
+    assert calls == [(321, home, "lofi beats", {"ephemeral": True, "thinking": True})]
 
 
 async def test_submit_without_a_session_keeps_the_panel_channel(cog):

@@ -39,6 +39,7 @@ from cogs.music.player import (
     claim_home,
     connect_player,
     home_is_free,
+    join_refusal,
     resolve_voice_channel,  # noqa: F401
     seed_needs_youtube_resolution,  # noqa: F401
     youtube_seed_query,  # noqa: F401
@@ -60,7 +61,7 @@ from cogs.music.playlists_shared import (
 # namespace so the test suite (which references them as cogs.music.music.<name>)
 # and every runtime consumer keep working with no edit.
 from cogs.music.requests import RequestButton, RequestPanelMixin
-from tools import i18n, music_state, premium, premium_upsell, settings
+from tools import i18n, music_health, music_state, premium, premium_upsell, settings
 from tools.i18n import N_, _, ngettext
 from tools.premium import resolve_guild_limits
 from tools.premium_archive import ArchivalResult
@@ -1084,14 +1085,17 @@ def joinable_voice_channels(
 ) -> typing.List[discord.VoiceChannel]:
     """Return up to ``limit`` of ``guild``'s voice channels ``member`` may join.
 
-    Honours each channel's view + connect permissions so the join card never
-    lists a room the member cannot actually enter. Ordered by channel position
+    Honours each channel's permissions and user limit so the join card never
+    lists a room the member cannot actually enter, nor one the bot could not
+    follow them into (they take a place first). Ordered by channel position
     (``guild.voice_channels`` is already position-sorted).
     """
     channels: typing.List[discord.VoiceChannel] = []
     for channel in guild.voice_channels:
-        perms = channel.permissions_for(member)
-        if perms.view_channel and perms.connect:
+        if (
+            music_health.join_refusal(channel, member) is None
+            and join_refusal(channel, ahead=1) is None
+        ):
             channels.append(channel)
             if len(channels) >= limit:
                 break
@@ -1242,11 +1246,13 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Bounded, in-memory map of open "join a voice channel" cards awaiting the
         # invoker to join voice, so on_voice_state_update can swap each into the
         # vibe card exactly once. Lost on restart by design (the orphan card just
-        # times out on its own view timeout).
+        # stays as it is).
         self._pending_watches = vibes.PendingVoiceWatches()
         # Strong refs to in-flight radio-refill tasks so they are not garbage
         # collected mid-await; each removes itself on completion.
         self._refill_tasks: typing.Set[asyncio.Task] = set()
+        # The same for the songs starting because their member joined voice.
+        self._kept_song_tasks: typing.Set[asyncio.Task] = set()
         # The chantier's shared quota registry (effects rate limit + the process-
         # wide filtered-players ceiling; lyrics/vote-skip lots read it too). One
         # instance per cog so its counters and bounded maps live for the process.
@@ -1295,6 +1301,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         self._idle_check.cancel()
         self.lyrics_sessions.shutdown()
         self.track_failures.shutdown()
+        for task in list(self._kept_song_tasks):
+            task.cancel()
 
     def _client(self) -> typing.Optional[sonolink.Client]:
         return getattr(self.bot, "sl_client", None)
@@ -3342,26 +3350,17 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 return
         channel_id = channel.id
         # discord.py joins over the GATEWAY (change_voice_state), which never
-        # answers "forbidden": a missing Connect just times out 10 s later, so
-        # the Forbidden branch below can never see this case. Ask first.
+        # answers "forbidden", so the Forbidden branch below can never see a
+        # missing Connect. Ask first: it is the one refusal that turns 24/7 off.
         if not _bot_can_join(guild, channel):
             await self._turn_off_247(guild_id, reason="no-permission")
             return
         try:
             player = await connect_player(channel)
-        except ConnectionError:
-            # sonolink's own connect timeout (handlers/_lifecycle.py raises a
-            # bare ConnectionError). Not this guild's fault either; retried on
-            # the next trigger like a refusal.
-            log.warning(
-                "24/7 bare join timed out for guild %s", guild_id, exc_info=True
-            )
-            return
         except VoiceConnectFailed:
-            # No Lavalink node ready yet, or Discord refused the connect for
-            # a reason that already comes back worded for a human - neither
-            # is this guild's fault. Leave 24/7 configured; the next
-            # reconnect/restart trigger tries again.
+            # No Lavalink node ready yet, a timeout, a full channel...: nothing
+            # that should turn 24/7 off, and connect_player has logged it. The
+            # next reconnect/restart trigger tries again.
             return
         except discord.Forbidden:
             await self._turn_off_247(guild_id, reason="no-permission")
@@ -3536,7 +3535,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             return
 
         await ctx.defer()
-        await self._play_query(ctx, query)
+        await self._play_query(ctx, query, keep_as=query)
 
     @music.command(name="search")
     @commands.guild_only()
@@ -3670,18 +3669,33 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             view=view, allowed_mentions=discord.AllowedMentions.none()
         )
 
-    async def _send_join_card(self, ctx: commands.Context) -> None:
-        """Post the auto-updating "join a voice channel" card and arm its watch."""
+    async def _send_join_card(
+        self, ctx: typing.Any, song: typing.Optional[vibes.KeptSong] = None
+    ) -> None:
+        """Post the auto-updating "join a voice channel" card and arm its watch.
+
+        With ``song`` the join plays it instead of opening the vibe card.
+        """
         channels = joinable_voice_channels(ctx.guild, ctx.author)
-        view = JoinVoiceCard(ctx.author.id, channels)
+        view = JoinVoiceCard(ctx.author.id, channels, song=song)
         view.message = await ctx.send(
             view=view, allowed_mentions=discord.AllowedMentions.none()
         )
         # Overwrites any earlier pending watch for this user in this guild, so only
-        # the latest join card auto-updates (the older one just times out).
+        # the latest join card auto-updates.
+        replaced = self._pending_watches.pop(ctx.guild.id, ctx.author.id)
         self._pending_watches.add(ctx.guild.id, ctx.author.id, view)
+        if replaced is not None and replaced.song is not None:
+            # It still promises a song that will not start any more.
+            await replaced.remove()
+        voice = ctx.author.voice
+        if song is not None and voice is not None and voice.channel is not None:
+            # They joined while the card was being posted, before the watch.
+            await self._fire_voice_watch(ctx.author)
 
-    async def _play_query(self, ctx, query: str) -> None:
+    async def _play_query(
+        self, ctx, query: str, *, keep_as: typing.Optional[str] = None
+    ) -> None:
         """Search for ``query`` and queue the result - the shared /play <query> body.
 
         Extracted verbatim from the play command so the vibe card's "Search for
@@ -3696,6 +3710,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         1. the SSRF check (:meth:`_guard_query`), so a URL aimed at our own host
            never reaches Lavalink - and never even causes a voice connect;
         2. the same-voice gate on an EXISTING session, below.
+
+        ``keep_as`` is for ``/play`` itself: out of voice, the query is kept under
+        that name and starts when the member joins, instead of a plain refusal.
         """
         if not self._nodes_available():
             await ctx.send(
@@ -3709,13 +3726,18 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = ctx.voice_client
         if player is None:
             if not ctx.author.voice or not ctx.author.voice.channel:
-                await ctx.send(_("You must be in a voice channel first."))
+                if keep_as is None:
+                    await ctx.send(_("You must be in a voice channel first."))
+                else:
+                    await self._send_join_card(
+                        ctx, vibes.KeptSong(query, keep_as, ctx.channel)
+                    )
                 return
             try:
                 player = await connect_player(ctx.author.voice.channel)
             except VoiceConnectFailed as exc:
-                # Both refusals (Discord said no, no Lavalink node is ready yet)
-                # come back already worded - see player.connect_player.
+                # Every refusal comes back already worded - see
+                # player.connect_player.
                 await ctx.send(exc.message)
                 return
             player.dj = ctx.author
@@ -4279,7 +4301,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             )
             return
 
-        await interaction.response.defer(ephemeral=True)
+        # thinking: a join and two searches take seconds, and a plain defer shows
+        # nothing on a component. Every path below must send a followup.
+        await interaction.response.defer(ephemeral=True, thinking=True)
 
         player = interaction.guild.voice_client
         if not isinstance(player, sonolink.Player):
@@ -4357,9 +4381,17 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         captured the invoker's locale when it was posted (see
         ``JoinVoiceCard.render_locale``); reuse it rather than resolving anything
         from scratch - this is one member's card, not a guild surface.
+
+        A card that kept a song plays it instead, in its own task: the voice
+        listener awaits this, and a join and a search can take many seconds.
         """
         view = self._pending_watches.pop(member.guild.id, member.id)
         if view is None:
+            return
+        if view.song is not None:
+            task = asyncio.create_task(self._play_kept_song(member, view))
+            self._kept_song_tasks.add(task)
+            task.add_done_callback(self._kept_song_tasks.discard)
             return
         try:
             locale_code = (
@@ -4374,6 +4406,34 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             view.stop()
         except discord.HTTPException:
             log.exception("Failed to swap the join card into the vibe card")
+
+    async def _play_kept_song(
+        self, member: discord.Member, card: "JoinVoiceCard"
+    ) -> None:
+        """Play the song a join card kept, answering on the card itself.
+
+        No ``keep_as`` here: a member who left again gets the plain refusal, never
+        another join card.
+        """
+        failed = N_("Something went wrong starting that song. Please try again.")
+        with i18n.locale(card.render_locale or i18n.DEFAULT_LOCALE):
+            try:
+                await card.show(_("Starting **{song}**...").format(song=card.title))
+                # A join-to-create room (cogs/config/rooms.py) moves the member out
+                # of the channel they just joined: go where they end up.
+                await asyncio.sleep(vibes.VOICE_SETTLE)
+                await self._play_query(
+                    _JoinCardContext(card, member), card.song.query
+                )
+            except asyncio.CancelledError:
+                # The cog is being unloaded: do not leave "Starting" for ever.
+                await card.show(_(failed))
+                raise
+            except Exception:
+                log.exception(
+                    "Failed to start a kept song in guild %s", member.guild.id
+                )
+                await card.show(_(failed))
 
     @commands.hybrid_command(name="pause")
     @commands.guild_only()
@@ -5039,8 +5099,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             try:
                 player = await connect_player(channel)
             except VoiceConnectFailed as exc:
-                # Both refusals (Discord said no, no Lavalink node is ready
-                # yet) come back already worded - see player.connect_player.
+                # Every refusal, a timeout included, comes back already worded -
+                # see player.connect_player.
                 # The setting itself stays configured; the restore/reconnect
                 # passes (or another /music alwayson enable) try again.
                 await ctx.send(
@@ -5048,27 +5108,6 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                         "24/7 is now configured for {channel}, but I could "
                         "not join yet: {reason}"
                     ).format(channel=channel.mention, reason=exc.message)
-                )
-                return
-            except ConnectionError:
-                # sonolink's own connect timeout (a bare ConnectionError, not a
-                # VoiceConnectFailed). Same answer as a refusal: the setting
-                # stays, the next restore/reconnect pass retries.
-                log.warning(
-                    "24/7 enable: voice connect timed out for guild %s",
-                    ctx.guild.id,
-                    exc_info=True,
-                )
-                await ctx.send(
-                    _(
-                        "24/7 is now configured for {channel}, but I could "
-                        "not join yet: {reason}"
-                    ).format(
-                        channel=channel.mention,
-                        reason=_(
-                            "I was unable to join your voice channel. Please try again."
-                        ),
-                    )
                 )
                 return
             except discord.Forbidden:
@@ -5923,5 +5962,6 @@ from cogs.music.views import (
     MusicController,
     QueueView,
     VibeCard,
+    _JoinCardContext,
     control_refusal,
 )

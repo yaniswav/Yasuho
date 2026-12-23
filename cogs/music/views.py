@@ -29,6 +29,7 @@ stub-sonolink dev box keeps importing this module.
 """
 
 
+import datetime
 import logging
 import time
 import typing
@@ -1352,9 +1353,9 @@ class _ModalPlayContext:
     """A minimal ``commands.Context`` stand-in for the vibe search modal.
 
     It exposes exactly the attributes :meth:`Music._play_query` reads - ``author``,
-    ``channel``, ``voice_client`` and an awaitable ``send`` - so a modal submit runs
-    the byte-identical ``/play <query>`` body without a real Context (a modal
-    submit interaction cannot build one). The modal defers ephemerally before
+    ``channel``, ``guild``, ``voice_client`` and an awaitable ``send`` - so a modal
+    submit runs the byte-identical ``/play <query>`` body without a real Context (a
+    modal submit interaction cannot build one). The modal defers ephemerally before
     handing this over, so ``send`` posts ephemeral followups and the search
     feedback stays self-contained.
     """
@@ -1363,15 +1364,38 @@ class _ModalPlayContext:
         self._interaction = interaction
         self.author = interaction.user
         self.channel = interaction.channel
+        self.guild = interaction.guild
 
     @property
     def voice_client(self) -> typing.Optional[sonolink.Player]:
-        guild = self._interaction.guild
-        return guild.voice_client if guild is not None else None
+        return self.guild.voice_client if self.guild is not None else None
 
-    async def send(self, content: typing.Optional[str] = None, **kwargs: typing.Any) -> None:
+    async def send(
+        self, content: typing.Optional[str] = None, **kwargs: typing.Any
+    ) -> typing.Optional[discord.WebhookMessage]:
         kwargs.setdefault("ephemeral", True)
-        await self._interaction.followup.send(content, **kwargs)
+        return await self._interaction.followup.send(content, **kwargs)
+
+
+class _JoinCardContext:
+    """The same stand-in for a song a :class:`JoinVoiceCard` kept.
+
+    ``send`` rewrites the card, so its member reads the outcome where they were
+    told to join.
+    """
+
+    def __init__(self, card: "JoinVoiceCard", member: discord.Member) -> None:
+        self._card = card
+        self.author = member
+        self.channel = card.song.home
+        self.guild = member.guild
+
+    @property
+    def voice_client(self) -> typing.Optional[sonolink.Player]:
+        return self.guild.voice_client
+
+    async def send(self, content: str, **_kwargs: typing.Any) -> None:
+        await self._card.show(content)
 
 
 class _GenreSelect(discord.ui.Select):
@@ -2795,7 +2819,8 @@ class _VibeSearchModal(LocaleModal):
                     _("Give me a song name or URL to add."), ephemeral=True
                 )
                 return
-            await interaction.response.defer(ephemeral=True)
+            # thinking: a plain defer shows nothing here. _play_query always answers.
+            await interaction.response.defer(ephemeral=True, thinking=True)
             await self.cog._play_query(_ModalPlayContext(interaction), query)
         except Exception:
             log.exception("Vibe search modal submit failed")
@@ -2871,12 +2896,12 @@ class VibeCard(AuthorLayoutView):
 class JoinVoiceCard(AuthorLayoutView):
     """The auto-updating "join a voice channel" welcome card.
 
-    Shown on a bare /play when the invoker is not in voice. It lists up to five
+    Shown on a /play when the invoker is not in voice. It lists up to five
     voice channels they may connect to; a cog-side voice-state watch edits this
     same message into the vibe card the instant they join (see
-    :meth:`Music._fire_voice_watch`). It carries no interactive components - the
-    author gate is inert - but it keeps AuthorLayoutView's timeout cleanup so the
-    card retires gracefully once the join window (``WATCH_TTL``) elapses.
+    :meth:`Music._fire_voice_watch`), or plays ``song``, the one they asked for.
+    It carries no interactive components, so discord.py never runs its timeout:
+    a card with a song says itself until when it waits (``WATCH_TTL``).
 
     Carries :attr:`render_locale`, the language it was posted in, because the
     message it owns outlives the command that sent it: the voice-state listener
@@ -2891,23 +2916,54 @@ class JoinVoiceCard(AuthorLayoutView):
         author_id: int,
         channels: typing.Sequence[discord.VoiceChannel],
         *,
+        song: typing.Optional[vibes.KeptSong] = None,
         timeout: float = vibes.WATCH_TTL,
     ) -> None:
         super().__init__(author_id, timeout=timeout)
+        self.song = song
         # Taken from the sending context, which is a COMMAND - so this is the
         # invoker's own language, exactly like every other reply they get.
         # Music._fire_voice_watch reads it back to build the replacement card.
         self.render_locale: typing.Optional[str] = i18n.current_locale.get()
         self._build(channels)
 
+    @property
+    def title(self) -> str:
+        """The kept song's name, safe to show: somebody typed it."""
+        return safetext.public_echo(self.song.title, links=False)
+
+    async def show(self, text: str) -> None:
+        """Replace the whole card with ``text``. Never raises: the song plays on."""
+        self.clear_items()
+        container = discord.ui.Container(accent_colour=random_colour())
+        container.add_item(discord.ui.TextDisplay(text))
+        self.add_item(container)
+        try:
+            await self.message.edit(
+                view=self, allowed_mentions=discord.AllowedMentions.none()
+            )
+        except Exception:
+            log.warning("Could not update a join card", exc_info=True)
+
+    async def remove(self) -> None:
+        """Delete the card's message, best-effort."""
+        try:
+            await self.message.delete()
+        except discord.HTTPException:
+            log.debug("Could not delete a join card", exc_info=True)
+
     def _build(self, channels: typing.Sequence[discord.VoiceChannel]) -> None:
         container = discord.ui.Container(accent_colour=random_colour())
         container.add_item(discord.ui.TextDisplay(_("## 👋 Welcome")))
-        container.add_item(
-            discord.ui.TextDisplay(
-                _("I'm all set to bring the music - let's get you into a room first.")
-            )
-        )
+        if self.song is None:
+            intro = _("I'm all set to bring the music - let's get you into a room first.")
+        else:
+            until = discord.utils.utcnow() + datetime.timedelta(seconds=vibes.WATCH_TTL)
+            intro = _(
+                "**{song}** will start when you join a voice channel. I will wait "
+                "until {time}."
+            ).format(song=self.title, time=discord.utils.format_dt(until, "t"))
+        container.add_item(discord.ui.TextDisplay(intro))
         container.add_item(discord.ui.Separator())
         if channels:
             lines = [_("To get started, join a voice channel:")]
@@ -2916,7 +2972,7 @@ class JoinVoiceCard(AuthorLayoutView):
         else:
             container.add_item(
                 discord.ui.TextDisplay(
-                    _("I couldn't find a voice channel here that you can join.")
+                    _("I couldn't find a voice channel here that we can both join.")
                 )
             )
         container.add_item(

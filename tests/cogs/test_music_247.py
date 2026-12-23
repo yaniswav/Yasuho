@@ -2149,21 +2149,52 @@ async def test_bare_join_proceeds_when_the_bot_can_connect(fake_pool, monkeypatc
     assert c.always_on.is_enabled(1)
 
 
-async def test_bare_join_keeps_247_on_a_connect_timeout(fake_pool, monkeypatch):
+async def _join_times_out(cls=None):
+    raise ConnectionError("Connecting exceeded the 30.00 seconds timeout")
+
+
+async def test_bare_join_keeps_247_on_a_connect_timeout(fake_pool):
     bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
     c = _make_cog(bot)
     await c.always_on.enable(fake_pool, 1, 10)
     channel = _RealVoiceChannel(10)
+    channel.connect = _join_times_out
     guild = _FakeGuild(1, channels={10: channel})
     bot._guilds = {1: guild}
 
-    async def _timeout(_channel):
-        raise ConnectionError("Connecting exceeded the 10.00 seconds timeout")
-
-    monkeypatch.setattr(music_mod, "connect_player", _timeout)
-
     await c._bare_join_247(1)  # must not raise
 
+    assert c.always_on.is_enabled(1)
+
+
+@pytest.mark.parametrize("cause", ["full", "no-speak"])
+async def test_only_a_missing_connect_turns_247_off(fake_pool, cause):
+    # connect_player refuses these two at once, but they are not a reason to
+    # forget the setting: the next pass tries again.
+    bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
+    c = _make_cog(bot)
+    await c.always_on.enable(fake_pool, 1, 10)
+    channel = _RealVoiceChannel(10)
+    perms = types.SimpleNamespace(
+        view_channel=True, connect=True, move_members=False, speak=cause == "full"
+    )
+    channel.permissions_for = lambda _member: perms
+    channel.user_limit = 1 if cause == "full" else 0
+    guild = _FakeGuild(1, channels={10: channel})
+    guild.me = types.SimpleNamespace(id=7)
+    guild._voice_states = {5: types.SimpleNamespace(channel=channel)}
+    channel.guild = guild
+    bot._guilds = {1: guild}
+    tried = []
+
+    async def _connect(cls=None):
+        tried.append(cls)
+
+    channel.connect = _connect
+
+    await c._bare_join_247(1)
+
+    assert tried == []
     assert c.always_on.is_enabled(1)
 
 
@@ -2193,25 +2224,20 @@ async def test_enable_refuses_without_connect_and_stores_nothing(
     )
 
 
-async def test_enable_answers_a_connect_timeout_and_keeps_the_setting(
-    fake_pool, monkeypatch
-):
+async def test_enable_answers_a_connect_timeout_and_keeps_the_setting(fake_pool):
     bot = _FakeBot(pool=fake_pool, premium_resolver=_StubPremium(True))
     bot.voice_clients = []
     c = _make_cog(bot)
     guild = _FakeGuild(1)
     ctx = _FakeCtx(guild)
     channel = _RealVoiceChannel(10, guild=guild)
-
-    async def _timeout(_channel):
-        raise ConnectionError("Connecting exceeded the 10.00 seconds timeout")
-
-    monkeypatch.setattr(music_mod, "connect_player", _timeout)
+    channel.connect = _join_times_out
 
     await music_mod.Music.alwayson_enable.callback(c, ctx, channel)
 
     assert c.always_on.is_enabled(1)
     assert "could not join yet" in ctx.last_text()
+    assert "problem is on my side" in ctx.last_text()
 
 
 async def _run_disconnect(c, guild, monkeypatch):

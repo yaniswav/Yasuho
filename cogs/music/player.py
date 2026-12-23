@@ -10,7 +10,9 @@ acyclic - music.py imports from here.
 """
 
 
+import asyncio
 import logging
+import time
 import typing
 
 import discord
@@ -20,7 +22,7 @@ from sonolink.rest.enums import TrackSourceType
 
 from cogs.music import stage, vibes
 from tools import music_health
-from tools.i18n import _
+from tools.i18n import N_, _
 
 # sonolink's autoplay builds its discovery query from the seed track's raw
 # identifier, which only resolves for a YouTube seed (see
@@ -267,6 +269,43 @@ class VoiceConnectFailed(Exception):
         self.message = message
 
 
+NO_SPEAK = "no-speak"
+
+_REFUSALS = {
+    music_health.ACCESS: N_(
+        "I can't join {channel}: I need the View Channel and Connect permissions "
+        "there."
+    ),
+    music_health.FULL: N_(
+        "I can't join {channel}: it is full. Make room for me, or give me the "
+        "Move Members permission there."
+    ),
+    NO_SPEAK: N_("I can't play in {channel}: I need the Speak permission there."),
+}
+
+
+def join_refusal(channel: typing.Any, *, ahead: int = 0) -> typing.Optional[str]:
+    """Why the bot could not play in ``channel`` (a key of ``_REFUSALS``), or None.
+
+    ``ahead`` is how many people will join before it.
+    A join goes over the gateway, which never answers "forbidden": it only times
+    out. What cannot be read is no refusal, the join itself then decides.
+    """
+    try:
+        refusal = music_health.join_refusal(channel, ahead=ahead)
+        # A Stage has its own way to speak, see cogs/music/stage.py.
+        if (
+            refusal is None
+            and not isinstance(channel, discord.StageChannel)
+            and not channel.permissions_for(channel.guild.me).speak
+        ):
+            refusal = NO_SPEAK
+    except Exception:
+        log.debug("Could not read whether a voice channel is open", exc_info=True)
+        return None
+    return refusal
+
+
 async def connect_player(channel: typing.Any) -> "Player":
     """``channel.connect(cls=Player)`` - the ONE seam every session is born at.
 
@@ -288,10 +327,28 @@ async def connect_player(channel: typing.Any) -> "Player":
     ``/music search``, the server-playlist and favourites play paths, the cold
     restore - answers the same way, and a future entry point inherits it by
     calling this function instead of ``channel.connect``.
+
+    A join the server would refuse is not even tried (:func:`join_refusal`), and
+    one that times out is answered the same way.
     """
 
+    channel_id = getattr(channel, "id", None)
+    guild_id = getattr(getattr(channel, "guild", None), "id", None)
+    refusal = join_refusal(channel)
+    if refusal is not None:
+        log.info(
+            "Voice join not tried in channel %s of guild %s: %s",
+            channel_id,
+            guild_id,
+            refusal,
+        )
+        raise VoiceConnectFailed(
+            _(_REFUSALS[refusal]).format(channel=channel.mention)
+        )
+
+    started = time.monotonic()
     try:
-        return await channel.connect(cls=Player)
+        player = await channel.connect(cls=Player)
     except discord.ClientException as exc:
         log.exception("Failed to connect to the voice channel")
         raise VoiceConnectFailed(
@@ -307,11 +364,35 @@ async def connect_player(channel: typing.Any) -> "Player":
         raise VoiceConnectFailed(
             _("I am still starting up - try again in a moment.")
         ) from exc
-    except ConnectionError:
-        # The voice handshake timed out. Callers still see it as is; it is only
-        # counted, so the owner hears about it (cogs/system/ops_alerts.py).
+    except ConnectionError as exc:
+        # sonolink reports a cancelled join with this same error: give the
+        # cancel back to whoever asked for it.
+        task = asyncio.current_task()
+        if task is not None and task.cancelling():
+            raise asyncio.CancelledError from exc
+        # The voice handshake timed out, and sonolink has cleaned up. Counted, so
+        # the owner hears about it (cogs/system/ops_alerts.py).
+        log.exception(
+            "Voice join failed after %.1f s in channel %s of guild %s",
+            time.monotonic() - started,
+            channel_id,
+            guild_id,
+        )
         music_health.record_connect_failure(channel)
-        raise
+        raise VoiceConnectFailed(
+            _(
+                "I could not connect to the voice channel. The problem is on my "
+                "side - please try again in a few minutes."
+            )
+        ) from exc
+    # Real numbers, to lower discord.py's 30 s timeout with one day.
+    log.info(
+        "Joined voice channel %s of guild %s in %.2f s",
+        channel_id,
+        guild_id,
+        time.monotonic() - started,
+    )
+    return player
 
 
 def _first_track(

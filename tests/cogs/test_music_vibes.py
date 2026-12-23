@@ -20,6 +20,8 @@ read-only property, so it cannot be hand-built), mirroring test_music_helpers.
 
 import types
 
+import pytest
+
 from cogs.music import music, vibes
 
 # Punctuation the project forbids everywhere (em dash, en dash, fancy ellipsis).
@@ -255,12 +257,19 @@ def test_watch_sweep_bounds_the_map():
 # ---------------------------------------------------------------------------
 
 
-def _perm(view=True, connect=True):
-    return types.SimpleNamespace(view_channel=view, connect=connect)
+def _perm(view=True, connect=True, move_members=False):
+    return types.SimpleNamespace(
+        view_channel=view, connect=connect, move_members=move_members
+    )
 
 
 def _voice_channel(name, perm):
-    return types.SimpleNamespace(name=name, permissions_for=lambda _m, _p=perm: _p)
+    return types.SimpleNamespace(
+        name=name,
+        user_limit=0,
+        voice_states={},
+        permissions_for=lambda _m, _p=perm: _p,
+    )
 
 
 def _guild(channels):
@@ -985,3 +994,55 @@ def test_format_clock_over_an_hour_shows_hours():
 
 def test_format_clock_negative_floors_to_zero():
     assert music.format_clock(-5_000) == "00:00"
+
+
+def _limited_room(name="", *, limit=0, occupants=(), member=None, **bot):
+    """A room where the bot (id 7) and the member have their own permissions."""
+    me = types.SimpleNamespace(id=7)
+    bot = {
+        "view_channel": True, "connect": True, "speak": True, "move_members": False,
+    } | bot
+    return types.SimpleNamespace(
+        name=name,
+        guild=types.SimpleNamespace(me=me),
+        user_limit=limit,
+        voice_states=dict.fromkeys(occupants),
+        permissions_for=lambda who: (
+            types.SimpleNamespace(**bot) if who is me else member or _perm()
+        ),
+    )
+
+
+def test_joinable_channels_skips_a_room_the_bot_cannot_follow_into():
+    ok = _limited_room("ok")
+    rooms = [
+        _limited_room("no connect", connect=False),
+        _limited_room("no speak", speak=False),
+        ok,
+    ]
+    member = types.SimpleNamespace(id=1)
+    assert music.joinable_voice_channels(_guild(rooms), member) == [ok]
+
+
+@pytest.mark.parametrize(
+    "occupants, member_moves, bot_moves, listed",
+    [
+        ((3,), False, False, True),  # limit 3: a place for each
+        ((3, 4), False, False, False),  # the member takes the last one
+        ((3, 4), True, False, False),
+        ((3, 4), False, True, True),
+        ((3, 4, 5), False, True, False),  # the member cannot get in
+        ((3, 4, 5), True, True, True),
+    ],
+)
+def test_joinable_channels_needs_a_place_for_the_member_and_the_bot(
+    occupants, member_moves, bot_moves, listed
+):
+    room = _limited_room(
+        limit=3,
+        occupants=occupants,
+        member=_perm(move_members=member_moves),
+        move_members=bot_moves,
+    )
+    member = types.SimpleNamespace(id=1)
+    assert bool(music.joinable_voice_channels(_guild([room]), member)) is listed

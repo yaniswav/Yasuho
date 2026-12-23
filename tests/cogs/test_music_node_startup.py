@@ -21,6 +21,8 @@ entry points that inherit it, and that no future entry point can call
 """
 
 import ast
+import asyncio
+import logging
 import pathlib
 import types
 
@@ -109,10 +111,13 @@ async def test_an_unrelated_failure_is_not_swallowed():
 def _timed_out_channel(**perms):
     """A channel whose handshake times out the way sonolink reports it."""
 
-    perms = {"view_channel": True, "connect": True, "move_members": False} | perms
-    channel = _Channel(error=ConnectionError("exceeded the 10.00 seconds timeout"))
-    channel.guild = types.SimpleNamespace(me=types.SimpleNamespace(id=7))
+    perms = {
+        "view_channel": True, "connect": True, "move_members": False, "speak": True,
+    } | perms
+    channel = _Channel(error=ConnectionError("exceeded the 30.00 seconds timeout"))
+    channel.guild = types.SimpleNamespace(id=3, me=types.SimpleNamespace(id=7))
     channel.permissions_for = lambda me: types.SimpleNamespace(**perms)
+    channel.mention = "<#44>"
     channel.user_limit = 2
     channel.voice_states = {1: None}
     return channel
@@ -125,24 +130,107 @@ def health(monkeypatch):
     return fresh
 
 
-async def test_a_voice_timeout_is_counted_and_reaches_the_caller_as_is(health):
+async def test_a_voice_timeout_is_counted_logged_and_explained(health, caplog):
     channel = _timed_out_channel()
 
-    with pytest.raises(ConnectionError) as caught:
+    with pytest.raises(player_module.VoiceConnectFailed) as caught:
         await player_module.connect_player(channel)
 
-    assert caught.value is channel.error
+    assert caught.value.__cause__ is channel.error
+    assert "problem is on my side" in caught.value.message
+    assert "in a few minutes" in caught.value.message
     assert health.failures(music_health.VOICE) == 1
+    (record,) = [r for r in caplog.records if r.name == player_module.__name__]
+    assert record.levelno == logging.ERROR and record.exc_info[1] is channel.error
 
 
-async def test_a_timeout_the_server_caused_is_not_counted(health):
-    full = _timed_out_channel()
-    full.voice_states = {1: None, 2: None}
+@pytest.mark.parametrize(
+    "perms, members, needed",
+    [
+        ({"view_channel": False}, (), "Connect"),
+        ({"connect": False}, (), "Connect"),
+        ({}, (1, 2), "full"),
+        ({"speak": False}, (), "Speak"),
+    ],
+)
+async def test_a_join_that_cannot_work_is_refused_without_trying(
+    health, perms, members, needed
+):
+    channel = _timed_out_channel(**perms)
+    channel.voice_states = dict.fromkeys(members)
 
-    for channel in (full, _timed_out_channel(connect=False)):
-        with pytest.raises(ConnectionError):
-            await player_module.connect_player(channel)
+    with pytest.raises(player_module.VoiceConnectFailed) as caught:
+        await player_module.connect_player(channel)
 
+    assert channel.calls == 0
+    assert needed in caught.value.message and "<#44>" in caught.value.message
+    assert health.failures(music_health.VOICE) == 0
+
+
+async def test_a_full_channel_opens_with_move_members():
+    channel = _timed_out_channel(move_members=True)
+    channel.voice_states = {1: None, 2: None}
+    channel.error = None
+
+    await player_module.connect_player(channel)
+
+    assert channel.calls == 1
+
+
+async def test_a_stage_is_joined_without_speak(monkeypatch):
+    # The bot asks to speak once inside (cogs/music/stage.py).
+    channel = _timed_out_channel(speak=False)
+    channel.error = None
+    monkeypatch.setattr(player_module.discord, "StageChannel", _Channel)
+
+    await player_module.connect_player(channel)
+
+    assert channel.calls == 1
+
+
+async def test_permissions_that_cannot_be_read_never_refuse():
+    unknown_me = _timed_out_channel()
+    unknown_me.guild.me = None
+
+    def broken(_me):
+        raise AttributeError("no roles")
+
+    broken_perms = _timed_out_channel()
+    broken_perms.permissions_for = broken
+    for channel in (unknown_me, broken_perms):
+        channel.error = None
+        await player_module.connect_player(channel)
+        assert channel.calls == 1
+
+
+async def test_a_join_logs_how_long_it_took(caplog):
+    caplog.set_level(logging.INFO, logger=player_module.__name__)
+
+    await player_module.connect_player(_Channel(player=object()))
+
+    assert any("Joined voice channel" in r.getMessage() for r in caplog.records)
+
+
+async def test_a_cancelled_join_stays_a_cancel(health):
+    """sonolink turns the cancel into its timeout error: nobody's failure."""
+
+    channel = _timed_out_channel()
+    waiting = asyncio.Event()
+
+    async def connect(cls=None):
+        waiting.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            raise channel.error from None
+
+    channel.connect = connect
+    task = asyncio.create_task(player_module.connect_player(channel))
+    await waiting.wait()
+    task.cancel()
+
+    with pytest.raises(asyncio.CancelledError):
+        await task
     assert health.failures(music_health.VOICE) == 0
 
 
@@ -158,10 +246,10 @@ async def test_a_broken_recorder_never_hides_the_timeout(monkeypatch):
     monkeypatch.setattr(music_health, "health", None)
     channel = _timed_out_channel()
 
-    with pytest.raises(ConnectionError) as caught:
+    with pytest.raises(player_module.VoiceConnectFailed) as caught:
         await player_module.connect_player(channel)
 
-    assert caught.value is channel.error
+    assert caught.value.__cause__ is channel.error
 
 
 # --- The entry points -------------------------------------------------------

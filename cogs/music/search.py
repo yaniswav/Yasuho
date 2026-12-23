@@ -795,4 +795,7 @@ class PlayPickerView(AuthorView):
         await interaction.response.edit_message(
             view=self, allowed_mentions=discord.AllowedMentions.none()
         )
-        await self.cog._play_query(_play_context(interaction), entry.uri)
+        # Part of /play, so it keeps the song of a member out of voice like it.
+        await self.cog._play_query(
+            _play_context(interaction), entry.uri, keep_as=entry.title or entry.uri
+        )
