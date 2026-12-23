@@ -397,7 +397,10 @@ class ModLog(commands.Cog):
     # still: HybridAppCommand._check_can_run consults ``self.wrapped.checks``,
     # i.e. the SUBCOMMAND's checks alone. A check that lives only on the parent
     # gates neither path for a subcommand.
-    @commands.hybrid_group(name="modlog")
+    #
+    # Discord cannot run a bare group: on slash the panel is `/modlog panel`,
+    # and that fallback runs the group's OWN checks.
+    @commands.hybrid_group(name="modlog", fallback="panel")
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def modlog(self, ctx):

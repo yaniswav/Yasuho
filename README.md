@@ -51,10 +51,10 @@ Commands work as **prefix** (`y!`), **slash** (`/`) or by mentioning the bot
 
 ## Localization 🌍
 
-Yasuho replies in the user's language. Pick yours with `/language` (or set a
-server default with `/language server <code>`); it also follows your Discord
-client language automatically. Translations use GNU gettext (one shared catalog
-compiled per locale), with English as the source and automatic fallback for
+Yasuho replies in the user's language. Pick yours with `/language panel` (or
+set a server default with `/language server <code>`); it also follows your
+Discord client language automatically. Translations use GNU gettext (one shared
+catalog compiled per locale), with English as the source and automatic fallback for
 anything not yet translated.
 
 Shipped languages: **English, French, Japanese, Greek, Spanish**. Adding another is

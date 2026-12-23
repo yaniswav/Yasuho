@@ -56,6 +56,13 @@ def test_detector_reads_marked_strings_and_refuses_a_bare_group():
     assert [is_runnable(text, runnable) for text in found] == [False, True, True]
 
 
+def test_every_slash_command_in_the_readme_can_be_run():
+    runnable = set(_tree()["runnable"])
+    found = _MENTION.findall((_REPO_ROOT / "README.md").read_text(encoding="utf-8"))
+    assert "config panel" in found, "the scan missed a known command"
+    assert [text for text in found if not is_runnable(text, runnable)] == []
+
+
 def test_every_named_slash_command_can_be_run():
     runnable = set(_tree()["runnable"])
     paths = [*(_REPO_ROOT / "cogs").rglob("*.py"), *(_REPO_ROOT / "tools").rglob("*.py")]

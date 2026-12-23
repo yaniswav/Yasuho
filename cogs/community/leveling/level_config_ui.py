@@ -1245,12 +1245,12 @@ class LevelConfigUI(commands.Cog):
         )
 
     # -- command group -----------------------------------------------------
-    @commands.hybrid_group(name="levelconfig", aliases=["lvlconfig"])
+    # Discord cannot run a bare group: on slash this is `/levelconfig panel`.
+    @commands.hybrid_group(name="levelconfig", aliases=["lvlconfig"], fallback="panel")
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def levelconfig(self, ctx):
-        """The one leveling admin group: enable, rewards, XP, no-XP zones,
-        announce, voice XP, boosts and events."""
+        """Show this server's leveling settings."""
         if ctx.invoked_subcommand is None:
             await self._send_overview(ctx)
 

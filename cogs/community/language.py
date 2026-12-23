@@ -80,6 +80,8 @@ class LanguageSelect(discord.ui.Select):
                 ),
                 view=None,
             )
+            # Or the timeout edit would bring the menu back, greyed out.
+            self.view.stop()
         except Exception:
             log.exception("Language select failed")
             await interactions.notify_failure(
@@ -99,7 +101,8 @@ class Language(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.hybrid_group(name="language", aliases=["lang", "locale"])
+    # Discord cannot run a bare group: on slash the picker is `/language panel`.
+    @commands.hybrid_group(name="language", aliases=["lang", "locale"], fallback="panel")
     async def language(self, ctx):
         """Pick the language for the bot's replies to you."""
         if ctx.invoked_subcommand is not None:
@@ -108,7 +111,10 @@ class Language(commands.Cog):
             self.bot.db_pool, ctx.author.id, "locale", i18n.DEFAULT_LOCALE
         )
         view = LanguageView(ctx.author.id, current)
-        view.message = await ctx.send(_("Pick your language:"), view=view)
+        # A personal choice: private on slash (a text reply ignores the flag).
+        view.message = await ctx.send(
+            _("Pick your language:"), view=view, ephemeral=True
+        )
 
     @language.command(name="server", aliases=["guild", "default"])
     @commands.guild_only()
