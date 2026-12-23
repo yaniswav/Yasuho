@@ -58,10 +58,13 @@ def format_dt(dt: datetime.datetime, style: Optional[str] = None) -> str:
 # Quoting somebody else's text into a message the bot signs
 # ---------------------------------------------------------------------------
 # Third-party text (a track title, a playlist name, a channel name a moderator
-# typed) is markup until it is made inert. These two live HERE, and not in one
+# typed) is markup until it is made inert. These live HERE, and not in one
 # package, because three of them already need the same rule: cogs/music's
 # safetext, cogs/community/profile's presence card and cogs/moderation. A rule
 # with three copies is a rule that drifts.
+
+
+_LABEL_SAFE = str.maketrans("[]\\", "()/")
 
 
 def one_line(text: Any) -> str:
@@ -72,6 +75,20 @@ def one_line(text: Any) -> str:
     quote block inside a message someone else's text is embedded in.
     """
     return " ".join(str(text).split())
+
+
+def link_label(text: Any, *, limit: int | None = None) -> str:
+    """``text`` flattened and made inert inside a ``[label](url)`` link label.
+
+    A ``]`` closes the label early and a trailing ``\\`` escapes the closing one,
+    so a title like ``x](https://evil.example) [free nitro`` could draw its own
+    link. They are replaced, not escaped: Discord on phones shows the escaping
+    backslashes, and ``Song (Remix)`` reads well everywhere.
+    """
+    flattened = one_line(text)
+    if limit is not None and len(flattened) > limit:
+        flattened = flattened[: max(0, limit - 3)] + "..."
+    return flattened.translate(_LABEL_SAFE)
 
 
 def public_echo(text: Any, *, limit: int = ECHO_LIMIT, links: bool = True) -> str:

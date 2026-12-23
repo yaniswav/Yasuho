@@ -78,8 +78,11 @@ def test_the_unguarded_header_really_was_exploitable():
     assert "https://evil.example" in _link_targets(unguarded)
 
 
-def test_the_escapes_are_discords_own_so_a_real_title_still_reads():
-    assert safetext.link_label("Song [Remix]") == "Song \\[Remix\\]"
+def test_a_real_title_reads_without_backslashes():
+    """Phones show the backslash of an escaped bracket inside a link."""
+    assert safetext.link_label("Song [Remix]") == "Song (Remix)"
+    # A trailing backslash would escape the bracket that closes our own label.
+    assert safetext.link_label("AC\\DC\\") == "AC/DC/"
 
 
 def test_a_newline_cannot_forge_a_heading_inside_the_panel():
@@ -259,14 +262,8 @@ def test_a_title_ending_in_a_backslash_cannot_eat_the_closing_bracket():
     assert _link_targets(text) == ["https://youtube.com/watch?v=real"]
 
 
-def test_link_label_clips_before_it_escapes():
-    """The cap has to govern what the TITLE said, not how many backslashes it
-    took to defuse it - otherwise an all-bracket title loses two thirds of its
-    text to the escaping and the reader sees a stub."""
-    clipped = safetext.link_label("[" * 100, limit=10)
-
-    assert clipped.count("[") == 7  # 10 minus the "..."
-    assert clipped.endswith("...")
+def test_link_label_is_clipped_to_its_limit():
+    assert safetext.link_label("[" * 100, limit=10) == "(" * 7 + "..."
 
 
 def test_code_span_cannot_be_closed_from_inside():

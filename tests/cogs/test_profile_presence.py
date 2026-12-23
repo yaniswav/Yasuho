@@ -1559,12 +1559,10 @@ async def test_a_track_title_cannot_open_a_markdown_link_of_its_own():
     )
 
     text = _rendered(container)
-    # The hostile opener is defanged, and the ONLY live link opener left is the
-    # closing one of the row the renderer built.
-    openers = [index for index in range(len(text)) if text.startswith("](", index)]
-    assert [text[index - 1] == "\\" for index in openers] == [True, False]
-    assert "\\](https://evil.example/phish)" in text
-    assert "\\[click here" in text
+    # The ONLY link left is the one the renderer built, and no backslash shows.
+    assert text.count("](") == 1
+    assert ")(https://evil.example/phish) Free Nitro (click here" in text
+    assert "\\" not in text
     assert text.endswith("](https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl)")
     # Still one line, still one row: the flattening guard is untouched.
     assert len(text.split("\n")) == 2

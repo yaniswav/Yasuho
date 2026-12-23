@@ -21,12 +21,12 @@ this string and Discord is about to read it as markup":
   (``There's no server playlist called **{name}**.``). Here the whole markdown
   vocabulary is in play, plus mentions, plus length.
 
-REUSE NOTE. :func:`one_line` and :func:`public_echo` are re-exported from
+REUSE NOTE. :func:`one_line`, :func:`public_echo` and :func:`link_label` come from
 ``tools.formats``, which is where they now live: ``cogs.moderation`` needs the
-echo rule too (a channel name a moderator typed, quoted back publicly), and a
-third hand-written copy is how a rule like this drifts. They are still named
-here so every call site in this package reads as one vocabulary. The link
-halves stay local: they are the answer to a hazard this package owns.
+echo rule too (a channel name a moderator typed, quoted back publicly), the
+profile card needs the label rule, and a third hand-written copy is how a rule
+like this drifts. They are still named here so every call site in this package
+reads as one vocabulary. The link target stays local.
 ``cogs.community.profile.presence`` solves the target half differently and
 correctly - it VALIDATES a Spotify id and builds the url itself, which is
 stronger than escaping and is available to it because it knows the one shape its
@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import typing
 
-from tools.formats import ECHO_LIMIT, one_line, public_echo
+from tools.formats import ECHO_LIMIT, link_label, one_line, public_echo
 
 __all__ = [
     "ECHO_LIMIT",
@@ -73,27 +73,6 @@ def _clip(text: str, limit: typing.Optional[int]) -> str:
     if limit is None or len(text) <= limit:
         return text
     return text[: max(0, limit - 3)] + "..."
-
-
-def link_label(text: typing.Any, *, limit: typing.Optional[int] = None) -> str:
-    """``text``, flattened and escaped, safe inside a markdown link label.
-
-    Three halves are load-bearing. Flattening removes the newline that would let
-    the label open a heading. Escaping the brackets keeps the target the only
-    structural part of the line - ``\\[`` is Discord's own escape and renders as
-    a plain bracket, so a track legitimately titled ``Song [Remix]`` still reads
-    exactly right. And the backslash is escaped FIRST, because a title ending in
-    one would otherwise escape the closing ``]`` that this module wrote.
-
-    ``limit`` clips BEFORE the escape, for the same reason ``public_echo`` does:
-    clipping afterwards can cut a ``\\x`` pair in half and leave a trailing lone
-    backslash that eats the closing bracket. Callers pass their cap here rather
-    than slicing the result.
-    """
-    flattened = _clip(one_line(text), limit)
-    return (
-        flattened.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
-    )
 
 
 def code_span(text: typing.Any, *, limit: int = ECHO_LIMIT) -> str:

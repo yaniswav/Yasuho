@@ -127,6 +127,7 @@ from discord.ext import commands, tasks
 
 from . import views as profile_views
 from .connectors import base, storage
+from tools.formats import link_label
 from tools.i18n import _
 
 log = logging.getLogger(__name__)
@@ -328,22 +329,6 @@ def spotify_activity(member):
     return None
 
 
-def _escape_link_label(text):
-    """Neutralise the two characters that can end a markdown link LABEL.
-
-    The Spotify row draws ``[{artist} - {title}]({url})`` around text Spotify
-    hands over verbatim, so a title carrying a ``]`` closes the label early and
-    everything after it becomes markdown the track's uploader wrote: a title of
-    ``x](https://evil.example) `` renders as a link to THEIR domain, under a
-    label of their choosing, on somebody else's profile card. Escaping both
-    brackets is what keeps the url the only structural part of the line.
-
-    ``\\[`` is Discord's own escape and renders as a plain bracket, so a track
-    legitimately titled "[Remix]" still reads correctly.
-    """
-    return str(text).replace("[", "\\[").replace("]", "\\]")
-
-
 def spotify_track_url(track_id):
     """The open.spotify.com link for a WELL-FORMED track id, else ``None``.
 
@@ -354,7 +339,7 @@ def spotify_track_url(track_id):
     Interpolated into ``[label](url)``, a sync_id of
     ``x) [Free Nitro](https://evil.example`` closes the renderer's own link and
     opens a second one, of their choosing, on SOMEBODY ELSE'S profile card - the
-    :func:`_escape_link_label` breakout, one level down, in the half of the line
+    :func:`tools.formats.link_label` breakout, one level down, in the half of the line
     escaping the label cannot reach.
 
     So the id is VALIDATED rather than escaped, and the url is built here from
@@ -754,13 +739,13 @@ async def _render_spotify(container, field, viewer, connection, budget):
     if url:
         # A markdown link has TWO halves that a third party can try to close,
         # and each is guarded where it comes from. The LABEL is text Spotify
-        # hands over verbatim, so its brackets are escaped (_escape_link_label,
+        # hands over verbatim, so its brackets are replaced (link_label,
         # on top of the clip that already flattened it). The TARGET is built
         # from a gateway-supplied track id, so it is re-derived here from a
         # validated base-62 id and dropped when it is not one (_live_track_url)
         # - a url that cannot contain ')' cannot end the link early.
         track = "[{track}]({url})".format(
-            track=_escape_link_label(track), url=url
+            track=link_label(track), url=url
         )
     lines = [
         "**" + _(field.label) + "**",
