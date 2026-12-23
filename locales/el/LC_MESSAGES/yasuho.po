@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 08:30+0000\n"
+"POT-Creation-Date: 2026-12-23 11:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -236,7 +236,7 @@ msgstr "Αυτός ο διακομιστής δεν παρακολουθεί ε�
 
 #: cogs/anilist/airing_roles.py:251 cogs/anilist/watchalong.py:305
 #: cogs/config/announcements.py:132 cogs/config/announcements.py:399
-#: cogs/config/event_reminders.py:322 cogs/config/youtube.py:445
+#: cogs/config/event_reminders.py:322 cogs/config/youtube.py:459
 msgid "You can't ping that role."
 msgstr "Δεν μπορείς να κάνεις αναφορά σε αυτόν τον ρόλο."
 
@@ -1560,8 +1560,8 @@ msgstr "Ρύθμισε πώς η δραστηριότητα AniList αντικα
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:686
 #: cogs/config/starboard.py:380 cogs/config/twitch.py:441
 #: cogs/config/welcome.py:696 cogs/config/welcome.py:835
-#: cogs/config/welcome.py:1192 cogs/moderation/modlog.py:606
-#: cogs/moderation/modlog.py:723
+#: cogs/config/welcome.py:1192 cogs/moderation/modlog.py:609
+#: cogs/moderation/modlog.py:726
 msgid "Channel"
 msgstr "Κανάλι"
 
@@ -2064,7 +2064,7 @@ msgstr "Ιστορικό banner"
 msgid "global"
 msgstr "καθολικό"
 
-#: cogs/community/avatarhistory.py:52 locales/command_strings.py:534
+#: cogs/community/avatarhistory.py:52 locales/command_strings.py:539
 msgid "server"
 msgstr "διακομιστής"
 
@@ -2103,20 +2103,20 @@ msgstr "Εμφανίζονται `{count}` από έως `{limit}` αλλαγέ�
 msgid "Your language is now **{lang}**."
 msgstr "Η γλώσσα σου είναι πλέον **{lang}**."
 
-#: cogs/community/language.py:86
+#: cogs/community/language.py:88
 msgid "Sorry, I couldn't change your language."
 msgstr "Συγγνώμη, δεν μπόρεσα να αλλάξω τη γλώσσα σου."
 
-#: cogs/community/language.py:111
+#: cogs/community/language.py:116
 msgid "Pick your language:"
 msgstr "Διάλεξε τη γλώσσα σου:"
 
-#: cogs/community/language.py:123
+#: cogs/community/language.py:129
 #, python-brace-format
 msgid "Unknown language. Available: {options}"
 msgstr "Άγνωστη γλώσσα. Διαθέσιμες: {options}"
 
-#: cogs/community/language.py:127
+#: cogs/community/language.py:133
 #, python-brace-format
 msgid "Server default language set to **{lang}**."
 msgstr "Η προεπιλεγμένη γλώσσα του διακομιστή ορίστηκε σε **{lang}**."
@@ -2199,7 +2199,7 @@ msgstr "π.χ. 10m, αύριο στις 18:00, ή μια ετικέτα <t:...>"
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:226
 #: cogs/config/reactionroles.py:342 cogs/config/twitch.py:36
 #: cogs/config/twitch.py:458 cogs/config/welcome.py:1194
-#: cogs/config/youtube.py:466
+#: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "Μήνυμα"
 
@@ -4332,7 +4332,7 @@ msgid "You need these permissions in {channel} yourself before you can schedule 
 msgstr "Χρειάζεσαι κι εσύ αυτά τα δικαιώματα στο {channel} για να προγραμματίσεις εκεί εβδομαδιαία σύνοψη: {permissions}."
 
 #: cogs/community/serverstats/cog.py:956 cogs/community/serverstats/cog.py:1054
-#: cogs/config/tickets/panel.py:681 cogs/config/tickets/panel.py:827
+#: cogs/config/tickets/panel.py:681 cogs/config/tickets/panel.py:855
 #, python-brace-format
 msgid "I need these permissions in {channel} first: {permissions}."
 msgstr "Χρειάζομαι πρώτα αυτά τα δικαιώματα στο {channel}: {permissions}."
@@ -4949,7 +4949,7 @@ msgid "Ping"
 msgstr "Ping"
 
 #: cogs/config/announcements.py:337 cogs/config/customcommands.py:34
-#: cogs/config/youtube.py:459 cogs/moderation/automod_panel.py:322
+#: cogs/config/youtube.py:473 cogs/moderation/automod_panel.py:322
 #: cogs/moderation/automod_panel.py:324 tools/forumsolved.py:188
 msgid "None"
 msgstr "Κανένα"
@@ -5217,7 +5217,7 @@ msgstr "Κάτι πήγε στραβά κατά τη δημοσίευση του
 msgid "Your button-role panel is live in {channel}."
 msgstr "Το πάνελ ρόλων-κουμπιών σου είναι ενεργό στο {channel}."
 
-#: cogs/config/buttonroles.py:697 cogs/config/youtube.py:463
+#: cogs/config/buttonroles.py:697 cogs/config/youtube.py:477
 #: cogs/moderation/moderation.py:852
 msgid "Skipped"
 msgstr "Παραλείφθηκε"
@@ -5342,7 +5342,7 @@ msgstr "Προτάσεις"
 msgid "Event reminders"
 msgstr "Υπενθυμίσεις εκδηλώσεων"
 
-#: cogs/config/config_transfer.py:436 cogs/config/youtube.py:456
+#: cogs/config/config_transfer.py:436 cogs/config/youtube.py:470
 msgid "YouTube alerts"
 msgstr "Ειδοποιήσεις YouTube"
 
@@ -5755,7 +5755,7 @@ msgstr[1] "{count} κουμπιά"
 msgid "Selected: {name}"
 msgstr "Επιλέχθηκε: {name}"
 
-#: cogs/config/customcommands.py:710 cogs/config/youtube.py:470
+#: cogs/config/customcommands.py:710 cogs/config/youtube.py:484
 #, python-brace-format
 msgid "Placeholders: {placeholders}"
 msgstr "Placeholders: {placeholders}"
@@ -6157,11 +6157,11 @@ msgid "Header"
 msgstr "Επικεφαλίδα"
 
 #: cogs/config/rolemenus.py:711 cogs/config/rolemenus.py:1020
-#: cogs/system/dashboard_actions.py:1526
+#: cogs/system/dashboard_actions.py:1529
 msgid "Pick your roles"
 msgstr "Διάλεξε τους ρόλους σου"
 
-#: cogs/config/rolemenus.py:718 cogs/system/dashboard_actions.py:1531
+#: cogs/config/rolemenus.py:718 cogs/system/dashboard_actions.py:1534
 #: cogs/utility/info.py:158
 msgid "Roles"
 msgstr "Ρόλοι"
@@ -7228,11 +7228,11 @@ msgstr ""
 msgid "Use `/verify setup` to turn on verification."
 msgstr "Χρησιμοποίησε το `/verify setup` για να ενεργοποιήσεις την επαλήθευση."
 
-#: cogs/config/verification.py:203 cogs/system/dashboard_actions.py:605
+#: cogs/config/verification.py:203 cogs/system/dashboard_actions.py:608
 msgid "Verification"
 msgstr "Επαλήθευση"
 
-#: cogs/config/verification.py:206 cogs/system/dashboard_actions.py:608
+#: cogs/config/verification.py:206 cogs/system/dashboard_actions.py:611
 msgid "Click the button below to verify and unlock the server."
 msgstr "Πάτησε το κουμπί παρακάτω για να επαληθευτείς και να ξεκλειδώσεις τον διακομιστή."
 
@@ -7454,74 +7454,74 @@ msgstr ""
 "Το {channel} μόλις ανέβασε ένα νέο βίντεο: {title}\n"
 "{url}"
 
-#: cogs/config/youtube.py:307
+#: cogs/config/youtube.py:323
 msgid "I need a YouTube channel link, an @handle or a channel id."
 msgstr "Χρειάζομαι σύνδεσμο καναλιού YouTube, ένα @handle ή ένα αναγνωριστικό καναλιού."
 
-#: cogs/config/youtube.py:312
+#: cogs/config/youtube.py:329
 msgid "Slow down a little, then try again in a few seconds."
 msgstr "Κάντε λίγο πιο αργά και δοκιμάστε ξανά σε μερικά δευτερόλεπτα."
 
-#: cogs/config/youtube.py:319
+#: cogs/config/youtube.py:333
 msgid "I could not reach YouTube right now. Try again in a moment."
 msgstr "Δεν μπόρεσα να συνδεθώ με το YouTube αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο."
 
-#: cogs/config/youtube.py:323
+#: cogs/config/youtube.py:337
 msgid "I could not find that YouTube channel."
 msgstr "Δεν μπόρεσα να βρω αυτό το κανάλι YouTube."
 
-#: cogs/config/youtube.py:326 cogs/music/requests.py:232
+#: cogs/config/youtube.py:340 cogs/music/requests.py:232
 #, python-brace-format
 msgid "I cannot send messages in {channel}."
 msgstr "Δεν μπορώ να στείλω μηνύματα στο {channel}."
 
-#: cogs/config/youtube.py:337
+#: cogs/config/youtube.py:351
 #, python-brace-format
 msgid "This server already follows the maximum of {n} YouTube channels."
 msgstr "Αυτός ο διακομιστής ακολουθεί ήδη το μέγιστο των {n} καναλιών YouTube."
 
-#: cogs/config/youtube.py:343
+#: cogs/config/youtube.py:357
 #, python-brace-format
 msgid "Following {name}. New videos will be posted in {channel}."
 msgstr "Τώρα ακολουθώ το {name}. Τα νέα βίντεο θα δημοσιεύονται στο {channel}."
 
-#: cogs/config/youtube.py:383
+#: cogs/config/youtube.py:397
 msgid "This server does not follow that channel."
 msgstr "Αυτός ο διακομιστής δεν ακολουθεί αυτό το κανάλι."
 
-#: cogs/config/youtube.py:384
+#: cogs/config/youtube.py:398
 msgid "Unfollowed."
 msgstr "Καταργήθηκε η παρακολούθηση."
 
-#: cogs/config/youtube.py:407
+#: cogs/config/youtube.py:421
 msgid "paused (over the limit)"
 msgstr "σε παύση (πάνω από το όριο)"
 
-#: cogs/config/youtube.py:410
+#: cogs/config/youtube.py:424
 msgid "This server follows no YouTube channel yet."
 msgstr "Αυτός ο διακομιστής δεν ακολουθεί ακόμη κανένα κανάλι YouTube."
 
-#: cogs/config/youtube.py:412
+#: cogs/config/youtube.py:426
 msgid "Followed YouTube channels"
 msgstr "Κανάλια YouTube που ακολουθούνται"
 
-#: cogs/config/youtube.py:439
+#: cogs/config/youtube.py:453
 msgid "I will not ping everyone."
 msgstr "Δεν θα αναφέρω όλους."
 
-#: cogs/config/youtube.py:458
+#: cogs/config/youtube.py:472
 msgid "Ping role"
 msgstr "Ρόλος ειδοποίησης"
 
-#: cogs/config/youtube.py:463
+#: cogs/config/youtube.py:477
 msgid "Shorts"
 msgstr "Shorts"
 
-#: cogs/config/youtube.py:463
+#: cogs/config/youtube.py:477
 msgid "Posted"
 msgstr "Δημοσιεύτηκε"
 
-#: cogs/config/youtube.py:467
+#: cogs/config/youtube.py:481
 msgid "Default"
 msgstr "Προεπιλογή"
 
@@ -7791,7 +7791,7 @@ msgstr ""
 "**Ανοιχτά εισιτήρια ανά μέλος:** {cap}\n"
 "**Παράθυρο αδράνειας:** {hours}h"
 
-#: cogs/config/tickets/panel.py:132 cogs/config/tickets/panel.py:942
+#: cogs/config/tickets/panel.py:132 cogs/config/tickets/panel.py:949
 #, python-brace-format
 msgid "Closed tickets are logged in {channel}, transcript attached."
 msgstr "Τα κλειστά εισιτήρια καταγράφονται στο {channel}, με επισυναπτόμενη μεταγραφή."
@@ -7918,56 +7918,57 @@ msgstr "Ένα κλειστό εισιτήριο καταγράφεται με �
 msgid "Something went wrong saving that setting."
 msgstr "Κάτι πήγε στραβά κατά την αποθήκευση αυτής της ρύθμισης."
 
-#: cogs/config/tickets/panel.py:883
+#: cogs/config/tickets/panel.py:781
+#: tests/cogs/test_dashboard_config_actions.py:300
 msgid "Support tickets"
 msgstr "Εισιτήρια υποστήριξης"
 
-#: cogs/config/tickets/panel.py:887
+#: cogs/config/tickets/panel.py:785
 msgid "Need a hand? Click below and I will open a private thread for you and the staff team."
 msgstr "Χρειάζεσαι βοήθεια; Κάνε κλικ παρακάτω και θα ανοίξω ένα ιδιωτικό νήμα για εσένα και την ομάδα υποστήριξης."
 
-#: cogs/config/tickets/panel.py:899
+#: cogs/config/tickets/panel.py:906
 #, python-brace-format
 msgid "I could not post the panel in {channel}."
 msgstr "Δεν μπόρεσα να δημοσιεύσω το πάνελ στο {channel}."
 
-#: cogs/config/tickets/panel.py:905
+#: cogs/config/tickets/panel.py:912
 #, python-brace-format
 msgid "Tickets are on - the panel is up in {channel}. {jump}"
 msgstr "Τα εισιτήρια είναι ενεργά - το πάνελ είναι διαθέσιμο στο {channel}. {jump}"
 
-#: cogs/config/tickets/panel.py:935
+#: cogs/config/tickets/panel.py:942
 #, python-brace-format
 msgid "Support role: {role} | Log channel: {log} | setup only changes the options you name."
 msgstr "Ρόλος υποστήριξης: {role} | Κανάλι καταγραφής: {log} | το setup αλλάζει μόνο τις επιλογές που ονομάζεις."
 
-#: cogs/config/tickets/panel.py:957
+#: cogs/config/tickets/panel.py:964
 #, python-brace-format
 msgid "Heads up: {role} is missing {permissions} in {channel}. A ticket is a private thread, so staff can only see it with Manage Threads on the channel - without it they will be pinged into tickets they cannot open."
 msgstr "Προσοχή: στον ρόλο {role} λείπουν τα {permissions} στο {channel}. Ένα εισιτήριο είναι ιδιωτικό νήμα, οπότε το προσωπικό μπορεί να το δει μόνο με το Διαχείριση Νημάτων στο κανάλι - χωρίς αυτό θα λαμβάνουν ειδοποίηση σε εισιτήρια που δεν μπορούν να ανοίξουν."
 
-#: cogs/config/tickets/panel.py:1012
+#: cogs/config/tickets/panel.py:1019
 msgid "Ratings are on. When a ticket closes, the member who opened it can rate the support from 1 to 5 stars and add a short comment."
 msgstr "Οι βαθμολογίες είναι ενεργοποιημένες. Όταν κλείνει ένα ticket, το μέλος που το άνοιξε μπορεί να βαθμολογήσει την υποστήριξη με 1 έως 5 αστέρια και να προσθέσει ένα σύντομο σχόλιο."
 
-#: cogs/config/tickets/panel.py:1018
+#: cogs/config/tickets/panel.py:1025
 msgid "Ratings are off. Ratings already given are kept."
 msgstr "Οι βαθμολογίες είναι απενεργοποιημένες. Οι βαθμολογίες που έχουν ήδη δοθεί διατηρούνται."
 
-#: cogs/config/tickets/panel.py:1037
+#: cogs/config/tickets/panel.py:1044
 #, python-brace-format
 msgid "Ticket statistics go back {n} days on the free plan."
 msgstr "Τα στατιστικά tickets φτάνουν έως {n} ημέρες στο δωρεάν πρόγραμμα."
 
-#: cogs/config/tickets/panel.py:1048
+#: cogs/config/tickets/panel.py:1055
 msgid "The ticket CSV export is a Yasuho+ feature."
 msgstr "Η εξαγωγή CSV των tickets είναι λειτουργία του Yasuho+."
 
-#: cogs/config/tickets/panel.py:1055
+#: cogs/config/tickets/panel.py:1062
 msgid "Please wait a moment before asking for statistics again."
 msgstr "Περίμενε λίγο πριν ζητήσεις ξανά στατιστικά."
 
-#: cogs/config/tickets/panel.py:1127
+#: cogs/config/tickets/panel.py:1134
 msgid "Tickets are off. Threads that are already open stay where they are, and the panel button will say tickets are not set up."
 msgstr "Τα εισιτήρια είναι απενεργοποιημένα. Τα νήματα που είναι ήδη ανοιχτά παραμένουν όπως είναι, και το κουμπί του πάνελ θα αναφέρει ότι τα εισιτήρια δεν έχουν ρυθμιστεί."
 
@@ -8939,8 +8940,8 @@ msgstr "Δεν υπάρχουν καταγεγραμμένες υποθέσει�
 msgid "No reason"
 msgstr "Χωρίς λόγο"
 
-#: cogs/moderation/modlog.py:86 cogs/moderation/modlog.py:619
-#: cogs/moderation/modlog.py:737
+#: cogs/moderation/modlog.py:86 cogs/moderation/modlog.py:622
+#: cogs/moderation/modlog.py:740
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID: {id}"
@@ -8995,70 +8996,70 @@ msgstr "Χρησιμοποίησε το `/modlog set` για να επιλέξε
 msgid "*Hidden: everyone can read this log channel. Make it staff-only to see message text here.*"
 msgstr "*Κρυφό: όλοι μπορούν να διαβάσουν αυτό το κανάλι καταγραφής. Κάν' το μόνο για το staff για να βλέπεις εδώ το κείμενο των μηνυμάτων.*"
 
-#: cogs/moderation/modlog.py:427
+#: cogs/moderation/modlog.py:430
 #, python-brace-format
 msgid "Mod-log channel set to {channel}."
 msgstr "Το κανάλι mod-log ορίστηκε σε {channel}."
 
-#: cogs/moderation/modlog.py:432
+#: cogs/moderation/modlog.py:435
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so edited and deleted message text is hidden there. Make it staff-only to see it."
 msgstr "Προσοχή: όλοι μπορούν να διαβάσουν το {channel}, οπότε το κείμενο των επεξεργασμένων και διαγραμμένων μηνυμάτων κρύβεται εκεί. Κάν' το μόνο για το staff για να το βλέπεις."
 
-#: cogs/moderation/modlog.py:436 cogs/moderation/modlog.py:450
+#: cogs/moderation/modlog.py:439 cogs/moderation/modlog.py:453
 #: tools/botstats_features.py:107
 msgid "Mod log"
 msgstr "Mod log"
 
-#: cogs/moderation/modlog.py:451
+#: cogs/moderation/modlog.py:454
 msgid "Mod-log has been disabled for this guild."
 msgstr "Το mod-log απενεργοποιήθηκε για αυτόν τον διακομιστή."
 
-#: cogs/moderation/modlog.py:565
+#: cogs/moderation/modlog.py:568
 msgid "Account created"
 msgstr "Ο λογαριασμός δημιουργήθηκε"
 
-#: cogs/moderation/modlog.py:598
+#: cogs/moderation/modlog.py:601
 msgid "Message Deleted"
 msgstr "Το μήνυμα διαγράφηκε"
 
-#: cogs/moderation/modlog.py:604 cogs/moderation/modlog.py:721
+#: cogs/moderation/modlog.py:607 cogs/moderation/modlog.py:724
 msgid "Author"
 msgstr "Συγγραφέας"
 
-#: cogs/moderation/modlog.py:608
+#: cogs/moderation/modlog.py:611
 msgid "Content"
 msgstr "Περιεχόμενο"
 
-#: cogs/moderation/modlog.py:615 cogs/moderation/modlog.py:733
+#: cogs/moderation/modlog.py:618 cogs/moderation/modlog.py:736
 #: cogs/utility/extras.py:101
 msgid "Jump"
 msgstr "Μετάβαση"
 
-#: cogs/moderation/modlog.py:616
+#: cogs/moderation/modlog.py:619
 #, python-brace-format
 msgid "[Go to location]({url})"
 msgstr "[Μετάβαση στην τοποθεσία]({url})"
 
-#: cogs/moderation/modlog.py:711
+#: cogs/moderation/modlog.py:714
 msgid "*Not in the bot's cache - previous content unknown.*"
 msgstr "*Δεν βρίσκεται στην προσωρινή μνήμη του bot - το προηγούμενο περιεχόμενο είναι άγνωστο.*"
 
-#: cogs/moderation/modlog.py:715
+#: cogs/moderation/modlog.py:718
 msgid "Message Edited"
 msgstr "Το μήνυμα επεξεργάστηκε"
 
-#: cogs/moderation/modlog.py:724 tests/cogs/test_modlog.py:253
+#: cogs/moderation/modlog.py:727 tests/cogs/test_modlog.py:253
 #: tests/cogs/test_modlog.py:295
 msgid "Before"
 msgstr "Πριν"
 
-#: cogs/moderation/modlog.py:726 tests/cogs/test_modlog.py:254
+#: cogs/moderation/modlog.py:729 tests/cogs/test_modlog.py:254
 #: tests/cogs/test_modlog.py:555
 msgid "After"
 msgstr "Μετά"
 
-#: cogs/moderation/modlog.py:734
+#: cogs/moderation/modlog.py:737
 #, python-brace-format
 msgid "[Go to message]({url})"
 msgstr "[Μετάβαση στο μήνυμα]({url})"
@@ -10590,7 +10591,7 @@ msgid "Loop"
 msgstr "Επανάληψη"
 
 #: cogs/music/views.py:639 cogs/music/views.py:1715
-#: locales/command_strings.py:315
+#: locales/command_strings.py:321
 msgid "Shuffle"
 msgstr "Ανακάτεμα"
 
@@ -10649,12 +10650,12 @@ msgid "Volume set to {volume}%."
 msgstr "Η ένταση ορίστηκε σε {volume}%."
 
 #: cogs/music/views.py:1040 cogs/system/help.py:568
-#: locales/command_strings.py:522
+#: locales/command_strings.py:527
 msgid "off"
 msgstr "ανενεργή"
 
 #: cogs/music/views.py:1043 cogs/system/help.py:568
-#: locales/command_strings.py:524
+#: locales/command_strings.py:529
 msgid "on"
 msgstr "ενεργή"
 
@@ -13352,1437 +13353,1457 @@ msgid "Open the custom-commands builder."
 msgstr "Άνοιξε τον δημιουργό προσαρμοσμένων εντολών."
 
 #: locales/command_strings.py:187
+msgid "Open the goodbye panel: the message posted when a member leaves."
+msgstr "Άνοιξε το πάνελ αποχαιρετισμού: το μήνυμα που στέλνεται όταν φεύγει ένα μέλος."
+
+#: locales/command_strings.py:188
 msgid "Open the interactive AutoMod control panel."
 msgstr "Άνοιξε τον διαδραστικό πίνακα ελέγχου AutoMod."
 
-#: locales/command_strings.py:188
+#: locales/command_strings.py:189
 msgid "Open the interactive button-role builder."
 msgstr "Άνοιξε τον διαδραστικό δημιουργό button-role."
 
-#: locales/command_strings.py:189
+#: locales/command_strings.py:190
 msgid "Open the interactive rank-card panel for this server."
 msgstr "Ανοίξτε το διαδραστικό πάνελ κάρτας βαθμίδας για αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:190
+#: locales/command_strings.py:191
 msgid "Open the interactive server-settings panel (also: setup)."
 msgstr "Άνοιξε τον διαδραστικό πίνακα ρυθμίσεων διακομιστή (επίσης: setup)."
 
-#: locales/command_strings.py:191
+#: locales/command_strings.py:192
 msgid "Open the moderation-log control panel."
 msgstr "Άνοιξε τον πίνακα ελέγχου καταγραφής διαχείρισης."
 
-#: locales/command_strings.py:192
+#: locales/command_strings.py:193
 msgid "Open the self-role menu builder."
 msgstr "Άνοιξε τον δημιουργό μενού αυτοανάθεσης ρόλων."
 
-#: locales/command_strings.py:193
+#: locales/command_strings.py:194
 msgid "Open the ticket settings panel (edit every option in place)."
 msgstr "Άνοιξε τον πίνακα ρυθμίσεων αιτημάτων (άλλαξε κάθε επιλογή επιτόπου)."
 
-#: locales/command_strings.py:194
+#: locales/command_strings.py:195
 msgid "Open the welcome control panel."
 msgstr "Άνοιξε τον πίνακα ελέγχου καλωσορίσματος."
 
-#: locales/command_strings.py:195
+#: locales/command_strings.py:196
 msgid "Open this server's AniList feed control panel."
 msgstr "Άνοιξε τον πίνακα ελέγχου της ροής AniList αυτού του διακομιστή."
 
-#: locales/command_strings.py:196
+#: locales/command_strings.py:197
 msgid "Open your interactive list dashboard, filtered by status (CURRENT)."
 msgstr "Άνοιξε τον διαδραστικό πίνακα λίστας σου, φιλτραρισμένο ανά κατάσταση (CURRENT)."
 
-#: locales/command_strings.py:197
+#: locales/command_strings.py:198
 msgid "Open your personal preferences panel."
 msgstr "Άνοιξε τον πίνακα προσωπικών προτιμήσεών σου."
 
-#: locales/command_strings.py:198
+#: locales/command_strings.py:199
 msgid "Optional role to ping on each new episode."
 msgstr "Προαιρετικός ρόλος για ειδοποίηση σε κάθε νέο επεισόδιο."
 
-#: locales/command_strings.py:199
+#: locales/command_strings.py:200
 msgid "Paginated moderation case history (optionally filtered to a member)."
 msgstr "Ιστορικό υποθέσεων διαχείρισης με σελιδοποίηση (προαιρετικά φιλτραρισμένο σε ένα μέλος)."
 
-#: locales/command_strings.py:200
+#: locales/command_strings.py:201
 msgid "Pause the current track."
 msgstr "Παύση του τρέχοντος κομματιού."
 
-#: locales/command_strings.py:201
+#: locales/command_strings.py:202
+msgid "Pause welcome messages during a burst. Leave empty to see the setting."
+msgstr "Παύση καλωσορισμάτων σε μαζική είσοδο. Άφησέ το κενό για να δεις τη ρύθμιση."
+
+#: locales/command_strings.py:203
+msgid "Pause welcome messages while many members join at once."
+msgstr "Παύση των μηνυμάτων καλωσορίσματος όταν μπαίνουν πολλά μέλη μαζί."
+
+#: locales/command_strings.py:204
 msgid "Permanently delete your profile, gaming IDs and visibility choices."
 msgstr "Διαγράψτε οριστικά το προφίλ σας, τα gaming ID και τις επιλογές ορατότητας."
 
-#: locales/command_strings.py:202
+#: locales/command_strings.py:205
 msgid "Permanently delete your saved avatars and disable future tracking."
 msgstr "Διαγράψτε οριστικά τα αποθηκευμένα avatar σας και απενεργοποιήστε τη μελλοντική παρακολούθηση."
 
-#: locales/command_strings.py:203
+#: locales/command_strings.py:206
 msgid "Pick a level reward to remove from a list of every rule set up."
 msgstr "Διάλεξε μια ανταμοιβή επιπέδου για αφαίρεση από τη λίστα όλων των κανόνων που έχουν ρυθμιστεί."
 
-#: locales/command_strings.py:204
+#: locales/command_strings.py:207
 msgid "Pick a no-XP zone to remove from a list of every one configured."
 msgstr "Διάλεξε μια ζώνη χωρίς XP για αφαίρεση από τη λίστα όλων όσων έχουν ρυθμιστεί."
 
-#: locales/command_strings.py:205
+#: locales/command_strings.py:208
 msgid "Pick an XP boost to remove from a list of every one configured."
 msgstr "Διάλεξε μια ενίσχυση XP για αφαίρεση από τη λίστα όλων όσων έχουν ρυθμιστεί."
 
-#: locales/command_strings.py:206
+#: locales/command_strings.py:209
 msgid "Pick the language for the bot's replies to you."
 msgstr "Επιλέξτε τη γλώσσα στην οποία θα σας απαντάει το bot."
 
-#: locales/command_strings.py:207
+#: locales/command_strings.py:210
 msgid "Ping a role on the airing post of a tracked title."
 msgstr "Ειδοποίηση ρόλου στην ανάρτηση μετάδοσης ενός παρακολουθούμενου τίτλου."
 
-#: locales/command_strings.py:208
+#: locales/command_strings.py:211
 msgid "Play a game of Tic-Tac-Toe against the bot. You are X."
 msgstr "Παίξε Τρίλιζα εναντίον του bot. Είσαι το X."
 
-#: locales/command_strings.py:209
+#: locales/command_strings.py:212
 msgid "Play a track or playlist, or add it to the queue."
 msgstr "Αναπαραγωγή ενός κομματιού ή λίστας αναπαραγωγής, ή προσθήκη του στην ουρά."
 
-#: locales/command_strings.py:210
+#: locales/command_strings.py:213
 msgid "Play it shuffled or in order."
 msgstr "Αναπαραγωγή τυχαία ή με τη σειρά."
 
-#: locales/command_strings.py:211
+#: locales/command_strings.py:214
 msgid "Post a \"Request a song\" panel in a channel."
 msgstr "Δημοσίευση πάνελ \"Ζήτα ένα τραγούδι\" σε κανάλι."
 
-#: locales/command_strings.py:212
+#: locales/command_strings.py:215
 msgid "Post a Verify button that grants a role (one click, one way)."
 msgstr "Δημοσίευσε ένα κουμπί Verify που παραχωρεί έναν ρόλο (ένα κλικ, χωρίς επιστροφή)."
 
-#: locales/command_strings.py:213
+#: locales/command_strings.py:216
 msgid "Post a suggestion for this server."
 msgstr "Δημοσίευση πρότασης για αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:214
+#: locales/command_strings.py:217
 msgid "Post the ticket panel and turn support tickets on."
 msgstr "Δημοσίευσε τον πίνακα αιτημάτων και ενεργοποίησε την υποστήριξη."
 
-#: locales/command_strings.py:215
+#: locales/command_strings.py:218
 msgid "Put [Solved] in front of the post title."
 msgstr "Πρόσθεση του [Solved] πριν από τον τίτλο της ανάρτησης."
 
-#: locales/command_strings.py:216
+#: locales/command_strings.py:219
 msgid "Queue every track in a shared server playlist and start playing."
 msgstr "Βάλε στην ουρά κάθε κομμάτι μιας κοινόχρηστης playlist του διακομιστή και ξεκίνα την αναπαραγωγή."
 
-#: locales/command_strings.py:217
+#: locales/command_strings.py:220
 msgid "Queue every track in your favourites and start playing."
 msgstr "Προσθήκη όλων των αγαπημένων κομματιών σου στην ουρά και έναρξη αναπαραγωγής."
 
-#: locales/command_strings.py:218
+#: locales/command_strings.py:221
 msgid "Re-apply the mute role's channel permissions everywhere."
 msgstr "Εφάρμοσε ξανά παντού τα δικαιώματα καναλιού του ρόλου σίγασης."
 
-#: locales/command_strings.py:219
+#: locales/command_strings.py:222
 msgid "Remind members before a scheduled event starts."
 msgstr "Υπενθύμιση στα μέλη πριν ξεκινήσει ένα προγραμματισμένο συμβάν."
 
-#: locales/command_strings.py:220
+#: locales/command_strings.py:223
 msgid "Reminds you of something after a certain amount of time."
 msgstr "Σου θυμίζει κάτι μετά από συγκεκριμένο χρονικό διάστημα."
 
-#: locales/command_strings.py:221
+#: locales/command_strings.py:224
 msgid "Remove a member from the live-alert watchlist."
 msgstr "Αφαίρεση ενός μέλους από τη λίστα παρακολούθησης ειδοποιήσεων ζωντανής μετάδοσης."
 
-#: locales/command_strings.py:222
+#: locales/command_strings.py:225
 msgid "Remove a role from a member."
 msgstr "Αφαίρεσε έναν ρόλο από ένα μέλος."
 
-#: locales/command_strings.py:223
+#: locales/command_strings.py:226
 msgid "Remove a user from the bot-wide blacklist."
 msgstr "Αφαίρεση ενός χρήστη από τη γενική μαύρη λίστα του bot."
 
-#: locales/command_strings.py:224
+#: locales/command_strings.py:227
 msgid "Remove a warn from a member."
 msgstr "Αφαίρεσε ένα warn από ένα μέλος."
 
-#: locales/command_strings.py:225
+#: locales/command_strings.py:228
 msgid "Remove an emoji-to-role mapping from a message."
 msgstr "Αφαίρεση μιας αντιστοίχισης emoji-ρόλου από ένα μήνυμα."
 
-#: locales/command_strings.py:226
+#: locales/command_strings.py:229
 msgid "Remove one extra starboard. Its posts stay where they are."
 msgstr "Αφαίρεση ενός επιπλέον starboard. Οι αναρτήσεις του μένουν εκεί που είναι."
 
-#: locales/command_strings.py:227
+#: locales/command_strings.py:230
 msgid "Remove the auto-role from your guild."
 msgstr "Αφαίρεσε τον αυτόματο ρόλο από τον διακομιστή σου."
 
-#: locales/command_strings.py:228
+#: locales/command_strings.py:231
 msgid "Remove the favourite at the given position in your list."
 msgstr "Αφαίρεση του αγαπημένου στη δεδομένη θέση της λίστας σου."
 
-#: locales/command_strings.py:229
+#: locales/command_strings.py:232
 msgid "Remove the request panel of a channel."
 msgstr "Αφαίρεση του πάνελ αιτημάτων ενός καναλιού."
 
-#: locales/command_strings.py:230
+#: locales/command_strings.py:233
 msgid "Remove your personal rank-card style and go back to the server's."
 msgstr "Αφαίρεσε το προσωπικό σου στυλ κάρτας και γύρνα σε αυτό του διακομιστή."
 
-#: locales/command_strings.py:231
+#: locales/command_strings.py:234
 msgid "Rename a shared server playlist (its creator or a moderator only)."
 msgstr "Μετονόμασε μια κοινόχρηστη playlist του διακομιστή (μόνο ο δημιουργός της ή ένας συντονιστής)."
 
-#: locales/command_strings.py:232
+#: locales/command_strings.py:235
 msgid "Repeat it: hourly, daily, weekly, or a duration like 2d (min 1h, max 365d). Blank fires once."
 msgstr "Επανάλαβέ το: κάθε ώρα, κάθε μέρα, κάθε εβδομάδα, ή διάρκεια όπως 2d (ελάχιστο 1h, μέγιστο 365d). Κενό = μία φορά."
 
-#: locales/command_strings.py:233
+#: locales/command_strings.py:236
 msgid "Replay the previous track and requeue the current one."
 msgstr "Ξαναπαίξε το προηγούμενο κομμάτι και βάλε ξανά στην ουρά το τρέχον."
 
-#: locales/command_strings.py:234
+#: locales/command_strings.py:237
 msgid "Reset EVERY member's XP for this server (double confirmation)."
 msgstr "Επανάφερε το XP ΚΑΘΕ μέλους για αυτόν τον διακομιστή (διπλή επιβεβαίωση)."
 
-#: locales/command_strings.py:235
+#: locales/command_strings.py:238
 msgid "Reset one member's XP to 0 (asks for confirmation first)."
 msgstr "Επανάφερε το XP ενός μέλους στο 0 (ζητά επιβεβαίωση πρώτα)."
 
-#: locales/command_strings.py:236
+#: locales/command_strings.py:239
 msgid "Resume the player if it is paused."
 msgstr "Συνέχιση της αναπαραγωγής αν είναι σε παύση."
 
-#: locales/command_strings.py:237
+#: locales/command_strings.py:240
 msgid "Role pinged inside every new ticket."
 msgstr "Ο ρόλος που ειδοποιείται μέσα σε κάθε νέο αίτημα."
 
-#: locales/command_strings.py:238
+#: locales/command_strings.py:241
 msgid "Run one of this server's custom commands."
 msgstr "Εκτέλεση μιας από τις προσαρμοσμένες εντολές του διακομιστή."
 
-#: locales/command_strings.py:239
+#: locales/command_strings.py:242
 msgid "Save a playlist link as a server playlist (optionally kept in sync)."
 msgstr "Αποθήκευση συνδέσμου playlist ως playlist διακομιστή (προαιρετικά συγχρονισμένη)."
 
-#: locales/command_strings.py:240
+#: locales/command_strings.py:243
 msgid "Save and apply configuration templates (Yasuho+)."
 msgstr "Αποθήκευση και εφαρμογή προτύπων ρυθμίσεων (Yasuho+)."
 
-#: locales/command_strings.py:241
+#: locales/command_strings.py:244
 msgid "Save the changes you make to your rooms."
 msgstr "Αποθήκευση των αλλαγών που κάνεις στα δωμάτιά σου."
 
-#: locales/command_strings.py:242
+#: locales/command_strings.py:245
 msgid "Save the current track and queue as a shared server playlist."
 msgstr "Αποθήκευσε το τρέχον κομμάτι και την ουρά ως κοινόχρηστη playlist του διακομιστή."
 
-#: locales/command_strings.py:243
+#: locales/command_strings.py:246
 msgid "Save the current track, or a searched track, to your favourites."
 msgstr "Αποθήκευση του τρέχοντος κομματιού, ή ενός κομματιού από αναζήτηση, στα αγαπημένα σου."
 
-#: locales/command_strings.py:244
+#: locales/command_strings.py:247
 msgid "Save this server's configuration as a template (Yasuho+)."
 msgstr "Αποθήκευση των ρυθμίσεων αυτού του server ως πρότυπο (Yasuho+)."
 
-#: locales/command_strings.py:245
+#: locales/command_strings.py:248
 msgid "Score a title on your AniList list."
 msgstr "Βαθμολόγησε έναν τίτλο στη λίστα σου AniList."
 
-#: locales/command_strings.py:246
+#: locales/command_strings.py:249
 msgid "Search Wikipedia for a short summary of a topic."
 msgstr "Αναζήτηση στη Wikipedia για μια σύντομη περίληψη ενός θέματος."
 
-#: locales/command_strings.py:247
+#: locales/command_strings.py:250
 msgid "Secondary music controls: seek, loop, shuffle, lyrics, effects..."
 msgstr "Δευτερεύοντα χειριστήρια μουσικής: αναζήτηση, επανάληψη, ανακάτεμα, στίχοι, εφέ..."
 
-#: locales/command_strings.py:248
+#: locales/command_strings.py:251
 msgid "See and manage the external accounts linked to your profile."
 msgstr "Δείτε και διαχειριστείτε τους εξωτερικούς λογαριασμούς που είναι συνδεδεμένοι με το προφίλ σας."
 
-#: locales/command_strings.py:249
+#: locales/command_strings.py:252
 msgid "See the birthdays coming up in this server."
 msgstr "Προβολή των επερχόμενων γενεθλίων σε αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:250
+#: locales/command_strings.py:253
+msgid "Send new members a direct message. Leave both empty to see the current one."
+msgstr "Στείλε προσωπικό μήνυμα στα νέα μέλη. Άφησέ τα κενά για να δεις το τωρινό."
+
+#: locales/command_strings.py:254
 #, python-brace-format
 msgid "Set a custom level-up message ({user} {level} {guild}), or reset it."
 msgstr "Όρισε ένα προσαρμοσμένο μήνυμα ανεβάσματος επιπέδου ({user} {level} {guild}), ή επανάφερέ το."
 
-#: locales/command_strings.py:251
+#: locales/command_strings.py:255
 msgid "Set a member's XP to an exact total."
 msgstr "Όρισε το XP ενός μέλους σε ένα ακριβές σύνολο."
 
-#: locales/command_strings.py:252
+#: locales/command_strings.py:256
 msgid "Set how level-ups are announced (off / channel / dm / fixed)."
 msgstr "Όρισε πώς ανακοινώνονται τα ανεβάσματα επιπέδου (off / channel / dm / fixed)."
 
-#: locales/command_strings.py:253
+#: locales/command_strings.py:257
 msgid "Set how much XP a member earns per eligible minute in voice (1-60)."
 msgstr "Όρισε πόσο XP κερδίζει ένα μέλος ανά επιλέξιμο λεπτό σε φωνητικό κανάλι (1-60)."
 
-#: locales/command_strings.py:254
+#: locales/command_strings.py:258
 msgid "Set one of your profile fields (bio, pronouns, accent or a gaming ID)."
 msgstr "Ορίστε ένα από τα πεδία του προφίλ σας (bio, pronouns, accent ή ένα gaming ID)."
 
-#: locales/command_strings.py:255
+#: locales/command_strings.py:259
 msgid "Set the Solved tag, the title prefix and the lock used by /ticket solved."
 msgstr "Ορισμός ετικέτας Solved, προθέματος τίτλου και κλειδώματος για το /ticket solved."
 
-#: locales/command_strings.py:256
+#: locales/command_strings.py:260
 msgid "Set the accent colour of your rank card's progress bar."
 msgstr "Όρισε το χρώμα τονισμού στη μπάρα προόδου της κάρτας βαθμού σου."
 
-#: locales/command_strings.py:257
+#: locales/command_strings.py:261
 msgid "Set the channel where moderation logs are sent."
 msgstr "Ορισμός του καναλιού όπου στέλνονται τα logs συντονισμού."
 
-#: locales/command_strings.py:258
+#: locales/command_strings.py:262
 msgid "Set the command prefix for your guild."
 msgstr "Όρισε το πρόθεμα εντολών για τον διακομιστή σου."
 
-#: locales/command_strings.py:259
+#: locales/command_strings.py:263
 msgid "Set the loop mode for the queue."
 msgstr "Ορισμός της λειτουργίας επανάληψης για την ουρά."
 
-#: locales/command_strings.py:260
+#: locales/command_strings.py:264
 msgid "Set the ping role, the message and whether Shorts are posted."
 msgstr "Ορισμός ρόλου ειδοποίησης, μηνύματος και του αν δημοσιεύονται τα Shorts."
 
-#: locales/command_strings.py:261
+#: locales/command_strings.py:265
 msgid "Set the player volume (0-200)."
 msgstr "Ορισμός της έντασης ήχου του player (0-200)."
 
-#: locales/command_strings.py:262
+#: locales/command_strings.py:266
 msgid "Set the server's default language (used when a member has not picked one)."
 msgstr "Ορισμός της προεπιλεγμένης γλώσσας του server (χρησιμοποιείται όταν ένα μέλος δεν έχει επιλέξει μία)."
 
-#: locales/command_strings.py:263
+#: locales/command_strings.py:267
 msgid "Set the starboard channel and the star threshold."
 msgstr "Ορισμός του καναλιού starboard και του ορίου αστεριών."
 
-#: locales/command_strings.py:264
+#: locales/command_strings.py:268
 msgid "Set the status of a title on your list."
 msgstr "Όρισε την κατάσταση ενός τίτλου στη λίστα σου."
 
-#: locales/command_strings.py:265
+#: locales/command_strings.py:269
 msgid "Set the welcome channel and message (a simple fallback)."
 msgstr "Ορισμός του καναλιού και του μηνύματος καλωσορίσματος (ένα απλό εφεδρικό)."
 
-#: locales/command_strings.py:266
+#: locales/command_strings.py:270
 msgid "Set this server's rank-card background from an attached image."
 msgstr "Ορίστε το φόντο της κάρτας βαθμίδας αυτού του διακομιστή από μια επισυναπτόμενη εικόνα."
 
-#: locales/command_strings.py:267
+#: locales/command_strings.py:271
 msgid "Set up anime episode alerts in a few clicks."
 msgstr "Ρύθμιση ειδοποιήσεων επεισοδίων anime με λίγα κλικ."
 
-#: locales/command_strings.py:268
+#: locales/command_strings.py:272
 msgid "Set up birthday celebrations."
 msgstr "Ρύθμιση εορτασμών γενεθλίων."
 
-#: locales/command_strings.py:269
+#: locales/command_strings.py:273
 msgid "Set up the suggestion box."
 msgstr "Ρύθμιση του κουτιού προτάσεων."
 
-#: locales/command_strings.py:270
+#: locales/command_strings.py:274
 msgid "Set whether members keep every earned reward, or only the latest."
 msgstr "Όρισε αν τα μέλη κρατούν κάθε ανταμοιβή που κερδίζουν, ή μόνο την πιο πρόσφατη."
 
-#: locales/command_strings.py:271
+#: locales/command_strings.py:275
 msgid "Set your AFK status, with an optional message."
 msgstr "Ορισμός της κατάστασης AFK σου, με προαιρετικό μήνυμα."
 
-#: locales/command_strings.py:272
+#: locales/command_strings.py:276
 msgid "Share your birthday with this server (day and month only)."
 msgstr "Κοινοποίηση των γενεθλίων σου σε αυτόν τον διακομιστή (μόνο ημέρα και μήνας)."
 
-#: locales/command_strings.py:273
+#: locales/command_strings.py:277
 msgid "Show AniList stats for a user (defaults to your linked account)."
 msgstr "Εμφάνισε τα στατιστικά AniList ενός χρήστη (προεπιλογή ο συνδεδεμένος λογαριασμός σου)."
 
-#: locales/command_strings.py:274
+#: locales/command_strings.py:278
 msgid "Show NASA's Astronomy Picture of the Day."
 msgstr "Εμφάνισε την Αστρονομική Εικόνα της Ημέρας της NASA."
 
-#: locales/command_strings.py:275
+#: locales/command_strings.py:279
 msgid "Show a collage of a user's avatar / server avatar / banner history."
 msgstr "Εμφάνιση ενός κολάζ με το ιστορικό avatar / avatar server / banner ενός χρήστη."
 
-#: locales/command_strings.py:276
+#: locales/command_strings.py:280
 msgid "Show a muted AniList user's activity in this feed again."
 msgstr "Εμφάνισε ξανά σε αυτή τη ροή τη δραστηριότητα ενός σιγασμένου χρήστη AniList."
 
-#: locales/command_strings.py:277
+#: locales/command_strings.py:281
 msgid "Show a single moderation case by its number."
 msgstr "Εμφάνιση μιας μεμονωμένης υπόθεσης συντονισμού βάσει του αριθμού της."
 
-#: locales/command_strings.py:278
+#: locales/command_strings.py:282
 msgid "Show every XP boost configured for this server."
 msgstr "Εμφάνισε κάθε ενίσχυση XP που έχει ρυθμιστεί για αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:279
+#: locales/command_strings.py:283
 msgid "Show every level reward configured for this server."
 msgstr "Εμφάνισε κάθε ανταμοιβή επιπέδου που έχει ρυθμιστεί για αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:280
+#: locales/command_strings.py:284
 msgid "Show every member on the live-alert watchlist."
 msgstr "Εμφάνιση όλων των μελών στη λίστα παρακολούθησης ειδοποιήσεων ζωντανής μετάδοσης."
 
-#: locales/command_strings.py:281
+#: locales/command_strings.py:285
 msgid "Show every no-XP channel/category and role configured."
 msgstr "Εμφάνισε κάθε κανάλι/κατηγορία και ρόλο χωρίς XP που έχει ρυθμιστεί."
 
-#: locales/command_strings.py:282
+#: locales/command_strings.py:286
 msgid "Show how many warns a member currently has."
 msgstr "Εμφάνιση πόσες προειδοποιήσεις έχει αυτή τη στιγμή ένα μέλος."
 
-#: locales/command_strings.py:283
+#: locales/command_strings.py:287
 msgid "Show information about a member of the guild."
 msgstr "Εμφάνισε πληροφορίες για ένα μέλος του διακομιστή."
 
-#: locales/command_strings.py:284
+#: locales/command_strings.py:288
 msgid "Show information about the bot."
 msgstr "Εμφάνισε πληροφορίες για το bot."
 
-#: locales/command_strings.py:285
+#: locales/command_strings.py:289
 msgid "Show information about the current guild."
 msgstr "Εμφάνισε πληροφορίες για τον τρέχοντα διακομιστή."
 
-#: locales/command_strings.py:286
+#: locales/command_strings.py:290
 msgid "Show moderators the last deleted message in this channel."
 msgstr "Εμφάνιση στους συντονιστές του τελευταίου διαγραμμένου μηνύματος σε αυτό το κανάλι."
 
-#: locales/command_strings.py:287
+#: locales/command_strings.py:291
 msgid "Show or change which list activities this feed posts (Yasuho+)."
 msgstr "Εμφάνιση ή αλλαγή των δραστηριοτήτων λίστας που δημοσιεύει αυτό το feed (Yasuho+)."
 
-#: locales/command_strings.py:288
+#: locales/command_strings.py:292
+msgid "Show or set the direct message new members receive."
+msgstr "Δες ή όρισε το προσωπικό μήνυμα που λαμβάνουν τα νέα μέλη."
+
+#: locales/command_strings.py:293
 msgid "Show the auto-role for your guild."
 msgstr "Εμφάνισε τον αυτόματο ρόλο για τον διακομιστή σου."
 
-#: locales/command_strings.py:289
+#: locales/command_strings.py:294
 msgid "Show the avatar of a member."
 msgstr "Εμφάνισε το avatar ενός μέλους."
 
-#: locales/command_strings.py:290
+#: locales/command_strings.py:295
 msgid "Show the bot's websocket latency."
 msgstr "Εμφάνισε την καθυστέρηση websocket του bot."
 
-#: locales/command_strings.py:291
+#: locales/command_strings.py:296
 msgid "Show the current moderation-log configuration."
 msgstr "Εμφάνισε την τρέχουσα ρύθμιση καταγραφής διαχείρισης."
 
-#: locales/command_strings.py:292
+#: locales/command_strings.py:297
 msgid "Show the current ticket configuration."
 msgstr "Δείξε την τρέχουσα ρύθμιση των αιτημάτων."
 
-#: locales/command_strings.py:293
+#: locales/command_strings.py:298
 msgid "Show the current verification configuration."
 msgstr "Εμφάνισε την τρέχουσα ρύθμιση επαλήθευσης."
 
-#: locales/command_strings.py:294
+#: locales/command_strings.py:299
 msgid "Show the current weather for a given city."
 msgstr "Εμφάνισε τον τρέχοντα καιρό για μια συγκεκριμένη πόλη."
 
-#: locales/command_strings.py:295
+#: locales/command_strings.py:300
 msgid "Show the current welcome configuration."
 msgstr "Εμφάνισε την τρέχουσα ρύθμιση καλωσορίσματος."
 
-#: locales/command_strings.py:296
+#: locales/command_strings.py:301
 msgid "Show the currently playing track and the next tracks in the queue."
 msgstr "Εμφάνιση του κομματιού που παίζει τώρα και των επόμενων κομματιών στην ουρά."
 
-#: locales/command_strings.py:297
+#: locales/command_strings.py:302
 msgid "Show the followed YouTube channels."
 msgstr "Εμφάνιση των καναλιών YouTube που ακολουθούνται."
 
-#: locales/command_strings.py:298
+#: locales/command_strings.py:303
 msgid "Show the interactive now-playing controller."
 msgstr "Εμφάνιση του διαδραστικού χειριστηρίου αναπαραγωγής."
 
-#: locales/command_strings.py:299
+#: locales/command_strings.py:304
 msgid "Show the lyrics for the current track, with an optional live follow."
 msgstr "Εμφάνισε τους στίχους του τρέχοντος κομματιού, με προαιρετική ζωντανή παρακολούθηση."
 
-#: locales/command_strings.py:300
+#: locales/command_strings.py:305
 msgid "Show the most-starred messages in this guild."
 msgstr "Εμφάνιση των μηνυμάτων με τα περισσότερα αστέρια σε αυτό το guild."
 
-#: locales/command_strings.py:301
+#: locales/command_strings.py:306
 msgid "Show the newest members of the server."
 msgstr "Εμφάνισε τα νεότερα μέλη του διακομιστή."
 
-#: locales/command_strings.py:302
+#: locales/command_strings.py:307
 msgid "Show the ranked members of the guild (add weekly/monthly for a"
 msgstr "Εμφάνισε τα μέλη του διακομιστή με κατάταξη (πρόσθεσε weekly/monthly για μια"
 
-#: locales/command_strings.py:303
+#: locales/command_strings.py:308
 msgid "Show the room settings remembered for you in this server."
 msgstr "Εμφάνιση των ρυθμίσεων δωματίου που θυμάται για σένα σε αυτόν τον server."
 
-#: locales/command_strings.py:304
+#: locales/command_strings.py:309
 msgid "Show this server's 24/7 configuration."
 msgstr "Δείξε τη ρύθμιση 24/7 αυτού του διακομιστή."
 
-#: locales/command_strings.py:305
+#: locales/command_strings.py:310
 msgid "Show this server's activity and growth statistics."
 msgstr "Εμφανίστε τα στατιστικά δραστηριότητας και ανάπτυξης αυτού του διακομιστή."
 
-#: locales/command_strings.py:306
+#: locales/command_strings.py:311
+msgid "Show this server's leveling settings."
+msgstr "Εμφάνισε τις ρυθμίσεις επιπέδων αυτού του διακομιστή."
+
+#: locales/command_strings.py:312
 msgid "Show this server's shared playlists (the bare-group fallback)."
 msgstr "Εμφάνισε τις κοινόχρηστες playlists αυτού του διακομιστή (η εναλλακτική της γυμνής ομάδας)."
 
-#: locales/command_strings.py:307
+#: locales/command_strings.py:313
 msgid "Show ticket statistics: volumes, response times, ratings, staff claims."
 msgstr "Στατιστικά tickets: όγκοι, χρόνοι απόκρισης, βαθμολογίες, αναλήψεις προσωπικού."
 
-#: locales/command_strings.py:308
+#: locales/command_strings.py:314
 msgid "Show what Yasuho+ and the Pack Confort offer, your status, and buy them."
 msgstr "Δες τι προσφέρουν το Yasuho+ και το Pack Confort, την κατάστασή σου, και αγόρασέ τα."
 
-#: locales/command_strings.py:309
+#: locales/command_strings.py:315
 msgid "Show what this session has already played, newest first."
 msgstr "Δείξε τι έχει ήδη παίξει αυτή η συνεδρία, από το πιο πρόσφατο."
 
-#: locales/command_strings.py:310
+#: locales/command_strings.py:316
 msgid "Show your level and XP rank card, or another member's."
 msgstr "Εμφάνισε την κάρτα επιπέδου και κατάταξης XP σου, ή ενός άλλου μέλους."
 
-#: locales/command_strings.py:311
+#: locales/command_strings.py:317
 msgid "Show your personal rank-card style, and whether this server uses it."
 msgstr "Δείξε το προσωπικό σου στυλ κάρτας, και αν ο διακομιστής το χρησιμοποιεί."
 
-#: locales/command_strings.py:312
+#: locales/command_strings.py:318
 msgid "Show your saved favourite tracks, or another member's."
 msgstr "Εμφάνιση των αποθηκευμένων αγαπημένων κομματιών σου, ή ενός άλλου μέλους."
 
-#: locales/command_strings.py:313
+#: locales/command_strings.py:319
 msgid "Shows and lets you cancel your pending reminders."
 msgstr "Εμφανίζει και σου επιτρέπει να ακυρώσεις τις εκκρεμείς υπενθυμίσεις σου."
 
-#: locales/command_strings.py:314
+#: locales/command_strings.py:320
 msgid "Shows your top.gg vote status and what voting gives you."
 msgstr "Δείχνει την κατάσταση της ψήφου σου στο top.gg και τι σου προσφέρει."
 
-#: locales/command_strings.py:316
+#: locales/command_strings.py:322
 msgid "Shuffle the upcoming tracks in the queue."
 msgstr "Ανακάτεμα των επόμενων κομματιών στην ουρά."
 
-#: locales/command_strings.py:317
+#: locales/command_strings.py:323
 msgid "Simulate a join for yourself to preview the welcome."
 msgstr "Προσομοίωση μιας εισόδου για τον εαυτό σου ώστε να δεις μια προεπισκόπηση του καλωσορίσματος."
 
-#: locales/command_strings.py:318
+#: locales/command_strings.py:324
 msgid "Skip dropped and paused titles."
 msgstr "Παράλειψη εγκαταλελειμμένων και σε παύση τίτλων."
 
-#: locales/command_strings.py:319
+#: locales/command_strings.py:325
 msgid "Skip episode and chapter progress updates."
 msgstr "Παράλειψη ενημερώσεων προόδου επεισοδίων και κεφαλαίων."
 
-#: locales/command_strings.py:320
+#: locales/command_strings.py:326
 msgid "Skip plans to watch or read."
 msgstr "Παράλειψη σχεδίων για παρακολούθηση ή ανάγνωση."
 
-#: locales/command_strings.py:321
+#: locales/command_strings.py:327
 msgid "Skip the current track and play the next one."
 msgstr "Παράλειψη του τρέχοντος κομματιού και αναπαραγωγή του επόμενου."
 
-#: locales/command_strings.py:322
+#: locales/command_strings.py:328
 msgid "Song-request panels: a button members press to request a song."
 msgstr "Πάνελ αιτημάτων τραγουδιών: ένα κουμπί που πατούν τα μέλη για να ζητήσουν τραγούδι."
 
-#: locales/command_strings.py:323
+#: locales/command_strings.py:329
 msgid "Start a timed XP event - e.g. `/levelconfig event set 2 2h`"
 msgstr "Ξεκίνα μια χρονομετρημένη εκδήλωση XP - π.χ. `/levelconfig event set 2 2h`"
 
-#: locales/command_strings.py:324
+#: locales/command_strings.py:330
 msgid "Start a watch-along thread for a tracked title."
 msgstr "Έναρξη thread watch-along για παρακολουθούμενο τίτλο."
 
-#: locales/command_strings.py:325
+#: locales/command_strings.py:331
 msgid "Start linking your AniList account."
 msgstr "Ξεκίνησε τη σύνδεση του λογαριασμού σου AniList."
 
-#: locales/command_strings.py:326
+#: locales/command_strings.py:332
 msgid "Stop a watch-along (the thread stays)."
 msgstr "Διακοπή watch-along (το thread παραμένει)."
 
-#: locales/command_strings.py:327
+#: locales/command_strings.py:333
 msgid "Stop following a YouTube channel."
 msgstr "Διακοπή παρακολούθησης καναλιού YouTube."
 
-#: locales/command_strings.py:328
+#: locales/command_strings.py:334
 msgid "Stop following an AniList user (by stored name, case-insensitive)."
 msgstr "Σταμάτα να ακολουθείς έναν χρήστη AniList (αποθηκευμένο όνομα, χωρίς διάκριση πεζών-κεφαλαίων)."
 
-#: locales/command_strings.py:329
+#: locales/command_strings.py:335
 msgid "Stop pinging a role for a title."
 msgstr "Διακοπή ειδοποίησης ρόλου για έναν τίτλο."
 
-#: locales/command_strings.py:330
+#: locales/command_strings.py:336
 msgid "Stop playback and clear the queue (stays connected)."
 msgstr "Διακοπή της αναπαραγωγής και εκκαθάριση της ουράς (παραμένει συνδεδεμένο)."
 
-#: locales/command_strings.py:331
+#: locales/command_strings.py:337
 msgid "Stop syncing a playlist with its link (its tracks are kept)."
 msgstr "Διακοπή συγχρονισμού playlist με τον σύνδεσμό της (τα κομμάτια διατηρούνται)."
 
-#: locales/command_strings.py:332
+#: locales/command_strings.py:338
 msgid "Stop the active XP event (if any)."
 msgstr "Σταμάτησε την ενεργή εκδήλωση XP (αν υπάρχει)."
 
-#: locales/command_strings.py:333
+#: locales/command_strings.py:339
 msgid "Take XP from a member (floors at 0)."
 msgstr "Αφαίρεσε XP από ένα μέλος (δεν πέφτει κάτω από 0)."
 
-#: locales/command_strings.py:334
+#: locales/command_strings.py:340
 msgid "Take a temporary role back now."
 msgstr "Αφαίρεση προσωρινού ρόλου τώρα."
 
-#: locales/command_strings.py:335
+#: locales/command_strings.py:341
 msgid "Temporarily bans a member for the given duration."
 msgstr "Απαγορεύει προσωρινά ένα μέλος για την δεδομένη διάρκεια."
 
-#: locales/command_strings.py:336
+#: locales/command_strings.py:342
 msgid "The 1-based position of the favourite to remove."
 msgstr "Η θέση (ξεκινώντας από το 1) του αγαπημένου προς αφαίρεση."
 
-#: locales/command_strings.py:337
+#: locales/command_strings.py:343
 msgid "The AniList username to follow."
 msgstr "Το όνομα χρήστη AniList για παρακολούθηση."
 
-#: locales/command_strings.py:338
+#: locales/command_strings.py:344
 msgid "The AniList username to look up (defaults to you)."
 msgstr "Το όνομα χρήστη AniList για αναζήτηση (προεπιλογή εσύ)."
 
-#: locales/command_strings.py:339
+#: locales/command_strings.py:345
 msgid "The AniList username to stop following."
 msgstr "Το όνομα χρήστη AniList για διακοπή παρακολούθησης."
 
-#: locales/command_strings.py:340
+#: locales/command_strings.py:346
 msgid "The ID of the button-role panel message."
 msgstr "Το ID του μηνύματος του πίνακα button-role."
 
-#: locales/command_strings.py:341
+#: locales/command_strings.py:347
 msgid "The ID of the message to react to (blank opens a builder)."
 msgstr "Το ID του μηνύματος για αντίδραση (κενό ανοίγει έναν κατασκευαστή)."
 
-#: locales/command_strings.py:342
+#: locales/command_strings.py:348
 msgid "The Minecraft username to look up."
 msgstr "Το όνομα χρήστη Minecraft για αναζήτηση."
 
-#: locales/command_strings.py:343
+#: locales/command_strings.py:349
 msgid "The PIN code AniList showed you."
 msgstr "Ο κωδικός PIN που σου έδειξε το AniList."
 
-#: locales/command_strings.py:344
+#: locales/command_strings.py:350
 msgid "The XP multiplier (0-5x)."
 msgstr "Ο πολλαπλασιαστής XP (0-5x)."
 
-#: locales/command_strings.py:345
+#: locales/command_strings.py:351
 msgid "The XP multiplier for the event (e.g. 2 for double XP)."
 msgstr "Ο πολλαπλασιαστής XP για την εκδήλωση (π.χ. 2 για διπλό XP)."
 
-#: locales/command_strings.py:346
+#: locales/command_strings.py:352
 msgid "The anime or manga title to score."
 msgstr "Ο τίτλος anime ή manga για βαθμολόγηση."
 
-#: locales/command_strings.py:347
+#: locales/command_strings.py:353
 msgid "The anime or manga title to update."
 msgstr "Ο τίτλος anime ή manga για ενημέρωση."
 
-#: locales/command_strings.py:348
+#: locales/command_strings.py:354
 msgid "The anime title to look up."
 msgstr "Ο τίτλος anime για αναζήτηση."
 
-#: locales/command_strings.py:349
+#: locales/command_strings.py:355
 msgid "The audio effect to apply, or Off to clear."
 msgstr "Το εφέ ήχου για εφαρμογή, ή Off για εκκαθάριση."
 
-#: locales/command_strings.py:350
+#: locales/command_strings.py:356
 msgid "The board number to remove (2 or more)."
 msgstr "Ο αριθμός του starboard προς αφαίρεση (2 ή περισσότερα)."
 
-#: locales/command_strings.py:351
+#: locales/command_strings.py:357
 msgid "The case number to look up."
 msgstr "Ο αριθμός υπόθεσης για αναζήτηση."
 
-#: locales/command_strings.py:352
+#: locales/command_strings.py:358
 msgid "The case to update."
 msgstr "Η υπόθεση για ενημέρωση."
 
-#: locales/command_strings.py:353
+#: locales/command_strings.py:359
 msgid "The channel for the feed (defaults to here)."
 msgstr "Το κανάλι για τη ροή (προεπιλογή εδώ)."
 
-#: locales/command_strings.py:354
+#: locales/command_strings.py:360
 msgid "The channel for the thread (or an existing thread)."
 msgstr "Το κανάλι για το thread (ή ένα υπάρχον thread)."
 
-#: locales/command_strings.py:355
+#: locales/command_strings.py:361
 msgid "The channel link, @handle, id or name you followed."
 msgstr "Ο σύνδεσμος καναλιού, το @handle, το id ή το όνομα που ακολούθησες."
 
-#: locales/command_strings.py:356
+#: locales/command_strings.py:362
 msgid "The channel to announce in (required for fixed mode)."
 msgstr "Το κανάλι στο οποίο θα γίνεται η ανακοίνωση (απαιτείται για τη λειτουργία fixed)."
 
-#: locales/command_strings.py:357
+#: locales/command_strings.py:363
 msgid "The channel to send moderation logs to."
 msgstr "Το κανάλι στο οποίο θα στέλνονται τα αρχεία καταγραφής διαχείρισης."
 
-#: locales/command_strings.py:358
+#: locales/command_strings.py:364
 msgid "The channel where starred messages are posted."
 msgstr "Το κανάλι όπου δημοσιεύονται τα μηνύματα με αστέρι."
 
-#: locales/command_strings.py:359
+#: locales/command_strings.py:365
 msgid "The channel where this board posts."
 msgstr "Το κανάλι όπου δημοσιεύει αυτό το starboard."
 
-#: locales/command_strings.py:360
+#: locales/command_strings.py:366
 msgid "The channel whose panel to remove (default: this one)."
 msgstr "Το κανάλι του οποίου το πάνελ θα αφαιρεθεί (προεπιλογή: αυτό)."
 
-#: locales/command_strings.py:361
+#: locales/command_strings.py:367
 msgid "The character name to look up."
 msgstr "Το όνομα χαρακτήρα για αναζήτηση."
 
-#: locales/command_strings.py:362
+#: locales/command_strings.py:368
 msgid "The city to look up."
 msgstr "Η πόλη για αναζήτηση."
 
-#: locales/command_strings.py:363
+#: locales/command_strings.py:369
 msgid "The custom command (or alias) to run."
 msgstr "Η προσαρμοσμένη εντολή (ή ψευδώνυμο) για εκτέλεση."
 
-#: locales/command_strings.py:364
+#: locales/command_strings.py:370
 msgid "The emoji members react with."
 msgstr "Το emoji με το οποίο αντιδρούν τα μέλη."
 
-#: locales/command_strings.py:365
+#: locales/command_strings.py:371
 msgid "The emoji to unmap."
 msgstr "Το emoji για κατάργηση αντιστοίχισης."
 
-#: locales/command_strings.py:366
+#: locales/command_strings.py:372
 msgid "The exact XP total to set (0 to 10000000)."
 msgstr "Το ακριβές σύνολο XP για ορισμό (0 έως 10000000)."
 
-#: locales/command_strings.py:367
+#: locales/command_strings.py:373
 msgid "The feed's channel (defaults to here)."
 msgstr "Το κανάλι της ροής (προεπιλογή εδώ)."
 
-#: locales/command_strings.py:368
+#: locales/command_strings.py:374
 msgid "The forum to configure."
 msgstr "Το forum που θα ρυθμιστεί."
 
-#: locales/command_strings.py:369
+#: locales/command_strings.py:375
 msgid "The image URL (or attach an image instead)."
 msgstr "Το URL της εικόνας (ή επισύναψε μια εικόνα αντί γι' αυτό)."
 
-#: locales/command_strings.py:370
+#: locales/command_strings.py:376
 msgid "The language code to set as the server default."
 msgstr "Ο κωδικός γλώσσας για ορισμό ως προεπιλογή διακομιστή."
 
-#: locales/command_strings.py:371
+#: locales/command_strings.py:377
 msgid "The level that grants the role."
 msgstr "Το επίπεδο που παραχωρεί τον ρόλο."
 
-#: locales/command_strings.py:372
+#: locales/command_strings.py:378
 msgid "The list status to open (defaults to CURRENT)."
 msgstr "Η κατάσταση λίστας για άνοιγμα (προεπιλογή CURRENT)."
 
-#: locales/command_strings.py:373
+#: locales/command_strings.py:379
 msgid "The manga title to look up."
 msgstr "Ο τίτλος manga για αναζήτηση."
 
-#: locales/command_strings.py:374
+#: locales/command_strings.py:380
 msgid "The member to ban."
 msgstr "Το μέλος για ban."
 
-#: locales/command_strings.py:375
+#: locales/command_strings.py:381
 msgid "The member to check."
 msgstr "Το μέλος για έλεγχο."
 
-#: locales/command_strings.py:376
+#: locales/command_strings.py:382
 msgid "The member to disconnect from voice."
 msgstr "Το μέλος για αποσύνδεση από το φωνητικό κανάλι."
 
-#: locales/command_strings.py:377
+#: locales/command_strings.py:383
 msgid "The member to give XP to."
 msgstr "Το μέλος στο οποίο θα δοθεί XP."
 
-#: locales/command_strings.py:378
+#: locales/command_strings.py:384
 msgid "The member to give the role to (or -all for everyone)."
 msgstr "Το μέλος στο οποίο θα δοθεί ο ρόλος (ή -all για όλους)."
 
-#: locales/command_strings.py:379
+#: locales/command_strings.py:385
 msgid "The member to kick."
 msgstr "Το μέλος για kick."
 
-#: locales/command_strings.py:380
+#: locales/command_strings.py:386
 msgid "The member to move."
 msgstr "Το μέλος για μετακίνηση."
 
-#: locales/command_strings.py:381
+#: locales/command_strings.py:387
 msgid "The member to mute."
 msgstr "Το μέλος για mute."
 
-#: locales/command_strings.py:382
+#: locales/command_strings.py:388
 msgid "The member to remove the role from (or -all for everyone)."
 msgstr "Το μέλος από το οποίο θα αφαιρεθεί ο ρόλος (ή -all για όλους)."
 
-#: locales/command_strings.py:383
+#: locales/command_strings.py:389
 msgid "The member to remove warns from."
 msgstr "Το μέλος από το οποίο θα αφαιρεθούν warns."
 
-#: locales/command_strings.py:384
+#: locales/command_strings.py:390
 msgid "The member to stop watching."
 msgstr "Το μέλος για διακοπή παρακολούθησης."
 
-#: locales/command_strings.py:385
+#: locales/command_strings.py:391
 msgid "The member to take XP from."
 msgstr "Το μέλος από το οποίο θα αφαιρεθεί XP."
 
-#: locales/command_strings.py:386
+#: locales/command_strings.py:392
 msgid "The member to unmute."
 msgstr "Το μέλος για unmute."
 
-#: locales/command_strings.py:387
+#: locales/command_strings.py:393
 msgid "The member to warn."
 msgstr "Το μέλος για προειδοποίηση."
 
-#: locales/command_strings.py:388
+#: locales/command_strings.py:394
 msgid "The member to watch for going live."
 msgstr "Το μέλος για παρακολούθηση όταν ξεκινά live."
 
-#: locales/command_strings.py:389
+#: locales/command_strings.py:395
 msgid "The member whose XP to reset to 0."
 msgstr "Το μέλος του οποίου το XP θα επαναφερθεί στο 0."
 
-#: locales/command_strings.py:390
+#: locales/command_strings.py:396
 msgid "The member whose XP to set."
 msgstr "Το μέλος του οποίου το XP θα οριστεί."
 
-#: locales/command_strings.py:391
+#: locales/command_strings.py:397
 msgid "The member whose messages to delete."
 msgstr "Το μέλος του οποίου τα μηνύματα θα διαγραφούν."
 
-#: locales/command_strings.py:392
+#: locales/command_strings.py:398
 #, python-brace-format
 msgid "The message template, using {user} {level} {guild} (blank resets it)."
 msgstr "Το πρότυπο μηνύματος, χρησιμοποιώντας {user} {level} {guild} (κενό το επαναφέρει)."
 
-#: locales/command_strings.py:393
+#: locales/command_strings.py:399
 #, python-brace-format
 msgid "The message text (supports {mention} {user} {server} {count} {membercount})."
 msgstr "Το κείμενο του μηνύματος (υποστηρίζει {mention} {user} {server} {count} {membercount})."
 
-#: locales/command_strings.py:394
+#: locales/command_strings.py:400
 msgid "The message the mapping is on."
 msgstr "Το μήνυμα στο οποίο βρίσκεται η αντιστοίχιση."
 
-#: locales/command_strings.py:395
+#: locales/command_strings.py:401
 msgid "The name of the voice channel to move them to."
 msgstr "Το όνομα του φωνητικού καναλιού στο οποίο θα μετακινηθούν."
 
-#: locales/command_strings.py:396
+#: locales/command_strings.py:402
 msgid "The new command prefix (max 10 characters)."
 msgstr "Το νέο πρόθεμα εντολών (μέγιστο 10 χαρακτήρες)."
 
-#: locales/command_strings.py:397
+#: locales/command_strings.py:403
 msgid "The new name for it."
 msgstr "Το νέο όνομα για αυτό."
 
-#: locales/command_strings.py:398
+#: locales/command_strings.py:404
 msgid "The new reason to record."
 msgstr "Ο νέος λόγος για καταγραφή."
 
-#: locales/command_strings.py:399
-msgid "The one leveling admin group: enable, rewards, XP, no-XP zones,"
-msgstr "Η μία ομάδα διαχείρισης επιπέδων: ενεργοποίηση, ανταμοιβές, XP, ζώνες χωρίς XP,"
-
-#: locales/command_strings.py:400
+#: locales/command_strings.py:405
 msgid "The osu! username to look up."
 msgstr "Το όνομα χρήστη osu! για αναζήτηση."
 
-#: locales/command_strings.py:401
+#: locales/command_strings.py:406
 msgid "The playlist to rename."
 msgstr "Η playlist για μετονομασία."
 
-#: locales/command_strings.py:402
+#: locales/command_strings.py:407
 msgid "The position to move it to in the role hierarchy."
 msgstr "Η θέση στην οποία θα μετακινηθεί μέσα στην ιεραρχία ρόλων."
 
-#: locales/command_strings.py:403
+#: locales/command_strings.py:408
 msgid "The reaction that fills this board."
 msgstr "Η αντίδραση που γεμίζει αυτό το starboard."
 
-#: locales/command_strings.py:404
+#: locales/command_strings.py:409
 msgid "The role granted on verification."
 msgstr "Ο ρόλος που παραχωρείται κατά την επαλήθευση."
 
-#: locales/command_strings.py:405
+#: locales/command_strings.py:410
 msgid "The role that emoji grants."
 msgstr "Ο ρόλος που παραχωρεί αυτό το emoji."
 
-#: locales/command_strings.py:406
+#: locales/command_strings.py:411
 msgid "The role to give."
 msgstr "Ο ρόλος για παραχώρηση."
 
-#: locales/command_strings.py:407
+#: locales/command_strings.py:412
 msgid "The role to grant new members automatically."
 msgstr "Ο ρόλος για αυτόματη παραχώρηση σε νέα μέλη."
 
-#: locales/command_strings.py:408
+#: locales/command_strings.py:413
 msgid "The role to grant."
 msgstr "Ο ρόλος για παραχώρηση."
 
-#: locales/command_strings.py:409
+#: locales/command_strings.py:414
 msgid "The role to move."
 msgstr "Ο ρόλος για μετακίνηση."
 
-#: locales/command_strings.py:410
+#: locales/command_strings.py:415
 msgid "The role to ping when a new episode airs."
 msgstr "Ο ρόλος που θα ειδοποιείται όταν βγαίνει νέο επεισόδιο."
 
-#: locales/command_strings.py:411
+#: locales/command_strings.py:416
 msgid "The role to remove."
 msgstr "Ο ρόλος για αφαίρεση."
 
-#: locales/command_strings.py:412
+#: locales/command_strings.py:417
 msgid "The score to give it."
 msgstr "Η βαθμολογία για ανάθεση."
 
-#: locales/command_strings.py:413
+#: locales/command_strings.py:418
 msgid "The server playlist to loop 24/7. Leave empty to turn it off."
 msgstr "Η playlist διακομιστή για επανάληψη 24/7. Αφήστε κενό για απενεργοποίηση."
 
-#: locales/command_strings.py:414
+#: locales/command_strings.py:419
 msgid "The studio name to look up."
 msgstr "Το όνομα στούντιο για αναζήτηση."
 
-#: locales/command_strings.py:415
+#: locales/command_strings.py:420
 msgid "The tag to apply (its name); empty uses a tag named Solved or Resolved."
 msgstr "Η ετικέτα προς εφαρμογή (το όνομά της); κενό χρησιμοποιεί ετικέτα Solved ή Resolved."
 
-#: locales/command_strings.py:416
+#: locales/command_strings.py:421
 msgid "The template name (replaces a template of the same name)."
 msgstr "Όνομα προτύπου (αντικαθιστά πρότυπο με το ίδιο όνομα)."
 
-#: locales/command_strings.py:417
+#: locales/command_strings.py:422
 msgid "The template to apply."
 msgstr "Το πρότυπο προς εφαρμογή."
 
-#: locales/command_strings.py:418
+#: locales/command_strings.py:423
 msgid "The template to delete."
 msgstr "Το πρότυπο προς διαγραφή."
 
-#: locales/command_strings.py:419
+#: locales/command_strings.py:424
 msgid "The temporary role."
 msgstr "Ο προσωρινός ρόλος."
 
-#: locales/command_strings.py:420
+#: locales/command_strings.py:425
 msgid "The text to translate."
 msgstr "Το κείμενο για μετάφραση."
 
-#: locales/command_strings.py:421
+#: locales/command_strings.py:426
 msgid "The title whose ping role to remove."
 msgstr "Ο τίτλος του οποίου να αφαιρεθεί ο ρόλος ειδοποίησης."
 
-#: locales/command_strings.py:422
+#: locales/command_strings.py:427
 msgid "The title whose watch-along to stop."
 msgstr "Ο τίτλος του οποίου το watch-along θα διακοπεί."
 
-#: locales/command_strings.py:423
+#: locales/command_strings.py:428
 msgid "The topic to search for."
 msgstr "Το θέμα για αναζήτηση."
 
-#: locales/command_strings.py:424
+#: locales/command_strings.py:429
 msgid "The user to blacklist."
 msgstr "Ο χρήστης για προσθήκη στη μαύρη λίστα."
 
-#: locales/command_strings.py:425
+#: locales/command_strings.py:430
 msgid "The user to remove from the blacklist."
 msgstr "Ο χρήστης για αφαίρεση από τη μαύρη λίστα."
 
-#: locales/command_strings.py:426
+#: locales/command_strings.py:431
 msgid "The user to unban."
 msgstr "Ο χρήστης για unban."
 
-#: locales/command_strings.py:427
+#: locales/command_strings.py:432
 msgid "The value to store; leave it out to clear the field."
 msgstr "Η τιμή προς αποθήκευση· παραλείψτε την για να καθαρίσετε το πεδίο."
 
-#: locales/command_strings.py:428
+#: locales/command_strings.py:433
 msgid "The voice channel to stay connected in."
 msgstr "Το φωνητικό κανάλι όπου θα μένω συνδεδεμένο."
 
-#: locales/command_strings.py:429
+#: locales/command_strings.py:434
 msgid "The year to browse (defaults to the current year)."
 msgstr "Το έτος για περιήγηση (προεπιλογή το τρέχον έτος)."
 
-#: locales/command_strings.py:430
+#: locales/command_strings.py:435
 msgid "The yes/no question to ask."
 msgstr "Η ερώτηση ναι/όχι για να τεθεί."
 
-#: locales/command_strings.py:431
+#: locales/command_strings.py:436
 msgid "Toggle new-chapter DMs for titles on your Reading manga list."
 msgstr "Ενεργοποίησε/απενεργοποίησε τα DMs νέου κεφαλαίου για τίτλους στη λίστα manga Reading σου."
 
-#: locales/command_strings.py:432
+#: locales/command_strings.py:437
 msgid "Toggle new-episode DMs for titles on your Watching anime list."
 msgstr "Ενεργοποίησε/απενεργοποίησε τα DMs νέου επεισοδίου για τίτλους στη λίστα anime Watching σου."
 
-#: locales/command_strings.py:433
+#: locales/command_strings.py:438
 msgid "Translate text to English (auto-detect source language)."
 msgstr "Μετάφραση κειμένου στα Αγγλικά (αυτόματος εντοπισμός γλώσσας προέλευσης)."
 
-#: locales/command_strings.py:434
+#: locales/command_strings.py:439
 msgid "True to enable, False to disable."
 msgstr "True για ενεργοποίηση, False για απενεργοποίηση."
 
-#: locales/command_strings.py:435
+#: locales/command_strings.py:440
 msgid "True to let members use their own card style here, False to keep one look."
 msgstr "True για να χρησιμοποιούν τα μέλη το δικό τους στυλ εδώ, False για μία ενιαία εμφάνιση."
 
-#: locales/command_strings.py:436
+#: locales/command_strings.py:441
 msgid "Turn Discord-invite filtering on or off for this server."
 msgstr "Ενεργοποίησε ή απενεργοποίησε το φιλτράρισμα προσκλήσεων Discord για αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:437
+#: locales/command_strings.py:442
 msgid "Turn invite filtering on or off."
 msgstr "Ενεργοποίησε ή απενεργοποίησε το φιλτράρισμα προσκλήσεων."
 
-#: locales/command_strings.py:438
+#: locales/command_strings.py:443
 msgid "Turn link filtering on or off for this server."
 msgstr "Ενεργοποίησε ή απενεργοποίησε το φιλτράρισμα συνδέσμων για αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:439
+#: locales/command_strings.py:444
 msgid "Turn link filtering on or off."
 msgstr "Ενεργοποίησε ή απενεργοποίησε το φιλτράρισμα συνδέσμων."
 
-#: locales/command_strings.py:440
+#: locales/command_strings.py:445
 msgid "Turn off 24/7 music for this server."
 msgstr "Απενεργοποίησε τη μουσική 24/7 σε αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:441
+#: locales/command_strings.py:446
 msgid "Turn off verification (existing buttons will report it is off)."
 msgstr "Απενεργοποίησε την επαλήθευση (τα υπάρχοντα κουμπιά θα δηλώνουν ότι είναι απενεργοποιημένη)."
 
-#: locales/command_strings.py:442
+#: locales/command_strings.py:447
 msgid "Turn on 24/7 music in a voice channel (Yasuho+)."
 msgstr "Ενεργοποίησε τη μουσική 24/7 σε ένα φωνητικό κανάλι (Yasuho+)."
 
-#: locales/command_strings.py:443
+#: locales/command_strings.py:448
 msgid "Turn spam filtering on or off for this server."
 msgstr "Ενεργοποίησε ή απενεργοποίησε το φιλτράρισμα spam για αυτόν τον διακομιστή."
 
-#: locales/command_strings.py:444
+#: locales/command_strings.py:449
 msgid "Turn spam filtering on or off."
 msgstr "Ενεργοποίησε ή απενεργοποίησε το φιλτράρισμα spam."
 
-#: locales/command_strings.py:445
+#: locales/command_strings.py:450
 msgid "Turn the daily summary off."
 msgstr "Απενεργοποίηση της ημερήσιας σύνοψης."
 
-#: locales/command_strings.py:446
+#: locales/command_strings.py:451
 msgid "Turn the daily summary on and choose where it is posted."
 msgstr "Ενεργοποίηση της ημερήσιας σύνοψης και επιλογή του πού δημοσιεύεται."
 
-#: locales/command_strings.py:447
+#: locales/command_strings.py:452
 msgid "Turn the fair queue on or off (take turns between requesters)."
 msgstr "Ενεργοποίηση ή απενεργοποίηση δίκαιης ουράς (εναλλαγή μεταξύ των αιτούντων)."
 
-#: locales/command_strings.py:448
+#: locales/command_strings.py:453
 msgid "Turn the satisfaction rating on closed tickets on or off."
 msgstr "Ενεργοποίηση ή απενεργοποίηση της βαθμολογίας ικανοποίησης στα κλειστά tickets."
 
-#: locales/command_strings.py:449
+#: locales/command_strings.py:454
 msgid "Turn the saving of your room settings on or off (off also forgets them)."
 msgstr "Ενεργοποίηση ή απενεργοποίηση αποθήκευσης των ρυθμίσεων δωματίου σου (το off τις διαγράφει)."
 
-#: locales/command_strings.py:450
+#: locales/command_strings.py:455
 msgid "Turn the weekly digest off."
 msgstr "Απενεργοποίησε την εβδομαδιαία σύνοψη."
 
-#: locales/command_strings.py:451
+#: locales/command_strings.py:456
 msgid "Turn the weekly digest on and choose where it is posted."
 msgstr "Ενεργοποίησε την εβδομαδιαία σύνοψη και διάλεξε πού δημοσιεύεται."
 
-#: locales/command_strings.py:452
+#: locales/command_strings.py:457
 msgid "Turn tickets off (panels already posted will say so when clicked)."
 msgstr "Απενεργοποίησε τα αιτήματα (οι πίνακες που έχουν ήδη δημοσιευτεί θα το λένε στο πάτημα)."
 
-#: locales/command_strings.py:453
+#: locales/command_strings.py:458
 msgid "Turn voice XP off."
 msgstr "Απενεργοποίησε το φωνητικό XP."
 
-#: locales/command_strings.py:454
+#: locales/command_strings.py:459
 msgid "Turn voice XP on: members earn XP for time in voice."
 msgstr "Ενεργοποίησε το φωνητικό XP: τα μέλη κερδίζουν XP για τον χρόνο σε φωνητικό κανάλι."
 
-#: locales/command_strings.py:455
+#: locales/command_strings.py:460
 msgid "Unban a user from the server."
 msgstr "Κάνε unban σε έναν χρήστη από τον διακομιστή."
 
-#: locales/command_strings.py:456
+#: locales/command_strings.py:461
 msgid "Unlink one of your external accounts and hide its section."
 msgstr "Αποσυνδέστε έναν από τους εξωτερικούς λογαριασμούς σας και αποκρύψτε την ενότητά του."
 
-#: locales/command_strings.py:457
+#: locales/command_strings.py:462
 msgid "Unlink your AniList account."
 msgstr "Αποσύνδεσε τον λογαριασμό σου AniList."
 
-#: locales/command_strings.py:458
+#: locales/command_strings.py:463
 msgid "Unmute a member."
 msgstr "Κάνε unmute σε ένα μέλος."
 
-#: locales/command_strings.py:459
+#: locales/command_strings.py:464
 msgid "Update the amount of stars needed to reach the starboard."
 msgstr "Ενημέρωση του αριθμού αστεριών που απαιτούνται για να φτάσει κάτι στο starboard."
 
-#: locales/command_strings.py:460
+#: locales/command_strings.py:465
 msgid "Update the reason recorded on an existing case."
 msgstr "Ενημέρωση του λόγου που έχει καταγραφεί σε μια υπάρχουσα υπόθεση."
 
-#: locales/command_strings.py:461
+#: locales/command_strings.py:466
 msgid "Use an image of your own as the background of your rank card."
 msgstr "Χρησιμοποίησε μια δική σου εικόνα ως φόντο της κάρτας βαθμού σου."
 
-#: locales/command_strings.py:462
+#: locales/command_strings.py:467
 msgid "View a member's profile."
 msgstr "Δείτε το προφίλ ενός μέλους."
 
-#: locales/command_strings.py:463
+#: locales/command_strings.py:468
 msgid "Volume level between 0 and 200 (100 is default)."
 msgstr "Επίπεδο έντασης ήχου μεταξύ 0 και 200 (το 100 είναι η προεπιλογή)."
 
-#: locales/command_strings.py:464
+#: locales/command_strings.py:469
 msgid "WINTER, SPRING, SUMMER, or FALL (defaults to the current season)."
 msgstr "WINTER, SPRING, SUMMER, ή FALL (προεπιλογή η τρέχουσα σεζόν)."
 
-#: locales/command_strings.py:465
+#: locales/command_strings.py:470
 msgid "Warn a member (escalates per this server's warn rules)."
 msgstr "Κάνε warn σε ένα μέλος (κλιμακώνεται σύμφωνα με τους κανόνες warn αυτού του διακομιστή)."
 
-#: locales/command_strings.py:466
+#: locales/command_strings.py:471
 msgid "Watching/Reading, Completed, Planning, Paused, Dropped, or Repeating."
 msgstr "Watching/Reading, Completed, Planning, Paused, Dropped, ή Repeating."
 
-#: locales/command_strings.py:467
+#: locales/command_strings.py:472
 msgid "What to remind you about (and when, e.g. '10m buy milk'). Blank opens a form."
 msgstr "Τι θέλεις να σου θυμίσω (και πότε, π.χ. '10m buy milk'). Κενό ανοίγει μια φόρμα."
 
-#: locales/command_strings.py:468
+#: locales/command_strings.py:473
 msgid "What to search for - a song, album, artist or playlist."
 msgstr "Τι θέλεις να αναζητήσεις - ένα τραγούδι, άλμπουμ, καλλιτέχνη ή playlist."
 
-#: locales/command_strings.py:469
+#: locales/command_strings.py:474
 msgid "Where closed tickets are logged, transcript attached."
 msgstr "Πού καταγράφονται τα κλειστά αιτήματα, με συνημμένο το ιστορικό."
 
-#: locales/command_strings.py:470
+#: locales/command_strings.py:475
 msgid "Where the daily summary is posted, once a day."
 msgstr "Πού δημοσιεύεται η ημερήσια σύνοψη, μία φορά την ημέρα."
 
-#: locales/command_strings.py:471
+#: locales/command_strings.py:476
 msgid "Where the ticket panel is posted (tickets become threads here)."
 msgstr "Πού δημοσιεύεται ο πίνακας αιτημάτων (τα αιτήματα γίνονται νήματα εδώ)."
 
-#: locales/command_strings.py:472
+#: locales/command_strings.py:477
 msgid "Where the weekly digest is posted, once a week."
 msgstr "Πού δημοσιεύεται η εβδομαδιαία σύνοψη, μία φορά την εβδομάδα."
 
-#: locales/command_strings.py:473
+#: locales/command_strings.py:478
 msgid "Where to post the Verify button (defaults to here)."
 msgstr "Πού θα δημοσιευτεί το κουμπί Verify (προεπιλογή εδώ)."
 
-#: locales/command_strings.py:474
+#: locales/command_strings.py:479
 msgid "Where to post the new videos."
 msgstr "Πού θα δημοσιεύονται τα νέα βίντεο."
 
-#: locales/command_strings.py:475
+#: locales/command_strings.py:480
 msgid "Where to post the panel (default: this channel)."
 msgstr "Πού να δημοσιευτεί το πάνελ (προεπιλογή: αυτό το κανάλι)."
 
-#: locales/command_strings.py:476
+#: locales/command_strings.py:481
 msgid "Where to post the welcome message."
 msgstr "Πού θα δημοσιευτεί το μήνυμα καλωσορίσματος."
 
-#: locales/command_strings.py:477
+#: locales/command_strings.py:482
 msgid "Where to post their alert (defaults to the configured channel)."
 msgstr "Πού θα δημοσιευτεί η ειδοποίησή τους (προεπιλογή το ρυθμισμένο κανάλι)."
 
-#: locales/command_strings.py:478
+#: locales/command_strings.py:483
 msgid "Which connection to publish."
 msgstr "Ποια σύνδεση να δημοσιευτεί."
 
-#: locales/command_strings.py:479
+#: locales/command_strings.py:484
 msgid "Which linked server playlist to unlink."
 msgstr "Ποια συνδεδεμένη playlist διακομιστή να αποσυνδεθεί."
 
-#: locales/command_strings.py:480
+#: locales/command_strings.py:485
 msgid "Which part of your profile to publish."
 msgstr "Ποιο μέρος του προφίλ σας να δημοσιευτεί."
 
-#: locales/command_strings.py:481
+#: locales/command_strings.py:486
 msgid "Which server playlist to delete."
 msgstr "Ποια playlist του διακομιστή θα διαγραφεί."
 
-#: locales/command_strings.py:482
+#: locales/command_strings.py:487
 msgid "Which server playlist to queue."
 msgstr "Ποια playlist του διακομιστή θα μπει στην ουρά."
 
-#: locales/command_strings.py:483
+#: locales/command_strings.py:488
 msgid "Which service to link (anilist, steam, lastfm, osu, backloggd)."
 msgstr "Ποια υπηρεσία να συνδεθεί (anilist, steam, lastfm, osu, backloggd)."
 
-#: locales/command_strings.py:484
+#: locales/command_strings.py:489
 msgid "Which service to unlink (anilist, steam, lastfm, osu, backloggd)."
 msgstr "Ποια υπηρεσία να αποσυνδεθεί (anilist, steam, lastfm, osu, backloggd)."
 
-#: locales/command_strings.py:485
+#: locales/command_strings.py:490
 msgid "Which starboard (1 is the main one)."
 msgstr "Ποιο starboard (το 1 είναι το κύριο)."
 
-#: locales/command_strings.py:486
+#: locales/command_strings.py:491
 msgid "Who has the role."
 msgstr "Ποιος έχει τον ρόλο."
 
-#: locales/command_strings.py:487
+#: locales/command_strings.py:492
 msgid "Who receives the role."
 msgstr "Ποιος λαμβάνει τον ρόλο."
 
-#: locales/command_strings.py:488
+#: locales/command_strings.py:493
 msgid "Whose avatar to show (defaults to you)."
 msgstr "Ποιανού το avatar να εμφανιστεί (προεπιλογή εσύ)."
 
-#: locales/command_strings.py:489
+#: locales/command_strings.py:494
 msgid "Whose favourites to show (defaults to you)."
 msgstr "Ποιανού τα αγαπημένα να εμφανιστούν (προεπιλογή είσαι εσύ)."
 
-#: locales/command_strings.py:490
+#: locales/command_strings.py:495
 msgid "Whose history to show (defaults to you)."
 msgstr "Ποιανού το ιστορικό να εμφανιστεί (προεπιλογή εσύ)."
 
-#: locales/command_strings.py:491
+#: locales/command_strings.py:496
 msgid "Whose info to show (defaults to you)."
 msgstr "Ποιανού τις πληροφορίες να εμφανιστούν (προεπιλογή εσύ)."
 
-#: locales/command_strings.py:492
+#: locales/command_strings.py:497
 msgid "Whose profile to view (defaults to you)."
 msgstr "Ποιανού το προφίλ να προβληθεί (προεπιλογή εσύ)."
 
-#: locales/command_strings.py:493
+#: locales/command_strings.py:498
 msgid "Whose rank to show (defaults to you)."
 msgstr "Ποιανού η κατάταξη να εμφανιστεί (προεπιλογή εσύ)."
 
-#: locales/command_strings.py:494
+#: locales/command_strings.py:499
 msgid "Whose warnings to browse (defaults to you)."
 msgstr "Ποιανού τις προειδοποιήσεις να περιηγηθείς (προεπιλογή εσύ)."
 
-#: locales/command_strings.py:495
+#: locales/command_strings.py:500
 msgid "Why (shown in the audit log)."
 msgstr "Αιτιολογία (εμφανίζεται στο αρχείο καταγραφής ελέγχου)."
 
-#: locales/command_strings.py:496
+#: locales/command_strings.py:501
 msgid "Why they're being banned."
 msgstr "Γιατί γίνεται ban."
 
-#: locales/command_strings.py:497
+#: locales/command_strings.py:502
 msgid "Why they're being kicked."
 msgstr "Γιατί γίνεται kick."
 
-#: locales/command_strings.py:498
+#: locales/command_strings.py:503
 msgid "Why they're being muted."
 msgstr "Γιατί γίνεται mute."
 
-#: locales/command_strings.py:499
+#: locales/command_strings.py:504
 msgid "Why they're being removed."
 msgstr "Γιατί αφαιρείται."
 
-#: locales/command_strings.py:500
+#: locales/command_strings.py:505
 msgid "Why they're being unbanned."
 msgstr "Γιατί γίνεται unban."
 
-#: locales/command_strings.py:501
+#: locales/command_strings.py:506
 msgid "Why they're being warned."
 msgstr "Γιατί γίνεται warn."
 
-#: locales/command_strings.py:502
+#: locales/command_strings.py:507
 msgid "Why you're away (shown to anyone who pings you)."
 msgstr "Γιατί λείπεις (εμφανίζεται σε όποιον σε κάνει ping)."
 
-#: locales/command_strings.py:503
+#: locales/command_strings.py:508
 msgid "XP earned per eligible minute in voice (1-60)."
 msgstr "XP που κερδίζεται ανά επιλέξιμο λεπτό σε φωνητικό κανάλι (1-60)."
 
-#: locales/command_strings.py:504
+#: locales/command_strings.py:509
 msgid "Yasuho+: refresh the playlist from the link every week."
 msgstr "Yasuho+: ανανέωση της playlist από τον σύνδεσμο κάθε εβδομάδα."
 
-#: locales/command_strings.py:505
+#: locales/command_strings.py:510
 msgid "Your username or id on that service."
 msgstr "Το όνομα χρήστη ή το id σας σε αυτή την υπηρεσία."
 
-#: locales/command_strings.py:506
+#: locales/command_strings.py:511
 msgid "accent"
 msgstr "accent"
 
-#: locales/command_strings.py:507
+#: locales/command_strings.py:512
 msgid "all"
 msgstr "όλα"
 
-#: locales/command_strings.py:508
+#: locales/command_strings.py:513
 msgid "anilist"
 msgstr "anilist"
 
-#: locales/command_strings.py:509
+#: locales/command_strings.py:514
 msgid "anime or manga (defaults to anime)."
 msgstr "anime ή manga (προεπιλογή anime)."
 
-#: locales/command_strings.py:510
+#: locales/command_strings.py:515
 msgid "background"
 msgstr "φόντο"
 
-#: locales/command_strings.py:511
+#: locales/command_strings.py:516
 msgid "backloggd"
 msgstr "backloggd"
 
-#: locales/command_strings.py:512
+#: locales/command_strings.py:517
 msgid "bio"
 msgstr "bio"
 
-#: locales/command_strings.py:513
+#: locales/command_strings.py:518
 msgid "bio, pronouns, accent, switch, 3ds, battletag, riot, or steam_id."
 msgstr "bio, pronouns, accent, switch, 3ds, battletag, riot, ή steam_id."
 
-#: locales/command_strings.py:514
+#: locales/command_strings.py:519
 msgid "channel"
 msgstr "κανάλι"
 
-#: locales/command_strings.py:515
+#: locales/command_strings.py:520
 msgid "custom_fields"
 msgstr "custom_fields"
 
-#: locales/command_strings.py:516
+#: locales/command_strings.py:521
 msgid "dm"
 msgstr "DM"
 
-#: locales/command_strings.py:517
+#: locales/command_strings.py:522
 msgid "fixed"
 msgstr "σταθερό"
 
-#: locales/command_strings.py:518
+#: locales/command_strings.py:523
 msgid "gaming_ids"
 msgstr "gaming_ids"
 
-#: locales/command_strings.py:519
+#: locales/command_strings.py:524
 msgid "lastfm"
 msgstr "lastfm"
 
-#: locales/command_strings.py:520
+#: locales/command_strings.py:525
 msgid "me for your Watching list, channel for this channel's tracked titles."
 msgstr "me για τη λίστα Παρακολουθώ, channel για τους τίτλους αυτού του καναλιού."
 
-#: locales/command_strings.py:521
+#: locales/command_strings.py:526
 msgid "monthly"
 msgstr "μηνιαίο"
 
-#: locales/command_strings.py:523
+#: locales/command_strings.py:528
 msgid "off, channel, dm, or fixed."
 msgstr "off, channel, dm, or fixed."
 
-#: locales/command_strings.py:525
+#: locales/command_strings.py:530
 msgid "on to let your profile show the games you play, off to stop and forget them."
 msgstr "on για να επιτρέψετε στο προφίλ σας να εμφανίζει τα παιχνίδια που παίζετε, off για να σταματήσετε και να τα ξεχάσετε."
 
-#: locales/command_strings.py:526
+#: locales/command_strings.py:531
 msgid "on to let your profile show what you are listening to, off to stop."
 msgstr "on για να επιτρέψετε στο προφίλ σας να εμφανίζει τι ακούτε, off για να σταματήσετε."
 
-#: locales/command_strings.py:527
+#: locales/command_strings.py:532
 msgid "osu"
 msgstr "osu"
 
-#: locales/command_strings.py:528
+#: locales/command_strings.py:533
 msgid "private"
 msgstr "private"
 
-#: locales/command_strings.py:529
+#: locales/command_strings.py:534
 msgid "pronouns"
 msgstr "pronouns"
 
-#: locales/command_strings.py:530
+#: locales/command_strings.py:535
 msgid "public"
 msgstr "public"
 
-#: locales/command_strings.py:531
+#: locales/command_strings.py:536
 msgid "public, server or private."
 msgstr "public, server ή private."
 
-#: locales/command_strings.py:532
+#: locales/command_strings.py:537
 msgid "question | option 1 | option 2 ... (blank opens a form)."
 msgstr "question | option 1 | option 2 ... (κενό ανοίγει μια φόρμα)."
 
-#: locales/command_strings.py:533
+#: locales/command_strings.py:538
 msgid "replace"
 msgstr "αντικατάσταση"
 
-#: locales/command_strings.py:535
+#: locales/command_strings.py:540
 msgid "stack"
 msgstr "συσσώρευση"
 
-#: locales/command_strings.py:536
+#: locales/command_strings.py:541
 msgid "stack (keep every reward) or replace (latest only)."
 msgstr "stack (keep every reward) or replace (latest only)."
 
-#: locales/command_strings.py:537
+#: locales/command_strings.py:542
 msgid "steam"
 msgstr "steam"
 
-#: locales/command_strings.py:538
+#: locales/command_strings.py:543
 msgid "track"
 msgstr "κομμάτι"
 
-#: locales/command_strings.py:539
+#: locales/command_strings.py:544
 msgid "weekly"
 msgstr "εβδομαδιαίο"
 
-#: locales/command_strings.py:540
+#: locales/command_strings.py:545
 msgid "⚡ Nightcore"
 msgstr "⚡ Nightcore"
 
-#: locales/command_strings.py:541
+#: locales/command_strings.py:546
 msgid "⭕ Off"
 msgstr "⭕ Off"
 
-#: locales/command_strings.py:542
+#: locales/command_strings.py:547
 msgid "🌀 8D"
 msgstr "🌀 8D"
 
-#: locales/command_strings.py:543
+#: locales/command_strings.py:548
 msgid "🍃 Soft"
 msgstr "🍃 Soft"
 
-#: locales/command_strings.py:544
+#: locales/command_strings.py:549
 msgid "🎤 Karaoke"
 msgstr "🎤 Karaoke"
 
-#: locales/command_strings.py:545
+#: locales/command_strings.py:550
 msgid "🐢 Slowed"
 msgstr "🐢 Slowed"
 
-#: locales/command_strings.py:546
+#: locales/command_strings.py:551
 msgid "📢 Echo"
 msgstr "📢 Echo"
 
-#: locales/command_strings.py:547
+#: locales/command_strings.py:552
 msgid "📼 Vaporwave"
 msgstr "📼 Vaporwave"
 
-#: locales/command_strings.py:548
+#: locales/command_strings.py:553
 msgid "🥁 Bass Boost"
 msgstr "🥁 Bass Boost"
 
