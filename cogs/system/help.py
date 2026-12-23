@@ -2,9 +2,10 @@ import logging
 import types
 
 import discord
+from discord import app_commands
 from discord.ext import commands
 
-from tools import interactions, settings
+from tools import i18n, interactions, settings
 from tools.formats import random_colour
 from tools.i18n import N_, _, ngettext
 from tools.views import AuthorLayoutView, LocaleLayoutView
@@ -868,10 +869,11 @@ class YasuhoHelp(commands.HelpCommand):
 async def open_help_home(interaction):
     """Open the help home as an EPHEMERAL message answering ``interaction``.
 
-    For buttons (the onboarding card) that cannot go through the prefix
-    ``help`` command. The view only reads ``help_command.context`` for the
-    clicker, the bot, the guild and the prefix, so a small stand-in carries
-    those. Safe on a fresh or an already deferred interaction.
+    For the slash ``/help`` and the onboarding card's button, which cannot go
+    through the prefix ``help`` command. The view only reads
+    ``help_command.context`` for the clicker, the bot, the guild and the prefix,
+    so a small stand-in carries those. Safe on a fresh or an already deferred
+    interaction.
     """
 
     bot = interaction.client
@@ -909,6 +911,14 @@ class Help(commands.Cog):
 
     async def cog_unload(self):
         self.bot.help_command = self._original
+
+    @app_commands.command(name="help")
+    async def slash_help(self, interaction):
+        """Browse every command by category."""
+        # A plain app command skips Yasuho.get_context, which is what installs
+        # the invoker's locale for prefix and hybrid commands.
+        await i18n.apply_interaction_locale(interaction)
+        await open_help_home(interaction)
 
 
 async def setup(bot):

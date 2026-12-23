@@ -2485,7 +2485,9 @@ class AniListFeed(NoPingReplies, commands.Cog):
             "({channels})."
         ).format(channels=channels)
 
-    @commands.hybrid_group(name="anilistfeed", aliases=["alfeed"])
+    # The bare group opens the panel by prefix; Discord cannot run a bare group,
+    # so on the slash surface it is `/anilistfeed panel`.
+    @commands.hybrid_group(name="anilistfeed", aliases=["alfeed"], fallback="panel")
     @commands.guild_only()
     async def anilistfeed(self, ctx: commands.Context):
         """Open this server's AniList feed control panel."""
@@ -2864,7 +2866,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
                 _(
                     "This feed does not let members join themselves. Ask a "
                     "moderator to turn on **Members can join** in "
-                    "`/anilistfeed`."
+                    "`/anilistfeed panel`."
                 )
             )
 

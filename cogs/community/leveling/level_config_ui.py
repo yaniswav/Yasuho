@@ -554,8 +554,9 @@ class RankCardPanel(AuthorLayoutView):
 
         if self.allow_user_styles:
             user_styles_desc = _(
-                "On - members who set their own card style with /rankcard "
-                "see it here. Turn this off to keep one look for every card."
+                "On - members who set their own card style with "
+                "`/rankcard set-accent` or `/rankcard set-background` see it "
+                "here. Turn this off to keep one look for every card."
             )
         else:
             user_styles_desc = _(

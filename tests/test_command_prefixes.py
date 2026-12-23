@@ -1,8 +1,8 @@
 """Servers answer to their text prefix, the bot mention and slash commands.
 
 The per-guild prefix (bot.prefixes) overrides the default; the mention always
-works, including once Discord stops delivering message content. DMs keep the
-default text prefix. Custom commands are reachable by prefix, mention and
+works, including once Discord stops delivering message content. DMs answer to
+the default prefix and the mention. Custom commands are reachable by prefix, mention and
 `/custom`.
 """
 
@@ -36,8 +36,10 @@ async def test_guild_prefixes_are_the_server_prefix_and_the_mentions():
     assert core.DEFAULT_PREFIX in default
 
 
-async def test_dm_keeps_the_text_prefix():
-    assert await core.get_prefix(_bot(), _message(None)) == core.DEFAULT_PREFIX
+async def test_dm_prefixes_are_the_default_prefix_and_the_mentions():
+    # A server's own prefix never leaks into a DM.
+    result = await core.get_prefix(_bot(prefixes={1: "y!"}), _message(None))
+    assert set(result) == {core.DEFAULT_PREFIX, f"<@{BOT_ID}> ", f"<@!{BOT_ID}> "}
 
 
 # -- /custom ------------------------------------------------------------------

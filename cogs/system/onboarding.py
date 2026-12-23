@@ -1,5 +1,8 @@
 """Posts a one-time onboarding card when Yasuho joins a new guild.
 
+A shorter variant of the same card answers a message that is only a mention of
+the bot (``on_message``). That answer never touches the marker below.
+
 This is deliberately a cog of its own rather than more code inside
 cogs/system/events.py: the join listener there restores retention state (cancel
 a scheduled purge, refill the startup caches) and must never be delayed or
@@ -13,12 +16,14 @@ departed guild.
 """
 
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 
 import discord
 from discord.ext import commands
 
 from tools import i18n, interactions, settings
+from tools.cooldowns import Cooldowns
 from tools.i18n import N_, _
 from tools.views import LocaleDynamicItem, LocaleLayoutView
 
@@ -57,17 +62,29 @@ _CANDIDATE_SET = frozenset(_CANDIDATE_NAMES)
 
 _MARKER_KEY = "onboarding_card_posted_at"
 
+# A message that is nothing but one user mention.
+_BARE_MENTION = re.compile(r"\s*<@!?(\d+)>\s*")
+
+# One mention card per channel per this many seconds.
+MENTION_COOLDOWN = 60.0
+
 
 def _is_writable(channel, me):
     """True if we may both SEE and post in ``channel``.
 
     ``send_messages`` alone is not enough: a channel hidden from the bot still
     reports it, and posting there would be a 403 (or worse, a card nobody can
-    read), so ``view_channel`` is checked too.
+    read), so ``view_channel`` is checked too. A thread has its own send
+    permission.
     """
 
     perms = channel.permissions_for(me)
-    return perms.send_messages and perms.view_channel
+    can_send = (
+        perms.send_messages_in_threads
+        if isinstance(channel, discord.Thread)
+        else perms.send_messages
+    )
+    return can_send and perms.view_channel
 
 
 def _pick_channel(guild):
@@ -270,27 +287,34 @@ class OnboardingButton(LocaleDynamicItem[discord.ui.Button], template=BUTTON_TEM
 
 
 class OnboardingCardView(LocaleLayoutView):
-    """Single-page Components V2 card: a short pitch and four persistent buttons.
+    """Single-page Components V2 card: a short pitch and persistent buttons.
+
+    ``guild`` is the server the bot just joined; None is the answer to a bare
+    mention, which greets a person instead. ``kinds`` picks the buttons: none
+    in a DM, because they act on a server, which a DM does not have.
 
     ``timeout=None``: the buttons are DynamicItems (see :class:`OnboardingButton`),
     so discord.py retains no per-message entry and starts no timeout task, and
-    there is no expiry to disable them. ``with_buttons=False`` is the owner-DM
-    variant: the buttons act on a server, which a DM does not have.
+    there is no expiry to disable them.
     """
 
-    def __init__(self, guild, *, with_buttons=True, timeout=None):
+    def __init__(self, guild, *, kinds=tuple(_BUTTONS), timeout=None):
         super().__init__(timeout=timeout)
-        self._build(guild, with_buttons)
+        self._build(guild, kinds)
 
-    def _build(self, guild, with_buttons):
+    def _build(self, guild, kinds):
         container = discord.ui.Container(accent_colour=PANEL_ACCENT_DEFAULT)
 
-        container.add_item(
-            discord.ui.TextDisplay(
-                "## \U0001F33A "
-                + _("Hello, {guild}! I'm Yasuho.").format(guild=guild.name)
+        if guild is None:
+            greeting = _("Hello! I'm Yasuho.")
+            footer = _("Use `/help` to see everything I can do.")
+        else:
+            greeting = _("Hello, {guild}! I'm Yasuho.").format(guild=guild.name)
+            footer = _(
+                "Use `/language server` to pick the language I speak in this server."
             )
-        )
+
+        container.add_item(discord.ui.TextDisplay("## \U0001F33A " + greeting))
         container.add_item(discord.ui.Separator())
 
         lines = [
@@ -303,28 +327,26 @@ class OnboardingCardView(LocaleLayoutView):
             _("- **Music**: queues, effects and synced lyrics."),
             _("- **Plus** levels, moderation, tickets and more."),
         ]
-        if with_buttons:
+        if kinds:
             lines += ["", _("Use the buttons below to get started.")]
         container.add_item(discord.ui.TextDisplay("\n".join(lines)))
 
-        if with_buttons:
+        if kinds:
             container.add_item(
-                discord.ui.ActionRow(*(OnboardingButton(kind) for kind in _BUTTONS))
+                discord.ui.ActionRow(*(OnboardingButton(kind) for kind in kinds))
             )
-        container.add_item(
-            discord.ui.TextDisplay(
-                "-# " + _("Use `/language` to pick the language I speak in this server.")
-            )
-        )
+        container.add_item(discord.ui.TextDisplay("-# " + footer))
 
         self.add_item(container)
 
 
 class Onboarding(commands.Cog):
-    """Greets a newly-joined guild with a one-time Components V2 promo card."""
+    """Greets a newly-joined guild, and whoever only mentions the bot."""
 
     def __init__(self, bot):
         self.bot = bot
+        # channel id -> last mention card.
+        self._mention_cards = Cooldowns(MENTION_COOLDOWN)
 
     async def cog_load(self):
         # Process-wide, so the buttons of every card ever posted dispatch,
@@ -342,6 +364,53 @@ class Onboarding(commands.Cog):
             # A cosmetic card must never look like a failed join; the retention
             # restore in cogs/system/events.py runs as its own listener.
             log.exception("Onboarding card failed for guild %s", guild.id)
+
+    @commands.Cog.listener()
+    async def on_message(self, message):
+        """Answer a message that is ONLY a mention of the bot with a short card."""
+
+        # This runs for every message, so the free text test comes first. Any
+        # other text next to the mention is a command, not a greeting.
+        match = _BARE_MENTION.fullmatch(message.content)
+        if match is None or int(match[1]) != self.bot.user.id:
+            return
+        author, channel, guild = message.author, message.channel, message.guild
+        if author.bot or message.webhook_id is not None or message.reference is not None:
+            return
+        # No button in a DM: they all act on a server.
+        kinds = ()
+        if guild is not None:
+            if guild.me is None or not _is_writable(channel, guild.me):
+                return
+            manager = author.guild_permissions.manage_guild
+            kinds = tuple(
+                kind
+                for kind, (_label, _style, needs_manager) in _BUTTONS.items()
+                if manager or not needs_manager
+            )
+        # Taken before the first await, so two mentions at once get one card.
+        if self._mention_cards.is_active(channel.id):
+            return
+        self._mention_cards.touch(channel.id)
+
+        try:
+            loc = await i18n.resolve_locale(
+                self.bot, user_id=author.id, guild_id=guild.id if guild else None
+            )
+        except Exception:
+            # Same fallback as a command: a failed settings read costs the
+            # language, not the answer.
+            loc = i18n.DEFAULT_LOCALE
+        try:
+            with i18n.locale(loc):
+                await channel.send(
+                    view=OnboardingCardView(None, kinds=kinds),
+                    allowed_mentions=discord.AllowedMentions.none(),
+                )
+        except discord.HTTPException:
+            log.warning(
+                "Failed to send the mention card in channel %s", channel.id, exc_info=True
+            )
 
     async def _maybe_post_card(self, guild):
         """Send the card once per guild per :data:`REPOST_AFTER` window.
@@ -385,7 +454,7 @@ class Onboarding(commands.Cog):
             # context manager resets in a finally, so a raised send can never
             # leak this guild's locale into the next event handled by this task.
             with i18n.locale(loc):
-                view = OnboardingCardView(guild, with_buttons=in_server)
+                view = OnboardingCardView(guild, kinds=tuple(_BUTTONS) if in_server else ())
                 await target.send(
                     view=view, allowed_mentions=discord.AllowedMentions.none()
                 )

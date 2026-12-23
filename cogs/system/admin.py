@@ -332,14 +332,11 @@ class Admin(commands.Cog):
                 self._last_result = ret
                 await ctx.send(f"```py\n{value}{ret}\n```")
 
-    @commands.hybrid_command(hidden=True, name="reload", aliases=["rl"])
+    @commands.command(hidden=True, name="reload", aliases=["rl"])
     @commands.is_owner()
     async def reload(self, ctx, extension=None):
         """Reloads a single extension, or all configured extensions."""
         if extension is None:
-            if ctx.interaction:
-                await ctx.interaction.response.defer(ephemeral=True)
-
             v, e = 0, 0
             for ext in list(self.bot.extensions):
                 try:
@@ -349,13 +346,6 @@ class Admin(commands.Cog):
                 except commands.ExtensionError:
                     log.exception("Couldn't reload extension: %s", ext)
                     e += 1
-
-            if ctx.interaction:
-                return await ctx.send(
-                    _("Reloaded {count} extensions, {fail} fail.").format(
-                        count=v, fail=e
-                    )
-                )
 
             await ctx.message.add_reaction("\u2705")
             await ctx.send(
@@ -370,30 +360,12 @@ class Admin(commands.Cog):
 
         except commands.ExtensionError as e:
             log.exception("Couldn't reload extension: %s", extension)
-
-            if ctx.interaction:
-                await ctx.interaction.response.send_message(
-                    _("Couldn't reload `{ext}`: {error}").format(
-                        ext=extension, error=e
-                    ),
-                    ephemeral=True,
-                )
-            else:
-                await ctx.send(
-                    _("Couldn't reload `{ext}`: {error}").format(
-                        ext=extension, error=e
-                    )
-                )
+            await ctx.send(
+                _("Couldn't reload `{ext}`: {error}").format(ext=extension, error=e)
+            )
 
         else:
             log.info("Reloaded extension: %s", extension)
-
-            if ctx.interaction:
-                await ctx.interaction.response.send_message(
-                    _("Reloaded `{ext}`").format(ext=extension), ephemeral=True
-                )
-                return
-
             await ctx.message.add_reaction("\u2705")
 
     @commands.command(hidden=True)

@@ -30,12 +30,12 @@ GUIDANCE = {
         "join."
     ),
     "automod": N_(
-        "Use `/automod` to open the interactive AutoMod control panel "
+        "Use `/automod panel` to open the interactive AutoMod control panel "
         "(custom + native filters)."
     ),
     "modlog": N_(
-        "Use `/modlog` to open the interactive mod-log control panel "
-        "(channel + event toggles)."
+        "Use `/modlog set` to choose the log channel and `/modlog status` to "
+        "see what is logged."
     ),
     "starboard": N_(
         "Use `/starboard set <channel> [threshold]` to set up the starboard."
@@ -250,7 +250,10 @@ class ConfigPanel(AuthorLayoutView):
                 "command."
             )
             + " "
-            + _("Full leveling setup lives in `/levelconfig`.")
+            + _(
+                "More leveling setup: `/levelconfig rewards add`, "
+                "`/levelconfig card panel` and more."
+            )
             + "\n\n"
             + "\n".join(field_lines)
         )

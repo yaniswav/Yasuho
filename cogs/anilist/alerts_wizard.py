@@ -445,7 +445,7 @@ class AnimeAlertsWizard(AuthorLayoutView):
             "-# "
             + _(
                 "Want to follow AniList users too? Use `/anilistfeed follow`. "
-                "Manage the tracked titles from `/anilistfeed`."
+                "Manage the tracked titles from `/anilistfeed panel`."
             )
         )
         return "\n\n".join(lines)

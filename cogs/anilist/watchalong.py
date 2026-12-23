@@ -287,7 +287,7 @@ class WatchalongMixin:
             return await ctx.send(
                 _(
                     "This server does not track that anime. Track it in the feed "
-                    "first (`/anilistfeed`), then try again."
+                    "first (`/anilistfeed panel`), then try again."
                 ),
                 allowed_mentions=NO_PINGS,
             )

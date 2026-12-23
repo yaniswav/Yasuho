@@ -934,12 +934,11 @@ class Yasuho(commands.Bot):
 
 
 async def get_prefix(bot: Yasuho, message: discord.Message):
-    if not message.guild:
-        return DEFAULT_PREFIX
-
-    # The DB only stores custom prefixes (overrides); everything else falls back
-    # to DEFAULT_PREFIX so changing the default later applies everywhere at once.
-    prefix = bot.prefixes.get(message.guild.id) or DEFAULT_PREFIX
+    # The DB only stores custom prefixes (overrides); everything else (DMs too)
+    # falls back to DEFAULT_PREFIX so changing the default later applies
+    # everywhere at once.
+    guild = message.guild
+    prefix = (bot.prefixes.get(guild.id) if guild else None) or DEFAULT_PREFIX
     return commands.when_mentioned_or(prefix)(bot, message)
 
 

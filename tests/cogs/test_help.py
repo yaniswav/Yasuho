@@ -13,10 +13,14 @@ behaviour-identical, so every user-facing string is a reused ``_()`` literal and
 nothing was silently reworded.
 """
 
+import types
+
 import discord
+import pytest
 
 from cogs.system import help as help_mod
 from cogs.system.help import _category_lines, _fit_lines
+from tools import i18n
 
 
 class _Cmd:
@@ -163,3 +167,61 @@ def test_help_card_renders_blocks():
     card = help_mod._HelpCard(["### Title", "body text"])
     # A LayoutView with content serialises to at least one top-level component.
     assert card.to_components()
+
+
+# -- slash /help --------------------------------------------------------------
+
+
+class _HelpBot:
+    """What open_help_home reads from the bot."""
+
+    prefixes = {1: "g!"}
+    default_prefix = "d!"
+    user = types.SimpleNamespace(
+        name="Yasuho", display_avatar=types.SimpleNamespace(url="https://x/a.png")
+    )
+
+    def get_cog(self, _name):
+        return types.SimpleNamespace(is_enabled=lambda _gid: True)
+
+
+@pytest.mark.parametrize("guild_id, prefix", [(1, "g!"), (None, "d!")])
+async def test_slash_help_opens_the_private_home_in_the_members_language(
+    guild_id, prefix, make_interaction, monkeypatch
+):
+    async def resolve_locale(_bot, *, user_id, guild_id=None, interaction=None):
+        assert interaction is inter
+        return "fr"
+
+    monkeypatch.setattr(i18n, "resolve_locale", resolve_locale)
+    category = {
+        "emoji": "🎵", "name": "Music", "description": "d", "groups": [], "total": 3,
+    }
+    monkeypatch.setattr(help_mod, "build_categories", lambda _bot: [category])
+    inter = make_interaction(user_id=7, guild_id=guild_id)
+    inter.client = _HelpBot()
+    inter.guild = guild_id and types.SimpleNamespace(id=guild_id, member_count=3)
+
+    await help_mod.Help.slash_help.callback(object(), inter)
+
+    assert [kwargs["ephemeral"] for _args, kwargs in inter.defers] == [True]
+    (_args, kwargs), = inter.followups
+    view = kwargs["view"]
+    assert kwargs["ephemeral"] is True and view.ephemeral is True
+    assert view.author_id == 7
+    text = "\n".join(
+        c.content for c in view.walk_children() if isinstance(c, discord.ui.TextDisplay)
+    )
+    assert f"`{prefix}help <" in text
+    with i18n.locale("fr"):
+        assert i18n._("📚 Categories") in text
+    assert "📚 Categories" not in text
+
+
+def test_slash_help_takes_no_argument_and_has_a_short_description():
+    command = help_mod.Help.slash_help
+    assert command.name == "help" and command.parameters == []
+    # Discord caps a description, and any translation of it, at 100 characters.
+    assert 0 < len(command.description) <= 60
+    # Usable in DMs: nothing restricts it to servers.
+    assert command.guild_only is False and command.allowed_contexts is None

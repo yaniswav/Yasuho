@@ -198,6 +198,13 @@ def _child_main():
                 for c in commands_
                 if isinstance(c, discord.app_commands.Group)
             ),
+            # What a member can actually type: a group alone is not runnable.
+            # Read by tests/test_slash_mention_hygiene.py.
+            "runnable": sorted(
+                c.qualified_name
+                for c in bot.tree.walk_commands()
+                if isinstance(c, discord.app_commands.Command)
+            ),
             "failures": failures,
         }
 
@@ -290,6 +297,13 @@ def test_top_level_command_count_is_under_the_ceiling():
         "how many subcommands it holds) rather than raising this number.\n"
         f"Current tree: {names}"
     )
+
+
+def test_help_has_a_slash_form_and_the_owner_reload_does_not():
+    """/reload was public in the picker for one person; /help took its slot."""
+    names = _tree()["names"]
+    assert "help" in names
+    assert "reload" not in names
 
 
 def test_the_ceiling_leaves_real_headroom():

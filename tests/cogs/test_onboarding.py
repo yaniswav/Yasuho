@@ -9,6 +9,7 @@ against local fakes following the ``tests/cogs/test_events_retention.py``
 pattern (bare ``object.__new__`` cog + ``types.SimpleNamespace`` bot/guild).
 """
 
+import asyncio
 import datetime
 import types
 
@@ -297,6 +298,9 @@ async def test_no_marker_posts(monkeypatch):
     assert len(channel.sent) == 1
     kwargs = channel.sent[0][1]
     assert isinstance(kwargs["view"], OnboardingCardView)
+    assert [b.kind for b in _buttons(kwargs["view"])] == [
+        "alerts", "music", "settings", "help",
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -443,7 +447,7 @@ async def test_card_content_is_short_and_pitches_anime_first(monkeypatch):
     assert "My Cool Server" in text
     assert "anime and manga servers" in text
     assert text.index("Anime & manga") < text.index("Music") < text.index("Plus")
-    assert "/language" in text
+    assert "/language server" in text
     # The long getting-started list is gone.
     assert "Getting started" not in text and "Quote" not in text
     assert len([line for line in text.splitlines() if line.strip()]) <= 9
@@ -494,7 +498,7 @@ def test_card_has_four_persistent_buttons_and_no_expiry():
 
 
 def test_owner_dm_card_has_no_buttons():
-    view = OnboardingCardView(_FakeGuild(name="Guild"), with_buttons=False)
+    view = OnboardingCardView(_FakeGuild(name="Guild"), kinds=())
     assert _buttons(view) == []
     assert "buttons below" not in _card_text(view)
 
@@ -542,6 +546,185 @@ async def test_cog_registers_and_removes_the_dynamic_items():
         ("add", (onboarding.OnboardingButton,)),
         ("remove", (onboarding.OnboardingButton,)),
     ]
+
+
+# --- a message that is only a mention of the bot ----------------------------
+BOT_ID = 999
+
+
+@pytest.fixture
+def mention_cog(monkeypatch):
+    """The real cog, plus the locale lookups it made. The marker is off limits."""
+
+    async def resolve_locale(_bot, *, user_id, guild_id=None, interaction=None):
+        cog.resolved.append((user_id, guild_id))
+        return "fr"
+
+    async def no_marker(*_args):
+        raise AssertionError("the mention card must not touch the marker")
+
+    monkeypatch.setattr(onboarding.i18n, "resolve_locale", resolve_locale)
+    monkeypatch.setattr(onboarding.settings, "get_guild", no_marker)
+    monkeypatch.setattr(onboarding.settings, "set_guild", no_marker)
+    cog = onboarding.Onboarding(
+        types.SimpleNamespace(user=types.SimpleNamespace(id=BOT_ID))
+    )
+    cog.resolved = []
+    return cog
+
+
+def _mention(content=f"<@{BOT_ID}>", *, manage=False, channel=None, dm=False, **over):
+    if channel is None:
+        channel = _FakeChannel("general")
+    if not hasattr(channel, "id"):
+        channel.id = 77
+    fields = {
+        "content": content,
+        "author": types.SimpleNamespace(
+            id=2, bot=False, guild_permissions=discord.Permissions(manage_guild=manage)
+        ),
+        "channel": channel,
+        "guild": None if dm else _FakeGuild(guild_id=5),
+        "webhook_id": None,
+        "reference": None,
+    }
+    return types.SimpleNamespace(**{**fields, **over})
+
+
+@pytest.mark.parametrize("content", [f"<@{BOT_ID}>", f"<@!{BOT_ID}>", f"  <@{BOT_ID}>\n"])
+async def test_a_bare_mention_gets_one_card_in_the_authors_language(content, mention_cog):
+    message = _mention(content)
+    await mention_cog.on_message(message)
+
+    (_args, kwargs), = message.channel.sent
+    with onboarding.i18n.locale("fr"):
+        pitch = onboarding._("I'm the bot for anime and manga servers.")
+    assert pitch != "I'm the bot for anime and manga servers."
+    text = _card_text(kwargs["view"])
+    assert pitch in text and "/help" in text
+    assert mention_cog.resolved == [(2, 5)]
+    assert kwargs["allowed_mentions"].to_dict() == {"parse": []}
+
+
+@pytest.mark.parametrize(
+    "manage, kinds",
+    [(False, ["music", "help"]), (True, ["alerts", "music", "settings", "help"])],
+)
+async def test_mention_card_shows_the_buttons_the_author_can_use(manage, kinds, mention_cog):
+    message = _mention(manage=manage)
+    await mention_cog.on_message(message)
+    assert [b.kind for b in _buttons(message.channel.sent[0][1]["view"])] == kinds
+
+
+async def test_mention_card_in_a_dm_has_no_buttons(mention_cog):
+    message = _mention(dm=True)
+    await mention_cog.on_message(message)
+    view = message.channel.sent[0][1]["view"]
+    assert _buttons(view) == [] and "/help" in _card_text(view)
+    assert mention_cog.resolved == [(2, None)]
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "", "hello", "@everyone", "@here", f"<@&{BOT_ID}>", "<@12345>",
+        f"<@{BOT_ID}> help", f"hi <@{BOT_ID}>", f"<@{BOT_ID}> <@{BOT_ID}>",
+    ],
+)
+async def test_any_other_content_is_dropped_before_anything_is_read(content, mention_cog):
+    # Only the content exists: reading any other field would raise.
+    await mention_cog.on_message(types.SimpleNamespace(content=content))
+    assert mention_cog.resolved == []
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"author": types.SimpleNamespace(id=3, bot=True)},
+        {"webhook_id": 4},
+        {"reference": object()},
+        {"channel": _FakeChannel("locked", send_messages=False)},
+        {"channel": _FakeChannel("hidden", view_channel=False)},
+        {"guild": _FakeGuild(me=None)},
+    ],
+)
+async def test_no_mention_card_for_bots_webhooks_replies_or_closed_channels(over, mention_cog):
+    message = _mention(**over)
+    await mention_cog.on_message(message)
+    assert message.channel.sent == [] and mention_cog.resolved == []
+
+
+def test_a_thread_needs_its_own_send_permission(monkeypatch):
+    perms = discord.Permissions(view_channel=True, send_messages=True)
+    monkeypatch.setattr(discord.Thread, "permissions_for", lambda self, me: perms)
+    thread = object.__new__(discord.Thread)
+    assert onboarding._is_writable(thread, "ME") is False
+    perms.update(send_messages=False, send_messages_in_threads=True)
+    assert onboarding._is_writable(thread, "ME") is True
+
+
+async def test_one_mention_card_per_channel_per_minute(mention_cog, monkeypatch):
+    clock = types.SimpleNamespace(now=1000.0)
+    monkeypatch.setattr("tools.cooldowns.time.monotonic", lambda: clock.now)
+    first, other = _FakeChannel("a"), _FakeChannel("b")
+    first.id, other.id = 1, 2
+
+    for _i in range(3):
+        await mention_cog.on_message(_mention(channel=first))
+    await mention_cog.on_message(_mention(channel=other))
+    assert (len(first.sent), len(other.sent)) == (1, 1)
+    assert len(mention_cog.resolved) == 2  # a refused mention reads nothing
+
+    clock.now += 59
+    await mention_cog.on_message(_mention(channel=first))
+    assert len(first.sent) == 1
+    clock.now += 2
+    await mention_cog.on_message(_mention(channel=first))
+    assert len(first.sent) == 2
+
+
+async def test_two_mentions_at_once_get_one_card(mention_cog, monkeypatch):
+    """The channel is taken before the first await, not after the send."""
+
+    async def slow_locale(_bot, **_kwargs):
+        await asyncio.sleep(0)
+        return "en"
+
+    class _SlowChannel(_FakeChannel):
+        async def send(self, *args, **kwargs):
+            await asyncio.sleep(0)
+            await super().send(*args, **kwargs)
+
+    monkeypatch.setattr(onboarding.i18n, "resolve_locale", slow_locale)
+    channel = _SlowChannel("general")
+    await asyncio.gather(
+        *(mention_cog.on_message(_mention(channel=channel)) for _i in range(2))
+    )
+    assert len(channel.sent) == 1
+
+
+async def test_mention_card_falls_back_to_the_default_language(mention_cog, monkeypatch):
+    async def no_database(_bot, **_kwargs):
+        raise RuntimeError("db down")
+
+    monkeypatch.setattr(onboarding.i18n, "resolve_locale", no_database)
+    message = _mention()
+    # A French context: the card must set English itself, not inherit it.
+    with onboarding.i18n.locale("fr"):
+        await mention_cog.on_message(message)
+    (_args, kwargs), = message.channel.sent
+    assert "I'm the bot for anime and manga servers." in _card_text(kwargs["view"])
+
+
+async def test_a_failed_mention_card_is_not_raised(mention_cog):
+    channel = _FakeChannel("general")
+    channel.raises = _http_error(403)
+    await mention_cog.on_message(_mention(channel=channel))
+    assert channel.sent == []
+
+
+def test_the_mention_listener_is_registered():
+    assert ("on_message", "on_message") in onboarding.Onboarding.__cog_listeners__
 
 
 # --- button callbacks -------------------------------------------------------
