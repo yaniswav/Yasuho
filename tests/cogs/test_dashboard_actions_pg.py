@@ -1,5 +1,6 @@
 """Live PostgreSQL checks of the action queue (skipped without a DSN)."""
 
+import asyncio
 import json
 import os
 import uuid
@@ -163,3 +164,35 @@ async def test_only_finished_rows_older_than_thirty_days_are_pruned(pool):
 
     assert await retention.prune_finished_actions(pool) == 4
     assert {r["id"] for r in await pool.fetch("SELECT id FROM dashboard_actions")} == kept
+
+
+async def test_an_action_cut_by_a_quick_restart_is_finished_soon_after_boot(pool, monkeypatch):
+    ran = []
+
+    async def _exec(_bot, _guild_id, payload):
+        ran.append(payload["tag"])
+        return {"ok": True}
+
+    monkeypatch.setitem(dashboard_actions._EXECUTORS, "cut_kind", _exec)
+    monkeypatch.setattr(dashboard_actions, "_ORPHAN_RESET_SECONDS", 1)
+    monkeypatch.setattr(dashboard_actions, "_LATE_SWEEP_SECONDS", 1.5)
+    for status in ("running", "done", "failed"):
+        await pool.execute(
+            "INSERT INTO dashboard_actions (guild_id, kind, payload, status) "
+            "VALUES (1, 'cut_kind', $1::jsonb, $2)",
+            json.dumps({"tag": status}),
+            status,
+        )
+
+    cog = object.__new__(dashboard_actions.DashboardActions)
+    cog.bot = SimpleNamespace(db_pool=pool, loop=asyncio.get_running_loop())
+    cog._reconciled, cog._reconcile_task, cog._handlers = False, None, set()
+    cog._maybe_reconcile()
+    late = [task for task in cog._handlers if task is not cog._reconcile_task]
+    await cog._reconcile_task
+    assert ran == []  # the claim is seconds old: it could belong to a live process
+    await asyncio.gather(*late)
+
+    assert ran == ["running"]  # finished rows never run again
+    rows = await pool.fetch("SELECT status FROM dashboard_actions ORDER BY id")
+    assert [row["status"] for row in rows] == ["done", "done", "failed"]

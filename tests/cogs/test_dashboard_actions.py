@@ -4326,6 +4326,12 @@ class StubActions(dashboard_actions.DashboardActions):
         self._dsn = "postgresql://stub"
         self._cycles = cycles
         self.events = []
+        self.late_sweeps = 0
+
+    def _schedule_late_sweep(self):
+        # Counted, not run: _drain would wait for it. The real one has its own
+        # test on PostgreSQL (test_dashboard_actions_pg.py).
+        self.late_sweeps += 1
 
     async def _connect_and_listen(self):
         self.events.append("listen")
@@ -4393,8 +4399,42 @@ async def test_a_reconnect_re_runs_the_reconcile_sweep(monkeypatch, caplog):
     # Three connects: boot + two reconnects = exactly one sweep per connect.
     assert cog.events == ["listen", "watch"] * 3
     assert len(calls) == 3
+    assert cog.late_sweeps == 1  # boot only
     message = "\n".join(record.getMessage() for record in caplog.records)
     assert "reconcile sweep is re-running" in message
+
+
+async def test_the_late_sweep_runs_once_after_its_delay_and_dies_with_the_cog(monkeypatch):
+    # Any earlier and it would find the same too-fresh claims as the first sweep.
+    assert dashboard_actions._LATE_SWEEP_SECONDS > dashboard_actions._ORPHAN_RESET_SECONDS
+    calls, delays = [], []
+    release = asyncio.Event()
+
+    async def _fake_reconcile(bot):
+        calls.append(bot)
+
+    async def _fake_sleep(delay):
+        delays.append(delay)
+        await release.wait()
+
+    monkeypatch.setattr(dashboard_actions, "reconcile", _fake_reconcile)
+    late = dashboard_actions.DashboardActions._schedule_late_sweep
+    cog = StubActions(_supervised_bot(ActionsPool()))
+    unloaded = StubActions(_supervised_bot(ActionsPool()))
+    real_sleep = asyncio.sleep
+    monkeypatch.setattr(dashboard_actions.asyncio, "sleep", _fake_sleep)
+    late(cog)
+    late(unloaded)
+    (cancelled,) = unloaded._handlers
+    await real_sleep(0)
+    assert delays == [dashboard_actions._LATE_SWEEP_SECONDS] * 2 and calls == []
+
+    await unloaded.cog_unload()
+    release.set()
+    await _drain(cog)
+    await asyncio.wait([cancelled])
+    assert cancelled.cancelled()
+    assert calls == [cog.bot]
 
 
 async def test_a_connect_then_die_loop_never_piles_up_sweeps(monkeypatch):

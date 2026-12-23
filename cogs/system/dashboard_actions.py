@@ -39,8 +39,9 @@ Design (mirrors the house patterns and the security brief):
   executor still receives that id as its second argument, so a guild executor is
   untouched by any of this.
 * Reconciliation (``reconcile``): a notify emitted while the bot was
-  restarting is lost (LISTEN/NOTIFY does not buffer), so at startup - and again
-  after every RECONNECT of this listen connection, which leaves the very same
+  restarting is lost (LISTEN/NOTIFY does not buffer), so at startup - once more
+  _LATE_SWEEP_SECONDS later, for a claim cut by a quick restart - and again after
+  every RECONNECT of this listen connection, which leaves the very same
   hole in delivery, only without a restart to end it - we
   expire actions too old to still be wanted, reset every ``running`` row whose
   claim is older than a short grace window (``_ORPHAN_RESET_SECONDS``) and is not
@@ -330,9 +331,14 @@ _STALE_TEST_MINUTES = 5
 # this. What makes a live claim safe is _INFLIGHT_ACTIONS below - reconcile knows
 # exactly which ids THIS process is handling and never resets one, whatever its
 # age. The window is only what tells a claim left by a DEAD process from one made
-# moments ago by a process that has since died too; keeping it short is what
-# stops such an orphan from waiting for the NEXT restart to be re-driven.
+# moments ago by a process that has since died too. That last one is recovered by
+# the late sweep below, so keeping the window short keeps its wait short.
 _ORPHAN_RESET_SECONDS = 30
+
+# When the second boot sweep runs. A restart takes a few seconds, so a claim the
+# previous process left behind is usually still inside the window above at the first
+# sweep. By this one, every such claim is past it.
+_LATE_SWEEP_SECONDS = _ORPHAN_RESET_SECONDS + 5
 
 # The action ids this process is handling right now, as a refcount (a notify and
 # the boot sweep can enter for the same id; only one wins the claim, but both
@@ -2714,16 +2720,21 @@ class DashboardActions(commands.Cog):
         guards do the rest - a 'running' row is only reset once its claim is
         older than _ORPHAN_RESET_SECONDS AND its id is not in _INFLIGHT_ACTIONS,
         so an executor of THIS process that outlived the gap (or the window) is
-        never re-driven, whatever its age. Each call schedules exactly ONE sweep;
-        the boot flag is what keeps the first connection from scheduling two.
+        never re-driven, whatever its age. Each call schedules ONE sweep, plus
+        the late one at boot; the boot flag keeps that to once per cog load.
 
-        And at most one sweep is ever IN FLIGHT: a server that accepts the
+        And at most one boot or reconnect sweep is IN FLIGHT: a server that accepts the
         connection then immediately kills it (pgbouncer in transaction mode
         refusing LISTEN, connection churn) cycles about once a second, because
         the backoff resets on every SUCCESSFUL connect - so without this guard a
         wedged server would collect a fresh full sweep every second. Concurrent
         sweeps are correct (every claim is an atomic ``WHERE status='pending'
         RETURNING``), just a self-inflicted storm at the worst moment.
+
+        Boot also schedules ONE late sweep, for the claims of the previous process
+        that are too fresh for the first one: without it an action cut by a quick
+        restart stayed 'running' until the next restart or reconnect. It is not
+        held to the one-in-flight rule, being a single sweep per process.
 
         Decoupled from the watch loop so a large backlog can't delay keepalive.
         """
@@ -2739,6 +2750,7 @@ class DashboardActions(commands.Cog):
                 return
             self._reconciled = True
             reason = "boot"
+            self._schedule_late_sweep()
         else:
             reason = "reconnect"
             log.info(
@@ -2747,16 +2759,21 @@ class DashboardActions(commands.Cog):
                 "dropped by Postgres, so the reconcile sweep is re-running."
             )
 
-        async def _run():
-            try:
-                await reconcile(self.bot)
-            except Exception:
-                log.exception(
-                    "dashboard_actions: %s reconciliation failed", reason
-                )
-
-        self._reconcile_task = self.bot.loop.create_task(_run())
+        self._reconcile_task = self.bot.loop.create_task(self._sweep(reason))
         self._track(self._reconcile_task)
+
+    def _schedule_late_sweep(self):
+        self._track(
+            self.bot.loop.create_task(self._sweep("late boot", _LATE_SWEEP_SECONDS))
+        )
+
+    async def _sweep(self, reason, delay=0):
+        if delay:
+            await asyncio.sleep(delay)
+        try:
+            await reconcile(self.bot)
+        except Exception:
+            log.exception("dashboard_actions: %s reconciliation failed", reason)
 
     async def _connect_and_listen(self):
         conn = await asyncpg.connect(self._dsn)
