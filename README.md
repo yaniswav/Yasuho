@@ -1,22 +1,40 @@
 # Yasuho
 
-A feature-rich, multilingual Discord bot (moderation, leveling, music, AniList,
-engagement tools and more), built on discord.py 2.7 with a heavily interactive,
-component-driven UX (select menus, buttons, modals, rich embeds).
+**New anime episodes announced in your Discord server, and music to go with them.**
 
-You can add the bot to your server using this [invite link](https://invite.yasuho.xyz).
+[Add Yasuho to your server](https://invite.yasuho.xyz) (no Administrator permission
+needed) | [Website](https://yasuho.xyz) | [Dashboard (beta)](https://dashboard.yasuho.xyz) |
+[Support server](https://discord.com/invite/Qqsc7Aa)
+
+## Get started
+
+1. Add the bot, then run `/anilistfeed quicksetup`: pick a channel and the shows
+   airing right now, press **Create**. Yasuho posts there each time a new episode
+   airs.
+2. Join a voice channel and run `/play` with a song, or alone to pick a genre.
+3. Everything else (moderation, levels, tickets, welcome messages...) is there when
+   you need it: `y!help` lists it, `/config panel` shows the server settings.
+
+Free and open source, in English, French, Japanese, Greek and Spanish. Built on
+discord.py 2.7 with menus, buttons and forms.
 
 ## Features
 
+- **AniList 🍥** - new episode and manga chapter alerts, a feed of what your
+  members watch, watch-alongs, the airing schedule, anime / manga / character /
+  studio lookup, trending and seasonal browse, OAuth account linking and list
+  editing - a fully interactive package (result pickers, section buttons, edit
+  modals, your stats).
+- **Music 🎶** - full playback with a Components V2 now-playing controller
+  (pause / skip / volume / loop / shuffle / queue / add), per-user favourites and
+  playlists, and idle auto-disconnect, via [sonolink](https://github.com/sonolink/sonolink)
+  + a Lavalink v4 server (set it up with `./setup-lavalink.sh`).
 - **Moderation 🛡️** - kick / ban / mute (durable), `massban` for raid cleanup, a
   numbered case system with warns, purge / clean, a hybrid AutoMod (anti-link /
   anti-invite / anti-spam, native + custom), an interactive mod-log panel, and a
   blacklist.
 - **Leveling 📈** - message XP, generated rank cards, and a paginated leaderboard
   (off by default, toggled per server).
-- **AniList 🍥** - anime / manga / character / studio lookup, trending and
-  seasonal browse, OAuth account linking and list editing - a fully interactive
-  package (result pickers, section buttons, edit modals, your stats).
 - **Engagement 🎭** - a starboard (with a `top` leaderboard of the most-starred
   messages), reaction roles, customizable **button roles**, a full **welcome
   embed builder** with goodbye messages and an optional welcome DM, a **Twitch
@@ -24,10 +42,6 @@ You can add the bot to your server using this [invite link](https://invite.yasuh
   AFK, temporary voice rooms, and avatar / banner history.
 - **Fun & tools 🎲** - games, **native Discord polls**, image commands, snipe,
   translate, wiki / lyrics, gaming profiles, reminders, and more.
-- **Music 🎶** - full playback with a Components V2 now-playing controller
-  (pause / skip / volume / loop / shuffle / queue / add), per-user favourites and
-  playlists, and idle auto-disconnect, via [sonolink](https://github.com/sonolink/sonolink)
-  + a Lavalink v4 server (set it up with `./setup-lavalink.sh`).
 - **Guided commands 💬** - run a command without its arguments and Yasuho opens a
   small form (role / channel / member menus + a modal) to fill them in, instead
   of just printing a usage line.
