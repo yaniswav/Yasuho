@@ -1767,6 +1767,22 @@ CREATE TABLE IF NOT EXISTS command_errors (
 );
 
 -- ============================================================
+-- Music starts (GLOBAL aggregates only)
+-- ============================================================
+-- Owner: tools/music_usage.py, written by the botstats flush loop like
+-- command_errors. How many times a member asked for music while the bot had no
+-- player in their server, and how that ended. NO guild_id, NO user_id, no query.
+-- Rows older than tools/music_usage.RETENTION_DAYS (400) are deleted once a day.
+CREATE TABLE IF NOT EXISTS music_usage (
+    day     DATE   NOT NULL,          -- UTC day it happened on
+    outcome TEXT   NOT NULL CHECK (outcome IN (
+        'asked', 'heard', 'not_in_voice', 'join_refused', 'join_failed',
+        'search_error', 'not_found')),
+    count   BIGINT NOT NULL DEFAULT 0 CHECK (count >= 0),
+    PRIMARY KEY (day, outcome)
+);
+
+-- ============================================================
 -- Guild join / leave log (GLOBAL, ANONYMOUS)
 -- ============================================================
 -- Owner: cogs/system/events.py (writer) + tools/botstats_growth.py (the Growth

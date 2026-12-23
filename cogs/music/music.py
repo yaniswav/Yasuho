@@ -61,7 +61,7 @@ from cogs.music.playlists_shared import (
 # namespace so the test suite (which references them as cogs.music.music.<name>)
 # and every runtime consumer keep working with no edit.
 from cogs.music.requests import RequestButton, RequestPanelMixin
-from tools import i18n, music_health, music_state, premium, premium_upsell, settings
+from tools import i18n, music_health, music_state, music_usage, premium, premium_upsell, settings
 from tools.i18n import N_, _, ngettext
 from tools.premium import resolve_guild_limits
 from tools.premium_archive import ArchivalResult
@@ -3694,7 +3694,12 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await self._fire_voice_watch(ctx.author)
 
     async def _play_query(
-        self, ctx, query: str, *, keep_as: typing.Optional[str] = None
+        self,
+        ctx,
+        query: str,
+        *,
+        keep_as: typing.Optional[str] = None,
+        replay: bool = False,
     ) -> None:
         """Search for ``query`` and queue the result - the shared /play <query> body.
 
@@ -3713,19 +3718,31 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         ``keep_as`` is for ``/play`` itself: out of voice, the query is kept under
         that name and starts when the member joins, instead of a plain refusal.
+        ``replay`` marks that later start, already counted (tools/music_usage.py).
         """
         if not self._nodes_available():
+            music_usage.refused(
+                self.bot, ctx.voice_client, music_usage.SEARCH_ERROR, replay=replay
+            )
             await ctx.send(
                 _("Music is currently unavailable - no Lavalink node is connected.")
             )
             return
 
         if not await self._guard_query(ctx, query):
+            music_usage.refused(
+                self.bot, ctx.voice_client, music_usage.NOT_FOUND, replay=replay
+            )
             return
 
         player = ctx.voice_client
+        # The player, once THIS request opened its session: nobody else may end it.
+        start = None
         if player is None:
             if not ctx.author.voice or not ctx.author.voice.channel:
+                music_usage.refused(
+                    self.bot, None, music_usage.NOT_IN_VOICE, replay=replay
+                )
                 if keep_as is None:
                     await ctx.send(_("You must be in a voice channel first."))
                 else:
@@ -3734,7 +3751,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                     )
                 return
             try:
-                player = await connect_player(ctx.author.voice.channel)
+                player = start = await music_usage.started(
+                    self.bot, connect_player(ctx.author.voice.channel), replay=replay
+                )
             except VoiceConnectFailed as exc:
                 # Every refusal comes back already worded - see
                 # player.connect_player.
@@ -3780,7 +3799,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             return
 
         try:
-            result = await self.bot.sl_client.search_track(query, source=SEARCH_SOURCE)
+            with music_usage.lavalink_errors(music_usage.ended, self.bot, start):
+                result = await self.bot.sl_client.search_track(
+                    query, source=SEARCH_SOURCE
+                )
         except RuntimeError:
             log.exception("Track search failed: no node available")
             await ctx.send(
@@ -3789,6 +3811,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             return
 
         if result.is_error() or result.is_empty() or result.result is None:
+            music_usage.ended(self.bot, start, music_usage.empty_search(result))
             await ctx.send(_("Could not find any tracks for that query."))
             return
 
@@ -3851,7 +3874,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if should_start_now(player):
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
-            await player.play(player.queue.get(), paused=False)
+            with music_usage.lavalink_errors(music_usage.ended, self.bot, start):
+                await player.play(player.queue.get(), paused=False)
         await self._snapshot(player)
 
     async def _search_genre_tracks(self, genre, seen_ids):
@@ -3859,9 +3883,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         Runs the trending + all-time searches, interleaves them so a session is
         neither all this month's virals nor all evergreen classics, then filters
-        the blend down the mix-detector ladder excluding ``seen_ids``. The shared
-        search core behind both the initial seed/zap (:meth:`_apply_genre`) and
-        the radio refill (:meth:`_radio_refill`).
+        the blend down the mix-detector ladder excluding ``seen_ids``. A tier of
+        None means a search failed and the rest gave nothing. The shared search
+        core behind both the initial seed/zap (:meth:`_apply_genre`) and the
+        radio refill (:meth:`_radio_refill`).
         """
         result_trending = await self._search(vibes.resolve_query(genre.query_trending))
         result_alltime = await self._search(vibes.resolve_query(genre.query_alltime))
@@ -3869,9 +3894,15 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             _normalize_result_tracks(result_trending),
             _normalize_result_tracks(result_alltime),
         )
-        return choose_genre_tracks(
+        tier, tracks = choose_genre_tracks(
             candidates, vibes.TRACKS_PER_GENRE, seen_ids=seen_ids
         )
+        if not tracks and music_usage.SEARCH_ERROR in (
+            music_usage.empty_search(result_trending),
+            music_usage.empty_search(result_alltime),
+        ):
+            tier = None
+        return tier, tracks
 
     async def _apply_genre(self, player, genre, requester_id, *, replace):
         """Seed ``genre`` onto ``player``; the shared vibe-card / station-select core.
@@ -3897,7 +3928,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         )
         tier, tracks = await self._search_genre_tracks(genre, seen)
         log.info(
-            "Genre seed for %s: tier %d (%d tracks, replace=%s)",
+            "Genre seed for %s: tier %s (%d tracks, replace=%s)",
             genre.key,
             tier,
             len(tracks),
@@ -4290,11 +4321,19 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             or author.voice is None
             or author.voice.channel is None
         ):
+            music_usage.refused(
+                self.bot,
+                getattr(interaction.guild, "voice_client", None),
+                music_usage.NOT_IN_VOICE,
+            )
             await interaction.response.send_message(
                 _("You must be in a voice channel first."), ephemeral=True
             )
             return
         if not self._nodes_available():
+            music_usage.refused(
+                self.bot, interaction.guild.voice_client, music_usage.SEARCH_ERROR
+            )
             await interaction.response.send_message(
                 _("Music is currently unavailable - no Lavalink node is connected."),
                 ephemeral=True,
@@ -4306,9 +4345,12 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         await interaction.response.defer(ephemeral=True, thinking=True)
 
         player = interaction.guild.voice_client
+        start = None
         if not isinstance(player, sonolink.Player):
             try:
-                player = await connect_player(author.voice.channel)
+                player = start = await music_usage.started(
+                    self.bot, connect_player(author.voice.channel)
+                )
             except VoiceConnectFailed as exc:
                 await interaction.followup.send(exc.message, ephemeral=True)
                 return
@@ -4344,10 +4386,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await interaction.followup.send(queue_full_message(), ephemeral=True)
             return
         await self._claim_home(player, interaction.channel)
-        _tier, tracks = await self._apply_genre(
-            player, genre, author.id, replace=replace
-        )
+        with music_usage.lavalink_errors(music_usage.ended, self.bot, start):
+            tier, tracks = await self._apply_genre(
+                player, genre, author.id, replace=replace
+            )
         if not tracks:
+            music_usage.ended(
+                self.bot,
+                start,
+                music_usage.SEARCH_ERROR if tier is None else music_usage.NOT_FOUND,
+            )
             await interaction.followup.send(
                 _("I couldn't find any {genre} tracks right now.").format(
                     genre=genre.label
@@ -4423,7 +4471,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 # of the channel they just joined: go where they end up.
                 await asyncio.sleep(vibes.VOICE_SETTLE)
                 await self._play_query(
-                    _JoinCardContext(card, member), card.song.query
+                    _JoinCardContext(card, member), card.song.query, replay=True
                 )
             except asyncio.CancelledError:
                 # The cog is being unloaded: do not leave "Starting" for ever.
@@ -5716,6 +5764,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         await ctx.defer()
 
         if not self._nodes_available():
+            music_usage.refused(self.bot, ctx.voice_client, music_usage.SEARCH_ERROR)
             await ctx.send(
                 _("Music is currently unavailable - no Lavalink node is connected.")
             )
@@ -5732,6 +5781,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         archival = classify_favourites(rows, limits.max_favourites)
         rows = [r for r in rows if archival.is_active(r["identifier"])]
         if not rows:
+            music_usage.refused(self.bot, ctx.voice_client, music_usage.NOT_FOUND)
             await ctx.send(_("You have no saved favourites to play."))
             return
 
@@ -5743,6 +5793,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if ctx.voice_client is None and (
             not ctx.author.voice or not ctx.author.voice.channel
         ):
+            music_usage.refused(self.bot, ctx.voice_client, music_usage.NOT_IN_VOICE)
             await ctx.send(_("You must be in a voice channel first."))
             return
 
@@ -5756,8 +5807,14 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await ctx.send(queue_full_message())
             return
 
-        tracks, skipped, deferred = await self.resolve_favourites(ctx.author.id, rows)
+        with music_usage.lavalink_errors(
+            music_usage.refused, self.bot, ctx.voice_client
+        ):
+            tracks, skipped, deferred = await self.resolve_favourites(
+                ctx.author.id, rows
+            )
         if not tracks:
+            music_usage.refused(self.bot, ctx.voice_client, music_usage.SEARCH_ERROR)
             message = _("None of your favourites could be loaded right now.")
             if deferred:
                 # The cap is stated even when the batch it covered failed, so a
@@ -5773,6 +5830,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await ctx.send(message)
             return
 
+        opened = ctx.voice_client is None
         player = await self._connect_for_playlist(ctx)
         if player is None:
             return
@@ -5796,7 +5854,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if should_start_now(player):
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
-            await player.play(player.queue.get(), paused=False)
+            with music_usage.lavalink_errors(
+                music_usage.ended, self.bot, player if opened else None
+            ):
+                await player.play(player.queue.get(), paused=False)
         await self._snapshot(player)
 
         count = len(tracks)

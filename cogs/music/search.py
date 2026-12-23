@@ -57,7 +57,7 @@ from dataclasses import dataclass
 
 import discord
 
-from tools import interactions, settings
+from tools import interactions, music_usage, settings
 from tools.formats import random_colour
 from tools.i18n import N_, _, ngettext
 from tools.views import AuthorLayoutView, AuthorView
@@ -566,9 +566,13 @@ async def maybe_play_picker(cog, ctx, query: str) -> bool:
         return False
 
     await ctx.defer(ephemeral=True)
-    result = await cog._search(query)
+    with music_usage.lavalink_errors(music_usage.refused, cog.bot, ctx.voice_client):
+        result = await cog._search(query)
     choices = top_track_choices(result, PLAY_PICKER_LIMIT)
     if not choices:
+        music_usage.refused(
+            cog.bot, ctx.voice_client, music_usage.empty_search(result)
+        )
         await ctx.send(
             _("I couldn't find anything for **{query}**.").format(
                 query=truncate(query.strip(), _LABEL_LIMIT)
@@ -735,12 +739,16 @@ class SearchBrowser(AuthorLayoutView):
             view=self, allowed_mentions=discord.AllowedMentions.none()
         )
 
+        ctx = _play_context(interaction)
         route = entry.uri
         if self.active_tab == TAB_ARTISTS and entry.uri:
-            probe = await self.cog._search(entry.uri)
+            with music_usage.lavalink_errors(
+                music_usage.refused, self.cog.bot, ctx.voice_client
+            ):
+                probe = await self.cog._search(entry.uri)
             if _result_is_empty(probe):
                 route = entry.subtitle or entry.title or entry.uri
-        await self.cog._play_query(_play_context(interaction), route)
+        await self.cog._play_query(ctx, route)
 
 
 # ---------------------------------------------------------------------------

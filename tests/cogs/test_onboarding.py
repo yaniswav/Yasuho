@@ -977,6 +977,7 @@ async def test_a_failed_join_from_the_private_card_still_answers(
     )
     monkeypatch.setattr(music_module.discord, "Member", types.SimpleNamespace)
     cog = card.cog
+    cog.bot = types.SimpleNamespace()
     cog._nodes_available = lambda: True
     cog._guard_query = guard
     cog._start_genre = types.MethodType(music_module.Music._start_genre, cog)

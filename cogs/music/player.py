@@ -21,7 +21,7 @@ import sonolink.models
 from sonolink.rest.enums import TrackSourceType
 
 from cogs.music import stage, vibes
-from tools import music_health
+from tools import music_health, music_usage
 from tools.i18n import N_, _
 
 # sonolink's autoplay builds its discovery query from the seed track's raw
@@ -204,6 +204,9 @@ class Player(sonolink.Player):
         self.radio247_hold = False
         self._radio247_refilling = False
         self.radio247_retry_at = 0.0
+        # How the member's request that opened this session can still end
+        # (tools/music_usage.py). Empty for a session nobody asked for.
+        self.start_endings: typing.Tuple[str, ...] = ()
         # Repair autoplay for non-YouTube seeds: swap sonolink's stock autoplay
         # handler for our subclass, reusing the SAME settings object so the
         # player.autoplay getter/setter (and _set_autoplay) keep operating on it.
@@ -261,12 +264,16 @@ class VoiceConnectFailed(Exception):
 
     ``message`` is already translated and already the whole answer: a caller
     catches this and says it, on whatever surface it owns (``ctx.send``, an
-    ephemeral followup), instead of re-deciding what went wrong.
+    ephemeral followup), instead of re-deciding what went wrong. ``outcome`` is
+    how tools/music_usage.py counts it.
     """
 
-    def __init__(self, message: str) -> None:
+    def __init__(
+        self, message: str, outcome: str = music_usage.JOIN_FAILED
+    ) -> None:
         super().__init__(message)
         self.message = message
+        self.outcome = outcome
 
 
 NO_SPEAK = "no-speak"
@@ -343,7 +350,8 @@ async def connect_player(channel: typing.Any) -> "Player":
             refusal,
         )
         raise VoiceConnectFailed(
-            _(_REFUSALS[refusal]).format(channel=channel.mention)
+            _(_REFUSALS[refusal]).format(channel=channel.mention),
+            music_usage.JOIN_REFUSED,
         )
 
     started = time.monotonic()

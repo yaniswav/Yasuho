@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: December 22, 2026_
+_Last updated: December 23, 2026_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -188,6 +188,8 @@ the erasure does not turn saving back on.
 **Command usage**: anonymous aggregate counters (command name x day). No user
 ID, no server ID. Unexpected command errors are counted the same way (command
 name x error type x day).
+Music starts are counted as daily totals too: asked for, heard, or why it
+failed, with no user ID, no server ID and nothing you typed.
 
 **Bot joins and leaves**: when the bot is added to or removed from a server, it
 logs the hour, the server's member count and, on removal, how long it stayed.
@@ -299,6 +301,7 @@ dashboard all stay in France.
   server.
 - Anonymous command-usage aggregates: 400 days.
 - Anonymous command-error counters: 30 days.
+- Anonymous music-start counters: 400 days.
 - Anonymous bot join/leave log: 400 days.
 - Technical logs: the bot's logs and the dashboard's service logs, 30 days; the
   dashboard's web access logs (IP address, browser user-agent, requested page,

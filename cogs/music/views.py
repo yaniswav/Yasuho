@@ -65,7 +65,7 @@ from cogs.music.music import (
     station_select_options,
 )
 from cogs.music.search import truncate
-from tools import i18n, interactions, premium, premium_upsell
+from tools import i18n, interactions, music_usage, premium, premium_upsell
 from tools.config_loader import config_loader
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
@@ -2643,12 +2643,14 @@ class FavouritesCard(AuthorLayoutView):
             # A type-6 defer keeps the panel on screen while the node is asked,
             # and lets the connect seam post its refusals as followups.
             await interaction.response.defer()
+            existing = getattr(interaction.guild, "voice_client", None)
 
             # Archived (M4c): refused before the resolve is even spent, the
             # same "cheapest gate first" shape as every refusal below. Fresh
             # verdict on every call (see the card's own _archived_ids), not a
             # cached one from when the card was built.
             if row["identifier"] in self._archived_ids():
+                music_usage.refused(self.cog.bot, existing, music_usage.NOT_FOUND)
                 text = _(
                     "That favourite is archived - you are over your "
                     "current favourites limit. It can be removed, but "
@@ -2675,6 +2677,7 @@ class FavouritesCard(AuthorLayoutView):
                 return False
 
             if not self.cog._nodes_available():
+                music_usage.refused(self.cog.bot, existing, music_usage.SEARCH_ERROR)
                 await interaction.followup.send(
                     _(
                         "Music is currently unavailable - no Lavalink node is "
@@ -2687,24 +2690,27 @@ class FavouritesCard(AuthorLayoutView):
             # Refuse a full queue BEFORE the resolve: a legacy favourite (no
             # stored blob) costs a Lavalink search plus a backfill write, and the
             # pick has nowhere to land anyway. Only a live player can be full.
-            existing = getattr(interaction.guild, "voice_client", None)
             if queue_room_left(getattr(existing, "queue", None)) <= 0:
                 await interaction.followup.send(queue_full_message(), ephemeral=True)
                 return False
 
             # Only the tracks matter for a single pick: the failure tally is the
             # empty list itself, and one row can never be deferred by the cap.
-            tracks = (await self.cog.resolve_favourites(self.author_id, [row]))[0]
+            with music_usage.lavalink_errors(
+                music_usage.refused, self.cog.bot, existing
+            ):
+                tracks = (await self.cog.resolve_favourites(self.author_id, [row]))[0]
             if not tracks:
+                music_usage.refused(self.cog.bot, existing, music_usage.SEARCH_ERROR)
                 await interaction.followup.send(
                     _("That favourite could not be loaded right now."), ephemeral=True
                 )
                 return False
             track = tracks[0]
 
-            player = await self.cog._connect_for_playlist(
-                _ModalPlayContext(interaction)
-            )
+            ctx = _ModalPlayContext(interaction)
+            opened = ctx.voice_client is None
+            player = await self.cog._connect_for_playlist(ctx)
             if player is None:
                 return False
 
@@ -2725,7 +2731,10 @@ class FavouritesCard(AuthorLayoutView):
             if should_start_now(player):
                 # Owner decision: starting playback from idle (a user action) must
                 # never inherit a stale paused flag. See resume_after_track_change.
-                await player.play(player.queue.get(), paused=False)
+                with music_usage.lavalink_errors(
+                    music_usage.ended, self.cog.bot, player if opened else None
+                ):
+                    await player.play(player.queue.get(), paused=False)
             await self.cog._snapshot(player)
 
             await interaction.edit_original_response(

@@ -67,7 +67,7 @@ from discord.ext import commands
 
 from cogs.music import always_on, playlist_sync, safetext
 from cogs.music.player import VoiceConnectFailed, connect_player
-from tools import premium, premium_upsell
+from tools import music_usage, premium, premium_upsell
 from tools.formats import random_colour
 from tools.i18n import _, ngettext
 from tools.premium_archive import ArchivalResult
@@ -941,10 +941,13 @@ class ServerPlaylistMixin:
             return player
 
         if not ctx.author.voice or not ctx.author.voice.channel:
+            music_usage.refused(self.bot, None, music_usage.NOT_IN_VOICE)
             await ctx.send(_("You must be in a voice channel first."))
             return None
         try:
-            player = await connect_player(ctx.author.voice.channel)
+            player = await music_usage.started(
+                self.bot, connect_player(ctx.author.voice.channel)
+            )
         except VoiceConnectFailed as exc:
             await ctx.send(exc.message)
             return None
@@ -1094,6 +1097,7 @@ class ServerPlaylistMixin:
         await ctx.defer()
 
         if not self._nodes_available():
+            music_usage.refused(self.bot, ctx.voice_client, music_usage.SEARCH_ERROR)
             await ctx.send(
                 _("Music is currently unavailable - no Lavalink node is connected.")
             )
@@ -1102,6 +1106,7 @@ class ServerPlaylistMixin:
         norm = normalize_name(name)
         row = await self._fetch_guild_playlist(ctx.guild.id, norm)
         if row is None:
+            music_usage.refused(self.bot, ctx.voice_client, music_usage.NOT_FOUND)
             await ctx.send(
                 _("There's no server playlist called **{name}**.").format(
                     name=echo_name(name)
@@ -1124,6 +1129,7 @@ class ServerPlaylistMixin:
         if playlist_is_archived(
             row["track_count"], limits.max_playlist_tracks, archival.is_active(norm)
         ):
+            music_usage.refused(self.bot, ctx.voice_client, music_usage.NOT_FOUND)
             # Shares the "guild_playlists" key with the count/track-count caps
             # above - same limit, the archived symptom of it (the plan's own
             # rule for an archived-item refusal; see rolemenus.py's
@@ -1143,7 +1149,10 @@ class ServerPlaylistMixin:
 
         stored = list(row["tracks"] or [])
         try:
-            decoded = await decode_blobs(self.bot.sl_client, stored)
+            with music_usage.lavalink_errors(
+                music_usage.refused, self.bot, ctx.voice_client
+            ):
+                decoded = await decode_blobs(self.bot.sl_client, stored)
         except RuntimeError:
             log.exception("Server playlist decode failed: no node available")
             await ctx.send(
@@ -1153,6 +1162,7 @@ class ServerPlaylistMixin:
         usable, skipped = account_decoded(decoded, len(stored))
 
         if not usable:
+            music_usage.refused(self.bot, ctx.voice_client, music_usage.SEARCH_ERROR)
             await ctx.send(
                 _("None of **{name}**'s tracks could be loaded right now.").format(
                     name=echo_name(row["name"])
@@ -1161,6 +1171,7 @@ class ServerPlaylistMixin:
             )
             return
 
+        opened = ctx.voice_client is None
         player = await self._connect_for_playlist(ctx)
         if player is None:
             return
@@ -1195,7 +1206,10 @@ class ServerPlaylistMixin:
         if should_start_now(player):
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
-            await player.play(player.queue.get(), paused=False)
+            with music_usage.lavalink_errors(
+                music_usage.ended, self.bot, player if opened else None
+            ):
+                await player.play(player.queue.get(), paused=False)
         await self._snapshot(player)
 
         count = len(usable)

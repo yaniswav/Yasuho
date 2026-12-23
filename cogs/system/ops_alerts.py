@@ -1,7 +1,8 @@
 """DM the bot owner when music stops working, and again when it is back.
 
 The sonolink listeners here only feed :mod:`tools.music_health`, which decides
-what a failure is. One 60 s loop checks the Lavalink node, then tells the owner
+what a failure is (its proof of sound also counts a start as heard, see
+:mod:`tools.music_usage`). One 60 s loop checks the Lavalink node, then tells the owner
 about each incident: one DM when it opens, one when it is over, nothing in
 between.
 
@@ -17,7 +18,7 @@ import time
 
 from discord.ext import commands, tasks
 
-from tools import botstats_health, music_health, owner_dm
+from tools import botstats_health, music_health, music_usage, owner_dm
 
 log = logging.getLogger(__name__)
 
@@ -124,11 +125,12 @@ class OpsAlerts(commands.Cog):
         if player is None:
             music_health.health.forget(event.guild_id)
             return
-        music_health.health.position_reported(
+        if music_health.health.position_reported(
             event.guild_id,
             event.state.position,
             playing=player.current is not None and not player.paused,
-        )
+        ):
+            music_usage.ended(self.bot, player, music_usage.HEARD)
 
     # -- what the owner is told ------------------------------------------
 

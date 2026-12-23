@@ -483,6 +483,7 @@ class _FakeCtx:
     def __init__(self, *, interaction, author_id=1):
         self.interaction = interaction
         self.author = types.SimpleNamespace(id=author_id)
+        self.voice_client = None
         self.defers = []
         self.sends = []
 

@@ -114,7 +114,7 @@ class MusicHealth:
 
     def position_reported(self, guild_id, position, *, playing):
         """One raw position from Lavalink. ``playing``: a track is current and
-        the player is not paused.
+        the player is not paused. True when this report proves the track moves.
 
         Lavalink's position is the timecode of the last frame it handed to the
         voice connection, so a live stream moves forward like any other track.
@@ -127,7 +127,7 @@ class MusicHealth:
         if not playing:
             session.moved_at = None
             session.advances = 0
-            return
+            return False
         if session.moved_at is None:
             session.moved_at = now
         # The first report is only a baseline: a restored track starts at a
@@ -142,12 +142,14 @@ class MusicHealth:
                 session.proven = True
                 self.recovered(VOICE)
                 self.recovered(TRACKS)
-            return
+                return True
+            return False
         session.advances = 0
         if not session.silent and now - session.moved_at >= SILENT_AFTER:
             session.silent = True
             session.proven = False
             self.failed(VOICE)
+        return False
 
 
 health = MusicHealth()

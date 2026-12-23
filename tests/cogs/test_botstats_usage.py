@@ -32,6 +32,7 @@ import re
 import pytest
 
 from cogs.system import botstats, usage_stats
+from tools import music_usage
 
 UTC = datetime.timezone.utc
 DAY = datetime.date(2026, 7, 31)
@@ -619,6 +620,60 @@ async def test_cog_unload_stops_the_loop_so_it_cannot_tick_again(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# The music starts ride the same loop (tools/music_usage.py)
+# ---------------------------------------------------------------------------
+def _music_writes(pool):
+    return [call[2] for call in pool.executes if call[1] is music_usage.FLUSH]
+
+
+async def test_the_flush_writes_the_music_starts_once():
+    pool = _Pool()
+    cog = _cog(pool)
+    cog.bot.get_cog = lambda name: cog
+    music_usage.refused(cog.bot, None, music_usage.NOT_FOUND)
+    today = usage_stats.utc_today()
+    await cog.flush_usage(today=DAY)
+    await cog.flush_usage(today=DAY)
+    assert _music_writes(pool) == [([today, today], ["asked", "not_found"], [1, 1])]
+
+
+@pytest.mark.parametrize("error", [RuntimeError, asyncio.CancelledError])
+async def test_a_failed_music_flush_keeps_what_was_counted_meanwhile(error):
+    async def fail(_index):
+        assert not cog.music  # drained before the await
+        cog.music[DAY, "asked"] += 1
+        raise error()
+
+    cog = _cog(_Pool(on_execute=fail))
+    cog.music[DAY, "asked"] += 2
+    with pytest.raises(error):
+        await cog._write_music()
+    assert cog.music == {(DAY, "asked"): 3}
+
+
+async def test_a_failed_music_flush_does_not_stop_the_daily_prune():
+    async def fail(index):
+        if index == 1:
+            raise RuntimeError("pool is down")
+
+    pool = _Pool(on_execute=fail)
+    cog = _cog(pool)
+    cog.music[DAY, "asked"] += 1
+    await cog.flush_usage(today=DAY)
+    assert cog.music == {(DAY, "asked"): 1}
+    (prune,) = [call for call in pool.fetchrows if call[1] is music_usage.PRUNE]
+    assert prune[2] == (DAY - datetime.timedelta(days=400),)
+
+
+async def test_unload_writes_the_music_starts_even_when_nothing_else_waits():
+    pool = _Pool()
+    cog = _cog(pool)
+    cog.music[DAY, "asked"] += 1
+    await cog.cog_unload()
+    assert _music_writes(pool) == [([DAY], ["asked"], [1])]
+
+
+# ---------------------------------------------------------------------------
 # Retention prune
 # ---------------------------------------------------------------------------
 async def test_the_prune_cuts_at_the_retention_window_once_a_day(monkeypatch):
@@ -924,7 +979,7 @@ def test_the_usage_page_degrades_both_db_blocks_independently():
 
 def test_the_usage_page_stays_inside_the_components_v2_text_budget():
     """Components V2 caps a message's TOTAL text at 4000 characters, and this
-    page now carries TWO rankings plus three window blocks."""
+    page now carries TWO rankings plus four window blocks."""
     counters = botstats.UsageCounters(
         started_at=datetime.datetime(2026, 7, 31, 12, 0, tzinfo=UTC)
     )
@@ -960,6 +1015,9 @@ def test_the_usage_page_stays_inside_the_components_v2_text_budget():
         counters,
         activity,
         persisted,
+        music=tuple(
+            (days, dict.fromkeys(music_usage.OUTCOMES, 999999999)) for days in (7, 30)
+        ),
         now=datetime.datetime(2026, 7, 31, 12, 0, tzinfo=UTC),
     )
     assert len(_flat(sections)) < 4000

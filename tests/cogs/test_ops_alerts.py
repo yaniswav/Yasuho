@@ -8,11 +8,12 @@ import asyncio
 import logging
 import re
 import types
+from collections import Counter
 
 import pytest
 
 from cogs.system import ops_alerts
-from tools import music_health
+from tools import music_health, music_usage
 from tools.music_health import NODE, TRACKS, VOICE
 
 GUILD_ID = 987654321
@@ -403,6 +404,23 @@ async def test_the_silent_sessions_of_the_incident_reach_the_owner(env, lavalink
     await lavalink.update(0, 5000, 10000)
     await env.tick()
     assert "Music is back" in env.owner.sent[1]
+
+
+@pytest.mark.parametrize("asked", [True, False])
+async def test_only_a_members_session_is_counted_heard_and_once(env, lavalink, asked):
+    stats = types.SimpleNamespace(music=Counter())
+    env.bot.get_cog = lambda name: stats if name == "BotStats" else None
+    if asked:
+        lavalink.player.start_endings = music_usage.ENDINGS
+
+    await lavalink.start()
+    await lavalink.update(0, 0, 0)
+    assert not stats.music  # accepted, but silent
+    for _ in range(2):
+        await lavalink.start()
+        await lavalink.update(0, 5000, 10000)
+
+    assert [outcome for _day, outcome in stats.music.elements()] == ["heard"] * asked
 
 
 async def test_failing_tracks_reach_the_owner_with_nothing_private(

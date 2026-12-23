@@ -89,6 +89,7 @@ from tools import (
     botstats_premium,
     botstats_summary,
     interactions,
+    music_usage,
     premium_usage,
 )
 from tools.backup import human_size
@@ -731,7 +732,7 @@ def render_top_guilds(rows, *, guilds, members, guilds_without_count):
     ]
 
 
-def render_usage(counters, activity, persisted=None, *, now=None):
+def render_usage(counters, activity, persisted=None, *, music=None, now=None):
     """The Usage page: since-boot counters, persisted windows, observed activity.
 
     ``persisted`` is the ``command_usage`` half (``None`` when the read failed or
@@ -772,6 +773,7 @@ def render_usage(counters, activity, persisted=None, *, now=None):
         (_("Commands since boot"), headline),
         (_("Most used commands"), ranking),
         (_("Recorded usage (UTC days)"), render_persisted_usage(persisted)),
+        (_("Music starts (UTC days)"), music_usage.render_music_usage(music)),
         (_("Quiet hours (UTC)"), render_quiet_hours(persisted)),
         (
             _("Most used commands ({days} days)").format(days=window_days),
@@ -1228,6 +1230,7 @@ class BotStatsDashboard(AuthorLayoutView):
     READ_DB_SIZE = "db_size"
     READ_ACTIVITY = "activity"
     READ_USAGE = "usage"
+    READ_MUSIC = "music"
     READ_ROW_COUNTS = "row_counts"
     READ_TABLE_SIZES = "table_sizes"
     READ_ADOPTION = "adoption"
@@ -1240,7 +1243,7 @@ class BotStatsDashboard(AuthorLayoutView):
     PAGE_READS = {
         PAGE_OVERVIEW: (READ_DB_SIZE,),
         PAGE_GUILDS: (),
-        PAGE_USAGE: (READ_ACTIVITY, READ_USAGE),
+        PAGE_USAGE: (READ_ACTIVITY, READ_USAGE, READ_MUSIC),
         PAGE_DATA: (READ_ROW_COUNTS, READ_TABLE_SIZES),
         PAGE_FEATURES: (READ_ADOPTION,),
         PAGE_PREMIUM: (READ_LIMIT_USAGE, READ_UPSELLS),
@@ -1388,7 +1391,7 @@ class BotStatsDashboard(AuthorLayoutView):
         # and cost nothing to re-read, so re-opening Usage always shows what the
         # process has been asked to do since the last look.
         #
-        # ONE "today" for both blocks: they are windows on the same card, so
+        # ONE "today" for every block: they are windows on the same card, so
         # they must not be able to end on different days (a click at the UTC
         # midnight boundary would otherwise split them).
         today = usage_stats.utc_today()
@@ -1398,7 +1401,14 @@ class BotStatsDashboard(AuthorLayoutView):
             "observed activity",
         )
         persisted = await self._persisted_usage(today)
-        return render_usage(self.cog.usage, activity, persisted)
+        music = await self._read(
+            self.READ_MUSIC,
+            lambda: music_usage.fetch_music_usage(
+                self.bot.db_pool, timeout=QUERY_TIMEOUT, today=today
+            ),
+            "music starts",
+        )
+        return render_usage(self.cog.usage, activity, persisted, music=music)
 
     async def _persisted_usage(self, today):
         return await self._read(
@@ -1653,6 +1663,9 @@ class BotStats(commands.Cog):
         # The persisted unexpected-error counters, fed by cogs/system/errors.py
         # through botstats_health.note_error and drained by the SAME flush loop.
         self.errors = botstats_health.ErrorBuffer()
+        # (UTC day, outcome) -> count, fed by tools/music_usage.py. No cap: seven
+        # keys a day at most.
+        self.music = Counter()
         # UTC day (a date) whose retention prune has already run. In-memory
         # marker: a restart re-runs it once, which is a bounded delete of
         # already-expired rows, i.e. harmless.
@@ -1704,7 +1717,7 @@ class BotStats(commands.Cog):
         self._flush_loop.cancel()
         if task is not None and not task.done():
             await asyncio.wait({task}, timeout=UNLOAD_CANCEL_TIMEOUT)
-        if self.buffer.is_empty and self.errors.is_empty:
+        if self.buffer.is_empty and self.errors.is_empty and not self.music:
             return
         try:
             await asyncio.wait_for(self._write_everything(), UNLOAD_FLUSH_TIMEOUT)
@@ -1785,12 +1798,17 @@ class BotStats(commands.Cog):
             # Handed back to the buffer already; the prune below must not wait
             # on a statistic that failed to land.
             log.exception("botstats: error counter flush failed")
+        try:
+            await self._write_music()
+        except Exception:
+            log.exception("botstats: music counter flush failed")
         await self._maybe_prune(today)
 
     async def _write_everything(self):
-        """The final flush on unload: usage, then errors (both bounded together)."""
+        """The final flush on unload: every buffer, bounded together."""
         await self._write_usage()
         await self._write_errors()
+        await self._write_music()
 
     async def _write_usage(self):
         """One additive upsert for everything counted since the last tick.
@@ -1858,6 +1876,19 @@ class BotStats(commands.Cog):
             raise
         self._flush_stats["error_rows"] += len(drained.rows)
 
+    async def _write_music(self):
+        """One additive upsert for the music starts, same contract as the others."""
+        counts, self.music = self.music, Counter()
+        if not counts:
+            return
+        try:
+            await self.bot.db_pool.execute(
+                music_usage.FLUSH, *music_usage.build_flush_payload(counts)
+            )
+        except BaseException:
+            self.music.update(counts)
+            raise
+
     async def _maybe_prune(self, today):
         """The once-a-day maintenance hook: the retention prune, then the decay.
 
@@ -1883,6 +1914,11 @@ class BotStats(commands.Cog):
         row = await self.bot.db_pool.fetchrow(
             botstats_health.PRUNE,
             today - datetime.timedelta(days=botstats_health.RETENTION_DAYS),
+        )
+        deleted += int(row["rows"]) if row else 0
+        row = await self.bot.db_pool.fetchrow(
+            music_usage.PRUNE,
+            today - datetime.timedelta(days=music_usage.RETENTION_DAYS),
         )
         deleted += int(row["rows"]) if row else 0
         row = await self.bot.db_pool.fetchrow(

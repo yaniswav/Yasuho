@@ -241,6 +241,7 @@ class _GenreCog:
     """
 
     def __init__(self, *, manager=False, always_on=False):
+        self.bot = types.SimpleNamespace()
         self._has_manage_guild = lambda actor: manager
         self._is_247_active = lambda guild_id: always_on
         self.apply_calls = []

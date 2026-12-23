@@ -260,6 +260,7 @@ async def test_play_query_answers_instead_of_raising():
     search modal and every ``/music search`` pick, which all funnel here)."""
 
     cog = music.Music.__new__(music.Music)
+    cog.bot = types.SimpleNamespace()
     cog._nodes_available = lambda: True
 
     async def _guard_query(ctx, query):
@@ -279,6 +280,7 @@ async def test_the_playlist_connect_answers_and_queues_nothing():
     cog = playlists_shared.ServerPlaylistMixin.__new__(
         playlists_shared.ServerPlaylistMixin
     )
+    cog.bot = types.SimpleNamespace()
     ctx = _Ctx(_Channel(error=NO_NODE))
 
     assert await cog._connect_for_playlist(ctx) is None
@@ -328,9 +330,11 @@ def _seam_lineno():
 
 
 def _connect_callers():
-    """``{(module, function): catches_VoiceConnectFailed}`` across the package."""
+    """``{(module, function): catches_VoiceConnectFailed}`` across the package,
+    and the callers that count the join as a member's start."""
 
     found = {}
+    counted = set()
     for path in _music_modules():
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -350,7 +354,12 @@ def _connect_callers():
                 for handler in inner.handlers
             )
             found[(path.stem, node.name)] = catches
-    return found
+            if any(
+                isinstance(inner, ast.Attribute) and inner.attr == "started"
+                for inner in ast.walk(node)
+            ):
+                counted.add((path.stem, node.name))
+    return found, counted
 
 
 def test_every_entry_point_that_starts_a_session_handles_the_refusal():
@@ -360,11 +369,19 @@ def test_every_entry_point_that_starts_a_session_handles_the_refusal():
     bare-join the restore/reconnect passes share - both of which catch the
     refusal exactly like every other member-facing entry point."""
 
-    assert _connect_callers() == {
+    callers, counted = _connect_callers()
+    assert callers == {
         ("music", "_play_query"): True,
         ("music", "_start_genre"): True,
         ("music", "_restore_one"): False,
         ("music", "alwayson_enable"): True,
         ("music", "_bare_join_247"): True,
         ("playlists_shared", "_connect_for_playlist"): True,
+    }
+    # What a member asked for is counted (tools/music_usage.py); 24/7 joins and
+    # the cold restore are not.
+    assert counted == {
+        ("music", "_play_query"),
+        ("music", "_start_genre"),
+        ("playlists_shared", "_connect_for_playlist"),
     }

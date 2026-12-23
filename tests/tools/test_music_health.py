@@ -104,6 +104,15 @@ def test_two_advances_in_a_row_reset_both_streaks(health, clock):
     assert health.failures(NODE) == 1, "playback says nothing about the node checks"
 
 
+def test_the_report_that_proves_the_track_says_so_once(health, clock):
+    health.track_started(GUILD)
+    proofs = []
+    for position in (0, 5000, 10000, 15000, 20000):
+        clock.now += 5
+        proofs.append(health.position_reported(GUILD, position, playing=True))
+    assert proofs == [False, False, True, False, False]
+
+
 @pytest.mark.parametrize(
     "positions",
     [

@@ -826,6 +826,8 @@ def _usage_row(query):
 
 
 def _usage_fetch(query):
+    if "music_usage" in query:
+        return [{"outcome": "asked", "week": 4, "month": 6}]
     if "command_usage_hourly" in query:
         return [{"dow": 3, "hour": 4, "count": 7}]
     return [{"command": "play", "total": 9}]
@@ -839,7 +841,8 @@ async def test_usage_page_issues_the_activity_and_recorded_usage_reads():
     """Two aggregates for the observed-activity block, then the four persisted
     usage reads (windows + ranking + hourly profile + its marker) behind a
     SINGLE memo key: the quiet-hours block rides the same read as the windows
-    rather than adding a memo of its own."""
+    rather than adding a memo of its own. The music starts are a last read, with
+    their own key."""
     pool = _usage_pool()
     card = _card(pool)
     await card._load(botstats.PAGE_USAGE)
@@ -850,8 +853,16 @@ async def test_usage_page_issues_the_activity_and_recorded_usage_reads():
         "fetch",     # usage ranking
         "fetch",     # hourly profile
         "fetchrow",  # hourly marker
+        "fetch",     # music starts
     ]
-    assert len(card._reads) == 2  # activity + usage, no third key
+    assert set(card._reads) == {"activity", "usage", "music"}
+
+
+async def test_the_usage_page_shows_the_music_starts():
+    sections, _taken = await _card(_usage_pool())._load(botstats.PAGE_USAGE)
+    text = _flat(sections)
+    assert "Music starts (UTC days)\n7 days: 4 asked, 0 heard (0%)" in text
+    assert "30 days: 6 asked" in text
 
 
 async def test_every_window_on_the_usage_page_ends_on_the_same_utc_day(monkeypatch):
@@ -942,8 +953,8 @@ async def test_usage_counters_are_live_on_every_open_but_the_db_is_read_once():
         card.cog.usage.record("play")
     sections, _taken = await card._load(botstats.PAGE_USAGE)
     assert "5 commands run since boot" in _flat(sections)
-    # ... while the DB half stayed at its one memoised set of reads (six of
-    # them, the quiet-hours profile included - all behind two memo keys).
+    # ... while the DB half stayed at its one memoised set of reads (seven of
+    # them, the quiet-hours profile included - all behind three memo keys).
     assert [call[0] for call in pool.calls] == [
         "fetchrow",
         "fetchrow",
@@ -951,6 +962,7 @@ async def test_usage_counters_are_live_on_every_open_but_the_db_is_read_once():
         "fetch",
         "fetch",
         "fetchrow",
+        "fetch",
     ]
 
 

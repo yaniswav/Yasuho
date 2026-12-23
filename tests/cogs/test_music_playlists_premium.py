@@ -54,6 +54,7 @@ class _Ctx:
     def __init__(self, guild_id=1, author_id=10, interaction=None):
         self.guild = types.SimpleNamespace(id=guild_id, name="Guild")
         self.author = types.SimpleNamespace(id=author_id)
+        self.voice_client = None
         self.interaction = interaction
         self.sent = []
         self.deferred = False
