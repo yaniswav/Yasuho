@@ -5,7 +5,9 @@ import datetime
 import types
 
 import discord
+import pytest
 
+from cogs.community.announcements_store import can_post_embeds
 from cogs.system import dashboard_announcement_actions as actions
 
 
@@ -16,6 +18,9 @@ class _Store:
     async def create(self, guild_id, channel_id, author_id, **kwargs):
         self.calls.append(("create", guild_id, channel_id, author_id, kwargs))
         return {"id": 7, "next_run_at": datetime.datetime(2030, 1, 1, tzinfo=datetime.timezone.utc)}
+
+    async def get(self, _guild_id, announcement_id):
+        return None if announcement_id == 404 else {"id": announcement_id, "channel_id": 9}
 
     async def update(self, guild_id, announcement_id, **changes):
         self.calls.append(("update", guild_id, announcement_id, changes))
@@ -99,3 +104,71 @@ async def test_update_delete_and_enable_map_store_answers_to_codes():
     enable = await actions._exec_set_enabled(bot, 3, {"announcement_id": "8", "enabled": True}, actor)
     assert enable["error"] == "invalid_announcement"
     assert (await actions._exec_set_enabled(bot, 3, {"announcement_id": "8", "enabled": "yes"}, actor))["error"] == "bad_payload"
+
+
+CAN_POST = discord.Permissions(view_channel=True, send_messages=True, embed_links=True)
+
+
+def _split_world(actor_perms, *, channel_id=9):
+    """A world where the bot can post in the channel and the actor has ``actor_perms``."""
+    bot, store, actor = _world()
+    guild = bot.get_guild(3)
+    channel = _Channel(None)
+    channel.id = channel_id
+    channel.permissions_for = lambda member: actor_perms if member is actor else CAN_POST
+    guild.get_channel = lambda cid: channel if cid == channel_id else None
+    return bot, store, actor
+
+
+@pytest.mark.parametrize("missing", ["view_channel", "send_messages", "embed_links"])
+async def test_create_needs_an_actor_who_can_post_there(missing):
+    perms = discord.Permissions(CAN_POST.value)
+    setattr(perms, missing, False)
+    bot, store, actor = _split_world(perms)
+    result = await actions._exec_create(bot, 3, dict(PAYLOAD), actor)
+    assert result == {"ok": False, "error": "actor_cannot_post"}
+    assert store.calls == []
+
+
+async def test_update_checks_the_actor_only_when_the_channel_changes():
+    # Announcement 8 already posts in channel 9.
+    bot, store, actor = _split_world(discord.Permissions.none(), channel_id=10)
+    moved = {"announcement_id": "8", "channel_id": "10"}
+    assert (await actions._exec_update(bot, 3, moved, actor))["error"] == "actor_cannot_post"
+    assert store.calls == []
+
+    bot, store, actor = _split_world(discord.Permissions.none())
+    kept = {"announcement_id": "8", "channel_id": "9", "content": "new"}
+    assert (await actions._exec_update(bot, 3, kept, actor))["ok"] is True
+    without = {"announcement_id": "8", "content": "new"}
+    assert (await actions._exec_update(bot, 3, without, actor))["ok"] is True
+    assert (await actions._exec_delete(bot, 3, {"announcement_id": "8"}, actor))["ok"] is True
+
+    gone = {"announcement_id": "404", "channel_id": "9"}
+    assert (await actions._exec_update(bot, 3, gone, actor))["error"] == "not_found"
+
+    bot, store, actor = _split_world(CAN_POST, channel_id=10)
+    assert (await actions._exec_update(bot, 3, moved, actor))["ok"] is True
+
+
+def test_owner_and_administrators_can_post_anywhere():
+    """discord.py's own resolution, on a channel that denies everything to everyone."""
+    everyone = types.SimpleNamespace(id=3, _permissions=0, permissions=discord.Permissions.none())
+    admin = discord.Permissions(administrator=True)
+    admin_role = types.SimpleNamespace(id=6, _permissions=admin.value, permissions=admin)
+    guild = types.SimpleNamespace(
+        id=3, owner_id=1, default_role=everyone,
+        get_role=lambda rid: {3: everyone, 6: admin_role}.get(rid),
+    )
+    channel = object.__new__(discord.TextChannel)
+    channel.id, channel.guild = 9, guild
+    channel._overwrites = [
+        discord.abc._Overwrites({"id": 3, "type": 0, "allow": 0, "deny": CAN_POST.value})
+    ]
+
+    def member(user_id, *roles):
+        return types.SimpleNamespace(id=user_id, _roles=list(roles), is_timed_out=lambda: False)
+
+    assert can_post_embeds(channel, member(1))
+    assert can_post_embeds(channel, member(2, 6))
+    assert not can_post_embeds(channel, member(2))

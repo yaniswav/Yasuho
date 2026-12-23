@@ -20,6 +20,7 @@ from discord.ext import commands
 from cogs.community.announcements_store import (
     AnnouncementArchived,
     AnnouncementLimitReached,
+    can_post_embeds,
     max_for_guild,
 )
 from tools import embed_creator, interactions, premium, premium_upsell
@@ -382,8 +383,7 @@ class AnnouncePanel(AuthorView):
             return None
         # The bot posts on the invoker's behalf: only where they could post an
         # embed themselves.
-        perms = channel.permissions_for(interaction.user)
-        if not (perms.view_channel and perms.send_messages and perms.embed_links):
+        if not can_post_embeds(channel, interaction.user):
             await interaction.response.send_message(
                 _("You need View Channel, Send Messages and Embed Links in {channel}.").format(
                     channel=channel.mention

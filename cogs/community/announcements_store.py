@@ -123,6 +123,16 @@ def render(row, guild=None, channel=None):
     return content, embed, mentions
 
 
+def can_post_embeds(channel, member):
+    """Whether ``member`` could post an announcement in ``channel`` themselves.
+
+    ``permissions_for`` already grants everything to the owner and to
+    administrators.
+    """
+    perms = channel.permissions_for(member)
+    return perms.view_channel and perms.send_messages and perms.embed_links
+
+
 class AnnouncementStore:
     def __init__(self, bot):
         self.bot = bot

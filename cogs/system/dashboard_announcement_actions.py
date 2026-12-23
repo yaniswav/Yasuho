@@ -24,7 +24,9 @@ Payloads (all ids are snowflake strings):
 
 Success: ``{"ok": true, "announcement_id", "next_run_at": ISO-8601 | null}``.
 Error codes: ``bad_payload``, ``guild_unavailable``, ``engine_unavailable``,
-``channel_not_found``, ``not_text_channel``, ``missing_permissions``,
+``channel_not_found``, ``not_text_channel``, ``missing_permissions`` (the bot
+can't post there), ``actor_cannot_post`` (the person can't: create, or an update
+that moves the announcement to another channel),
 ``role_not_found``, ``role_not_mentionable``, ``not_found``,
 ``limit_reached`` (free 3 / Yasuho+ 25 rows, paused ones count),
 ``announcement_archived`` (resume/edit-while-enabled of a row over the limit
@@ -38,7 +40,11 @@ import logging
 
 import discord
 
-from cogs.community.announcements_store import AnnouncementArchived, AnnouncementLimitReached
+from cogs.community.announcements_store import (
+    AnnouncementArchived,
+    AnnouncementLimitReached,
+    can_post_embeds,
+)
 
 log = logging.getLogger(__name__)
 
@@ -76,8 +82,11 @@ def _error(exc):
     return {"ok": False, "error": "invalid_announcement", "detail": text[:200]}
 
 
-def _changes(guild, payload, actor):
+def _changes(guild, payload, actor, current_channel_id=None):
     """Validate the create/update fields present in ``payload``.
+
+    ``current_channel_id`` is where an existing announcement already posts: the
+    site resends the channel on every edit, and keeping it needs no new right.
 
     Returns ``(changes, error)``; ``changes`` holds store-ready values.
     """
@@ -88,9 +97,12 @@ def _changes(guild, payload, actor):
             return None, {"ok": False, "error": "channel_not_found"}
         if not isinstance(channel, discord.TextChannel):
             return None, {"ok": False, "error": "not_text_channel"}
-        perms = channel.permissions_for(guild.me)
-        if not (perms.view_channel and perms.send_messages and perms.embed_links):
+        if not can_post_embeds(channel, guild.me):
             return None, {"ok": False, "error": "missing_permissions"}
+        # The bot posts on the actor's behalf: only where they could themselves,
+        # as the Discord command requires.
+        if channel.id != current_channel_id and not can_post_embeds(channel, actor):
+            return None, {"ok": False, "error": "actor_cannot_post"}
         changes["channel_id"] = channel.id
     if "local_time" in payload:
         try:
@@ -165,7 +177,15 @@ async def _exec_update(bot, guild_id, payload, actor):
     announcement_id = _id(payload.get("announcement_id"))
     if announcement_id is None:
         return {"ok": False, "error": "bad_payload"}
-    changes, error = _changes(guild, {k: payload[k] for k in _FIELDS if k in payload}, actor)
+    current_channel_id = None
+    if "channel_id" in payload:
+        stored = await store.get(guild.id, announcement_id)
+        if stored is None:
+            return {"ok": False, "error": "not_found"}
+        current_channel_id = stored["channel_id"]
+    changes, error = _changes(
+        guild, {k: payload[k] for k in _FIELDS if k in payload}, actor, current_channel_id
+    )
     if error is not None:
         return error
     try:
