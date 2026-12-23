@@ -229,10 +229,10 @@ No server ID, no server name, no user ID.
     Lyrics, when you ask for them, are fetched the same way. If you would
     rather a query never leave, do not run the command.
   - **YouTube upload alerts.** When a moderator follows a YouTube channel with
-    `/youtube add`, the bot asks YouTube for that public channel's list of
-    videos (the channel link, handle or id is the only thing sent). The server
-    stores the channel id, its title and the ids of the latest videos already
-    handled; no member is involved or stored.
+    `/youtube add` or from the web dashboard, the bot asks YouTube for that
+    public channel's list of videos (the channel link, handle or id is the only
+    thing sent). The server stores the channel id, its title and the ids of the
+    latest videos already handled; no member is involved or stored.
 
 ## Where data lives
 
