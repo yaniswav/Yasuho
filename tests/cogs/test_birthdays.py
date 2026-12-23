@@ -550,6 +550,25 @@ async def test_strip_role_reaches_yesterdays_member_missing_from_the_cache(monke
     holder.remove_roles.assert_awaited_once()
 
 
+async def test_strip_role_counts_the_members_it_could_not_look_up(monkeypatch):
+    now = datetime.datetime(2026, 10, 28, 15, 0, tzinfo=UTC)
+    monkeypatch.setattr(discord.utils, "utcnow", lambda: now)
+    pool = Pool()
+    pool.rows = {(1, 10): (10, 28), (1, 12): (10, 27)}
+    holder = member(10)
+    guild, role = make_guild({10: holder})
+    holder.roles.append(role)
+    cog = make_cog(pool=pool, guild=guild)
+
+    # 12 left the server: Discord answers without them, nobody still has the role.
+    guild.query_members = AsyncMock(return_value=[])
+    assert await cog.strip_role(guild, 5, store.normalise(CONFIG)) == 0
+    # Discord does not answer: 12 may still have it. 10 is cached and handled.
+    guild.query_members = AsyncMock(side_effect=TimeoutError)
+    assert await cog.strip_role(guild, 5, store.normalise(CONFIG)) == 1
+    assert holder.remove_roles.await_count == 2
+
+
 async def test_the_dashboard_reconcile_action_returns_the_next_run():
     from cogs.system import dashboard_actions
 

@@ -60,14 +60,16 @@ def render_message(guild, members, template=None):
     return text.replace("{users}", mentions).replace("{server}", guild.name)[:2000]
 
 
-async def resolve_members(guild, user_ids):
-    """id -> Member for the ids still in the guild: cache first, then gateway queries.
+async def lookup_members(guild, user_ids):
+    """``(id -> Member, ids Discord could not tell us about)``: cache first, then
+    gateway queries.
 
     The bot runs with chunk_guilds_at_startup=False, so get_member only sees cached
     members. ``limit`` must be passed with user_ids (the default of 5 would truncate
-    a chunk). Members who left are simply not returned; a failed chunk is skipped.
+    a chunk). Members who left are in neither; a failed chunk is skipped, and its ids
+    are in the second.
     """
-    found, missing = {}, []
+    found, missing, unknown = {}, [], []
     for uid in dict.fromkeys(user_ids):
         member = guild.get_member(uid)
         if member is not None:
@@ -80,9 +82,15 @@ async def resolve_members(guild, user_ids):
             members = await guild.query_members(user_ids=chunk, limit=store.MEMBER_CHUNK, cache=True)
         except Exception:
             log.warning("BIRTHDAY-SKIP guild=%s reason=member_query", guild.id, exc_info=True)
+            unknown += chunk
             continue
         found.update({m.id: m for m in members})
-    return found
+    return found, unknown
+
+
+async def resolve_members(guild, user_ids):
+    """id -> Member for the ids still in the guild, as far as Discord answered."""
+    return (await lookup_members(guild, user_ids))[0]
 
 
 class Birthdays(commands.Cog):
@@ -358,7 +366,8 @@ class Birthdays(commands.Cog):
     async def strip_role(self, guild, role_id, config):
         """The role was disabled or changed: take it off its holders.
 
-        Returns how many removals Discord refused.
+        Returns how many members may still have it: Discord refused the removal, or
+        could not look them up.
         """
         role = guild.get_role(role_id or 0)
         if role is None or role.is_default() or role.managed:
@@ -368,8 +377,8 @@ class Birthdays(commands.Cog):
         # Until today's run, yesterday's birthdays still wear the role.
         for day in (today, today - datetime.timedelta(days=1)):
             ids += await store.on_day(self.bot.db_pool, guild.id, *store.matches_today(day))
-        members = await resolve_members(guild, ids)
-        failed = 0
+        members, unknown = await lookup_members(guild, ids)
+        failed = len(unknown)
         for member in members.values():
             if role in member.roles:
                 failed += not await self._set_role(member, role, give=False)

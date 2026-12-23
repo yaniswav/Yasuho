@@ -32,7 +32,7 @@ Snowflakes travel as strings, both ways.
   would let the caller empty any role.
   Success: ``{"ok": true, "role_id": str | null, "failed": int}``: ``null`` when
   birthdays are off, have no role, or the role is gone; ``failed`` counts the members
-  Discord refused to take it from.
+  who may still have it: Discord refused the removal, or could not look them up.
   Replay: takes the role off whoever still has it. Any run after the save, first or
   not, strips the NEW role instead: today's members do not get it back, and the old
   role stays on its holders.
