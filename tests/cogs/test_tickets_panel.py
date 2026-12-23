@@ -532,6 +532,31 @@ async def test_setup_writes_the_on_switch_last():
     assert keys[-1] == guild_config.KEY_PANEL_CHANNEL
 
 
+async def test_setup_turns_tickets_on_before_it_posts_the_panel():
+    # The command does not take the panel down: posted first, a failed write
+    # would leave a public button that only refuses.
+    pool = _Pool()
+    at_send = []
+
+    class _Channel(_TextChannel):
+        async def send(self, *args, **kwargs):
+            at_send.append(dict(pool.blob))
+            return await super().send(*args, **kwargs)
+
+    channel = _Channel()
+    cog = _cog(pool)
+    ctx = _Ctx(_Guild(channels=[channel]))
+
+    await cog.ticket_setup.callback(cog, ctx, channel, message="Ask away")
+
+    assert at_send == [
+        {
+            guild_config.KEY_PANEL_MESSAGE: "Ask away",
+            guild_config.KEY_PANEL_CHANNEL: CHANNEL_ID,
+        }
+    ]
+
+
 async def test_the_panel_is_rendered_in_the_guilds_language_not_the_managers(
     monkeypatch,
 ):

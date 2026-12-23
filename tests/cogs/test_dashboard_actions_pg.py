@@ -1,13 +1,18 @@
-"""Live PostgreSQL checks of the action reconcile sweep (skipped without a DSN)."""
+"""Live PostgreSQL checks of the action queue (skipped without a DSN)."""
 
 import json
 import os
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
+from cogs.config import youtube
 from cogs.system import dashboard_actions
+from tools import i18n, premium, settings
+from tools import youtube as yt
 
 PG_DSN = os.environ.get("YASUHO_TEST_PG_DSN")
 pytestmark = pytest.mark.skipif(PG_DSN is None, reason="YASUHO_TEST_PG_DSN not set")
@@ -71,3 +76,67 @@ async def test_a_test_post_expires_long_before_any_other_action(pool, monkeypatc
         assert status == "failed"
         assert json.loads(result) == {"ok": False, "error": "expired"}
     assert rows[working] == ("running", None)
+
+
+async def test_the_configuration_kinds_run_from_the_row_to_the_tables(pool, monkeypatch):
+    """Payload, writes and result through the real queue, SQL and settings cache."""
+
+    from tests.cogs import test_dashboard_config_actions as fakes
+
+    settings.invalidate_all()
+    monkeypatch.setattr(i18n, "resolve_guild_locale", AsyncMock(return_value="en"))
+    monkeypatch.setattr(
+        youtube, "fetch_feed", AsyncMock(return_value=yt.Feed("Chan", ()))
+    )
+    monkeypatch.setattr(youtube, "get_session", lambda bot: None)
+    monkeypatch.setattr(
+        premium, "resolve_guild_limits", lambda bot, gid: premium.GUILD_FREE
+    )
+    role = fakes._Role()
+    guild = fakes._Guild(fakes._Channel(), roles=[role])
+    holder = fakes._Member(1, role)
+    guild.get_member = lambda uid: (
+        holder
+        if uid == 1
+        else SimpleNamespace(guild_permissions=SimpleNamespace(manage_guild=True))
+    )
+    bot = fakes._Bot(guild, pool)
+
+    async def run(kind, payload):
+        action_id = await pool.fetchval(
+            "INSERT INTO dashboard_actions (guild_id, kind, payload, requested_by) "
+            "VALUES ($1, $2, $3::jsonb, 9) RETURNING id",
+            fakes.GID,
+            kind,
+            json.dumps(payload),
+        )
+        await dashboard_actions.handle_action(bot, action_id)
+        return json.loads(
+            await pool.fetchval("SELECT result FROM dashboard_actions WHERE id = $1", action_id)
+        )
+
+    channel_id = str(fakes.CID)
+    posted = await run("ticket_panel_post", {"channel_id": channel_id})
+    assert posted["ok"] is True and posted["channel_id"] == channel_id
+    assert await pool.fetchval(
+        "SELECT settings->'tickets_panel_channel' FROM guild_settings"
+    ) == channel_id
+
+    follow = {"channel": fakes.UC_A, "post_channel_id": channel_id}
+    assert (await run("youtube_follow_add", follow))["status"] == "new"
+    assert await run("youtube_follow_add", follow) == {"ok": False, "error": "cooldown"}
+    row = await pool.fetchrow("SELECT post_channel, title, baselined FROM youtube_follows")
+    assert tuple(row) == (fakes.CID, "Chan", True)
+
+    # Written behind the cache the panel above filled, as the dashboard does.
+    await pool.execute(
+        "UPDATE guild_settings SET settings = settings || $1::jsonb",
+        json.dumps({"birthdays": fakes.SAVED}),
+    )
+    assert await run("birthday_role_strip", {}) == {
+        "ok": True,
+        "role_id": str(fakes.ROLE),
+        "failed": 0,
+    }
+    assert holder.roles == []
+    settings.invalidate_all()

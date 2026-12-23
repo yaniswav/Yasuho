@@ -35,7 +35,8 @@ def coerce_id(value):
         text = value.strip()
         # isascii() matters: "²".isdigit() is True but int() would raise, and
         # non-ASCII digits are never what the dashboard writes.
-        if text.isascii() and text.isdigit():
+        # An id has at most 20 digits, and int() raises on a text of thousands.
+        if text.isascii() and text.isdigit() and len(text) <= 20:
             number = int(text)
             return number if number > 0 else None
     return None

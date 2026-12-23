@@ -4667,6 +4667,10 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
         # cogs/system/dashboard_card_actions.py
         "card_background_set",
         "card_background_clear",
+        # cogs/system/dashboard_config_actions.py
+        "ticket_panel_post",
+        "youtube_follow_add",
+        "birthday_role_strip",
         "anilist_pingrole_set",  # cogs/system/dashboard_anilist_actions.py
         # Create, delete and rename real channels.
         "autoroom_hub_create",
@@ -4712,6 +4716,9 @@ MANAGE_SERVER_KINDS = (
     "announcement_delete",
     "card_background_set",
     "card_background_clear",
+    "ticket_panel_post",
+    "youtube_follow_add",
+    "birthday_role_strip",
 )
 # Their executors ask by themselves, with the code each one answers.
 SELF_CHECKING_KINDS = {
@@ -4742,6 +4749,7 @@ UNCHECKED_KINDS = {
     "event_reminders_reconcile",
     "suggestions_reconcile",
     "birthdays_reconcile",
+    "milestones_reconcile",
 }
 
 

@@ -48,6 +48,7 @@ def test_string_and_int_agree():
         -5,
         0,
         "0",
+        "9" * 5000,  # int() itself raises past 4300 digits
         12.0,
         [],
         {},

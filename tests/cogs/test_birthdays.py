@@ -536,6 +536,20 @@ async def test_panel_strips_the_previous_role_on_disable_or_change():
     assert "strip_role" in source and "live_role_id" in inspect.getsource(panel.BirthdayPanel.__init__)
 
 
+async def test_strip_role_reaches_yesterdays_member_missing_from_the_cache(monkeypatch):
+    # 02:00, before the daily run: yesterday's member still wears the role.
+    now = datetime.datetime(2026, 10, 28, 2, 0, tzinfo=UTC)
+    monkeypatch.setattr(discord.utils, "utcnow", lambda: now)
+    pool = Pool()
+    pool.rows = {(1, 12): (10, 27)}
+    holder = member(12)
+    guild, role = make_guild({12: holder}, cached={})
+    holder.roles.append(role)
+    cog = make_cog(pool=pool, guild=guild)
+    assert await cog.strip_role(guild, 5, store.normalise(CONFIG)) == 0
+    holder.remove_roles.assert_awaited_once()
+
+
 async def test_the_dashboard_reconcile_action_returns_the_next_run():
     from cogs.system import dashboard_actions
 

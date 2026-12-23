@@ -356,26 +356,37 @@ class Birthdays(commands.Cog):
                 await self._set_role(member, role, give=True)
 
     async def strip_role(self, guild, role_id, config):
-        """Panel: the role was disabled or changed, take it off today's holders."""
+        """The role was disabled or changed: take it off its holders.
+
+        Returns how many removals Discord refused.
+        """
         role = guild.get_role(role_id or 0)
         if role is None or role.is_default() or role.managed:
-            return
+            return 0
         today = store.local_today(discord.utils.utcnow(), config["timezone"])
-        ids = await store.on_day(self.bot.db_pool, guild.id, *store.matches_today(today))
-        members = await resolve_members(guild, [*ids, *(m.id for m in role.members)])
+        ids = [m.id for m in role.members]  # cached members only
+        # Until today's run, yesterday's birthdays still wear the role.
+        for day in (today, today - datetime.timedelta(days=1)):
+            ids += await store.on_day(self.bot.db_pool, guild.id, *store.matches_today(day))
+        members = await resolve_members(guild, ids)
+        failed = 0
         for member in members.values():
             if role in member.roles:
-                await self._set_role(member, role, give=False)
+                failed += not await self._set_role(member, role, give=False)
+        return failed
 
     @staticmethod
     async def _set_role(member, role, *, give):
+        """Give or take the role; False when it did not change hands."""
         try:
             if give:
                 # Defence in depth: a stored role is never handed out with powerful permissions.
                 if role_audit.refuse_dangerous_role(role, surface="birthday", guild_id=member.guild.id):
-                    return
+                    return False
                 await member.add_roles(role, reason="Birthday")
             else:
                 await member.remove_roles(role, reason="Birthday is over")
         except discord.HTTPException:
             log.info("BIRTHDAY-SKIP guild=%s reason=role_http", member.guild.id)
+            return False
+        return True

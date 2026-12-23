@@ -510,6 +510,37 @@ async def test_add_has_a_per_guild_cooldown(monkeypatch):
     assert len(ctx.sent) == 1 and "Slow down" in ctx.sent[0]
 
 
+async def test_add_answers_each_outcome_and_spends_the_cooldown(monkeypatch):
+    pool = _AcquirePool()
+    monkeypatch.setattr(youtube, "get_session", lambda bot: None)
+    post_in = types.SimpleNamespace(
+        id=9,
+        mention="<#9>",
+        permissions_for=lambda me: types.SimpleNamespace(send_messages=True),
+    )
+    outcomes = [
+        (yt.FeedError("503"), "could not reach YouTube"),
+        ((None, None), "could not find that YouTube channel"),
+        ((UC_A, yt.Feed("Chan", ())), "Following Chan"),
+        ((UC_A, None), "Following " + UC_A),
+    ]
+    for outcome, expected in outcomes:
+
+        async def resolve(session, parsed, outcome=outcome):
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+
+        monkeypatch.setattr(youtube, "resolve_follow", resolve)
+        cog = build(monkeypatch, pool, None, {})
+        ctx = _Ctx()
+        ctx.guild.me = object()
+        await youtube.YouTubeAlerts.youtube_add.callback(cog, ctx, UC_A, post_in)
+        assert len(ctx.sent) == 1 and expected in ctx.sent[0]
+        assert cog._add_cooldown.is_active(1)
+    assert [row["c"] for row in pool.store] == [UC_A]
+
+
 class _RemovePool:
     def __init__(self, titles):
         self.titles = titles  # title casefold -> channel id

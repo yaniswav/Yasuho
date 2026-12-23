@@ -764,6 +764,34 @@ def _defaults(getter, raw_id):
     return [obj] if obj is not None else []
 
 
+async def send_panel(bot, guild, channel, blurb):
+    """Post the ticket panel and return its message; ``blurb`` None = default text.
+
+    Shared by ``/ticket setup`` and the dashboard's ``ticket_panel_post`` action.
+
+    The panel is a PUBLIC, per-guild artifact: everybody in the server reads it,
+    and it outlives the request that posted it. So its embed and its button label
+    are rendered under the GUILD's locale, not under the locale of whoever asked -
+    a manager who reads Japanese must not leave a Japanese button on a French
+    server. What the command says BACK to that manager stays in their own
+    language, which is why the block is scoped to exactly these two objects.
+    """
+    with i18n.locale(await i18n.resolve_guild_locale(bot, guild)):
+        embed = discord.Embed(
+            title=_("Support tickets"),
+            description=(
+                blurb
+                or _(
+                    "Need a hand? Click below and I will open a private thread "
+                    "for you and the staff team."
+                )
+            ),
+            colour=random_colour(),
+        )
+        view = TicketPanelView()
+    return await channel.send(embed=embed, view=view)
+
+
 class Tickets(commands.Cog):
     """Private support tickets: one button, one thread per request."""
 
@@ -870,29 +898,8 @@ class Tickets(commands.Cog):
         for key, value in patches:
             await guild_config.set_key(pool, ctx.guild.id, key, value)
 
-        # The panel is a PUBLIC, per-guild artifact: everybody in the server
-        # reads it, and it outlives this conversation. So its embed and its
-        # button label are rendered under the GUILD's locale, not under the
-        # locale of whoever happened to type the command - a manager who reads
-        # Japanese must not leave a Japanese button on a French server. What
-        # this command says BACK to that manager stays in their own language,
-        # which is why the block is scoped to exactly these two objects.
-        panel_locale = await i18n.resolve_guild_locale(self.bot, ctx.guild)
-        with i18n.locale(panel_locale):
-            embed = discord.Embed(
-                title=_("Support tickets"),
-                description=(
-                    blurb
-                    or _(
-                        "Need a hand? Click below and I will open a private thread "
-                        "for you and the staff team."
-                    )
-                ),
-                colour=random_colour(),
-            )
-            view = TicketPanelView()
         try:
-            posted = await channel.send(embed=embed, view=view)
+            posted = await send_panel(self.bot, ctx.guild, channel, blurb)
         except discord.HTTPException:
             log.exception("tickets: could not post the panel in %s", channel.id)
             return await ctx.send(

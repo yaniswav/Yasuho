@@ -101,7 +101,8 @@ role.
   Manage Server AND Manage Roles for everything that publishes or removes a self
   role (the five kinds above, ``reaction_role_remove``, ``button_panel_delete``,
   ``role_menu_delete``), Manage Server for the announcement and card background
-  kinds. Refused as ``actor_missing_manage_guild``, then
+  kinds, ``ticket_panel_post``, ``youtube_follow_add`` and ``birthday_role_strip``.
+  Refused as ``actor_missing_manage_guild``, then
   ``actor_missing_manage_roles``.
 * Checked by their own executors: Manage Channels for the autoroom kinds, the
   permission ``/autoroom`` asks for (:func:`_autoroom_gate`, refused as
@@ -109,9 +110,9 @@ role.
   ``reason``), AniList ping role and "Send a test" kinds
   (``actor_missing_manage_guild``).
 * Not checked, and dispatched without an actor: ``event_reminders_reconcile``,
-  ``suggestions_reconcile`` and ``birthdays_reconcile``. They take nothing from the
-  payload and only re-plan the configuration already saved, so a refusal would
-  just leave the timers out of step with it.
+  ``suggestions_reconcile``, ``birthdays_reconcile`` and ``milestones_reconcile``.
+  They take nothing from the payload and only re-plan the configuration already
+  saved, so a refusal would just leave the bot out of step with it.
 
 ``guild_permissions`` gives the owner and administrators everything, and a member in
 timeout nothing that is asked here.
@@ -277,12 +278,14 @@ import asyncpg
 import discord
 from discord.ext import commands
 
+from cogs.config import milestones
 from cogs.system.dashboard_anilist_actions import ACTOR_KINDS as _ANILIST_ACTOR_KINDS
 from cogs.system.dashboard_anilist_actions import EXECUTORS as _ANILIST_EXECUTORS
 from cogs.system.dashboard_announcement_actions import (
     EXECUTORS as _ANNOUNCEMENT_EXECUTORS,
 )
 from cogs.system.dashboard_card_actions import EXECUTORS as _CARD_EXECUTORS
+from cogs.system.dashboard_config_actions import EXECUTORS as _CONFIG_EXECUTORS
 from cogs.system.dashboard_music_actions import ACTOR_KINDS as _MUSIC_ACTOR_KINDS
 from cogs.system.dashboard_music_actions import EXECUTORS as _MUSIC_EXECUTORS
 from cogs.system.dashboard_test_actions import ACTOR_KINDS as _TEST_ACTOR_KINDS
@@ -2052,6 +2055,28 @@ async def _exec_birthdays_reconcile(bot, guild_id, payload):
     return {"ok": True, "next_run": planned.isoformat() if planned else None}
 
 
+async def _exec_milestones_reconcile(bot, guild_id, payload):
+    """Arm a guild's member milestones after a dashboard save of the
+    ``milestones`` settings key, so those already passed are never announced.
+    Payload ``{}``, config re-read with the cache dropped first. Success:
+    ``{"ok": true, "armed": <highest milestone counted as announced> | null}``,
+    ``null`` when they are off or have no channel. Replay: the mark only goes
+    up, so a second run changes nothing.
+    """
+    guild = bot.get_guild(guild_id)
+    if guild is None:
+        return {"ok": False, "error": "guild_unavailable"}
+    engine = bot.get_cog("Milestones")
+    if engine is None:
+        return {"ok": False, "error": "engine_unavailable"}
+    settings.invalidate_guild(guild_id)
+    config = milestones.normalise(
+        await settings.get_guild(bot.db_pool, guild_id, milestones.SETTINGS_KEY, None)
+    )
+    ready = config["enabled"] and config["channel_id"]
+    return {"ok": True, "armed": await engine.arm(guild) if ready else None}
+
+
 _EXECUTORS = {
     "verify_button_post": _exec_verify_button_post,
     "reaction_role_add": _exec_reaction_role_add,
@@ -2084,9 +2109,13 @@ _EXECUTORS = {
     **_ANILIST_EXECUTORS,
     # "Send a test" (cogs/system/dashboard_test_actions.py).
     **_TEST_EXECUTORS,
+    # Ticket panel, YouTube follow, birthday role
+    # (cogs/system/dashboard_config_actions.py).
+    **_CONFIG_EXECUTORS,
     "event_reminders_reconcile": _exec_event_reminders_reconcile,
     "suggestions_reconcile": _exec_suggestions_reconcile,
     "birthdays_reconcile": _exec_birthdays_reconcile,
+    "milestones_reconcile": _exec_milestones_reconcile,
 }
 
 # The kinds whose scope is a USER rather than a guild: they are dispatched with
@@ -2128,10 +2157,13 @@ _REQUIRED_PERMISSIONS = {
     "announcement_delete": ("manage_guild",),
     "card_background_set": ("manage_guild",),
     "card_background_clear": ("manage_guild",),
+    "ticket_panel_post": ("manage_guild",),
+    "youtube_follow_add": ("manage_guild",),
+    "birthday_role_strip": ("manage_guild",),
 }
 
 # The kinds that carry a decision about what the person who ASKED may do: every guild
-# kind except the three that only re-plan a saved configuration. They are therefore
+# kind except the four that only re-plan a saved configuration. They are therefore
 # dispatched with a fourth argument: the ``actor``, the Member behind the row's
 # ``requested_by``, resolved once by :func:`_handle_action`. See the module docstring
 # for the whole contract (why requested_by is now security-bearing, and the three

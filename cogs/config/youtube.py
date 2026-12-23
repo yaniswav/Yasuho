@@ -278,6 +278,22 @@ class YouTubeAlerts(commands.Cog):
                 log.warning("YouTube alerts: post failed in guild %s", guild.id)
                 return
 
+    async def resolve_new(self, guild_id, parsed):
+        """Spend the server's cooldown and find the channel behind ``parsed``.
+
+        ``(problem, channel_id, feed)``: ``problem`` is None, or ``cooldown``,
+        ``unreachable`` or ``not_found``. Shared with the dashboard action.
+        """
+
+        if self._add_cooldown.is_active(guild_id):
+            return "cooldown", None, None
+        self._add_cooldown.touch(guild_id)
+        try:
+            channel_id, feed = await resolve_follow(get_session(self.bot), parsed)
+        except FeedError:
+            return "unreachable", None, None
+        return (None if channel_id else "not_found"), channel_id, feed
+
     # -- commands -------------------------------------------------------
     @commands.hybrid_group(name="youtube", aliases=["yt"])
     @commands.guild_only()
@@ -307,19 +323,17 @@ class YouTubeAlerts(commands.Cog):
                 _("I need a YouTube channel link, an @handle or a channel id."),
                 allowed_mentions=none,
             )
-        if self._add_cooldown.is_active(ctx.guild.id):
+        problem, channel_id, feed = await self.resolve_new(ctx.guild.id, parsed)
+        if problem == "cooldown":
             return await ctx.send(
                 _("Slow down a little, then try again in a few seconds."), allowed_mentions=none
             )
-        self._add_cooldown.touch(ctx.guild.id)
-        try:
-            channel_id, feed = await resolve_follow(get_session(self.bot), parsed)
-        except FeedError:
+        if problem == "unreachable":
             return await ctx.send(
                 _("I could not reach YouTube right now. Try again in a moment."),
                 allowed_mentions=none,
             )
-        if channel_id is None:
+        if problem == "not_found":
             return await ctx.send(_("I could not find that YouTube channel."), allowed_mentions=none)
         if not post_in.permissions_for(ctx.guild.me).send_messages:
             return await ctx.send(

@@ -287,3 +287,32 @@ def test_a_long_template_is_capped_to_one_discord_message():
     guild.name = "x" * 100
     text = ms.render_message(guild, _member(guild), 100, "{server}" * 62)
     assert len(text) == 2000
+
+
+async def test_the_dashboard_reconcile_action_arms_the_saved_config():
+    from cogs.system import dashboard_actions
+
+    run = dashboard_actions._EXECUTORS["milestones_reconcile"]
+    pool = Pool()
+    cog = _cog(pool)
+    guild, channel = _guild(120)
+    cog.bot.get_guild = lambda gid: guild
+    cog.bot.get_cog = lambda name: cog if name == "Milestones" else None
+
+    for off in (None, {"enabled": False, "channel_id": "9"}, {"enabled": True}):
+        pool.blobs[1] = {"milestones": off}  # written behind the cache, as the dashboard does
+        assert await run(cog.bot, 1, {}) == {"ok": True, "armed": None}
+    assert pool.state == {}
+
+    pool.blobs[1] = {"milestones": {"enabled": True, "channel_id": "9"}}
+    pool.state[1] = 50  # left from before they were turned off
+    for _replay in range(2):
+        assert await run(cog.bot, 1, {}) == {"ok": True, "armed": 100}
+        assert pool.state == {1: 100}
+    await cog.on_member_join(_member(guild))
+    channel.send.assert_not_awaited()  # 100 was passed before the save
+
+    cog.bot.get_cog = lambda name: None
+    assert await run(cog.bot, 1, {}) == {"ok": False, "error": "engine_unavailable"}
+    cog.bot.get_guild = lambda gid: None
+    assert await run(cog.bot, 1, {}) == {"ok": False, "error": "guild_unavailable"}
