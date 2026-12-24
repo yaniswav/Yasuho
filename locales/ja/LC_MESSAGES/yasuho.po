@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 11:30+0000\n"
+"POT-Creation-Date: 2026-12-24 18:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -235,7 +235,7 @@ msgid "This server does not track that anime. Track it in the feed first (`/anil
 msgstr "このサーバーではその anime を追跡していません。まずフィードに追加してから（`/anilistfeed panel`）、もう一度お試しください。"
 
 #: cogs/anilist/airing_roles.py:251 cogs/anilist/watchalong.py:305
-#: cogs/config/announcements.py:132 cogs/config/announcements.py:399
+#: cogs/config/announcements.py:133 cogs/config/announcements.py:399
 #: cogs/config/event_reminders.py:322 cogs/config/youtube.py:459
 msgid "You can't ping that role."
 msgstr "そのロールはメンションできません。"
@@ -539,7 +539,7 @@ msgstr "第{volume}巻"
 msgid "Official site"
 msgstr "公式サイト"
 
-#: cogs/anilist/chapters.py:740 tools/botstats_health.py:598
+#: cogs/anilist/chapters.py:740 tools/botstats_health.py:597
 msgid "MangaDex"
 msgstr "MangaDex"
 
@@ -785,7 +785,7 @@ msgstr "そのタイプに一致するタイトルがありません。"
 #: cogs/community/leveling/level_rewards.py:106
 #: cogs/community/leveling/seasons_views.py:214
 #: cogs/community/leveling/seasons_views.py:236
-#: cogs/community/serverstats/views.py:678 cogs/config/announcements.py:361
+#: cogs/community/serverstats/views.py:678 cogs/config/announcements.py:362
 #: cogs/config/rolemenus.py:732 cogs/config/welcome.py:221
 #: cogs/config/welcome.py:279 cogs/config/welcome.py:513
 #: cogs/config/welcome.py:793 cogs/music/playlists_shared.py:452
@@ -1027,7 +1027,7 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "{channel} のAniListフィードを削除しました。"
 
 #: cogs/anilist/feed_delivery.py:118 cogs/anilist/feed_views.py:356
-#: cogs/music/music.py:5996 cogs/music/search.py:342 cogs/music/views.py:2306
+#: cogs/music/music.py:5997 cogs/music/search.py:342 cogs/music/views.py:2306
 #: cogs/music/views.py:2489 cogs/music/views.py:2623 cogs/music/views.py:2765
 msgid "Unknown title"
 msgstr "不明なタイトル"
@@ -1536,7 +1536,7 @@ msgid "Configure how AniList activity is mirrored into this server. Every change
 msgstr "このサーバーへのAniListアクティビティの反映方法を設定します。変更内容はすべて即座に保存されます。"
 
 #: cogs/anilist/feed_views.py:1431 cogs/community/birthdays/panel.py:172
-#: cogs/community/suggestions/panel.py:197 cogs/config/announcements.py:331
+#: cogs/community/suggestions/panel.py:197 cogs/config/announcements.py:332
 #: cogs/config/event_reminders.py:264 cogs/config/goodbye.py:61
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:686
 #: cogs/config/starboard.py:380 cogs/config/twitch.py:441
@@ -2161,7 +2161,7 @@ msgstr "了解しました、{when} と、その後は {interval} ごとにお�
 msgid "Set a reminder"
 msgstr "リマインダーを設定"
 
-#: cogs/community/reminders.py:387 cogs/config/announcements.py:193
+#: cogs/community/reminders.py:387 cogs/config/announcements.py:194
 msgid "When"
 msgstr "いつ"
 
@@ -2194,7 +2194,7 @@ msgid "I couldn't understand that time. Try something like `10m`, `tomorrow at 6
 msgstr "その時間を理解できませんでした。`10m`、`tomorrow at 6pm`、`in 3 days` のように入力してみてください。"
 
 #: cogs/community/reminders.py:456 cogs/community/reminders.py:2024
-#: cogs/config/announcements.py:253
+#: cogs/config/announcements.py:254
 msgid "That time is in the past. Give me a moment in the future."
 msgstr "その時間は過去です。未来の時刻を指定してください。"
 
@@ -2659,38 +2659,38 @@ msgstr " 他{count}件"
 msgid "Happy birthday, {users}! I hope your day is wonderful."
 msgstr "お誕生日おめでとうございます、{users}！素敵な一日になりますように。"
 
-#: cogs/community/birthdays/cog.py:108 cogs/community/birthdays/cog.py:151
+#: cogs/community/birthdays/cog.py:116 cogs/community/birthdays/cog.py:159
 msgid "Birthdays are not set up in this server."
 msgstr "このサーバーでは誕生日機能が設定されていません。"
 
-#: cogs/community/birthdays/cog.py:126
+#: cogs/community/birthdays/cog.py:134
 #, python-brace-format
 msgid "No birthdays in the next {days} days."
 msgstr "今後{days}日間に誕生日はありません。"
 
-#: cogs/community/birthdays/cog.py:130
+#: cogs/community/birthdays/cog.py:138
 #, python-brace-format
 msgid "**{day} {month}** - {name}"
 msgstr "**{month}{day}日** - {name}"
 
-#: cogs/community/birthdays/cog.py:137
+#: cogs/community/birthdays/cog.py:145
 msgid "Upcoming birthdays"
 msgstr "今後の誕生日"
 
-#: cogs/community/birthdays/cog.py:148
+#: cogs/community/birthdays/cog.py:156
 msgid "That date does not exist."
 msgstr "その日付は存在しません。"
 
-#: cogs/community/birthdays/cog.py:154
+#: cogs/community/birthdays/cog.py:162
 #, python-brace-format
 msgid "Saved. I will celebrate your birthday on {day} {month} in this server."
 msgstr "保存しました。このサーバーで{month}{day}日に誕生日をお祝いします。"
 
-#: cogs/community/birthdays/cog.py:167
+#: cogs/community/birthdays/cog.py:175
 msgid "Your birthday is forgotten in this server."
 msgstr "このサーバーからあなたの誕生日を削除しました。"
 
-#: cogs/community/birthdays/cog.py:169
+#: cogs/community/birthdays/cog.py:177
 msgid "You had not shared a birthday in this server."
 msgstr "このサーバーで誕生日を共有していませんでした。"
 
@@ -2748,7 +2748,7 @@ msgid "Members share their birthday with /birthday set and I celebrate it here."
 msgstr "メンバーは /birthday set で誕生日を共有すると、ここでお祝いします。"
 
 #: cogs/community/birthdays/panel.py:173
-#: cogs/community/suggestions/panel.py:198 cogs/config/announcements.py:332
+#: cogs/community/suggestions/panel.py:198 cogs/config/announcements.py:333
 #: cogs/config/buttonroles.py:550 cogs/config/event_reminders.py:265
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:252
 #: cogs/config/rolemenus.py:679 cogs/config/tickets/panel.py:163
@@ -3887,8 +3887,8 @@ msgstr "{name} はプロフィールを設定していません。"
 #: cogs/community/profile/cog.py:658 cogs/community/profile/cog.py:734
 #: cogs/community/profile/cog.py:786
 #: cogs/community/profile/connectors/cog.py:146
-#: cogs/community/profile/presence.py:1308
-#: cogs/community/profile/presence.py:1327 cogs/community/profile/views.py:154
+#: cogs/community/profile/presence.py:1293
+#: cogs/community/profile/presence.py:1312 cogs/community/profile/views.py:154
 msgid "Failed to update your profile, please try again later."
 msgstr "プロフィールの更新に失敗しました。後でもう一度お試しください。"
 
@@ -3943,44 +3943,44 @@ msgstr "下をクリックしてプロフィール項目を編集してくださ
 msgid "Clear your whole profile? This deletes your fields and gaming IDs, every visibility choice you made, the accounts you linked, and the games your profile had collected while presence was on. The collected games cannot be recovered."
 msgstr "プロフィール全体を削除しますか? 各項目とゲームID、すべての公開設定、連携アカウント、収集したゲームが削除されます - 復元できません。"
 
-#: cogs/community/profile/presence.py:668
+#: cogs/community/profile/presence.py:653
 #, python-brace-format
 msgid "{game} - {hours}h {minutes}m"
 msgstr "{game} - {hours}時間{minutes}分"
 
-#: cogs/community/profile/presence.py:671
+#: cogs/community/profile/presence.py:656
 #, python-brace-format
 msgid "{game} - {minutes}m"
 msgstr "{game} - {minutes}分"
 
-#: cogs/community/profile/presence.py:688
+#: cogs/community/profile/presence.py:673
 #, python-brace-format
 msgid "Playing {game} right now"
 msgstr "今、{game}をプレイ中"
 
-#: cogs/community/profile/presence.py:767
+#: cogs/community/profile/presence.py:752
 #, python-brace-format
 msgid "Listening to {track}"
 msgstr "{track}を再生中"
 
-#: cogs/community/profile/presence.py:1336
+#: cogs/community/profile/presence.py:1321
 msgid "Games: I record what you play and show it on your profile."
 msgstr "ゲーム: プレイ内容を記録してプロフィールに表示します。"
 
-#: cogs/community/profile/presence.py:1338
+#: cogs/community/profile/presence.py:1323
 msgid "Games: off - I record nothing about what you play."
 msgstr "ゲーム: オフ - プレイ内容は一切記録しません。"
 
-#: cogs/community/profile/presence.py:1342
+#: cogs/community/profile/presence.py:1327
 msgid "Spotify: your profile shows what you are listening to, live."
 msgstr "Spotify: プロフィールにリアルタイムの再生状況が表示されます。"
 
-#: cogs/community/profile/presence.py:1344
+#: cogs/community/profile/presence.py:1329
 msgid "Spotify: off - your profile shows no listening."
 msgstr "Spotify: オフ - プロフィールに再生状況は表示されません。"
 
 #: cogs/community/profile/connectors/cog.py:173
-#: cogs/community/profile/presence.py:1354
+#: cogs/community/profile/presence.py:1339
 #, python-brace-format
 msgid "Only you can see this for now. Use `{command}` to show it to the servers you share."
 msgstr "現在はあなたにのみ表示されています。共有サーバーに表示するには `{command}` を使用してください。"
@@ -4813,132 +4813,132 @@ msgstr "タイトル"
 msgid "Details"
 msgstr "詳細"
 
-#: cogs/config/announcements.py:90
+#: cogs/config/announcements.py:91
 msgid "Target channel..."
 msgstr "対象チャンネル..."
 
-#: cogs/config/announcements.py:118
+#: cogs/config/announcements.py:119
 msgid "Ping a role (optional)..."
 msgstr "ロールにメンション (任意)..."
 
-#: cogs/config/announcements.py:144 cogs/config/event_reminders.py:212
+#: cogs/config/announcements.py:145 cogs/config/event_reminders.py:212
 #: cogs/config/milestones.py:209 cogs/config/twitch.py:303
 #: cogs/config/welcome.py:399
 msgid "Preview"
 msgstr "プレビュー"
 
-#: cogs/config/announcements.py:151 cogs/config/announcements.py:404
+#: cogs/config/announcements.py:152 cogs/config/announcements.py:404
 #: cogs/config/customcommands.py:375
 msgid "Add some content to the embed first."
 msgstr "まず埋め込みにコンテンツを追加してください。"
 
-#: cogs/config/announcements.py:157 cogs/config/twitch.py:312
+#: cogs/config/announcements.py:158 cogs/config/twitch.py:312
 #: cogs/config/welcome.py:408
 msgid "Could not render the preview."
 msgstr "プレビューを表示できませんでした。"
 
-#: cogs/config/announcements.py:164
+#: cogs/config/announcements.py:165
 msgid "Send"
 msgstr "送信"
 
-#: cogs/config/announcements.py:172
+#: cogs/config/announcements.py:173
 msgid "Could not send the announcement."
 msgstr "アナウンスを送信できませんでした。"
 
-#: cogs/config/announcements.py:177
+#: cogs/config/announcements.py:178
 msgid "Once"
 msgstr "1回のみ"
 
-#: cogs/config/announcements.py:178
+#: cogs/config/announcements.py:179
 msgid "Every day"
 msgstr "毎日"
 
-#: cogs/config/announcements.py:179
+#: cogs/config/announcements.py:180
 msgid "Every week"
 msgstr "毎週"
 
-#: cogs/config/announcements.py:180
+#: cogs/config/announcements.py:181
 msgid "Every month"
 msgstr "毎月"
 
-#: cogs/config/announcements.py:190
+#: cogs/config/announcements.py:191
 msgid "Schedule the announcement"
 msgstr "アナウンスを予約"
 
-#: cogs/config/announcements.py:194
+#: cogs/config/announcements.py:195
 msgid "e.g. 2h, tomorrow at 9am, or a <t:...> tag"
 msgstr "例: 2h、明日9時、または <t:...> タグ"
 
-#: cogs/config/announcements.py:207
+#: cogs/config/announcements.py:208
 msgid "Time zone"
 msgstr "タイムゾーン"
 
-#: cogs/config/announcements.py:208
+#: cogs/config/announcements.py:209
 msgid "e.g. Europe/Paris, America/New_York"
 msgstr "例: Europe/Paris, America/New_York"
 
-#: cogs/config/announcements.py:214
+#: cogs/config/announcements.py:215
 msgid "Repeat"
 msgstr "繰り返し"
 
-#: cogs/config/announcements.py:225
+#: cogs/config/announcements.py:226
 #, python-brace-format
 msgid "I don't know the time zone `{tz}`. Use a name like `Europe/Paris` or `UTC`."
 msgstr "タイムゾーン `{tz}` が分かりません。`Europe/Paris` や `UTC` のような名前を使ってください。"
 
-#: cogs/config/announcements.py:243
+#: cogs/config/announcements.py:244
 msgid "I couldn't understand that time. Try something like `2h`, `tomorrow at 9am`, or `in 3 days`."
 msgstr "その時刻をうまく理解できませんでした。`2h`、`tomorrow at 9am`、`in 3 days` のような形式で入力してみてください。"
 
-#: cogs/config/announcements.py:263
+#: cogs/config/announcements.py:264
 msgid "Schedule"
 msgstr "予約"
 
-#: cogs/config/announcements.py:290
+#: cogs/config/announcements.py:291
 msgid "Edit the announcement embed..."
 msgstr "アナウンスの埋め込みを編集..."
 
-#: cogs/config/announcements.py:297 cogs/config/customcommands.py:340
+#: cogs/config/announcements.py:298 cogs/config/customcommands.py:340
 #: cogs/config/twitch.py:278
 msgid "Placeholders"
 msgstr "プレースホルダー"
 
-#: cogs/config/announcements.py:321
+#: cogs/config/announcements.py:322
 msgid "Announcement builder"
 msgstr "アナウンスビルダー"
 
-#: cogs/config/announcements.py:323
+#: cogs/config/announcements.py:324
 msgid "Compose the embed with the menu, pick a channel (and optionally a role to ping), then **Send**. Preview shows it only to you."
 msgstr "メニューで埋め込みを作成し、チャンネル (と、任意でメンションするロール) を選んでから、**Send** を押してください。プレビューはあなたにのみ表示されます。"
 
-#: cogs/config/announcements.py:336 cogs/config/welcome.py:715
+#: cogs/config/announcements.py:337 cogs/config/welcome.py:715
 #: cogs/config/welcome.py:744 cogs/config/welcome.py:844
 msgid "Ping"
 msgstr "メンション"
 
-#: cogs/config/announcements.py:337 cogs/config/customcommands.py:34
+#: cogs/config/announcements.py:338 cogs/config/customcommands.py:34
 #: cogs/config/youtube.py:473 cogs/moderation/automod_panel.py:322
 #: cogs/moderation/automod_panel.py:324 tools/forumsolved.py:188
 msgid "None"
 msgstr "なし"
 
-#: cogs/config/announcements.py:341 cogs/config/buttonroles.py:543
+#: cogs/config/announcements.py:342 cogs/config/buttonroles.py:543
 #: cogs/config/goodbye.py:72 cogs/config/twitch.py:428
 #: cogs/config/twitch.py:471 cogs/config/welcome.py:122
 #: cogs/config/welcome.py:724 cogs/config/welcome.py:862
 msgid "Embed"
 msgstr "埋め込み"
 
-#: cogs/config/announcements.py:346
+#: cogs/config/announcements.py:347
 #, python-brace-format
 msgid "Only you can use this. Placeholders: {placeholders}"
 msgstr "これはあなただけが使用できます。プレースホルダー: {placeholders}"
 
-#: cogs/config/announcements.py:374
+#: cogs/config/announcements.py:375
 msgid "Pick a target channel first."
 msgstr "まず対象チャンネルを選んでください。"
 
-#: cogs/config/announcements.py:379 cogs/config/buttonroles.py:675
+#: cogs/config/announcements.py:380 cogs/config/buttonroles.py:675
 #: cogs/config/rolemenus.py:751 cogs/config/verification.py:197
 #, python-brace-format
 msgid "I can't send messages in {channel}."
@@ -6123,11 +6123,11 @@ msgid "Header"
 msgstr "ヘッダー"
 
 #: cogs/config/rolemenus.py:711 cogs/config/rolemenus.py:1020
-#: cogs/system/dashboard_actions.py:1529
+#: cogs/system/dashboard_actions.py:1535
 msgid "Pick your roles"
 msgstr "ロールを選択"
 
-#: cogs/config/rolemenus.py:718 cogs/system/dashboard_actions.py:1534
+#: cogs/config/rolemenus.py:718 cogs/system/dashboard_actions.py:1540
 #: cogs/utility/info.py:158
 msgid "Roles"
 msgstr "ロール"
@@ -7189,11 +7189,11 @@ msgstr ""
 msgid "Use `/verify setup` to turn on verification."
 msgstr "`/verify setup` で認証を有効にできます。"
 
-#: cogs/config/verification.py:203 cogs/system/dashboard_actions.py:608
+#: cogs/config/verification.py:203 cogs/system/dashboard_actions.py:614
 msgid "Verification"
 msgstr "認証"
 
-#: cogs/config/verification.py:206 cogs/system/dashboard_actions.py:611
+#: cogs/config/verification.py:206 cogs/system/dashboard_actions.py:617
 msgid "Click the button below to verify and unlock the server."
 msgstr "下のボタンをクリックして認証し、サーバーのロックを解除してください。"
 
@@ -9407,7 +9407,7 @@ msgid "You already have the maximum of {cap} track in the queue. Wait for one to
 msgid_plural "You already have the maximum of {cap} tracks in the queue. Wait for one to play first."
 msgstr[0] "キューに入れられる曲数の上限（{cap} 曲）に達しています。先に1曲が再生されるまでお待ちください。"
 
-#: cogs/music/fairqueue.py:101 cogs/music/music.py:826
+#: cogs/music/fairqueue.py:101 cogs/music/music.py:827
 #, python-brace-format
 msgid " {dropped} track was not added - the queue is full at {cap}."
 msgid_plural " {dropped} tracks were not added - the queue is full at {cap}."
@@ -9505,44 +9505,44 @@ msgstr "+5s"
 msgid "Stop"
 msgstr "停止"
 
-#: cogs/music/music.py:235
+#: cogs/music/music.py:236
 msgid "shuffle"
 msgstr "シャッフル"
 
-#: cogs/music/music.py:235
+#: cogs/music/music.py:236
 msgid "in order"
 msgstr "順番通り"
 
-#: cogs/music/music.py:810
+#: cogs/music/music.py:811
 #, python-brace-format
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr "キューが満杯です ({cap}曲)。先にスキップするか削除してください。"
 
-#: cogs/music/music.py:1347
+#: cogs/music/music.py:1348
 msgid "I'm not connected to a voice channel."
 msgstr "ボイスチャンネルに接続していません。"
 
-#: cogs/music/music.py:1350 cogs/music/music.py:3780
+#: cogs/music/music.py:1351 cogs/music/music.py:3781
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr "それを行うには、私のボイスチャンネルにいる必要があります。"
 
-#: cogs/music/music.py:1414 cogs/music/playlists_shared.py:1624
+#: cogs/music/music.py:1415 cogs/music/playlists_shared.py:1624
 msgid "I can only play public links - I can't reach that one."
 msgstr "再生できるのは公開リンクのみです。そのリンクにはアクセスできません。"
 
-#: cogs/music/music.py:2302
+#: cogs/music/music.py:2303
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr "**{title}** の再生に問題が発生したため、スキップします。"
 
-#: cogs/music/music.py:2336
+#: cogs/music/music.py:2337
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] "さらに {count} 曲を再生できなかったため、スキップします。"
 
-#: cogs/music/music.py:3497
+#: cogs/music/music.py:3498
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, resume, stop, volume, nowplaying - stay on their own):\n"
@@ -9569,18 +9569,18 @@ msgstr ""
 "- `{p}music filter <preset>` - オーディオエフェクトを適用\n"
 "- `{p}music disconnect` - ボイスチャンネルから退出"
 
-#: cogs/music/music.py:3620
+#: cogs/music/music.py:3621
 msgid "Here is the player."
 msgstr "プレイヤーはこちらです。"
 
-#: cogs/music/music.py:3623 cogs/music/music.py:3787
+#: cogs/music/music.py:3624 cogs/music/music.py:3788
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "プレイヤーはすでに {channel} でアクティブです。"
 
-#: cogs/music/music.py:3728 cogs/music/music.py:3809 cogs/music/music.py:4338
-#: cogs/music/music.py:5769 cogs/music/music.py:5911
+#: cogs/music/music.py:3729 cogs/music/music.py:3810 cogs/music/music.py:4339
+#: cogs/music/music.py:5770 cogs/music/music.py:5912
 #: cogs/music/playlists_shared.py:1102 cogs/music/playlists_shared.py:1159
 #: cogs/music/playlists_shared.py:1556 cogs/music/playlists_shared.py:1629
 #: cogs/music/search.py:516 cogs/music/views.py:2683
@@ -9588,390 +9588,390 @@ msgstr "プレイヤーはすでに {channel} でアクティブです。"
 msgid "Music is currently unavailable - no Lavalink node is connected."
 msgstr "音楽は現在利用できません - Lavalinkノードが接続されていません。"
 
-#: cogs/music/music.py:3747 cogs/music/music.py:4330 cogs/music/music.py:5797
+#: cogs/music/music.py:3748 cogs/music/music.py:4331 cogs/music/music.py:5798
 #: cogs/music/playlists_shared.py:945
 msgid "You must be in a voice channel first."
 msgstr "まずボイスチャンネルに参加する必要があります。"
 
-#: cogs/music/music.py:3815 cogs/music/music.py:5917
+#: cogs/music/music.py:3816 cogs/music/music.py:5918
 msgid "Could not find any tracks for that query."
 msgstr "そのクエリに該当するトラックが見つかりませんでした。"
 
-#: cogs/music/music.py:3843
+#: cogs/music/music.py:3844
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] "プレイリスト **{name}** をキューに追加しました ({count}曲)。"
 
-#: cogs/music/music.py:3864
+#: cogs/music/music.py:3865
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr "`{author}` の **{title}** をキューに追加しました。"
 
-#: cogs/music/music.py:4376 cogs/music/views.py:1232
+#: cogs/music/music.py:4377 cogs/music/views.py:1232
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr "ステーションを変更できるのは DJ ({dj}) だけです。"
 
-#: cogs/music/music.py:4400 cogs/music/views.py:1252
+#: cogs/music/music.py:4401 cogs/music/views.py:1252
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr "{genre}の曲は今のところ見つかりませんでした。"
 
-#: cogs/music/music.py:4409 cogs/music/views.py:1259
+#: cogs/music/music.py:4410 cogs/music/views.py:1259
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr "{genre} ステーションに切り替えました ({count}曲)。"
 
-#: cogs/music/music.py:4416
+#: cogs/music/music.py:4417
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr "{genre}のセッションを{count}件のトラックでスタートします。楽しんでください！"
 
-#: cogs/music/music.py:4466
+#: cogs/music/music.py:4467
 msgid "Something went wrong starting that song. Please try again."
 msgstr "曲の再生開始中に問題が発生しました。もう一度お試しください。"
 
-#: cogs/music/music.py:4469
+#: cogs/music/music.py:4470
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr "**{song}** を再生する準備をしています..."
 
-#: cogs/music/music.py:4494
+#: cogs/music/music.py:4495
 msgid "The player is already paused."
 msgstr "プレイヤーはすでに一時停止しています。"
 
-#: cogs/music/music.py:4499
+#: cogs/music/music.py:4500
 msgid "Paused the player."
 msgstr "プレイヤーを一時停止しました。"
 
-#: cogs/music/music.py:4509
+#: cogs/music/music.py:4510
 msgid "The player is not paused."
 msgstr "プレイヤーは一時停止していません。"
 
-#: cogs/music/music.py:4514
+#: cogs/music/music.py:4515
 msgid "Resumed the player."
 msgstr "プレイヤーを再開しました。"
 
-#: cogs/music/music.py:4708 cogs/music/voteskip.py:168
+#: cogs/music/music.py:4709 cogs/music/voteskip.py:168
 msgid "There are no more tracks in the queue to skip to."
 msgstr "キューにスキップできるトラックがもうありません。"
 
-#: cogs/music/music.py:4711
+#: cogs/music/music.py:4712
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "`{author}` の **{title}** にスキップしました。"
 
-#: cogs/music/music.py:4717
+#: cogs/music/music.py:4718
 msgid "Skipped. The queue is now empty."
 msgstr "スキップしました。キューは空になりました。"
 
-#: cogs/music/music.py:4783
+#: cogs/music/music.py:4784
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "リクエストパネルを投稿するには `{p}music requests post [channel]`、削除するには `{p}music requests remove [channel]` を使ってください。"
 
-#: cogs/music/music.py:4818
+#: cogs/music/music.py:4819
 msgid "Fair queue is now on: requesters take turns."
 msgstr "公平キューをオンにしました。リクエストした人が順番に再生されます。"
 
-#: cogs/music/music.py:4820
+#: cogs/music/music.py:4821
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "公平キューをオフにしました。曲は届いた順に再生されます。"
 
-#: cogs/music/music.py:4835 cogs/music/views.py:982
+#: cogs/music/music.py:4836 cogs/music/views.py:982
 msgid "There's no previous track to go back to."
 msgstr "戻れる前の曲がありません。"
 
-#: cogs/music/music.py:4840 cogs/music/views.py:988
+#: cogs/music/music.py:4841 cogs/music/views.py:988
 msgid "I can't go back - the previous track is no longer available."
 msgstr "戻れません。前の曲はもう利用できません。"
 
-#: cogs/music/music.py:4844 cogs/music/views.py:993
+#: cogs/music/music.py:4845 cogs/music/views.py:993
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "**{title}** - `{author}` に戻りました。"
 
-#: cogs/music/music.py:4862 cogs/music/music.py:5579
+#: cogs/music/music.py:4863 cogs/music/music.py:5580
 msgid "There's nothing playing right now."
 msgstr "今は何も再生されていません。"
 
-#: cogs/music/music.py:4865
+#: cogs/music/music.py:4866
 msgid "I can't seek within a live stream."
 msgstr "ライブ配信内では移動できません。"
 
-#: cogs/music/music.py:4870
+#: cogs/music/music.py:4871
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "その位置を読み取れませんでした。`1:23`、`90`、`+30` の形式で試してくださいね。"
 
-#: cogs/music/music.py:4882
+#: cogs/music/music.py:4883
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "{position} にジャンプしました。"
 
-#: cogs/music/music.py:4897
+#: cogs/music/music.py:4898
 msgid "Stopped playback and cleared the queue."
 msgstr "再生を停止してキューをクリアしました。"
 
-#: cogs/music/music.py:4910
+#: cogs/music/music.py:4911
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "音量を {volume}% に設定しました。"
 
-#: cogs/music/music.py:4920
+#: cogs/music/music.py:4921
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "シャッフルする前に、キューにもう少しトラックを追加してください。"
 
-#: cogs/music/music.py:4923 cogs/music/views.py:1092 cogs/music/views.py:1968
+#: cogs/music/music.py:4924 cogs/music/views.py:1092 cogs/music/views.py:1968
 msgid "Shuffled the queue."
 msgstr "キューをシャッフルしました。"
 
-#: cogs/music/music.py:4934 cogs/music/views.py:1985
+#: cogs/music/music.py:4935 cogs/music/views.py:1985
 msgid "The queue is already empty."
 msgstr "キューはすでに空です。"
 
-#: cogs/music/music.py:4944 cogs/music/views.py:1993
+#: cogs/music/music.py:4945 cogs/music/views.py:1993
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "キューから{count}曲を削除しました。"
 
-#: cogs/music/music.py:4965
+#: cogs/music/music.py:4966
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "ループモードを `{mode}` に設定しました。"
 
-#: cogs/music/music.py:5000 cogs/music/views.py:2102
+#: cogs/music/music.py:5001 cogs/music/views.py:2102
 msgid "Nothing has played yet in this session."
 msgstr "このセッションではまだ何も再生されていません。"
 
-#: cogs/music/music.py:5014 cogs/music/views.py:465
+#: cogs/music/music.py:5015 cogs/music/views.py:465
 msgid "Nothing is playing right now."
 msgstr "現在再生中の曲はありません。"
 
-#: cogs/music/music.py:5045
+#: cogs/music/music.py:5046
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "ボイスチャンネルから切断しました。次に/playするか再度有効にするまで、このサーバーの24/7は一時停止します。"
 
-#: cogs/music/music.py:5050
+#: cogs/music/music.py:5051
 msgid "Disconnected from the voice channel."
 msgstr "ボイスチャンネルから切断しました。"
 
-#: cogs/music/music.py:5077
+#: cogs/music/music.py:5078
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "24/7音楽はYasuho+の機能です。詳しくは /premium をご覧ください。"
 
-#: cogs/music/music.py:5117 cogs/music/music.py:5168
+#: cogs/music/music.py:5118 cogs/music/music.py:5169
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "{channel}に参加する権限がありません(接続と発言の権限が必要です)。24/7は有効になりませんでした。"
 
-#: cogs/music/music.py:5136
+#: cogs/music/music.py:5137
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Yasuho+の24/7は現在満員です({max}サーバー)。しばらくしてからもう一度お試しください。"
 
-#: cogs/music/music.py:5156
+#: cogs/music/music.py:5157
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "24/7を{channel}に設定しましたが、まだ参加できませんでした: {reason}"
 
-#: cogs/music/music.py:5177
+#: cogs/music/music.py:5178
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "{channel}で24/7をオンにしました。そこに接続し続けます。"
 
-#: cogs/music/music.py:5190
+#: cogs/music/music.py:5191
 msgid "24/7 is already off for this server."
 msgstr "このサーバーの24/7はすでにオフです。"
 
-#: cogs/music/music.py:5195
+#: cogs/music/music.py:5196
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "このサーバーの24/7をオフにしました。今後は通常どおり、無操作時や誰もいないときに退出します。"
 
-#: cogs/music/music.py:5256
+#: cogs/music/music.py:5257
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "24/7はまだ有効になっていません。先に /music alwayson enable を実行してください。"
 
-#: cogs/music/music.py:5261 cogs/music/playlists_shared.py:1111
+#: cogs/music/music.py:5262 cogs/music/playlists_shared.py:1111
 #: cogs/music/playlists_shared.py:1304 cogs/music/playlists_shared.py:1345
 #: cogs/music/playlists_shared.py:1733
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "**{name}** というサーバープレイリストはありません。"
 
-#: cogs/music/music.py:5268
+#: cogs/music/music.py:5269
 msgid "The 24/7 playlist is off."
 msgstr "24/7プレイリストはオフになりました。"
 
-#: cogs/music/music.py:5271
+#: cogs/music/music.py:5272
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "24/7プレイリストは **{name}** ({order}) になりました。"
 
-#: cogs/music/music.py:5288
+#: cogs/music/music.py:5289
 msgid "24/7 playlist: off"
 msgstr "24/7プレイリスト: オフ"
 
-#: cogs/music/music.py:5293
+#: cogs/music/music.py:5294
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "24/7プレイリスト: **{name}** ({order})"
 
-#: cogs/music/music.py:5311
+#: cogs/music/music.py:5312
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "このサーバーの24/7はオフです。オンにするには /premium をご覧ください。"
 
-#: cogs/music/music.py:5316
+#: cogs/music/music.py:5317
 msgid "an unknown channel"
 msgstr "不明なチャンネル"
 
-#: cogs/music/music.py:5323
+#: cogs/music/music.py:5324
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "24/7は{channel}に設定されています(無効 - Yasuho+が必要です)。"
 
-#: cogs/music/music.py:5333
+#: cogs/music/music.py:5334
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "24/7は{channel}に設定されていますが、次の/playまたは再起動まで一時停止中です(誰かに切断されました)。"
 
-#: cogs/music/music.py:5341
+#: cogs/music/music.py:5342
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "{channel}で24/7がオンになっています。"
 
-#: cogs/music/music.py:5363
+#: cogs/music/music.py:5364
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count}秒"
 
-#: cogs/music/music.py:5367
+#: cogs/music/music.py:5368
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count}分"
 
-#: cogs/music/music.py:5391 cogs/music/music.py:5507
+#: cogs/music/music.py:5392 cogs/music/music.py:5508
 msgid "That effect isn't available."
 msgstr "そのエフェクトは利用できません。"
 
-#: cogs/music/music.py:5400
+#: cogs/music/music.py:5401
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "エフェクトの変更が早すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:5405
+#: cogs/music/music.py:5406
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "現在多くのサーバーがエフェクトを使用中です。少し待ってからお試しください。"
 
-#: cogs/music/music.py:5408
+#: cogs/music/music.py:5409
 msgid "Something went wrong applying that effect."
 msgstr "エフェクトの適用中に問題が発生しました。"
 
-#: cogs/music/music.py:5417
+#: cogs/music/music.py:5418
 msgid "Effects cleared."
 msgstr "エフェクトを解除しました。"
 
-#: cogs/music/music.py:5418
+#: cogs/music/music.py:5419
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "エフェクトを {emoji} {label} に設定しました。"
 
-#: cogs/music/music.py:5481
+#: cogs/music/music.py:5482
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "サーバー管理の権限を持つメンバーか DJ ロールを持つメンバーだけが、サーバーの既定エフェクトを保存できます。"
 
-#: cogs/music/music.py:5488
+#: cogs/music/music.py:5489
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "既定エフェクトの保存は Yasuho+ の特典です。"
 
-#: cogs/music/music.py:5504
+#: cogs/music/music.py:5505
 msgid "Saved as this server's default effect."
 msgstr "このサーバーの既定エフェクトとして保存しました。"
 
-#: cogs/music/music.py:5506
+#: cogs/music/music.py:5507
 msgid "The server's default effect was cleared."
 msgstr "サーバーの既定エフェクトを消去しました。"
 
-#: cogs/music/music.py:5594
+#: cogs/music/music.py:5595
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "歌詞の検索が多すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:5605
+#: cogs/music/music.py:5606
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "このサーバーでは歌詞の検索が多すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:5619
+#: cogs/music/music.py:5620
 msgid "I couldn't find any lyrics for this track."
 msgstr "この曲の歌詞は見つかりませんでした。"
 
-#: cogs/music/music.py:5727 cogs/music/views.py:2480
+#: cogs/music/music.py:5728 cogs/music/views.py:2480
 msgid "You have no saved favourites yet."
 msgstr "保存されたお気に入りはまだありません。"
 
-#: cogs/music/music.py:5730
+#: cogs/music/music.py:5731
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} には保存されたお気に入りがまだありません。"
 
-#: cogs/music/music.py:5785
+#: cogs/music/music.py:5786
 msgid "You have no saved favourites to play."
 msgstr "再生できる保存済みのお気に入りがありません。"
 
-#: cogs/music/music.py:5818
+#: cogs/music/music.py:5819
 msgid "None of your favourites could be loaded right now."
 msgstr "現在、お気に入りを1つも読み込めませんでした。"
 
-#: cogs/music/music.py:5824 cogs/music/music.py:5882
+#: cogs/music/music.py:5825 cogs/music/music.py:5883
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " 古いお気に入りが{deferred}件残っています。もう一度実行すると追加されます。"
 
-#: cogs/music/music.py:5865
+#: cogs/music/music.py:5866
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "お気に入りから{count}曲をキューに追加しました。"
 
-#: cogs/music/music.py:5873 cogs/music/playlists_shared.py:1223
+#: cogs/music/music.py:5874 cogs/music/playlists_shared.py:1223
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " {skipped}曲は読み込めなかったためスキップされました。"
 
-#: cogs/music/music.py:5904
+#: cogs/music/music.py:5905
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "再生中の曲がありません - 保存する曲名またはURLを指定してください。"
 
-#: cogs/music/music.py:5923
+#: cogs/music/music.py:5924
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "`{author}` の **{title}** をお気に入りに追加しました。"
 
-#: cogs/music/music.py:5933 cogs/music/views.py:1139
+#: cogs/music/music.py:5934 cogs/music/views.py:1139
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "お気に入りはすでに上限({max}件)に達しています。まずいくつか削除してください。"
 
-#: cogs/music/music.py:5965 cogs/music/views.py:1159
+#: cogs/music/music.py:5966 cogs/music/views.py:1159
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** はすでにお気に入りに入っています。"
 
-#: cogs/music/music.py:5983
+#: cogs/music/music.py:5984
 msgid "You have no saved favourites to remove."
 msgstr "削除できる保存済みのお気に入りがありません。"
 
-#: cogs/music/music.py:5987
+#: cogs/music/music.py:5988
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "1から {max} までの数を選んでください。"
 
-#: cogs/music/music.py:5994 cogs/music/views.py:2767
+#: cogs/music/music.py:5995 cogs/music/views.py:2767
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "**{title}** をお気に入りから削除しました。"
@@ -9991,15 +9991,15 @@ msgstr "{channel} は満員のため参加できません。空きを作るか�
 msgid "I can't play in {channel}: I need the Speak permission there."
 msgstr "{channel} では再生できません。「発言」の権限が必要です。"
 
-#: cogs/music/player.py:363
+#: cogs/music/player.py:376
 msgid "I was unable to join your voice channel. Please try again."
 msgstr "あなたのボイスチャンネルに参加できませんでした。もう一度お試しください。"
 
-#: cogs/music/player.py:373
+#: cogs/music/player.py:386
 msgid "I am still starting up - try again in a moment."
 msgstr "まだ起動中です。少ししてからもう一度お試しください。"
 
-#: cogs/music/player.py:392
+#: cogs/music/player.py:405
 msgid "I could not connect to the voice channel. The problem is on my side - please try again in a few minutes."
 msgstr "ボイスチャンネルに接続できませんでした。こちら側の問題です。数分後にもう一度お試しください。"
 
@@ -10890,48 +10890,48 @@ msgstr "失敗: {items}"
 msgid "Nothing reloaded."
 msgstr "何もリロードされませんでした。"
 
-#: cogs/system/admin.py:219
+#: cogs/system/admin.py:205
 msgid "Failed to write the command strings file."
 msgstr "コマンド文字列ファイルの書き込みに失敗しました。"
 
-#: cogs/system/admin.py:221
+#: cogs/system/admin.py:207
 #, python-brace-format
 msgid "Wrote {count} command strings to locales/command_strings.py."
 msgstr "{count} 件のコマンド文字列を locales/command_strings.py に書き込みました。"
 
-#: cogs/system/admin.py:264
+#: cogs/system/admin.py:250
 msgid "globally"
 msgstr "グローバルに"
 
-#: cogs/system/admin.py:264
+#: cogs/system/admin.py:250
 msgid "to the current guild."
 msgstr "現在のサーバーに。"
 
-#: cogs/system/admin.py:266
+#: cogs/system/admin.py:252
 #, python-brace-format
 msgid "Synced {count} commands {scope}"
 msgstr "{count} 個のコマンドを {scope} 同期しました"
 
-#: cogs/system/admin.py:282
+#: cogs/system/admin.py:268
 #, python-brace-format
 msgid "Synced the tree to {done}/{total}."
 msgstr "ツリーを {done}/{total} に同期しました。"
 
-#: cogs/system/admin.py:352
+#: cogs/system/admin.py:338
 #, python-brace-format
 msgid "Reloaded {count} extensions, {fail} fail."
 msgstr "{count} 個の拡張機能をリロードしました。{fail} 件失敗。"
 
-#: cogs/system/admin.py:364
+#: cogs/system/admin.py:350
 #, python-brace-format
 msgid "Couldn't reload `{ext}`: {error}"
 msgstr "`{ext}` をリロードできませんでした: {error}"
 
-#: cogs/system/admin.py:382 cogs/system/admin.py:409
+#: cogs/system/admin.py:368 cogs/system/admin.py:395
 msgid "Error!"
 msgstr "エラー!"
 
-#: cogs/system/admin.py:383
+#: cogs/system/admin.py:369
 #, python-brace-format
 msgid ""
 "{ext} cannot be loaded! \n"
@@ -10940,7 +10940,7 @@ msgstr ""
 "{ext} を読み込めません! \n"
 "**[{error}]**"
 
-#: cogs/system/admin.py:410
+#: cogs/system/admin.py:396
 #, python-brace-format
 msgid ""
 "{ext} cannot be unloaded! \n"
@@ -10949,30 +10949,30 @@ msgstr ""
 "{ext} をアンロードできません! \n"
 "**[{error}]**"
 
-#: cogs/system/admin.py:505
+#: cogs/system/admin.py:491
 #, python-brace-format
 msgid "Role grant audit: {lines} line(s), attached."
 msgstr "ロール付与の監査: {lines} 行、添付しました。"
 
-#: cogs/system/admin.py:549
+#: cogs/system/admin.py:535
 #, python-brace-format
 msgid "Pulled and reloaded `{ext}`."
 msgstr "`{ext}` をプルしてリロードしました。"
 
-#: cogs/system/admin.py:553
+#: cogs/system/admin.py:539
 #, python-brace-format
 msgid "Could not reload `{ext}`: {error}"
 msgstr "`{ext}` をリロードできませんでした: {error}"
 
-#: cogs/system/admin.py:596
+#: cogs/system/admin.py:582
 msgid "Update"
 msgstr "アップデート"
 
-#: cogs/system/admin.py:599
+#: cogs/system/admin.py:585
 msgid "Already up to date."
 msgstr "すでに最新です。"
 
-#: cogs/system/admin.py:601
+#: cogs/system/admin.py:587
 #, python-brace-format
 msgid ""
 "Nothing pulled:\n"
@@ -10985,11 +10985,11 @@ msgstr ""
 "{output}\n"
 "```"
 
-#: cogs/system/admin.py:610
+#: cogs/system/admin.py:596
 msgid "Pulled"
 msgstr "プルしました"
 
-#: cogs/system/admin.py:611
+#: cogs/system/admin.py:597
 #, python-brace-format
 msgid ""
 "`{before}` -> `{after}`\n"
@@ -11002,19 +11002,19 @@ msgstr ""
 "{log}\n"
 "```"
 
-#: cogs/system/admin.py:614
+#: cogs/system/admin.py:600
 msgid "(no log)"
 msgstr "(ログなし)"
 
-#: cogs/system/admin.py:620
+#: cogs/system/admin.py:606
 msgid "Changed cogs"
 msgstr "変更されたコグ"
 
-#: cogs/system/admin.py:626
+#: cogs/system/admin.py:612
 msgid "Restart needed (not hot-reloadable)"
 msgstr "再起動が必要です (ホットリロード不可)"
 
-#: cogs/system/admin.py:631
+#: cogs/system/admin.py:617
 msgid "Pick the cogs to reload below, or reload everything."
 msgstr "下でリロードするコグを選ぶか、すべてをリロードしてください。"
 
@@ -11171,7 +11171,7 @@ msgstr "{command} を完成"
 msgid "Or a user ID"
 msgstr "またはユーザーID"
 
-#: cogs/system/botstats.py:601 tools/botstats_health.py:652
+#: cogs/system/botstats.py:601 tools/botstats_health.py:651
 msgid "unknown"
 msgstr "不明"
 
@@ -11219,7 +11219,7 @@ msgstr "稼働時間: {uptime}"
 msgid "Memory (RSS): {size}"
 msgstr "メモリ (RSS): {size}"
 
-#: cogs/system/botstats.py:661 tools/botstats_health.py:828
+#: cogs/system/botstats.py:661 tools/botstats_health.py:827
 #, python-brace-format
 msgid "Gateway latency: {latency}"
 msgstr "ゲートウェイ遅延: {latency}"
@@ -11243,7 +11243,7 @@ msgstr "データベースサイズ: {size}"
 msgid "Reach"
 msgstr "リーチ"
 
-#: cogs/system/botstats.py:682 tools/botstats_health.py:881
+#: cogs/system/botstats.py:682 tools/botstats_health.py:880
 msgid "Process"
 msgstr "プロセス"
 
@@ -14863,7 +14863,7 @@ msgstr "{label} - 不明"
 msgid "{label} - {count} of {total} ({percent})"
 msgstr "{label} - {total} 件中 {count} 件 ({percent})"
 
-#: tools/botstats_features.py:225 tools/botstats_health.py:713
+#: tools/botstats_features.py:225 tools/botstats_health.py:712
 #: tools/botstats_premium.py:115
 #, python-brace-format
 msgid "... and {count} more"
@@ -15000,323 +15000,323 @@ msgstr "初回の印象 (直近 90 日)"
 msgid "Servers still here, by join date"
 msgstr "参加日別の現在のサーバー"
 
-#: tools/botstats_health.py:438
+#: tools/botstats_health.py:437
 msgid "connected"
 msgstr "接続済み"
 
-#: tools/botstats_health.py:439
+#: tools/botstats_health.py:438
 msgid "connecting"
 msgstr "接続中"
 
-#: tools/botstats_health.py:440
+#: tools/botstats_health.py:439
 msgid "disconnected"
 msgstr "切断"
 
-#: tools/botstats_health.py:441
+#: tools/botstats_health.py:440
 msgid "closed"
 msgstr "通常"
 
-#: tools/botstats_health.py:442
+#: tools/botstats_health.py:441
 msgid "open"
 msgstr "遮断中"
 
-#: tools/botstats_health.py:443
+#: tools/botstats_health.py:442
 msgid "half-open"
 msgstr "試行中"
 
-#: tools/botstats_health.py:561 tools/botstats_health.py:877
+#: tools/botstats_health.py:560 tools/botstats_health.py:876
 msgid "Lavalink"
 msgstr "Lavalink"
 
-#: tools/botstats_health.py:563
+#: tools/botstats_health.py:562
 msgid "no Lavalink node"
 msgstr "Lavalink ノードなし"
 
-#: tools/botstats_health.py:565
+#: tools/botstats_health.py:564
 msgid "Lavalink node not connected"
 msgstr "Lavalink ノードが接続されていません"
 
-#: tools/botstats_health.py:568
+#: tools/botstats_health.py:567
 msgid "AniList breaker"
 msgstr "AniList サーキットブレーカー"
 
-#: tools/botstats_health.py:571
+#: tools/botstats_health.py:570
 #, python-brace-format
 msgid "AniList breaker {state}"
 msgstr "AniList サーキットブレーカー {state}"
 
-#: tools/botstats_health.py:577
+#: tools/botstats_health.py:576
 msgid "timers"
 msgstr "タイマー"
 
-#: tools/botstats_health.py:580
+#: tools/botstats_health.py:579
 #, python-brace-format
 msgid "{count} overdue timer(s)"
 msgstr "遅延中のタイマー {count} 件"
 
-#: tools/botstats_health.py:584
+#: tools/botstats_health.py:583
 msgid "dashboard actions"
 msgstr "ダッシュボード操作"
 
-#: tools/botstats_health.py:587
+#: tools/botstats_health.py:586
 #, python-brace-format
 msgid "{count} stuck dashboard action(s)"
 msgstr "停止中のダッシュボード操作 {count} 件"
 
-#: tools/botstats_health.py:593
+#: tools/botstats_health.py:592
 #, python-brace-format
 msgid "{count} error(s) today"
 msgstr "本日のエラー {count} 件"
 
-#: tools/botstats_health.py:595
+#: tools/botstats_health.py:594
 msgid "persisted errors"
 msgstr "保存済みエラー"
 
-#: tools/botstats_health.py:600
+#: tools/botstats_health.py:599
 msgid "MangaDex paused by a rate limit"
 msgstr "MangaDex はレート制限により一時停止中"
 
-#: tools/botstats_health.py:603
+#: tools/botstats_health.py:602
 msgid "gateway latency"
 msgstr "ゲートウェイのレイテンシ"
 
-#: tools/botstats_health.py:605
+#: tools/botstats_health.py:604
 msgid "gateway counters"
 msgstr "ゲートウェイのカウンター"
 
-#: tools/botstats_health.py:608
+#: tools/botstats_health.py:607
 msgid "database pool"
 msgstr "データベース接続プール"
 
-#: tools/botstats_health.py:610
+#: tools/botstats_health.py:609
 msgid "database pool saturated"
 msgstr "データベース接続プールが飽和"
 
-#: tools/botstats_health.py:613
+#: tools/botstats_health.py:612
 msgid "extensions"
 msgstr "拡張機能"
 
-#: tools/botstats_health.py:616
+#: tools/botstats_health.py:615
 #, python-brace-format
 msgid "{count} extension(s) not loaded"
 msgstr "読み込まれていない拡張機能 {count} 件"
 
-#: tools/botstats_health.py:626
+#: tools/botstats_health.py:625
 #, python-brace-format
 msgid "{count} issue(s): {issues}"
 msgstr "問題 {count} 件: {issues}"
 
-#: tools/botstats_health.py:630
+#: tools/botstats_health.py:629
 #, python-brace-format
 msgid "No issue found, but {count} check(s) could not be read: {names}"
 msgstr "問題は見つかりませんでしたが、{count} 件のチェックを読み取れませんでした: {names}"
 
-#: tools/botstats_health.py:634
+#: tools/botstats_health.py:633
 msgid "All green"
 msgstr "すべて正常"
 
-#: tools/botstats_health.py:658
+#: tools/botstats_health.py:657
 msgid "Persisted error counts are unavailable right now."
 msgstr "保存済みのエラー件数は現在取得できません。"
 
-#: tools/botstats_health.py:661
+#: tools/botstats_health.py:660
 #, python-brace-format
 msgid "Today (UTC): {today} - last {days} days: {week}"
 msgstr "今日 (UTC): {today} - 直近 {days} 日: {week}"
 
-#: tools/botstats_health.py:667
+#: tools/botstats_health.py:666
 #, python-brace-format
 msgid "{command} / {error}: {count}"
 msgstr "{command} / {error}: {count}"
 
-#: tools/botstats_health.py:674
+#: tools/botstats_health.py:673
 #, python-brace-format
 msgid "No unexpected error in the last {days} days."
 msgstr "直近 {days} 日間に予期しないエラーはありません。"
 
-#: tools/botstats_health.py:681
+#: tools/botstats_health.py:680
 #, python-brace-format
 msgid "Oldest recorded error: {date}"
 msgstr "最も古い記録済みエラー: {date}"
 
-#: tools/botstats_health.py:683
+#: tools/botstats_health.py:682
 #, python-brace-format
 msgid "Since boot: {count} (this process only)"
 msgstr "起動後: {count} 件 (このプロセスのみ)"
 
-#: tools/botstats_health.py:687
+#: tools/botstats_health.py:686
 #, python-brace-format
 msgid "{count} not counted (buffer full)"
 msgstr "{count} 件は未集計 (バッファ満杯)"
 
-#: tools/botstats_health.py:694
+#: tools/botstats_health.py:693
 #, python-brace-format
 msgid "Unexpected failures only (not bad input, cooldowns or missing permissions), by UTC day, kept {days} days."
 msgstr "予期しない失敗のみ (不正な入力、クールダウン、権限不足は除く)。UTC の日付ごとに、{days} 日間保持されます。"
 
-#: tools/botstats_health.py:703
+#: tools/botstats_health.py:702
 #, python-brace-format
 msgid "Lavalink nodes: {state}"
 msgstr "Lavalink ノード: {state}"
 
-#: tools/botstats_health.py:705
+#: tools/botstats_health.py:704
 msgid "No Lavalink node is registered."
 msgstr "登録された Lavalink ノードはありません。"
 
-#: tools/botstats_health.py:708
+#: tools/botstats_health.py:707
 #, python-brace-format
 msgid "Node {node}: {state}"
 msgstr "ノード {node}: {state}"
 
-#: tools/botstats_health.py:716
+#: tools/botstats_health.py:715
 #, python-brace-format
 msgid "Active players: {count}"
 msgstr "アクティブなプレイヤー: {count}"
 
-#: tools/botstats_health.py:726 tools/botstats_health.py:728
+#: tools/botstats_health.py:725 tools/botstats_health.py:727
 #, python-brace-format
 msgid "AniList breaker: {state}"
 msgstr "AniList サーキットブレーカー: {state}"
 
-#: tools/botstats_health.py:732
+#: tools/botstats_health.py:731
 #, python-brace-format
 msgid "next probe in {duration}"
 msgstr "次の確認まで {duration}"
 
-#: tools/botstats_health.py:738
+#: tools/botstats_health.py:737
 #, python-brace-format
 msgid "Outages since boot: {opens} - poller requests skipped: {skipped}"
 msgstr "起動後の障害: {opens} 回 - スキップされたポーリング要求: {skipped} 件"
 
-#: tools/botstats_health.py:744
+#: tools/botstats_health.py:743
 #, python-brace-format
 msgid "MangaDex chapter alerts: {state}"
 msgstr "MangaDex チャプター通知: {state}"
 
-#: tools/botstats_health.py:747
+#: tools/botstats_health.py:746
 #, python-brace-format
 msgid "MangaDex chapter alerts: paused by a rate limit, {duration} left"
 msgstr "MangaDex チャプター通知: レート制限により一時停止中、残り {duration}"
 
-#: tools/botstats_health.py:752
+#: tools/botstats_health.py:751
 msgid "MangaDex chapter alerts: no rate-limit pause"
 msgstr "MangaDex チャプター通知: レート制限による一時停止なし"
 
-#: tools/botstats_health.py:759
+#: tools/botstats_health.py:758
 msgid "Timer health is unavailable right now."
 msgstr "タイマーの状態は現在取得できません。"
 
-#: tools/botstats_health.py:763
+#: tools/botstats_health.py:762
 #, python-brace-format
 msgid "{count} timer(s) overdue by more than {minutes} minutes"
 msgstr "{minutes} 分を超えて遅延しているタイマー {count} 件"
 
-#: tools/botstats_health.py:769
+#: tools/botstats_health.py:768
 #, python-brace-format
 msgid "Oldest overdue: {age}"
 msgstr "最も古い遅延: {age}"
 
-#: tools/botstats_health.py:772
+#: tools/botstats_health.py:771
 #, python-brace-format
 msgid "{event}: {count}"
 msgstr "{event}: {count}"
 
-#: tools/botstats_health.py:776
+#: tools/botstats_health.py:775
 #, python-brace-format
 msgid "No timer is more than {minutes} minutes overdue."
 msgstr "{minutes} 分を超えて遅延しているタイマーはありません。"
 
-#: tools/botstats_health.py:778
+#: tools/botstats_health.py:777
 #, python-brace-format
 msgid "Timers retrying after a failed delivery: {count}"
 msgstr "配信失敗後に再試行中のタイマー: {count} 件"
 
-#: tools/botstats_health.py:786
+#: tools/botstats_health.py:785
 msgid "Dashboard action health is unavailable right now."
 msgstr "ダッシュボード操作の状態は現在取得できません。"
 
-#: tools/botstats_health.py:799
+#: tools/botstats_health.py:798
 #, python-brace-format
 msgid "Last {hours} h: {counts}"
 msgstr "直近 {hours} 時間: {counts}"
 
-#: tools/botstats_health.py:805
+#: tools/botstats_health.py:804
 #, python-brace-format
 msgid "No dashboard action in the last {hours} hours."
 msgstr "直近 {hours} 時間にダッシュボード操作はありません。"
 
-#: tools/botstats_health.py:810
+#: tools/botstats_health.py:809
 #, python-brace-format
 msgid "Pending for over {minutes} minutes: {count}"
 msgstr "{minutes} 分を超えて保留中: {count} 件"
 
-#: tools/botstats_health.py:815
+#: tools/botstats_health.py:814
 #, python-brace-format
 msgid "Failed in the last {days} days:"
 msgstr "直近 {days} 日間の失敗:"
 
-#: tools/botstats_health.py:817
+#: tools/botstats_health.py:816
 #, python-brace-format
 msgid "{kind}: {count}"
 msgstr "{kind}: {count}"
 
-#: tools/botstats_health.py:821
+#: tools/botstats_health.py:820
 #, python-brace-format
 msgid "No failed action in the last {days} days."
 msgstr "直近 {days} 日間に失敗した操作はありません。"
 
-#: tools/botstats_health.py:838
+#: tools/botstats_health.py:837
 #, python-brace-format
 msgid "Database pool: {state}"
 msgstr "データベース接続プール: {state}"
 
-#: tools/botstats_health.py:841
+#: tools/botstats_health.py:840
 #, python-brace-format
 msgid "Database pool: {size} open, {idle} idle, max {max}"
 msgstr "データベース接続プール: 使用中 {size}、待機 {idle}、上限 {max}"
 
-#: tools/botstats_health.py:846
+#: tools/botstats_health.py:845
 #, python-brace-format
 msgid "Gateway since boot: {state}"
 msgstr "起動後のゲートウェイ: {state}"
 
-#: tools/botstats_health.py:850
+#: tools/botstats_health.py:849
 #, python-brace-format
 msgid "Gateway since boot: {resumes} resume(s), {disconnects} disconnect(s)"
 msgstr "起動後のゲートウェイ: 再開 {resumes} 回、切断 {disconnects} 回"
 
-#: tools/botstats_health.py:856
+#: tools/botstats_health.py:855
 #, python-brace-format
 msgid "Extensions: {state}"
 msgstr "拡張機能: {state}"
 
-#: tools/botstats_health.py:859
+#: tools/botstats_health.py:858
 #, python-brace-format
 msgid "Extensions: {loaded} loaded, none failed"
 msgstr "拡張機能: {loaded} 件読み込み済み、失敗はありません"
 
-#: tools/botstats_health.py:865
+#: tools/botstats_health.py:864
 #, python-brace-format
 msgid "Extensions not loaded: {names}"
 msgstr "読み込まれていない拡張機能: {names}"
 
-#: tools/botstats_health.py:875
+#: tools/botstats_health.py:874
 msgid "Verdict"
 msgstr "判定"
 
-#: tools/botstats_health.py:876
+#: tools/botstats_health.py:875
 msgid "Errors"
 msgstr "エラー"
 
-#: tools/botstats_health.py:878
+#: tools/botstats_health.py:877
 msgid "AniList and MangaDex"
 msgstr "AniList と MangaDex"
 
-#: tools/botstats_health.py:879
+#: tools/botstats_health.py:878
 msgid "Timers"
 msgstr "タイマー"
 
-#: tools/botstats_health.py:880
+#: tools/botstats_health.py:879
 msgid "Dashboard actions"
 msgstr "ダッシュボード操作"
 

@@ -27,6 +27,29 @@ _SKIP_LOCATIONS = {
 }
 
 
+def collect_command_strings(tree):
+    """Every description and choice label of ``tree``, sorted.
+
+    The strings Discord shows in the command picker. Shared by ?i18ndump, which
+    writes them to locales/command_strings.py, and by the test that checks the
+    file is up to date.
+    """
+    strings = set()
+    for cmd in tree.walk_commands():
+        if getattr(cmd, "description", None):
+            strings.add(str(cmd.description))
+        for param in getattr(cmd, "parameters", None) or []:
+            if getattr(param, "description", None):
+                strings.add(str(param.description))
+            for choice in getattr(param, "choices", None) or []:
+                if getattr(choice, "name", None):
+                    strings.add(str(choice.name))
+    # Skip discord.py's default placeholder for a parameter with no describe()
+    # (a lone fancy ellipsis): it is not a real translatable string and would
+    # trip the no-fancy-typography rule in the catalogs.
+    return sorted(s for s in strings if s != "\u2026")
+
+
 class YasuhoTranslator(app_commands.Translator):
     """Translate slash descriptions/choices against the gettext catalogs."""
 

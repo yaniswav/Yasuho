@@ -103,6 +103,8 @@ def _child_main():
     import conftest  # noqa: F401
     import core
 
+    from tools.translator import collect_command_strings
+
     logging.disable(logging.CRITICAL)
 
     class _FakeAsyncContext:
@@ -205,6 +207,8 @@ def _child_main():
                 for c in bot.tree.walk_commands()
                 if isinstance(c, discord.app_commands.Command)
             ),
+            # Read by tests/test_command_strings.py.
+            "strings": collect_command_strings(bot.tree),
             "failures": failures,
         }
 
