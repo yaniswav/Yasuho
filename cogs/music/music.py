@@ -30,6 +30,7 @@ from cogs.music import (
     voteskip,
 )
 from cogs.music.player import (
+    RESTORE_JOIN_TIMEOUT,
     SEARCH_SOURCE,
     Player,
     VoiceConnectFailed,
@@ -2989,7 +2990,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # Same seam as every member-driven connect: a restore that races the
             # node's websocket coming up is logged as the state it is, not as a
             # traceback (nobody is standing there to be told).
-            player = await connect_player(channel)
+            player = await connect_player(channel, timeout=RESTORE_JOIN_TIMEOUT)
         player.home = home
         # Still nobody's choice: the voice chat fallback, and the default home of
         # a 24/7 session no member started.

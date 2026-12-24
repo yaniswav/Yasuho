@@ -226,7 +226,7 @@ async def test_out_of_voice_is_told_apart(world, counts, start):  # noqa: F811
     ],
 )
 async def test_a_failed_join_is_told_apart(world, counts, start, error):  # noqa: F811
-    async def connect(cls=None):
+    async def connect(cls=None, timeout=None):
         raise error
 
     _sit(world, connect=connect)
@@ -472,7 +472,7 @@ async def test_a_join_nobody_asked_for_is_never_heard(
             self.id = 3
             self.guild = world.guild
 
-        async def connect(self, *, cls):
+        async def connect(self, *, cls, timeout):
             world.guild.voice_client = cls(world.cog.bot, self)
             return world.guild.voice_client
 
@@ -511,7 +511,7 @@ async def test_a_kept_song_is_asked_once_and_can_be_heard(world, counts):  # noq
 
 
 async def test_a_kept_song_that_fails_later_adds_nothing(world, counts, node):  # noqa: F811
-    async def connect(cls=None):
+    async def connect(cls=None, timeout=None):
         raise ConnectionError("timeout")
 
     await _play(world, "one")

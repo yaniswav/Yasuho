@@ -2149,8 +2149,8 @@ async def test_bare_join_proceeds_when_the_bot_can_connect(fake_pool, monkeypatc
     assert c.always_on.is_enabled(1)
 
 
-async def _join_times_out(cls=None):
-    raise ConnectionError("Connecting exceeded the 30.00 seconds timeout")
+async def _join_times_out(cls=None, timeout=None):
+    raise ConnectionError("Connecting exceeded the 15.00 seconds timeout")
 
 
 async def test_bare_join_keeps_247_on_a_connect_timeout(fake_pool):
@@ -2187,7 +2187,7 @@ async def test_only_a_missing_connect_turns_247_off(fake_pool, cause):
     bot._guilds = {1: guild}
     tried = []
 
-    async def _connect(cls=None):
+    async def _connect(cls=None, timeout=None):
         tried.append(cls)
 
     channel.connect = _connect

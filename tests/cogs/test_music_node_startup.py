@@ -47,8 +47,9 @@ class _Channel:
         self.player = player
         self.calls = 0
 
-    async def connect(self, cls=None):
+    async def connect(self, cls=None, timeout=None):
         self.calls += 1
+        self.timeout = timeout
         if self.error is not None:
             raise self.error
         return self.player
@@ -97,6 +98,8 @@ async def test_a_healthy_connect_returns_the_player_untouched():
 
     assert await player_module.connect_player(channel) is sentinel
     assert channel.calls == 1
+    # Not discord.py's 30 s: the member waits this long when a join cannot work.
+    assert channel.timeout == player_module.VOICE_JOIN_TIMEOUT < 30
 
 
 async def test_an_unrelated_failure_is_not_swallowed():
@@ -114,7 +117,7 @@ def _timed_out_channel(**perms):
     perms = {
         "view_channel": True, "connect": True, "move_members": False, "speak": True,
     } | perms
-    channel = _Channel(error=ConnectionError("exceeded the 30.00 seconds timeout"))
+    channel = _Channel(error=ConnectionError("exceeded the 15.00 seconds timeout"))
     channel.guild = types.SimpleNamespace(id=3, me=types.SimpleNamespace(id=7))
     channel.permissions_for = lambda me: types.SimpleNamespace(**perms)
     channel.mention = "<#44>"
@@ -217,7 +220,7 @@ async def test_a_cancelled_join_stays_a_cancel(health):
     channel = _timed_out_channel()
     waiting = asyncio.Event()
 
-    async def connect(cls=None):
+    async def connect(cls=None, timeout=None):
         waiting.set()
         try:
             await asyncio.Event().wait()

@@ -949,7 +949,7 @@ async def test_music_card_speaks_the_clickers_locale(monkeypatch):
 @pytest.mark.parametrize(
     "error, answer",
     [
-        (ConnectionError("exceeded the 30.00 seconds timeout"), "problem is on my side"),
+        (ConnectionError("exceeded the 15.00 seconds timeout"), "problem is on my side"),
         (ValueError("a bug"), "Something went wrong"),
     ],
 )
@@ -966,7 +966,7 @@ async def test_a_failed_join_from_the_private_card_still_answers(
     await _press_music(inter)
     card = _only_card(inter)
 
-    async def connect(cls=None):
+    async def connect(cls=None, timeout=None):
         raise error
 
     async def guard(_ctx, _query):

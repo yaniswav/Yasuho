@@ -1116,6 +1116,25 @@ def _restore_now():
     return music.datetime(2026, 1, 1, 0, 0, 30, tzinfo=music.timezone.utc)
 
 
+async def test_a_restore_waits_longer_to_join_than_a_member_does(monkeypatch):
+    """Giving up on this join deletes the saved queue, and nobody is waiting."""
+    player = _RestorePlayer()
+    cog = _restore_cog(player, monkeypatch)
+    cog.bot.get_guild(99).voice_client = None
+    waits = []
+
+    async def connect(_channel, *, timeout):
+        waits.append(timeout)
+        return player
+
+    monkeypatch.setattr(music, "connect_player", connect)
+
+    await cog._restore_one(_restore_row(1), _restore_now())
+
+    assert waits == [30.0]
+    assert len(player.play_calls) == 1
+
+
 async def test_restore_truncates_a_pre_cap_snapshot_to_the_cap(monkeypatch, caplog):
     player = _RestorePlayer()
     cog = _restore_cog(player, monkeypatch)

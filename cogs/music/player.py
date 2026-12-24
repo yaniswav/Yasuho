@@ -313,7 +313,20 @@ def join_refusal(channel: typing.Any, *, ahead: int = 0) -> typing.Optional[str]
     return refusal
 
 
-async def connect_player(channel: typing.Any) -> "Player":
+# How long a voice join may take before the member is told it failed. Discord
+# never answers "refused": a join that cannot work only times out, so this is
+# what the member waits. A healthy one takes about a second; discord.py's own
+# default is 30.
+VOICE_JOIN_TIMEOUT = 15.0
+
+# The same for a session restored after a restart: nobody is waiting, Lavalink
+# may still be warming up, and giving up loses the saved queue.
+RESTORE_JOIN_TIMEOUT = 30.0
+
+
+async def connect_player(
+    channel: typing.Any, *, timeout: float = VOICE_JOIN_TIMEOUT
+) -> "Player":
     """``channel.connect(cls=Player)`` - the ONE seam every session is born at.
 
     THE INCIDENT (production, 2026-08-20 12:27:35). A member ran ``/play`` 35
@@ -356,7 +369,7 @@ async def connect_player(channel: typing.Any) -> "Player":
 
     started = time.monotonic()
     try:
-        player = await channel.connect(cls=Player)
+        player = await channel.connect(cls=Player, timeout=timeout)
     except discord.ClientException as exc:
         log.exception("Failed to connect to the voice channel")
         raise VoiceConnectFailed(
@@ -393,7 +406,7 @@ async def connect_player(channel: typing.Any) -> "Player":
                 "side - please try again in a few minutes."
             )
         ) from exc
-    # Real numbers, to lower discord.py's 30 s timeout with one day.
+    # Real numbers, to keep VOICE_JOIN_TIMEOUT honest.
     log.info(
         "Joined voice channel %s of guild %s in %.2f s",
         channel_id,

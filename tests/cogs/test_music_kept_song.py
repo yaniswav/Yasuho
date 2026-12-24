@@ -105,7 +105,7 @@ def _room(world, *, connect=None):
     room.guild = world.guild
     room.members = [world.member]
 
-    async def default(cls=None):
+    async def default(cls=None, timeout=None):
         world.guild.voice_client = _Player(voice_channel=room)
         return world.guild.voice_client
 
@@ -162,7 +162,7 @@ async def test_a_member_moved_right_after_the_join_is_followed(world, monkeypatc
 async def test_the_voice_listener_does_not_wait_for_the_song(world):
     release = asyncio.Event()
 
-    async def slow(cls=None):
+    async def slow(cls=None, timeout=None):
         await release.wait()
         raise discord.ClientException("too late")
 
@@ -255,7 +255,7 @@ async def test_a_session_started_meanwhile_answers_as_usual(world):
 
 
 async def test_an_error_ends_on_the_card_and_goes_no_further(world):
-    async def broken(cls=None):
+    async def broken(cls=None, timeout=None):
         raise ValueError("boom")
 
     ctx = await _play(world, "my song")
@@ -295,7 +295,7 @@ async def test_joining_while_the_card_is_being_posted_still_plays(world):
 async def test_unloading_the_cog_cancels_the_start_and_says_so(world):
     joining = asyncio.Event()
 
-    async def stuck(cls=None):
+    async def stuck(cls=None, timeout=None):
         joining.set()
         await asyncio.Event().wait()
 

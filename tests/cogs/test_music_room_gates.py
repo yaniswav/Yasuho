@@ -629,7 +629,7 @@ async def test_starting_a_fresh_session_stays_open():
     home = _Channel(1)
     connected = {}
 
-    async def connect(cls=None):
+    async def connect(cls=None, timeout=None):
         connected["player"] = _Player(voice_channel=room)
         return connected["player"]
 
