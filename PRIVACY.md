@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: December 23, 2026_
+_Last updated: December 24, 2026_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -73,8 +73,8 @@ server's managers can see which rating each ticket got. The ticket statistics
 show averages and counts, never the comment. If the server has a staff-only
 ticket log channel, the bot also posts the rating and your comment there, like
 the transcript: that copy lives in that Discord channel, under that server's
-control, and `?mydata deleteprofile` cannot erase it. What the bot stores is
-included in your data export, and `?mydata deleteprofile` erases it (the
+control, and `/mydata deleteprofile` cannot erase it. What the bot stores is
+included in your data export, and `/mydata deleteprofile` erases it (the
 ticket's own record, kept by the server, stays). The ticket statistics and their
 CSV export (the last 30 days, or up to 365 days with Yasuho+) list tickets by
 number with their times, the claiming staff member's ID and the rating - never
@@ -199,7 +199,7 @@ No server ID, no server name, no user ID.
 
 - We do not store your conversations. The bot reads message text only where
   it is needed: commands addressed to it (a slash command, or a message that
-  mentions the bot) and moderation. Moderation means the mod log, which, when a
+  starts with its prefix or mentions the bot) and moderation. Moderation means the mod log, which, when a
   server enables it, copies the text of edited and deleted messages into the
   log channel that server chose - only if that channel is staff-only - and the
   moderator-only snipe command, which keeps the last deleted message of a
@@ -326,6 +326,10 @@ the commands below; for anything else, write to azellaxmc@gmail.com. We answer
 within one month. If you think your rights are not respected, you can lodge a
 complaint with the French data protection authority, the CNIL
 (https://www.cnil.fr).
+
+The commands are written here in their slash form. Most of them can also be typed
+in a channel with the prefix `y!`, or the one your server chose:
+`y!mydata export`, or `y!profile presence off` to stop presence collection.
 
 - `/mydata export` - receive a complete machine-readable export of everything
   the bot holds about you (rate-limited to once per hour). Also available from
