@@ -32,6 +32,7 @@ pool is a dispatching fake.
 """
 
 import ast
+import json
 import os
 import re
 
@@ -403,7 +404,7 @@ async def test_a_clean_estate_still_proves_the_sweep_ran():
     """The whole point: an empty report must carry its own coverage numbers."""
     pool = DispatchPool(
         muterole=[{"guild_id": 1, "role_id": 10}],
-        autorole=[{"guild_id": 1, "role_id": 11}],
+        autorole=[{"guild_id": 1, "role_id": 11, "more": None}],
     )
     guild = FakeGuild(1, "Nice Place", roles=[FakeRole(10, "Muted"), FakeRole(11, "Member")])
     result = await ra.run_audit(FakeBot(pool, [guild]))
@@ -421,9 +422,23 @@ async def test_a_clean_estate_still_proves_the_sweep_ran():
     assert "Nothing flagged: every audited setting is safe to hand out." in text
 
 
+async def test_every_auto_role_of_the_list_is_examined():
+    """The paused ones too: they are given again as soon as Yasuho+ is back."""
+    stored = [str(role_id) for role_id in range(11, 21)]
+    pool = DispatchPool(
+        autorole=[{"guild_id": 1, "role_id": 10, "more": json.dumps(stored)}]
+    )
+    roles = [FakeRole(role_id, "Member") for role_id in range(10, 20)]
+    roles.append(FakeRole(20, "Last", permissions=perms(ban_members=True)))
+    result = await ra.run_audit(FakeBot(pool, [FakeGuild(1, roles=roles)]))
+
+    assert result.settings_examined == 11
+    assert "Last (20) carries ban_members" in ra.render_report(result)
+
+
 async def test_an_exploited_guild_is_named_with_its_role_and_permission():
     pool = DispatchPool(
-        autorole=[{"guild_id": 7, "role_id": 42}],
+        autorole=[{"guild_id": 7, "role_id": 42, "more": None}],
         guild_settings=[
             {"guild_id": 7, "verify_role": "43", "twitch_role": None}
         ],
@@ -475,7 +490,7 @@ async def test_the_report_prints_each_tier_where_that_tier_belongs():
     """
     pool = DispatchPool(
         muterole=[{"guild_id": 7, "role_id": 41}],
-        autorole=[{"guild_id": 7, "role_id": 42}],
+        autorole=[{"guild_id": 7, "role_id": 42, "more": None}],
         level_rewards=[{"guild_id": 7, "level": 10, "role_id": 44}],
     )
     mask = perms(add_reactions=True)
@@ -509,7 +524,7 @@ async def test_a_guild_block_is_headed_by_its_WORST_tier_and_sorts_on_it():
     quiet ones, where the owner stops reading.
     """
     pool = DispatchPool(
-        autorole=[{"guild_id": 7, "role_id": 42}, {"guild_id": 8, "role_id": 52}],
+        autorole=[{"guild_id": 7, "role_id": 42, "more": None}, {"guild_id": 8, "role_id": 52, "more": None}],
         level_rewards=[{"guild_id": 7, "level": 10, "role_id": 44}],
     )
     bad = FakeGuild(
@@ -547,7 +562,7 @@ async def test_an_unavailable_role_cache_is_unknown_never_clean():
     """Silence must not read as safety: the settings are counted as UNEXAMINED."""
     pool = DispatchPool(
         muterole=[{"guild_id": 1, "role_id": 10}],
-        autorole=[{"guild_id": 1, "role_id": 11}],
+        autorole=[{"guild_id": 1, "role_id": 11, "more": None}],
     )
     guild = FakeGuild(1, "Dark", unavailable=True)
     result = await ra.run_audit(FakeBot(pool, [guild]))
@@ -566,7 +581,7 @@ async def test_an_unavailable_role_cache_is_unknown_never_clean():
 
 async def test_a_guild_with_no_cached_bot_member_is_judged_but_flagged_unknown():
     """Permissions are still knowable; only grantability is not - say so."""
-    pool = DispatchPool(autorole=[{"guild_id": 1, "role_id": 10}])
+    pool = DispatchPool(autorole=[{"guild_id": 1, "role_id": 10, "more": None}])
     guild = FakeGuild(1, roles=[FakeRole(10, "Member")], has_me=False)
     result = await ra.run_audit(FakeBot(pool, [guild]))
     assert result.settings_examined == 1
@@ -624,7 +639,7 @@ async def test_the_books_close_every_found_setting_is_accounted_for():
             {"guild_id": 2, "role_id": 20},   # unexamined (dark guild)
             {"guild_id": 99, "role_id": 30},  # orphan (not in this bot's guilds)
         ],
-        autorole=[{"guild_id": 1, "role_id": 11}],  # examined
+        autorole=[{"guild_id": 1, "role_id": 11, "more": None}],  # examined
         level_rewards=[{"guild_id": 2, "level": 3, "role_id": 21}],  # unexamined
     )
     guilds = [
@@ -645,7 +660,7 @@ async def test_the_books_close_every_found_setting_is_accounted_for():
 
 async def test_rows_for_guilds_the_bot_left_are_counted_not_judged():
     pool = DispatchPool(
-        autorole=[{"guild_id": 1, "role_id": 10}, {"guild_id": 999, "role_id": 10}]
+        autorole=[{"guild_id": 1, "role_id": 10, "more": None}, {"guild_id": 999, "role_id": 10, "more": None}]
     )
     guild = FakeGuild(1, roles=[FakeRole(10, "Member")])
     result = await ra.run_audit(FakeBot(pool, [guild]))
@@ -708,7 +723,7 @@ AUDIT_QUERIES = {
 # dict-based fake never notices.
 HANDLER_KEYS = {
     "muterole": {"guild_id", "role_id"},
-    "autorole": {"guild_id", "role_id"},
+    "autorole": {"guild_id", "role_id", "more"},
     "guild_settings": {"guild_id", "verify_role", "twitch_role"},
     "level_rewards": {"guild_id", "level", "role_id"},
     "level_config": {"guild_id", "season_champion_role_id"},
@@ -784,8 +799,11 @@ def test_each_query_returns_exactly_the_names_its_row_handler_indexes(table):
 @pytest.mark.parametrize("table", sorted(AUDIT_QUERIES))
 def test_every_column_the_audit_reads_exists_in_the_schema(table):
     """A column renamed in schema.sql would blind its surface, silently."""
+    query = AUDIT_QUERIES[table]
     declared = _ddl_columns(table)
-    for name, expr in _projection(AUDIT_QUERIES[table]).items():
+    if "JOIN guild_settings" in query:
+        declared |= _ddl_columns("guild_settings")
+    for name, expr in _projection(query).items():
         # "settings->'twitch'->>'role_id'" reads the settings COLUMN.
         root = expr.split("->")[0].strip()
         assert root in declared, (table, name, root, sorted(declared))
@@ -859,7 +877,7 @@ async def test_rows_for_guilds_not_in_the_cache_stamp_the_sweep_incomplete():
     clean bill of health.
     """
     pool = DispatchPool(
-        autorole=[{"guild_id": 1, "role_id": 10}, {"guild_id": 999, "role_id": 11}]
+        autorole=[{"guild_id": 1, "role_id": 10, "more": None}, {"guild_id": 999, "role_id": 11, "more": None}]
     )
     guild = FakeGuild(1, "Lit", roles=[FakeRole(10, "Member")])
     result = await ra.run_audit(FakeBot(pool, [guild]))

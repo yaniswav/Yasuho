@@ -64,7 +64,7 @@ class FlaggedPool:
 
     async def fetch(self, query):
         if "FROM autorole" in query:
-            return [{"guild_id": 1, "role_id": 42}]
+            return [{"guild_id": 1, "role_id": 42, "more": None}]
         return []
 
 

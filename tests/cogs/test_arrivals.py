@@ -41,6 +41,23 @@ class _Pool:
         self.blob[key] = json.loads(value)
 
 
+class _Role:
+    """A role the bot can give: it sorts below anything."""
+
+    name = "Member"
+    managed = False
+    permissions = discord.Permissions.none()
+
+    def __init__(self, role_id):
+        self.id = role_id
+
+    def is_default(self):
+        return False
+
+    def __lt__(self, _other):
+        return True
+
+
 class _Guild:
     def __init__(self, guild_id=GID, name="Hub"):
         self.id = guild_id
@@ -50,6 +67,9 @@ class _Guild:
         self.members = {}
         self.posted = []
         self.channel = types.SimpleNamespace(send=self._post)
+        self.me = types.SimpleNamespace(
+            top_role=1, guild_permissions=discord.Permissions(manage_roles=True)
+        )
 
     async def _post(self, content=None, **_kwargs):
         self.posted.append(content)
@@ -61,9 +81,7 @@ class _Guild:
         return self.members.get(member_id)
 
     def get_role(self, role_id):
-        return types.SimpleNamespace(
-            id=role_id, name="Member", permissions=discord.Permissions.none()
-        )
+        return _Role(role_id)
 
 
 class _Member:
@@ -192,7 +210,7 @@ async def test_the_auto_role_is_given_all_through_a_burst():
     cog = _cog({"welcome": GREETING, "welcome_burst_pause": True, **ON})
     autorole = object.__new__(events.Events)
     autorole.bot = types.SimpleNamespace(
-        db_pool=cog.bot.db_pool, blacklist=set(), autoroles={GID: 99}, muteroles={}
+        db_pool=cog.bot.db_pool, blacklist=set(), autoroles={GID: (99,)}, muteroles={}
     )
     crowd = _crowd(guild, 20)
     for member in crowd:

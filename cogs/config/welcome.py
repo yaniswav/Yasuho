@@ -1329,7 +1329,7 @@ class Welcome(PanelStore, commands.Cog):
             title=_("Pause during a burst of joins"),
             description=_(
                 "When on, no welcome message is posted while {count} or more members "
-                "join within {seconds} seconds. The auto-role is not affected, and the "
+                "join within {seconds} seconds. The auto-roles are not affected, and the "
                 "welcome DM always stops during a burst."
             ).format(count=arrivals.BURST_SIZE, seconds=arrivals.BURST_SECONDS),
             colour=random_colour(),

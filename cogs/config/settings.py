@@ -4,8 +4,16 @@ import discord
 from discord.ext import commands
 
 from cogs.config import config_transfer
-from cogs.system.events import autorole_skips_bots
-from tools import db, modchecks, role_audit, settings
+from cogs.system.events import autorole_skips_bots, can_give_autorole
+from tools import (
+    autoroles,
+    db,
+    modchecks,
+    premium,
+    premium_upsell,
+    role_audit,
+    settings,
+)
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.interactions import defer, notify_failure, refresh_layout, reply
@@ -26,7 +34,7 @@ GUIDANCE = {
         "server."
     ),
     "autorole": N_(
-        "Use `/autorole set <role>` to choose the role new members receive on "
+        "Use `/autorole add <role>` to choose the roles new members receive on "
         "join."
     ),
     "automod": N_(
@@ -106,10 +114,10 @@ class ConfigSelect(discord.ui.Select):
                 description=_("Change the command prefix"),
             ),
             discord.SelectOption(
-                label=_("Auto-role"),
+                label=_("Auto-roles"),
                 value="autorole",
                 emoji="🎭",
-                description=_("Role granted to new members"),
+                description=_("Roles granted to new members"),
             ),
             discord.SelectOption(
                 label=_("AutoMod"),
@@ -171,10 +179,15 @@ class ConfigPanel(AuthorLayoutView):
         state = self.state
         container = discord.ui.Container(accent_colour=random_colour())
 
-        role_id = state["autorole"]
-        autorole_value = (
-            f"🟢 <@&{role_id}>" if role_id else "🔴 " + _("Not set up")
-        )
+        role_ids = state["autorole"]
+        if role_ids:
+            autorole_value = "🟢 " + " ".join(f"<@&{r}>" for r in role_ids)
+            if state["autorole_paused"]:
+                autorole_value += " · " + _("{n} paused").format(
+                    n=state["autorole_paused"]
+                )
+        else:
+            autorole_value = "🔴 " + _("Not set up")
 
         starboard = state["starboard"]
         if starboard is _UNKNOWN:
@@ -223,7 +236,7 @@ class ConfigPanel(AuthorLayoutView):
                 label=_("Leveling"), value=_onoff(state["leveling"])
             ),
             "**🎭 {label}:** {value}".format(
-                label=_("Auto-role"), value=autorole_value
+                label=_("Auto-roles"), value=autorole_value
             ),
             "**⭐ {label}:** {value}".format(
                 label=_("Starboard"), value=starboard_value
@@ -424,25 +437,22 @@ class Settings(commands.Cog):
     @commands.hybrid_group(aliases=["auto-role"])
     @commands.guild_only()
     async def autorole(self, ctx):
-        """Manage the auto-role: set, remove, or view it."""
+        """Manage the auto-roles, given to every new member."""
 
         if ctx.invoked_subcommand is None:
             await ctx.send_help(ctx.command)
 
-    @autorole.command(name="set")
-    @commands.cooldown(1.0, 5.0, commands.BucketType.user)
-    @commands.has_permissions(manage_guild=True)
-    @discord.app_commands.describe(role="The role to grant new members automatically.")
-    async def autorole_set(self, ctx, role: discord.Role):
-        """Assign an auto-role to your guild."""
+    @staticmethod
+    def _autorole_refusal(ctx, role):
+        """Why ``role`` may not become an auto-role, or None."""
 
         # An auto-role is a self-grant with extra steps: whatever lands here is
         # handed to EVERY member who joins, so manage_guild alone would let its
         # holder point it at any role below Yasuho and then rejoin (or invite an
         # alt) to collect it. Same helper the reaction-role / button-role
         # publishers use - the configurer must outrank the role AND Yasuho must
-        # be able to grant it at all, or on_member_join would 403 forever with
-        # nobody ever told.
+        # be able to grant it at all, or on_member_join would skip it forever
+        # with nobody ever told.
         err = modchecks.self_assignable_role_error(ctx.author, ctx.guild, role)
         # The grant (cogs/system/events.py) skips a role carrying one of these
         # permissions, so storing it would look like success and never apply.
@@ -453,84 +463,157 @@ class Settings(commands.Cog):
                 "That role carries powerful permissions, so I won't hand it out "
                 "automatically."
             )
+        return err
+
+    async def _change_autoroles(self, ctx, change):
+        """Store ``change(current ids)``; return the ids before and after.
+
+        A deleted role leaves the list on the way: it cannot be picked in
+        /autorole remove, so it would keep its place for ever.
+        """
+
+        def change_existing(current):
+            return change([r for r in current if ctx.guild.get_role(r) is not None])
+
+        # Under eager_cache_lock, for the reason spelled out in set_prefix - a
+        # lost REMOVAL is worse than a lost set: the guild would keep granting a
+        # role its row no longer names.
+        async with self.bot.eager_cache_lock:
+            before, after = await autoroles.update(
+                self.bot.db_pool, ctx.guild.id, change_existing
+            )
+            if after:
+                self.bot.autoroles[ctx.guild.id] = after
+            else:
+                self.bot.autoroles.pop(ctx.guild.id, None)
+        return before, after
+
+    async def _send_autoroles(self, ctx, role_ids, note=None):
+        """Show the auto-roles, the ones over the limit marked, under ``note``."""
+
+        limit = premium.resolve_guild_limits(self.bot, ctx.guild.id).max_autoroles
+        lines = []
+        for index, role_id in enumerate(role_ids):
+            line = f"<@&{role_id}>"
+            role = ctx.guild.get_role(role_id)
+            if role is None:
+                line = _("Deleted role") + f" (`{role_id}`)"
+            elif index >= limit:
+                line += " - " + _("paused (over the limit)")
+            elif not can_give_autorole(
+                role, ctx.guild
+            ) or role_audit.refuse_dangerous_role(
+                role, surface=role_audit.SURFACE_AUTOROLE, guild_id=ctx.guild.id
+            ):
+                line += " - " + _("I can't give this role")
+            lines.append(line)
+        embed = discord.Embed(
+            title=_("Auto-roles"), description=note, colour=random_colour()
+        )
+        embed.add_field(
+            name=_("New members receive"),
+            value="\n".join(lines) or _("No role"),
+            inline=False,
+        )
+        if role_ids:
+            skips = await autorole_skips_bots(self.bot.db_pool, ctx.guild.id)
+            embed.add_field(
+                name=_("Bots"),
+                value=_("Never receive them") if skips else _("Receive them too"),
+            )
+        await ctx.send(embed=embed)
+
+    @autorole.command(name="set")
+    @commands.cooldown(1.0, 5.0, commands.BucketType.user)
+    @commands.has_permissions(manage_guild=True)
+    @discord.app_commands.describe(role="The role to grant new members automatically.")
+    async def autorole_set(self, ctx, *, role: discord.Role):
+        """Give new members this role only, in place of all the others."""
+
+        err = self._autorole_refusal(ctx, role)
         if err:
             await ctx.send(err)
             return
 
-        # Under eager_cache_lock, for the reason spelled out in set_prefix.
-        async with self.bot.eager_cache_lock:
-            await db.upsert_guild_value(
-                self.bot.db_pool, "autorole", "role_id", ctx.guild.id, role.id
+        await ctx.defer()
+        before, after = await self._change_autoroles(ctx, lambda _current: [role.id])
+        dropped = [
+            f"<@&{r}>"
+            for r in before
+            if r != role.id and ctx.guild.get_role(r) is not None
+        ]
+        note = None
+        if dropped:
+            note = _("Removed: {roles}").format(roles=" ".join(dropped))
+        await self._send_autoroles(ctx, after, note)
+
+    @autorole.command(name="add")
+    @commands.cooldown(1.0, 5.0, commands.BucketType.user)
+    @commands.has_permissions(manage_guild=True)
+    @discord.app_commands.describe(role="The role to grant new members automatically.")
+    async def autorole_add(self, ctx, *, role: discord.Role):
+        """Add a role that every new member receives."""
+
+        err = self._autorole_refusal(ctx, role)
+        if err:
+            await ctx.send(err)
+            return
+
+        await ctx.defer()
+        limit = premium.resolve_guild_limits(self.bot, ctx.guild.id).max_autoroles
+
+        def add(current):
+            if role.id in current or len(current) >= limit:
+                return current
+            return [*current, role.id]
+
+        before, after = await self._change_autoroles(ctx, add)
+        if role.id not in after:
+            await premium_upsell.refuse_in_context(
+                self.bot,
+                ctx,
+                _("This server already has the maximum of {n} auto-roles.").format(
+                    n=limit
+                ),
+                limit_key="max_autoroles",
+                benefit=str(premium.GUILD_PREMIUM.max_autoroles),
             )
-            self.bot.autoroles[ctx.guild.id] = role.id
-        embed = discord.Embed(
-            title=_("Auto-role role"), colour=random_colour()
-        )
-        embed.add_field(
-            name=_("Auto-role has been set to:"), value=f"<@&{role.id}>"
-        )
-        await ctx.send(embed=embed)
+            return
+        note = _("This role is already in the list.") if role.id in before else None
+        await self._send_autoroles(ctx, after, note)
 
     @autorole.command(name="remove")
     @commands.cooldown(1.0, 5.0, commands.BucketType.user)
     @commands.has_permissions(manage_guild=True)
-    async def autorole_rm(self, ctx):
-        """Remove the auto-role from your guild."""
+    @discord.app_commands.describe(
+        role="The role to stop giving. Leave empty to remove them all."
+    )
+    # Not Optional[Role]: typed with the prefix, a misspelt role would then read
+    # as no role at all and remove them all.
+    async def autorole_rm(self, ctx, *, role: discord.Role = None):
+        """Stop giving a role to new members, or all of them."""
 
-        query = """DELETE FROM autorole WHERE guild_id = $1 ;"""
-
-        try:
-            # Under eager_cache_lock, for the reason spelled out in set_prefix -
-            # a lost REMOVAL is worse than a lost set: the guild would keep
-            # granting a role its row no longer names.
-            async with self.bot.eager_cache_lock:
-                await self.bot.db_pool.execute(query, ctx.guild.id)
-                self.bot.autoroles.pop(ctx.guild.id, None)
-            embed = discord.Embed(
-                title=_("Auto-role"), colour=random_colour()
-            )
-            embed.add_field(
-                name=_("Auto-role has been remove from the guild"), value="​"
-            )
-            await ctx.send(embed=embed)
-
-        except Exception:
-            log.exception("Failed to remove auto-role")
+        await ctx.defer()
+        before, after = await self._change_autoroles(
+            ctx,
+            lambda current: [] if role is None else [r for r in current if r != role.id],
+        )
+        if role is None:
+            note = _("New members no longer receive any role.") if before else None
+        elif role.id in before:
+            note = _("Removed: {roles}").format(roles=role.mention)
+        else:
+            note = _("This role is not in the list.")
+        await self._send_autoroles(ctx, after, note)
 
     @autorole.command(name="info", aliases=["current"])
     @commands.cooldown(1.0, 5.0, commands.BucketType.user)
     @commands.has_permissions(manage_guild=True)
     async def autorole_info(self, ctx):
-        """Show the auto-role for your guild."""
+        """Show the roles every new member receives."""
 
-        query = """
-
-            SELECT role_id FROM autorole
-            WHERE guild_id = $1;
-
-            """
-
-        role = await self.bot.db_pool.fetchval(query, ctx.guild.id)
-
-        if role is not None:
-
-            embed = discord.Embed(
-                title=_("Auto-role"), colour=random_colour()
-            )
-            embed.add_field(name=_("Current auto-role"), value=f"<@&{role}>")
-            skips = await autorole_skips_bots(self.bot.db_pool, ctx.guild.id)
-            embed.add_field(
-                name=_("Bots"),
-                value=_("Never receive it") if skips else _("Receive it too"),
-            )
-            await ctx.send(embed=embed)
-
-        else:
-            embed = discord.Embed(
-                title=_("Auto-role"), colour=random_colour()
-            )
-            embed.add_field(name=_("Current auto-role"), value="`None`")
-            await ctx.send(embed=embed)
+        role_ids = await autoroles.load_one(self.bot.db_pool, ctx.guild.id)
+        await self._send_autoroles(ctx, role_ids or ())
 
     # -- config panel ---------------------------------------------------
     async def _config_state(self, guild):
@@ -541,7 +624,10 @@ class Settings(commands.Cog):
         state = {}
 
         state["prefix"] = self.bot.prefixes.get(gid) or self.bot.default_prefix
-        state["autorole"] = self.bot.autoroles.get(gid)
+        role_ids = self.bot.autoroles.get(gid, ())
+        limit = premium.resolve_guild_limits(self.bot, gid).max_autoroles
+        state["autorole"] = role_ids[:limit]
+        state["autorole_paused"] = len(role_ids[limit:])
 
         try:
             # Read the authoritative in-memory answer from the Leveling cog, which

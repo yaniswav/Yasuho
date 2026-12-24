@@ -38,7 +38,7 @@ _REPO_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."
 
 _IMPORT_RE = re.compile(
     r"^\s*(?:import\s+tools\.premium_upsell\b"
-    r"|from\s+tools\s+import\s+(?:[\w, ]*,\s*)?premium_upsell\b)",
+    r"|from\s+tools\s+import\s+(?:\([\w,\s]*?|[\w, ]*,\s*)?\bpremium_upsell\b)",
     re.MULTILINE,
 )
 
@@ -82,6 +82,8 @@ _ALLOWED_IMPORTERS = {
     # V5d: configuration import / template apply and template save are Yasuho+,
     # refused at the command and again at the confirm click.
     "cogs/config/config_transfer.py",
+    "cogs/config/settings.py",
+    "cogs/config/welcome.py",
 }
 
 
@@ -121,6 +123,8 @@ def test_the_detector_actually_flags_an_extra_import_site():
         "    pass\n"
     )
     assert _IMPORT_RE.search(background_task_with_import) is not None
+    in_parentheses = "from tools import (\n    db,\n    premium_upsell,\n)\n"
+    assert _IMPORT_RE.search(in_parentheses) is not None
 
     background_task_without_import = (
         "from tools import db\n"

@@ -6,21 +6,31 @@ from discord.ext import commands, tasks
 
 from cogs.moderation import mute_perms
 from cogs.moderation.blacklist import BLACKLIST_JOIN_BAN_REASON
-from tools import botstats_growth, retention, role_audit, settings
+from tools import (
+    autoroles,
+    botstats_growth,
+    modchecks,
+    premium,
+    retention,
+    role_audit,
+    settings,
+)
 from tools.i18n import _
 
 log = logging.getLogger(__name__)
 
 status = cycle(["@Yasuho help", "https://yasuho.xyz"])
 
+# Discord's error code for a member who is not in the server any more.
+UNKNOWN_MEMBER = 10007
 
-# guild_settings key, written by the web dashboard: true = the auto-role is for
+# guild_settings key, written by the web dashboard: true = the auto-roles are for
 # people only. Absent, or anything but true, means bots receive it too.
 AUTOROLE_SKIP_BOTS_KEY = "autorole_skip_bots"
 
 
 async def autorole_skips_bots(pool, guild_id) -> bool:
-    """Whether this server keeps its auto-role from bots."""
+    """Whether this server keeps its auto-roles from bots."""
     return await settings.get_guild(pool, guild_id, AUTOROLE_SKIP_BOTS_KEY) is True
 
 
@@ -38,6 +48,18 @@ def _ban_can_succeed(member) -> bool:
     if member.id == guild.owner_id:
         return False
     return member.top_role < me.top_role
+
+
+def can_give_autorole(role, guild) -> bool:
+    """Whether Discord lets the bot give ``role`` in ``guild``.
+
+    A grant Discord would refuse is not tried: every refusal counts towards its
+    limit on invalid requests, which is for the whole bot.
+    """
+    return (
+        modchecks.bot_can_assign_role(role, guild)
+        and guild.me.guild_permissions.manage_roles
+    )
 
 
 class Events(commands.Cog):
@@ -95,17 +117,15 @@ class Events(commands.Cog):
             row = await self.bot.db_pool.fetchrow(
                 "SELECT "
                 "(SELECT prefix FROM prefixes WHERE guild_id = $1) AS prefix, "
-                "(SELECT role_id FROM autorole WHERE guild_id = $1) AS autorole, "
                 "(SELECT role_id FROM muterole WHERE guild_id = $1) AS muterole",
                 guild.id,
             )
-            for attr, column in (
-                ("prefixes", "prefix"),
-                ("autoroles", "autorole"),
-                ("muteroles", "muterole"),
+            for attr, value in (
+                ("prefixes", row["prefix"]),
+                ("autoroles", await autoroles.load_one(self.bot.db_pool, guild.id)),
+                ("muteroles", row["muterole"]),
             ):
                 cache = getattr(self.bot, attr)
-                value = row[column]
                 if value is None:
                     cache.pop(guild.id, None)
                 else:
@@ -164,9 +184,6 @@ class Events(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member):
-        guild_id = member.guild.id
-        pool = self.bot.db_pool
-
         # Verify if the member is blacklisted (cached in memory at startup).
         if member.id in self.bot.blacklist:
             # Once banned the user usually shares no guild with the bot, so
@@ -196,33 +213,25 @@ class Events(commands.Cog):
                         pass
             return
 
-        # Attribute a role to the member if the guild has autorole (cached).
-        role_id = self.bot.autoroles.get(guild_id)
-        if role_id:
-            role = member.guild.get_role(role_id)
-            if role and not role_audit.refuse_dangerous_role(
-                role, surface=role_audit.SURFACE_AUTOROLE, guild_id=guild_id
-            ):
-                skip = False
-                if member.bot:  # only a bot's join pays this read
-                    try:
-                        skip = await autorole_skips_bots(pool, guild_id)
-                    except Exception:
-                        # Unreadable counts as the default, and must not cost the
-                        # re-mute below.
-                        log.exception("Failed to read the auto-role bot setting")
-                if not skip:
-                    try:
-                        await member.add_roles(role)
-                    except discord.HTTPException:
-                        pass
+        # The mute first: giving several roles takes a moment, and a muted member
+        # who left to escape it must not talk meanwhile.
+        try:
+            await self._remute(member)
+        except Exception:
+            # Must not cost the member the auto-roles below.
+            log.exception("Failed to check for a mute on rejoin")
+        await self._give_autoroles(member)
 
-        # Re-apply the mute role to evaders who left while muted and rejoined.
-        # The eager cache is consulted FIRST, exactly like the autorole above: a
-        # guild with no mute role can never re-mute anyone, so its joins have no
-        # reason to pay a round trip to mutedmembers. Most guilds never configure
-        # one, and joins arrive in bursts (a raid, a bot re-invite), so this is
-        # the difference between a query per join and none at all.
+    async def _remute(self, member):
+        """Re-apply the mute role to evaders who left while muted and rejoined.
+
+        The eager cache is consulted FIRST, exactly like the auto-roles: a guild
+        with no mute role can never re-mute anyone, so its joins have no reason
+        to pay a round trip to mutedmembers. Most guilds never configure one, and
+        joins arrive in bursts (a raid, a bot re-invite), so this is the
+        difference between a query per join and none at all.
+        """
+        guild_id = member.guild.id
         mute_role_id = self.bot.muteroles.get(guild_id)
         if not mute_role_id:
             return
@@ -234,7 +243,7 @@ class Events(commands.Cog):
         ):
             return
 
-        muted = await pool.fetchval(
+        muted = await self.bot.db_pool.fetchval(
             "SELECT member_id FROM mutedmembers WHERE mguild_id = $1 AND member_id = $2;",
             guild_id,
             member.id,
@@ -246,6 +255,43 @@ class Events(commands.Cog):
                 )
             except discord.HTTPException:
                 log.exception("Failed to re-apply mute")
+
+    async def _give_autoroles(self, member):
+        """Give a new member the server's auto-roles, up to its limit."""
+        guild = member.guild
+        stored = self.bot.autoroles.get(guild.id)
+        if not stored:
+            return
+        if member.bot:  # only a bot's join pays this read
+            try:
+                if await autorole_skips_bots(self.bot.db_pool, guild.id):
+                    return
+            except Exception:
+                # Unreadable counts as the default.
+                log.exception("Failed to read the auto-role bot setting")
+        limit = premium.resolve_guild_limits(self.bot, guild.id).max_autoroles
+        # One call per role: add_roles(*roles) stops at the first refusal, and
+        # atomic=False rewrites the whole role list from the cache, which could
+        # take back a role another bot has just given.
+        for role_id in stored[:limit]:
+            # Checked right before each grant: the ones before it may have waited.
+            role = guild.get_role(role_id)
+            if (
+                role is None
+                or not can_give_autorole(role, guild)
+                or role_audit.refuse_dangerous_role(
+                    role, surface=role_audit.SURFACE_AUTOROLE, guild_id=guild.id
+                )
+            ):
+                continue
+            try:
+                await member.add_roles(role)
+            except discord.HTTPException as exc:
+                if exc.code == UNKNOWN_MEMBER:  # already gone
+                    return
+            except Exception:
+                # A dropped connection must not cost the member the next ones.
+                log.exception("Failed to give an auto-role")
 
     @commands.Cog.listener()
     async def on_guild_channel_create(self, channel):

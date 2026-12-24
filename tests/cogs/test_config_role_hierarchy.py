@@ -4,7 +4,7 @@ Four config commands used to accept ANY role and store it, gated only by a
 permission that says nothing about the caller's own position:
 
 * ``/verify setup``      (manage_roles) - one click on a public button grants it.
-* ``/autorole set``      (manage_guild) - every joining member receives it.
+* ``/autorole set`` and ``add`` (manage_guild) - every joining member receives it.
 * ``/levelconfig rewards add`` (manage_guild) - handed out on reaching a level.
 * the Twitch panel's Live role select (manage_guild) - handed out on going live.
 
@@ -100,6 +100,9 @@ class FakeCtx:
         self.interaction = None
         self.sends = []
 
+    async def defer(self):
+        pass
+
     async def send(self, *args, **kwargs):
         self.sends.append((args, kwargs))
 
@@ -192,7 +195,7 @@ async def test_autorole_set_refuses_a_role_at_or_above_the_configurer(fake_pool)
     cog = settings_cog.Settings(bot)
 
     await settings_cog.Settings.autorole_set.callback(
-        cog, ctx, FakeRole(888, position=30)
+        cog, ctx, role=FakeRole(888, position=30)
     )
 
     assert fake_pool.calls == []
@@ -206,7 +209,7 @@ async def test_autorole_set_refuses_a_managed_role(fake_pool):
     bot = _AutoBot(fake_pool)
 
     await settings_cog.Settings.autorole_set.callback(
-        settings_cog.Settings(bot), ctx, FakeRole(888, position=5, managed=True)
+        settings_cog.Settings(bot), ctx, role=FakeRole(888, position=5, managed=True)
     )
 
     assert fake_pool.calls == []
@@ -220,11 +223,11 @@ async def test_autorole_set_allows_a_role_below_both(fake_pool):
     bot = _AutoBot(fake_pool)
 
     await settings_cog.Settings.autorole_set.callback(
-        settings_cog.Settings(bot), ctx, FakeRole(888, position=5)
+        settings_cog.Settings(bot), ctx, role=FakeRole(888, position=5)
     )
 
     assert fake_pool.calls, "the row was upserted"
-    assert bot.autoroles == {100: 888}
+    assert bot.autoroles == {100: (888,)}
 
 
 async def test_autorole_set_refuses_a_role_the_join_grant_would_skip(fake_pool):
@@ -237,7 +240,7 @@ async def test_autorole_set_refuses_a_role_the_join_grant_would_skip(fake_pool):
     role.permissions = discord.Permissions(kick_members=True)
 
     await settings_cog.Settings.autorole_set.callback(
-        settings_cog.Settings(bot), ctx, role
+        settings_cog.Settings(bot), ctx, role=role
     )
 
     assert fake_pool.calls == [], "nothing may be stored"
@@ -251,10 +254,10 @@ async def test_autorole_set_allows_the_owner_any_role_under_the_bot(fake_pool):
     bot = _AutoBot(fake_pool)
 
     await settings_cog.Settings.autorole_set.callback(
-        settings_cog.Settings(bot), ctx, FakeRole(888, position=40)
+        settings_cog.Settings(bot), ctx, role=FakeRole(888, position=40)
     )
 
-    assert bot.autoroles == {100: 888}
+    assert bot.autoroles == {100: (888,)}
 
 
 # ---------------------------------------------------------------------------

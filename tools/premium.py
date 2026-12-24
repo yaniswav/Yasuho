@@ -258,6 +258,8 @@ FREE_MAX_STARBOARDS = 1
 FREE_MAX_TEMP_ROLES = 5
 # YouTube upload alerts (cogs/config/youtube): followed channels per server.
 FREE_MAX_YOUTUBE_FOLLOWS = 3
+# Auto-roles (tools/autoroles): roles given to every member who joins.
+FREE_MAX_AUTOROLES = 3
 # Ticket statistics (cogs/config/tickets/stats): the window /ticket stats may read,
 # and the CSV export of the per-ticket rows. Ratings themselves stay free.
 FREE_TICKET_STATS_DAYS = 30
@@ -320,6 +322,7 @@ GUILD_CEILINGS = {
     "max_starboards": 10,
     "max_temp_roles": 500,
     "max_youtube_follows": 50,
+    "max_autoroles": 25,
     "ticket_stats_days": 365,
     "max_config_templates": 25,
     "max_airing_roles": 100,
@@ -367,6 +370,7 @@ class GuildLimits:
     max_starboards: int
     max_temp_roles: int
     max_youtube_follows: int
+    max_autoroles: int
     ticket_stats_days: int
     ticket_stats_export: bool
     config_import: bool
@@ -430,6 +434,7 @@ GUILD_FREE = GuildLimits(
     max_starboards=FREE_MAX_STARBOARDS,
     max_temp_roles=FREE_MAX_TEMP_ROLES,
     max_youtube_follows=FREE_MAX_YOUTUBE_FOLLOWS,
+    max_autoroles=FREE_MAX_AUTOROLES,
     ticket_stats_days=FREE_TICKET_STATS_DAYS,
     ticket_stats_export=FREE_TICKET_STATS_EXPORT,
     config_import=FREE_CONFIG_IMPORT,
@@ -472,6 +477,7 @@ GUILD_PREMIUM = GuildLimits(
     max_starboards=5,
     max_temp_roles=100,
     max_youtube_follows=25,
+    max_autoroles=10,
     ticket_stats_days=365,
     ticket_stats_export=True,
     config_import=True,

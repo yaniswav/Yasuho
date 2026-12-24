@@ -35,6 +35,9 @@ class _Guild:
     def __init__(self, guild_id, roles=None):
         self.id = guild_id
         self._roles = roles or {}
+        self.me = types.SimpleNamespace(
+            top_role=1, guild_permissions=discord.Permissions(manage_roles=True)
+        )
 
     def get_role(self, role_id):
         return self._roles.get(role_id)
@@ -120,13 +123,13 @@ async def test_join_with_a_mute_role_leaves_an_unmuted_member_alone():
 
 
 async def test_the_autorole_still_lands_when_the_mute_path_short_circuits():
-    """The early return must not swallow the autorole applied before it."""
-    autorole = object()
+    """The early return must not swallow the auto-roles given after it."""
+    autorole = _SafeRole()
     pool = _Pool(muted_member_id=7)
     guild = _Guild(42, roles={5: autorole})
     member = _Member(guild)
 
-    await _cog(pool, autoroles={42: 5}).on_member_join(member)
+    await _cog(pool, autoroles={42: (5,)}).on_member_join(member)
 
     assert [applied for applied, _reason in member.added_roles] == [autorole]
     assert pool.fetchvals == []
@@ -136,7 +139,21 @@ async def test_the_autorole_still_lands_when_the_mute_path_short_circuits():
 # Defence in depth: a dashboard-pointed role carrying a dangerous permission
 # must never be applied, by either join-time path.
 # ---------------------------------------------------------------------------
-class _DangerousRole:
+class _SafeRole:
+    """A role the bot can give: it sorts below anything."""
+
+    id = 5
+    managed = False
+    permissions = discord.Permissions.none()
+
+    def is_default(self):
+        return False
+
+    def __lt__(self, _other):
+        return True
+
+
+class _DangerousRole(_SafeRole):
     def __init__(self, role_id):
         self.id = role_id
         self.permissions = discord.Permissions(manage_guild=True)
@@ -148,7 +165,7 @@ async def test_dangerous_autorole_is_never_applied():
     guild = _Guild(42, roles={5: role})
     member = _Member(guild)
 
-    await _cog(pool, autoroles={42: 5}).on_member_join(member)
+    await _cog(pool, autoroles={42: (5,)}).on_member_join(member)
 
     assert member.added_roles == []
 

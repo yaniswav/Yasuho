@@ -132,7 +132,7 @@ import os
 import asyncpg
 from discord.ext import commands, tasks
 
-from tools import settings
+from tools import autoroles, settings
 from tools.config_loader import config_loader
 
 log = logging.getLogger(__name__)
@@ -252,11 +252,11 @@ def _eager_cache_lock(bot):
     return lock if lock is not None else contextlib.nullcontext()
 
 
-async def _refresh_eager_entry(bot, attr, query, gid):
-    """Re-read one guild's row and set/pop it in the eager map named ``attr``.
+async def _refresh_eager_entry(bot, attr, read, gid):
+    """Set or pop one guild in the eager map ``attr`` from ``read(pool, gid)``.
 
     The single body behind the three eager invalidators below, which differ only
-    in map, table and column. Under the lock throughout, and the map is resolved
+    in map and read. Under the lock throughout, and the map is resolved
     from the bot AFTER the fetch (never from a local captured before it), so a
     whole-map reload that ran while this was waiting or fetching cannot leave the
     write on a dict nobody reads any more.
@@ -264,39 +264,48 @@ async def _refresh_eager_entry(bot, attr, query, gid):
     if getattr(bot, attr, None) is None:
         return
     async with _eager_cache_lock(bot):
-        row = await bot.db_pool.fetchval(query, gid)
+        value = await read(bot.db_pool, gid)
         cache = getattr(bot, attr, None)
         if cache is None:  # defensive: the attribute cannot vanish in practice
             return
-        if row is not None:
-            cache[gid] = row
+        if value is not None:
+            cache[gid] = value
         else:
             cache.pop(gid, None)
+
+
+def _scalar(query):
+    """A ``read`` for a map whose value is one column."""
+    return lambda pool, gid: pool.fetchval(query, gid)
 
 
 async def _invalidate_prefix(bot, gid):
     """Mirror ``cogs/config/settings.py``: set ``bot.prefixes[gid]`` or pop it."""
     await _refresh_eager_entry(
-        bot, "prefixes", "SELECT prefix FROM prefixes WHERE guild_id = $1", gid
+        bot,
+        "prefixes",
+        _scalar("SELECT prefix FROM prefixes WHERE guild_id = $1"),
+        gid,
     )
 
 
 async def _invalidate_autorole(bot, gid):
-    """Mirror ``settings.py`` autorole set/remove: ``bot.autoroles[gid]`` / pop.
+    """Mirror the ``/autorole`` commands: ``bot.autoroles[gid]`` / pop.
 
     The settings blob goes too: the dashboard saves the ``autorole_skip_bots`` key
     (``cogs/system/events.py``) with the role, and it is served from that LRU.
     """
     settings.invalidate_guild(gid)
-    await _refresh_eager_entry(
-        bot, "autoroles", "SELECT role_id FROM autorole WHERE guild_id = $1", gid
-    )
+    await _refresh_eager_entry(bot, "autoroles", autoroles.load_one, gid)
 
 
 async def _invalidate_muterole(bot, gid):
     """Mirror ``moderation.py`` mute-role handling: ``bot.muteroles[gid]`` / pop."""
     await _refresh_eager_entry(
-        bot, "muteroles", "SELECT role_id FROM muterole WHERE guild_id = $1", gid
+        bot,
+        "muteroles",
+        _scalar("SELECT role_id FROM muterole WHERE guild_id = $1"),
+        gid,
     )
 
 

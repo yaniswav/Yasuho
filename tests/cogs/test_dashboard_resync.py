@@ -57,7 +57,7 @@ class ResyncPool:
 
     Two-column reads come back as tuples and single-column reads as mappings,
     which is what asyncpg Records support and what the callers rely on
-    (``dict(rows)`` for the prefix/autorole/muterole maps, ``row["member_id"]``
+    (``dict(rows)`` for the prefix/muterole maps, ``row["member_id"]``
     for the blacklist).
     """
 
@@ -80,7 +80,10 @@ class ResyncPool:
         if "FROM blbot" in query:
             return [{"member_id": uid} for uid in sorted(self.blacklist)]
         if "FROM autorole" in query:
-            return [(gid, role) for gid, role in self.autoroles.items()]
+            return [
+                {"guild_id": gid, "role_id": role, "more": None}
+                for gid, role in self.autoroles.items()
+            ]
         if "FROM muterole" in query:
             return [(gid, role) for gid, role in self.muteroles.items()]
         if "FROM guild_settings" in query and "leveling_enabled" in query:
@@ -260,14 +263,14 @@ async def test_resync_reloads_the_eager_maps_from_the_database():
     pool.blacklist = {900}
     bot = FakeBot(pool)
     bot.prefixes = {100: "$", 200: "%"}  # pre-gap memory: stale + deleted
-    bot.autoroles = {100: 99}
+    bot.autoroles = {100: (99,)}
     bot.muteroles = {}
     bot.blacklist = set()
 
     await dashboard_sync.resync_all(bot)
 
     assert bot.prefixes == {100: "!!", 300: "?"}
-    assert bot.autoroles == {100: 11}
+    assert bot.autoroles == {100: (11,)}
     assert bot.muteroles == {100: 22}
     assert bot.blacklist == {900}
 

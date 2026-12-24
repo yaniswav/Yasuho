@@ -218,7 +218,8 @@ pass through this queue. They are every role Yasuho grants ON HER OWN from a
 stored setting, and the list is meant to be exhaustive - a new such setting
 belongs in it:
 
-* ``autorole`` - Discord guard ``/autorole set`` (``cogs/config/settings.py``);
+* ``autorole`` and ``guild_settings.autorole_more`` - Discord guard ``/autorole set``
+  and ``/autorole add`` (``cogs/config/settings.py``);
 * ``verify_role`` - Discord guard ``/verify setup`` (``cogs/config/verification.py``);
 * the leveling role rewards - Discord guard ``/levelconfig rewards add`` (body in
   ``cogs/community/leveling/level_rewards.py``, NOT a ``/levelrole`` command);

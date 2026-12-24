@@ -14,6 +14,7 @@ import sonolink
 from discord.ext import commands
 
 from cogs.system import suggestions
+from tools import autoroles as autorole_store
 from tools import backup, fixups, i18n, music_state, premium, tree_sync
 from tools.config_loader import config_loader
 from tools.http import TIMEOUT
@@ -406,16 +407,14 @@ class Yasuho(commands.Bot):
                 "SELECT guild_id, prefix FROM prefixes;"
             )
             blacklist = await self.db_pool.fetch("SELECT member_id FROM blbot;")
-            autoroles = await self.db_pool.fetch(
-                "SELECT guild_id, role_id FROM autorole;"
-            )
+            autoroles = await autorole_store.load_all(self.db_pool)
             muteroles = await self.db_pool.fetch(
                 "SELECT guild_id, role_id FROM muterole;"
             )
 
             self.prefixes = dict(prefixes)
             self.blacklist = {r["member_id"] for r in blacklist}
-            self.autoroles = dict(autoroles)
+            self.autoroles = autoroles
             self.muteroles = dict(muteroles)
 
     async def _load_premium_cache(self) -> None:

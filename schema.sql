@@ -15,8 +15,9 @@ CREATE TABLE IF NOT EXISTS prefixes (
     prefix   TEXT NOT NULL
 );
 
--- Per-guild auto-role granted to members on join.
--- settings.py (set/remove/info), events.py (on_member_join)
+-- Per-guild auto-role granted to members on join: the first one. The others are
+-- the list guild_settings.settings->'autorole_more' (tools/autoroles.py).
+-- settings.py (set/add/remove/info), events.py (on_member_join)
 CREATE TABLE IF NOT EXISTS autorole (
     guild_id BIGINT PRIMARY KEY,
     role_id  BIGINT NOT NULL

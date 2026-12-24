@@ -300,6 +300,7 @@ EXCLUDED_GUILD_FIELDS = {
     "anilist_feed_filters": "binary capability refused at the command; a lapsed server's filters are ignored at delivery; LIMIT-REACHED is its measure",
     "max_watchalongs": "FREE is 0 (a capability gate, no 80%-of-free reading); LIMIT-REACHED is its measure",
     "max_youtube_follows": "followed channels live in a small per-guild table; LIMIT-REACHED is its measure",
+    "max_autoroles": "roles live in the autorole row and the guild_settings blob, not a countable table; LIMIT-REACHED is its measure",
     "max_temp_roles": "short-lived rows swept at expiry, a point-in-time count says little; LIMIT-REACHED is its measure",
 }
 EXCLUDED_USER_FIELDS = {}

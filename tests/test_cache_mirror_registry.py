@@ -150,7 +150,7 @@ REGISTRY = (
         RELOAD,
         REBUILD,
         "Same family as prefixes: on_member_join reads it synchronously and an "
-        "absent key means 'this guild has no autorole'.",
+        "absent key means 'this guild has no auto-role'.",
     ),
     _mirror(
         BOT,
@@ -699,7 +699,10 @@ class MirrorPool:
         if "FROM blbot" in query:
             return [{"member_id": uid} for uid in sorted(self.blacklist)]
         if "FROM autorole" in query:
-            return list(self.autoroles.items())
+            return [
+                {"guild_id": gid, "role_id": role_id, "more": None}
+                for gid, role_id in self.autoroles.items()
+            ]
         if "FROM muterole" in query:
             return list(self.muteroles.items())
         if "FROM level_config" in query:
@@ -722,9 +725,11 @@ class MirrorPool:
             gid = args[0]
             return {
                 "prefix": self.prefixes.get(gid),
-                "autorole": self.autoroles.get(gid),
                 "muterole": self.muteroles.get(gid),
             }
+        if "FROM autorole" in query:
+            role_id = self.autoroles.get(args[0])
+            return None if role_id is None else {"role_id": role_id, "more": None}
         if "FROM level_config" in query:
             return None  # no row: refresh_guild_config falls back to the blob
         raise AssertionError("unexpected fetchrow: {!r}".format(query))

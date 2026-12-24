@@ -54,8 +54,6 @@ class SyncPool:
         gid = args[0]
         if "FROM prefixes" in query:
             return self.prefixes.get(gid)
-        if "FROM autorole" in query:
-            return self.autorole.get(gid)
         if "FROM muterole" in query:
             return self.muterole.get(gid)
         raise AssertionError(f"unexpected fetchval: {query!r}")  # pragma: no cover
@@ -63,6 +61,8 @@ class SyncPool:
     async def fetchrow(self, query, *args):
         self.calls.append(("fetchrow", query, args))
         gid = args[0]
+        if "FROM autorole" in query:
+            return self.autorole.get(gid)
         if "FROM starboard" in query:
             cfg = self.starboard.get(gid)
             if cfg is None:
@@ -311,12 +311,16 @@ async def test_dispatch_sets_cache_from_db_row(kind, cache_attr, pool_attr):
     pool = SyncPool()
     bot = FakeBot(pool)
     # DB has an authoritative value for guild 100.
-    getattr(pool, pool_attr)[100] = "yo!" if kind == "prefix" else 555
+    row, expected = {
+        "prefix": ("yo!", "yo!"),
+        "autorole": ({"role_id": 555, "more": '["556"]'}, (555, 556)),
+        "muterole": (555, 555),
+    }[kind]
+    getattr(pool, pool_attr)[100] = row
 
     handled = await dashboard_sync.dispatch(bot, _payload(kind, 100))
 
     assert handled == kind
-    expected = "yo!" if kind == "prefix" else 555
     assert getattr(bot, cache_attr)[100] == expected
 
 

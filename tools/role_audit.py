@@ -6,7 +6,8 @@ Six stored settings name a role Yasuho hands out on her own initiative, with no
 human in the loop at grant time:
 
 * ``muterole.role_id``        - applied by ``?mute`` and re-applied on rejoin;
-* ``autorole.role_id``        - applied to every member who joins;
+* ``autorole.role_id``        - applied to every member who joins, with the others
+  of ``guild_settings.autorole_more`` (tools/autoroles.py);
 * ``guild_settings.verify_role`` - applied on one click of a public button;
 * ``level_rewards.role_id``   - applied on reaching a level;
 * ``level_config.season_champion_role_id`` - applied at every season rollover;
@@ -69,6 +70,7 @@ from dataclasses import dataclass, field
 
 import discord
 
+from tools import autoroles
 from tools.formats import one_line
 from tools.i18n import _
 from tools.snowflake import coerce_id
@@ -522,7 +524,9 @@ def audit_guild(settings, facts_by_role_id, bot_top):
 # Bulk reads - five queries for the whole estate, never one per guild
 # ---------------------------------------------------------------------------
 _Q_MUTEROLE = "SELECT guild_id, role_id FROM muterole;"
-_Q_AUTOROLE = "SELECT guild_id, role_id FROM autorole;"
+# Every stored auto-role, the ones over the limit included: they would be given
+# as soon as the server has Yasuho+ again.
+_Q_AUTOROLE = autoroles.LOAD_ALL
 # verify_role and the Twitch Live role both live in guild_settings, so ONE scan
 # of that table serves both surfaces. ``->>`` yields SQL NULL for a missing key
 # AND for a JSON null, which is exactly how both are switched off (the /verify
@@ -613,11 +617,11 @@ async def load_settings(pool):
         _Q_MUTEROLE,
         lambda r: c.add(r["guild_id"], SURFACE_MUTEROLE, r["role_id"]),
     )
-    await read(
-        (SURFACE_AUTOROLE,),
-        _Q_AUTOROLE,
-        lambda r: c.add(r["guild_id"], SURFACE_AUTOROLE, r["role_id"]),
-    )
+    def _autorole_row(row):
+        for role_id in autoroles.role_ids(row["role_id"], row["more"]):
+            c.add(row["guild_id"], SURFACE_AUTOROLE, role_id)
+
+    await read((SURFACE_AUTOROLE,), _Q_AUTOROLE, _autorole_row)
 
     def _guild_settings_row(row):
         if row["verify_role"] is not None:

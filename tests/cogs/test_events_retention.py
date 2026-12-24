@@ -82,7 +82,9 @@ async def test_guild_join_cancels_purge_and_restores_startup_caches(
     class _Pool:
         async def fetchrow(self, query, guild_id):
             assert guild_id == 42
-            return {"prefix": "!", "autorole": 10, "muterole": 11}
+            if "FROM autorole" in query:
+                return {"role_id": 10, "more": '["12"]'}
+            return {"prefix": "!", "muterole": 11}
 
     monkeypatch.setattr(events.retention, "cancel_guild_purge", cancel)
 
@@ -117,7 +119,7 @@ async def test_guild_join_cancels_purge_and_restores_startup_caches(
 
     assert cancelled == [42]
     assert bot.prefixes == {42: "!"}
-    assert bot.autoroles == {42: 10}
+    assert bot.autoroles == {42: (10, 12)}
     assert bot.muteroles == {42: 11}
     assert refreshed == [42]
     assert indexed == [(42, [{"hub_channel_id": 43}])]
