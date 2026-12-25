@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 18:33+0000\n"
+"POT-Creation-Date: 2026-12-25 17:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -2297,8 +2297,8 @@ msgid "Level-up announcements"
 msgstr "レベルアップのお知らせ"
 
 #: cogs/community/usersettings.py:91
-msgid "Get pinged in chat when you reach a new level."
-msgstr "新しいレベルに到達したときにチャットでメンションを受け取ります。"
+msgid "Post a message in chat when you reach a new level."
+msgstr "レベルが上がったときにチャットにメッセージを投稿します。"
 
 #: cogs/community/usersettings.py:100
 msgid "Level-up ping"
@@ -5982,8 +5982,8 @@ msgstr "ロールはサーバー内でのみ設定できます。"
 msgid "Added: {roles}"
 msgstr "追加しました: {roles}"
 
-#: cogs/config/rolemenus.py:253 cogs/config/settings.py:542
-#: cogs/config/settings.py:597
+#: cogs/config/rolemenus.py:253 cogs/config/settings.py:547
+#: cogs/config/settings.py:604
 #, python-brace-format
 msgid "Removed: {roles}"
 msgstr "外したロール: {roles}"
@@ -6689,7 +6689,7 @@ msgid "Change the command prefix"
 msgstr "コマンドプレフィックスを変更"
 
 #: cogs/config/settings.py:117 cogs/config/settings.py:239
-#: cogs/config/settings.py:507
+#: cogs/config/settings.py:511
 msgid "Auto-roles"
 msgstr "オートロール"
 
@@ -6797,52 +6797,52 @@ msgstr "削除されたロール"
 msgid "paused (over the limit)"
 msgstr "一時停止中（上限超過）"
 
-#: cogs/config/settings.py:504
+#: cogs/config/settings.py:508
 msgid "I can't give this role"
 msgstr "このロールは付与できません"
 
-#: cogs/config/settings.py:510
+#: cogs/config/settings.py:514
 msgid "New members receive"
 msgstr "新しいメンバーに付与されるロール"
 
-#: cogs/config/settings.py:511
+#: cogs/config/settings.py:515
 msgid "No role"
 msgstr "ロールなし"
 
-#: cogs/config/settings.py:517
+#: cogs/config/settings.py:521
 msgid "Bots"
 msgstr "Bot"
 
-#: cogs/config/settings.py:518
+#: cogs/config/settings.py:522
 msgid "Never receive them"
 msgstr "付与しない"
 
-#: cogs/config/settings.py:518
+#: cogs/config/settings.py:522
 msgid "Receive them too"
 msgstr "Botにも付与する"
 
-#: cogs/config/settings.py:569
+#: cogs/config/settings.py:575
 #, python-brace-format
 msgid "This server already has the maximum of {n} auto-roles."
 msgstr "このサーバーのオートロールは上限の{n}個に達しています。"
 
-#: cogs/config/settings.py:576
+#: cogs/config/settings.py:582
 msgid "This role is already in the list."
 msgstr "このロールはすでにリストにあります。"
 
-#: cogs/config/settings.py:595
+#: cogs/config/settings.py:602
 msgid "New members no longer receive any role."
 msgstr "新しいメンバーにはロールが付与されなくなりました。"
 
-#: cogs/config/settings.py:599
+#: cogs/config/settings.py:606
 msgid "This role is not in the list."
 msgstr "このロールはリストにありません。"
 
-#: cogs/config/settings.py:770
+#: cogs/config/settings.py:777
 msgid "The settings panel is unavailable here right now."
 msgstr "ここでは設定パネルを現在利用できません。"
 
-#: cogs/config/settings.py:773
+#: cogs/config/settings.py:780
 msgid "You need the Manage Server permission to open the settings panel."
 msgstr "設定パネルを開くには「サーバーの管理」権限が必要です。"
 
@@ -8563,7 +8563,7 @@ msgstr "ネイティブフィルターにはYasuhoにサーバー管理権限が
 msgid "Yasuho needs the **Manage Server** permission to change Discord's native filters."
 msgstr "Discordのネイティブフィルターを変更するには、Yasuhoに**サーバー管理**権限が必要です。"
 
-#: cogs/moderation/blacklist.py:76 cogs/system/events.py:200
+#: cogs/moderation/blacklist.py:76 cogs/system/events.py:197
 msgid "You are blacklisted from bot. You can ask to be unblacklisted by send a message to <@228895251576782858>"
 msgstr "あなたはボットのブラックリストに登録されています。<@228895251576782858> にメッセージを送って解除を依頼できます"
 

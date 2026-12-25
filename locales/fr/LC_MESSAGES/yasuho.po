@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 18:33+0000\n"
+"POT-Creation-Date: 2026-12-25 17:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -2324,8 +2324,8 @@ msgid "Level-up announcements"
 msgstr "Annonces de montée de niveau"
 
 #: cogs/community/usersettings.py:91
-msgid "Get pinged in chat when you reach a new level."
-msgstr "Soyez mentionné dans le chat lorsque vous atteignez un nouveau niveau."
+msgid "Post a message in chat when you reach a new level."
+msgstr "Affiche un message dans le chat quand tu passes un niveau."
 
 #: cogs/community/usersettings.py:100
 msgid "Level-up ping"
@@ -6016,8 +6016,8 @@ msgstr "Les roles ne peuvent etre configures que dans un serveur."
 msgid "Added: {roles}"
 msgstr "Ajoute : {roles}"
 
-#: cogs/config/rolemenus.py:253 cogs/config/settings.py:542
-#: cogs/config/settings.py:597
+#: cogs/config/rolemenus.py:253 cogs/config/settings.py:547
+#: cogs/config/settings.py:604
 #, python-brace-format
 msgid "Removed: {roles}"
 msgstr "Retiré : {roles}"
@@ -6725,7 +6725,7 @@ msgid "Change the command prefix"
 msgstr "Changer le préfixe de commande"
 
 #: cogs/config/settings.py:117 cogs/config/settings.py:239
-#: cogs/config/settings.py:507
+#: cogs/config/settings.py:511
 msgid "Auto-roles"
 msgstr "Auto-rôles"
 
@@ -6833,52 +6833,52 @@ msgstr "Rôle supprimé"
 msgid "paused (over the limit)"
 msgstr "en pause (limite dépassée)"
 
-#: cogs/config/settings.py:504
+#: cogs/config/settings.py:508
 msgid "I can't give this role"
 msgstr "je ne peux pas donner ce rôle"
 
-#: cogs/config/settings.py:510
+#: cogs/config/settings.py:514
 msgid "New members receive"
 msgstr "Les nouveaux membres reçoivent"
 
-#: cogs/config/settings.py:511
+#: cogs/config/settings.py:515
 msgid "No role"
 msgstr "Aucun rôle"
 
-#: cogs/config/settings.py:517
+#: cogs/config/settings.py:521
 msgid "Bots"
 msgstr "Bots"
 
-#: cogs/config/settings.py:518
+#: cogs/config/settings.py:522
 msgid "Never receive them"
 msgstr "Ne les reçoivent jamais"
 
-#: cogs/config/settings.py:518
+#: cogs/config/settings.py:522
 msgid "Receive them too"
 msgstr "Les reçoivent aussi"
 
-#: cogs/config/settings.py:569
+#: cogs/config/settings.py:575
 #, python-brace-format
 msgid "This server already has the maximum of {n} auto-roles."
 msgstr "Ce serveur a déjà le maximum de {n} auto-rôles."
 
-#: cogs/config/settings.py:576
+#: cogs/config/settings.py:582
 msgid "This role is already in the list."
 msgstr "Ce rôle est déjà dans la liste."
 
-#: cogs/config/settings.py:595
+#: cogs/config/settings.py:602
 msgid "New members no longer receive any role."
 msgstr "Les nouveaux membres ne reçoivent plus aucun rôle."
 
-#: cogs/config/settings.py:599
+#: cogs/config/settings.py:606
 msgid "This role is not in the list."
 msgstr "Ce rôle n'est pas dans la liste."
 
-#: cogs/config/settings.py:770
+#: cogs/config/settings.py:777
 msgid "The settings panel is unavailable here right now."
 msgstr "Le panneau des paramètres est indisponible ici pour le moment."
 
-#: cogs/config/settings.py:773
+#: cogs/config/settings.py:780
 msgid "You need the Manage Server permission to open the settings panel."
 msgstr "Vous avez besoin de la permission Gérer le serveur pour ouvrir le panneau des paramètres."
 
@@ -8605,7 +8605,7 @@ msgstr "Les filtres natifs exigent que Yasuho ait la permission Gérer le serveu
 msgid "Yasuho needs the **Manage Server** permission to change Discord's native filters."
 msgstr "Yasuho a besoin de la permission **Gérer le serveur** pour modifier les filtres natifs de Discord."
 
-#: cogs/moderation/blacklist.py:76 cogs/system/events.py:200
+#: cogs/moderation/blacklist.py:76 cogs/system/events.py:197
 msgid "You are blacklisted from bot. You can ask to be unblacklisted by send a message to <@228895251576782858>"
 msgstr "Vous êtes sur la liste noire du bot. Vous pouvez demander à en être retiré en envoyant un message à <@228895251576782858>"
 

@@ -88,7 +88,7 @@ PREFS = [
         key="levelup_announce",
         label=N_("Level-up announcements"),
         emoji="🔔",
-        description=N_("Get pinged in chat when you reach a new level."),
+        description=N_("Post a message in chat when you reach a new level."),
         default=True,
     ),
     # Only affects HOW you're referenced in a level-up announce (a mention vs
