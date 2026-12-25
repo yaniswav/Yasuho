@@ -10,7 +10,7 @@ import logging
 import discord
 from discord.ext import commands
 
-from tools import i18n, interactions, settings
+from tools import i18n, interactions, settings, timezones
 from tools.i18n import _
 from tools.views import AuthorView
 
@@ -50,6 +50,10 @@ LANGUAGE_NAMES = {
     "uk": "Українська",
     "vi": "Tiếng Việt",
 }
+
+
+# Typed instead of a zone to go back to the one guessed from the language.
+AUTO_ZONE = "auto"
 
 
 def _offered():
@@ -115,6 +119,55 @@ class Language(commands.Cog):
         view.message = await ctx.send(
             _("Pick your language:"), view=view, ephemeral=True
         )
+
+    @language.command(name="timezone", aliases=["tz"])
+    @discord.app_commands.describe(
+        zone="A city or zone, e.g. Europe/Paris; auto to follow your language."
+    )
+    async def language_timezone(self, ctx, *, zone=None):
+        """Set the time zone your reminder times are read in."""
+        pool = self.bot.db_pool
+        if zone is not None:
+            if zone.strip().casefold() == AUTO_ZONE:
+                name = None
+            else:
+                name = timezones.find(zone)
+                if name is None:
+                    return await ctx.send(
+                        _(
+                            "I don't know the time zone `{tz}`. Use a name like "
+                            "`Europe/Paris` or `UTC`."
+                        ).format(tz=zone[:64].replace("`", "'")),
+                        ephemeral=True,
+                        allowed_mentions=discord.AllowedMentions.none(),
+                    )
+            await settings.set_user(pool, ctx.author.id, timezones.TIMEZONE_KEY, name)
+        chosen = await timezones.chosen(pool, ctx.author.id)
+        tzinfo = await timezones.resolve(
+            pool, ctx.author.id, ctx.interaction.locale if ctx.interaction else None
+        )
+        now = discord.utils.utcnow().astimezone(tzinfo)
+        # A text reply is read by the whole channel: no zone name there.
+        shown = tzinfo.key if ctx.interaction else timezones.offset(now)
+        text = (
+            _("Your time zone: **{zone}**. It is {time} there.")
+            if chosen
+            else _(
+                "Your time zone follows your language: **{zone}**. It is {time} "
+                "there. If that is wrong, pick yours with `/language timezone`."
+            )
+        )
+        await ctx.send(
+            text.format(zone=shown, time=f"{now:%H:%M}"),
+            ephemeral=True,
+        )
+
+    @language_timezone.autocomplete("zone")
+    async def timezone_autocomplete(self, interaction, current):
+        names = timezones.suggest(current)
+        if AUTO_ZONE.startswith(current.strip().casefold()):
+            names = [AUTO_ZONE, *names[:24]]
+        return [discord.app_commands.Choice(name=name, value=name) for name in names]
 
     @language.command(name="server", aliases=["guild", "default"])
     @commands.guild_only()

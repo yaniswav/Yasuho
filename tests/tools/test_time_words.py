@@ -1,0 +1,437 @@
+"""tools/time_words.py: times written in French, Spanish, Greek and Japanese.
+
+Everything is read against one fixed instant, Friday 2026-12-25 12:00 in Paris,
+which is not UTC: a clock time read in the wrong zone fails here.
+"""
+
+import asyncio
+import datetime
+import re
+import time
+import types
+from zoneinfo import ZoneInfo
+
+import pytest
+from discord.ext import commands
+
+from tools import i18n, time_words
+from tools.time import FutureTime, UserFriendlyTime
+
+UTC = datetime.timezone.utc
+PARIS = ZoneInfo("Europe/Paris")
+NOW = datetime.datetime(2026, 12, 25, 12, 0, tzinfo=PARIS)
+
+
+def field(text, now=NOW):
+    return FutureTime(text, now=now, tzinfo=PARIS).dt.astimezone(PARIS)
+
+
+def stamp(dt):
+    return f"{dt.astimezone(PARIS):%Y-%m-%d %H:%M}"
+
+
+async def remind(text, zone=PARIS, now=NOW):
+    async def get_tzinfo(_user_id, _client_locale=None):
+        return zone
+
+    ctx = types.SimpleNamespace(
+        bot=types.SimpleNamespace(reminder=types.SimpleNamespace(get_tzinfo=get_tzinfo)),
+        author=types.SimpleNamespace(id=1),
+        message=types.SimpleNamespace(created_at=now.astimezone(UTC)),
+    )
+    return await UserFriendlyTime(default="something").convert(ctx, text)
+
+
+@pytest.mark.parametrize("text, expected", [
+    # French
+    ("demain à 18h", "2026-12-26 18:00"),
+    ("demain a 18h30", "2026-12-26 18:30"),
+    ("Demain, à 18 h 30", "2026-12-26 18:30"),
+    ("demain 9:00", "2026-12-26 09:00"),
+    ("demain à 18", "2026-12-26 18:00"),
+    ("demain vers les 18h", "2026-12-26 18:00"),
+    ("demain matin", "2026-12-26 09:00"),
+    ("demain soir à 8h", "2026-12-26 20:00"),
+    ("à 18h demain", "2026-12-26 18:00"),
+    ("18h30 demain", "2026-12-26 18:30"),
+    ("après-demain à 9h", "2026-12-27 09:00"),
+    ("aujourd’hui à 18h", "2026-12-25 18:00"),
+    ("ce soir", "2026-12-25 20:00"),
+    ("à 18h", "2026-12-25 18:00"),
+    ("à 8h", "2026-12-26 08:00"),
+    ("à midi", "2026-12-26 12:00"),
+    ("à minuit", "2026-12-26 00:00"),
+    ("lundi prochain à 9h", "2026-12-28 09:00"),
+    ("lundi 28 décembre à 10h", "2026-12-28 10:00"),
+    ("vendredi à 18h", "2027-01-01 18:00"),
+    ("le 5 janvier à 9h", "2027-01-05 09:00"),
+    ("1er janvier à 0h", "2027-01-01 00:00"),
+    ("le 25 décembre à 9h", "2027-12-25 09:00"),
+    ("le 05/01 à 9h", "2027-01-05 09:00"),
+    ("31/12/2026 20:00", "2026-12-31 20:00"),
+    ("le 5 à 9h", "2027-01-05 09:00"),
+    ("dans 3 jours", "2026-12-28 12:00"),
+    ("dans 3 jours à 9h", "2026-12-28 09:00"),
+    ("dans 2h30", "2026-12-25 14:30"),
+    ("dans 18h", "2026-12-26 06:00"),
+    ("dans deux heures", "2026-12-25 14:00"),
+    ("dans une heure et demie", "2026-12-25 13:30"),
+    ("dans un quart d'heure", "2026-12-25 12:15"),
+    ("dans 1 semaine et 2 jours", "2027-01-03 12:00"),
+    ("2 heures", "2026-12-25 14:00"),
+    # Spanish
+    ("mañana a las 18:00", "2026-12-26 18:00"),
+    ("mañana a las 6 de la tarde", "2026-12-26 18:00"),
+    ("mañana por la mañana", "2026-12-26 09:00"),
+    ("pasado mañana a las 9", "2026-12-27 09:00"),
+    ("el 5 de enero de 2027 a las 9:00", "2027-01-05 09:00"),
+    ("esta noche a las 9", "2026-12-25 21:00"),
+    ("el lunes a las 9", "2026-12-28 09:00"),
+    ("en 3 días", "2026-12-28 12:00"),
+    ("dentro de dos horas", "2026-12-25 14:00"),
+    # Greek
+    ("αύριο στις 18:00", "2026-12-26 18:00"),
+    ("ΑΥΡΙΟ ΣΤΙΣ 18:00", "2026-12-26 18:00"),
+    ("αύριο στις 6 μ.μ.", "2026-12-26 18:00"),
+    ("μεθαύριο το πρωί", "2026-12-27 09:00"),
+    ("τη Δευτέρα στις 9:00", "2026-12-28 09:00"),
+    ("5 Ιανουαρίου στις 9:00", "2027-01-05 09:00"),
+    ("σε 3 μέρες", "2026-12-28 12:00"),
+    ("σε μία ώρα", "2026-12-25 13:00"),
+    # Japanese
+    ("明日18時", "2026-12-26 18:00"),
+    ("明日の１８時３０分", "2026-12-26 18:30"),
+    ("午後6時", "2026-12-25 18:00"),
+    ("今夜9時", "2026-12-25 21:00"),
+    ("来週月曜日9時", "2026-12-28 09:00"),
+    ("1月5日9時半", "2027-01-05 09:30"),
+    ("3日後", "2026-12-28 12:00"),
+    ("1時間半後", "2026-12-25 13:30"),
+    # English is still read by parsedatetime
+    ("tomorrow at 6pm", "2026-12-26 18:00"),
+    ("in 3 days", "2026-12-28 12:00"),
+    ("jan 5 at 9am", "2027-01-05 09:00"),
+    ("2026-12-31 20:00", "2026-12-31 20:00"),
+    ("10m", "2026-12-25 12:10"),
+    ("18h", "2026-12-26 06:00"),
+])
+def test_a_field_is_read(text, expected):
+    assert stamp(field(text)) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "18h30",  # a clock time, or a delay?
+    "18h demain",  # "18h" alone is the short form of a delay
+    "demain à minuit",  # which end of tomorrow?
+    "demain à 25h",
+    "demain à 18h75",
+    "demain matin à 15h",
+    "le 31/02 à 9h",
+    "lundi 5 janvier",  # that day is a Tuesday
+    "dans 9999 ans",
+    "dans quelques jours",
+    "la semaine prochaine",
+    "demain à 18h ou lundi",
+    "ce soir à 2h",
+    "1時間",
+    "κάποτε",
+    "mañana a las 6 y media",
+])
+def test_a_doubtful_field_is_refused(text):
+    with pytest.raises(commands.BadArgument):
+        field(text)
+
+
+def test_a_past_hour_today_is_refused():
+    with pytest.raises(commands.BadArgument):
+        field("aujourd'hui à 9h")
+
+
+@pytest.mark.parametrize("text, expected, message", [
+    ("demain à 18h appeler maman", "2026-12-26 18:00", "appeler maman"),
+    ("acheter du pain demain à 18h", "2026-12-26 18:00", "acheter du pain"),
+    ("moi demain à 9h le train", "2026-12-26 09:00", "le train"),
+    ("dans 3 jours acheter du pain", "2026-12-28 12:00", "acheter du pain"),
+    ("demain à 18h film de 2h", "2026-12-26 18:00", "film de 2h"),
+    ("mon dentiste demain à 18h", "2026-12-26 18:00", "mon dentiste"),
+    ("mon rdv dans 2 heures", "2026-12-25 14:00", "mon rdv"),
+    ("8h du matin réveil", "2026-12-26 08:00", "réveil"),
+    ("demain 7pm resto", "2026-12-26 19:00", "resto"),
+    ("demain midi 11h30 resto", "2026-12-26 11:30", "resto"),
+    ("5/1 à 9h dentiste", "2027-01-05 09:00", "dentiste"),
+    ("mañana a las 7pm cena", "2026-12-26 19:00", "cena"),
+    ("7pm mañana cena", "2026-12-26 19:00", "cena"),
+    ("a las 9 mañana llamar", "2026-12-26 09:00", "llamar"),
+    ("9:00 de la noche cena", "2026-12-25 21:00", "cena"),
+    ("mañana a las 2 del mediodía comer", "2026-12-26 14:00", "comer"),
+    ("αύριο στις 18.30 γιατρός", "2026-12-26 18:30", "γιατρός"),
+    ("στις 5 Γενάρη στις 9 γιατρός", "2027-01-05 09:00", "γιατρός"),
+    ("αύριο 9μμ γιατρός", "2026-12-26 21:00", "γιατρός"),
+    ("1/5 9時に歯医者", "2027-01-05 09:00", "歯医者"),
+    ("明日の昼11時に歯医者", "2026-12-26 11:00", "歯医者"),
+    ("明日9:15に歯医者", "2026-12-26 09:15", "歯医者"),
+    ("来週 火曜日 9時 歯医者", "2026-12-29 09:00", "歯医者"),
+    ("aprèsdemain à 18h dentiste", "2026-12-27 18:00", "dentiste"),
+    ("rappelle-moi demain à 18h de sortir", "2026-12-26 18:00", "sortir"),
+    ("recuérdame mañana a las 21:30 cenar", "2026-12-26 21:30", "cenar"),
+    ("a las 22:00 cena", "2026-12-25 22:00", "cena"),
+    ("a 18h30 dentiste", "2026-12-25 18:30", "dentiste"),
+    ("mañana a las 8 p. m. cena", "2026-12-26 20:00", "cena"),
+    ("cena 21:30h", "2026-12-25 21:30", "cena"),
+    ("acheter PS5 demain à 18h", "2026-12-26 18:00", "acheter PS5"),
+    ("demain à 18h 2 cafés", "2026-12-26 18:00", "2 cafés"),
+    ("demain rendre le livre à une amie", "2026-12-26 12:00", "rendre le livre à une amie"),
+    ("10 min rappeler Paul demain", "2026-12-25 12:10", "rappeler Paul demain"),
+    ("tomorrow at 6pm Julio's party", "2026-12-26 18:00", "Julio's party"),
+    ("10 min call Julio", "2026-12-25 12:10", "call Julio"),
+    ("明日13:00会議", "2026-12-26 13:00", "会議"),
+    ("明日18時に夜ご飯を作る", "2026-12-26 18:00", "夜ご飯を作る"),
+    ("明日18時の会議", "2026-12-26 18:00", "会議"),
+    ("18:30会議", "2026-12-25 18:30", "会議"),
+    ("明日の夕方 会議", "2026-12-26 17:00", "会議"),
+    # What parsedatetime made of these stays as it was.
+    ("15 min before 6pm leave", "2026-12-25 17:45", "leave"),
+    ("30 minutes before tomorrow at 9am leave", "2026-12-26 08:30", "leave"),
+    ("2 h 15 m nap", "2026-12-25 14:15", "nap"),
+    ("2h30min egg", "2026-12-25 14:30", "egg"),
+    ("five minutes take a 10 minute break", "2026-12-25 12:05", "take a 10 minute break"),
+    ("comprar pan mañana a las 18:00", "2026-12-26 18:00", "comprar pan"),
+    ("αύριο στις 18:00 γάλα", "2026-12-26 18:00", "γάλα"),
+    ("明日18時に牛乳を買う", "2026-12-26 18:00", "牛乳を買う"),
+    ("demain", "2026-12-26 12:00", "something"),
+    # The time comes first, whatever the message says after it.
+    ("10m rappeler Paul pour demain", "2026-12-25 12:10", "rappeler Paul pour demain"),
+    ("tomorrow finir le devoir pour lundi", "2026-12-26 12:00", "finir le devoir pour lundi"),
+    ("tomorrow at 6pm call mom", "2026-12-26 18:00", "call mom"),
+    ("call mom tomorrow at 6pm", "2026-12-26 18:00", "call mom"),
+])
+async def test_a_message_is_split_from_its_time(text, expected, message):
+    result = await remind(text)
+    assert (stamp(result.dt), result.arg) == (expected, message)
+
+
+@pytest.mark.parametrize("text", [
+    "18h30 dentiste",
+    "demain réunion à 18h",
+    "demain préparer la grande réunion à 18h",
+    "demain à minuit fusée",
+    "réunion demain à minuit",
+    "attendre 3 jours",
+    "du pain",
+    # A day named earlier in the message.
+    "rdv demain chez le dentiste à 18h",
+    "réunion lundi avec Paul à 14h",
+    "resto lundi de 8h à 10h",
+    "dentiste le 5 janv. à 9h",
+    "dentiste le 05.01.2027 à 9h",
+    "dentiste premier janvier à 9h",
+    "réunion hier à 18h",
+    "eau tous les jours à 9h",
+    "reunión el lunes con Ana a las 10",
+    "σινεμά το βράδυ στις 9",
+    "歯医者 5日 9時",
+    "歯医者 毎日 9時",
+    "dentiste le quinze janvier à 9h",
+    "dentiste dans quelques jours à 9h",
+    "dentiste début janvier à 9h",
+    "resto sam à 20h",
+    "réveillon de Noël à 20h",
+    "cena el finde a las 21:30",
+    "cena los lunes a las 21:30",
+    "réunion chaque lundi à 9h",
+    "πάρτι Δευτ στις 21:00",
+    "歯医者 火 18時",
+    "apprendre le piano en 3 semaines",
+    "dans 1h moins le quart pain",
+    "demain à l'aube pêche",
+    "mañana a eso de las 9 dentista",
+    # The meeting of tomorrow, or a reminder tomorrow?
+    "préparer la réunion de demain à 18h",
+    "finir le devoir avant demain",
+    # The rest of the time was not read.
+    "demain à huit heures dentiste",
+    "mañana a las tres dentista",
+    "明日九時に歯医者",
+    "mañana a las 6 y diez dentista",
+    "à 9h dans 3 jours dentiste",
+    "à 18h le 5 dentiste",
+    "ce soir film à 21h",
+    "demain matin appeler le médecin à 10h",
+    "demain en soirée dentiste",
+    "mañana temprano dentista",
+    "lundi 11 dentiste",
+    "mardi en huit dentiste",
+    "στις 5.1 γιατρός",
+    "στις 5 του μήνα γιατρός",
+    "明日9時5分前に歯医者",
+    "明日の夜中2時に歯医者",
+    "dans 2h 30 pompes",
+    "dans 1 heure 30 appeler maman",
+    "dans 2 heures trente appeler maman",
+    "dans ½ heure pain",
+    "5 nov. 9h dentiste",
+    # On a 12-hour clock, which half of the day?
+    "a las 3 comer",
+    "mañana a las 3 comer",
+    "a las 9 cena",
+    "demain après-midi à 10h dentiste",
+    # Not a time in English either.
+    "a 6 pm call with Bob tomorrow",
+])
+async def test_a_doubtful_message_is_refused(text):
+    with pytest.raises(commands.BadArgument):
+        await remind(text)
+
+
+async def test_the_refusal_is_in_the_members_language():
+    with i18n.locale("fr"):
+        with pytest.raises(commands.BadArgument, match='"demain à 18h"'):
+            await remind("18h30 dentiste")
+
+
+async def test_only_a_clock_time_says_it_needed_a_zone():
+    assert (await remind("demain à 18h x")).clock
+    assert (await remind("tomorrow at 6pm x")).clock
+    for text in ("dans 3 jours x", "dans 2h x", "10m x", "in 3 days x", "in 2 hours x"):
+        assert not (await remind(text)).clock
+
+
+async def test_the_members_zone_decides_the_instant():
+    tokyo = (await remind("明日18時", ZoneInfo("Asia/Tokyo"))).dt
+    assert tokyo.astimezone(datetime.timezone.utc).hour == 9
+    paris = (await remind("demain à 18h")).dt
+    assert paris.astimezone(datetime.timezone.utc).hour == 17
+
+
+def test_the_clock_change():
+    # Paris goes from 02:00 to 03:00 on 2027-03-28.
+    eve = datetime.datetime(2027, 3, 27, 12, 0, tzinfo=PARIS)
+    assert field("demain à 12h", eve).astimezone(datetime.timezone.utc).hour == 10
+    # "in one day" keeps the hour, "in 24 hours" is 24 real hours.
+    assert stamp(field("dans 1 jour", eve)) == "2027-03-28 12:00"
+    assert stamp(field("dans 24 heures", eve)) == "2027-03-28 13:00"
+
+
+@pytest.mark.parametrize("text", [
+    "24h", "24 heures", "dans 24 heures", "in 24 hours", "1440 minutes", "in 23 hours and 60 minutes",
+])
+@pytest.mark.parametrize("day", ["2027-03-27", "2026-10-24"])
+async def test_a_delay_is_real_time_across_a_clock_change(text, day):
+    now = datetime.datetime.fromisoformat(f"{day}T20:00").replace(tzinfo=PARIS)
+    waited = FutureTime(text, now=now, tzinfo=PARIS).dt.astimezone(UTC) - now.astimezone(UTC)
+    assert waited == datetime.timedelta(hours=24)
+
+
+@pytest.mark.parametrize("fold", [0, 1])
+@pytest.mark.parametrize("text", ["20m", "20 min", "dans 20 minutes", "in 20 minutes", "20分後"])
+async def test_a_delay_in_the_hour_that_comes_twice(text, fold):
+    now = datetime.datetime(2026, 10, 25, 2, 50, tzinfo=PARIS, fold=fold)
+    soon = datetime.timedelta(minutes=20)
+    dt = FutureTime(text, now=now, tzinfo=PARIS).dt
+    assert dt.astimezone(UTC) - now.astimezone(UTC) == soon
+    for message in (f"{text} pain", f"pain {text}"):
+        if message.startswith("pain") and text in ("20m", "20 min", "20分後"):
+            continue
+        result = await remind(message, now=now)
+        assert (result.dt.astimezone(UTC) - now.astimezone(UTC), result.arg) == (soon, "pain")
+
+
+def test_positions_are_those_of_the_original_text():
+    text = "Été à Paris, demain à 18h"
+    found = time_words.read_end(text, NOW)
+    assert text[found.begin:found.end] == "demain à 18h"
+
+
+@pytest.mark.parametrize("text", [
+    "demain " + "à 5 km " * 500,
+    "demain" + " " * 3000 + "x",
+    "dans 3 jours" + "\n" * 3000 + "x",
+    "tomorrow" + " " * 3000 + "x",
+    "x" + " " * 3000 + "x",
+    "demain" + " , " * 1000 + "x",
+])
+async def test_a_long_message_does_not_hold_the_bot(text):
+    started = time.perf_counter()
+    for read in (remind, lambda text: asyncio.to_thread(field, text)):
+        try:
+            await read(text)
+        except commands.BadArgument:
+            pass
+    assert time.perf_counter() - started < 1
+
+
+@pytest.mark.parametrize("text", ["31/12/9999 23:00", "9999年12月31日23時", "<t:99999999999999>"])
+def test_no_crash_on_odd_input(text):
+    west = datetime.datetime(2026, 12, 25, 12, tzinfo=ZoneInfo("America/New_York"))
+    try:
+        FutureTime(text, now=west, tzinfo=west.tzinfo)
+    except commands.BadArgument:
+        pass
+
+
+def test_the_same_day_of_the_month_is_today_while_its_hour_is_ahead():
+    now = datetime.datetime(2027, 1, 5, 0, 30, tzinfo=PARIS)
+    assert stamp(field("le 5 à 9h", now)) == "2027-01-05 09:00"
+    assert stamp(field("le 5 à 9h", now.replace(hour=10))) == "2027-02-05 09:00"
+
+
+def test_next_tuesday_on_a_monday_is_not_guessed():
+    monday = datetime.datetime(2026, 12, 28, 12, tzinfo=PARIS)
+    with pytest.raises(commands.BadArgument):
+        field("mardi prochain à 9h", monday)
+    assert stamp(field("mardi à 9h", monday)) == "2026-12-29 09:00"
+
+
+async def test_a_date_is_month_first_in_japanese():
+    with i18n.locale("ja"):
+        assert stamp(field("1/5 15:00")) == "2027-01-05 15:00"
+        assert stamp((await remind("1/5 会議")).dt) == "2027-01-05 12:00"
+
+
+async def test_what_reads_differently_in_english_is_asked_again():
+    """5/1 and "20h" keep their meaning in English only."""
+    assert stamp(field("5/1")) == "2027-05-01 12:00"
+    assert (await remind("20h dinner")).arg == "dinner"
+    with i18n.locale("fr"):
+        for text in ("5/1", "05/01/2027 09:00", "18h", "mon anniversaire", "mar"):
+            with pytest.raises(commands.BadArgument):
+                field(text)
+        for text in (
+            "20h dîner", "dîner 20h", "dentiste 5/1", "mon loyer", "mon rdv 14:30", "mar 5 dentiste",
+            "2026-12-31 à 18h x", "2main à 18h rdv",
+        ):
+            with pytest.raises(commands.BadArgument):
+                await remind(text)
+        assert (await remind("tomorrow at 6pm call Paul")).arg == "call Paul"
+        assert stamp(field("5/1 à 9h")) == "2027-01-05 09:00"
+        assert stamp(field("12h")) == "2026-12-26 00:00"
+        assert (await remind("2h dodo")).arg == "dodo"
+        assert stamp((await remind("rdv 5/1/2027 à 9h")).dt) == "2027-01-05 09:00"
+
+
+# The examples shown to members, which used to be read at the wrong hour.
+_BACKTICKED = (
+    "I couldn't understand that time. Try something like "
+    "`10m`, `tomorrow at 6pm`, or `in 3 days`.",
+    "I couldn't understand that time. Try something like "
+    "`2h`, `tomorrow at 9am`, or `in 3 days`.",
+    "I'm not sure when you mean. Write the whole time first, like "
+    '"tomorrow at 6pm" or "in 3 days", then your message.',
+)
+_PLACEHOLDERS = (
+    "e.g. 10m, tomorrow at 6pm, or a <t:...> tag",
+    "e.g. 2h, tomorrow at 9am, or a <t:...> tag",
+)
+
+
+@pytest.mark.parametrize("locale", sorted(i18n.LOCALES))
+def test_every_example_shown_is_understood(locale):
+    with i18n.locale(locale):
+        shown = [re.findall(r"[`\"]([^`\"]+)[`\"]", i18n._(text)) for text in _BACKTICKED]
+        hints = [re.split(r"[,、]", i18n._(text))[1].strip() for text in _PLACEHOLDERS]
+    assert [len(examples) for examples in shown] == [3, 3, 2]
+    evening, days = "2026-12-26 18:00", "2026-12-28 12:00"
+    assert [stamp(field(text)) for text in shown[0]] == ["2026-12-25 12:10", evening, days]
+    assert [stamp(field(text)) for text in shown[1]] == ["2026-12-25 14:00", "2026-12-26 09:00", days]
+    assert [stamp(field(text)) for text in shown[2]] == [evening, days]
+    assert [stamp(field(text)) for text in hints] == [evening, "2026-12-26 09:00"]

@@ -22,6 +22,7 @@ import json
 
 from dateutil.relativedelta import relativedelta
 
+from tools import timezones
 from tools.time import ShortTime
 
 # One card page shows at most this many reminders (bounded so a flood of
@@ -163,6 +164,45 @@ def occurrence_number(extra):
         return 1
     number = int(raw)
     return number if number >= 1 else 1
+
+
+def wall_clock(dt, repeat_seconds):
+    """The ``extra`` keys that keep a daily or weekly series at its hour.
+
+    "Every day at 18:00" must stay at 18:00 when the clocks change, which a
+    fixed number of seconds does not do. Empty for the other intervals, which
+    are real delays, and for UTC, which has no clock change.
+    """
+    zone = getattr(dt.tzinfo, "key", None)
+    if zone in (None, timezones.DEFAULT_ZONE) or repeat_seconds is None or repeat_seconds % 86400:
+        return {}
+    return {"zone": zone, "at": f"{dt:%H:%M}"}
+
+
+def next_at_the_same_hour(scheduled, interval_seconds, now, extra):
+    """:func:`next_occurrence` for a series holding :func:`wall_clock`'s keys.
+
+    None when it has none or they cannot be read: the caller then counts in
+    seconds. It must never raise, for the reason given in
+    :func:`occurrence_number`.
+    """
+    zone = timezones.load((extra or {}).get("zone"))
+    days, rest = divmod(interval_seconds, 86400)
+    if zone is None or rest or not days:
+        return None
+    try:
+        at = datetime.time.fromisoformat(str(extra.get("at")))
+        first = scheduled.astimezone(zone).date()
+        # One step early, then forward: an hour of clock change cannot be missed.
+        steps = max(1, int(max(0.0, (now - scheduled).total_seconds()) // interval_seconds))
+        for step in range(steps, steps + 3):
+            day = first + datetime.timedelta(days=step * days)
+            when = datetime.datetime.combine(day, at, tzinfo=zone).astimezone(datetime.timezone.utc)
+            if when > now:
+                return when, step - 1
+    except (ValueError, OverflowError):
+        pass
+    return None
 
 
 def next_occurrence(scheduled, interval_seconds, now):

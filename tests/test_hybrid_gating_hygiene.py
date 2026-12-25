@@ -80,6 +80,7 @@ EXEMPT_GROUPS = {
 # WHY it is safe ungated. Read-only or self-scoped only: nothing here may write
 # another user's data or the guild's configuration.
 EXEMPT = {
+    "language timezone": "self-scoped: the caller's own time zone preference",
     # -- self-scoped: the caller's own privacy surface (acts on ctx.author) ---
     "mydata export": "self-scoped: exports the caller's own data only",
     "mydata deleteprofile": "self-scoped: erases the caller's own profile",

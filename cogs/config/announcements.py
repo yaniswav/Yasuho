@@ -23,10 +23,10 @@ from cogs.community.announcements_store import (
     can_post_embeds,
     max_for_guild,
 )
-from tools import embed_creator, interactions, premium, premium_upsell
+from tools import embed_creator, interactions, premium, premium_upsell, timezones
 from tools.formats import random_colour
 from tools.i18n import N_, _
-from tools.time import FutureTime, ShortTime, parse_timestamp_token
+from tools.time import FutureTime, parse_timestamp_token
 from tools.views import AuthorView, LocaleModal
 
 log = logging.getLogger(__name__)
@@ -187,7 +187,7 @@ class ScheduleModal(LocaleModal):
     scheduled-announcement engine, which posts it exactly once per occurrence
     even across a restart."""
 
-    def __init__(self, panel):
+    def __init__(self, panel, zone="UTC"):
         super().__init__(title=_("Schedule the announcement"))
         self.panel = panel
         self.when_field = discord.ui.TextInput(
@@ -207,7 +207,7 @@ class ScheduleModal(LocaleModal):
         self.tz_field = discord.ui.TextInput(
             label=_("Time zone"),
             placeholder=_("e.g. Europe/Paris, America/New_York"),
-            default="UTC",
+            default=zone,
             max_length=64,
             required=True,
         )
@@ -230,22 +230,19 @@ class ScheduleModal(LocaleModal):
             )
         now = interaction.created_at.astimezone(tzinfo)
         # A pasted Discord timestamp token wins outright; otherwise fall back to
-        # the ShortTime -> FutureTime natural-language parsing, in that zone.
+        # the short form and natural language of FutureTime, in that zone.
         dt = parse_timestamp_token(raw)
         if dt is None:
             try:
-                dt = ShortTime(raw, now=now, tzinfo=tzinfo).dt
+                dt = FutureTime(raw, now=now, tzinfo=tzinfo).dt
             except commands.BadArgument:
-                try:
-                    dt = FutureTime(raw, now=now, tzinfo=tzinfo).dt
-                except commands.BadArgument:
-                    return await interaction.response.send_message(
-                        _(
-                            "I couldn't understand that time. Try something like "
-                            "`2h`, `tomorrow at 9am`, or `in 3 days`."
-                        ),
-                        ephemeral=True,
-                    )
+                return await interaction.response.send_message(
+                    _(
+                        "I couldn't understand that time. Try something like "
+                        "`2h`, `tomorrow at 9am`, or `in 3 days`."
+                    ),
+                    ephemeral=True,
+                )
         dt = dt.astimezone(tzinfo)
         # Instants, not wall times: two datetimes sharing a ZoneInfo compare
         # by wall clock, which is wrong inside a DST fold.
@@ -264,7 +261,10 @@ class _ScheduleButton(discord.ui.Button):
         super().__init__(label=_("Schedule"), style=discord.ButtonStyle.secondary, row=3)
 
     async def callback(self, interaction):
-        await interaction.response.send_modal(ScheduleModal(self._owner))
+        zone = await timezones.resolve(
+            interaction.client.db_pool, interaction.user.id, interaction.locale
+        )
+        await interaction.response.send_modal(ScheduleModal(self._owner, zone.key))
 
 
 class AnnouncePanel(AuthorView):

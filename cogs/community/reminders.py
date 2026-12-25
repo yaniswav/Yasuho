@@ -9,13 +9,12 @@ from discord import app_commands
 from discord.ext import commands
 
 from . import reminders_store as reminders_tool
-from tools import premium, premium_upsell
+from tools import premium, premium_upsell, timezones
 from tools.formats import random_colour
 from tools.i18n import _, ngettext
 from tools.premium_archive import classify as classify_archival
 from tools.time import (
     FutureTime,
-    ShortTime,
     UserFriendlyTime,
     human_timedelta,
     parse_timestamp_token,
@@ -335,22 +334,31 @@ def clip_reminder_message(message):
     return reminders_tool.truncate(message, MAX_REMINDER_MESSAGE)
 
 
-def reminder_confirmation(dt, message, repeat_seconds):
+def reminder_confirmation(dt, message, repeat_seconds, *, clock=False):
     """The 'Okay, reminding you ...' acknowledgement, shared by both surfaces.
 
     The one-shot wording is untouched (same msgid, same arguments as before this
     feature existed); a recurring reminder gets its own sentence carrying the
     interval, so nobody has to guess whether the repeat was accepted.
+
+    ``clock``: an hour was given ("at 6pm"), so the hour understood is said,
+    with the way to change the zone it was read in.
     """
     when = discord.utils.format_dt(dt, "R")
     message = clip_reminder_message(message)
     if repeat_seconds is None:
-        return _("Okay, reminding you {when}: {message}").format(
+        text = _("Okay, reminding you {when}: {message}").format(
             when=when, message=message
         )
-    return _("Okay, reminding you {when} and then {interval}: {message}").format(
-        when=when, interval=format_interval(repeat_seconds), message=message
-    )
+    else:
+        text = _("Okay, reminding you {when} and then {interval}: {message}").format(
+            when=when, interval=format_interval(repeat_seconds), message=message
+        )
+    if clock:
+        text += "\n" + _(
+            "-# Set for {time} ({offset}). Not your time zone? Use `/language timezone`."
+        ).format(time=f"{dt:%H:%M}", offset=timezones.offset(dt))
+    return text
 
 
 def recurrence_extra(repeat_seconds):
@@ -428,30 +436,31 @@ class RemindModal(LocaleModal):
                 repeat_problem_message(problem), ephemeral=True
             )
 
-        tzinfo = await self.cog.get_tzinfo(interaction.user.id)
+        tzinfo = await self.cog.get_tzinfo(
+            interaction.user.id, getattr(interaction, "locale", None)
+        )
         now = interaction.created_at.astimezone(tzinfo)
 
         # A pasted Discord timestamp token wins outright (UTC); otherwise fall
-        # back to the existing ShortTime -> FutureTime natural-language parsing.
+        # back to the short form and natural language of FutureTime.
         dt = parse_timestamp_token(when_raw)
+        clock = False
         if dt is None:
             try:
-                dt = ShortTime(when_raw, now=now, tzinfo=tzinfo).dt
+                read = FutureTime(when_raw, now=now, tzinfo=tzinfo)
+                dt, clock = read.dt, read.clock
             except commands.BadArgument:
-                try:
-                    dt = FutureTime(when_raw, now=now, tzinfo=tzinfo).dt
-                except commands.BadArgument:
-                    return await interaction.response.send_message(
-                        _(
-                            "I couldn't understand that time. Try something like "
-                            "`10m`, `tomorrow at 6pm`, or `in 3 days`."
-                        ),
-                        ephemeral=True,
-                    )
+                return await interaction.response.send_message(
+                    _(
+                        "I couldn't understand that time. Try something like "
+                        "`10m`, `tomorrow at 6pm`, or `in 3 days`."
+                    ),
+                    ephemeral=True,
+                )
         else:
             dt = dt.astimezone(tzinfo)
 
-        if dt <= now:
+        if dt.astimezone(datetime.timezone.utc) <= interaction.created_at:
             return await interaction.response.send_message(
                 _("That time is in the past. Give me a moment in the future."),
                 ephemeral=True,
@@ -493,6 +502,7 @@ class RemindModal(LocaleModal):
         created = await self.cog.create_reminder_timer(
             dt,
             repeat_seconds=repeat_seconds,
+            **(reminders_tool.wall_clock(dt, repeat_seconds) if clock else {}),
             author_id=self.author_id,
             channel_id=self.channel_id,
             guild_id=self.guild_id,
@@ -516,7 +526,7 @@ class RemindModal(LocaleModal):
             return await interaction.response.send_message(text, **send_kwargs)
 
         await interaction.response.send_message(
-            reminder_confirmation(dt, message, repeat_seconds),
+            reminder_confirmation(dt, message, repeat_seconds, clock=clock),
             ephemeral=True,
             # The modal body is stored verbatim (the prefix surface defangs
             # its own through clean_content), so this echo carries raw user
@@ -999,8 +1009,9 @@ class Reminder(commands.Cog):
         await asyncio.sleep(delay)
         self._start_dispatch_task()
 
-    async def get_tzinfo(self, user_id):
-        return datetime.timezone.utc
+    async def get_tzinfo(self, user_id, client_locale=None):
+        """The zone this member's clock times are read in (tools/timezones.py)."""
+        return await timezones.resolve(self.bot.db_pool, user_id, client_locale)
 
     async def _send_with_upsell(
         self, ctx, text, *, limit_key, benefit, already_top_tier, is_slash
@@ -1629,9 +1640,9 @@ class Reminder(commands.Cog):
         when someone else won the claim.
         """
         now = datetime.datetime.now(datetime.timezone.utc)
-        next_at, missed = reminders_tool.next_occurrence(
-            row["expires"], repeat_seconds, now
-        )
+        next_at, missed = reminders_tool.next_at_the_same_hour(
+            row["expires"], repeat_seconds, now, reminders_tool.parse_extra(row["extra"])
+        ) or reminders_tool.next_occurrence(row["expires"], repeat_seconds, now)
         async with self.bot.db_pool.acquire() as conn:
             async with conn.transaction():
                 claimed = await conn.fetchrow(
@@ -2011,6 +2022,7 @@ class Reminder(commands.Cog):
             )
             return
 
+        clock = False
         if at is not None:
             # A native timestamp wins as the fire time; the free-text remainder
             # (if any) is the message VERBATIM - no time parsing on it. Cleaned
@@ -2037,6 +2049,7 @@ class Reminder(commands.Cog):
             ).convert(ctx, when)
             dt = result.dt
             message = result.arg
+            clock = result.clock
 
         # The modal caps its field; the command path has no such bound, and a
         # slash option takes up to 6000 characters. Refused before anything is
@@ -2077,6 +2090,7 @@ class Reminder(commands.Cog):
         created = await self.create_reminder_timer(
             dt,
             repeat_seconds=repeat_seconds,
+            **(reminders_tool.wall_clock(dt, repeat_seconds) if clock else {}),
             author_id=ctx.author.id,
             channel_id=ctx.channel.id,
             guild_id=ctx.guild.id if ctx.guild else None,
@@ -2093,7 +2107,9 @@ class Reminder(commands.Cog):
                 is_slash=is_slash,
             )
 
-        await ctx.send(reminder_confirmation(dt, message, repeat_seconds))
+        await ctx.send(
+            reminder_confirmation(dt, message, repeat_seconds, clock=clock)
+        )
 
     @remind.autocomplete("repeat")
     async def repeat_autocomplete(self, interaction, current):

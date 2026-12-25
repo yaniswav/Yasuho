@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import re
+import unicodedata
 from typing import TYPE_CHECKING, Any, Optional, Union
 
 import parsedatetime as pdt
@@ -10,7 +11,9 @@ from discord import app_commands
 from discord.ext import commands
 from discord.utils import TIMESTAMP_PATTERN
 
+from . import time_words
 from .formats import format_dt, human_join, plural
+from .i18n import _, current_locale
 
 if TYPE_CHECKING:
     from discord.ext.commands import Context
@@ -20,6 +23,16 @@ if TYPE_CHECKING:
 units = pdt.pdtLocales['en_US'].units
 units['minutes'].append('mins')
 units['seconds'].append('secs')
+
+
+def from_timestamp(seconds: str) -> datetime.datetime:
+    try:
+        dt = datetime.datetime.fromtimestamp(int(seconds), tz=datetime.timezone.utc)
+    except (OverflowError, ValueError, OSError):
+        dt = None
+    if dt is None or dt.year > 9000:
+        raise commands.BadArgument('invalid time provided')
+    return dt
 
 
 def parse_timestamp_token(argument: str) -> Optional[datetime.datetime]:
@@ -36,7 +49,43 @@ def parse_timestamp_token(argument: str) -> Optional[datetime.datetime]:
     match = TIMESTAMP_PATTERN.fullmatch((argument or "").strip())
     if match is None:
         return None
-    return datetime.datetime.fromtimestamp(int(match.group(1)), tz=datetime.timezone.utc)
+    try:
+        return from_timestamp(match.group(1))
+    except commands.BadArgument:
+        return None
+
+
+async def member_zone(ctx: Context) -> datetime.tzinfo:
+    """The zone the author's clock times are read in; UTC without the cog."""
+    reminder = ctx.bot.reminder
+    if reminder is None:
+        return datetime.timezone.utc
+    interaction = getattr(ctx, 'interaction', None)
+    return await reminder.get_tzinfo(ctx.author.id, getattr(interaction, 'locale', None))
+
+
+def unsure_time() -> str:
+    """What to tell a member whose time was only half understood.
+
+    No backtick: the error report already puts the text between two.
+    """
+    return _(
+        "I'm not sure when you mean. Write the whole time first, like "
+        '"tomorrow at 6pm" or "in 3 days", then your message.'
+    )
+
+
+def tidy(argument: str) -> str:
+    """One character per letter, and no endless blank: parsedatetime takes
+    seconds on a message with thousands of spaces."""
+    return re.sub(r'\s{20,}+', ' ', unicodedata.normalize('NFC', argument))
+
+
+def check_outside_english(argument: str) -> None:
+    """Refuse "5/1" and "20h" from a member who does not use the bot in English."""
+    locale = current_locale.get()
+    if locale != 'en' and time_words.is_unsure_outside_english(argument, month_first=locale == 'ja'):
+        raise commands.BadArgument(unsure_time())
 
 
 class ShortTime:
@@ -68,7 +117,7 @@ class ShortTime:
         if match is None or not match.group(0):
             match = self.discord_fmt.fullmatch(argument)
             if match is not None:
-                self.dt = datetime.datetime.fromtimestamp(int(match.group('ts')), tz=datetime.timezone.utc)
+                self.dt = from_timestamp(match.group('ts'))
                 if tzinfo is not datetime.timezone.utc:
                     self.dt = self.dt.astimezone(tzinfo)
                 return
@@ -77,17 +126,17 @@ class ShortTime:
 
         data = {k: int(v) for k, v in match.groupdict(default=0).items()}
         now = now or datetime.datetime.now(datetime.timezone.utc)
+        # In real time: "24h" is 24 hours even when the clocks change.
+        if now.tzinfo is not None:
+            now = now.astimezone(datetime.timezone.utc)
         self.dt = now + relativedelta(**data)
         if tzinfo is not datetime.timezone.utc:
             self.dt = self.dt.astimezone(tzinfo)
 
     @classmethod
     async def convert(cls, ctx: Context, argument: str) -> Self:
-        tzinfo = datetime.timezone.utc
-        reminder = ctx.bot.reminder
-        if reminder is not None:
-            tzinfo = await reminder.get_tzinfo(ctx.author.id)
-        return cls(argument, now=ctx.message.created_at, tzinfo=tzinfo)
+        tzinfo = await member_zone(ctx)
+        return cls(argument, now=ctx.message.created_at.astimezone(tzinfo), tzinfo=tzinfo)
 
 
 class RelativeDelta(app_commands.Transformer, commands.Converter):
@@ -115,6 +164,8 @@ class RelativeDelta(app_commands.Transformer, commands.Converter):
 
 class HumanTime:
     calendar = pdt.Calendar(version=pdt.VERSION_CONTEXT_STYLE)
+    # True when reading it took a time zone ("at 6pm"), False for a plain delay.
+    clock = False
 
     def __init__(
         self,
@@ -123,7 +174,27 @@ class HumanTime:
         now: Optional[datetime.datetime] = None,
         tzinfo: datetime.tzinfo = datetime.timezone.utc,
     ):
+        argument = tidy(argument)
         now = now or datetime.datetime.now(tzinfo)
+        local = now if now.tzinfo is not None else now.replace(tzinfo=datetime.timezone.utc)
+        try:
+            found = time_words.read_all(argument, local.astimezone(tzinfo))
+        except time_words.Unsure:
+            raise commands.BadArgument(unsure_time()) from None
+        if found is not None:
+            self.dt = found.dt
+            self.clock = found.clock
+            self._past = found.dt.astimezone(datetime.timezone.utc) < local
+            return
+        check_outside_english(argument)
+        if current_locale.get() != 'en' and time_words.is_false_friend(argument):
+            raise commands.BadArgument(unsure_time())
+        delay = time_words.english_delay(argument, local.astimezone(tzinfo))
+        if delay is not None:
+            self.dt = delay
+            self._past = False
+            return
+
         dt, status = self.calendar.parseDT(argument, sourceTime=now, tzinfo=None)
         if not status.hasDateOrTime:
             raise commands.BadArgument('invalid time provided, try e.g. "tomorrow" or "3 days"')
@@ -132,18 +203,14 @@ class HumanTime:
             # replace it with the current time
             dt = dt.replace(hour=now.hour, minute=now.minute, second=now.second, microsecond=now.microsecond)
 
+        self.clock = status.hasTime
         self.dt: datetime.datetime = dt.replace(tzinfo=tzinfo)
-        if now.tzinfo is None:
-            now = now.replace(tzinfo=datetime.timezone.utc)
-        self._past: bool = self.dt < now
+        self._past: bool = self.dt.astimezone(datetime.timezone.utc) < local
 
     @classmethod
     async def convert(cls, ctx: Context, argument: str) -> Self:
-        tzinfo = datetime.timezone.utc
-        reminder = ctx.bot.reminder
-        if reminder is not None:
-            tzinfo = await reminder.get_tzinfo(ctx.author.id)
-        return cls(argument, now=ctx.message.created_at, tzinfo=tzinfo)
+        tzinfo = await member_zone(ctx)
+        return cls(argument, now=ctx.message.created_at.astimezone(tzinfo), tzinfo=tzinfo)
 
 
 class Time(HumanTime):
@@ -154,6 +221,8 @@ class Time(HumanTime):
         now: Optional[datetime.datetime] = None,
         tzinfo: datetime.tzinfo = datetime.timezone.utc,
     ):
+        if re.fullmatch(r'\s*[0-9]+h\s*', argument, re.IGNORECASE):
+            check_outside_english(argument)
         try:
             o = ShortTime(argument, now=now, tzinfo=tzinfo)
         except Exception:
@@ -186,7 +255,7 @@ class TimeTransformer(app_commands.Transformer):
         tzinfo = datetime.timezone.utc
         reminder = interaction.client.get_cog('Reminder')
         if reminder is not None:
-            tzinfo = await reminder.get_tzinfo(interaction.user.id)
+            tzinfo = await reminder.get_tzinfo(interaction.user.id, interaction.locale)
 
         now = interaction.created_at.astimezone(tzinfo)
         try:
@@ -205,16 +274,22 @@ class TimeTransformer(app_commands.Transformer):
 class FriendlyTimeResult:
     dt: datetime.datetime
     arg: str
+    clock: bool
 
-    __slots__ = ('dt', 'arg')
+    __slots__ = ('dt', 'arg', 'clock')
 
-    def __init__(self, dt: datetime.datetime):
+    def __init__(self, dt: datetime.datetime, *, clock: bool = False):
         self.dt = dt
         self.arg = ''
+        # True when reading it took the member's time zone ("at 6pm").
+        self.clock = clock
 
     async def ensure_constraints(self, ctx: Context, uft: UserFriendlyTime, now: datetime.datetime, remaining: str) -> None:
-        if self.dt < now:
-            raise commands.BadArgument('This time is in the past.')
+        utc = datetime.timezone.utc
+        if self.dt.astimezone(utc) < now.astimezone(utc):
+            raise commands.BadArgument(
+                _("That time is in the past. Give me a moment in the future.")
+            )
 
         if not remaining:
             if uft.default is None:
@@ -225,6 +300,13 @@ class FriendlyTimeResult:
             self.arg = await uft.converter.convert(ctx, remaining)
         else:
             self.arg = remaining
+
+
+# "me tomorrow...", "rappelle-moi demain... de": the request, not the reminder.
+_ASKED = re.compile(
+    r"(?:(?:rappelle[\s-])?moi|me|recu[eé]rdame|(?:υπεν)?θ[υύ]μισ[εέ]\s+μου)\s+(?:de\s+)?", re.IGNORECASE
+)
+_TO = re.compile(r"(?:de\s+|d['’]|que\s+|να\s+)", re.IGNORECASE)
 
 
 class UserFriendlyTime(commands.Converter):
@@ -250,14 +332,33 @@ class UserFriendlyTime(commands.Converter):
         regex = ShortTime.compiled
         now = ctx.message.created_at
 
-        reminder = ctx.bot.reminder
-        tzinfo = datetime.timezone.utc
-        if reminder is not None:
-            tzinfo = await reminder.get_tzinfo(ctx.author.id)
+        tzinfo = await member_zone(ctx)
 
+        # The other languages come first: the short form below would take the
+        # "18h" of "18h30 dentiste" for a delay.
+        argument = tidy(argument)
+        local = now.astimezone(tzinfo)
+        asked = _ASKED.match(argument)
+        spoken = argument[asked.end() :] if asked else argument
+        try:
+            found = time_words.read_start(spoken, local)
+        except time_words.Unsure:
+            raise commands.BadArgument(unsure_time()) from None
+        if found is not None:
+            result = FriendlyTimeResult(found.dt, clock=found.clock)
+            remaining = spoken[found.end :].lstrip(' ,.\u3001')
+            if asked:
+                remaining = _TO.sub('', remaining)
+            await result.ensure_constraints(ctx, self, now, remaining)
+            return result
+
+        if re.match(r'[0-9]+h\s', argument, re.IGNORECASE):
+            check_outside_english(argument)
         match = regex.match(argument)
         if match is not None and match.group(0):
             data = {k: int(v) for k, v in match.groupdict(default=0).items()}
+            if current_locale.get() != 'en' and argument[match.end() : match.end() + 1].isalnum():
+                raise commands.BadArgument(unsure_time())  # "2main à 18h"
             remaining = argument[match.end() :].strip()
             dt = now + relativedelta(**data)
             result = FriendlyTimeResult(dt.astimezone(tzinfo))
@@ -268,7 +369,7 @@ class UserFriendlyTime(commands.Converter):
             match = ShortTime.discord_fmt.match(argument)
             if match is not None:
                 result = FriendlyTimeResult(
-                    datetime.datetime.fromtimestamp(int(match.group('ts')), tz=datetime.timezone.utc).astimezone(tzinfo)
+                    from_timestamp(match.group('ts')).astimezone(tzinfo)
                 )
                 remaining = argument[match.end() :].strip()
                 await result.ensure_constraints(ctx, self, now, remaining)
@@ -285,10 +386,23 @@ class UserFriendlyTime(commands.Converter):
                 argument = argument[6:]
 
         # Have to adjust the timezone so pdt knows how to handle things like "tomorrow at 6pm" in an aware way
-        now = now.astimezone(tzinfo)
+        now = local
         elements = calendar.nlp(argument, sourceTime=now)
-        if elements is None or len(elements) == 0:
-            raise commands.BadArgument('Invalid time provided, try e.g. "tomorrow" or "3 days".')
+        english = bool(elements) and time_words.is_english(
+            argument, *elements[0][2:4], english_member=current_locale.get() == 'en'
+        )
+        if not english or elements[0][2] not in (0, 1):
+            try:
+                found = time_words.read_end(argument, now)
+            except time_words.Unsure:
+                raise commands.BadArgument(unsure_time()) from None
+            if found is not None:
+                result = FriendlyTimeResult(found.dt, clock=found.clock)
+                await result.ensure_constraints(ctx, self, now, argument[: found.begin].rstrip(' ,\u3001'))
+                return result
+        check_outside_english(argument)
+        if not english:
+            raise commands.BadArgument(unsure_time())
 
         # handle the following cases:
         # "date time" foo
@@ -299,21 +413,20 @@ class UserFriendlyTime(commands.Converter):
         dt, status, begin, end, dt_string = elements[0]
 
         if not status.hasDateOrTime:
-            raise commands.BadArgument('Invalid time provided, try e.g. "tomorrow" or "3 days".')
+            raise commands.BadArgument(unsure_time())
 
         if begin not in (0, 1) and end != len(argument):
-            raise commands.BadArgument(
-                'Time is either in an inappropriate location, which '
-                'must be either at the end or beginning of your input, '
-                'or I just flat out did not understand what you meant. Sorry.'
-            )
+            raise commands.BadArgument(unsure_time())
 
         dt = dt.replace(tzinfo=tzinfo)
         if not status.hasTime:
             # replace it with the current time
             dt = dt.replace(hour=now.hour, minute=now.minute, second=now.second, microsecond=now.microsecond)
 
-        if status.hasTime and not status.hasDate and dt < now:
+        delay = time_words.english_delay(dt_string, now)
+        if delay is not None:
+            dt = delay
+        elif status.hasTime and not status.hasDate and dt < now:
             # if it's in the past, and it has a time but no date,
             # assume it's for the next occurrence of that time
             dt = dt + datetime.timedelta(days=1)
@@ -322,7 +435,7 @@ class UserFriendlyTime(commands.Converter):
         if status.accuracy == pdt.pdtContext.ACU_HALFDAY:
             dt = dt + datetime.timedelta(days=1)
 
-        result = FriendlyTimeResult(dt)
+        result = FriendlyTimeResult(dt, clock=status.hasTime and delay is None)
         remaining = ''
 
         if begin in (0, 1):

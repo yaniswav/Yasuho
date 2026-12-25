@@ -248,7 +248,7 @@ def _modal(body):
     the one echo that carries raw user text back out.
     """
 
-    async def _get_tzinfo(_user_id):
+    async def _get_tzinfo(_user_id, _client_locale=None):
         return UTC
 
     async def _pending_count(_author_id):

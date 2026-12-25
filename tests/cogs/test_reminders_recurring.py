@@ -1307,7 +1307,7 @@ class _ModalCog:
         # already written against.
         self.bot = types.SimpleNamespace()
 
-    async def get_tzinfo(self, _user_id):
+    async def get_tzinfo(self, _user_id, _client_locale=None):
         return UTC
 
     async def _pending_reminder_count(self, _user_id):

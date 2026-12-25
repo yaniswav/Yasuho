@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: December 24, 2026_
+_Last updated: December 25, 2026_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -98,8 +98,8 @@ channels, the playback settings and the user ID of the member who controls the
 session, so that playback can resume after a restart. This is deleted when the
 bot leaves the voice channel, or when the server's data is purged.
 
-**User preferences**: language, privacy toggles, and similar settings you set
-yourself.
+**User preferences**: language, time zone (only if you choose one with
+`/language timezone`; `/language timezone auto` removes it), privacy toggles, and similar settings you set yourself.
 
 **Social profile** (entirely user-created): bio, pronouns, gaming IDs and
 external account usernames (AniList, Steam, osu!, Last.fm, Backloggd) that you
@@ -145,7 +145,8 @@ bot may add one line about it to its reply, at most once every 7 days per kind
 of limit. To keep that promise we store your user ID, which limit, and when the
 line was last shown.
 
-**Content you ask us to keep**: reminder texts, music favorites and playlists,
+**Content you ask us to keep**: reminder texts (a reminder repeated every day or
+week also keeps the time zone its hour was given in), music favorites and playlists,
 kept until you delete them; and your AFK status message, deleted as soon as you
 are back. Scheduled announcements written by server managers (the text, the
 channel, an optional role to mention, the timezone and the schedule) are kept

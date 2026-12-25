@@ -549,7 +549,12 @@ class SettingsView(LocaleLayoutView):
             container.add_item(discord.ui.Separator())
 
         container.add_item(
-            discord.ui.TextDisplay(_("-# Only you can use these controls."))
+            # The panel is posted in public, so the zone itself is not shown.
+            discord.ui.TextDisplay(
+                _("-# Your time zone, for reminders: `/language timezone`.")
+                + "\n"
+                + _("-# Only you can use these controls.")
+            )
         )
         self.add_item(container)
 

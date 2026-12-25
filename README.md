@@ -53,7 +53,8 @@ Commands work as **prefix** (`y!`), **slash** (`/`) or by mentioning the bot
 
 Yasuho replies in the user's language. Pick yours with `/language panel` (or
 set a server default with `/language server <code>`); it also follows your
-Discord client language automatically. Translations use GNU gettext (one shared
+Discord client language automatically. Reminder times are read in the zone
+set with `/language timezone`, or guessed from the language. Translations use GNU gettext (one shared
 catalog compiled per locale), with English as the source and automatic fallback for
 anything not yet translated.
 
