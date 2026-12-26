@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: December 25, 2026_
+_Last updated: December 26, 2026_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -242,7 +242,10 @@ server in France, housed by Planet Service SARL (Paris), with no cloud hosting
 provider. Access to the data is limited to the bot process and its operator. The web dashboard runs on a second privately
 owned machine, also in France, on the same private network; it has no database of its own, does
 not keep your Discord login token (it is used once to sign you in, then
-discarded), and keeps your session only in a signed cookie in your browser. The
+discarded), and keeps your session only in a signed cookie in your browser.
+After you log in, a second small cookie remembers for 30 days that this browser
+has already logged in, so that Discord does not ask you to authorize the
+dashboard again. It holds no information about you, and logging out deletes it. The
 database itself is not encrypted at rest (the server's disk is not encrypted);
 database backups are encrypted (GPG), and OAuth tokens are additionally
 encrypted at the application level. Backups are kept for disaster recovery and are subject to
