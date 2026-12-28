@@ -98,6 +98,12 @@ PER_PAGE = 50
 # cursor at the last fetched row (the tail rides the next tick).
 MAX_SCHEDULE_PAGES = 5
 
+# How far behind the clock the episode cursor may stay once everything up to now is
+# fetched (or nothing is tracked), so a title added later does not bring its old
+# episodes. Far above LIST_TTL: an episode of a title added while the cached list was
+# stale is still ahead of the cursor when the list is read again.
+CURSOR_MAX_LAG = 86400
+
 # Per-user CURRENT-list cache TTL. A Watching list changes rarely relative to a
 # 10-min tick, so a cached list is reused for ~30 min before a lazy refresh.
 # The cache is bounded by the current opt-in set (pruned each tick in
@@ -223,7 +229,7 @@ def _title_markup(media):
 # --- Pure helpers (unit-tested; no network, DB or Discord) -------------------
 
 
-def plan_airing_channel_posts(aired, channel_media):
+def plan_airing_channel_posts(aired, channel_media, since=None):
     """Pick the ``(guild_id, channel_id, media_id, episode)`` channel posts to make.
 
     ``aired`` is the list of aired schedule rows actually processed this tick, each
@@ -239,10 +245,13 @@ def plan_airing_channel_posts(aired, channel_media):
 
     Returns a flat list of ``(guild_id, channel_id, media_id, episode)`` tuples in a
     stable order - aired-row order, then feed key ascending - so delivery and the
-    tests are deterministic. A row missing a media id or episode is skipped. Pure and
-    total.
+    tests are deterministic. A row missing a media id or episode is skipped, and so is
+    an episode aired before the title was subscribed (``since`` maps ``(feed key,
+    media id)`` to a datetime): the global cursor can be older than a subscription.
+    Pure and total.
     """
 
+    since = since or {}
     posts = []
     for row in aired:
         media_id = row.get("media_id")
@@ -251,6 +260,10 @@ def plan_airing_channel_posts(aired, channel_media):
             continue
         for key in sorted(channel_media):
             if media_id in channel_media[key]:
+                if af.happened_before(
+                    row.get("airing_at"), since.get((key, media_id))
+                ):
+                    continue
                 guild_id, channel_id = key
                 posts.append((guild_id, channel_id, media_id, episode))
     return posts
@@ -599,7 +612,10 @@ class AiringMixin:
             "INSERT INTO anilist_airing_optins (user_id, anilist_user_id, enabled) "
             "VALUES ($1, $2, TRUE) "
             "ON CONFLICT (user_id) DO UPDATE SET "
-            "anilist_user_id = EXCLUDED.anilist_user_id, enabled = TRUE;",
+            "anilist_user_id = EXCLUDED.anilist_user_id, enabled = TRUE, "
+            # Switched back on: the alerts start again from now.
+            "created_at = CASE WHEN anilist_airing_optins.enabled "
+            "THEN anilist_airing_optins.created_at ELSE now() END;",
             ctx.author.id,
             anilist_user_id,
         )
@@ -944,9 +960,11 @@ class AniListAiring(NoPingReplies, commands.Cog):
                     "perPage": PER_PAGE,
                 },
             )
-            batch = (
-                ((data or {}).get("data") or {}).get("Page") or {}
-            ).get("airingSchedules") or []
+            page_data = ((data or {}).get("data") or {}).get("Page")
+            if not isinstance(page_data, dict):
+                # An error, not an empty schedule: the cursor must not move.
+                raise _FetchError("schedules answer without a page")
+            batch = page_data.get("airingSchedules") or []
             for raw in batch:
                 if not isinstance(raw, dict):
                     continue
@@ -981,7 +999,7 @@ class AniListAiring(NoPingReplies, commands.Cog):
     # ------------------------------------------------------------------
     async def _load_optins(self):
         return await self.bot.db_pool.fetch(
-            "SELECT user_id, anilist_user_id FROM anilist_airing_optins "
+            "SELECT user_id, anilist_user_id, created_at FROM anilist_airing_optins "
             "WHERE enabled = TRUE;"
         )
 
@@ -1083,7 +1101,10 @@ class AniListAiring(NoPingReplies, commands.Cog):
         # V4a: watch-along titles ride this same poll (no poller of their own).
         watchalongs = await self._load_watchalongs()
         if not optins and not channel_subs and not watchalongs:
-            return  # nobody tracked -> no API call
+            # Nobody tracked -> no API call. The cursor still follows the clock, so
+            # the first title added later does not start with old episodes.
+            await self._save_cursor(now)
+            return
 
         cursor = await self._load_cursor()
 
@@ -1159,15 +1180,19 @@ class AniListAiring(NoPingReplies, commands.Cog):
         # when no opted-in user watches it. Channel posts are NOT progress-gated - a
         # guild post is for everyone - so channel_media is a bare media-id set.
         channel_media = {}
+        subscribed_since = {}
         for row in channel_subs:
             key = (row["guild_id"], row["channel_id"])
             channel_media.setdefault(key, set()).add(row["media_id"])
+            subscribed_since[(key, row["media_id"])] = row.get("created_at")
             union.add(row["media_id"])
         # A watch-along title joins the union BEFORE the fetch, like a sub (C4).
         union.update(wa["media_id"] for wa in watchalongs)
 
-        if not union:
-            return  # nothing tracked yet -> no schedules call
+        if not union:  # nothing tracked yet -> no schedules call
+            if cursor < now - CURSOR_MAX_LAG:
+                await self._save_cursor(now - CURSOR_MAX_LAG)
+            return
 
         # d. One airingSchedules query over the whole union, paginated.
         try:
@@ -1190,16 +1215,24 @@ class AniListAiring(NoPingReplies, commands.Cog):
             return
 
         new_cursor = af.advance_airing_cursor(cursor, fetched_ats, capped=capped)
+        if not capped:
+            new_cursor = max(new_cursor, now - CURSOR_MAX_LAG)
 
         # e. Fan out: one progress-gated DM per (user, aired-row) the DM planner
         # selects, then one post per (feed channel, aired-row) whose feed
         # subscribes to the media (not progress-gated). Both index the same aired
         # rows.
         rows_by_key = {(r["media_id"], r["episode"]): r for r in aired}
-        plan = af.plan_airing_notifications(aired, lists_by_user)
+        plan = af.plan_airing_notifications(
+            aired,
+            lists_by_user,
+            {row["user_id"]: row.get("created_at") for row in optins},
+        )
         if plan:
             await self._deliver(plan, rows_by_key)
-        channel_posts = plan_airing_channel_posts(aired, channel_media)
+        channel_posts = plan_airing_channel_posts(
+            aired, channel_media, subscribed_since
+        )
         # A role is pinged at most once per tick per (guild, title, role), across the
         # guild's channel posts and its watch-along: the first post pings.
         pinged = set()

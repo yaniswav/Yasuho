@@ -291,6 +291,15 @@ def _truncate(text, limit):
 # --- Routing ----------------------------------------------------------------
 
 
+def happened_before(when, since):
+    """Whether ``when`` (unix seconds) is older than ``since`` (a datetime).
+
+    False when either is unknown: only a proven age ever holds something back.
+    """
+
+    return bool(when and since is not None and when < int(since.timestamp()))
+
+
 def route_activities(activities, feeds):
     """Fan a batch of activities out to the channels that want them.
 
@@ -312,6 +321,9 @@ def route_activities(activities, feeds):
 
     Returns ``{channel_id: [activities]}`` with each channel's list sorted by
     ``id`` ascending, and channels that matched nothing omitted.
+
+    ``followed_since`` (optional, ``{user_id: datetime}``) drops what a user did
+    before this feed followed them: the global cursor can be older than a follow.
     """
     routed = {}
     for feed in feeds:
@@ -323,6 +335,7 @@ def route_activities(activities, feeds):
         types = set(feed.get("types") or ())
         allow_adult = bool(feed.get("allow_adult"))
         filters = set(feed.get("filters") or ())
+        since = feed.get("followed_since") or {}
         bucket = routed.setdefault(channel_id, [])
         for activity in activities:
             if activity.get("user_id") not in followed:
@@ -334,6 +347,10 @@ def route_activities(activities, feeds):
             if blocks_adult(activity.get("is_adult"), allow_adult):
                 continue
             if not passes_filters(activity, filters):
+                continue
+            if happened_before(
+                activity.get("created_at"), since.get(activity.get("user_id"))
+            ):
                 continue
             bucket.append(activity)
     return {
@@ -426,7 +443,7 @@ def normalize_progress(progress):
 # the logic is unit-tested with no bot, database or network.
 
 
-def plan_airing_notifications(aired, lists_by_user):
+def plan_airing_notifications(aired, lists_by_user, since=None):
     """Pick the ``(user_id, media_id, episode)`` notifications an aired batch yields.
 
     ``aired`` is the list of aired schedule rows actually processed this tick,
@@ -442,8 +459,11 @@ def plan_airing_notifications(aired, lists_by_user):
 
     Returns a flat list of ``(user_id, media_id, episode)`` tuples in a stable
     order - aired-row order, then user id ascending - so delivery and the tests
-    are deterministic. A row missing a media id or episode is skipped.
+    are deterministic. A row missing a media id or episode is skipped, and so is an
+    episode aired before the user turned the alerts on (``since``: user id to
+    datetime).
     """
+    since = since or {}
     plan = []
     for row in aired:
         media_id = row.get("media_id")
@@ -454,6 +474,8 @@ def plan_airing_notifications(aired, lists_by_user):
             progress = lists_by_user[user_id].get(media_id)
             if progress is None:
                 continue  # media not on this user's cached list
+            if happened_before(row.get("airing_at"), since.get(user_id)):
+                continue
             if progress < episode:
                 plan.append((user_id, media_id, episode))
     return plan

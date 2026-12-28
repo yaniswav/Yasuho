@@ -92,7 +92,7 @@ def test_current_season_winter_months():
     for month in (12, 1, 2):
         season, year = _current_season(_dt(month))
         assert season == "WINTER"
-        assert year == 2021
+        assert year == (2022 if month == 12 else 2021)  # named after its January
 
 
 def test_current_season_spring_months():

@@ -617,11 +617,29 @@ class CollectionView(LocaleLayoutView):
             await interactions.notify_failure(interaction)
 
     async def _step(self, interaction, media, delta):
-        """+1 / -1 the entry's progress, clamped to ``[0, total]``, then save."""
+        """+1 / -1 the entry's progress, clamped to ``[0, total]``, then save.
 
-        entry = self._by_id.get(media.get("id"))
-        prior_status = (entry or {}).get("status")
-        current = (entry or {}).get("progress") or 0
+        Computed from the entry AniList holds NOW, not from this panel's copy: the
+        list may have changed elsewhere since the panel opened."""
+
+        await interactions.defer(interaction, surface="anilist collection step")
+        try:
+            entry, logged_in = await self.cog._viewer_entry(
+                self.author_id, media.get("id")
+            )
+        except Exception:
+            log.exception("AniList collection progress read failed")
+            return await interactions.notify_failure(interaction)
+        if not logged_in:
+            return await interactions.reply(
+                interaction, _("Link your account first with `/anilist login`.")
+            )
+        if entry is None:  # taken off the list since the panel opened
+            return await interactions.reply(
+                interaction, _("Could not update that entry.")
+            )
+        prior_status = entry.get("status")
+        current = entry.get("progress") or 0
         new = current + delta
         if new < 0:
             new = 0
@@ -641,7 +659,8 @@ class CollectionView(LocaleLayoutView):
         can inspect the new progress/status), or ``None`` on any early exit.
         """
 
-        await interactions.defer(interaction, surface="anilist collection mutate")
+        if not interaction.response.is_done():
+            await interactions.defer(interaction, surface="anilist collection mutate")
         # Token at click time, like every other mutating AniList surface.
         token = await self.cog._get_token(self.author_id)
         if not token:
@@ -716,8 +735,15 @@ class CollectionView(LocaleLayoutView):
             return await interactions.reply(
                 interaction, _("Could not update that entry.")
             )
-        self._patch_entry(media.get("id"), saved)
+        await self._show_saved(media.get("id"), saved)
+
+    async def _show_saved(self, media_id, saved):
+        """Fold ``saved`` in and redraw the panel message, from another interaction."""
+
+        self._patch_entry(media_id, saved)
         self._build()
+        if self.is_finished():  # the form may outlive the panel
+            self._disable_all()
         if self.message is not None:
             try:
                 await self.message.edit(view=self)
@@ -743,9 +769,17 @@ class CollectionView(LocaleLayoutView):
 
         try:
             entry = self._by_id.get(media.get("id"))
+
+            async def saved(new):
+                await self._show_saved(media.get("id"), new)
+
             await interaction.response.send_modal(
                 EditEntryModal(
-                    self.cog, media, entry=entry, score_format=self.score_format
+                    self.cog,
+                    media,
+                    entry=entry,
+                    score_format=self.score_format,
+                    on_saved=saved,
                 )
             )
         except Exception:

@@ -5,6 +5,7 @@ hand-rolled fakes. Every NEGATIVE CONTROL named in a docstring is a guard that w
 removed by hand while writing the test and shown to fail it (see the lot report).
 """
 
+import datetime
 import types
 
 import discord
@@ -353,7 +354,7 @@ def _wa(guild_id=1, media_id=7, role_id=None, created=1):
         "thread_id": 555,
         "role_id": role_id,
         "title": "Frieren",
-        "created_at": created,
+        "created_at": datetime.datetime.fromtimestamp(created, datetime.timezone.utc),
     }
 
 

@@ -141,7 +141,9 @@ class EditSelectView(AuthorView):
 class EditEntryModal(LocaleModal):
     """Edit status (a dropdown) + progress/score (fields), pre-filled from the entry."""
 
-    def __init__(self, cog, media, token=None, entry=None, score_format=None):
+    def __init__(
+        self, cog, media, token=None, entry=None, score_format=None, on_saved=None
+    ):
         super().__init__(
             title=_("Edit: {title}").format(title=_media_title(media))[:45]
         )
@@ -149,6 +151,8 @@ class EditEntryModal(LocaleModal):
         self.media = media
         self.token = token
         self.score_format = score_format or DEFAULT_SCORE_FORMAT
+        # Awaited with the saved entry, for a caller that shows it elsewhere.
+        self.on_saved = on_saved
         entry = entry or {}
 
         watching = _("Reading") if _is_manga(media) else _("Watching")
@@ -205,21 +209,29 @@ class EditEntryModal(LocaleModal):
             default=score if score and score != "0" else None,
         )
         self.add_item(discord.ui.Label(text=_("Score"), component=self.score_input))
+        # Only what the member changed is saved: the list may have moved on
+        # elsewhere since this entry was read.
+        self._shown = (
+            current_status,
+            self.progress_input.default or "",
+            self.score_input.default or "",
+        )
 
     async def on_submit(self, interaction):
         variables = {"mediaId": self.media.get("id")}
         status_values = self.status_select.values
         progress_raw = (self.progress_input.value or "").strip()
         score_raw = (self.score_input.value or "").strip()
+        shown_status, shown_progress, shown_score = self._shown
 
-        if progress_raw:
+        if progress_raw and progress_raw != shown_progress:
             try:
                 variables["progress"] = int(progress_raw)
             except ValueError:
                 return await interaction.response.send_message(
                     _("Progress must be a whole number."), ephemeral=True
                 )
-        if score_raw:
+        if score_raw and score_raw != shown_score:
             parsed = parse_score(score_raw, self.score_format)
             if parsed is None:
                 return await interaction.response.send_message(
@@ -230,7 +242,7 @@ class EditEntryModal(LocaleModal):
                 )
             variables["score"] = parsed
 
-        if status_values:
+        if status_values and status_values[0] != shown_status:
             variables["status"] = status_values[0]
 
         if (
@@ -288,6 +300,12 @@ class EditEntryModal(LocaleModal):
                 )
             except Exception:
                 pass
+            return
+        if self.on_saved is not None:
+            try:
+                await self.on_saved(entry)
+            except Exception:
+                log.exception("AniList edit modal: refreshing the panel failed")
 
 
 class TypeView(AuthorView):

@@ -4,10 +4,10 @@ import discord
 from discord.ext import commands
 
 from .account import AccountMixin
+from .feed_policy import convert_text
 from .helpers import (
     SEASON_CHOICES,
     SEASONS,
-    _clean_description,
     _current_season,
     channel_allows_adult,
 )
@@ -41,7 +41,8 @@ class CharacterCard(LocaleLayoutView):
         native = name.get("native")
         title = f"{full} ({native})" if native else full
         url = char.get("siteUrl")
-        description = _clean_description(char.get("description"))
+        # Character texts hide spoilers in AniList's own markup: convert it.
+        description, _image = convert_text(char.get("description"), 600)
 
         container = discord.ui.Container(accent_colour=random_colour())
         texts = [discord.ui.TextDisplay("### " + title)]
@@ -202,6 +203,7 @@ class LookupMixin:
     async def anilist_seasonal(self, ctx, season: str = None, year: int = None):
         """Browse anime from a season (defaults to the current season)."""
 
+        current_season, current_year = _current_season()
         if season:
             season = season.upper()
             if season not in SEASONS:
@@ -209,9 +211,13 @@ class LookupMixin:
                     _("Season must be one of: WINTER, SPRING, SUMMER, FALL.")
                 )
             if year is None:
-                year = datetime.datetime.now(datetime.timezone.utc).year
+                # In December the current winter carries next year's number.
+                year = (
+                    current_year
+                    if season == current_season
+                    else datetime.datetime.now(datetime.timezone.utc).year
+                )
         else:
-            current_season, current_year = _current_season()
             season = current_season
             if year is None:
                 year = current_year

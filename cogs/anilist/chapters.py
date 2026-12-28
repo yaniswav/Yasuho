@@ -83,6 +83,7 @@ from .feed import (
     _RateLimited,
     _resolve_token,
 )
+from .feed_policy import happened_before
 from .helpers import API_URL, filter_active_channel_subs, record_release_post
 from .queries import SAVE_ENTRY_QUERY, VIEWER_QUERY
 from .replies import NoPingReplies
@@ -702,9 +703,14 @@ class ChapterCard(LocaleLayoutView):
         external = chapter.get("externalUrl")
 
         container = discord.ui.Container(accent_colour=_colour_from_media(media))
-        line = _("Chapter {chapter} of **{title}** is out.").format(
-            chapter=number, title=_title_markup(media)
-        )
+        if number:
+            line = _("Chapter {chapter} of **{title}** is out.").format(
+                chapter=number, title=_title_markup(media)
+            )
+        else:  # a oneshot or a volume extra has no number
+            line = _("A new chapter of **{title}** is out.").format(
+                title=_title_markup(media)
+            )
         texts = [
             discord.ui.TextDisplay("### " + _("New chapter")),
             discord.ui.TextDisplay(line),
@@ -1592,12 +1598,14 @@ class AniListChapters(NoPingReplies, commands.Cog):
         # to one server and is kept aside for that server's posts only.
         channel_media = {}
         channel_titles = {}
+        channel_since = {}
         channel_only = set()
         for row in channel_subs:
             key = (row["guild_id"], row["channel_id"])
             mid = row["media_id"]
             channel_media.setdefault(key, set()).add(mid)
             channel_titles[key, mid] = row["title"]
+            channel_since[key, mid] = row.get("created_at")
             if mid not in media_by_id:
                 channel_only.add(mid)
                 cached = self._media_cache.get(mid)
@@ -1689,7 +1697,11 @@ class AniListChapters(NoPingReplies, commands.Cog):
             ]
             channel_targets = [
                 (
-                    (*key, channel_titles[key, media_id]),
+                    (
+                        *key,
+                        channel_titles[key, media_id],
+                        channel_since[key, media_id],
+                    ),
                     await self._guild_language(key[0], guild_langs),
                 )
                 for key in channel_keys
@@ -1845,7 +1857,7 @@ class AniListChapters(NoPingReplies, commands.Cog):
         so it is passed in rather than re-read here. ``dm_targets`` /
         ``channel_targets`` are the ``(recipient, language)`` pairs :meth:`_tick`
         resolved for this manga (a channel recipient is ``(guild_id, channel_id,
-        stored_title)``) - the same audience whose languages shaped the feed
+        stored_title, subscribed_at)``) - the same audience whose languages shaped the feed
         request. Loads the seen memory, runs the pure planner (which anchors silently
         on the first run), persists the advanced cursor and the fresh seen rows,
         prunes the seen memory, caps the alerts newest-first and fans each survivor
@@ -1903,14 +1915,18 @@ class AniListChapters(NoPingReplies, commands.Cog):
         this same fetch carried one (:func:`tools.mangadex.pick_variant`), so a
         French reader alerted by an English-first release still reads the French page
         once it exists in the window. The fallback is always the row the alert fired
-        on, never a skipped delivery.
+        on, never a skipped delivery. A server only gets what came out after it
+        subscribed: the manga's cursor may be older than the subscription.
         """
 
         for user_id, language in dm_targets:
             await self._deliver_dm(
                 user_id, media, md.pick_variant(variants, chapter, language)
             )
-        for (guild_id, channel_id, title), language in channel_targets:
+        readable_at = _chapter_timestamp(chapter.get("readableAt"))
+        for (guild_id, channel_id, title, since), language in channel_targets:
+            if happened_before(readable_at, since):
+                continue
             await self._deliver_channel(
                 guild_id,
                 channel_id,

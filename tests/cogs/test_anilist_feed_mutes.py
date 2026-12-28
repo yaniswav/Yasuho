@@ -450,7 +450,8 @@ async def test_a_muted_activity_still_advances_the_global_cursor(monkeypatch):
 
     assert channel.sends == []  # rendered nowhere...
     # ...yet the marks moved past it exactly as if it had been delivered.
-    assert seen["saved"] == (activity["id"], activity["created_at"])
+    assert seen["saved"][0] == activity["id"]
+    assert seen["saved"][1] >= activity["created_at"]
 
 
 async def test_a_muted_user_is_still_fetched_from_anilist(monkeypatch):
@@ -492,7 +493,8 @@ async def test_one_channels_mute_never_hides_the_activity_from_another(monkeypat
 
     assert channels[100].sends == []
     assert len(channels[200].sends) == 1
-    assert seen["saved"] == (activity["id"], activity["created_at"])
+    assert seen["saved"][0] == activity["id"]
+    assert seen["saved"][1] >= activity["created_at"]
 
 
 async def test_the_mute_rows_are_read_once_per_tick_and_only_when_delivering(

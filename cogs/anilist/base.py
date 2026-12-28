@@ -12,6 +12,7 @@ from .helpers import (
     REDIRECT_URI,
     SCORE_FORMATS,
     TOKEN_URL,
+    EntryUnavailable,
     _api_word,
     _format_score,
     _media_title,
@@ -225,6 +226,10 @@ class AniListBase:
         when a valid token was found. The query is sent with the user's OAuth
         token so AniList resolves the entry per-viewer; the token is never
         logged.
+
+        Raises :class:`EntryUnavailable` when AniList did not answer: "not on the
+        list" and "could not read the list" must not look the same, or a +1 would
+        save progress 1 over the real one.
         """
 
         if media_id is None:
@@ -237,10 +242,10 @@ class AniListBase:
         data = await self._graphql(
             MEDIA_ENTRY_QUERY, {"id": media_id}, token=token
         )
-        entry = (
-            ((data or {}).get("data") or {}).get("Media") or {}
-        ).get("mediaListEntry")
-        return entry, True
+        media = ((data or {}).get("data") or {}).get("Media")
+        if not media:
+            raise EntryUnavailable(media_id)
+        return media.get("mediaListEntry"), True
 
     async def _get_score_format(self, user_id):
         """Return the viewer's AniList score format, cached with a long TTL.

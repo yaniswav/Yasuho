@@ -497,7 +497,7 @@ def _tick_harness(cog, monkeypatch, elapsed):
         clock["now"] += elapsed
         return [_text_activity(i) for i in range(1, 6)], None
 
-    async def _dispatch(feeds, follows, activities, *, mutes_by_channel, pacing_budget):
+    async def _dispatch(feeds, follows, activities, *, mutes_by_channel, followed_since, pacing_budget):
         captured["budget"] = pacing_budget
         captured["mutes"] = mutes_by_channel
 

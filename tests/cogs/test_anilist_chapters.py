@@ -1360,7 +1360,7 @@ async def test_fan_out_points_each_recipient_at_their_own_language():
         en,
         variants,
         [(1, "fr"), (2, "en"), (3, "de")],
-        [((8, 900, None), "fr"), ((9, 901, None), "en")],
+        [((8, 900, None, None), "fr"), ((9, 901, None, None), "en")],
     )
     assert dms == [(1, "fr-386"), (2, "en-386"), (3, "en-386")]
     assert posts == [(900, "fr-386"), (901, "en-386")]

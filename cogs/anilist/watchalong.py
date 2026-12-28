@@ -49,6 +49,7 @@ from .airing_roles import (
     role_pingable_by_manager,
     tracked_title_choices,
 )
+from .feed_policy import happened_before
 from tools import i18n, premium, premium_upsell
 from tools.formats import unquoted
 from tools.i18n import _, ngettext
@@ -83,7 +84,8 @@ def active_watchalongs(bot, rows):
 def plan_watchalong_posts(aired, watchalongs):
     """``[(watchalong_row, aired_row)]``: one post per aired row per watch-along of
     that title, in aired-row order then ``guild_id``. Rows without media or episode
-    are skipped. Pure and total."""
+    are skipped, like an episode aired before the watch-along existed. Pure and
+    total."""
 
     by_media = {}
     for wa in watchalongs:
@@ -93,7 +95,8 @@ def plan_watchalong_posts(aired, watchalongs):
         if row.get("media_id") is None or row.get("episode") is None:
             continue
         for wa in sorted(by_media.get(row["media_id"], ()), key=lambda w: w["guild_id"]):
-            posts.append((wa, row))
+            if not happened_before(row.get("airing_at"), wa.get("created_at")):
+                posts.append((wa, row))
     return posts
 
 

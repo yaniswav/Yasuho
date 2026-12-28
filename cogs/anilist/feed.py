@@ -64,9 +64,12 @@ anywhere in this package - the activity poller's cursor is the single GLOBAL
 likewise global (or, for chapters, per-manga and shared across every guild
 subscribed to it). A follow or subscription that comes back from being
 archived is therefore already indistinguishable from a brand new one: the
-very next tick simply resumes asking AniList for activity newer than a
-cursor that kept advancing all along, so there is no stored backlog to flood
-regardless of how long the resource spent archived.
+very next tick simply resumes asking AniList for activity newer than the
+cursor. That cursor never stays more than :data:`CURSOR_MAX_LAG` behind the
+clock (:meth:`AniListFeed._tick` moves it even when nobody is followed or
+nobody was active), and a follow never receives what happened before it was
+added, so there is no stored backlog to flood regardless of how long the
+resource spent archived.
 """
 
 from __future__ import annotations
@@ -206,6 +209,11 @@ REQUEST_SPACING = 2.0
 # marks would then skip the missed one forever. The margin absorbs clock skew
 # and AniList's write lag; anything newer simply rides the next tick.
 ACTIVITY_SETTLE_SECONDS = 10
+
+# How far behind the clock the createdAt mark may stay when nothing new came in.
+# Not zero: an activity AniList publishes a little late must still be fetched
+# (the id mark drops what was already posted).
+CURSOR_MAX_LAG = 3600
 
 # Auto-disable a feed after this many consecutive delivery failures.
 MAX_DELIVERY_FAILURES = 10
@@ -671,9 +679,11 @@ class AniListFeed(NoPingReplies, commands.Cog):
                         "perPage": PER_PAGE,
                     },
                 )
-                batch = (
-                    ((data or {}).get("data") or {}).get("Page") or {}
-                ).get("activities") or []
+                page_data = ((data or {}).get("data") or {}).get("Page")
+                if not isinstance(page_data, dict):
+                    # An error, not a quiet page: the cursor must not move.
+                    raise _FetchError("activities answer without a page")
+                batch = page_data.get("activities") or []
                 chunk_batch.extend(batch)
                 if len(batch) < PER_PAGE:
                     capped = False
@@ -958,7 +968,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
 
         feeds = await self._load_feeds()
         if not feeds:
-            return
+            return await self._advance_idle_cursor(now)
 
         # M4a-2: _load_feeds already dropped any feed ARCHIVED over its
         # guild's max_feeds_per_guild. Intersecting _load_follows' rows
@@ -971,15 +981,20 @@ class AniListFeed(NoPingReplies, commands.Cog):
 
         follow_rows = await self._load_follows()
         follows_by_channel = {}
+        followed_since = {}
         followed_ids = set()
         for row in follow_rows:
             key = (row["guild_id"], row["channel_id"])
             if key not in active_feed_keys:
                 continue
             follows_by_channel.setdefault(key, set()).add(row["anilist_user_id"])
+            followed_since.setdefault(key, {})[row["anilist_user_id"]] = row.get(
+                "added_at"
+            )
             followed_ids.add(row["anilist_user_id"])
         if not followed_ids:
-            return  # nobody followed anywhere -> no API call
+            # nobody followed anywhere -> no API call
+            return await self._advance_idle_cursor(now)
 
         # Operational guard: the followed union drives the per-tick request count
         # (ceil(len / PER_PAGE) chunks) and, in the limit, AniList's ~10k userId_in
@@ -1051,6 +1066,9 @@ class AniListFeed(NoPingReplies, commands.Cog):
             safe_id, safe_created = safe_boundary
             new_id = max(last_id, min(new_id, safe_id))
             new_created = max(last_created, min(new_created, safe_created))
+        else:
+            # Everything up to now was fetched: do not stay on an old activity.
+            new_created = max(new_created, now - CURSOR_MAX_LAG)
 
         # Real dedup: only ids strictly beyond the id mark are actually new, and
         # nothing beyond the safe boundary (>= new_id here) is delivered yet.
@@ -1081,15 +1099,25 @@ class AniListFeed(NoPingReplies, commands.Cog):
                 follows_by_channel,
                 fresh,
                 mutes_by_channel=mutes_by_channel,
+                followed_since=followed_since,
                 pacing_budget=budget,
             )
 
         if new_id != last_id or new_created != last_created:
             await self._save_state(new_id, new_created)
 
+    async def _advance_idle_cursor(self, now):
+        """Keep the createdAt mark near the clock while nobody is followed, so the
+        first follow after a quiet period does not post the whole gap."""
+
+        last_id, last_created = await self._load_state()
+        if last_created < now - CURSOR_MAX_LAG:
+            await self._save_state(last_id, now)
+
     async def _dispatch(
         self, feeds, follows_by_channel, activities, *,
         mutes_by_channel=None,
+        followed_since=None,
         pacing_budget=CATCHUP_PACING_BUDGET,
     ):
         """Route ``activities`` to the feeds and deliver each channel's share.
@@ -1100,6 +1128,9 @@ class AniListFeed(NoPingReplies, commands.Cog):
         at delivery only: the feed still counts as following those users, so the
         fetch scope and the global cursor are untouched by a mute.
 
+        ``followed_since`` maps the same key to ``{user id: added_at}``: nothing a
+        user did before this feed followed them is delivered.
+
         ``pacing_budget`` is the seconds of catch-up spacing this tick may still
         afford (:data:`CATCHUP_PACING_BUDGET` minus what the tick has already
         spent). It bounds SLEEPING only - every send, digests included, is paid
@@ -1107,6 +1138,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
         """
 
         mutes_by_channel = mutes_by_channel or {}
+        followed_since = followed_since or {}
         feed_dicts = []
         feed_by_channel = {}
         for feed in feeds:
@@ -1126,6 +1158,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
                         else ()
                     ),
                     "followed_ids": ids,
+                    "followed_since": followed_since.get(key),
                     "muted_ids": mutes_by_channel.get(key) or (),
                     "allow_adult": self._allow_adult(feed["channel_id"]),
                 }

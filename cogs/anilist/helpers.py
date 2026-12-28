@@ -16,6 +16,10 @@ TOKEN_URL = "https://anilist.co/api/v2/oauth/token"
 REDIRECT_URI = "https://anilist.co/api/v2/oauth/pin"
 
 
+class EntryUnavailable(Exception):
+    """AniList did not say what the member's list holds for a title."""
+
+
 def resolve_guild_limits(bot, guild_id):
     """Effective per-guild premium limits for ``guild_id`` - FREE on any
     failure, never premium, never a crash (M4a-2,
@@ -540,7 +544,10 @@ def score_hint(score_format=DEFAULT_SCORE_FORMAT):
 
 
 def _current_season(now=None):
-    """Return the ``(SEASON, year)`` matching the given UTC datetime."""
+    """Return the ``(SEASON, year)`` matching the given UTC datetime.
+
+    AniList names a winter after its January, so December already belongs to the
+    next year's (:func:`_step_season` rolls the same way)."""
 
     if now is None:
         now = datetime.datetime.now(datetime.timezone.utc)
@@ -552,7 +559,7 @@ def _current_season(now=None):
         season = "SUMMER"
     else:
         season = "FALL"
-    return season, now.year
+    return season, now.year + (now.month == 12)
 
 
 def _step_season(season, year, *, forward=True):

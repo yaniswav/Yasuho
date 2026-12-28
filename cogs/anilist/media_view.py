@@ -24,6 +24,7 @@ from . import feed_policy as af
 from .edit_forms import EditEntryModal, _deny_if_throttled
 from .helpers import (
     DEFAULT_SCORE_FORMAT,
+    EntryUnavailable,
     _api_word,
     _clean_description,
     _format_fuzzy_date,
@@ -483,8 +484,12 @@ class MediaView(AuthorView):
     def _your_stats_value(
         self, viewer_entry, logged_in, score_format=DEFAULT_SCORE_FORMAT
     ):
-        """Build the "Your stats" field text for the authenticated viewer."""
+        """Build the "Your stats" field text for the authenticated viewer.
 
+        ``logged_in`` is None when AniList did not answer about them."""
+
+        if logged_in is None:
+            return _("Could not reach your AniList account.")
         if not logged_in:
             return _(
                 "🔗 Link your AniList with `/anilist login` to see your "
@@ -708,9 +713,12 @@ class MediaView(AuthorView):
         try:
             if await _deny_if_throttled(self.cog, interaction):
                 return
-            viewer_entry, logged_in = await self.cog._viewer_entry(
-                interaction.user.id, self.media.get("id")
-            )
+            try:
+                viewer_entry, logged_in = await self.cog._viewer_entry(
+                    interaction.user.id, self.media.get("id")
+                )
+            except EntryUnavailable:
+                viewer_entry, logged_in = None, None  # the public figures remain
             score_format = (
                 await self.cog._get_score_format(interaction.user.id)
                 if logged_in
