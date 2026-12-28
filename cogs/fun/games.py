@@ -219,6 +219,11 @@ class SentenceRaceView(LocaleView):
             return await interaction.response.send_message(
                 _("Too late, this race is already won."), ephemeral=True
             )
+        if self.is_finished():
+            # The form can stay open after the 60 seconds are up.
+            return await interaction.response.send_message(
+                _("Too late, the race is over."), ephemeral=True
+            )
         if text.strip() != self.sentence:
             return await interaction.response.send_message(
                 _("Not quite - check it and try again."), ephemeral=True

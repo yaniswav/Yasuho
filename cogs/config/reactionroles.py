@@ -332,8 +332,10 @@ class ReactionRoles(commands.Cog):
         result = await self.bot.db_pool.execute(
             query, mid, stored_emoji, ctx.guild.id
         )
-        if result != "DELETE 0":
-            self.cache.pop((mid, stored_emoji), None)
+        if result == "DELETE 0":
+            await ctx.send(_("No reaction role with that emoji on that message."))
+            return
+        self.cache.pop((mid, stored_emoji), None)
 
         embed = discord.Embed(
             title=_("Reaction role removed"),

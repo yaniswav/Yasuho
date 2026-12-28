@@ -408,14 +408,16 @@ class Errors(commands.Cog):
         bot.on_command_error = self._on_command_error
 
     async def _suggest(self, ctx, picked, surface):
-        """The "did you mean" reply, one Run button per suggestion."""
+        """The "did you mean" reply, one Run button per suggestion that is safe
+        to run in one click."""
         listing = " | ".join(command.qualified_name for command, _rest in picked)
         # A line already re-invoked from a Run button that still names
         # no command gets the plain list: no second button, no loop.
+        runnable = suggestions.with_button(picked)
         view = (
             None
-            if ctx.message.id in suggestions._inflight
-            else suggestions.SuggestionView(ctx, picked)
+            if ctx.message.id in suggestions._inflight or not runnable
+            else suggestions.SuggestionView(ctx, runnable)
         )
         message = await _safe_send(
             ctx,

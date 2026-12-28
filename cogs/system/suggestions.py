@@ -5,7 +5,8 @@ for the commands the member most likely meant: names AND aliases, and, when the
 mistyped word points at a group, that group's subcommands matched against the
 next word (``?muisc sek 30`` offers ``music seek``). At most
 :data:`MAX_SUGGESTIONS` are offered, only commands that are not hidden and that
-the member can actually run, each with a **Run** button that re-invokes the
+the member can actually run, each with a **Run** button (except the few that
+act on somebody at once, see :data:`NO_RUN_BUTTON`) that re-invokes the
 suggested command with the rest of the original line through the full
 ``bot.invoke`` - so every check, converter and cooldown applies exactly as if
 the member had typed it right. The re-invoked run is billed like any other
@@ -34,6 +35,15 @@ from tools.views import AuthorView
 log = logging.getLogger(__name__)
 
 MAX_SUGGESTIONS = 3
+# Commands that punish or delete at once, without asking first. They are named
+# in the reply but get no Run button: "?nick @bob Bobby", meant for another bot,
+# must not be one click away from kicking bob.
+NO_RUN_BUTTON = frozenset(
+    {
+        "clean", "clearqueue", "delwarn", "disconnect", "kick", "music clearqueue",
+        "music disconnect", "mute", "purge", "stop", "tempban", "voicekick", "warn",
+    }
+)  # fmt: skip
 # A button label holds at most 80 characters.
 _LABEL_LIMIT = 80
 
@@ -305,6 +315,11 @@ async def unknown_subcommand(ctx, group, word, rest):
     """
     picked = await _pick_runnable(ctx, match(group.commands, word, rest))
     return UnknownSubcommand(group, word, picked) if picked else None
+
+
+def with_button(picked):
+    """The suggestions that may be run in one click."""
+    return [item for item in picked if item[0].qualified_name not in NO_RUN_BUTTON]
 
 
 class SuggestionView(AuthorView):

@@ -50,6 +50,7 @@ from .airing_roles import (
     tracked_title_choices,
 )
 from tools import i18n, premium, premium_upsell
+from tools.formats import unquoted
 from tools.i18n import _, ngettext
 from tools.premium_archive import classify
 
@@ -417,10 +418,10 @@ class WatchalongMixin:
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     @app_commands.describe(title="The title whose watch-along to stop.")
-    async def anilist_watchalong_stop(self, ctx, title: str):
+    async def anilist_watchalong_stop(self, ctx, *, title: str):
         """Stop a watch-along (the thread stays)."""
 
-        text = (title or "").strip()
+        text = unquoted(title)
         status = await self.bot.db_pool.execute(
             "DELETE FROM anilist_watchalongs WHERE guild_id = $1 "
             "AND (media_id = $2 OR lower(title) = lower($3));",

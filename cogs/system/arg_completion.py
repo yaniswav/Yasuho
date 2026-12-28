@@ -39,6 +39,7 @@ import logging
 import typing
 
 import discord
+from discord import app_commands
 from discord.ext import commands
 from discord.ext.commands.view import StringView
 
@@ -169,6 +170,22 @@ def _is_optional_annotation(annotation) -> bool:
     )
 
 
+def _picker_types(annotation):
+    """The channel types a Transformer shows in Discord's channel picker, or None.
+
+    A converter that is also a Transformer of type ``channel`` (/move's room)
+    gets a channel menu in the form too, not a text box.
+    """
+    if isinstance(annotation, type) and issubclass(annotation, app_commands.Transformer):
+        annotation = annotation()
+    if (
+        isinstance(annotation, app_commands.Transformer)
+        and annotation.type is discord.AppCommandOptionType.channel
+    ):
+        return list(annotation.channel_types)
+    return None
+
+
 def _categorize(param) -> str:
     """Map a command parameter to one of our field kinds."""
     ann = _unwrap_optional(param.annotation)
@@ -197,7 +214,7 @@ def _categorize(param) -> str:
         return "role"
     if _union_args(ann) and all(_is_channel_type(a) for a in _union_args(ann)):
         return "channel"
-    if _is_channel_type(ann):
+    if _is_channel_type(ann) or _picker_types(ann) is not None:
         return "channel"
     if ann is bool:
         return "bool"
@@ -232,6 +249,9 @@ def _is_channel_type(annotation) -> bool:
 def _channel_types(param):
     """Channel types to filter a ChannelSelect, or None for "any channel"."""
     ann = _unwrap_optional(param.annotation)
+    picker = _picker_types(ann)
+    if picker is not None:
+        return picker or None
     mapping = {
         discord.TextChannel: [discord.ChannelType.text, discord.ChannelType.news],
         discord.VoiceChannel: [discord.ChannelType.voice],

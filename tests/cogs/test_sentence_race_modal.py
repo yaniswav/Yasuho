@@ -37,6 +37,16 @@ async def test_first_exact_answer_wins_and_later_ones_are_refused():
     assert second.response.sent[0][1].get("ephemeral") is True
 
 
+async def test_an_answer_sent_after_the_time_is_up_does_not_win():
+    race = games.SentenceRaceView("the quick fox")
+    race.stop()
+    late = _interaction(1)
+    await race.submit(late, "the quick fox")
+    assert race.winner is None
+    assert "over" in late.response.sent[0][0][0]
+    assert late.response.sent[0][1].get("ephemeral") is True
+
+
 async def test_a_wrong_answer_is_private_and_keeps_the_race_open():
     race = games.SentenceRaceView("the quick fox")
     player = _interaction(1)

@@ -224,6 +224,8 @@ class Yasuho(commands.Bot):
             # test). That was a per-packet dispatch, on the busiest path there
             # is, whose every listener list was empty.
             help_command=None,
+            # A phone keyboard capitalises the first word: "?Play" must run.
+            case_insensitive=True,
         )
 
         self.db_pool = db_pool

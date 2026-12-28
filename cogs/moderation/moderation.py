@@ -12,7 +12,7 @@ from cogs.moderation.warns import (  # noqa: F401  (WarningsView re-exported for
 )
 from tools import db, modchecks, role_audit
 from tools.config_loader import config_loader
-from tools.formats import public_echo, random_colour
+from tools.formats import random_colour, unquoted
 from tools.i18n import _, ngettext
 from tools.interactions import notify_failure
 from tools.paginator import Paginator, paginate_lines
@@ -31,6 +31,55 @@ CASE_HISTORY_CAP = 250
 def trim_reason(reason):
     """Truncate a moderation reason to 100 characters, appending an ellipsis when clipped."""
     return reason if len(reason) <= 100 else f"{reason[:100]}..."
+
+
+class VisibleVoiceChannel(discord.app_commands.Transformer, commands.Converter):
+    """A voice channel the invoker can see: Discord's picker on slash; a name
+    (in any case), a mention or an id on prefix.
+
+    A channel they cannot see is reported exactly like one that does not exist,
+    so the reply never confirms that a hidden channel is there.
+    """
+
+    @property
+    def type(self):
+        return discord.AppCommandOptionType.channel
+
+    @property
+    def channel_types(self):
+        return [discord.ChannelType.voice]
+
+    async def transform(self, interaction, value):
+        channel = interaction.guild.get_channel(value.id)
+        if channel is None:
+            raise self._not_found(value.name)
+        return channel
+
+    @staticmethod
+    def _not_found(name):
+        # Shown inside a code span: keep it short, and unable to close the span.
+        return commands.BadArgument(
+            _('No voice channel named "{name}".').format(
+                name=name.replace("`", "'")[:80]
+            )
+        )
+
+    async def convert(self, ctx, argument):
+        def visible(channel):
+            return channel.permissions_for(ctx.author).view_channel
+
+        try:
+            channel = await commands.VoiceChannelConverter().convert(ctx, argument)
+            if channel.guild == ctx.guild and visible(channel):
+                return channel
+        except commands.ChannelNotFound:
+            pass
+        # As typed first: a name may really have quotes around it.
+        for wanted in (argument.strip(), unquoted(argument)):
+            for channel in ctx.guild.voice_channels:
+                if channel.name.casefold() == wanted.casefold() and visible(channel):
+                    return channel
+        raise self._not_found(unquoted(argument))
 
 
 class _MentionFallback:
@@ -228,6 +277,21 @@ class Moderation(commands.Cog):
             _("**:x: Sorry, I am missing permissions to do this!**"), delete_after=10
         )
 
+    async def _action_failed(self, ctx, error, absent):
+        """Say why Discord refused a kick, a ban or an unban.
+
+        ``absent`` is the answer when the target is simply not there; only a
+        real refusal is reported as a missing permission.
+        """
+        if isinstance(error, discord.NotFound):
+            await ctx.send(absent, delete_after=10)
+        elif isinstance(error, discord.Forbidden):
+            await self._no_perms(ctx)
+        else:
+            await ctx.send(
+                _("Something went wrong, please try again."), delete_after=10
+            )
+
     async def _edit_confirm(self, ctx, **kwargs):
         """Edit the stored confirm-prompt message in place, ignoring HTTP errors."""
         try:
@@ -369,9 +433,12 @@ class Moderation(commands.Cog):
                 target,
                 reason=f"{ctx.author}: {trim_reason(reason)}",
             )
-        except Exception:
-            log.exception("Failed to kick member")
-            return await self._no_perms(ctx)
+        except Exception as exc:
+            if not isinstance(exc, (discord.NotFound, discord.Forbidden)):
+                log.exception("Failed to kick member")
+            return await self._action_failed(
+                ctx, exc, _("That user isn't in this server.")
+            )
 
         num = await modactions.create_case(
             self.bot.db_pool,
@@ -444,60 +511,36 @@ class Moderation(commands.Cog):
     @commands.has_guild_permissions(move_members=True)
     @commands.bot_has_guild_permissions(move_members=True)
     @discord.app_commands.describe(
-        user="The member to move.", room="The name of the voice channel to move them to."
+        user="The member to move.", room="The voice channel to move them to."
     )
-    async def _move(self, ctx, user: discord.Member, room: str):
+    async def _move(self, ctx, user: discord.Member, *, room: VisibleVoiceChannel):
         """Move a member to a different voice channel."""
 
         # Same guard as voicekick, and for the same reason: this command is a
-        # voice kick with extra steps. ``move_to(None)`` disconnects, and an
-        # unmatched room name resolves to None, so without a hierarchy check a
-        # move_members moderator could eject staff ranked above them (or the
-        # owner) just by typing a room that does not exist - the exact
-        # escalation voicekick refuses. Runs before anything is resolved.
+        # voice kick with extra steps, so a move_members moderator must not be
+        # able to drag staff ranked above them (or the owner) around.
         err = modchecks.hierarchy_error(ctx, user) or modchecks.voice_source_error(
             ctx, user
         )
         if err:
             return await ctx.send(err, delete_after=10)
 
-        channel = discord.utils.get(ctx.guild.voice_channels, name=room)
         # The bot does the move with its own Move Members, so without this a
         # moderator could drop someone (an alt, say) into a private channel
-        # they cannot see or join themselves. A channel they cannot see gets
-        # the same "not found" answer, so the reply leaks nothing about it.
-        perms = channel.permissions_for(ctx.author) if channel is not None else None
-        if channel is None or not perms.view_channel:
-            # Refusing beats silently disconnecting them: a typo must not be a
-            # voice kick.
-            #
-            # `room` is free text the invoker typed and this echoes it into a
-            # PUBLIC message, so it goes through the same two-part guard every
-            # other public echo in the bot uses: public_echo for the markdown
-            # (an unescaped `**` or a `[label](url)` would let a moderator make
-            # the bot post formatted text and links of their choosing) and the
-            # length, and allowed_mentions for the pings the escape cannot
-            # touch. The clip also keeps a 2000-character argument from pushing
-            # the reply past Discord's message limit, which turned this into a
-            # silent failure rather than a refusal.
-            return await ctx.send(
-                _("I couldn't find a voice channel named **{room}**.").format(
-                    room=public_echo(room)
-                ),
-                delete_after=10,
-                allowed_mentions=discord.AllowedMentions.none(),
-            )
-        if not perms.connect:
+        # they cannot join themselves (VisibleVoiceChannel already refused one
+        # they cannot see).
+        perms = room.permissions_for(ctx.author)
+        if not (perms.view_channel and perms.connect):
             return await ctx.send(
                 _("You can't move someone into a channel you can't join."),
                 delete_after=10,
             )
 
         try:
-            await user.move_to(channel, reason=None)
+            await user.move_to(room, reason=None)
             await ctx.send(
                 _("{user} has been moved to {channel}").format(
-                    user=user.name, channel=channel
+                    user=user.name, channel=room
                 )
             )
         except Exception:
@@ -556,9 +599,12 @@ class Moderation(commands.Cog):
                 target,
                 reason=f"{ctx.author}: {trim_reason(reason)}",
             )
-        except Exception:
-            log.exception("Failed to ban member")
-            return await self._no_perms(ctx)
+        except Exception as exc:
+            if not isinstance(exc, (discord.NotFound, discord.Forbidden)):
+                log.exception("Failed to ban member")
+            return await self._action_failed(
+                ctx, exc, _("That user doesn't exist anymore.")
+            )
         await modactions.cancel_tempban_timers(self.bot.db_pool, ctx.guild.id, target.id)
 
         num = await modactions.create_case(
@@ -600,9 +646,12 @@ class Moderation(commands.Cog):
                 target,
                 reason=f"{ctx.author}: {trim_reason(reason)}",
             )
-        except Exception:
-            log.exception("Failed to unban member")
-            return await self._no_perms(ctx)
+        except Exception as exc:
+            if not isinstance(exc, (discord.NotFound, discord.Forbidden)):
+                log.exception("Failed to unban member")
+            return await self._action_failed(
+                ctx, exc, _("That user isn't banned here.")
+            )
         await modactions.cancel_tempban_timers(self.bot.db_pool, ctx.guild.id, target.id)
 
         num = await modactions.create_case(

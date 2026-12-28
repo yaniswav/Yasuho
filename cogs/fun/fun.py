@@ -3,6 +3,7 @@ import io
 import logging
 import random
 import re
+import unicodedata
 
 import discord
 from discord.ext import commands
@@ -76,6 +77,42 @@ def twemoji_codepoints(emoji: str) -> str:
     if ZERO_WIDTH_JOINER not in emoji:
         emoji = emoji.replace(VARIATION_SELECTOR_16, "")
     return "-".join(format(ord(char), "x") for char in emoji)
+
+
+KEYCAP = "\u20e3"
+
+
+def drawable(text):
+    """``text`` with the letters the ascii font knows: "ete" for "\u00e9t\u00e9".
+
+    Of the accented letters it only has the German ones.
+    """
+    return "".join(
+        char
+        if char in "\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df"
+        else "".join(
+            part
+            for part in unicodedata.normalize("NFKD", char).replace("\u2044", "/")
+            if not unicodedata.combining(part)
+        )
+        for char in unicodedata.normalize("NFC", text)
+    )
+
+
+def is_unicode_emoji(text: str) -> bool:
+    """Whether ``text`` can be a standard emoji (never a word or a sentence).
+
+    Not a full emoji table: it only has to keep plain text from being turned
+    into the address of an image that does not exist. The digits of a keycap
+    emoji are the one place where plain characters are allowed.
+    """
+    if KEYCAP in text:
+        return len(text) <= 3
+    return bool(text) and all(
+        char in "\u00a9\u00ae\u2139"
+        or (ord(char) >= 0x2000 and unicodedata.category(char)[0] not in "LZ")
+        for char in text
+    )
 
 
 # How long one member must let pass between two ?hug renders.
@@ -410,6 +447,8 @@ class Fun(commands.Cog):
             emoji_id = m.group(1)
             extension = "gif" if emoji.startswith("<a:") else "png"
             url = f"https://cdn.discordapp.com/emojis/{emoji_id}.{extension}"
+        elif not is_unicode_emoji(emoji):
+            return await ctx.send(_("That doesn't look like an emoji I can enlarge."))
         else:
             # For other emojis, we use Twemoji (the maxcdn host is long dead;
             # jsdelivr serves the maintained fork's assets).
@@ -439,16 +478,22 @@ class Fun(commands.Cog):
         "Convert text to ASCII art."
         if not (ctx.invoked_subcommand):
             if msg:
-                msg = str(
+                plain = drawable(msg.strip())
+                art = str(
                     await rendering.run_image_job(
-                        self.bot, figlet_format, msg.strip(), font="big"
+                        self.bot, figlet_format, plain, font="big"
                     )
                 )
-                if len(msg) > 2000:
+                reply = f"```fix\n{art}\n```"
+                if not art.strip():
+                    await ctx.send(
+                        _("I can only draw plain letters, digits and punctuation.")
+                    )
+                elif len(reply) > 2000:
                     await ctx.send(_("*Message too long.*"))
                 else:
                     try:
-                        await ctx.send(f"```fix\n{msg}\n```")
+                        await ctx.send(reply)
 
                     except Exception:
                         log.exception("Failed to send ascii art")
@@ -462,7 +507,7 @@ class Fun(commands.Cog):
     )
     @commands.guild_only()
     @commands.cooldown(1.0, 3.0, commands.BucketType.user)
-    async def eight_ball(self, ctx, yesnoquestion=None):
+    async def eight_ball(self, ctx, *, yesnoquestion=None):
         """Answer a yes/no question."""
         if yesnoquestion is None:
             await ctx.send(_("Ask me a question..."))
@@ -481,8 +526,12 @@ class Fun(commands.Cog):
     @commands.cooldown(1.0, 5.0, commands.BucketType.user)
     async def reverse(self, ctx, *, text):
         """Reverse your text."""
-        embed = discord.Embed(color=random_colour())
-        embed.add_field(name=_("Reversed:"), value=f"```{text[::-1]}```")
+        # The description, not a field: a field stops at 1024 characters.
+        embed = discord.Embed(
+            color=random_colour(),
+            title=_("Reversed:"),
+            description=f"```{text[::-1]}```",
+        )
         embed.set_footer(
             text=_("Requested by: {user}").format(user=ctx.author),
             icon_url=ctx.author.display_avatar.url,

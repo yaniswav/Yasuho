@@ -24,7 +24,6 @@ Pure fakes only - no Discord, DB or network.
 """
 
 import inspect
-import re
 import types
 
 import discord
@@ -33,6 +32,7 @@ from discord.ext import commands
 
 from cogs.moderation import moderation
 from cogs.moderation.warns import Warns
+from cogs.system import arg_completion
 from tools import modchecks
 
 
@@ -299,7 +299,23 @@ def _voice_guild(owner_id, bot_top_pos, members=(), rooms=(), view=True, connect
 
 
 async def _run_move(ctx, user, room):
-    await moderation.Moderation._move.callback(_mod_cog(), ctx, user, room)
+    """Resolve the typed room the way the prefix command does, then move."""
+    channel = await moderation.VisibleVoiceChannel().convert(ctx, room)
+    await moderation.Moderation._move.callback(_mod_cog(), ctx, user, room=channel)
+
+
+@pytest.fixture(autouse=True)
+def _by_exact_name(monkeypatch):
+    """The library's converter, reduced to its exact name match."""
+
+    async def convert(_self, ctx, argument):
+        for channel in ctx.guild.voice_channels:
+            if channel.name == argument:
+                channel.guild = ctx.guild
+                return channel
+        raise commands.ChannelNotFound(argument)
+
+    monkeypatch.setattr(commands.VoiceChannelConverter, "convert", convert)
 
 
 async def test_move_refuses_a_higher_ranked_member():
@@ -321,10 +337,47 @@ async def test_move_to_an_unknown_room_never_disconnects_the_target():
     guild = _voice_guild(100, bot_top_pos=50, members=[target], rooms=["General"])
     ctx = _Ctx(author, guild)
 
-    await _run_move(ctx, target, "Genral")  # room that does not exist
+    with pytest.raises(commands.BadArgument, match="Genral"):
+        await _run_move(ctx, target, "Genral")  # room that does not exist
 
     assert target.moves == []
-    assert "couldn't find a voice channel" in _last_text(ctx)
+
+
+@pytest.mark.parametrize("typed", [
+        "general chat",
+        "GENERAL CHAT",
+        " General Chat ",
+        '"General Chat"',
+        "\u201cgeneral chat\u201d",
+    ],
+)
+async def test_move_finds_a_room_whatever_its_capitals(typed):
+    author = _author(1, top_pos=10)
+    target = _VoiceMember(2, top_pos=5)
+    guild = _voice_guild(
+        100, bot_top_pos=50, members=[target], rooms=["afk", "General Chat"]
+    )
+    await _run_move(_Ctx(author, guild), target, typed)
+    assert [c.name for c in target.moves] == ["General Chat"]
+
+
+async def test_the_picker_refuses_a_channel_the_bot_does_not_know():
+    guild = types.SimpleNamespace(get_channel=lambda _id: None)
+    picked = types.SimpleNamespace(id=4, name="Lounge")
+    with pytest.raises(commands.BadArgument, match="Lounge"):
+        await moderation.VisibleVoiceChannel().transform(
+            types.SimpleNamespace(guild=guild), picked
+        )
+
+
+def test_move_shows_the_voice_channel_picker_and_reads_the_whole_name():
+    command = moderation.Moderation._move
+    (room,) = [p for p in command.app_command.parameters if p.name == "room"]
+    assert room.type is discord.AppCommandOptionType.channel
+    assert room.channel_types == [discord.ChannelType.voice]
+    assert command.clean_params["room"].kind is inspect.Parameter.KEYWORD_ONLY
+    field = arg_completion._build_fields(command)[-1]
+    assert (field.kind, field.channel_types) == ("channel", [discord.ChannelType.voice])
 
 
 async def test_move_refuses_the_guild_owner():
@@ -361,10 +414,10 @@ async def test_move_refuses_a_destination_the_invoker_cannot_see():
     )
     ctx = _Ctx(author, guild)
 
-    await _run_move(ctx, target, "staff")
+    with pytest.raises(commands.BadArgument):
+        await _run_move(ctx, target, "staff")
 
     assert target.moves == []
-    assert "couldn't find a voice channel" in _last_text(ctx)
 
 
 async def test_move_refuses_a_destination_the_invoker_cannot_join():
@@ -469,56 +522,16 @@ async def test_voice_moderation_needs_move_members_not_kick_members(name):
     assert await _passes_checks(command, move_only)
 
 
-# --- ... and the refusal QUOTES the argument back, publicly ----------------
-# `room` is free text the invoker typed and the refusal echoes it into a public
-# message. Unescaped that is a move_members moderator making the bot post
-# formatted text, links and pings of their choosing, and a 2000-character room
-# pushed the reply past the message limit so the refusal silently failed to send
-# - which is a voice kick with an extra step, again.
-
-
-async def test_the_unknown_room_echo_cannot_ping():
+async def test_the_unknown_room_is_quoted_short_and_inside_its_code_span():
+    """The refusal quotes what was typed, publicly: no masked link, no flood."""
     author = _author(1, top_pos=10)
-    target = _VoiceMember(2, top_pos=5)
-    guild = _voice_guild(100, bot_top_pos=50, members=[target], rooms=["General"])
+    guild = _voice_guild(100, bot_top_pos=50, rooms=["General"])
     ctx = _Ctx(author, guild)
-
-    await _run_move(ctx, target, "@everyone <@&5>")
-
-    mentions = ctx.sent[-1][1].get("allowed_mentions")
-    assert mentions is not None
-    assert mentions.everyone is False
-    assert mentions.roles is False
-    assert mentions.users is False
-
-
-async def test_the_unknown_room_echo_is_defused_and_bounded():
-    author = _author(1, top_pos=10)
-    target = _VoiceMember(2, top_pos=5)
-    guild = _voice_guild(100, bot_top_pos=50, members=[target], rooms=["General"])
-
-    ctx = _Ctx(author, guild)
-    await _run_move(ctx, target, "[click here](https://evil.example)")
-    text = _last_text(ctx)
-    # An unescaped ``[`` is what opens a masked link; a ``\[`` renders as a
-    # plain bracket. Asserting on the raw substring ``](`` would prove nothing.
-    assert re.search(r"(?<!\\)\[", text) is None
-    assert "evil.example" in text  # quoted as visible text, not published
-
-    ctx = _Ctx(author, guild)
-    await _run_move(ctx, target, "x" * 4000)
-    assert len(_last_text(ctx)) < 2000
-
-
-async def test_an_ordinary_room_name_is_still_quoted_readably():
-    author = _author(1, top_pos=10)
-    target = _VoiceMember(2, top_pos=5)
-    guild = _voice_guild(100, bot_top_pos=50, members=[target], rooms=["General"])
-    ctx = _Ctx(author, guild)
-
-    await _run_move(ctx, target, "Genral")
-
-    assert "**Genral**" in _last_text(ctx)
+    for typed in ("`[click](https://evil.example)`", "x" * 4000):
+        with pytest.raises(commands.BadArgument) as refused:
+            await moderation.VisibleVoiceChannel().convert(ctx, typed)
+        assert "`" not in str(refused.value)
+        assert len(str(refused.value)) < 120
 
 
 # ---------------------------------------------------------------------------
@@ -750,3 +763,63 @@ async def test_massban_cancels_the_timer_of_an_already_tempbanned_user(fake_pool
         if method == "execute" and "DELETE FROM timers" in query
     ]
     assert deletes == [("10", "42"), ("10", "43")]
+
+
+# ---------------------------------------------------------------------------
+# kick / ban / unban say what really went wrong
+# ---------------------------------------------------------------------------
+def _refusal(kind, status):
+    return kind(types.SimpleNamespace(status=status, reason="x"), "x")
+
+
+@pytest.mark.parametrize(
+    "action, absent",
+    [
+        ("kick", "isn't in this server"),
+        ("ban", "doesn't exist"),
+        ("unban", "isn't banned here"),
+    ],
+)
+@pytest.mark.parametrize(
+    "error, expected",
+    [
+        (_refusal(discord.NotFound, 404), None),
+        (_refusal(discord.Forbidden, 403), "missing permissions"),
+        (_refusal(discord.HTTPException, 500), "Something went wrong"),
+    ],
+)
+async def test_a_refusal_reports_the_real_reason(
+    monkeypatch, action, absent, error, expected
+):
+    async def refuse(*_args, **_kwargs):
+        raise error
+
+    async def yes(*_args, **_kwargs):
+        return True
+
+    async def no_error(*_args, **_kwargs):
+        return None
+
+    monkeypatch.setattr(moderation.modactions, "funnel_suppress", lambda *_a: None)
+    monkeypatch.setattr(moderation.modchecks, "hierarchy_error_resolved", no_error)
+    guild = _guild(owner_id=100, bot_top_pos=50)
+    guild.id = 7
+    setattr(guild, action, refuse)
+    ctx = _Ctx(_author(1, top_pos=10), guild)
+    cog = _mod_cog()
+    cog._confirm = yes
+    target = types.SimpleNamespace(
+        id=2, mention="<@2>", display_avatar=types.SimpleNamespace(url="https://x.y/a")
+    )
+
+    await getattr(moderation.Moderation, f"_{action}").callback(cog, ctx, target)
+
+    assert (expected or absent) in _last_text(ctx)
+
+
+def test_warn_commands_insist_on_a_member():
+    """An empty /warn is refused by Discord, an empty ?warn opens the form."""
+    for command in (Warns.warn, Warns.warninfo, Warns.delwarn):
+        assert command.clean_params["member"].required
+        (member,) = [p for p in command.app_command.parameters if p.name == "member"]
+        assert member.required

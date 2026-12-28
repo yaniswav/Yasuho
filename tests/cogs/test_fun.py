@@ -15,6 +15,7 @@ whatever is newest, and one member must not be able to start two hug renders at
 once in the two-slot bot-wide image pool.
 """
 
+import inspect
 import io
 import types
 
@@ -412,3 +413,65 @@ async def test_say_mention_everyone_path_also_deletes_by_id():
     assert ctx.message.deletes == 1
     assert ctx.channel.purges == []
     assert "embed" in ctx.sends[0][1]
+
+
+# ---------------------------------------------------------------------------
+# Small answers that used to be wrong or missing
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "msg, expected",
+    [
+        ("\u00e9t\u00e9", None),
+        ("\u65e5\u672c", "plain letters"),
+        ("fmkkaffkongd amhnjmicgndbahhbo ggdajideknm bpj", "too long"),
+    ],
+)
+async def test_ascii_always_answers(monkeypatch, msg, expected):
+    async def _passthrough(bot, function, *args, **kwargs):
+        return function(*args, **kwargs)
+
+    monkeypatch.setattr(fun_module.rendering, "run_image_job", _passthrough)
+    cog, ctx = _make_cog(), _Ctx()
+    await cog.ascii.callback(cog, ctx, msg=msg)
+    ((args, _kwargs),) = ctx.sends
+    if expected is None:
+        art = fun_module.figlet_format("ete", font="big")
+        assert args[0] == f"```fix\n{art}\n```"
+    else:
+        assert expected in args[0]
+    assert len(args[0]) <= 2000
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("\U0001f600", True),
+        ("\u2764\ufe0f", True),
+        ("1\ufe0f\u20e3", True),
+        ("\U0001f1eb\U0001f1f7", True),
+        ("\U0001f468\u200d\U0001f469\u200d\U0001f467", True),
+        ("\u2139\ufe0f", True),
+        ("hello", False),
+        ("\u65e5\u672c", False),
+        ("\U0001f600 hi", False),
+        ("12", False),
+        ("", False),
+    ],
+)
+def test_only_an_emoji_is_enlarged(text, expected):
+    assert fun_module.is_unicode_emoji(text) is expected
+
+
+def test_ask_takes_the_whole_question():
+    """A curly apostrophe is a quote mark to discord.py's word parser."""
+    kind = Fun.eight_ball.clean_params["yesnoquestion"].kind
+    assert kind is inspect.Parameter.KEYWORD_ONLY
+
+
+async def test_reverse_fits_a_long_text():
+    cog, ctx = _make_cog(), _Ctx()
+    ctx.author.display_avatar = types.SimpleNamespace(url="https://x/a.png")
+    await cog.reverse.callback(cog, ctx, text="ab" * 1000)
+    ((_args, kwargs),) = ctx.sends
+    assert kwargs["embed"].description == f"```{'ba' * 1000}```"
+    assert not kwargs["embed"].fields

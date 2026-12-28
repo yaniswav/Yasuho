@@ -815,6 +815,17 @@ class GroupHelpView(AuthorLayoutView):
 class YasuhoHelp(commands.HelpCommand):
     """Custom help command for Yasuho (replaces the default help_command)."""
 
+    async def _send(self, view):
+        """Send a help card; privately when it answers a slash command.
+
+        The library's ``get_destination()`` is the bare channel: on a slash
+        command that leaves the interaction unanswered ("The application did
+        not respond").
+        """
+        if self.context.interaction is not None:
+            return await self.context.send(view=view, ephemeral=True)
+        return await self.get_destination().send(view=view)
+
     async def send_bot_help(self, mapping):
         prefix = self.context.clean_prefix
         categories = build_categories(self.context.bot)
@@ -828,12 +839,13 @@ class YasuhoHelp(commands.HelpCommand):
                     ).format(prefix=prefix),
                 ]
             )
-            await self.get_destination().send(view=view)
+            await self._send(view=view)
             return
 
         view = HelpView(self, categories)
+        view.ephemeral = self.context.interaction is not None
         await view.rebuild()
-        view.message = await self.get_destination().send(view=view)
+        view.message = await self._send(view=view)
 
     async def send_command_help(self, command):
         blocks = [
@@ -844,7 +856,7 @@ class YasuhoHelp(commands.HelpCommand):
             aliases = ", ".join(f"`{alias}`" for alias in command.aliases)
             blocks.append("**" + _("Aliases") + "**\n" + aliases)
 
-        await self.get_destination().send(view=_HelpCard(blocks))
+        await self._send(view=_HelpCard(blocks))
 
     async def send_group_help(self, group):
         expand = await settings.get_user(
@@ -852,16 +864,16 @@ class YasuhoHelp(commands.HelpCommand):
         )
 
         if not any(not c.hidden for c in group.commands):
-            await self.get_destination().send(
+            await self._send(
                 view=_HelpCard(_group_blocks(self, group, expand))
             )
             return
 
         view = GroupHelpView(self, group, expand)
-        view.message = await self.get_destination().send(view=view)
+        view.message = await self._send(view=view)
 
     async def send_error_message(self, error):
-        await self.get_destination().send(
+        await self._send(
             view=_HelpCard(["### " + _("Help"), error])
         )
 

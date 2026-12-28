@@ -33,6 +33,7 @@ from discord.ext import commands
 
 from .account import AccountMixin
 from tools import premium, premium_upsell
+from tools.formats import unquoted
 from tools.i18n import _, ngettext
 from tools.premium_archive import classify
 
@@ -276,10 +277,10 @@ class AiringRolesMixin:
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     @app_commands.describe(title="The title whose ping role to remove.")
-    async def anilist_pingrole_remove(self, ctx, title: str):
+    async def anilist_pingrole_remove(self, ctx, *, title: str):
         """Stop pinging a role for a title."""
 
-        text = (title or "").strip()
+        text = unquoted(title)
         status = await self.bot.db_pool.execute(
             "DELETE FROM anilist_airing_roles WHERE guild_id = $1 "
             "AND (media_id = $2 OR lower(title) = lower($3));",

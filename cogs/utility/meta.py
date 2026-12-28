@@ -188,7 +188,10 @@ class Meta(commands.Cog):
                 return await ctx.send(_("Could not fetch the weather right now."))
 
             if str(res.get("cod")) != "200":
-                return await ctx.send(res.get("message", _("City not found.")))
+                if str(res.get("cod")) == "404":
+                    return await ctx.send(_("City not found."))
+                log.warning("Weather service answered %s", res.get("cod"))
+                return await ctx.send(_("Could not fetch the weather right now."))
 
             main = res.get("main") or {}
             weather_list = res.get("weather") or [{}]

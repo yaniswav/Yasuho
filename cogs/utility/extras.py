@@ -123,7 +123,9 @@ class Extras(commands.Cog):
         """Generate a random password and send it to you in DMs."""
 
         length = max(8, min(length, 64))
+        # Without ` and |, which would end the code span or the spoiler early.
         alphabet = string.ascii_letters + string.digits + string.punctuation
+        alphabet = alphabet.replace("`", "").replace("|", "")
         secret = "".join(secrets.choice(alphabet) for _ in range(length))
 
         try:

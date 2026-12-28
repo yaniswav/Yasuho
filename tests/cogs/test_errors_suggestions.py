@@ -409,6 +409,20 @@ async def test_handler_sends_a_lasting_reply_with_one_run_button_per_suggestion(
     assert view.timeout == 60.0
 
 
+async def test_a_command_that_acts_at_once_is_named_without_a_run_button():
+    # "?nick @bob Bobby" is meant for another bot: one click must not kick bob.
+    cog, ctx, sent = _handler([_cmd("kick"), _cmd("pick")], "nick", " @bob Bobby")
+    await cog._on_command_error(ctx, commands.CommandNotFound())
+    ((_args, kwargs),) = sent
+    assert kwargs["embed"].fields[0].value == "`kick | pick`"
+    assert [b.label for b in kwargs["view"].children] == ["Run pick"]
+
+    cog, ctx, sent = _handler([_cmd("kick")], "nick", " @bob Bobby")
+    await cog._on_command_error(ctx, commands.CommandNotFound())
+    ((_args, kwargs),) = sent
+    assert "view" not in kwargs
+
+
 async def test_a_reinvoked_line_gets_no_second_button():
     cog, ctx, sent = _handler([_cmd("ban")], "bam")
     suggestions._remember(ctx.message.id)

@@ -77,6 +77,21 @@ def one_line(text: Any) -> str:
     return " ".join(str(text).split())
 
 
+_QUOTES = {'"': '"', "'": "'", "\u201c": "\u201d", "\u2018": "\u2019", "\u00ab": "\u00bb", "\u300c": "\u300d"}
+
+
+def unquoted(text: str) -> str:
+    """``text`` without the pair of quotes around it.
+
+    An argument that takes the rest of the line keeps the quotes people type
+    around a name with spaces, as every other argument needs them.
+    """
+    text = text.strip()
+    if len(text) > 2 and _QUOTES.get(text[0]) == text[-1]:
+        return text[1:-1].strip()
+    return text
+
+
 def link_label(text: Any, *, limit: int | None = None) -> str:
     """``text`` flattened and made inert inside a ``[label](url)`` link label.
 

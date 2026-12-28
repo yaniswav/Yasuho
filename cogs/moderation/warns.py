@@ -303,11 +303,8 @@ class Warns(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(kick_members=True)
     @discord.app_commands.describe(member="The member to check.")
-    async def warninfo(self, ctx, member: discord.Member | discord.User = None):
+    async def warninfo(self, ctx, member: discord.Member | discord.User):
         """Show how many warns a member currently has."""
-
-        if member is None:
-            return await ctx.send_help(ctx.command)
 
         query = """
 
@@ -333,11 +330,8 @@ class Warns(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(kick_members=True)
     @discord.app_commands.describe(member="The member to warn.", reason="Why they're being warned.")
-    async def warn(self, ctx, member: discord.Member = None, *, reason: str = None):
+    async def warn(self, ctx, member: discord.Member, *, reason: str = None):
         """Warn a member (escalates per this server's warn rules)."""
-
-        if member is None:
-            return await ctx.send_help(ctx.command)
 
         err = modchecks.reason_error(reason)
         if err:
@@ -431,11 +425,8 @@ class Warns(commands.Cog):
     @discord.app_commands.describe(
         member="The member to remove warns from.", num="How many warns to remove (default 1)."
     )
-    async def delwarn(self, ctx, member: discord.Member = None, num: int = 1):
+    async def delwarn(self, ctx, member: discord.Member, num: int = 1):
         """Remove a warn from a member."""
-
-        if member is None:
-            return await ctx.send_help(ctx.command)
 
         if num < 1:
             return await ctx.send(_("The number of warns must be at least 1."))
