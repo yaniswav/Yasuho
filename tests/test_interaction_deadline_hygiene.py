@@ -1041,8 +1041,7 @@ ACCEPTED = {
     ),
     "cogs.moderation.moderation:Moderation.mute": (
         "one member.add_roles; the expensive first-use branch (create the role, "
-        "then walk every channel) already answers with 'Mute role is not "
-        "defined' BEFORE it starts",
+        "then walk every channel) defers BEFORE it starts",
         1,
     ),
     "cogs.moderation.moderation:Moderation.unmute": (

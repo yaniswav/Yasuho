@@ -17,6 +17,9 @@ Three surfaces, all against the conftest fakes (no network / DB / Discord):
 import datetime
 import types
 
+import discord
+import pytest
+
 from cogs.moderation import modactions
 from cogs.moderation.warn_config import (
     ACTION_CHOICES,
@@ -27,9 +30,11 @@ from cogs.moderation.warn_config import (
     escalation_failure_notice,
     escalation_summary,
     format_duration,
+    next_step,
+    warn_dm,
 )
 from cogs.moderation.warns import Warns
-from tools import settings
+from tools import i18n, settings
 from tools import warn_escalation as we
 
 
@@ -62,6 +67,8 @@ class _FakeGuild:
 
 
 class _FakeMember:
+    bot = False
+
     def __init__(self, member_id=2, fail=False):
         self.id = member_id
         self.mention = f"<@{member_id}>"
@@ -77,16 +84,19 @@ class _FakeMember:
     async def send(self, content):
         self.dms.append(content)
 
-        async def _delete():
-            self.dms.remove(content)
+        async def _edit(*, content):
+            self.dms[-1] = content
 
-        return types.SimpleNamespace(delete=_delete)
+        return types.SimpleNamespace(edit=_edit)
 
 
 class _FakeBot:
     def __init__(self, pool):
         self.db_pool = pool
         self.user = types.SimpleNamespace(id=999)
+
+    def get_guild(self, _guild_id):
+        return None
 
     def get_cog(self, name):
         # No ModLog cog loaded -> funnel_action / funnel_suppress are no-ops.
@@ -99,10 +109,15 @@ class _FakeCtx:
         self.author = types.SimpleNamespace(id=author_id, mention=f"<@{author_id}>")
         self.command = None
         self.sends = []
+        self.edits = 0
 
     async def send(self, *args, **kwargs):
         self.sends.append((args, kwargs))
-        return types.SimpleNamespace(id=123)
+
+        async def edit(**_kwargs):
+            self.edits += 1
+
+        return types.SimpleNamespace(id=123, edit=edit)
 
     async def send_help(self, *args, **kwargs):
         self.sends.append(("HELP", args, kwargs))
@@ -498,6 +513,96 @@ async def test_warn_below_threshold_records_only(fake_pool):
     assert guild.kicked == []
     assert _warn_field(ctx, "Warns") == "2"
     assert _warn_field(ctx, "Auto-action") is None
+    # The moderator learns what the next warn does, the member that they got one.
+    assert _warn_field(ctx, "Next step") == "At 3 warns: 👢 Kick (`/warnings config`)"
+    (dm,) = member.dms
+    assert "You received a warning in **" in dm
+    assert "Reason: spam" in dm and "Your warnings there: 2" in dm
+    assert ctx.edits == 0 and _warn_field(ctx, "Private message") is None
+
+
+@pytest.mark.parametrize(
+    "kind, status, code, said",
+    [
+        (discord.Forbidden, 403, 50007, "does not accept private messages"),
+        (discord.Forbidden, 403, 40003, "Discord did not accept the message"),
+        (discord.HTTPException, 500, 0, "Discord did not accept the message"),
+    ],
+)
+async def test_the_card_says_when_the_member_was_not_told(
+    fake_pool, kind, status, code, said
+):
+    settings._cache.clear()
+    cog = _make_cog(_WarnCmdPool(new_count=1))
+    member = _FakeMember(2)
+
+    async def closed(_content):
+        raise kind(
+            types.SimpleNamespace(status=status, reason="no"),
+            {"code": code, "message": "no"},
+        )
+
+    member.send = closed
+    ctx = _FakeCtx(_FakeGuild(guild_id=611))
+    await Warns.warn.callback(cog, ctx, member, reason="spam")
+    assert ctx.edits == 1
+    assert said in _warn_field(ctx, "Private message")
+
+
+async def test_a_warned_bot_gets_no_message_and_no_remark(fake_pool):
+    settings._cache.clear()
+    cog = _make_cog(_WarnCmdPool(new_count=1))
+    member = _FakeMember(2)
+    member.bot = True
+    ctx = _FakeCtx(_FakeGuild(guild_id=612))
+    await Warns.warn.callback(cog, ctx, member, reason="spam")
+    assert member.dms == [] and ctx.edits == 0
+
+
+async def test_the_message_is_in_the_members_language(fake_pool, monkeypatch):
+    async def resolve_locale(_bot, *, user_id, guild_id):
+        assert (user_id, guild_id) == (2, 613)
+        return "fr"
+
+    monkeypatch.setattr(i18n, "resolve_locale", resolve_locale)
+    settings._cache.clear()
+    cog = _make_cog(_WarnCmdPool(new_count=1))
+    member = _FakeMember(2)
+    ctx = _FakeCtx(_FakeGuild(guild_id=613))
+    await Warns.warn.callback(cog, ctx, member, reason="spam")
+    assert "Raison : spam" in member.dms[0]
+
+
+async def test_a_timeout_also_announces_the_next_rule(fake_pool):
+    settings._cache.clear()
+    rules = [
+        {"threshold": 3, "action": "timeout", "duration": 600},
+        {"threshold": 5, "action": "ban", "duration": None},
+    ]
+    cog = _make_cog(_WarnCmdPool(new_count=3, settings_blob={"warn_escalation": rules}))
+    ctx = _FakeCtx(_FakeGuild(guild_id=614))
+    await Warns.warn.callback(cog, ctx, _FakeMember(2), reason="spam")
+    assert _warn_field(ctx, "Next step").startswith("At 5 warns: ")
+
+
+def test_a_message_cannot_draw_a_link():
+    rule = {"threshold": 3, "action": "ban", "duration": None}
+    for text in (
+        warn_dm("[a](http://x) **b**", 1, "[c](http://y)"),
+        escalation_dm("[a](http://x) **b**", 3, rule, "[c](http://y)"),
+    ):
+        assert "\\[a](http" in text and "[c](" not in text
+        assert "**b**" not in text
+
+
+def test_the_next_step_is_the_nearest_rule_above():
+    rules = [
+        {"threshold": 5, "action": "ban", "duration": None},
+        {"threshold": 3, "action": "timeout", "duration": 600},
+    ]
+    assert next_step(rules, 1).startswith("At 3 warns: ")
+    assert next_step(rules, 3).startswith("At 5 warns: ")
+    assert next_step(rules, 5) is None and next_step([], 1) is None
 
 
 async def test_warn_default_kicks_at_three(fake_pool):
@@ -546,6 +651,7 @@ async def test_warn_configured_timeout_fires(fake_pool):
     assert len(member.timeouts) == 1
     assert guild.kicked == []
     assert "timed out" in _warn_field(ctx, "Auto-action")
+    assert _warn_field(ctx, "Next step") is None  # no rule above this one
 
 
 async def test_warn_action_failure_degrades(fake_pool):
@@ -560,9 +666,10 @@ async def test_warn_action_failure_degrades(fake_pool):
 
     # The warn is still recorded (a case embed was sent) and the Auto-action
     # line still explains the intent, but a clear failure notice follows and the
-    # DM sent ahead of the kick is retracted.
+    # DM sent ahead of the kick now only says that they were warned.
     assert _warn_field(ctx, "Auto-action") is not None
-    assert member.dms == []
+    (dm,) = member.dms
+    assert "You received a warning in **" in dm and "kicked" not in dm
     text_sends = [
         args[0]
         for args, kwargs in ctx.sends

@@ -222,7 +222,7 @@ async def test_import_refusals_save_nothing(upsells, monkeypatch, url, result, f
 async def test_import_without_a_node_reports_it(upsells):
     cog, ctx = _Cog(_Limits(), _Client(raises=RuntimeError())), _Ctx()
     await _run(cog, ctx)
-    assert "no Lavalink node" in ctx.text() and cog.new_calls == []
+    assert "Music is unavailable" in ctx.text() and cog.new_calls == []
 
 
 async def test_existing_name_asks_before_replacing(upsells):

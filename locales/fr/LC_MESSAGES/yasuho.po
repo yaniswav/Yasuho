@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 18:06+0000\n"
+"POT-Creation-Date: 2026-12-28 18:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -296,7 +296,7 @@ msgstr "Choisis les animes que tu suis..."
 msgid "Create alerts"
 msgstr "Créer les alertes"
 
-#: cogs/anilist/alerts_wizard.py:372 cogs/config/settings.py:99
+#: cogs/anilist/alerts_wizard.py:372 cogs/config/settings.py:97
 msgid "Anime alerts"
 msgstr "Alertes anime"
 
@@ -886,7 +886,7 @@ msgid "AniList feed"
 msgstr "Flux AniList"
 
 #: cogs/anilist/feed.py:2637 cogs/moderation/modactions.py:303
-#: cogs/moderation/warns.py:294
+#: cogs/moderation/warns.py:301
 msgid "User"
 msgstr "Utilisateur"
 
@@ -1024,8 +1024,8 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "Flux AniList supprimé dans {channel}."
 
 #: cogs/anilist/feed_delivery.py:118 cogs/anilist/feed_views.py:356
-#: cogs/music/music.py:6001 cogs/music/search.py:342 cogs/music/views.py:2306
-#: cogs/music/views.py:2489 cogs/music/views.py:2623 cogs/music/views.py:2765
+#: cogs/music/music.py:6009 cogs/music/search.py:342 cogs/music/views.py:2306
+#: cogs/music/views.py:2489 cogs/music/views.py:2623 cogs/music/views.py:2764
 msgid "Unknown title"
 msgstr "Titre inconnu"
 
@@ -1338,7 +1338,7 @@ msgid "Stop tracking a title..."
 msgstr "Arrêter de suivre un titre..."
 
 #: cogs/anilist/feed_views.py:579 cogs/anilist/feed_views.py:858
-#: cogs/community/leveling/leveling.py:241
+#: cogs/community/leveling/leveling.py:245
 #: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:862
 #: cogs/music/views.py:1708 cogs/music/views.py:2141 cogs/music/views.py:2546
 msgid "Next"
@@ -1457,7 +1457,7 @@ msgstr "Supprimer"
 #: cogs/community/usersettings.py:324 cogs/community/usersettings.py:352
 #: cogs/community/usersettings.py:387 cogs/config/buttonroles.py:423
 #: cogs/config/config_transfer.py:928 cogs/config/config_transfer.py:956
-#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:128
+#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:131
 #: cogs/music/playlists_shared.py:436 cogs/system/arg_completion.py:576
 #: tests/test_component_labels.py:164
 msgid "Cancel"
@@ -1476,8 +1476,8 @@ msgstr "Cela supprime définitivement le flux AniList dans {channel} ainsi que t
 msgid "Feed deleted."
 msgstr "Flux supprimé."
 
-#: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1289
-#: cogs/moderation/moderation.py:1362 cogs/system/arg_completion.py:1026
+#: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1326
+#: cogs/moderation/moderation.py:1399 cogs/system/arg_completion.py:1026
 msgid "Cancelled."
 msgstr "Annulé."
 
@@ -1522,7 +1522,7 @@ msgstr "Un flux publie ce que font les utilisateurs AniList que tu suis, ainsi q
 #: cogs/anilist/feed_views.py:1415 cogs/community/birthdays/panel.py:170
 #: cogs/community/suggestions/panel.py:195 cogs/config/event_reminders.py:260
 #: cogs/config/goodbye.py:60 cogs/config/milestones.py:247
-#: cogs/config/settings.py:63 cogs/config/tickets/panel.py:98
+#: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:424
 #: cogs/config/verification.py:111 cogs/config/welcome.py:682
 #: cogs/config/welcome.py:820 cogs/moderation/modlog.py:282
@@ -1532,7 +1532,7 @@ msgstr "Activé"
 #: cogs/anilist/feed_views.py:1415 cogs/community/birthdays/panel.py:170
 #: cogs/community/suggestions/panel.py:195 cogs/config/event_reminders.py:260
 #: cogs/config/goodbye.py:60 cogs/config/milestones.py:247
-#: cogs/config/settings.py:63 cogs/config/tickets/panel.py:100
+#: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:426
 #: cogs/config/verification.py:113 cogs/config/welcome.py:684
 #: cogs/config/welcome.py:822 cogs/config/welcome.py:1222
@@ -1776,9 +1776,9 @@ msgstr "Entrer le code"
 msgid "Could not open the code form."
 msgstr "Impossible d'ouvrir le formulaire de code."
 
-#: cogs/anilist/lookup.py:40 cogs/config/settings.py:62
-#: cogs/config/settings.py:194 cogs/config/settings.py:203
-#: cogs/config/settings.py:217 cogs/config/settings.py:225
+#: cogs/anilist/lookup.py:40 cogs/config/settings.py:60
+#: cogs/config/settings.py:192 cogs/config/settings.py:201
+#: cogs/config/settings.py:215 cogs/config/settings.py:223
 #: cogs/system/help.py:722 cogs/utility/info.py:36 cogs/utility/info.py:148
 #: cogs/utility/meta.py:142
 msgid "Unknown"
@@ -2480,7 +2480,7 @@ msgstr "-# {count} en attente"
 msgid "-# Page {page}/{pages} - {count} pending"
 msgstr "-# Page {page}/{pages} - {count} en attente"
 
-#: cogs/community/leveling/leveling.py:234
+#: cogs/community/leveling/leveling.py:238
 #: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:855
 #: cogs/music/views.py:1701 cogs/music/views.py:2134 cogs/music/views.py:2539
 msgid "Prev"
@@ -3099,7 +3099,7 @@ msgid "Level down"
 msgstr "Niveau perdu"
 
 #: cogs/community/leveling/level_admin.py:294
-#: cogs/community/leveling/leveling.py:1840 cogs/utility/searchweb.py:292
+#: cogs/community/leveling/leveling.py:1846 cogs/utility/searchweb.py:292
 msgid "Level"
 msgstr "Niveau"
 
@@ -3352,8 +3352,8 @@ msgstr "Styles de carte des membres"
 #: cogs/community/leveling/seasons_views.py:185
 #: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:895 cogs/community/serverstats/views.py:769
-#: cogs/config/settings.py:289 cogs/config/tickets/panel.py:609
-#: cogs/moderation/automod_panel.py:401 cogs/moderation/warn_config.py:437
+#: cogs/config/settings.py:287 cogs/config/tickets/panel.py:609
+#: cogs/moderation/automod_panel.py:401 cogs/moderation/warn_config.py:471
 msgid "Only you can use these controls"
 msgstr "Toi seul peux utiliser ces commandes"
 
@@ -3361,8 +3361,8 @@ msgstr "Toi seul peux utiliser ces commandes"
 #: cogs/community/leveling/seasons_views.py:187
 #: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:897 cogs/community/serverstats/views.py:771
-#: cogs/config/settings.py:291 cogs/config/tickets/panel.py:611
-#: cogs/moderation/automod_panel.py:403 cogs/moderation/warn_config.py:439
+#: cogs/config/settings.py:289 cogs/config/tickets/panel.py:611
+#: cogs/moderation/automod_panel.py:403 cogs/moderation/warn_config.py:473
 msgid "times out after 3 min"
 msgstr "expire après 3 min"
 
@@ -3523,8 +3523,8 @@ msgstr ""
 msgid "The leveling system isn't loaded right now."
 msgstr "Le système de niveaux n'est pas chargé pour le moment."
 
-#: cogs/community/leveling/level_config_ui.py:1276 cogs/config/settings.py:105
-#: cogs/config/settings.py:236
+#: cogs/community/leveling/level_config_ui.py:1276 cogs/config/settings.py:103
+#: cogs/config/settings.py:234
 msgid "Leveling"
 msgstr "Niveaux"
 
@@ -3793,17 +3793,21 @@ msgstr "Les membres gardent désormais tous les rôles de récompense gagnés."
 msgid "Reward mode updated"
 msgstr "Mode de récompense mis à jour"
 
-#: cogs/community/leveling/leveling.py:150
+#: cogs/community/leveling/leveling.py:26
+msgid "Levels are off in this server. An admin can turn them on in `/config panel`."
+msgstr "Les niveaux sont désactivés sur ce serveur. Un admin peut les activer dans `/config panel`."
+
+#: cogs/community/leveling/leveling.py:154
 #, python-brace-format
 msgid "**#{rank}** {name} - level **{level}** ({xp} XP)"
 msgstr "**#{rank}** {name} - niveau **{level}** ({xp} XP)"
 
-#: cogs/community/leveling/leveling.py:156
+#: cogs/community/leveling/leveling.py:160
 #, python-brace-format
 msgid "**#{rank}** {name} - {xp} XP"
 msgstr "**#{rank}** {name} - {xp} XP"
 
-#: cogs/community/leveling/leveling.py:166
+#: cogs/community/leveling/leveling.py:170
 #, python-brace-format
 msgid ""
 "{marker} **{name}**\n"
@@ -3812,7 +3816,7 @@ msgstr ""
 "{marker} **{name}**\n"
 "Niveau **{level}** - {xp} XP"
 
-#: cogs/community/leveling/leveling.py:173
+#: cogs/community/leveling/leveling.py:177
 #, python-brace-format
 msgid ""
 "{marker} **{name}**\n"
@@ -3821,80 +3825,80 @@ msgstr ""
 "{marker} **{name}**\n"
 "{xp} XP"
 
-#: cogs/community/leveling/leveling.py:221
+#: cogs/community/leveling/leveling.py:225
 #, python-brace-format
 msgid "{count} member"
 msgid_plural "{count} members"
 msgstr[0] "{count} membre"
 msgstr[1] "{count} membres"
 
-#: cogs/community/leveling/leveling.py:225
+#: cogs/community/leveling/leveling.py:229
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {members}"
 msgstr "-# Page {page}/{pages} - {members}"
 
-#: cogs/community/leveling/leveling.py:1402
+#: cogs/community/leveling/leveling.py:1406
 #, python-brace-format
 msgid "{base} ... and earned {roles}"
 msgstr "{base} ... et a gagné {roles}"
 
-#: cogs/community/leveling/leveling.py:1410
+#: cogs/community/leveling/leveling.py:1414
 #, python-brace-format
 msgid "{user} reached level **{level}**! ... and earned {roles}"
 msgstr "{user} a atteint le niveau **{level}** ! ... et a gagné {roles}"
 
-#: cogs/community/leveling/leveling.py:1417
+#: cogs/community/leveling/leveling.py:1421
 #, python-brace-format
 msgid "{user} reached level **{level}**!"
 msgstr "{user} a atteint le niveau **{level}** !"
 
-#: cogs/community/leveling/leveling.py:1835
+#: cogs/community/leveling/leveling.py:1841
 #, python-brace-format
 msgid "Rank | {name}"
 msgstr "Rang | {name}"
 
-#: cogs/community/leveling/leveling.py:1839 cogs/utility/searchweb.py:289
+#: cogs/community/leveling/leveling.py:1845 cogs/utility/searchweb.py:289
 msgid "Rank"
 msgstr "Rang"
 
-#: cogs/community/leveling/leveling.py:1841
+#: cogs/community/leveling/leveling.py:1847
 msgid "XP"
 msgstr "XP"
 
-#: cogs/community/leveling/leveling.py:1843
+#: cogs/community/leveling/leveling.py:1849
 msgid "XP for next level"
 msgstr "XP pour le prochain niveau"
 
-#: cogs/community/leveling/leveling.py:1870
+#: cogs/community/leveling/leveling.py:1880
 #, python-brace-format
 msgid "Leaderboard | {guild}"
 msgstr "Classement | {guild}"
 
-#: cogs/community/leveling/leveling.py:1875
+#: cogs/community/leveling/leveling.py:1885
 msgid "No one has earned any XP yet!"
 msgstr "Personne n'a encore gagné d'XP !"
 
-#: cogs/community/leveling/leveling.py:1889
-#: cogs/community/leveling/leveling.py:1944
+#: cogs/community/leveling/leveling.py:1899
+#: cogs/community/leveling/leveling.py:1956
 #, python-brace-format
 msgid "User {uid}"
 msgstr "Utilisateur {uid}"
 
-#: cogs/community/leveling/leveling.py:1923
+#: cogs/community/leveling/leveling.py:1933
 #, python-brace-format
 msgid "Weekly leaderboard | {guild}"
 msgstr "Classement de la semaine | {guild}"
 
-#: cogs/community/leveling/leveling.py:1924
+#: cogs/community/leveling/leveling.py:1934
 msgid "No one has earned any XP this week yet!"
 msgstr "Personne n'a encore gagné d'XP cette semaine !"
 
-#: cogs/community/leveling/leveling.py:1926
+#: cogs/community/leveling/leveling.py:1936
 #, python-brace-format
 msgid "Monthly leaderboard | {guild}"
 msgstr "Classement du mois | {guild}"
 
-#: cogs/community/leveling/leveling.py:1929
+#: cogs/community/leveling/leveling.py:1939
 msgid "No one has earned any XP this month yet!"
 msgstr "Personne n'a encore gagné d'XP ce mois-ci !"
 
@@ -4068,7 +4072,7 @@ msgstr "Annonce de saison"
 #: cogs/community/leveling/seasons_views.py:462
 #: cogs/community/leveling/seasons_views.py:474
 #: cogs/community/leveling/seasons_views.py:499
-#: cogs/moderation/automod_panel.py:431 cogs/moderation/warn_config.py:456
+#: cogs/moderation/automod_panel.py:431 cogs/moderation/warn_config.py:490
 msgid "Something went wrong updating the panel."
 msgstr "Une erreur est survenue lors de la mise à jour du panneau."
 
@@ -5006,8 +5010,8 @@ msgid "Votes"
 msgstr "Votes"
 
 #: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:311
-#: cogs/moderation/moderation.py:577 cogs/moderation/moderation.py:826
-#: cogs/moderation/moderation.py:912 tests/cogs/test_server_language.py:328
+#: cogs/moderation/moderation.py:591 cogs/moderation/moderation.py:840
+#: cogs/moderation/moderation.py:926 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "Raison"
 
@@ -5189,7 +5193,7 @@ msgid "Announcement sent to {channel}."
 msgstr "Annonce envoyée dans {channel}."
 
 #: cogs/config/announcements.py:444 cogs/config/announcements.py:714
-#: cogs/moderation/moderation.py:703
+#: cogs/moderation/moderation.py:717
 msgid "Scheduling is unavailable right now."
 msgstr "La programmation est indisponible pour le moment."
 
@@ -5424,7 +5428,7 @@ msgid "Your button-role panel is live in {channel}."
 msgstr "Ton panneau de rôles à boutons est en ligne dans {channel}."
 
 #: cogs/config/buttonroles.py:696 cogs/config/youtube.py:477
-#: cogs/moderation/moderation.py:910
+#: cogs/moderation/moderation.py:924
 msgid "Skipped"
 msgstr "Ignoré"
 
@@ -5514,8 +5518,8 @@ msgstr "`{count}` bouton(s) de rôle retiré(s) pour le message `{mid}`."
 msgid "Language"
 msgstr "Langue"
 
-#: cogs/config/config_transfer.py:335 cogs/config/settings.py:141
-#: cogs/config/settings.py:251
+#: cogs/config/config_transfer.py:335 cogs/config/settings.py:139
+#: cogs/config/settings.py:249
 msgid "Welcome"
 msgstr "Bienvenue"
 
@@ -6242,8 +6246,8 @@ msgstr "Les rôles ne peuvent être configurés que dans un serveur."
 msgid "Added: {roles}"
 msgstr "Ajouté : {roles}"
 
-#: cogs/config/rolemenus.py:253 cogs/config/settings.py:547
-#: cogs/config/settings.py:604
+#: cogs/config/rolemenus.py:253 cogs/config/settings.py:545
+#: cogs/config/settings.py:602
 #, python-brace-format
 msgid "Removed: {roles}"
 msgstr "Retiré : {roles}"
@@ -6923,197 +6927,196 @@ msgid "Use `/automod panel` to open the interactive AutoMod control panel (custo
 msgstr "Utilise `/automod panel` pour ouvrir le panneau de contrôle interactif AutoMod (filtres personnalisés + natifs)."
 
 #: cogs/config/settings.py:45
-msgid "Use `/modlog set` to choose the log channel and `/modlog status` to see what is logged."
-msgstr "Utilise `/modlog set` pour choisir le salon des logs et `/modlog status` pour voir ce qui est enregistré."
+msgid "Use `/modlog panel` to choose the log channel and what is logged."
+msgstr "Utilise `/modlog panel` pour choisir le salon du journal et ce qui y est noté."
 
-#: cogs/config/settings.py:49
+#: cogs/config/settings.py:48
 msgid "Use `/starboard set <channel> [threshold]` to set up the starboard."
 msgstr "Utilise `/starboard set <channel> [threshold]` pour configurer le starboard."
 
-#: cogs/config/settings.py:52
-#, python-brace-format
-msgid "Use `/welcome set <channel> <message>` to configure welcome messages. Placeholders: {user}, {server}, {count}."
-msgstr "Utilise `/welcome set <channel> <message>` pour configurer les messages de bienvenue. Variables : {user}, {server}, {count}."
+#: cogs/config/settings.py:51
+msgid "Use `/welcome panel` to choose the channel and write the welcome message."
+msgstr "Utilise `/welcome panel` pour choisir le salon et écrire le message de bienvenue."
 
-#: cogs/config/settings.py:91
+#: cogs/config/settings.py:89
 msgid "Current state unknown"
 msgstr "État actuel inconnu"
 
-#: cogs/config/settings.py:93
+#: cogs/config/settings.py:91
 msgid "Currently enabled - select to disable"
 msgstr "Actuellement activé - sélectionne pour désactiver"
 
-#: cogs/config/settings.py:95
+#: cogs/config/settings.py:93
 msgid "Currently disabled - select to enable"
 msgstr "Actuellement désactivé - sélectionne pour activer"
 
-#: cogs/config/settings.py:102
+#: cogs/config/settings.py:100
 msgid "Episode alerts for the shows you follow"
 msgstr "Alertes d'épisodes pour les séries que tu suis"
 
-#: cogs/config/settings.py:111 cogs/config/settings.py:233
+#: cogs/config/settings.py:109 cogs/config/settings.py:231
 msgid "Prefix"
 msgstr "Préfixe"
 
-#: cogs/config/settings.py:114
+#: cogs/config/settings.py:112
 msgid "Change the command prefix"
 msgstr "Changer le préfixe de commande"
 
-#: cogs/config/settings.py:117 cogs/config/settings.py:239
-#: cogs/config/settings.py:511
+#: cogs/config/settings.py:115 cogs/config/settings.py:237
+#: cogs/config/settings.py:509
 msgid "Auto-roles"
 msgstr "Auto-rôles"
 
-#: cogs/config/settings.py:120
+#: cogs/config/settings.py:118
 msgid "Roles granted to new members"
 msgstr "Rôles attribués aux nouveaux membres"
 
-#: cogs/config/settings.py:123 cogs/config/settings.py:245
+#: cogs/config/settings.py:121 cogs/config/settings.py:243
 #: cogs/moderation/automod.py:279
 msgid "AutoMod"
 msgstr "AutoMod"
 
-#: cogs/config/settings.py:126
-msgid "Open the AutoMod control panel"
-msgstr "Ouvrir le panneau de contrôle AutoMod"
+#: cogs/config/settings.py:124
+msgid "Filter links, invites and spam"
+msgstr "Filtre les liens, les invitations et le spam"
 
-#: cogs/config/settings.py:129 cogs/config/settings.py:248
+#: cogs/config/settings.py:127 cogs/config/settings.py:246
 msgid "Mod-log"
 msgstr "Mod-log"
 
-#: cogs/config/settings.py:132
-msgid "Open the mod-log control panel"
-msgstr "Ouvrir le panneau de contrôle du mod-log"
+#: cogs/config/settings.py:130
+msgid "Keep a record of moderation in a channel"
+msgstr "Garde une trace de la modération dans un salon"
 
-#: cogs/config/settings.py:135 cogs/config/settings.py:242
+#: cogs/config/settings.py:133 cogs/config/settings.py:240
 #: cogs/config/starboard.py:379 cogs/config/starboard.py:416
 #: cogs/config/starboard.py:460 cogs/config/starboard.py:485
 #: tools/botstats_features.py:80
 msgid "Starboard"
 msgstr "Starboard"
 
-#: cogs/config/settings.py:138 cogs/config/starboard.py:198
+#: cogs/config/settings.py:136 cogs/config/starboard.py:198
 #: cogs/config/starboard.py:280
 msgid "Configure the starboard"
 msgstr "Configurer le starboard"
 
-#: cogs/config/settings.py:144
+#: cogs/config/settings.py:142
 msgid "Configure welcome messages"
 msgstr "Configurer les messages de bienvenue"
 
-#: cogs/config/settings.py:148
+#: cogs/config/settings.py:146
 msgid "Configure a feature..."
 msgstr "Configurer une fonctionnalité..."
 
-#: cogs/config/settings.py:186
+#: cogs/config/settings.py:184
 #, python-brace-format
 msgid "{n} paused"
 msgstr "{n} en pause"
 
-#: cogs/config/settings.py:190 cogs/config/settings.py:196
-#: cogs/config/settings.py:205 cogs/config/settings.py:221
-#: cogs/config/settings.py:229
+#: cogs/config/settings.py:188 cogs/config/settings.py:194
+#: cogs/config/settings.py:203 cogs/config/settings.py:219
+#: cogs/config/settings.py:227
 msgid "Not set up"
 msgstr "Non configuré"
 
-#: cogs/config/settings.py:209
+#: cogs/config/settings.py:207
 msgid "Anti-link"
 msgstr "Anti-lien"
 
-#: cogs/config/settings.py:211
+#: cogs/config/settings.py:209
 msgid "Anti-spam"
 msgstr "Anti-spam"
 
-#: cogs/config/settings.py:257
+#: cogs/config/settings.py:255
 msgid "Configuration"
 msgstr "Configuration"
 
-#: cogs/config/settings.py:261
+#: cogs/config/settings.py:259
 msgid "An overview of every feature for this server. Use the menu below to toggle **Leveling** or jump to a feature's setup command."
 msgstr "Un aperçu de chaque fonctionnalité de ce serveur. Utilise le menu ci-dessous pour activer/désactiver les **Niveaux** ou accéder à la commande de configuration d'une fonctionnalité."
 
-#: cogs/config/settings.py:267
+#: cogs/config/settings.py:265
 msgid "More leveling setup: `/levelconfig rewards add`, `/levelconfig card panel` and more."
 msgstr "Plus de réglages des niveaux : `/levelconfig rewards add`, `/levelconfig card panel` et d'autres."
 
-#: cogs/config/settings.py:391
+#: cogs/config/settings.py:389
 msgid "The prefix can't be blank."
 msgstr "Le préfixe ne peut pas être vide."
 
-#: cogs/config/settings.py:394
+#: cogs/config/settings.py:392
 msgid "The prefix can't be longer than 10 characters."
 msgstr "Le préfixe ne peut pas dépasser 10 caractères."
 
-#: cogs/config/settings.py:408 cogs/config/settings.py:432
+#: cogs/config/settings.py:406 cogs/config/settings.py:430
 msgid "Server prefix"
 msgstr "Préfixe du serveur"
 
-#: cogs/config/settings.py:410
+#: cogs/config/settings.py:408
 msgid "Prefix has been set to:"
 msgstr "Le préfixe a été défini sur :"
 
-#: cogs/config/settings.py:434
+#: cogs/config/settings.py:432
 msgid "Current server prefix"
 msgstr "Préfixe actuel du serveur"
 
-#: cogs/config/settings.py:463 cogs/moderation/temprole.py:228
+#: cogs/config/settings.py:461 cogs/moderation/temprole.py:228
 msgid "That role carries powerful permissions, so I won't hand it out automatically."
 msgstr "Ce rôle contient des permissions puissantes, je ne le distribuerai donc pas automatiquement."
 
-#: cogs/config/settings.py:500
+#: cogs/config/settings.py:498
 msgid "Deleted role"
 msgstr "Rôle supprimé"
 
-#: cogs/config/settings.py:502 cogs/config/youtube.py:421
+#: cogs/config/settings.py:500 cogs/config/youtube.py:421
 msgid "paused (over the limit)"
 msgstr "en pause (limite dépassée)"
 
-#: cogs/config/settings.py:508
+#: cogs/config/settings.py:506
 msgid "I can't give this role"
 msgstr "je ne peux pas donner ce rôle"
 
-#: cogs/config/settings.py:514
+#: cogs/config/settings.py:512
 msgid "New members receive"
 msgstr "Les nouveaux membres reçoivent"
 
-#: cogs/config/settings.py:515
+#: cogs/config/settings.py:513
 msgid "No role"
 msgstr "Aucun rôle"
 
-#: cogs/config/settings.py:521
+#: cogs/config/settings.py:519
 msgid "Bots"
 msgstr "Bots"
 
-#: cogs/config/settings.py:522
+#: cogs/config/settings.py:520
 msgid "Never receive them"
 msgstr "Ne les reçoivent jamais"
 
-#: cogs/config/settings.py:522
+#: cogs/config/settings.py:520
 msgid "Receive them too"
 msgstr "Les reçoivent aussi"
 
-#: cogs/config/settings.py:575
+#: cogs/config/settings.py:573
 #, python-brace-format
 msgid "This server already has the maximum of {n} auto-roles."
 msgstr "Ce serveur a déjà le maximum de {n} auto-rôles."
 
-#: cogs/config/settings.py:582
+#: cogs/config/settings.py:580
 msgid "This role is already in the list."
 msgstr "Ce rôle est déjà dans la liste."
 
-#: cogs/config/settings.py:602
+#: cogs/config/settings.py:600
 msgid "New members no longer receive any role."
 msgstr "Les nouveaux membres ne reçoivent plus aucun rôle."
 
-#: cogs/config/settings.py:606
+#: cogs/config/settings.py:604
 msgid "This role is not in the list."
 msgstr "Ce rôle n'est pas dans la liste."
 
-#: cogs/config/settings.py:777
+#: cogs/config/settings.py:775
 msgid "The settings panel is unavailable here right now."
 msgstr "Le panneau des paramètres est indisponible ici pour le moment."
 
-#: cogs/config/settings.py:780
+#: cogs/config/settings.py:778
 msgid "You need the Manage Server permission to open the settings panel."
 msgstr "Il te faut la permission Gérer le serveur pour ouvrir le panneau des paramètres."
 
@@ -7473,7 +7476,8 @@ msgstr "Je ne peux pas te donner ce rôle : il comporte des permissions que je n
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:285 cogs/system/arg_completion.py:970
+#: cogs/moderation/moderation.py:292 cogs/moderation/moderation.py:965
+#: cogs/system/arg_completion.py:970
 msgid "Something went wrong, please try again."
 msgstr "Une erreur est survenue, réessaie."
 
@@ -8934,7 +8938,7 @@ msgstr "Envoi de messages en rafale"
 msgid "Case #{number} - {action}"
 msgstr "Cas n°{number} - {action}"
 
-#: cogs/moderation/modactions.py:304 cogs/moderation/warns.py:295
+#: cogs/moderation/modactions.py:304 cogs/moderation/warns.py:302
 msgid "Moderator"
 msgstr "Modérateur"
 
@@ -8947,38 +8951,38 @@ msgstr "Expire"
 msgid "User ID: {id}"
 msgstr "ID utilisateur : {id}"
 
-#: cogs/moderation/moderation.py:124
+#: cogs/moderation/moderation.py:127
 msgid "Confirm"
 msgstr "Confirmer"
 
-#: cogs/moderation/moderation.py:143
+#: cogs/moderation/moderation.py:146
 #, python-brace-format
 msgid "Edit reason - case #{number}"
 msgstr "Modifier le motif - dossier n°{number}"
 
-#: cogs/moderation/moderation.py:161
+#: cogs/moderation/moderation.py:164
 msgid "New reason"
 msgstr "Nouveau motif"
 
-#: cogs/moderation/moderation.py:169
+#: cogs/moderation/moderation.py:172
 msgid "The reason can't be empty."
 msgstr "Le motif ne peut pas être vide."
 
-#: cogs/moderation/moderation.py:183 cogs/moderation/moderation.py:1455
-#: cogs/moderation/moderation.py:1526 cogs/moderation/moderation.py:1552
+#: cogs/moderation/moderation.py:186 cogs/moderation/moderation.py:1492
+#: cogs/moderation/moderation.py:1563 cogs/moderation/moderation.py:1589
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "Aucun cas n°{number} trouvé sur ce serveur."
 
-#: cogs/moderation/moderation.py:196
+#: cogs/moderation/moderation.py:199
 msgid "Sorry, I couldn't update that reason."
 msgstr "Désolée, je n'ai pas pu mettre à jour ce motif."
 
-#: cogs/moderation/moderation.py:214
+#: cogs/moderation/moderation.py:217
 msgid "## New Members"
 msgstr "## Nouveaux membres"
 
-#: cogs/moderation/moderation.py:219
+#: cogs/moderation/moderation.py:222
 #, python-brace-format
 msgid ""
 "**{member}** (ID: {id})\n"
@@ -8987,39 +8991,43 @@ msgstr ""
 "**{member}** (ID : {id})\n"
 "a rejoint {joined}, créé {created}"
 
-#: cogs/moderation/moderation.py:239
+#: cogs/moderation/moderation.py:242
 #, python-brace-format
 msgid "{count} channel refused the change - check my role position and permissions there."
 msgid_plural "{count} channels refused the change - check my role position and permissions there."
 msgstr[0] "{count} salon a refusé la modification - vérifie la position de mon rôle et mes permissions dans celui-ci."
 msgstr[1] "{count} salons ont refusé la modification - vérifie la position de mon rôle et mes permissions dans ceux-ci."
 
-#: cogs/moderation/moderation.py:270
-msgid "**:x: Sorry, I am missing permissions to do this!**"
-msgstr "**:x: Désolée, il me manque les permissions pour faire cela !**"
+#: cogs/moderation/moderation.py:274
+msgid "Discord won't let me do that: I am missing a permission, or my role is too low in this server's role list."
+msgstr "Discord ne me laisse pas faire ça : il me manque une permission, ou mon rôle est trop bas dans la liste des rôles du serveur."
 
-#: cogs/moderation/moderation.py:329
+#: cogs/moderation/moderation.py:297
+msgid "This member is not in a voice channel."
+msgstr "Ce membre n'est pas dans un salon vocal."
+
+#: cogs/moderation/moderation.py:343
 msgid "Updated by"
 msgstr "Mis à jour par"
 
-#: cogs/moderation/moderation.py:400
+#: cogs/moderation/moderation.py:414
 msgid "Sorry, I couldn't load the newest members."
 msgstr "Désolée, je n'ai pas pu charger les membres les plus récents."
 
-#: cogs/moderation/moderation.py:437
+#: cogs/moderation/moderation.py:451
 msgid "That user isn't in this server."
 msgstr "Cette personne n'est pas sur ce serveur."
 
-#: cogs/moderation/moderation.py:479
+#: cogs/moderation/moderation.py:493
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "Expulsion | {mod} a expulsé {target}"
 
-#: cogs/moderation/moderation.py:485
+#: cogs/moderation/moderation.py:499
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 Infos d'expulsion vocale**"
 
-#: cogs/moderation/moderation.py:487
+#: cogs/moderation/moderation.py:501
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -9030,63 +9038,63 @@ msgstr ""
 "Raison : **{reason}**\n"
 "Heure : **{time}**"
 
-#: cogs/moderation/moderation.py:533
+#: cogs/moderation/moderation.py:547
 msgid "You can't move someone into a channel you can't join."
 msgstr "Tu ne peux pas déplacer quelqu'un dans un salon que tu ne peux pas rejoindre."
 
-#: cogs/moderation/moderation.py:540
+#: cogs/moderation/moderation.py:554
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "{user} a été déplacé vers {channel}"
 
-#: cogs/moderation/moderation.py:571
+#: cogs/moderation/moderation.py:585
 msgid "Confirm ban"
 msgstr "Confirmer le bannissement"
 
-#: cogs/moderation/moderation.py:572
+#: cogs/moderation/moderation.py:586
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "Veux-tu vraiment bannir {target} (`{id}`) ?"
 
-#: cogs/moderation/moderation.py:582
+#: cogs/moderation/moderation.py:596
 msgid "Ban cancelled"
 msgstr "Bannissement annulé"
 
-#: cogs/moderation/moderation.py:583
+#: cogs/moderation/moderation.py:597
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "Aucune action prise contre {target}."
 
-#: cogs/moderation/moderation.py:604
+#: cogs/moderation/moderation.py:618
 msgid "That user doesn't exist anymore."
 msgstr "Ce compte n'existe plus."
 
-#: cogs/moderation/moderation.py:652
+#: cogs/moderation/moderation.py:666
 msgid "That user isn't banned here."
 msgstr "Cette personne n'est pas bannie ici."
 
-#: cogs/moderation/moderation.py:709
+#: cogs/moderation/moderation.py:723
 msgid "I don't have permission to ban that member."
 msgstr "Je n'ai pas la permission de bannir ce membre."
 
-#: cogs/moderation/moderation.py:712
+#: cogs/moderation/moderation.py:726
 msgid "Sorry, I couldn't ban that member."
 msgstr "Désolée, je n'ai pas pu bannir ce membre."
 
-#: cogs/moderation/moderation.py:745
+#: cogs/moderation/moderation.py:759
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "Le bannissement temporaire n'a pas pu être planifié et l'annulation a échoué. Débannis cet utilisateur manuellement."
 
-#: cogs/moderation/moderation.py:750
+#: cogs/moderation/moderation.py:764
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "Le bannissement temporaire n'a pas pu être planifié, donc je l'ai annulé."
 
-#: cogs/moderation/moderation.py:778
+#: cogs/moderation/moderation.py:792
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "{member} banni jusqu'à {time}."
 
-#: cogs/moderation/moderation.py:805
+#: cogs/moderation/moderation.py:819
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -9094,198 +9102,200 @@ msgstr ""
 "Donne-moi au moins un identifiant d'utilisateur à bannir.\n"
 "Utilisation : `massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:810
+#: cogs/moderation/moderation.py:824
 msgid "I can ban at most 200 users in one go."
 msgstr "Je peux bannir au maximum 200 utilisateurs en une seule fois."
 
-#: cogs/moderation/moderation.py:820
+#: cogs/moderation/moderation.py:834
 msgid "Confirm mass ban"
 msgstr "Confirmer le bannissement de masse"
 
-#: cogs/moderation/moderation.py:822
+#: cogs/moderation/moderation.py:836
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "Veux-tu vraiment bannir **{count}** utilisateur(s) par identifiant ?"
 
-#: cogs/moderation/moderation.py:829
+#: cogs/moderation/moderation.py:843
 msgid "Mass ban cancelled"
 msgstr "Bannissement de masse annulé"
 
-#: cogs/moderation/moderation.py:830
+#: cogs/moderation/moderation.py:844
 msgid "No action taken."
 msgstr "Aucune action prise."
 
-#: cogs/moderation/moderation.py:876
+#: cogs/moderation/moderation.py:890
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: Désolée, je n'ai pas pu bannir ces utilisateurs (permissions manquantes ?).**"
 
-#: cogs/moderation/moderation.py:904
+#: cogs/moderation/moderation.py:918
 msgid "Mass ban complete"
 msgstr "Bannissement de masse terminé"
 
-#: cogs/moderation/moderation.py:908
+#: cogs/moderation/moderation.py:922
 msgid "Members banned"
 msgstr "Membres bannis"
 
-#: cogs/moderation/moderation.py:909
+#: cogs/moderation/moderation.py:923
 msgid "Failed"
 msgstr "Échoué"
 
-#: cogs/moderation/moderation.py:917
+#: cogs/moderation/moderation.py:931
 #, python-brace-format
 msgid "By {author}"
 msgstr "Par {author}"
 
-#: cogs/moderation/moderation.py:941
-msgid ":warning: | **Count can't be lesser than 0 and greater than 999**"
-msgstr ":warning: | **Le nombre ne peut pas être inférieur à 0 ni supérieur à 999**"
+#: cogs/moderation/moderation.py:955
+msgid "Give me a number from 1 to 999."
+msgstr "Donne-moi un nombre entre 1 et 999."
 
-#: cogs/moderation/moderation.py:951
-msgid "**:x: Sorry, I am missing permissions to do this**"
-msgstr "**:x: Désolée, il me manque les permissions pour faire cela**"
-
-#: cogs/moderation/moderation.py:956
+#: cogs/moderation/moderation.py:969
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **Supprimé avec succès !**"
 
-#: cogs/moderation/moderation.py:972
+#: cogs/moderation/moderation.py:985
 msgid "Invalid amount. Maximum is 500."
 msgstr "Quantité invalide. Le maximum est 500."
 
-#: cogs/moderation/moderation.py:984
+#: cogs/moderation/moderation.py:997
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} **{deleted}/{num}** messages possibles supprimés pour toi."
 
-#: cogs/moderation/moderation.py:1046 cogs/moderation/moderation.py:1225
+#: cogs/moderation/moderation.py:1059 cogs/moderation/moderation.py:1262
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "Ce serveur n'a pas encore de rôle de mise en sourdine - je le crée à ta première utilisation de `mute`."
 
-#: cogs/moderation/moderation.py:1057
+#: cogs/moderation/moderation.py:1070
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "Rôle de sourdine réappliqué dans {count} salon."
 msgstr[1] "Rôle de sourdine réappliqué dans {count} salons."
 
-#: cogs/moderation/moderation.py:1128
-msgid "Mute role is not defined"
-msgstr "Le rôle de mute n'est pas défini"
+#: cogs/moderation/moderation.py:1145
+#, python-brace-format
+msgid "I created the role `{role}` for this server."
+msgstr "J'ai créé le rôle `{role}` pour ce serveur."
 
-#: cogs/moderation/moderation.py:1129
-msgid "Creating role..."
-msgstr "Création du rôle..."
-
-#: cogs/moderation/moderation.py:1132
-msgid "Mute role created!"
-msgstr "Rôle de mute créé !"
-
-#: cogs/moderation/moderation.py:1139
+#: cogs/moderation/moderation.py:1156
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "Le rôle de mise en sourdine configuré a des permissions dangereuses, je ne l'appliquerai donc pas. Choisis plutôt un rôle sans aucune permission comme rôle de mise en sourdine."
 
-#: cogs/moderation/moderation.py:1151
+#: cogs/moderation/moderation.py:1168
 msgid "Already Muted"
 msgstr "Déjà mute"
 
-#: cogs/moderation/moderation.py:1153
+#: cogs/moderation/moderation.py:1170
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: {user} est déjà mute !"
 
-#: cogs/moderation/moderation.py:1186
+#: cogs/moderation/moderation.py:1180
+#, python-brace-format
+msgid "I can't give the role `{role}`: it is above mine. Move my role above it in Server Settings > Roles, then try again."
+msgstr "Je ne peux pas donner le rôle `{role}` : il est au-dessus du mien. Place mon rôle au-dessus dans Paramètres du serveur > Rôles, puis réessaie."
+
+#: cogs/moderation/moderation.py:1210
+msgid "This mute has no end"
+msgstr "Ce mute n'a pas de fin"
+
+#: cogs/moderation/moderation.py:1212
+msgid "I read the duration as part of the reason. Use `unmute` when you want to stop it."
+msgstr "J'ai lu la durée comme une partie de la raison. Utilise `unmute` quand tu veux l'arrêter."
+
+#: cogs/moderation/moderation.py:1223
 msgid "Mute failed"
 msgstr "Échec du mute"
 
-#: cogs/moderation/moderation.py:1189
+#: cogs/moderation/moderation.py:1226
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: Impossible de mute {user}, réessaie."
 
-#: cogs/moderation/moderation.py:1255
+#: cogs/moderation/moderation.py:1292
 msgid "Unmute failed"
 msgstr "Échec du unmute"
 
-#: cogs/moderation/moderation.py:1258
+#: cogs/moderation/moderation.py:1295
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: Impossible de unmute {user}, réessaie."
 
-#: cogs/moderation/moderation.py:1280
+#: cogs/moderation/moderation.py:1317
 msgid "Confirm mass role add"
 msgstr "Confirmer l'ajout de rôle en masse"
 
-#: cogs/moderation/moderation.py:1282
+#: cogs/moderation/moderation.py:1319
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "Ajouter le rôle **{role}** à **tous** les membres de ce serveur ? Cela peut prendre un certain temps."
 
-#: cogs/moderation/moderation.py:1311
+#: cogs/moderation/moderation.py:1348
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "**{role}** ajouté à {done} membre(s) ({failed} échec(s))."
 
-#: cogs/moderation/moderation.py:1332
+#: cogs/moderation/moderation.py:1369
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} le rôle **`{role}`** a été ajouté à **{member}**"
 
-#: cogs/moderation/moderation.py:1353
+#: cogs/moderation/moderation.py:1390
 msgid "Confirm mass role remove"
 msgstr "Confirmer le retrait de rôle en masse"
 
-#: cogs/moderation/moderation.py:1355
+#: cogs/moderation/moderation.py:1392
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "Retirer le rôle **{role}** à **tous** les membres de ce serveur ? Cela peut prendre un certain temps."
 
-#: cogs/moderation/moderation.py:1384
+#: cogs/moderation/moderation.py:1421
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "**{role}** retiré de {done} membre(s) ({failed} échec(s))."
 
-#: cogs/moderation/moderation.py:1397
+#: cogs/moderation/moderation.py:1434
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} le rôle **`{role}`** a été retiré à **{member}**"
 
-#: cogs/moderation/moderation.py:1422
+#: cogs/moderation/moderation.py:1459
 msgid "You can't move a role to or above your highest role."
 msgstr "Tu ne peux pas déplacer un rôle au niveau ou au-dessus de ton rôle le plus haut."
 
-#: cogs/moderation/moderation.py:1427
+#: cogs/moderation/moderation.py:1464
 msgid "You can't move a role to or above my highest role."
 msgstr "Tu ne peux pas déplacer un rôle au niveau ou au-dessus de mon rôle le plus haut."
 
-#: cogs/moderation/moderation.py:1433
+#: cogs/moderation/moderation.py:1470
 #, python-brace-format
 msgid "{role} moved."
 msgstr "{role} déplacé."
 
-#: cogs/moderation/moderation.py:1435 cogs/system/errors.py:794
+#: cogs/moderation/moderation.py:1472 cogs/system/errors.py:794
 msgid "You do not have permission to do that"
 msgstr "Tu n'as pas la permission de faire ça"
 
-#: cogs/moderation/moderation.py:1437
+#: cogs/moderation/moderation.py:1474
 msgid "Failed to move role"
 msgstr "Échec du déplacement du rôle"
 
-#: cogs/moderation/moderation.py:1439
+#: cogs/moderation/moderation.py:1476
 msgid "Invalid argument"
 msgstr "Argument invalide"
 
-#: cogs/moderation/moderation.py:1474
+#: cogs/moderation/moderation.py:1511
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "Historique des cas - {guild}"
 
-#: cogs/moderation/moderation.py:1484
+#: cogs/moderation/moderation.py:1521
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "Historique des cas - {member}"
 
-#: cogs/moderation/moderation.py:1487
+#: cogs/moderation/moderation.py:1524
 msgid "No cases on record."
 msgstr "Aucun cas enregistré."
 
@@ -9573,148 +9583,176 @@ msgstr "{count} warns atteints - expulsé"
 
 #: cogs/moderation/warn_config.py:115
 #, python-brace-format
+msgid "At {count} warns: {action} (`/warnings config`)"
+msgstr "À {count} avertissements : {action} (`/warnings config`)"
+
+#: cogs/moderation/warn_config.py:122
+#, python-brace-format
+msgid "Reason: {reason}"
+msgstr "Raison : {reason}"
+
+#: cogs/moderation/warn_config.py:128
+#, python-brace-format
+msgid "You received a warning in **{guild}**."
+msgstr "Tu as reçu un avertissement sur **{guild}**."
+
+#: cogs/moderation/warn_config.py:134
+#, python-brace-format
+msgid "Your warnings there: {count}"
+msgstr "Tes avertissements là-bas : {count}"
+
+#: cogs/moderation/warn_config.py:144
+#, python-brace-format
 msgid "{member} reached {count} warns, but I couldn't time them out (check my permissions and role position)."
 msgstr "{member} a atteint {count} warns, mais je n'ai pas pu l'exclure temporairement (vérifie mes permissions et la position de mon rôle)."
 
-#: cogs/moderation/warn_config.py:120
+#: cogs/moderation/warn_config.py:149
 #, python-brace-format
 msgid "{member} reached {count} warns, but I couldn't ban them (check my permissions and role position)."
 msgstr "{member} a atteint {count} warns, mais je n'ai pas pu le bannir (vérifie mes permissions et la position de mon rôle)."
 
-#: cogs/moderation/warn_config.py:124
+#: cogs/moderation/warn_config.py:153
 #, python-brace-format
 msgid "{member} reached {count} warns, but I couldn't kick them (check my permissions and role position)."
 msgstr "{member} a atteint {count} warns, mais je n'ai pas pu l'expulser (vérifie mes permissions et la position de mon rôle)."
 
-#: cogs/moderation/warn_config.py:134
+#: cogs/moderation/warn_config.py:164
 #, python-brace-format
 msgid "You reached {count} warns in {guild} and have been timed out for {duration}."
 msgstr "Tu as atteint {count} warns sur {guild} et tu as été exclu temporairement {duration}."
 
-#: cogs/moderation/warn_config.py:138
+#: cogs/moderation/warn_config.py:168
 #, python-brace-format
 msgid "You reached {count} warns in {guild} and have been banned."
 msgstr "Tu as atteint {count} warns sur {guild} et tu as été banni."
 
-#: cogs/moderation/warn_config.py:141
+#: cogs/moderation/warn_config.py:172
 #, python-brace-format
 msgid "You reached {count} warns in {guild} and have been kicked."
 msgstr "Tu as atteint {count} warns sur {guild} et tu as été expulsé."
 
-#: cogs/moderation/warn_config.py:151
+#: cogs/moderation/warn_config.py:185
 #, python-brace-format
 msgid "{action} for {duration}"
 msgstr "{action} pendant {duration}"
 
-#: cogs/moderation/warn_config.py:198
+#: cogs/moderation/warn_config.py:232
 msgid "Action for the next rule..."
 msgstr "Action pour la prochaine règle..."
 
-#: cogs/moderation/warn_config.py:214
+#: cogs/moderation/warn_config.py:248
 msgid "Add / update rule"
 msgstr "Ajouter / modifier une règle"
 
-#: cogs/moderation/warn_config.py:229
+#: cogs/moderation/warn_config.py:263
 msgid "Reset to default"
 msgstr "Réinitialiser au défaut"
 
-#: cogs/moderation/warn_config.py:249
+#: cogs/moderation/warn_config.py:283
 #, python-brace-format
 msgid "At {n} warns"
 msgstr "À {n} warns"
 
-#: cogs/moderation/warn_config.py:257
+#: cogs/moderation/warn_config.py:291
 msgid "Remove a rule..."
 msgstr "Retirer une règle..."
 
-#: cogs/moderation/warn_config.py:276
+#: cogs/moderation/warn_config.py:310
 msgid "Add or update a warn rule"
 msgstr "Ajouter ou modifier une règle de warn"
 
-#: cogs/moderation/warn_config.py:280
+#: cogs/moderation/warn_config.py:314
 msgid "Number of warns, e.g. 3"
 msgstr "Nombre de warns, ex. 3"
 
-#: cogs/moderation/warn_config.py:286
+#: cogs/moderation/warn_config.py:320
 #, python-brace-format
 msgid "Number of warns ({min}-{max})"
 msgstr "Nombre de warns ({min}-{max})"
 
-#: cogs/moderation/warn_config.py:294
+#: cogs/moderation/warn_config.py:328
 msgid "e.g. 10m, 1h, 1d (timeout only; blank = 10 minutes)"
 msgstr "ex. 10m, 1h, 1d (timeout seulement; vide = 10 minutes)"
 
-#: cogs/moderation/warn_config.py:300
+#: cogs/moderation/warn_config.py:334
 msgid "Timeout duration"
 msgstr "Durée de l'exclusion"
 
-#: cogs/moderation/warn_config.py:310
+#: cogs/moderation/warn_config.py:344
 msgid "The number of warns must be a whole number."
 msgstr "Le nombre de warns doit être un nombre entier."
 
-#: cogs/moderation/warn_config.py:315
+#: cogs/moderation/warn_config.py:349
 #, python-brace-format
 msgid "The number of warns must be between {min} and {max}."
 msgstr "Le nombre de warns doit être entre {min} et {max}."
 
-#: cogs/moderation/warn_config.py:330
+#: cogs/moderation/warn_config.py:364
 msgid "I couldn't read that timeout duration - try something like \"10m\", \"1h\", or \"1d\"."
 msgstr "Je n'ai pas compris cette durée d'exclusion - essaie quelque chose comme \"10m\", \"1h\" ou \"1d\"."
 
-#: cogs/moderation/warn_config.py:375
+#: cogs/moderation/warn_config.py:409
 msgid "**No escalation rules.** Warns are recorded, but no automatic action is taken. Add a rule below, or reset to the default."
 msgstr "**Aucune règle d'escalade.** Les warns sont enregistrés, mais aucune action automatique n'est prise. Ajoute une règle ci-dessous, ou réinitialise au défaut."
 
-#: cogs/moderation/warn_config.py:381
+#: cogs/moderation/warn_config.py:415
 #, python-brace-format
 msgid "**At {n} warns** -> {detail}"
 msgstr "**À {n} warns** -> {detail}"
 
-#: cogs/moderation/warn_config.py:387
+#: cogs/moderation/warn_config.py:421
 msgid "This is the default (kick at 3 warns)."
 msgstr "C'est le défaut (expulsion à 3 warns)."
 
-#: cogs/moderation/warn_config.py:397
+#: cogs/moderation/warn_config.py:431
 #, python-brace-format
 msgid "Warn escalation - {guild}"
 msgstr "Escalade des warns - {guild}"
 
-#: cogs/moderation/warn_config.py:400
+#: cogs/moderation/warn_config.py:434
 msgid "Decide what happens as a member piles up warns: at each threshold Yasuho can time them out, kick, or ban them."
 msgstr "Décide ce qui arrive quand un membre accumule les warns : à chaque seuil, Yasuho peut l'exclure temporairement, l'expulser ou le bannir."
 
-#: cogs/moderation/warn_config.py:409
+#: cogs/moderation/warn_config.py:443
 msgid "Current rules"
 msgstr "Règles actuelles"
 
-#: cogs/moderation/warn_config.py:418
+#: cogs/moderation/warn_config.py:452
 #, python-brace-format
 msgid "A rule fires the moment a member's warn count lands exactly on its threshold, so editing rules never re-punishes past warns. Thresholds are unique; up to {max} rules."
 msgstr "Une règle se déclenche au moment où le compteur de warns d'un membre atteint exactement son seuil, donc modifier les règles ne re-punit jamais les warns passés. Les seuils sont uniques; jusqu'à {max} règles."
 
-#: cogs/moderation/warn_config.py:493
+#: cogs/moderation/warn_config.py:527
 #, python-brace-format
 msgid "This server already has the maximum of {max} escalation rules."
 msgstr "Ce serveur a déjà le maximum de {max} règles d'escalade."
 
-#: cogs/moderation/warns.py:78
+#: cogs/moderation/warns.py:59
+msgid "Not delivered: this member does not accept private messages."
+msgstr "Pas reçu : ce membre n'accepte pas les messages privés."
+
+#: cogs/moderation/warns.py:60
+msgid "Not delivered: Discord did not accept the message."
+msgstr "Pas reçu : Discord n'a pas accepté le message."
+
+#: cogs/moderation/warns.py:85
 msgid "Select a warn to remove..."
 msgstr "Sélectionne un avertissement à retirer..."
 
-#: cogs/moderation/warns.py:100
+#: cogs/moderation/warns.py:107
 #, python-brace-format
 msgid "Warnings - {member}"
 msgstr "Avertissements - {member}"
 
-#: cogs/moderation/warns.py:107
+#: cogs/moderation/warns.py:114
 msgid "No warnings on record."
 msgstr "Aucun avertissement enregistré."
 
-#: cogs/moderation/warns.py:114
+#: cogs/moderation/warns.py:121
 msgid "*No reason provided*"
 msgstr "*Aucune raison fournie*"
 
-#: cogs/moderation/warns.py:122
+#: cogs/moderation/warns.py:129
 #, python-brace-format
 msgid ""
 "**Case #{case}** - {reason}\n"
@@ -9723,82 +9761,90 @@ msgstr ""
 "**Cas n°{case}** - {reason}\n"
 "par {mod} - {when}"
 
-#: cogs/moderation/warns.py:132
+#: cogs/moderation/warns.py:139
 #, python-brace-format
 msgid "Page {current}/{total} - {count} warn(s)"
 msgstr "Page {current}/{total} - {count} avertissement(s)"
 
-#: cogs/moderation/warns.py:148
+#: cogs/moderation/warns.py:155
 #, python-brace-format
 msgid "Case #{case}"
 msgstr "Cas n°{case}"
 
-#: cogs/moderation/warns.py:159
+#: cogs/moderation/warns.py:166
 msgid "No warnings"
 msgstr "Aucun avertissement"
 
-#: cogs/moderation/warns.py:180
+#: cogs/moderation/warns.py:187
 msgid "Couldn't select that warn, please try again."
 msgstr "Impossible de sélectionner cet avertissement, réessaie."
 
-#: cogs/moderation/warns.py:204 tools/paginator.py:104
+#: cogs/moderation/warns.py:211 tools/paginator.py:104
 msgid "Couldn't turn the page, please try again."
 msgstr "Impossible de tourner la page, réessaie."
 
-#: cogs/moderation/warns.py:209
+#: cogs/moderation/warns.py:216
 msgid "Remove warn"
 msgstr "Retirer l'avertissement"
 
-#: cogs/moderation/warns.py:213
+#: cogs/moderation/warns.py:220
 msgid "Pick a warn from the dropdown first."
 msgstr "Choisis d'abord un avertissement dans le menu déroulant."
 
-#: cogs/moderation/warns.py:243
+#: cogs/moderation/warns.py:250
 #, python-brace-format
 msgid "Removed case #{case} for {member}."
 msgstr "Cas n°{case} supprimé pour {member}."
 
-#: cogs/moderation/warns.py:266
+#: cogs/moderation/warns.py:273
 msgid "Couldn't remove that warn, please try again."
 msgstr "Impossible de retirer cet avertissement, réessaie."
 
-#: cogs/moderation/warns.py:289
+#: cogs/moderation/warns.py:296
 msgid "Warn removed"
 msgstr "Avertissement supprimé"
 
-#: cogs/moderation/warns.py:328
+#: cogs/moderation/warns.py:335
 #, python-brace-format
 msgid "{member} has no warns."
 msgstr "{member} n'a aucun avertissement."
 
-#: cogs/moderation/warns.py:332
+#: cogs/moderation/warns.py:339
 #, python-brace-format
 msgid "{member} has {count} warn(s)"
 msgstr "{member} a {count} avertissement(s)"
 
-#: cogs/moderation/warns.py:374
+#: cogs/moderation/warns.py:387
 msgid "Warns"
 msgstr "Avertissements"
 
-#: cogs/moderation/warns.py:377
+#: cogs/moderation/warns.py:390
 msgid "Auto-action"
 msgstr "Action automatique"
 
-#: cogs/moderation/warns.py:444
+#: cogs/moderation/warns.py:396
+msgid "Next step"
+msgstr "Prochaine étape"
+
+#: cogs/moderation/warns.py:466
+msgid "Private message"
+msgstr "Message privé"
+
+#: cogs/moderation/warns.py:482
 msgid "The number of warns must be at least 1."
 msgstr "Le nombre de warns doit être au moins 1."
 
-#: cogs/moderation/warns.py:456
+#: cogs/moderation/warns.py:494
 #, python-brace-format
 msgid "{member} has no warns!"
 msgstr "{member} n'a aucun avertissement !"
 
-#: cogs/moderation/warns.py:461 tests/cogs/test_server_language.py:317
+#: cogs/moderation/warns.py:499 tests/cogs/test_server_language.py:317
 #, python-brace-format
 msgid "Removed all warns for {member}."
 msgstr "Tous les avertissements de {member} ont été retirés."
 
-#: cogs/moderation/warns.py:464
+#: cogs/moderation/warns.py:502
 #, python-brace-format
 msgid "Removed {num} warn(s) for {member}. [{remaining} warns]"
 msgstr "{num} avertissement(s) retiré(s) pour {member}. [{remaining} avertissements]"
@@ -9959,9 +10005,9 @@ msgstr "dans l'ordre"
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr "La file est pleine ({cap} pistes). Passe ou retire quelques pistes d'abord."
 
-#: cogs/music/music.py:1348
-msgid "I'm not connected to a voice channel."
-msgstr "Je ne suis pas connectée à un salon vocal."
+#: cogs/music/music.py:1348 cogs/music/music.py:4714 cogs/music/music.py:5026
+msgid "Nothing is playing right now. Start something with `/play`."
+msgstr "Rien ne joue pour le moment. Lance un titre avec `/play`."
 
 #: cogs/music/music.py:1351 cogs/music/music.py:3785
 #: cogs/music/playlists_shared.py:938
@@ -10022,20 +10068,20 @@ msgid "The player is already active in {channel}."
 msgstr "Le lecteur est déjà actif dans {channel}."
 
 #: cogs/music/music.py:3733 cogs/music/music.py:3814 cogs/music/music.py:4343
-#: cogs/music/music.py:5774 cogs/music/music.py:5916
+#: cogs/music/music.py:5782 cogs/music/music.py:5924
 #: cogs/music/playlists_shared.py:1102 cogs/music/playlists_shared.py:1159
 #: cogs/music/playlists_shared.py:1556 cogs/music/playlists_shared.py:1629
 #: cogs/music/search.py:516 cogs/music/views.py:2683
 #: cogs/system/onboarding.py:191
-msgid "Music is currently unavailable - no Lavalink node is connected."
-msgstr "La musique est actuellement indisponible - aucun nœud Lavalink n'est connecté."
+msgid "Music is unavailable right now. Try again in a few minutes."
+msgstr "La musique est en panne pour le moment. Réessaie dans quelques minutes."
 
-#: cogs/music/music.py:3752 cogs/music/music.py:4335 cogs/music/music.py:5802
+#: cogs/music/music.py:3752 cogs/music/music.py:4335 cogs/music/music.py:5810
 #: cogs/music/playlists_shared.py:945
 msgid "You must be in a voice channel first."
 msgstr "Tu dois d'abord être dans un salon vocal."
 
-#: cogs/music/music.py:3820 cogs/music/music.py:5922
+#: cogs/music/music.py:3820 cogs/music/music.py:5930
 msgid "Could not find any tracks for that query."
 msgstr "Aucune piste trouvée pour cette recherche."
 
@@ -10096,330 +10142,330 @@ msgstr "Le lecteur n'est pas en pause."
 msgid "Resumed the player."
 msgstr "Lecture du lecteur reprise."
 
-#: cogs/music/music.py:4713 cogs/music/voteskip.py:168
-msgid "There are no more tracks in the queue to skip to."
-msgstr "Il n'y a plus de pistes dans la file vers lesquelles passer."
-
 #: cogs/music/music.py:4716
+msgid "This is the last track. Use `/stop` to stop the music."
+msgstr "C'est le dernier titre. Utilise `/stop` pour arrêter la musique."
+
+#: cogs/music/music.py:4718 cogs/music/voteskip.py:168
+msgid "This is the last track."
+msgstr "C'est le dernier titre."
+
+#: cogs/music/music.py:4722
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "Passé à **{title}** par `{author}`."
 
-#: cogs/music/music.py:4722
+#: cogs/music/music.py:4728
 msgid "Skipped. The queue is now empty."
 msgstr "Passé. La file d'attente est maintenant vide."
 
-#: cogs/music/music.py:4788
+#: cogs/music/music.py:4794
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "Utilise `{p}music requests post [channel]` pour publier un panneau de demandes et `{p}music requests remove [channel]` pour le retirer."
 
-#: cogs/music/music.py:4823
+#: cogs/music/music.py:4829
 msgid "Fair queue is now on: requesters take turns."
 msgstr "La file équitable est activée : les demandeurs passent à tour de rôle."
 
-#: cogs/music/music.py:4825
+#: cogs/music/music.py:4831
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "La file équitable est désactivée : les morceaux sont joués dans l'ordre d'arrivée."
 
-#: cogs/music/music.py:4840 cogs/music/views.py:982
+#: cogs/music/music.py:4846 cogs/music/views.py:982
 msgid "There's no previous track to go back to."
 msgstr "Il n'y a pas de piste précédente où revenir."
 
-#: cogs/music/music.py:4845 cogs/music/views.py:988
+#: cogs/music/music.py:4851 cogs/music/views.py:988
 msgid "I can't go back - the previous track is no longer available."
 msgstr "Je ne peux pas revenir en arrière - la piste précédente n'est plus disponible."
 
-#: cogs/music/music.py:4849 cogs/music/views.py:993
+#: cogs/music/music.py:4855 cogs/music/views.py:993
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "Retour à **{title}** par `{author}`."
 
-#: cogs/music/music.py:4867 cogs/music/music.py:5584
+#: cogs/music/music.py:4873 cogs/music/music.py:5592
 msgid "There's nothing playing right now."
 msgstr "Rien n'est en cours de lecture pour le moment."
 
-#: cogs/music/music.py:4870
+#: cogs/music/music.py:4876
 msgid "I can't seek within a live stream."
 msgstr "Je ne peux pas me déplacer dans un stream en direct."
 
-#: cogs/music/music.py:4875
+#: cogs/music/music.py:4881
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "Je n'ai pas compris cette position. Essaie `1:23`, `90` ou `+30`."
 
-#: cogs/music/music.py:4887
+#: cogs/music/music.py:4893
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "Sauté à {position}."
 
-#: cogs/music/music.py:4902
+#: cogs/music/music.py:4908
 msgid "Stopped playback and cleared the queue."
 msgstr "Lecture arrêtée et file d'attente vidée."
 
-#: cogs/music/music.py:4915
+#: cogs/music/music.py:4921
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "Volume réglé sur {volume}%."
 
-#: cogs/music/music.py:4925
+#: cogs/music/music.py:4931
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "Ajoute quelques pistes supplémentaires à la file avant de mélanger."
 
-#: cogs/music/music.py:4928 cogs/music/views.py:1092 cogs/music/views.py:1968
+#: cogs/music/music.py:4934 cogs/music/views.py:1092 cogs/music/views.py:1968
 msgid "Shuffled the queue."
 msgstr "File d'attente mélangée."
 
-#: cogs/music/music.py:4939 cogs/music/views.py:1985
+#: cogs/music/music.py:4945 cogs/music/views.py:1985
 msgid "The queue is already empty."
 msgstr "La file d'attente est déjà vide."
 
-#: cogs/music/music.py:4949 cogs/music/views.py:1993
+#: cogs/music/music.py:4955 cogs/music/views.py:1993
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "{count} piste(s) retirée(s) de la file d'attente."
 
-#: cogs/music/music.py:4970
+#: cogs/music/music.py:4976
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "Mode de boucle réglé sur `{mode}`."
 
-#: cogs/music/music.py:5005 cogs/music/views.py:2102
+#: cogs/music/music.py:5011 cogs/music/views.py:2102
 msgid "Nothing has played yet in this session."
 msgstr "Rien n'a encore été joué dans cette session."
 
-#: cogs/music/music.py:5019 cogs/music/views.py:465
-msgid "Nothing is playing right now."
-msgstr "Rien n'est en lecture pour le moment."
-
-#: cogs/music/music.py:5050
+#: cogs/music/music.py:5058
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "Déconnecté du salon vocal. Le 24/7 est en pause sur ce serveur jusqu'à ton prochain /play ou sa réactivation."
 
-#: cogs/music/music.py:5055
+#: cogs/music/music.py:5063
 msgid "Disconnected from the voice channel."
 msgstr "Déconnectée du salon vocal."
 
-#: cogs/music/music.py:5082
+#: cogs/music/music.py:5090
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "La musique 24/7 fait partie de Yasuho+. Vois /premium pour les options."
 
-#: cogs/music/music.py:5122 cogs/music/music.py:5173
+#: cogs/music/music.py:5130 cogs/music/music.py:5181
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "Je n'ai pas la permission de rejoindre {channel} (il me faut Se connecter et Parler). Le 24/7 n'a pas été activé."
 
-#: cogs/music/music.py:5141
+#: cogs/music/music.py:5149
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Le 24/7 de Yasuho+ est complet pour le moment ({max} serveurs). Réessaie plus tard."
 
-#: cogs/music/music.py:5161
+#: cogs/music/music.py:5169
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "Le 24/7 est maintenant configuré pour {channel}, mais je n'ai pas encore pu rejoindre : {reason}"
 
-#: cogs/music/music.py:5182
+#: cogs/music/music.py:5190
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "Le 24/7 est activé pour {channel}. Je resterai connectée là-bas."
 
-#: cogs/music/music.py:5195
+#: cogs/music/music.py:5203
 msgid "24/7 is already off for this server."
 msgstr "Le 24/7 est déjà désactivé sur ce serveur."
 
-#: cogs/music/music.py:5200
+#: cogs/music/music.py:5208
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "Le 24/7 est maintenant désactivé sur ce serveur. Je partirai normalement en cas d'inactivité ou de salon vide."
 
-#: cogs/music/music.py:5261
+#: cogs/music/music.py:5269
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "Le 24/7 n'est pas encore activé. Utilise d'abord /music alwayson enable."
 
-#: cogs/music/music.py:5266 cogs/music/playlists_shared.py:1111
+#: cogs/music/music.py:5274 cogs/music/playlists_shared.py:1111
 #: cogs/music/playlists_shared.py:1304 cogs/music/playlists_shared.py:1345
 #: cogs/music/playlists_shared.py:1733
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "Il n'y a pas de playlist de serveur nommée **{name}**."
 
-#: cogs/music/music.py:5273
+#: cogs/music/music.py:5281
 msgid "The 24/7 playlist is off."
 msgstr "La playlist 24/7 est désactivée."
 
-#: cogs/music/music.py:5276
+#: cogs/music/music.py:5284
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "La playlist 24/7 est maintenant **{name}** ({order})."
 
-#: cogs/music/music.py:5293
+#: cogs/music/music.py:5301
 msgid "24/7 playlist: off"
 msgstr "Playlist 24/7 : désactivée"
 
-#: cogs/music/music.py:5298
+#: cogs/music/music.py:5306
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "Playlist 24/7 : **{name}** ({order})"
 
-#: cogs/music/music.py:5316
+#: cogs/music/music.py:5324
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "Le 24/7 est désactivé sur ce serveur. Vois /premium pour l'activer."
 
-#: cogs/music/music.py:5321
+#: cogs/music/music.py:5329
 msgid "an unknown channel"
 msgstr "un salon inconnu"
 
-#: cogs/music/music.py:5328
+#: cogs/music/music.py:5336
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "Le 24/7 est configuré pour {channel} (inactif - nécessite Yasuho+)."
 
-#: cogs/music/music.py:5338
+#: cogs/music/music.py:5346
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "Le 24/7 est configuré pour {channel}, mais en pause jusqu'au prochain /play ou redémarrage (quelqu'un m'a déconnectée)."
 
-#: cogs/music/music.py:5346
+#: cogs/music/music.py:5354
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "Le 24/7 est activé pour {channel}."
 
-#: cogs/music/music.py:5368 tools/time.py:477
+#: cogs/music/music.py:5376 tools/time.py:477
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} seconde"
 msgstr[1] "{count} secondes"
 
-#: cogs/music/music.py:5372 tools/duration_choices.py:31 tools/time.py:476
+#: cogs/music/music.py:5380 tools/duration_choices.py:32 tools/time.py:476
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} minute"
 msgstr[1] "{count} minutes"
 
-#: cogs/music/music.py:5396 cogs/music/music.py:5512
+#: cogs/music/music.py:5404 cogs/music/music.py:5520
 msgid "That effect isn't available."
 msgstr "Cet effet n'est pas disponible."
 
-#: cogs/music/music.py:5405
+#: cogs/music/music.py:5413
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "Tu changes d'effet trop vite. Réessaie dans {delay}."
 
-#: cogs/music/music.py:5410
+#: cogs/music/music.py:5418
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "Beaucoup de serveurs utilisent les effets en ce moment - réessaie dans un instant."
 
-#: cogs/music/music.py:5413
+#: cogs/music/music.py:5421
 msgid "Something went wrong applying that effect."
 msgstr "Un problème est survenu en appliquant cet effet."
 
-#: cogs/music/music.py:5422
+#: cogs/music/music.py:5430
 msgid "Effects cleared."
 msgstr "Effets retirés."
 
-#: cogs/music/music.py:5423
+#: cogs/music/music.py:5431
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "Effet réglé sur {emoji} {label}."
 
-#: cogs/music/music.py:5486
+#: cogs/music/music.py:5494
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "Seuls les membres avec la permission Gérer le serveur ou le rôle DJ peuvent enregistrer l'effet par défaut du serveur."
 
-#: cogs/music/music.py:5493
+#: cogs/music/music.py:5501
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "Enregistrer un effet par défaut est un avantage Yasuho+."
 
-#: cogs/music/music.py:5509
+#: cogs/music/music.py:5517
 msgid "Saved as this server's default effect."
 msgstr "Enregistré comme effet par défaut de ce serveur."
 
-#: cogs/music/music.py:5511
+#: cogs/music/music.py:5519
 msgid "The server's default effect was cleared."
 msgstr "L'effet par défaut du serveur a été effacé."
 
-#: cogs/music/music.py:5599
+#: cogs/music/music.py:5607
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "Tu as consulté trop de paroles. Réessaie dans {delay}."
 
-#: cogs/music/music.py:5610
+#: cogs/music/music.py:5618
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "Ce serveur a consulté trop de paroles. Réessaie dans {delay}."
 
-#: cogs/music/music.py:5624
+#: cogs/music/music.py:5632
 msgid "I couldn't find any lyrics for this track."
 msgstr "Je n'ai trouvé aucune parole pour cette piste."
 
-#: cogs/music/music.py:5732 cogs/music/views.py:2480
+#: cogs/music/music.py:5740 cogs/music/views.py:2480
 msgid "You have no saved favourites yet."
 msgstr "Tu n'as pas encore de favoris enregistrés."
 
-#: cogs/music/music.py:5735
+#: cogs/music/music.py:5743
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} n'a pas encore de favoris enregistrés."
 
-#: cogs/music/music.py:5790
+#: cogs/music/music.py:5798
 msgid "You have no saved favourites to play."
 msgstr "Tu n'as aucun favori enregistré à lire."
 
-#: cogs/music/music.py:5823
+#: cogs/music/music.py:5831
 msgid "None of your favourites could be loaded right now."
 msgstr "Aucun de tes favoris n'a pu être chargé pour le moment."
 
-#: cogs/music/music.py:5829 cogs/music/music.py:5887
+#: cogs/music/music.py:5837 cogs/music/music.py:5895
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " {deferred} ancien favori attend encore - relance la commande pour l'ajouter."
 msgstr[1] " {deferred} anciens favoris attendent encore - relance la commande pour les ajouter."
 
-#: cogs/music/music.py:5870
+#: cogs/music/music.py:5878
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "{count} piste de tes favoris ajoutée à la file."
 msgstr[1] "{count} pistes de tes favoris ajoutées à la file."
 
-#: cogs/music/music.py:5878 cogs/music/playlists_shared.py:1223
+#: cogs/music/music.py:5886 cogs/music/playlists_shared.py:1223
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " {skipped} piste a été ignorée - impossible de la charger."
 msgstr[1] " {skipped} pistes ont été ignorées - impossible de les charger."
 
-#: cogs/music/music.py:5909
+#: cogs/music/music.py:5917
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "Rien n'est en lecture - donne-moi un nom de chanson ou une URL à enregistrer."
 
-#: cogs/music/music.py:5928
+#: cogs/music/music.py:5936
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "**{title}** par `{author}` ajouté à tes favoris."
 
-#: cogs/music/music.py:5938 cogs/music/views.py:1139
+#: cogs/music/music.py:5946 cogs/music/views.py:1139
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "Tes favoris sont complets (max {max}). Retires-en quelques-uns d'abord."
 
-#: cogs/music/music.py:5970 cogs/music/views.py:1159
+#: cogs/music/music.py:5978 cogs/music/views.py:1159
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** est déjà dans tes favoris."
 
-#: cogs/music/music.py:5988
+#: cogs/music/music.py:5996
 msgid "You have no saved favourites to remove."
 msgstr "Tu n'as aucun favori enregistré à retirer."
 
-#: cogs/music/music.py:5992
+#: cogs/music/music.py:6000
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "Choisis un nombre entre 1 et {max}."
 
-#: cogs/music/music.py:5999 cogs/music/views.py:2767
+#: cogs/music/music.py:6007 cogs/music/views.py:2766
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "**{title}** retiré de tes favoris."
@@ -10687,11 +10733,11 @@ msgstr "Demander un morceau"
 msgid "Music is unavailable right now."
 msgstr "La musique est indisponible pour le moment."
 
-#: cogs/music/requests.py:129 cogs/music/views.py:244 cogs/music/views.py:2815
+#: cogs/music/requests.py:129 cogs/music/views.py:244 cogs/music/views.py:2814
 msgid "Song or URL"
 msgstr "Titre ou URL"
 
-#: cogs/music/requests.py:130 cogs/music/views.py:245 cogs/music/views.py:2816
+#: cogs/music/requests.py:130 cogs/music/views.py:245 cogs/music/views.py:2815
 msgid "A song name to search, or a full URL"
 msgstr "Un nom de chanson à rechercher, ou une URL complète"
 
@@ -10742,7 +10788,7 @@ msgstr "Ce panneau de demandes est en pause : il dépasse ce qu'inclut le forfai
 msgid "You are requesting too fast - give it a moment."
 msgstr "Tu demandes trop vite - patiente un instant."
 
-#: cogs/music/requests.py:378 cogs/music/views.py:269 cogs/music/views.py:2828
+#: cogs/music/requests.py:378 cogs/music/views.py:269 cogs/music/views.py:2827
 msgid "Give me a song name or URL to add."
 msgstr "Donne-moi un nom de chanson ou une URL à ajouter."
 
@@ -10873,7 +10919,7 @@ msgstr "Ajouter un morceau"
 msgid "Could not find anything for `{query}`."
 msgstr "Aucun résultat trouvé pour `{query}`."
 
-#: cogs/music/views.py:316 cogs/music/views.py:2279 cogs/music/views.py:2741
+#: cogs/music/views.py:316 cogs/music/views.py:2279 cogs/music/views.py:2740
 #, python-brace-format
 msgid "Queued **{title}**."
 msgstr "**{title}** ajouté à la file d'attente."
@@ -10882,7 +10928,11 @@ msgstr "**{title}** ajouté à la file d'attente."
 msgid "Something went wrong adding that song."
 msgstr "Une erreur est survenue lors de l'ajout de cette chanson."
 
-#: cogs/music/views.py:485 tests/test_view_locale_behaviour.py:1344
+#: cogs/music/views.py:465
+msgid "Nothing is playing right now."
+msgstr "Rien n'est en lecture pour le moment."
+
+#: cogs/music/views.py:485 tests/test_view_locale_behaviour.py:1359
 msgid "### 🎵 Now Playing"
 msgstr "### 🎵 Lecture en cours"
 
@@ -11083,7 +11133,7 @@ msgstr "Rien n'est en lecture à ajouter aux favoris pour le moment."
 msgid "Added **{title}** to your favourites."
 msgstr "**{title}** ajouté à tes favoris."
 
-#: cogs/music/views.py:1242 cogs/music/views.py:2899
+#: cogs/music/views.py:1242 cogs/music/views.py:2898
 msgid "That vibe isn't available right now."
 msgstr "Cette ambiance n'est pas disponible pour le moment."
 
@@ -11221,7 +11271,7 @@ msgstr "### ⭐ Favoris de {name}"
 msgid "`{index}.` {label} by `{author}`"
 msgstr "`{index}.` {label} par `{author}`"
 
-#: cogs/music/views.py:2587 cogs/music/views.py:2769
+#: cogs/music/views.py:2587 cogs/music/views.py:2768
 msgid "That favourite is no longer in your list."
 msgstr "Ce favori n'est plus dans ta liste."
 
@@ -11238,62 +11288,63 @@ msgstr ""
 msgid "That favourite is archived - you are over your current favourites limit. It can be removed, but not played. See /premium for options."
 msgstr "Ce favori est archivé - tu dépasses ta limite actuelle de favoris. Tu peux le retirer, mais pas le lire. Vois /premium pour les options."
 
-#: cogs/music/views.py:2706
+#: cogs/music/views.py:2705
 msgid "That favourite could not be loaded right now."
 msgstr "Ce favori n'a pas pu être chargé pour le moment."
 
-#: cogs/music/views.py:2793
+#: cogs/music/views.py:2792
 msgid "Change station..."
 msgstr "Changer de station..."
 
-#: cogs/music/views.py:2811
+#: cogs/music/views.py:2810
 msgid "Search for music"
 msgstr "Rechercher de la musique"
 
-#: cogs/music/views.py:2837
+#: cogs/music/views.py:2836
 msgid "Something went wrong searching for that."
 msgstr "Un problème est survenu pendant la recherche."
 
-#: cogs/music/views.py:2847
+#: cogs/music/views.py:2846
 msgid "Search for music instead"
 msgstr "Rechercher de la musique à la place"
 
-#: cogs/music/views.py:2880 tests/cogs/test_onboarding.py:944
+#: cogs/music/views.py:2879 tests/cogs/test_onboarding.py:944
 msgid "## 🎧 Choose your vibe"
 msgstr "## 🎧 Choisis ton ambiance"
 
-#: cogs/music/views.py:2883
+#: cogs/music/views.py:2882
 msgid "Pick a genre and I'll spin up a mix, or search for a track."
 msgstr "Choisis un genre et je te prépare un mix, ou cherche un titre."
 
-#: cogs/music/views.py:2891
+#: cogs/music/views.py:2890
 msgid "-# Only you can use this menu."
 msgstr "-# Toi seul peux utiliser ce menu."
 
-#: cogs/music/views.py:2966
+#: cogs/music/views.py:2965
 msgid "## 👋 Welcome"
 msgstr "## 👋 Bienvenue"
 
-#: cogs/music/views.py:2968
+#: cogs/music/views.py:2970
 msgid "I'm all set to bring the music - let's get you into a room first."
 msgstr "Je suis prête à mettre l'ambiance - mais il faut d'abord que tu rejoignes un salon."
 
-#: cogs/music/views.py:2972
+#: cogs/music/views.py:2973
 #, python-brace-format
 msgid "**{song}** will start when you join a voice channel. I will wait until {time}."
 msgstr "**{song}** démarrera dès que tu rejoindras un salon vocal. J'attends jusqu'à {time}."
 
-#: cogs/music/views.py:2978
+#: cogs/music/views.py:2981
 msgid "To get started, join a voice channel:"
 msgstr "Pour commencer, rejoins un salon vocal :"
 
-#: cogs/music/views.py:2984
+#: cogs/music/views.py:2987
 msgid "I couldn't find a voice channel here that we can both join."
 msgstr "Je n'ai trouvé aucun salon vocal ici que nous puissions rejoindre tous les deux."
 
-#: cogs/music/views.py:2989
-msgid "-# Once you join, this message will automatically update."
-msgstr "-# Une fois que tu rejoins, ce message se met à jour automatiquement."
+#: cogs/music/views.py:2995
+#, python-brace-format
+msgid "-# Join before {time} and this message will update by itself. Later than that, use `/play` again."
+msgstr "-# Rejoins un salon avant {time} et ce message se mettra à jour tout seul. Après, refais `/play`."
 
 #: cogs/music/voteskip.py:137
 msgid "Started a vote to skip."
@@ -12635,44 +12686,48 @@ msgstr "Rejoins un salon vocal, puis appuie de nouveau sur ce bouton."
 msgid "This only works in a server."
 msgstr "Cela ne fonctionne que dans un serveur."
 
-#: cogs/system/onboarding.py:284
+#: cogs/system/onboarding.py:282
 msgid "You need the Manage Server permission to use this button."
 msgstr "Il te faut la permission Gérer le serveur pour utiliser ce bouton."
 
-#: cogs/system/onboarding.py:309
+#: cogs/system/onboarding.py:285
+msgid "Want alerts for yourself? Use `/anilist airing` and I will write to you in private."
+msgstr "Tu veux des alertes pour toi ? Utilise `/anilist airing` et je t'écrirai en privé."
+
+#: cogs/system/onboarding.py:312
 msgid "Hello! I'm Yasuho."
 msgstr "Bonjour ! Je suis Yasuho."
 
-#: cogs/system/onboarding.py:310
+#: cogs/system/onboarding.py:313
 msgid "Use `/help` to see everything I can do."
 msgstr "Utilise `/help` pour voir tout ce que je sais faire."
 
-#: cogs/system/onboarding.py:312
+#: cogs/system/onboarding.py:315
 #, python-brace-format
 msgid "Hello, {guild}! I'm Yasuho."
 msgstr "Bonjour, {guild} ! Je suis Yasuho."
 
-#: cogs/system/onboarding.py:314
+#: cogs/system/onboarding.py:317
 msgid "Use `/language server` to pick the language I speak in this server."
 msgstr "Utilise `/language server` pour choisir la langue que je parle sur ce serveur."
 
-#: cogs/system/onboarding.py:321 tests/cogs/test_onboarding.py:601
+#: cogs/system/onboarding.py:324 tests/cogs/test_onboarding.py:601
 msgid "I'm the bot for anime and manga servers."
 msgstr "Je suis le bot des serveurs d'anime et de manga."
 
-#: cogs/system/onboarding.py:324
+#: cogs/system/onboarding.py:327
 msgid "- **Anime & manga**: AniList feed, episode and chapter alerts, watch-alongs."
 msgstr "- **Anime et manga** : flux AniList, alertes d'épisodes et de chapitres, visionnages communs."
 
-#: cogs/system/onboarding.py:327
+#: cogs/system/onboarding.py:330
 msgid "- **Music**: queues, effects and synced lyrics."
 msgstr "- **Musique** : files d'attente, effets et paroles synchronisées."
 
-#: cogs/system/onboarding.py:328
+#: cogs/system/onboarding.py:331
 msgid "- **Plus** levels, moderation, tickets and more."
 msgstr "- **Plus** : niveaux, modération, tickets et bien plus."
 
-#: cogs/system/onboarding.py:331
+#: cogs/system/onboarding.py:334
 msgid "Use the buttons below to get started."
 msgstr "Utilise les boutons ci-dessous pour commencer."
 
@@ -15422,8 +15477,8 @@ msgid "Why they're being unbanned."
 msgstr "La raison du débannissement."
 
 #: locales/command_strings.py:557
-msgid "Why they're being warned."
-msgstr "La raison de l'avertissement."
+msgid "Why they're being warned (they receive it)."
+msgstr "La raison de l'avertissement (envoyée au membre)."
 
 #: locales/command_strings.py:558
 msgid "Why you're away (shown to anyone who pings you)."
@@ -16346,21 +16401,21 @@ msgstr "Calculé uniquement à partir des chiffres des autres pages ; une observ
 msgid "Classic"
 msgstr "Classique"
 
-#: tools/duration_choices.py:33 tools/time.py:475
+#: tools/duration_choices.py:34 tools/time.py:475
 #, python-brace-format
 msgid "{count} hour"
 msgid_plural "{count} hours"
 msgstr[0] "{count} heure"
 msgstr[1] "{count} heures"
 
-#: tools/duration_choices.py:35 tools/time.py:474
+#: tools/duration_choices.py:36 tools/time.py:474
 #, python-brace-format
 msgid "{count} day"
 msgid_plural "{count} days"
 msgstr[0] "{count} jour"
 msgstr[1] "{count} jours"
 
-#: tools/duration_choices.py:37 tools/time.py:473
+#: tools/duration_choices.py:38 tools/time.py:473
 #, python-brace-format
 msgid "{count} week"
 msgid_plural "{count} weeks"
@@ -16589,44 +16644,44 @@ msgstr "Forums avec un tag choisi"
 msgid "Something went wrong handling that. If this keeps happening, report this id to the bot owner: `{error_id}`"
 msgstr "Une erreur s'est produite pendant le traitement. Si ça se reproduit, signale cet identifiant au propriétaire du bot : `{error_id}`"
 
-#: tools/modchecks.py:44
+#: tools/modchecks.py:48
 #, python-brace-format
 msgid "That reason is too long - keep it to {limit} characters or fewer."
 msgstr "Cette raison est trop longue - {limit} caractères maximum."
 
-#: tools/modchecks.py:53
+#: tools/modchecks.py:57
 msgid "I couldn't check that user's rank in this server right now, so I won't act on them. Try again in a moment."
 msgstr "Je n'ai pas pu vérifier le rang de ce membre dans ce serveur, donc je n'agis pas. Réessaie dans un instant."
 
-#: tools/modchecks.py:77
+#: tools/modchecks.py:81
 msgid "You can't do that to yourself."
 msgstr "Tu ne peux pas te faire ça à toi-même."
 
-#: tools/modchecks.py:83
+#: tools/modchecks.py:87
 msgid "You can't action the server owner."
 msgstr "Tu ne peux pas sanctionner le propriétaire du serveur."
 
-#: tools/modchecks.py:87
+#: tools/modchecks.py:91
 msgid "You can't action someone whose role is equal to or above yours."
 msgstr "Tu ne peux pas sanctionner quelqu'un dont le rôle est égal ou supérieur au tien."
 
-#: tools/modchecks.py:91
+#: tools/modchecks.py:95
 msgid "My highest role isn't above that member, so I can't act on them."
 msgstr "Mon rôle le plus élevé n'est pas au-dessus de ce membre, je ne peux donc pas agir sur lui."
 
-#: tools/modchecks.py:127
+#: tools/modchecks.py:131
 msgid "You can't move members out of the voice channel they are in."
 msgstr "Tu ne peux pas déplacer des membres hors du salon vocal où ils se trouvent."
 
-#: tools/modchecks.py:253
+#: tools/modchecks.py:257
 msgid "You can't manage a role that is equal to or above your highest role."
 msgstr "Tu ne peux pas gérer un rôle égal ou supérieur à ton rôle le plus haut."
 
-#: tools/modchecks.py:256
+#: tools/modchecks.py:260
 msgid "My highest role isn't above that role, so I can't manage it."
 msgstr "Mon rôle le plus haut n'est pas au-dessus de ce rôle, donc je ne peux pas le gérer."
 
-#: tools/modchecks.py:299
+#: tools/modchecks.py:303
 msgid "I can't assign that role - it's either managed by an integration or above my highest role."
 msgstr "Je ne peux pas attribuer ce rôle - il est soit géré par une intégration, soit au-dessus de mon rôle le plus élevé."
 

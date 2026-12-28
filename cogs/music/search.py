@@ -513,7 +513,7 @@ async def run_search(cog, ctx, query: str) -> None:
         return
     if not cog._nodes_available():
         await ctx.send(
-            _("Music is currently unavailable - no Lavalink node is connected."),
+            _("Music is unavailable right now. Try again in a few minutes."),
             ephemeral=True,
         )
         return

@@ -21,6 +21,9 @@ from tools.views import AuthorView, LocaleLayoutView, LocaleModal
 
 log = logging.getLogger(__name__)
 
+# Discord's code for a member who is not connected to voice.
+NOT_IN_VOICE = 40032
+
 # Seconds /newusers waits for a member chunk before giving up.
 NEWUSERS_CHUNK_TIMEOUT = 30
 
@@ -265,9 +268,13 @@ class Moderation(commands.Cog):
         await modactions.funnel_action(self.bot, guild, embed)
 
     async def _no_perms(self, ctx):
-        """Standard 'missing permissions' notice, auto-deleted after 10s."""
+        """Standard 'Discord refused' notice, which goes away by itself."""
         await ctx.send(
-            _("**:x: Sorry, I am missing permissions to do this!**"), delete_after=10
+            _(
+                "Discord won't let me do that: I am missing a permission, or my role "
+                "is too low in this server's role list."
+            ),
+            delete_after=modchecks.REFUSAL_SECONDS,
         )
 
     async def _action_failed(self, ctx, error, absent):
@@ -277,13 +284,20 @@ class Moderation(commands.Cog):
         real refusal is reported as a missing permission.
         """
         if isinstance(error, discord.NotFound):
-            await ctx.send(absent, delete_after=10)
+            await ctx.send(absent, delete_after=modchecks.REFUSAL_SECONDS)
         elif isinstance(error, discord.Forbidden):
             await self._no_perms(ctx)
         else:
             await ctx.send(
-                _("Something went wrong, please try again."), delete_after=10
+                _("Something went wrong, please try again."), delete_after=modchecks.REFUSAL_SECONDS
             )
+
+    async def _not_moved(self, ctx, error):
+        """Why a member could not be moved, or taken out of a voice channel."""
+        absent = _("This member is not in a voice channel.")
+        if getattr(error, "code", None) == NOT_IN_VOICE:
+            return await ctx.send(absent, delete_after=modchecks.REFUSAL_SECONDS)
+        await self._action_failed(ctx, error, absent)
 
     async def _edit_confirm(self, ctx, **kwargs):
         """Edit the stored confirm-prompt message in place, ignoring HTTP errors."""
@@ -412,14 +426,14 @@ class Moderation(commands.Cog):
 
         err = modchecks.reason_error(reason)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         # ``discord.User`` means the target may not be in the member cache
         # (chunk_guilds_at_startup=False), and a cache miss is NOT proof they
         # left: resolve first, refuse if their rank stays unknown.
         err = await modchecks.hierarchy_error_resolved(ctx, target)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         # Suppress the ModLog leave listener so this bot kick is logged once
         # (the case embed below), not twice.
@@ -471,7 +485,7 @@ class Moderation(commands.Cog):
             ctx, user
         )
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         embedkick = discord.Embed(
             color=random_colour(),
@@ -499,9 +513,9 @@ class Moderation(commands.Cog):
                 reason=f"{ctx.author}: {trim_reason(reason)}",
             )
             await ctx.send(embed=embedkick)
-        except Exception:
+        except Exception as error:
             log.exception("Failed to voice kick member")
-            await self._no_perms(ctx)
+            await self._not_moved(ctx, error)
 
     @commands.hybrid_command(name="move")
     @commands.guild_only()
@@ -521,7 +535,7 @@ class Moderation(commands.Cog):
             ctx, user
         )
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         # The bot does the move with its own Move Members, so without this a
         # moderator could drop someone (an alt, say) into a private channel
@@ -531,7 +545,7 @@ class Moderation(commands.Cog):
         if not (perms.view_channel and perms.connect):
             return await ctx.send(
                 _("You can't move someone into a channel you can't join."),
-                delete_after=10,
+                delete_after=modchecks.REFUSAL_SECONDS,
             )
 
         try:
@@ -541,9 +555,9 @@ class Moderation(commands.Cog):
                     user=user.name, channel=room
                 )
             )
-        except Exception:
-            await self._no_perms(ctx)
+        except Exception as error:
             log.exception("Failed to move member to channel")
+            await self._not_moved(ctx, error)
 
     @commands.hybrid_command(name="ban", aliases=["b"])
     @commands.guild_only()
@@ -558,14 +572,14 @@ class Moderation(commands.Cog):
 
         err = modchecks.reason_error(reason)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         # Resolve before deciding: on a ``discord.User`` an uncached member used
         # to fall through the guard entirely, so a mod could ban staff above them
         # simply because nobody had spoken to that staffer recently.
         err = await modchecks.hierarchy_error_resolved(ctx, target)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         confirm = discord.Embed(
             title=_("Confirm ban"),
@@ -634,7 +648,7 @@ class Moderation(commands.Cog):
 
         err = modchecks.reason_error(reason)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         # Suppress the ModLog unban listener so this bot unban is logged once
         # (the case embed below), not twice.
@@ -687,7 +701,7 @@ class Moderation(commands.Cog):
 
         err = modchecks.reason_error(reason)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         # ``discord.User`` again: resolve the target so an uncached staffer is
         # not silently exempt from the rank comparison.
@@ -814,7 +828,7 @@ class Moderation(commands.Cog):
 
         err = modchecks.reason_error(reason)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         confirm = discord.Embed(
             title=_("Confirm mass ban"),
@@ -874,7 +888,7 @@ class Moderation(commands.Cog):
                 log.exception("Failed to bulk ban")
                 return await ctx.send(
                     _("**:x: Sorry, I could not ban those users (missing permissions?).**"),
-                    delete_after=10,
+                    delete_after=modchecks.REFUSAL_SECONDS,
                 )
 
             banned = result.banned
@@ -938,18 +952,17 @@ class Moderation(commands.Cog):
 
         if count > 999 or count < 1:
             return await ctx.send(
-                _(":warning: | **Count can't be lesser than 0 and greater than 999**"),
-                delete_after=3,
+                _("Give me a number from 1 to 999."),
+                delete_after=modchecks.REFUSAL_SECONDS,
             )
 
         else:
             try:
                 await ctx.channel.purge(limit=count + 1)
-            except Exception:
+            except Exception as error:
                 log.exception("Failed to purge messages")
-                return await ctx.send(
-                    _("**:x: Sorry, I am missing permissions to do this**"),
-                    delete_after=5,
+                return await self._action_failed(
+                    ctx, error, _("Something went wrong, please try again.")
                 )
 
         return await ctx.send(
@@ -1046,7 +1059,7 @@ class Moderation(commands.Cog):
                     "This server has no mute role yet - I create one the first "
                     "time you use `mute`."
                 ),
-                delete_after=15,
+                delete_after=modchecks.REFUSAL_SECONDS,
             )
 
         if ctx.interaction is not None:
@@ -1106,11 +1119,11 @@ class Moderation(commands.Cog):
 
         err = modchecks.reason_error(reason)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         err = modchecks.hierarchy_error(ctx, user)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         role_id = await self._get_mute_role_id(ctx.guild.id)
         mutedrole = (
@@ -1125,11 +1138,15 @@ class Moderation(commands.Cog):
                 # Never configured, or the configured role was deleted: a stale
                 # id would otherwise fail every mute until someone edited the
                 # DB. _ensure_mute_role upserts the new id over the old one.
-                await ctx.send(_("Mute role is not defined"), delete_after=3)
-                await ctx.send(_("Creating role..."), delete_after=1)
-                mutedrole = await self._ensure_mute_role(ctx.guild)
+                # Setting it up walks every channel: show that something happens.
+                async with ctx.typing():
+                    mutedrole = await self._ensure_mute_role(ctx.guild)
+                await ctx.send(
+                    _("I created the role `{role}` for this server.").format(
+                        role=mutedrole.name
+                    )
+                )
                 refused = self._mute_refusals.pop(mutedrole.id, 0)
-                await ctx.send(content=_("Mute role created!"), delete_after=5)
 
             if role_audit.refuse_dangerous_role(
                 mutedrole, surface=role_audit.SURFACE_MUTEROLE, guild_id=ctx.guild.id
@@ -1140,7 +1157,7 @@ class Moderation(commands.Cog):
                         "permissions, so I won't apply it. Point the mute "
                         "role setting at a role with no permissions instead."
                     ),
-                    delete_after=15,
+                    delete_after=modchecks.REFUSAL_SECONDS,
                 )
 
             # add_roles is an idempotent PUT that succeeds on a member who
@@ -1156,6 +1173,15 @@ class Moderation(commands.Cog):
                     timestamp=discord.utils.utcnow(),
                 )
                 return await ctx.send(embed=embed)
+
+            if mutedrole >= ctx.guild.me.top_role:
+                return await ctx.send(
+                    _(
+                        "I can't give the role `{role}`: it is above mine. Move my "
+                        "role above it in Server Settings > Roles, then try again."
+                    ).format(role=mutedrole.name.replace("`", "'")),
+                    delete_after=modchecks.REFUSAL_SECONDS,
+                )
 
             await user.add_roles(
                 mutedrole, reason=f"""Muted By: {ctx.author} for: {reason} """
@@ -1175,8 +1201,19 @@ class Moderation(commands.Cog):
                 "mute",
                 reason,
             )
+            # Read in the language of the moderator who typed it.
+            endless = duration_choices.starts_with_duration(reason)
             with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
                 embed = modactions.case_embed(num, "mute", user, ctx.author, reason)
+                if endless:
+                    embed.add_field(
+                        name=_("This mute has no end"),
+                        value=_(
+                            "I read the duration as part of the reason. Use "
+                            "`unmute` when you want to stop it."
+                        ),
+                        inline=False,
+                    )
             await ctx.send(embed=embed)
             await self._post_modlog(ctx.guild, embed)
 
@@ -1211,7 +1248,7 @@ class Moderation(commands.Cog):
         # bot can still be unmuted.
         err = modchecks.hierarchy_error(ctx, user, check_bot=False)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         role_id = await self._get_mute_role_id(ctx.guild.id)
         mutedrole = (
@@ -1225,7 +1262,7 @@ class Moderation(commands.Cog):
                     "This server has no mute role yet - I create one the first "
                     "time you use `mute`."
                 ),
-                delete_after=15,
+                delete_after=modchecks.REFUSAL_SECONDS,
             )
 
         try:
@@ -1273,7 +1310,7 @@ class Moderation(commands.Cog):
 
         err = modchecks.role_hierarchy_error(ctx, role)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         if member == "-all":
             confirm = discord.Embed(
@@ -1346,7 +1383,7 @@ class Moderation(commands.Cog):
 
         err = modchecks.role_hierarchy_error(ctx, role)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         if member == "-all":
             confirm = discord.Embed(
@@ -1410,7 +1447,7 @@ class Moderation(commands.Cog):
 
         err = modchecks.role_hierarchy_error(ctx, role)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
         # The current position alone is not enough: moving a role the invoker
         # outranks up past their own top role would promote them through it.
         # Only the guild owner skips this, as in role_hierarchy_error.
@@ -1420,12 +1457,12 @@ class Moderation(commands.Cog):
         ):
             return await ctx.send(
                 _("You can't move a role to or above your highest role."),
-                delete_after=10,
+                delete_after=modchecks.REFUSAL_SECONDS,
             )
         if pos >= ctx.guild.me.top_role.position:
             return await ctx.send(
                 _("You can't move a role to or above my highest role."),
-                delete_after=10,
+                delete_after=modchecks.REFUSAL_SECONDS,
             )
 
         try:
@@ -1538,7 +1575,7 @@ class Moderation(commands.Cog):
 
         err = modchecks.reason_error(new_reason)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         row = await self.bot.db_pool.fetchrow(
             "UPDATE cases SET reason = $3 "

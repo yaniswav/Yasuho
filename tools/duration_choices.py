@@ -8,6 +8,7 @@ accepts: each one is something the command already reads.
 from __future__ import annotations
 
 import datetime
+import functools
 import re
 
 from discord import app_commands
@@ -64,6 +65,41 @@ def _seconds(typed: str):
         return (ShortTime(typed, now=now).dt - now).total_seconds()
     except (commands.BadArgument, OverflowError, ValueError):
         return None
+
+
+# Units a reason may name besides the ones suggested here.
+_ALSO = frozenset(
+    "m h d w j min mins sec secs second seconds seconde secondes segundo segundos "
+    "month months mois mes meses year years an ans ano anos μερα μερεσ".split()
+)
+
+
+@functools.cache
+def _every_word():
+    """``(words of all the languages, those written with no space after them)``."""
+    words = {code: set() for code in i18n.LOCALES}
+    for code in words:
+        with i18n.locale(code):
+            for unit in _UNITS:
+                words[code] |= _words(unit)
+    return _ALSO.union(*words.values()), tuple(words.get("ja", ()) - words["en"])
+
+
+def starts_with_duration(text) -> bool:
+    """True when ``text`` starts like a duration: "10m spam", "2 jours de pause".
+
+    Whole words only, of any language: nobody asked "3 mi amigo" to be minutes.
+    """
+    typed = fold(text or "").strip()
+    number = _NUMBER.fullmatch(typed)
+    if number is None:
+        return False
+    first = typed.split()[0].rstrip(".,:;!)")
+    if ShortTime.compiled.fullmatch(first) or re.fullmatch(r"\d{1,2}h\d{1,2}", first):
+        return True
+    word, after = re.match(r"([^\W\d_]*)(.?)", number[2], re.DOTALL).groups()
+    known, unspaced = _every_word()
+    return (word in known and after != "'") or word.startswith(unspaced)
 
 
 def suggest(current, presets, *, low=1, high=None, label=in_words):

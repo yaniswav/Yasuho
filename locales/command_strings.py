@@ -554,7 +554,7 @@ _COMMAND_STRINGS = [
     N_("Why they're being muted."),
     N_("Why they're being removed."),
     N_("Why they're being unbanned."),
-    N_("Why they're being warned."),
+    N_("Why they're being warned (they receive it)."),
     N_("Why you're away (shown to anyone who pings you)."),
     N_("Winter"),
     N_("Write your own level-up message, or go back to mine."),

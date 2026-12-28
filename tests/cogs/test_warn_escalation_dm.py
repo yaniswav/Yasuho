@@ -3,7 +3,7 @@
 It used to be sent after the kick/ban, when the member usually shares no guild
 with the bot any more: Discord refused it (50007) and every escalation left a
 traceback in the log. Kick/ban now DM first (best effort, never blocking the
-action) and retract the DM if the action fails; a timeout keeps DMing after a
+action) and correct the DM if the action fails; a timeout keeps DMing after a
 successful action.
 
 Pure fakes only - no Discord, DB or network.
@@ -32,11 +32,14 @@ class _Dm:
     def __init__(self, events):
         self.events = events
 
-    async def delete(self):
-        self.events.append("dm_delete")
+    async def edit(self, *, content):
+        self.events.append("dm_edit")
+        self.content = content
 
 
 class _Member:
+    bot = False
+
     def __init__(self, events, dm_error=None):
         self.id = 2
         self.mention = "<@2>"
@@ -72,6 +75,11 @@ class _Ctx:
     async def send(self, *args, **kwargs):
         self.events.append("ctx_send")
 
+        async def edit(**_kwargs):
+            self.events.append("card_edit")
+
+        return types.SimpleNamespace(edit=edit)
+
 
 def _forbidden():
     return discord.Forbidden(
@@ -103,6 +111,10 @@ async def _run(monkeypatch, action, *, ok=True, dm_error=None):
     monkeypatch.setattr(warns_mod.modactions, "apply_escalation_action", _apply)
     monkeypatch.setattr(warn_escalation, "action_for_count", lambda _p, _c: rule)
 
+    async def _locale(*_a, **_kw):
+        return "en"
+
+    monkeypatch.setattr(warns_mod.i18n, "resolve_locale", _locale)
     cog = Warns(types.SimpleNamespace(db_pool=None))
     monkeypatch.setattr(cog, "_post_modlog", _noop)
     await Warns.warn.callback(cog, ctx, member, reason="spam")
@@ -117,11 +129,11 @@ async def test_kick_and_ban_dm_before_the_action(monkeypatch, action):
 
 
 @pytest.mark.parametrize("action", [warn_escalation.KICK, warn_escalation.BAN])
-async def test_a_failed_action_retracts_the_dm(monkeypatch, action):
+async def test_a_failed_action_corrects_the_dm(monkeypatch, action):
     events = await _run(monkeypatch, action, ok=False)
 
-    # The failure notice follows, and the "you have been kicked" DM goes.
-    assert events == ["ctx_send", "dm", "action", "ctx_send", "dm_delete"]
+    # The failure notice follows, and "you have been kicked" becomes the warn alone.
+    assert events == ["ctx_send", "dm", "action", "ctx_send", "dm_edit"]
 
 
 async def test_closed_dms_never_block_the_action_or_log_an_error(monkeypatch, caplog):
@@ -129,7 +141,8 @@ async def test_closed_dms_never_block_the_action_or_log_an_error(monkeypatch, ca
 
     events = await _run(monkeypatch, warn_escalation.KICK, dm_error=_forbidden())
 
-    assert events == ["ctx_send", "dm", "action"]
+    # The card then says that the member was not told.
+    assert events == ["ctx_send", "dm", "action", "card_edit"]
     assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
 
 
@@ -139,7 +152,7 @@ async def test_timeout_still_dms_after_a_successful_action(monkeypatch):
     assert events == ["ctx_send", "action", "dm"]
 
 
-async def test_failed_timeout_sends_no_dm(monkeypatch):
+async def test_a_failed_timeout_only_tells_about_the_warn(monkeypatch):
     events = await _run(monkeypatch, warn_escalation.TIMEOUT, ok=False)
 
-    assert events == ["ctx_send", "action", "ctx_send"]
+    assert events == ["ctx_send", "action", "ctx_send", "dm"]

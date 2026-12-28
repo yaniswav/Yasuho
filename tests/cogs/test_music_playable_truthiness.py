@@ -24,6 +24,7 @@ from __future__ import annotations
 import types
 from unittest.mock import AsyncMock
 
+import pytest
 import sonolink
 
 from cogs.music import music, voteskip
@@ -297,6 +298,33 @@ async def test_nowplaying_zero_length_current_is_shown_not_nothing_playing():
 
     assert reposted == [(player, {"may_read_elsewhere": True})]
     assert ctx.sends == []  # never claimed nothing is playing
+
+
+@pytest.mark.parametrize(
+    "current, dj, said",
+    [
+        (None, True, "Nothing is playing right now. Start something with `/play`."),
+        ("track", True, "This is the last track. Use `/stop` to stop the music."),
+        # /stop would refuse them.
+        ("track", False, "This is the last track."),
+    ],
+)
+async def test_skip_with_nothing_after_says_what_is_true(current, dj, said):
+    player = _Player(current=current)
+
+    async def answer(value):
+        return value
+
+    cog = types.SimpleNamespace(
+        _require_player=lambda _ctx: answer(player),
+        _request_skip=lambda *_a: answer(music.voteskip.SKIP_INSTANT),
+        _execute_skip=lambda _p: answer((music.voteskip.SKIP_RESULT_NONE, None)),
+        _can_control=lambda *_a: answer(dj),
+    )
+    ctx = _ctx(player)
+    ctx.channel = None
+    await music.Music.skip.callback(cog, ctx)
+    assert _last_message(ctx) == said
 
 
 async def test_nowplaying_with_nothing_playing_says_so():

@@ -42,15 +42,13 @@ GUIDANCE = {
         "(custom + native filters)."
     ),
     "modlog": N_(
-        "Use `/modlog set` to choose the log channel and `/modlog status` to "
-        "see what is logged."
+        "Use `/modlog panel` to choose the log channel and what is logged."
     ),
     "starboard": N_(
         "Use `/starboard set <channel> [threshold]` to set up the starboard."
     ),
     "welcome": N_(
-        "Use `/welcome set <channel> <message>` to configure welcome messages. "
-        "Placeholders: {user}, {server}, {count}."
+        "Use `/welcome panel` to choose the channel and write the welcome message."
     ),
 }
 
@@ -123,13 +121,13 @@ class ConfigSelect(discord.ui.Select):
                 label=_("AutoMod"),
                 value="automod",
                 emoji="🛡️",
-                description=_("Open the AutoMod control panel"),
+                description=_("Filter links, invites and spam"),
             ),
             discord.SelectOption(
                 label=_("Mod-log"),
                 value="modlog",
                 emoji="📝",
-                description=_("Open the mod-log control panel"),
+                description=_("Keep a record of moderation in a channel"),
             ),
             discord.SelectOption(
                 label=_("Starboard"),

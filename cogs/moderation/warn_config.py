@@ -106,6 +106,35 @@ def escalation_summary(count, rule):
     return _("Reached {count} warns - kicked").format(count=count)
 
 
+def next_step(policy, count):
+    """What the rules do at the next threshold after ``count`` warns, or None."""
+    later = [rule for rule in policy if rule["threshold"] > count]
+    if not later:
+        return None
+    rule = min(later, key=lambda rule: rule["threshold"])
+    return _("At {count} warns: {action} (`/warnings config`)").format(
+        count=rule["threshold"], action=_rule_detail(rule)
+    )
+
+
+def _reason_line(reason):
+    """The moderator's reason, unable to draw a link under the bot's name."""
+    return _("Reason: {reason}").format(reason=reason.replace("](", "]\\("))
+
+
+def warn_dm(guild_name, count, reason):
+    """The private message to a member a moderator warned."""
+    lines = [
+        _("You received a warning in **{guild}**.").format(
+            guild=discord.utils.escape_markdown(guild_name)
+        )
+    ]
+    if reason:
+        lines.append(_reason_line(reason))
+    lines.append(_("Your warnings there: {count}").format(count=count))
+    return "\n".join(lines)
+
+
 def escalation_failure_notice(member_mention, count, rule):
     """A clear notice when a fired rule's action could not be applied (hierarchy
     or missing permissions); the warn itself is still recorded."""
@@ -126,21 +155,26 @@ def escalation_failure_notice(member_mention, count, rule):
     ).format(member=member_mention, count=count)
 
 
-def escalation_dm(guild_name, count, rule):
+def escalation_dm(guild_name, count, rule, reason=None):
     """The best-effort DM sent to a member an escalation action was applied to."""
+    guild_name = discord.utils.escape_markdown(guild_name)
     action = rule["action"]
     if action == warn_escalation.TIMEOUT:
-        return _(
+        text = _(
             "You reached {count} warns in {guild} and have been timed out for "
             "{duration}."
         ).format(count=count, guild=guild_name, duration=format_duration(rule["duration"]))
-    if action == warn_escalation.BAN:
-        return _("You reached {count} warns in {guild} and have been banned.").format(
+    elif action == warn_escalation.BAN:
+        text = _("You reached {count} warns in {guild} and have been banned.").format(
             count=count, guild=guild_name
         )
-    return _("You reached {count} warns in {guild} and have been kicked.").format(
-        count=count, guild=guild_name
-    )
+    else:
+        text = _("You reached {count} warns in {guild} and have been kicked.").format(
+            count=count, guild=guild_name
+        )
+    if reason:
+        text += "\n" + _reason_line(reason)
+    return text
 
 
 def _rule_detail(rule):

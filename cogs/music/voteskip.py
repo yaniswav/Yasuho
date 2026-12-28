@@ -165,7 +165,7 @@ def _final_text(reason: str) -> str:
     if reason == FINAL_PASSED:
         return _("Skipped by vote.")
     if reason == FINAL_NOTHING:
-        return _("There are no more tracks in the queue to skip to.")
+        return _("This is the last track.")
     if reason != FINAL_TRACK_ENDED:
         log.warning("Unknown skip-vote finalise reason %r; closing as ended", reason)
     return _("This track already ended.")

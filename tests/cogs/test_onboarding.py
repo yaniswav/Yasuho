@@ -885,7 +885,7 @@ async def test_music_button_says_when_music_is_unavailable(state, monkeypatch):
     inter = _music_click(player=player, in_voice=False, **state)
     await _press_music(inter)
     assert _only_refusal(inter) == (
-        "Music is currently unavailable - no Lavalink node is connected."
+        "Music is unavailable right now. Try again in a few minutes."
     )
 
 

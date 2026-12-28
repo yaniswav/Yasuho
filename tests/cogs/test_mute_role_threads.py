@@ -19,6 +19,7 @@ Typography rule: ASCII '-' and '...' only.
 """
 
 import asyncio
+import contextlib
 import types
 
 import discord
@@ -82,8 +83,13 @@ class _Forum(_Recording, discord.ForumChannel):
 
 
 class _Role:
-    def __init__(self, role_id=77):
+    def __init__(self, role_id=77, position=1, name="Muted"):
         self.id = role_id
+        self.position = position
+        self.name = name
+
+    def __ge__(self, other):
+        return self.position >= other.position
 
 
 class _Guild:
@@ -271,6 +277,10 @@ class _Ctx:
         self.guild = guild
         self.interaction = None
         self.sent = []
+
+    @contextlib.asynccontextmanager
+    async def typing(self):
+        yield
 
     async def send(self, content=None, **_kwargs):
         self.sent.append(content)
@@ -478,7 +488,8 @@ def _strict(
 
 def _with_bot(guild, guild_perms=None):
     guild.me = types.SimpleNamespace(
-        guild_permissions=guild_perms or discord.Permissions.none()
+        guild_permissions=guild_perms or discord.Permissions.none(),
+        top_role=_Role(1, position=50),
     )
     return guild
 
@@ -811,7 +822,7 @@ async def test_the_creating_mute_warns_about_channels_that_refused(
     sent = await _first_mute(monkeypatch, fake_pool, [refused, ok])
 
     # Last, after the case embed (sent without content).
-    assert sent[-2] is None
+    assert sent[:2] == ["I created the role `Muted` for this server.", None]
     assert sent[-1].startswith("1 channel refused the change")
 
 
@@ -823,4 +834,4 @@ async def test_the_creating_mute_says_nothing_more_when_all_is_well(
     sent = await _first_mute(monkeypatch, fake_pool, [ok])
 
     assert not any(text and "refused" in text for text in sent)
-    assert sent[-1] is None
+    assert sent == ["I created the role `Muted` for this server.", None]

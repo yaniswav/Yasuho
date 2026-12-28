@@ -188,7 +188,7 @@ async def _open_music(interaction):
     if cog is None or not cog._nodes_connected():
         return await interactions.reply(
             interaction,
-            _("Music is currently unavailable - no Lavalink node is connected."),
+            _("Music is unavailable right now. Try again in a few minutes."),
         )
 
     # Imported only once the cog is known to be loaded, and from music.py: it is
@@ -279,10 +279,13 @@ class OnboardingButton(LocaleDynamicItem[discord.ui.Button], template=BUTTON_TEM
         # Checked here, on the live click: the card is public and anyone can
         # press it, so the button must not trust where it was posted.
         if needs_manager and not interaction.user.guild_permissions.manage_guild:
-            return await interactions.reply(
-                interaction,
-                _("You need the Manage Server permission to use this button."),
-            )
+            text = _("You need the Manage Server permission to use this button.")
+            if self.kind == "alerts":
+                text += "\n" + _(
+                    "Want alerts for yourself? Use `/anilist airing` and I will write "
+                    "to you in private."
+                )
+            return await interactions.reply(interaction, text)
         await _OPENERS[self.kind](interaction)
 
 

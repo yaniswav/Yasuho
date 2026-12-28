@@ -1099,7 +1099,7 @@ class ServerPlaylistMixin:
         if not self._nodes_available():
             music_usage.refused(self.bot, ctx.voice_client, music_usage.SEARCH_ERROR)
             await ctx.send(
-                _("Music is currently unavailable - no Lavalink node is connected.")
+                _("Music is unavailable right now. Try again in a few minutes.")
             )
             return
 
@@ -1156,7 +1156,7 @@ class ServerPlaylistMixin:
         except RuntimeError:
             log.exception("Server playlist decode failed: no node available")
             await ctx.send(
-                _("Music is currently unavailable - no Lavalink node is connected.")
+                _("Music is unavailable right now. Try again in a few minutes.")
             )
             return
         usable, skipped = account_decoded(decoded, len(stored))
@@ -1553,7 +1553,7 @@ class ServerPlaylistMixin:
 
         if not self._nodes_available():
             await ctx.send(
-                _("Music is currently unavailable - no Lavalink node is connected.")
+                _("Music is unavailable right now. Try again in a few minutes.")
             )
             return
 
@@ -1626,7 +1626,7 @@ class ServerPlaylistMixin:
             playlist_sync.BAD: _("That link isn't a playlist I can import."),
             playlist_sync.NOT_PLAYLIST: _("That link isn't a playlist I can import."),
             playlist_sync.UNAVAILABLE: _(
-                "Music is currently unavailable - no Lavalink node is connected."
+                "Music is unavailable right now. Try again in a few minutes."
             ),
             playlist_sync.EMPTY: _("That playlist has no tracks I can import."),
             playlist_sync.LOAD_FAILED: _(

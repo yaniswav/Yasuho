@@ -291,7 +291,7 @@ def test_final_text_maps_each_reason_key():
     assert voteskip._final_text(voteskip.FINAL_PASSED) == "Skipped by vote."
     assert (
         voteskip._final_text(voteskip.FINAL_NOTHING)
-        == "There are no more tracks in the queue to skip to."
+        == "This is the last track."
     )
     assert voteskip._final_text(voteskip.FINAL_TRACK_ENDED) == "This track already ended."
 

@@ -43,6 +43,8 @@ from cogs.moderation.warn_config import (
     escalation_dm,
     escalation_failure_notice,
     escalation_summary,
+    next_step,
+    warn_dm,
 )
 from tools import i18n, modchecks, warn_escalation
 from tools.i18n import N_, _
@@ -51,6 +53,11 @@ from tools.views import AuthorView
 log = logging.getLogger(__name__)
 
 WARN_HISTORY_CAP = 100
+# Discord's code for a bot that opens private messages too fast.
+OPENING_DMS_TOO_FAST = 40003
+# Why a warned member got no private message, said on the card.
+NOT_ACCEPTED = N_("Not delivered: this member does not accept private messages.")
+NOT_SENT = N_("Not delivered: Discord did not accept the message.")
 # Characters of each reason shown in the /warnings list (ten rows a page).
 WARN_LIST_REASON_LIMIT = 300
 
@@ -337,17 +344,17 @@ class Warns(commands.Cog):
     @commands.hybrid_command()
     @commands.guild_only()
     @commands.has_permissions(kick_members=True)
-    @discord.app_commands.describe(member="The member to warn.", reason="Why they're being warned.")
+    @discord.app_commands.describe(member="The member to warn.", reason="Why they're being warned (they receive it).")
     async def warn(self, ctx, member: discord.Member, *, reason: str = None):
         """Warn a member (escalates per this server's warn rules)."""
 
         err = modchecks.reason_error(reason)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         err = modchecks.hierarchy_error(ctx, member)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         # Every warn is recorded as its own case for history/auditing, while the
         # warns_count row is the running total the escalation policy keys on.
@@ -367,6 +374,12 @@ class Warns(commands.Cog):
         )
         rule = warn_escalation.action_for_count(policy, new_count)
 
+        # A kicked or banned member has no next step.
+        removes = rule is not None and rule["action"] in (
+            warn_escalation.KICK,
+            warn_escalation.BAN,
+        )
+
         # Read by the channel and copied to the mod-log: the server's language.
         with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
             embed = modactions.case_embed(num, "warn", member, ctx.author, reason)
@@ -378,58 +391,83 @@ class Warns(commands.Cog):
                     value=escalation_summary(new_count, rule),
                     inline=False,
                 )
+            following = None if removes else next_step(policy, new_count)
+            if following:
+                embed.add_field(name=_("Next step"), value=following, inline=False)
 
-        # No rule fires at this exact count: record the warn and show the total.
+        # The case embed reads the same whether or not a rule's action succeeds, so
+        # it answers first and the DM and action below never hold up the interaction.
+        card = await ctx.send(embed=embed)
+        applied = (escalation_dm, new_count, rule, reason)
+        plain = (warn_dm, new_count, reason)
+
+        # No rule fires at this exact count: tell the member about the warn.
         if rule is None:
-            await ctx.send(embed=embed)
+            _sent, problem = await self._dm(member, ctx.guild, *plain)
+            await self._say_not_told(card, ctx.guild, embed, problem)
             await self._post_modlog(ctx.guild, embed)
             return
 
-        # A threshold was crossed - apply its action. The action rides this warn
-        # case (no separate case row, exactly like the historical auto-kick); a
-        # failure degrades to a clear notice while the warn stays recorded. The
-        # case embed reads the same either way, so it answers first and the
-        # DM and action below never hold up the interaction.
-        await ctx.send(embed=embed)
-
-        # A kicked or banned member usually shares no guild with the bot any
-        # more, so Discord refuses a DM sent afterwards: tell them first, and
-        # take the DM back if the action then fails.
-        removes = rule["action"] in (warn_escalation.KICK, warn_escalation.BAN)
-        dm = None
+        # A rule fires. A kicked or banned member usually shares no guild with the
+        # bot any more, so Discord refuses a DM sent afterwards: tell them first.
+        dm = problem = None
         if removes:
-            dm = await self._escalation_dm(member, ctx.guild, new_count, rule)
-
+            dm, problem = await self._dm(member, ctx.guild, *applied)
         ok = await modactions.apply_escalation_action(
             self.bot, ctx.guild, member, rule
         )
+        if not ok:
+            # Role hierarchy, missing permissions... The warn itself stands, so the
+            # member hears about that, in place of an action that did not happen.
+            await ctx.send(escalation_failure_notice(member.mention, new_count, rule))
+            if dm is not None or not removes:
+                dm, problem = await self._dm(member, ctx.guild, *plain, replaces=dm)
+        elif not removes:
+            dm, problem = await self._dm(member, ctx.guild, *applied)
+        await self._say_not_told(card, ctx.guild, embed, problem)
         await self._post_modlog(ctx.guild, embed)
 
-        if not ok:
-            await ctx.send(
-                escalation_failure_notice(member.mention, new_count, rule)
-            )
-            if dm is not None:
-                try:
-                    await dm.delete()
-                except discord.HTTPException:
-                    log.debug("Could not retract the warn escalation DM")
-            return
+    async def _dm(self, member, guild, text, *args, replaces=None):
+        """Best-effort private message, in the member's language.
 
-        if not removes:
-            await self._escalation_dm(member, ctx.guild, new_count, rule)
-
-    @staticmethod
-    async def _escalation_dm(member, guild, count, rule):
-        """Best-effort escalation DM; returns the message, or None if refused."""
+        ``text(guild name, *args)`` writes it, over the message ``replaces`` if there
+        is one. Returns ``(message, why the member did not get it)``, one of them None;
+        both for a bot. Only ``/warn`` sends one: AutoMod records warns too, and would
+        write to a spammer at every message.
+        """
+        if member.bot:
+            return None, None
         try:
-            return await member.send(escalation_dm(guild.name, count, rule))
-        except discord.HTTPException:
-            # Closed DMs or no shared guild: routine, not an error.
-            log.debug("Could not DM member %s after warn escalation", member.id)
+            locale = await i18n.resolve_locale(
+                self.bot, user_id=member.id, guild_id=guild.id
+            )
+            with i18n.locale(locale):
+                content = text(guild.name, *args)
+            if replaces is not None:
+                try:
+                    return await replaces.edit(content=content), None
+                except discord.HTTPException:
+                    log.debug("Could not correct a warn DM", exc_info=True)
+            return await member.send(content), None
+        except discord.HTTPException as exc:
+            if isinstance(exc, discord.Forbidden) and exc.code != OPENING_DMS_TOO_FAST:
+                # Closed DMs or no shared guild: routine, not an error.
+                return None, NOT_ACCEPTED
+            log.info("Warn DM not delivered (HTTP %s)", exc.status)
         except Exception:
-            log.exception("Failed to DM member after warn escalation")
-        return None
+            log.exception("Failed to DM member after a warn")
+        return None, NOT_SENT
+
+    async def _say_not_told(self, card, guild, embed, problem):
+        """Add ``problem`` to the warn's card when the member got no message."""
+        if problem is None:
+            return
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            embed.add_field(name=_("Private message"), value=_(problem), inline=False)
+        try:
+            await card.edit(embed=embed)
+        except discord.HTTPException:
+            log.debug("Could not update a warn card", exc_info=True)
 
     @commands.hybrid_command(aliases=["rmwarn", "removewarn"])
     @commands.guild_only()
@@ -446,7 +484,7 @@ class Warns(commands.Cog):
         # A database-only action: the bot's own rank does not matter here.
         err = modchecks.hierarchy_error(ctx, member, check_bot=False)
         if err:
-            return await ctx.send(err, delete_after=10)
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
         removed, remaining = await modactions.remove_latest_warns(
             self.bot.db_pool, ctx.guild.id, member.id, num

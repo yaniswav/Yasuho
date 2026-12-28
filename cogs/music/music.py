@@ -1345,7 +1345,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         """
         player = ctx.voice_client
         if not isinstance(player, sonolink.Player):
-            await ctx.send(_("I'm not connected to a voice channel."))
+            await ctx.send(_("Nothing is playing right now. Start something with `/play`."))
             return None
         if in_channel and not is_in_player_voice(player, ctx.author):
             await ctx.send(_("You must be in my voice channel to do that."))
@@ -3730,7 +3730,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 self.bot, ctx.voice_client, music_usage.SEARCH_ERROR, replay=replay
             )
             await ctx.send(
-                _("Music is currently unavailable - no Lavalink node is connected.")
+                _("Music is unavailable right now. Try again in a few minutes.")
             )
             return
 
@@ -3811,7 +3811,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         except RuntimeError:
             log.exception("Track search failed: no node available")
             await ctx.send(
-                _("Music is currently unavailable - no Lavalink node is connected.")
+                _("Music is unavailable right now. Try again in a few minutes.")
             )
             return
 
@@ -4340,7 +4340,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 self.bot, interaction.guild.voice_client, music_usage.SEARCH_ERROR
             )
             await interaction.response.send_message(
-                _("Music is currently unavailable - no Lavalink node is connected."),
+                _("Music is unavailable right now. Try again in a few minutes."),
                 ephemeral=True,
             )
             return
@@ -4710,7 +4710,13 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             return
         result, track = await self._execute_skip(player)
         if result == voteskip.SKIP_RESULT_NONE:
-            await ctx.send(_("There are no more tracks in the queue to skip to."))
+            if getattr(player, "current", None) is None:
+                text = _("Nothing is playing right now. Start something with `/play`.")
+            elif await self._can_control(player, ctx.author):
+                text = _("This is the last track. Use `/stop` to stop the music.")
+            else:
+                text = _("This is the last track.")
+            await ctx.send(text)
         elif result == voteskip.SKIP_RESULT_ADVANCED:
             await ctx.send(
                 _("Skipped to **{title}** by `{author}`.").format(
@@ -5016,7 +5022,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         """Show the interactive now-playing controller."""
         player = ctx.voice_client
         if not isinstance(player, sonolink.Player) or player.current is None:
-            await ctx.send(_("Nothing is playing right now."))
+            await ctx.send(
+                _("Nothing is playing right now. Start something with `/play`.")
+            )
             return
         # Same shared body as a bare /play: re-post here, but only MOVE the live
         # session's output channel for someone allowed to drive the room. Unlike
@@ -5771,7 +5779,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if not self._nodes_available():
             music_usage.refused(self.bot, ctx.voice_client, music_usage.SEARCH_ERROR)
             await ctx.send(
-                _("Music is currently unavailable - no Lavalink node is connected.")
+                _("Music is unavailable right now. Try again in a few minutes.")
             )
             return
 
@@ -5913,7 +5921,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         else:
             if not self._nodes_available():
                 await ctx.send(
-                    _("Music is currently unavailable - no Lavalink node is connected.")
+                    _("Music is unavailable right now. Try again in a few minutes.")
                 )
                 return
             await ctx.defer()

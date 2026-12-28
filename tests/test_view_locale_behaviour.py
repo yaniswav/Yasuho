@@ -1185,7 +1185,7 @@ async def test_control_the_same_vote_shows_three_writers_in_two_languages(
     ("result", "msgid"),
     [
         (voteskip.SKIP_RESULT_ADVANCED, "Skipped by vote."),
-        (voteskip.SKIP_RESULT_NONE, "There are no more tracks in the queue to skip to."),
+        (voteskip.SKIP_RESULT_NONE, "This is the last track."),
     ],
 )
 async def test_a_passing_vote_announces_its_outcome_in_the_votes_language(
@@ -1279,6 +1279,20 @@ def _armed_watch(locale_code, *, guild_id=6161, member_id=717_171):
     card.message = _Message()
     cog._pending_watches.add(guild_id, member_id, card)
     return cog, member, card
+
+
+def test_the_join_card_promises_only_what_it_does():
+    def text(channels, song=None):
+        card = views.JoinVoiceCard(1, channels, song=song)
+        return "\n".join(c.content for c in card.walk_children() if hasattr(c, "content"))
+
+    room = types.SimpleNamespace(mention="<#5>")
+    assert "-# Join before <t:" in text([room])
+    # Nowhere to go: no promise.
+    assert "Join before" not in text([])
+    # The kept song already says until when.
+    kept = types.SimpleNamespace(title="Song")
+    assert text([room], kept).count("<t:") == 1
 
 
 VIBE_HEADING = "## 🎧 Choose your vibe"

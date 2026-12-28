@@ -2053,6 +2053,7 @@ async def test_levels_monthly_empty_period_sends_the_period_specific_empty_embed
     _week_key, month_key = leveling.current_period_keys(now)
     _lb_route_fetch(fake_pool, period_rows=[])
     cog = Leveling(_make_bot(fake_pool))
+    cog._configs[1] = {}
     ctx = make_context(guild=_FakeLBGuild(1))
 
     await cog.leaderboard.callback(cog, ctx, period="monthly")
@@ -2061,6 +2062,17 @@ async def test_levels_monthly_empty_period_sends_the_period_specific_empty_embed
     assert fetches[0][2] == (1, month_key)
     embed = ctx.sends[0][1]["embed"]
     assert "this month" in embed.description
+
+
+@pytest.mark.parametrize("period", [None, "weekly", "monthly"])
+async def test_an_empty_leaderboard_says_when_levels_are_off(
+    fake_pool, make_context, period
+):
+    _lb_route_fetch(fake_pool, period_rows=[])
+    cog = Leveling(_make_bot(fake_pool))
+    ctx = make_context(guild=_FakeLBGuild(1))
+    await cog.leaderboard.callback(cog, ctx, period=period)
+    assert "Levels are off in this server" in ctx.sends[0][1]["embed"].description
 
 
 # ---------------------------------------------------------------------------

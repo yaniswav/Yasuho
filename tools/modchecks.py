@@ -35,6 +35,10 @@ MEMBER_QUERY_CHUNK = 100
 # embed is sent - so the bound is checked up front, before any action.
 MAX_REASON_LENGTH = 1000
 
+# How long a refusal stays in the channel, in seconds: the time to read it on a phone
+# and to fix what it says.
+REFUSAL_SECONDS = 60
+
 
 def reason_error(reason):
     """A user-facing refusal when ``reason`` is over the cap, else None."""

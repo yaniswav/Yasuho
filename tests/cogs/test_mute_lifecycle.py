@@ -13,18 +13,22 @@
 Pure fakes only - no Discord, DB or network.
 """
 
+import contextlib
 import types
 
 import discord
+import pytest
 from discord.ext import commands
 
 from cogs.moderation import moderation
+from tools import i18n
 
 
 class _Role:
     def __init__(self, role_id, position=1):
         self.id = role_id
         self.position = position
+        self.name = "Muted"
         self.permissions = discord.Permissions.none()
 
     def __ge__(self, other):
@@ -36,6 +40,7 @@ class _Member:
 
     def __init__(self, uid, top_pos, roles=None):
         self.id = uid
+        self.mention = f"<@{uid}>"
         self.top_role = _Role(0, top_pos)
         self.roles = list(roles or [])
         self.added = []
@@ -76,6 +81,11 @@ class _Ctx:
         )
         self.sent = []
 
+    @contextlib.asynccontextmanager
+    async def typing(self):
+        self.typed = True
+        yield
+
     async def send(self, *args, **kwargs):
         self.sent.append((args, kwargs))
 
@@ -94,6 +104,10 @@ def _cog(monkeypatch, mute_role_id=None):
     async def _post_modlog(guild, embed):
         return None
 
+    async def _guild_locale(_bot, _guild):
+        return "en"
+
+    monkeypatch.setattr(moderation.i18n, "resolve_guild_locale", _guild_locale)
     monkeypatch.setattr(moderation.modactions, "create_case", _create_case)
     monkeypatch.setattr(cog, "_post_modlog", _post_modlog)
     return cog, cases
@@ -118,6 +132,64 @@ async def test_mute_recreates_a_deleted_mute_role(monkeypatch):
     assert created == [1]
     assert user.added == [fresh]
     assert cases == [("mute", 2)]
+    # One line and one card, and something showed during the long part.
+    assert ctx.typed
+    assert [args for args, _kwargs in ctx.sent if args] == [
+        ("I created the role `Muted` for this server.",)
+    ]
+
+
+async def test_a_mute_role_above_mine_says_what_to_move(monkeypatch):
+    role = _Role(99, position=70)
+    cog, cases = _cog(monkeypatch, mute_role_id=99)
+    user = _Member(2, top_pos=5)
+    ctx = _Ctx(_author(), user, roles=[role])
+
+    await cog.mute.callback(cog, ctx, user, reason="spam")
+
+    assert user.added == [] and cases == []
+    ((args, _kwargs),) = ctx.sent
+    assert "it is above mine" in args[0]
+
+
+@pytest.mark.parametrize(
+    "reason, warned",
+    [
+        ("10m spam", True),
+        ("2 jours de pause", True),
+        ("1h", True),
+        ("10m, spam", True),
+        ("1 day.", True),
+        ("1h30 spam", True),
+        ("10分スパム", True),
+        ("3日間ミュート", True),
+        ("2 μέρες", True),
+        ("7 days ban", True),
+        ("1 mois", True),
+        ("spam 10m", False),
+        ("2 he said", False),
+        ("3 mi amigo", False),
+        ("2 se pelean", False),
+        ("3 d'affilée", False),
+        ("2x spam", False),
+        ("1st offence", False),
+        ("24/7 spam", False),
+        ("3 warnings already", False),
+        (None, False),
+    ],
+)
+async def test_a_reason_that_starts_with_a_duration_is_pointed_out(
+    monkeypatch, reason, warned
+):
+    role = _Role(99)
+    cog, _cases = _cog(monkeypatch, mute_role_id=99)
+    user = _Member(2, top_pos=5)
+    ctx = _Ctx(_author(), user, roles=[role])
+    with i18n.locale("fr"):
+        await cog.mute.callback(cog, ctx, user, reason=reason)
+    ((_args, kwargs),) = ctx.sent
+    names = [field.name for field in kwargs["embed"].fields]
+    assert ("This mute has no end" in names) is warned
 
 
 async def test_mute_reuses_a_mute_role_that_still_exists(monkeypatch):

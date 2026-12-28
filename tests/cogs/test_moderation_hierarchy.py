@@ -318,6 +318,30 @@ def _by_exact_name(monkeypatch):
     monkeypatch.setattr(commands.VoiceChannelConverter, "convert", convert)
 
 
+@pytest.mark.parametrize(
+    "kind, status, code, said",
+    [
+        (discord.HTTPException, 400, 40032, "This member is not in a voice channel."),
+        (discord.Forbidden, 403, 50013, "missing a permission"),
+        (discord.HTTPException, 500, 0, "Something went wrong"),
+    ],
+)
+async def test_a_failed_move_says_why(kind, status, code, said):
+    target = _VoiceMember(2, top_pos=5)
+
+    async def move_to(_channel, reason=None):
+        raise kind(
+            types.SimpleNamespace(status=status, reason="no"),
+            {"code": code, "message": "no"},
+        )
+
+    target.move_to = move_to
+    guild = _voice_guild(100, bot_top_pos=50, members=[target], rooms=["afk"])
+    ctx = _Ctx(_author(1, top_pos=10), guild)
+    await _run_move(ctx, target, "afk")
+    assert said in _last_text(ctx)
+
+
 async def test_move_refuses_a_higher_ranked_member():
     author = _author(1, top_pos=10)
     target = _VoiceMember(2, top_pos=20)  # staff, ranked above the moderator
@@ -785,7 +809,7 @@ def _refusal(kind, status):
     "error, expected",
     [
         (_refusal(discord.NotFound, 404), None),
-        (_refusal(discord.Forbidden, 403), "missing permissions"),
+        (_refusal(discord.Forbidden, 403), "missing a permission"),
         (_refusal(discord.HTTPException, 500), "Something went wrong"),
     ],
 )

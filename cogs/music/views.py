@@ -2680,8 +2680,7 @@ class FavouritesCard(AuthorLayoutView):
                 music_usage.refused(self.cog.bot, existing, music_usage.SEARCH_ERROR)
                 await interaction.followup.send(
                     _(
-                        "Music is currently unavailable - no Lavalink node is "
-                        "connected."
+                        "Music is unavailable right now. Try again in a few minutes."
                     ),
                     ephemeral=True,
                 )
@@ -2910,7 +2909,7 @@ class JoinVoiceCard(AuthorLayoutView):
     same message into the vibe card the instant they join (see
     :meth:`Music._fire_voice_watch`), or plays ``song``, the one they asked for.
     It carries no interactive components, so discord.py never runs its timeout:
-    a card with a song says itself until when it waits (``WATCH_TTL``).
+    the card says itself until when it waits (``WATCH_TTL``).
 
     Carries :attr:`render_locale`, the language it was posted in, because the
     message it owns outlives the command that sent it: the voice-state listener
@@ -2964,14 +2963,16 @@ class JoinVoiceCard(AuthorLayoutView):
     def _build(self, channels: typing.Sequence[discord.VoiceChannel]) -> None:
         container = discord.ui.Container(accent_colour=random_colour())
         container.add_item(discord.ui.TextDisplay(_("## 👋 Welcome")))
+        until = discord.utils.format_dt(
+            discord.utils.utcnow() + datetime.timedelta(seconds=vibes.WATCH_TTL), "t"
+        )
         if self.song is None:
             intro = _("I'm all set to bring the music - let's get you into a room first.")
         else:
-            until = discord.utils.utcnow() + datetime.timedelta(seconds=vibes.WATCH_TTL)
             intro = _(
                 "**{song}** will start when you join a voice channel. I will wait "
                 "until {time}."
-            ).format(song=self.title, time=discord.utils.format_dt(until, "t"))
+            ).format(song=self.title, time=until)
         container.add_item(discord.ui.TextDisplay(intro))
         container.add_item(discord.ui.Separator())
         if channels:
@@ -2984,9 +2985,14 @@ class JoinVoiceCard(AuthorLayoutView):
                     _("I couldn't find a voice channel here that we can both join.")
                 )
             )
-        container.add_item(
-            discord.ui.TextDisplay(
-                _("-# Once you join, this message will automatically update.")
+        # With a song, the first line already says until when.
+        if channels and self.song is None:
+            container.add_item(
+                discord.ui.TextDisplay(
+                    _(
+                        "-# Join before {time} and this message will update by itself. "
+                        "Later than that, use `/play` again."
+                    ).format(time=until)
+                )
             )
-        )
         self.add_item(container)

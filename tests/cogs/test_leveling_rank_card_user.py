@@ -162,7 +162,10 @@ class CardPool:
 
 
 def _cog(pool):
-    return Leveling(types.SimpleNamespace(db_pool=pool, get_cog=lambda name: None))
+    cog = Leveling(types.SimpleNamespace(db_pool=pool, get_cog=lambda name: None))
+    # Levels are on: /rank draws its card.
+    cog.is_enabled = lambda _guild_id: True
+    return cog
 
 
 # ---------------------------------------------------------------------------

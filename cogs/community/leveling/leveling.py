@@ -16,11 +16,15 @@ from .rank_card_user import RankCardUserMixin, may_attach_files
 from tools import card_themes, i18n, rendering, settings
 from tools.cooldowns import Cooldowns
 from tools.formats import public_echo, random_colour
-from tools.i18n import _, ngettext
+from tools.i18n import N_, _, ngettext
 from tools.lru_cache import BoundedLRU
 from tools.views import AuthorLayoutView
 
 log = logging.getLogger(__name__)
+
+LEVELS_OFF = N_(
+    "Levels are off in this server. An admin can turn them on in `/config panel`."
+)
 
 # Bundled TTF used for the rank card; falls back to Pillow's default if missing.
 _FONT_PATH = os.path.join("ressources", "fonts", "impact.ttf")
@@ -1766,6 +1770,8 @@ class Leveling(RankCardUserMixin, commands.Cog):
             )
             or 0
         )
+        if not xp and not self.is_enabled(ctx.guild.id):
+            return await ctx.send(_(LEVELS_OFF))
         level = leveling.level_for_xp(xp)
         cur_threshold = leveling.xp_for_level(level)
         next_threshold = leveling.xp_for_level(level + 1)
@@ -1846,6 +1852,10 @@ class Leveling(RankCardUserMixin, commands.Cog):
                 )
                 await ctx.send(embed=embed)
 
+    def _nobody(self, ctx, text):
+        """``text``, or why nobody has XP when levels are off in this server."""
+        return text if self.is_enabled(ctx.guild.id) else _(LEVELS_OFF)
+
     @commands.hybrid_command(name="leaderboard", aliases=["levels", "top"])
     @commands.guild_only()
     @discord.app_commands.describe(
@@ -1872,7 +1882,7 @@ class Leveling(RankCardUserMixin, commands.Cog):
             if not rows:
                 embed = discord.Embed(
                     title=title,
-                    description=_("No one has earned any XP yet!"),
+                    description=self._nobody(ctx, _("No one has earned any XP yet!")),
                     colour=random_colour(),
                 )
                 return await ctx.send(embed=embed)
@@ -1930,7 +1940,9 @@ class Leveling(RankCardUserMixin, commands.Cog):
 
             if not rows:
                 embed = discord.Embed(
-                    title=title, description=empty_text, colour=random_colour()
+                    title=title,
+                    description=self._nobody(ctx, empty_text),
+                    colour=random_colour(),
                 )
                 return await ctx.send(embed=embed)
 
