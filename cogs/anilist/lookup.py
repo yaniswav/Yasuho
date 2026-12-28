@@ -5,6 +5,7 @@ from discord.ext import commands
 
 from .account import AccountMixin
 from .helpers import (
+    SEASON_CHOICES,
     SEASONS,
     _clean_description,
     _current_season,
@@ -194,9 +195,10 @@ class LookupMixin:
     @AccountMixin.anilist.command(name="seasonal")
     @commands.cooldown(1, 10, commands.BucketType.user)
     @discord.app_commands.describe(
-        season="WINTER, SPRING, SUMMER, or FALL (defaults to the current season).",
-        year="The year to browse (defaults to the current year).",
+        season="The season to browse (the current one if you leave it empty).",
+        year="The year to browse (this year if you leave it empty).",
     )
+    @discord.app_commands.choices(season=SEASON_CHOICES)
     async def anilist_seasonal(self, ctx, season: str = None, year: int = None):
         """Browse anime from a season (defaults to the current season)."""
 

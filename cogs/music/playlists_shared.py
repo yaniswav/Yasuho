@@ -970,7 +970,7 @@ class ServerPlaylistMixin:
     )
     @commands.guild_only()
     async def serverplaylist(self, ctx: commands.Context) -> None:
-        """Show this server's shared playlists (the bare-group fallback)."""
+        """Show this server's shared playlists."""
         await self._serverplaylist_list(ctx)
 
     @serverplaylist.command(name="save")

@@ -18,7 +18,6 @@ Offline: the storage seam is monkeypatched, so no database is involved.
 
 import datetime
 import types
-import typing
 
 import discord
 import pytest
@@ -622,13 +621,8 @@ async def test_visibility_lists_the_levels_for_an_unknown_one(writes, owner):
 
 
 def test_visibility_offers_real_slash_choices_pinned_to_the_registry():
-    """The Literal annotations ARE the slash choices, so they must not drift from
-    the registry / the level enum they mirror - and their values must stay the
-    plain strings storage writes, not an enum object."""
-    hints = typing.get_type_hints(Profiles.profile_visibility.callback)
-    assert typing.get_args(hints["section"]) == registry.STORED_NAMES
-    assert typing.get_args(hints["level"]) == visibility.LEVELS
-
+    """The choices must not drift from the registry / the level enum they mirror, and
+    their values must stay the plain strings storage writes."""
     parameters = {
         parameter.name: parameter
         for parameter in Profiles.profile.app_command.get_command(
@@ -642,6 +636,8 @@ def test_visibility_offers_real_slash_choices_pinned_to_the_registry():
         choices = parameters[name].choices
         assert tuple(choice.value for choice in choices) == expected
         assert all(isinstance(choice.value, str) for choice in choices)
+        # Read by members: never the stored word.
+        assert not {choice.name for choice in choices} & set(expected)
         # Discord refuses more than 25 choices per option; the P2 panel is the
         # answer if the registry ever grows past that, not a silent truncation.
         assert len(choices) <= 25

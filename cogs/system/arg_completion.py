@@ -596,7 +596,13 @@ class _CompletionView(AuthorView):
         """
         if field.kind == "choice":
             value = str(getattr(value, "value", value))  # an Enum member
-            if value not in [option for _label, option in field.choices]:
+            options = {option.lower(): option for _label, option in field.choices}
+            if value.lower() in options:
+                value = options[value.lower()]
+            elif field.annotation is str:
+                # The command reads more words than its menu lists ("watching").
+                field.kind, field.choices = "text", None
+            else:
                 return False
         if field.kind in ("text", "user") and not isinstance(
             value, (discord.abc.User, discord.Object)

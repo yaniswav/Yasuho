@@ -778,8 +778,12 @@ class ScheduleMixin:
 
     @AccountMixin.anilist.command(name="schedule")
     @commands.cooldown(1, 5, commands.BucketType.user)
-    @app_commands.describe(
-        scope="me for your Watching list, channel for this channel's tracked titles."
+    @app_commands.describe(scope="Whose titles to show (yours if you leave it empty).")
+    @app_commands.choices(
+        scope=[
+            app_commands.Choice(name="My list", value="me"),
+            app_commands.Choice(name="The titles this channel follows", value="channel"),
+        ]
     )
     async def anilist_schedule(self, ctx, scope: str = "me"):
         """Browse what airs next, from your list or this channel's tracked titles."""

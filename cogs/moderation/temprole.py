@@ -45,7 +45,7 @@ import logging
 import discord
 from discord.ext import commands
 
-from tools import i18n, modchecks, premium, premium_upsell, role_audit
+from tools import duration_choices, i18n, modchecks, premium, premium_upsell, role_audit
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.paginator import Paginator, paginate_lines
@@ -229,7 +229,7 @@ class TempRole(commands.Cog):
         err = (
             err
             or modchecks.role_hierarchy_error(ctx, role)
-            or duration_error(duration.dt, discord.utils.utcnow())
+            or duration_error(duration.dt, ctx.message.created_at)
         )
         if err:
             return await ctx.send(err, allowed_mentions=none)
@@ -276,6 +276,16 @@ class TempRole(commands.Cog):
                 time=discord.utils.format_dt(duration.dt, "F"),
             ),
             allowed_mentions=none,
+        )
+
+    @temprole_add.autocomplete("duration")
+    async def duration_autocomplete(self, interaction, current):
+        await i18n.apply_interaction_locale(interaction)
+        return duration_choices.suggest(
+            current,
+            ((1, "h"), (12, "h"), (1, "d"), (7, "d"), (30, "d")),
+            low=MIN_SECONDS,
+            high=MAX_DAYS * duration_choices.DAY,
         )
 
     @temprole.command(name="remove")

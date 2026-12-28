@@ -6,9 +6,12 @@ from discord import app_commands
 from discord.ext import commands
 
 from .helpers import (
+    MEDIA_TYPE_CHOICES,
     REDIRECT_URI,
+    STATUS_CHOICES,
     _parse_status,
     _profile_colour,
+    _status_refusal,
     channel_allows_adult,
 )
 from .login import LoginView
@@ -18,7 +21,7 @@ from .queries import (
     USER_STATS_QUERY,
     VIEWER_QUERY,
 )
-from tools import crypto, interactions, privacy
+from tools import crypto, i18n, interactions, privacy
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.views import LocaleLayoutView
@@ -276,9 +279,10 @@ class AccountMixin:
     # ------------------------------------------------------------------
     # Account group (OAuth PIN flow + list editing)
     # ------------------------------------------------------------------
-    @commands.hybrid_group(name="anilist")
+    # Discord cannot run a bare group: on slash the home page is `/anilist home`.
+    @commands.hybrid_group(name="anilist", fallback="home")
     async def anilist(self, ctx):
-        """Link your AniList account and edit your lists."""
+        """Open your AniList home: link your account, search, see your lists."""
 
         if ctx.invoked_subcommand is None:
             await self._open_hub(ctx)
@@ -396,27 +400,23 @@ class AccountMixin:
     @commands.cooldown(1, 5, commands.BucketType.user)
     @app_commands.describe(title="The anime or manga title to update.")
     async def anilist_update(self, ctx, *, title: str):
-        """Guided update: pick the title by clicking, then edit a pre-filled form."""
+        """Update a title on your list with a form that is already filled in."""
 
         await self._update_wizard(ctx, title)
 
     @anilist.command(name="status")
     @commands.cooldown(1, 5, commands.BucketType.user)
     @app_commands.describe(
-        status="Watching/Reading, Completed, Planning, Paused, Dropped, or Repeating.",
+        status="Where the title goes on your list.",
         title="The anime or manga title to update.",
     )
+    @app_commands.choices(status=STATUS_CHOICES)
     async def anilist_status(self, ctx, status: str, *, title: str):
         """Set the status of a title on your list."""
 
         status = _parse_status(status)
         if status is None:
-            return await ctx.send(
-                _(
-                    "Status must be one of: Watching/Reading, Completed, "
-                    "Planning, Paused, Dropped, Repeating."
-                )
-            )
+            return await ctx.send(_status_refusal())
 
         await self._edit_flow(ctx, title, "status", status)
 
@@ -605,11 +605,12 @@ class AccountMixin:
         """List-first search powering the update/status/score 'title' option.
 
         Linked users see the titles they already track first (an ~95% hit rate on
-        real updates), topped up with global search; unlinked users get the exact
-        global-only behaviour as before. Every value is an ``id:<mediaId>``
-        sentinel so a numeric title (e.g. the anime "86") can never be mistaken
-        for an id in the edit flow. Any AniList failure degrades to global-only,
-        then to no suggestions - the command still works without them.
+        real updates), topped up with global search. The three commands refuse a
+        member with no linked account, so that member gets one line that says so and
+        no AniList request is spent. Every value is an ``id:<mediaId>`` sentinel so a
+        numeric title (e.g. the anime "86") can never be mistaken for an id in the
+        edit flow. Any AniList failure degrades to global-only, then to no
+        suggestions - the command still works without them.
 
         THROTTLED like every other interactive surface, and here in the callback
         because discord.py runs no command check and no cooldown for an
@@ -626,18 +627,12 @@ class AccountMixin:
                     interaction, current, token
                 )
 
-            # Unlinked: the historical global-only behaviour, save for the
-            # throttle slot its fetch now takes first.
-            if len(current) < 2:
-                return []
-            if not self._autocomplete_slot(interaction):
-                return []
+            await i18n.apply_interaction_locale(interaction)
             return [
                 app_commands.Choice(
-                    name=_autocomplete_label(media)[:100],
-                    value=f"id:{media.get('id')}",
+                    name=_("Link your AniList account first: /anilist login")[:100],
+                    value=current[:100] or "-",
                 )
-                for media in (await self._global_media(current))[:25]
             ]
         except Exception:
             log.exception("AniList title autocomplete failed")
@@ -679,13 +674,14 @@ class AccountMixin:
     @anilist.command(name="list")
     @commands.cooldown(1, 5, commands.BucketType.user)
     @app_commands.describe(
-        media_type="anime or manga (defaults to anime).",
-        status="The list status to open (defaults to CURRENT).",
+        media_type="Anime or manga (anime if you leave it empty).",
+        status="Which part of your list to open (what you are watching if empty).",
     )
+    @app_commands.choices(media_type=MEDIA_TYPE_CHOICES, status=STATUS_CHOICES)
     async def anilist_list(
         self, ctx, media_type: str = "anime", status: str = "CURRENT"
     ):
-        """Open your interactive list dashboard, filtered by status (CURRENT)."""
+        """Open your anime or manga list, by status."""
 
         media_type = media_type.lower()
         if media_type not in ("anime", "manga"):
@@ -693,12 +689,7 @@ class AccountMixin:
 
         status = _parse_status(status)
         if status is None:
-            return await ctx.send(
-                _(
-                    "Status must be one of: Watching/Reading, Completed, "
-                    "Planning, Paused, Dropped, Repeating."
-                )
-            )
+            return await ctx.send(_status_refusal())
 
         async with ctx.typing():
             error, view = await self._collection_payload(

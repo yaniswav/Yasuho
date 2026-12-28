@@ -943,7 +943,7 @@ class ButtonRoles(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_roles=True)
     async def buttonrole_list(self, ctx):
-        """List every button-role panel set up in this guild."""
+        """List the button role panels of this server."""
 
         query = """
             SELECT message_id, channel_id, role_id

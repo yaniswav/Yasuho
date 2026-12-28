@@ -1176,7 +1176,7 @@ class Welcome(PanelStore, commands.Cog):
         message="The message text (supports {mention} {user} {server} {count} {membercount}).",
     )
     async def welcome_set(self, ctx, channel: discord.TextChannel, *, message: str):
-        """Set the welcome channel and message (a simple fallback).
+        """Set the welcome channel and message.
 
         Placeholders: {mention}, {user}, {server}, {count}, {membercount}.
         """
@@ -1205,7 +1205,7 @@ class Welcome(PanelStore, commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def welcome_disable(self, ctx):
-        """Disable the welcome message for your guild."""
+        """Turn off the welcome message."""
 
         config = await self.get_config(ctx.guild.id)
         base = copy.deepcopy(config)

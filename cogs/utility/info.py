@@ -102,7 +102,7 @@ class Info(commands.Cog):
     @commands.guild_only()
     @discord.app_commands.describe(member="Whose info to show (defaults to you).")
     async def info_user(self, ctx, member: discord.Member = None):
-        """Show information about a member of the guild."""
+        """Show information about a member."""
 
         member = member or ctx.author
 
@@ -129,7 +129,7 @@ class Info(commands.Cog):
     @info.command(name="server")
     @commands.guild_only()
     async def info_server(self, ctx):
-        """Show information about the current guild."""
+        """Show information about this server."""
 
         guild = ctx.guild
 
@@ -185,7 +185,7 @@ class Info(commands.Cog):
 
     @info.command(name="ping")
     async def info_ping(self, ctx):
-        """Show the bot's websocket latency."""
+        """Check that I am responding, and how fast."""
 
         embed = discord.Embed(
             title=_("Pong!"),
@@ -241,14 +241,14 @@ class Info(commands.Cog):
     @commands.command(name="userinfo", aliases=["whois", "ui"])
     @commands.guild_only()
     async def userinfo_prefix(self, ctx, member: discord.Member = None):
-        """Show information about a member of the guild."""
+        """Show information about a member."""
 
         await self.info_user(ctx, member)
 
     @commands.command(name="serverinfo", aliases=["guildinfo", "si"])
     @commands.guild_only()
     async def serverinfo_prefix(self, ctx):
-        """Show information about the current guild."""
+        """Show information about this server."""
 
         await self.info_server(ctx)
 
@@ -260,7 +260,7 @@ class Info(commands.Cog):
 
     @commands.command(name="ping")
     async def ping_prefix(self, ctx):
-        """Show the bot's websocket latency."""
+        """Check that I am responding, and how fast."""
 
         await self.info_ping(ctx)
 

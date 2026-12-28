@@ -9,7 +9,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from . import reminders_store as reminders_tool
-from tools import i18n, premium, premium_upsell, timezones
+from tools import duration_choices, i18n, premium, premium_upsell, timezones
 from tools.formats import random_colour
 from tools.i18n import _, ngettext
 from tools.premium_archive import classify as classify_archival
@@ -1997,7 +1997,7 @@ class Reminder(commands.Cog):
         when: str = None,
         repeat: Optional[str] = None,
     ):
-        """Reminds you of something after a certain amount of time.
+        """Remind you of something later.
 
         ``repeat`` is deliberately declared AFTER the consume-rest ``when``:
         discord.py's prefix parser stops at the first keyword-only parameter, so
@@ -2128,27 +2128,25 @@ class Reminder(commands.Cog):
 
     @remind.autocomplete("repeat")
     async def repeat_autocomplete(self, interaction, current):
-        """Suggest the named presets while still allowing any free duration.
+        """Suggest intervals in words, without closing the list.
 
-        Autocomplete rather than fixed choices on purpose: fixed choices would
-        make Discord REFUSE anything but hourly/daily/weekly, and the whole point
-        is that "2d" or "12h" work too. So the presets are offered as
-        suggestions and whatever the member types is echoed back - already
-        parsed - as the first entry when it is a valid interval, which doubles as
-        live validation before they ever submit.
+        Fixed choices would make Discord refuse anything else, and "2d" or "12h" work
+        too: a number typed with a unit, in the member's language, becomes one.
         """
+        await i18n.apply_interaction_locale(interaction)
         typed = (current or "").strip().lower()
-        choices = []
-        seconds = reminders_tool.parse_repeat(typed)[0]
-        if seconds is not None and typed not in reminders_tool.REPEAT_PRESETS:
-            choices.append(
-                app_commands.Choice(name=format_interval(seconds)[:100], value=typed)
-            )
-        for name in reminders_tool.REPEAT_PRESETS:
-            if not typed or name.startswith(typed):
-                choices.append(app_commands.Choice(name=name, value=name))
-        return choices[:25]
-
+        named = reminders_tool.REPEAT_PRESETS.get(typed)
+        if named is not None:
+            return [app_commands.Choice(name=format_interval(named), value=typed)]
+        return duration_choices.suggest(
+            current,
+            ((1, "h"), (1, "d"), (2, "d"), (1, "w"), (2, "w")),
+            low=reminders_tool.MIN_REPEAT_SECONDS,
+            high=reminders_tool.MAX_REPEAT_SECONDS,
+            label=lambda count, unit: format_interval(
+                reminders_tool.parse_repeat(f"{count}{unit}")[0] or 0
+            ),
+        )
 
     @commands.hybrid_command(name="reminders", aliases=["myreminders"])
     async def reminders(self, ctx):

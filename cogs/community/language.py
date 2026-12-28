@@ -11,6 +11,7 @@ import discord
 from discord.ext import commands
 
 from tools import i18n, interactions, settings, timezones
+from tools.formats import fold
 from tools.i18n import _
 from tools.views import AuthorView
 
@@ -21,6 +22,7 @@ log = logging.getLogger(__name__)
 LANGUAGE_NAMES = {
     "en": "English",
     "es": "Español",
+    "pt": "Português",
     "pt_BR": "Português (BR)",
     "fr": "Français",
     "de": "Deutsch",
@@ -49,7 +51,14 @@ LANGUAGE_NAMES = {
     "th": "ไทย",
     "uk": "Українська",
     "vi": "Tiếng Việt",
+    "iw": "עברית",
 }
+
+
+def language_name(code):
+    """``Français`` for "fr" or "fr-CA"; the code itself when it has no name here."""
+    code = code.replace("-", "_")
+    return LANGUAGE_NAMES.get(code) or LANGUAGE_NAMES.get(code.split("_")[0], code)
 
 
 # Typed instead of a zone to go back to the one guessed from the language.
@@ -60,6 +69,15 @@ def _offered():
     """The (code, name) pairs we can actually serve, default first."""
     codes = sorted(i18n.LOCALES, key=lambda c: (c != i18n.DEFAULT_LOCALE, c))
     return [(code, LANGUAGE_NAMES.get(code, code)) for code in codes]
+
+
+def _named(text):
+    """The catalog a code ("fr") or a name ("français") stands for, or None."""
+    wanted = fold(text.strip().strip("\"'"))
+    for code, name in _offered():
+        if wanted == fold(name):
+            return code
+    return i18n.normalize(wanted)
 
 
 class LanguageSelect(discord.ui.Select):
@@ -120,7 +138,7 @@ class Language(commands.Cog):
     # Discord cannot run a bare group: on slash the picker is `/language panel`.
     @commands.hybrid_group(name="language", aliases=["lang", "locale"], fallback="panel")
     async def language(self, ctx):
-        """Pick the language for the bot's replies to you."""
+        """Pick the language I answer you in."""
         if ctx.invoked_subcommand is not None:
             return
         current = await settings.get_user(
@@ -184,12 +202,20 @@ class Language(commands.Cog):
     @language.command(name="server", aliases=["guild", "default"])
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
-    @discord.app_commands.describe(code="The language code to set as the server default.")
-    async def language_server(self, ctx, code):
-        """Set the server's default language (used when a member has not picked one)."""
-        resolved = i18n.normalize(code)
+    @discord.app_commands.describe(
+        code="The language I speak to members who have not picked one."
+    )
+    @discord.app_commands.choices(
+        code=[
+            discord.app_commands.Choice(name=name, value=code)
+            for code, name in _offered()
+        ]
+    )
+    async def language_server(self, ctx, *, code: str):
+        """Set the server's default language."""
+        resolved = _named(code)
         if resolved is None:
-            available = ", ".join(f"`{c}`" for c, _name in _offered())
+            available = ", ".join(f"`{c}` ({name})" for c, name in _offered())
             return await ctx.send(
                 _("Unknown language. Available: {options}").format(options=available)
             )

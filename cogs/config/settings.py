@@ -383,7 +383,7 @@ class Settings(commands.Cog):
     @commands.has_permissions(manage_guild=True)
     @discord.app_commands.describe(prefix="The new command prefix (max 10 characters).")
     async def set_prefix(self, ctx, prefix: str):
-        """Set the command prefix for your guild."""
+        """Change what text commands start with in this server."""
 
         # Reject a blank or whitespace-only prefix (which would break parsing)
         # and cap the length; a trailing space is kept on purpose (e.g. "y ").
@@ -414,7 +414,7 @@ class Settings(commands.Cog):
     @commands.cooldown(1.0, 5.0, commands.BucketType.user)
     @commands.has_permissions(manage_guild=True)
     async def list_prefix(self, ctx):
-        """List the available prefixes for your guild."""
+        """Show the prefix of this server."""
 
         query = """
 
@@ -701,7 +701,7 @@ class Settings(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def config(self, ctx):
-        """Open the interactive server-settings panel (also: setup)."""
+        """Open the interactive server settings panel."""
 
         state = await self._config_state(ctx.guild)
         view = ConfigPanel(self, ctx.author.id, ctx.guild, state)

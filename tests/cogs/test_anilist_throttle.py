@@ -20,6 +20,7 @@ from cogs.anilist.throttle import (
     USER_LIMIT,
     AniListThrottle,
 )
+from tools import i18n
 
 
 # ---------------------------------------------------------------------------
@@ -448,7 +449,7 @@ class _AutocompleteInteraction:
         self.guild_id = guild_id
 
 
-def _account_cog(clock=None, token=None):
+def _account_cog(clock=None, token="tok"):
     """An AniList cog with only what the autocomplete touches (no __init__)."""
 
     cog = AniList.__new__(AniList)
@@ -462,9 +463,20 @@ def _account_cog(clock=None, token=None):
         cog.fetches.append(current)
         return [{"id": 1, "type": "ANIME", "title": {"romaji": "T"}}]
 
+    async def _current_list_entries(user_id, token):
+        return []
+
     cog._get_token = _get_token
     cog._global_media = _global_media
+    cog._current_list_entries = _current_list_entries
     return cog
+
+
+def _empty_list(*members):
+    """Members whose own list is already known, and empty: one fetch per keystroke."""
+    _clear_list_cache()
+    for member in members:
+        account._list_cache[member] = (time.monotonic(), [])
 
 
 def _clear_list_cache():
@@ -472,7 +484,7 @@ def _clear_list_cache():
 
 
 async def test_autocomplete_is_bounded_per_user_like_every_other_surface():
-    _clear_list_cache()
+    _empty_list(1)
     cog = _account_cog()
 
     results = [
@@ -488,7 +500,7 @@ async def test_autocomplete_is_bounded_per_user_like_every_other_surface():
 
 
 async def test_autocomplete_is_bounded_per_guild_across_members():
-    _clear_list_cache()
+    _empty_list(*range(GUILD_LIMIT), 999)
     cog = _account_cog()
 
     for member in range(GUILD_LIMIT):
@@ -504,7 +516,7 @@ async def test_autocomplete_stops_when_the_process_wide_ceiling_is_spent():
     """The backstop the whole point of the finding: a spent ceiling means feed
     clicks are already degraded, so a keystroke must not queue another call."""
 
-    _clear_list_cache()
+    _empty_list(1)
     cog = _account_cog()
     for _ in range(GLOBAL_LIMIT):
         cog._throttle.allow_global()
@@ -517,7 +529,7 @@ async def test_the_autocomplete_gate_peeks_at_the_ceiling_without_taking_a_slot(
     """``_graphql`` consumes the global slot on the very next line; taking one
     here too would count one request twice and shrink the real ceiling."""
 
-    _clear_list_cache()
+    _empty_list(1)
     cog = _account_cog()
 
     await cog._title_autocomplete(_AutocompleteInteraction(), "attack")
@@ -576,9 +588,27 @@ async def test_a_throttled_top_up_still_returns_the_list_matches():
 async def test_autocomplete_without_a_throttle_still_answers():
     """Best-effort, like every other gate: older wiring never blocks a member."""
 
-    _clear_list_cache()
+    _empty_list(1)
     cog = _account_cog()
     del cog._throttle
 
     assert await cog._title_autocomplete(_AutocompleteInteraction(), "attack")
     assert cog.fetches == ["attack"]
+
+
+async def test_a_member_with_no_linked_account_is_told_so_for_free(monkeypatch):
+    """The three commands refuse that member: no AniList request is spent."""
+
+    async def resolve_locale(_bot, **_kwargs):
+        return "fr"
+
+    monkeypatch.setattr(i18n, "resolve_locale", resolve_locale)
+    _clear_list_cache()
+    cog = _account_cog(token=None)
+    interaction = _AutocompleteInteraction()
+    interaction.client = None
+    for typed in ("", "attack"):
+        (choice,) = await cog._title_autocomplete(interaction, typed)
+        assert choice.name.startswith("Lie d'abord ton compte AniList")
+        assert choice.value
+    assert cog.fetches == [] and cog._throttle.stats()["user"]["hits"] == 0

@@ -5974,7 +5974,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
     @playlist.command(name="remove", aliases=["rm", "delete", "del"])
     @commands.guild_only()
-    @app_commands.describe(index="The 1-based position of the favourite to remove.")
+    @app_commands.describe(index="The number of the favourite in your list.")
     async def playlist_remove(self, ctx: commands.Context, index: int) -> None:
         """Remove the favourite at the given position in your list.
 

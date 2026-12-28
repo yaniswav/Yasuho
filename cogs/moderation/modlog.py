@@ -448,7 +448,7 @@ class ModLog(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def modlog_disable(self, ctx):
-        """Disable moderation logging for this guild."""
+        """Turn off the moderation log."""
 
         await self._disable(ctx.guild.id)
         embed = discord.Embed(

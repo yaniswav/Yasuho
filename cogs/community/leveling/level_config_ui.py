@@ -44,7 +44,7 @@ from . import engine as leveling
 from . import rank_card
 from .rank_card_user import MAX_SOURCE_MB as _MAX_SOURCE_MB
 from .rank_card_user import rank_card_error_message as _rank_card_error_message
-from tools import card_themes, interactions, rendering
+from tools import card_themes, duration_choices, i18n, interactions, rendering
 from tools.cooldowns import Cooldowns
 from tools.formats import format_dt, random_colour
 from tools.i18n import N_, _
@@ -1453,12 +1453,12 @@ class LevelConfigUI(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     @discord.app_commands.describe(
-        text="The message template, using {user} {level} {guild} (blank resets it)."
+        text="Your message. You can use {user}, {level} and {guild}. Empty resets it."
     )
     async def levelconfig_announce_template(
         self, ctx: commands.Context, text: typing.Optional[str] = None
     ):
-        """Set a custom level-up message ({user} {level} {guild}), or reset it."""
+        """Write your own level-up message, or go back to mine."""
         leveling_cog = self.bot.get_cog("Leveling")
         if leveling_cog is None:
             await ctx.send(_("The leveling system isn't loaded right now."))
@@ -1583,9 +1583,9 @@ class LevelConfigUI(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     @discord.app_commands.describe(
-        factor="The XP multiplier (0-5x).",
-        channel="A channel/category to boost (omit for a role or server-wide boost).",
-        role="A role to boost (omit for a channel or server-wide boost).",
+        factor="The XP multiplier, from 0 to 5 (2 doubles it, 0 stops it).",
+        channel="A channel or category (leave empty for a role or the whole server).",
+        role="A role (leave empty for a channel or the whole server).",
     )
     async def levelconfig_boost_add(
         self,
@@ -1596,9 +1596,7 @@ class LevelConfigUI(commands.Cog):
         ] = None,
         role: typing.Optional[discord.Role] = None,
     ):
-        """Boost or reduce XP (0-5x). Give a channel/category OR a role, or
-        neither for a server-wide boost. Re-running this on the same target
-        just updates its factor."""
+        """Boost or reduce the XP of a channel, a category, a role or the whole server."""
         if channel is not None and role is not None:
             await ctx.send(
                 _(
@@ -1756,8 +1754,7 @@ class LevelConfigUI(commands.Cog):
     async def levelconfig_event_set(
         self, ctx: commands.Context, factor: float, duration: str
     ):
-        """Start a timed XP event - e.g. `/levelconfig event set 2 2h`
-        doubles XP for 2 hours (max 14 days)."""
+        """Multiply XP for everyone for a limited time, up to 14 days."""
         ok, reason = leveling.validate_multiplier_factor(factor)
         if not ok:
             await ctx.send(_multiplier_error_message(reason))
@@ -1791,6 +1788,16 @@ class LevelConfigUI(commands.Cog):
             colour=random_colour(),
         )
         await ctx.send(embed=embed)
+
+    @levelconfig_event_set.autocomplete("duration")
+    async def event_duration_autocomplete(self, interaction, current):
+        await i18n.apply_interaction_locale(interaction)
+        return duration_choices.suggest(
+            current,
+            ((1, "h"), (2, "h"), (12, "h"), (1, "d"), (2, "d"), (7, "d"), (14, "d")),
+            low=leveling.MIN_EVENT_DURATION_SECONDS,
+            high=leveling.MAX_EVENT_DURATION_SECONDS,
+        )
 
     @levelconfig_event.command(name="off")
     @commands.guild_only()

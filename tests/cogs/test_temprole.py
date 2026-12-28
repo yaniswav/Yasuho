@@ -252,6 +252,7 @@ async def test_a_db_error_on_the_claim_requeues_the_timer():
 class _Ctx:
     def __init__(self, base):
         self.guild, self.author = base.guild, base.author
+        self.message = types.SimpleNamespace(created_at=discord.utils.utcnow())
         self.sent = []
 
     async def defer(self):

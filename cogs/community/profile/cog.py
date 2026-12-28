@@ -70,6 +70,12 @@ SET_CHOICES = registry.GAMING_ID_KEYS + TEXT_SETTABLE
 # fill them, would be a toggle with nothing behind it in a plain-text answer.
 VISIBILITY_CHOICES = registry.STORED_NAMES
 
+
+def _field_label(key):
+    """The English name of a field or a gaming ID, for the slash menus."""
+    return registry.GAMING_ID_LABELS.get(key) or registry.get(key).label
+
+
 # How stale a connector's cached payload may get before a `/profile view`
 # quietly kicks off a background refresh, when the connector itself declares
 # no preference. Most P4 modules DO declare their own ``REFRESH_TTL_SECONDS``
@@ -640,11 +646,17 @@ class Profiles(commands.Cog):
     @profile.command(name="set")
     @commands.guild_only()
     @discord.app_commands.describe(
-        field="bio, pronouns, accent, switch, 3ds, battletag, riot, or steam_id.",
-        value="The value to store; leave it out to clear the field.",
+        field="What to change.",
+        value="What to show there. Leave it empty to clear it.",
+    )
+    @discord.app_commands.choices(
+        field=[
+            discord.app_commands.Choice(name=_field_label(key), value=key)
+            for key in TEXT_SETTABLE + registry.GAMING_ID_KEYS
+        ]
     )
     async def profile_set(self, ctx, field: str, *, value: str | None = None):
-        """Set one of your profile fields (bio, pronouns, accent or a gaming ID)."""
+        """Fill in your profile: bio, pronouns, colour or a gaming ID."""
 
         async with ctx.typing():
             try:
@@ -683,27 +695,29 @@ class Profiles(commands.Cog):
                 embed.set_footer(text=note)
             await ctx.send(embed=embed)
 
-    # Both parameters are closed sets, so they are typed as Literals: discord.py
-    # turns each one into real slash CHOICES (string values, unchanged), which
-    # beats making the user guess the spelling of `custom_fields`. The literals
-    # are spelled out rather than unpacked from the registry because an
-    # annotation must be static; a test pins them to registry.STORED_NAMES and
-    # visibility.LEVELS so the two can never drift.
-    # The prefix path is unchanged in shape: the body still normalises and still
-    # answers with the list of valid names, so a direct call (and the P2 panel)
-    # keeps working with any casing.
+    # Both parameters are closed sets, so slash shows them as a menu of readable names.
+    # The text path reads the same words, in any casing, and answers with the list of
+    # valid ones.
     @profile.command(name="visibility")
     @commands.guild_only()
     @discord.app_commands.describe(
         section="Which part of your profile to publish.",
-        level="public, server or private.",
+        level="Who can see it.",
     )
-    async def profile_visibility(
-        self,
-        ctx,
-        section: Literal["bio", "pronouns", "accent", "custom_fields", "gaming_ids"],
-        level: Literal["public", "server", "private"],
-    ):
+    @discord.app_commands.choices(
+        section=[
+            discord.app_commands.Choice(name=_field_label(key), value=key)
+            for key in VISIBILITY_CHOICES
+        ],
+        level=[
+            discord.app_commands.Choice(name="Everyone", value=visibility.PUBLIC),
+            discord.app_commands.Choice(
+                name="Members of the servers we share", value=visibility.SERVER
+            ),
+            discord.app_commands.Choice(name="Only me", value=visibility.PRIVATE),
+        ],
+    )
+    async def profile_visibility(self, ctx, section: str, level: str):
         """Choose who can see one section of your profile."""
 
         async with ctx.typing():
@@ -792,7 +806,7 @@ class Profiles(commands.Cog):
     @profile.command(name="edit")
     @commands.guild_only()
     async def profile_edit(self, ctx):
-        """Edit a gaming ID through a guided form (radio picker + value)."""
+        """Add or change a gaming ID with a form."""
 
         if ctx.interaction is not None:
             await ctx.interaction.response.send_modal(ProfileEditModal(self))

@@ -149,7 +149,14 @@ class Birthdays(commands.Cog):
 
     @birthday.command(name="set")
     @commands.guild_only()
-    async def birthday_set(self, ctx, day: commands.Range[int, 1, 31], month: commands.Range[int, 1, 12]):
+    @discord.app_commands.describe(day="The day, from 1 to 31.", month="The month.")
+    @discord.app_commands.choices(
+        month=[
+            discord.app_commands.Choice(name=name, value=number)
+            for number, name in enumerate(MONTHS, 1)
+        ]
+    )
+    async def birthday_set(self, ctx, day: commands.Range[int, 1, 31], month: int):
         """Share your birthday with this server (day and month only)."""
         await ctx.defer(ephemeral=True)
         if not store.valid_date(month, day):

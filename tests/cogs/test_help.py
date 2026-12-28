@@ -202,7 +202,7 @@ async def test_slash_help_opens_the_private_home_in_the_members_language(
     inter.client = _HelpBot()
     inter.guild = guild_id and types.SimpleNamespace(id=guild_id, member_count=3)
 
-    await help_mod.Help.slash_help.callback(object(), inter)
+    await help_mod.Help.slash_help.callback(object(), inter, command=None)
 
     assert [kwargs["ephemeral"] for _args, kwargs in inter.defers] == [True]
     (_args, kwargs), = inter.followups
@@ -218,9 +218,11 @@ async def test_slash_help_opens_the_private_home_in_the_members_language(
     assert "📚 Categories" not in text
 
 
-def test_slash_help_takes_no_argument_and_has_a_short_description():
+def test_slash_help_takes_an_optional_command_and_has_a_short_description():
     command = help_mod.Help.slash_help
-    assert command.name == "help" and command.parameters == []
+    (option,) = command.parameters
+    assert command.name == "help" and option.name == "command"
+    assert option.required is False and option.autocomplete
     # Discord caps a description, and any translation of it, at 100 characters.
     assert 0 < len(command.description) <= 60
     # Usable in DMs: nothing restricts it to servers.

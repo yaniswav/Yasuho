@@ -468,7 +468,7 @@ class Starboard(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
     async def starboard_disable(self, ctx):
-        """Disable the starboard and wipe its configuration for this guild."""
+        """Turn off the starboard and forget its settings."""
 
         await self.bot.db_pool.execute(
             "DELETE FROM starboard_entries WHERE guild_id = $1;", ctx.guild.id
@@ -636,7 +636,7 @@ class Starboard(commands.Cog):
     @commands.guild_only()
     @discord.app_commands.describe(limit="How many messages to show (max 25, default 10).")
     async def starboard_top(self, ctx, limit: int = 10):
-        """Show the most-starred messages in this guild."""
+        """Show the messages with the most stars in this server."""
 
         limit = max(1, min(limit, 25))
 

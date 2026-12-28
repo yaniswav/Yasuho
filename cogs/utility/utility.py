@@ -6,6 +6,8 @@ import urllib.parse
 import discord
 from discord.ext import commands
 
+from cogs.community.language import LANGUAGE_NAMES, language_name
+from tools import i18n
 from tools.formats import random_colour
 from tools.http import TIMEOUT, get_session
 from tools.i18n import _
@@ -347,7 +349,7 @@ class Utility(commands.Cog):
         args="question | option 1 | option 2 ... (blank opens a form)."
     )
     async def poll_multi(self, ctx, *, args: str = None):
-        """Multiple-choice poll: quickpoll question | option 1 | option 2 ... (no args opens a form)."""
+        """Create a poll with several answers (leave it empty for a form)."""
 
         # Interactive path: no args opens the modal (slash) or offers a button
         # (prefix, where there is no interaction to attach a modal to).
@@ -378,33 +380,54 @@ class Utility(commands.Cog):
     # exactly as it always has, and ?help still lists it.
     @commands.command(name="quickpoll")
     async def quickpoll_prefix(self, ctx, *, args: str = None):
-        """Multiple-choice poll: quickpoll question | option 1 | option 2 ... (no args opens a form)."""
+        """Create a poll with several answers (leave it empty for a form)."""
 
         await self.poll_multi(ctx, args=args)
 
-    @commands.hybrid_command(aliases=["tr"])
-    @discord.app_commands.describe(text="The text to translate.")
-    async def translate(self, ctx, *, text: str):
-        """Translate text to English (auto-detect source language)."""
+    async def _translated(self, text, target):
+        """``(the text in ``target``, the language it was in)``."""
+        url = (
+            "https://translate.googleapis.com/translate_a/single"
+            f"?client=gtx&sl=auto&tl={target}&dt=t&q=" + urllib.parse.quote(text)
+        )
+        async with get_session(self.bot).get(url, timeout=TIMEOUT) as r:
+            data = await r.json()
+        return "".join(seg[0] for seg in data[0] if seg[0]), data[2] or ""
 
+    @commands.hybrid_command(aliases=["tr"])
+    @discord.app_commands.describe(
+        text="The text to translate.",
+        to="The language you want it in (yours if you leave it empty).",
+    )
+    @discord.app_commands.choices(
+        to=[
+            discord.app_commands.Choice(name=LANGUAGE_NAMES.get(code, code), value=code)
+            for code in sorted(i18n.LOCALES)
+        ]
+    )
+    async def translate(self, ctx, *, text: str, to: str = None):
+        """Translate a text into your language."""
+
+        # ``to`` comes after the consume-rest ``text``: a text command never reads it.
         async with ctx.typing():
             try:
-                url = (
-                    "https://translate.googleapis.com/translate_a/single"
-                    "?client=gtx&sl=auto&tl=en&dt=t&q="
-                    + urllib.parse.quote(text)
-                )
-                async with get_session(self.bot).get(
-                    url, timeout=TIMEOUT
-                ) as r:
-                    data = await r.json()
-
-                translated = "".join(seg[0] for seg in data[0])
+                target = (to or i18n.current_locale.get()).replace("_", "-")
+                translated, source = await self._translated(text, target)
+                if to is None and source == target != "en":
+                    # Already in the member's language: English is the useful one.
+                    target = "en"
+                    translated, source = await self._translated(text, target)
+                if not translated.strip():
+                    return await ctx.send(_("Translation failed."))
                 embed = discord.Embed(
-                    description=translated,
+                    description=translated[:4096],
                     colour=random_colour(),
                 )
-                embed.set_footer(text=_("auto -> en (unofficial)"))
+                embed.set_footer(
+                    text=" -> ".join(
+                        language_name(code) for code in (source, target) if code
+                    )
+                )
                 await ctx.send(embed=embed)
 
             except Exception:

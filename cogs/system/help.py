@@ -344,6 +344,113 @@ def _is_hidden(command):
     return any(each.hidden for each in (command, *command.parents))
 
 
+def look_up(bot, text, prefix, owner):
+    """``(command, position of a category, closest commands)`` for what was asked.
+
+    Only one of the three holds something. discord.py's own lookup tries cog names
+    first and answers nothing at all for them. ``owner``: also finds hidden commands.
+    """
+    prefix = prefix.lower().strip()
+    bare = text.removeprefix(prefix).removeprefix("/").strip()
+    # A prefix can be a letter, and "music" starts with "m": as typed first.
+    readings = (text, bare) if prefix[-1:].isalnum() else (bare,)
+    categories = build_categories(bot)
+
+    def find(words):
+        found, left = find_command(bot, words)
+        if found and not owner and _is_hidden(found):
+            return None, words.split()
+        return found, left
+
+    for words in readings:
+        found, left = find(words)
+        # "Levels & XP" is a category, though "levels" is also a command.
+        position = find_category(categories, words, whole=True) if left else None
+        # "?help ban @bob" asks about ban.
+        if (
+            found
+            and position is None
+            and not (left and isinstance(found, commands.Group))
+        ):
+            return found, None, []
+        if position is None:
+            position = find_category(categories, words)
+        if position is not None:
+            return None, position, []
+    found, left = find(readings[0])
+    first, rest = suggestions.split_word(" ".join(left))
+    if found is None:
+        # "rappel" is remind.
+        meant = suggestions.meant_by(bot, first)
+        if meant is not None:
+            return meant, None, []
+    candidates = found.commands if found else bot.commands
+    close = [each for _far, each, _rest in suggestions.match(candidates, first, rest)]
+    if found and not close:
+        return found, None, []
+    return None, None, close[: suggestions.MAX_SUGGESTIONS]
+
+
+def unknown_blocks(text, close, prefix):
+    """The card that says ``text`` names nothing, with the closest commands if any."""
+    lines = [
+        _("I don't know `{command}`.").format(command=text.replace("`", "'")[:60])
+    ]
+    if close:
+        lines.append("**" + _("Did you mean:") + "**")
+        lines += [help_card.line(command, prefix) for command in close]
+    lines.append("-# " + _("`{prefix}help` shows every command.").format(prefix=prefix))
+    return ["### " + _("Help"), "\n".join(lines)]
+
+
+def _listed(bot):
+    """Every command the help pages show, subcommands included."""
+    pending = [
+        command
+        for category in build_categories(bot)
+        for _cog_name, cmds in category["groups"]
+        for command in cmds
+    ]
+    while pending:
+        command = pending.pop(0)
+        yield command
+        pending += help_card.visible(getattr(command, "commands", ()))
+
+
+def suggest_commands(bot, current, prefix=""):
+    """The commands ``current`` can mean: by name first, then by what they do."""
+    typed = " ".join(current.split()).lstrip("/")
+    if not prefix[-1:].isalnum():
+        typed = typed.removeprefix(prefix.strip())
+    wanted = fold(typed.strip())
+    meant = suggestions.meant_by(bot, wanted)
+    ranked = []
+    for command in _listed(bot):
+        name = command.qualified_name
+        # A subcommand is only worth a line once something is typed.
+        if not wanted and command.parent is not None:
+            continue
+        said = help_card.summary(command)
+        names = [name, command.name, *command.aliases]
+        if command == meant or wanted in names:
+            rank = 0
+        elif any(each.startswith(wanted) for each in names):
+            rank = 1
+        elif wanted in name:
+            rank = 2
+        elif fold(said).startswith(wanted):
+            rank = 3
+        elif wanted in fold(said):
+            rank = 4
+        else:
+            continue
+        ranked.append((rank, name, said))
+    return [
+        app_commands.Choice(name=f"{name} - {said}"[:100], value=name[:100])
+        for _rank, name, said in sorted(ranked)[:25]
+    ]
+
+
 def _fit_lines(rendered, budget, notice, empty_text):
     """Join ``rendered`` lines that fit in ``budget``, returning ``(text, truncated)``.
 
@@ -798,53 +905,25 @@ class YasuhoHelp(commands.HelpCommand):
 
     def __init__(self):
         super().__init__(
-            command_attrs={"help": N_("Browse every command by category.")}
+            command_attrs={"help": N_("Browse every command, or look one up.")}
         )
 
     async def command_callback(self, ctx, /, *, command=None):
         """Lead somewhere whatever was typed after ``?help``.
 
-        In order: a command, a category, then the closest names. discord.py's own
-        lookup tries cog names first and answers nothing at all for them.
+        In order: a command, a category, then the closest names.
         """
-        typed = " ".join((command or "").lower().split())
-        prefix = self.context.clean_prefix.lower().strip()
-        bare = typed.removeprefix(prefix).removeprefix("/").strip()
-        if not bare:
+        prefix = self.context.clean_prefix
+        text = " ".join((command or "").lower().split())
+        if text in ("", "/", prefix.lower().strip()):
             return await self.send_bot_help(None)
-        # A prefix can be a letter, and "music" starts with "m": as typed first.
-        readings = (typed, bare) if prefix[-1:].isalnum() else (bare,)
-        categories = build_categories(ctx.bot)
         owner = await ctx.bot.is_owner(ctx.author)
-
-        def find(text):
-            found, left = find_command(ctx.bot, text)
-            if found and not owner and _is_hidden(found):
-                return None, text.split()
-            return found, left
-
-        for text in readings:
-            found, left = find(text)
-            # "Levels & XP" is a category, though "levels" is also a command.
-            position = find_category(categories, text, whole=True) if left else None
-            # "?help ban @bob" asks about ban.
-            if (
-                found
-                and position is None
-                and not (left and isinstance(found, commands.Group))
-            ):
-                return await self.send_command_help(found)
-            if position is None:
-                position = find_category(categories, text)
-            if position is not None:
-                return await self.send_bot_help(None, position)
-        found, left = find(readings[0])
-        first, rest = suggestions.split_word(" ".join(left))
-        candidates = found.commands if found else ctx.bot.commands
-        close = [each for _far, each, _rest in suggestions.match(candidates, first, rest)]
-        if found and not close:
+        found, position, close = look_up(ctx.bot, text, prefix, owner)
+        if found:
             return await self.send_command_help(found)
-        await self.send_unknown(readings[0], close[: suggestions.MAX_SUGGESTIONS])
+        if position is not None:
+            return await self.send_bot_help(None, position)
+        await self._send(view=_HelpCard(unknown_blocks(text, close, prefix)))
 
     async def _send(self, view):
         """Send a help card; privately when it answers a slash command.
@@ -889,25 +968,15 @@ class YasuhoHelp(commands.HelpCommand):
     async def send_group_help(self, group):
         await self.send_command_help(group)
 
-    async def send_unknown(self, text, close):
-        """Say the text names nothing, with the closest commands if there are any."""
-        prefix = self.context.clean_prefix
-        lines = [
-            _("I don't know `{command}`.").format(
-                command=text.replace("`", "'")[:60]
-            )
-        ]
-        if close:
-            lines.append("**" + _("Did you mean:") + "**")
-            lines += [help_card.line(command, prefix) for command in close]
-        lines.append(
-            "-# " + _("`{prefix}help` shows every command.").format(prefix=prefix)
-        )
-        await self._send(view=_HelpCard(["### " + _("Help"), "\n".join(lines)]))
+
+def _text_prefix(interaction):
+    """The prefix of the text commands where ``interaction`` happened."""
+    bot, guild = interaction.client, interaction.guild
+    return (bot.prefixes.get(guild.id) if guild else None) or bot.default_prefix
 
 
-async def open_help_home(interaction):
-    """Open the help home as an EPHEMERAL message answering ``interaction``.
+async def open_help_home(interaction, position=None):
+    """Open the help home, or the category at ``position``, as an EPHEMERAL message answering ``interaction``.
 
     For the slash ``/help`` and the onboarding card's button, which cannot go
     through the prefix ``help`` command. The view only reads
@@ -923,7 +992,7 @@ async def open_help_home(interaction):
         await interactions.defer(
             interaction, ephemeral=True, thinking=True, surface="help home"
         )
-    prefix = (bot.prefixes.get(guild.id) if guild else None) or bot.default_prefix
+    prefix = _text_prefix(interaction)
     if not categories:
         return await interactions.reply(
             interaction,
@@ -935,6 +1004,7 @@ async def open_help_home(interaction):
         author=interaction.user, bot=bot, clean_prefix=prefix, guild=guild
     )
     view = HelpView(types.SimpleNamespace(context=context), categories)
+    view.index = position
     view.ephemeral = True
     await view.rebuild()
     view.message = await interaction.followup.send(view=view, ephemeral=True, wait=True)
@@ -953,12 +1023,40 @@ class Help(commands.Cog):
         self.bot.help_command = self._original
 
     @app_commands.command(name="help")
-    async def slash_help(self, interaction):
-        """Browse every command by category."""
+    @app_commands.describe(
+        command="The command you want to know about. Leave empty to browse them all."
+    )
+    async def slash_help(self, interaction, command: str = None):
+        """Browse every command, or look one up."""
         # A plain app command skips Yasuho.get_context, which is what installs
         # the invoker's locale for prefix and hybrid commands.
         await i18n.apply_interaction_locale(interaction)
-        await open_help_home(interaction)
+        text = " ".join((command or "").lower().split())
+        bot, prefix = interaction.client, _text_prefix(interaction)
+        if text in ("", "/", prefix.lower().strip()):
+            return await open_help_home(interaction)
+        owner = await bot.is_owner(interaction.user)
+        found, position, close = look_up(bot, text, prefix, owner)
+        if position is not None:
+            return await open_help_home(interaction, position)
+        blocks = (
+            help_card.blocks(found, prefix)
+            if found
+            else unknown_blocks(text, close, prefix)
+        )
+        await interaction.response.send_message(
+            view=_HelpCard(blocks),
+            ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+
+    @slash_help.autocomplete("command")
+    async def command_autocomplete(self, interaction, current):
+        """The commands that match, by name or by what they do."""
+        await i18n.apply_interaction_locale(interaction)
+        return suggest_commands(
+            interaction.client, current, _text_prefix(interaction)
+        )
 
 
 async def setup(bot):

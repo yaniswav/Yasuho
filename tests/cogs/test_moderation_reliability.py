@@ -3,6 +3,9 @@ import contextlib
 import datetime
 import types
 
+import discord
+import pytest
+
 from cogs.moderation import moderation
 
 
@@ -333,9 +336,14 @@ async def test_newusers_chunks_guild_and_tolerates_missing_join_date(
     fake_pool, monkeypatch
 ):
     shown = []
-    monkeypatch.setattr(
-        moderation, "NewUsersView", lambda members: shown.append(members)
-    )
+
+    class View:
+        MAX_MEMBERS = 8
+
+        def __init__(self, members):
+            shown.append(members)
+
+    monkeypatch.setattr(moderation, "NewUsersView", View)
     guild = _MembersGuild(
         [_dated_member(1, 30), _dated_member(2, None), _dated_member(3, 1)]
     )
@@ -349,6 +357,19 @@ async def test_newusers_chunks_guild_and_tolerates_missing_join_date(
     # fail to render it): left out, the rest still listed.
     assert [m.id for m in shown[0]] == [3, 1]
     assert len(ctx.sent) == 1 and "view" in ctx.sent[0][1]
+
+
+@pytest.mark.parametrize("asked, listed", [(2, 2), (0, 1), (25, 8)])
+async def test_newusers_lists_what_was_asked_up_to_what_fits(
+    fake_pool, monkeypatch, asked, listed
+):
+    guild = _MembersGuild([_dated_member(i, i) for i in range(1, 12)])
+    ctx = _TypingContext(guild)
+    cog = moderation.Moderation(_Bot(fake_pool, None))
+    await moderation.Moderation.newusers.callback(cog, ctx, count=asked)
+    view = ctx.sent[-1][1]["view"]
+    sections = [c for c in view.walk_children() if isinstance(c, discord.ui.Section)]
+    assert len(sections) == listed
 
 
 async def test_newusers_view_renders_the_listed_members(fake_pool):

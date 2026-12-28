@@ -349,7 +349,7 @@ class ReactionRoles(commands.Cog):
     @commands.guild_only()
     @commands.has_permissions(manage_roles=True)
     async def reactionrole_list(self, ctx):
-        """List all reaction-role mappings for this guild."""
+        """List the reaction roles of this server."""
 
         query = """
             SELECT message_id, emoji, role_id FROM reaction_roles

@@ -2,8 +2,10 @@ import datetime
 import logging
 import re
 
+from discord import app_commands
+
 from tools import premium as _premium
-from tools.formats import random_colour
+from tools.formats import fold, random_colour
 from tools.i18n import N_, _
 from tools.premium_archive import classify as _classify_archival
 
@@ -178,6 +180,21 @@ _STATUS_ALIASES = {
 }
 
 
+# What the slash options show; the values are the words the text commands read too.
+MEDIA_TYPE_CHOICES = [
+    app_commands.Choice(name="Anime", value="anime"),
+    app_commands.Choice(name="Manga", value="manga"),
+]
+STATUS_CHOICES = [
+    app_commands.Choice(name="Watching or reading", value="CURRENT"),
+    app_commands.Choice(name="Planning", value="PLANNING"),
+    app_commands.Choice(name="Completed", value="COMPLETED"),
+    app_commands.Choice(name="Paused", value="PAUSED"),
+    app_commands.Choice(name="Dropped", value="DROPPED"),
+    app_commands.Choice(name="Repeating", value="REPEATING"),
+]
+
+
 def _status_label(status, media=None):
     """Friendly label for a MediaListStatus (CURRENT -> Watching, or Reading for manga)."""
 
@@ -230,11 +247,31 @@ def _parse_status(text):
     if key in _STATUS_ALIASES:
         return _STATUS_ALIASES[key]
     upper = text.strip().upper()
-    return upper if upper in VALID_STATUSES else None
+    if upper in VALID_STATUSES:
+        return upper
+    # The words the cards and the menu show, in the member's language.
+    shown = [(label, status) for status, label in _STATUS_LABELS.items()]
+    shown += [("Reading", "CURRENT"), *((c.name, c.value) for c in STATUS_CHOICES)]
+    for label, status in shown:
+        if fold(_(label)) == fold(text.strip()):
+            return status
+    return None
+
+
+def _status_refusal():
+    """What to say when :func:`_parse_status` knows no such status."""
+    return _("Choose one of these: {choices}.").format(
+        choices=", ".join(f"`{_(choice.name)}`" for choice in STATUS_CHOICES)
+    )
 
 
 # Ordered so we can step forwards/backwards through the seasonal calendar.
 SEASONS = ("WINTER", "SPRING", "SUMMER", "FALL")
+
+
+SEASON_CHOICES = [
+    app_commands.Choice(name=season.capitalize(), value=season) for season in SEASONS
+]
 
 
 def _media_title(media):

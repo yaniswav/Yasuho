@@ -10,7 +10,7 @@ from cogs.moderation.warns import (  # noqa: F401  (WarningsView re-exported for
     WarningsView,
     Warns,
 )
-from tools import db, i18n, modchecks, role_audit
+from tools import db, duration_choices, i18n, modchecks, role_audit
 from tools.config_loader import config_loader
 from tools.formats import random_colour, unquoted
 from tools.i18n import N_, _, ngettext
@@ -363,15 +363,11 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command(aliases=["newmembers"])
     @commands.guild_only()
-    @discord.app_commands.describe(count="How many members to show (max 25, default 5).")
-    async def newusers(self, ctx, *, count=5):
-        """Show the newest members of the server.
-        This is useful to check if any suspicious members have
-        joined.
-        The count parameter can only be up to 25.
-        """
+    @discord.app_commands.describe(count="How many members to show, up to 8 (5 if empty).")
+    async def newusers(self, ctx, *, count: int = 5):
+        """Show the newest members of the server."""
         try:
-            count = max(min(count, 25), 5)
+            count = max(1, min(count, NewUsersView.MAX_MEMBERS))
 
             async with ctx.typing():
                 if not ctx.guild.chunked:
@@ -687,7 +683,7 @@ class Moderation(commands.Cog):
         *,
         reason: str = None,
     ):
-        """Temporarily bans a member for the given duration."""
+        """Ban a member for a limited time."""
 
         err = modchecks.reason_error(reason)
         if err:
@@ -782,6 +778,13 @@ class Moderation(commands.Cog):
             _("Banned {member} until {time}.").format(
                 member=member, time=discord.utils.format_dt(duration.dt, "F")
             )
+        )
+
+    @tempban.autocomplete("duration")
+    async def tempban_duration_autocomplete(self, interaction, current):
+        await i18n.apply_interaction_locale(interaction)
+        return duration_choices.suggest(
+            current, ((1, "h"), (12, "h"), (1, "d"), (3, "d"), (7, "d"), (30, "d"))
         )
 
     @commands.command(name="massban", aliases=["bulkban", "hackban"])

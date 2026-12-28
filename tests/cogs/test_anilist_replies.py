@@ -207,8 +207,8 @@ def test_every_hub_payload_repost_goes_through_no_ping():
     from cogs.anilist import hub
 
     source = inspect.getsource(hub)
-    assert "followup.send(**kwargs)" not in source
-    assert source.count("followup.send(**no_ping(kwargs))") == 3
+    assert "**kwargs" not in source
+    assert source.count("**no_ping(kwargs)") == 3
 
 
 def _unguarded_followups(source):

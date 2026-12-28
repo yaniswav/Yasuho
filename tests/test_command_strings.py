@@ -60,3 +60,17 @@ def test_every_command_string_is_translated(code):
     assert not too_long, (
         f"Over {_DISCORD_LIMIT} characters in {code}, so shown in English: {too_long}"
     )
+
+
+def test_every_description_is_one_plain_sentence():
+    """discord.py keeps the first line of the docstring only: a sentence that goes on
+    below is cut, and a developer's note is shown to everybody."""
+    lines = _tree()["help"]
+    cut = {name: text for name, text in lines.items() if text and text[-1] not in ".!?"}
+    assert not cut
+    jargon = ("guild", "fallback", "websocket", "docstring", "1-based")
+    assert not {
+        name: text
+        for name, text in lines.items()
+        if any(word in text.lower().replace("{guild}", "") for word in jargon)
+    }

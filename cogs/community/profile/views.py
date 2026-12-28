@@ -727,9 +727,9 @@ async def build_profile_card(
 # ---------------------------------------------------------------------------
 
 _LEVEL_LABELS = {
-    visibility.PUBLIC: N_("Public"),
-    visibility.SERVER: N_("Server"),
-    visibility.PRIVATE: N_("Private"),
+    visibility.PUBLIC: N_("Everyone"),
+    visibility.SERVER: N_("Members of the servers we share"),
+    visibility.PRIVATE: N_("Only me"),
 }
 
 # Components the panel emits whatever the section count: the Container, its
@@ -866,9 +866,7 @@ class ProfileVisibilityPanel(AuthorLayoutView):
                 + _("Profile visibility")
                 + "\n-# "
                 + _(
-                    "Choose who can see each part of your profile: public "
-                    "(anyone), server (members of servers you share), or "
-                    "private (only you)."
+                    "Choose who can see each part of your profile."
                 )
             )
         )

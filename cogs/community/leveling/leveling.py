@@ -1849,13 +1849,12 @@ class Leveling(RankCardUserMixin, commands.Cog):
     @commands.hybrid_command(name="leaderboard", aliases=["levels", "top"])
     @commands.guild_only()
     @discord.app_commands.describe(
-        period="Leave empty for the all-time leaderboard, or pick weekly/monthly."
+        period="Only this week or this month (all time if you leave it empty)."
     )
     async def leaderboard(
         self, ctx, period: Optional[Literal["weekly", "monthly"]] = None
     ):
-        """Show the ranked members of the guild (add weekly/monthly for a
-        rolling period leaderboard instead of the all-time one)."""
+        """Show who has the most XP here: all time, this week or this month."""
 
         if period is None:
             # UNCHANGED byte-for-byte from before the L6 period leaderboards:

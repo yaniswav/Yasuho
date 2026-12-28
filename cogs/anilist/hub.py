@@ -28,6 +28,12 @@ log = logging.getLogger(__name__)
 HUB_ACCENT = 0x3DB4F2
 
 
+def _private(interaction) -> bool:
+    """Whether the hub clicked on is private, as on slash: its answers are too."""
+    message = getattr(interaction, "message", None)
+    return message is not None and message.flags.ephemeral
+
+
 class HubSearchModal(LocaleModal):
     """Search box (title + an anime/manga radio) that routes into the lookup flow.
 
@@ -57,13 +63,19 @@ class HubSearchModal(LocaleModal):
         self.add_item(discord.ui.Label(text=_("Type"), component=self.kind))
 
     async def on_submit(self, interaction):
-        await interactions.defer(interaction, thinking=True, surface="anilist hub search modal")
+        private = _private(interaction)
+        await interactions.defer(
+            interaction,
+            ephemeral=private,
+            thinking=True,
+            surface="anilist hub search modal",
+        )
         try:
             query = (self.query_input.value or "").strip()
             media_type = self.kind.value or "ANIME"
             if not query:
                 return await interaction.followup.send(
-                    _("No result."), allowed_mentions=NO_PINGS
+                    _("No result."), allowed_mentions=NO_PINGS, ephemeral=private
                 )
             kwargs, view = await self.cog._lookup_payload(
                 interaction.user.id,
@@ -74,7 +86,9 @@ class HubSearchModal(LocaleModal):
             # The payload's content quotes the term they typed; a hub button
             # posts it through an interaction, which the cog-level rule cannot
             # reach (see replies.NoPingReplies).
-            message = await interaction.followup.send(**no_ping(kwargs))
+            message = await interaction.followup.send(
+                **no_ping(kwargs), ephemeral=_private(interaction)
+            )
             if view is not None:
                 view.message = message
         except Exception:
@@ -154,7 +168,9 @@ class _HubBrowseButton(discord.ui.Button):
                 kwargs, view = await cog._seasonal_payload(
                     interaction.user.id, season, year, allow_adult
                 )
-            message = await interaction.followup.send(**no_ping(kwargs))
+            message = await interaction.followup.send(
+                **no_ping(kwargs), ephemeral=_private(interaction)
+            )
             if view is not None:
                 view.message = message
         except Exception:
@@ -187,7 +203,9 @@ class _HubListButton(discord.ui.Button):
             # media titles, and a followup that omits allowed_mentions inherits
             # the client default (users=True), so a <@id> in a title would ping.
             view.message = await interaction.followup.send(
-                view=view, allowed_mentions=NO_PINGS
+                view=view,
+                allowed_mentions=NO_PINGS,
+                ephemeral=_private(interaction),
             )
         except Exception:
             log.exception("AniList hub list failed")
@@ -211,7 +229,9 @@ class _HubStatsButton(discord.ui.Button):
             )
             if error:
                 return await interactions.reply(interaction, error)
-            await interaction.followup.send(**no_ping(kwargs))
+            await interaction.followup.send(
+                **no_ping(kwargs), ephemeral=_private(interaction)
+            )
         except Exception:
             log.exception("AniList hub stats failed")
             await interactions.notify_failure(interaction)
@@ -398,12 +418,15 @@ class HubMixin:
         return mentions
 
     async def _open_hub(self, ctx):
-        """Open the discoverability hub (the bare ``/anilist`` entry point)."""
+        """Open the discoverability hub: bare ``?anilist``, or ``/anilist home``.
 
-        status, token = await self._token_status(ctx.author.id)
-        linked = status == "ok"
-        viewer_name = None
-        async with ctx.typing():
+        Private on slash: it shows whether the member has linked an account.
+        """
+
+        async with ctx.typing(ephemeral=True):
+            status, token = await self._token_status(ctx.author.id)
+            linked = status == "ok"
+            viewer_name = None
             if linked and token:
                 viewer = await self._graphql(VIEWER_QUERY, {}, token=token)
                 viewer_name = (
@@ -417,4 +440,4 @@ class HubMixin:
             viewer_name=viewer_name,
             feed_channels=feed_channels,
         )
-        view.message = await ctx.send(view=view)
+        view.message = await ctx.send(view=view, ephemeral=True)

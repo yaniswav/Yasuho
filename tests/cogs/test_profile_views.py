@@ -755,8 +755,8 @@ def test_panel_shows_the_current_visibility_state():
     cog = _make_cog(None)
     panel = views.ProfileVisibilityPanel(cog, OWNER, {"bio": "server"})
     text = "\n".join(_texts(panel))
-    assert "Bio: Server" in text
-    assert "Pronouns: Private" in text  # default, never configured
+    assert "Bio: Members of the servers we share" in text
+    assert "Pronouns: Only me" in text  # default, never configured
 
 
 def test_panel_offers_every_stored_and_connector_section():
@@ -800,7 +800,7 @@ def test_the_panel_refuses_to_ship_an_over_cap_payload(monkeypatch):
 def test_every_select_option_names_its_own_section():
     """An option flagged ``default`` is what Discord shows on the COLLAPSED
     select, so the placeholder is never seen: without the section name on the
-    options, the panel would be twelve identical pickers reading "Private"."""
+    options, the panel would be twelve identical pickers reading "Only me"."""
     cog = _make_cog(None)
     panel = views.ProfileVisibilityPanel(cog, OWNER, {})
     selects = [node for node in _real_components(panel) if node["type"] == 3]
@@ -822,7 +822,7 @@ async def test_set_level_roundtrips_through_storage(fake_pool, make_interaction)
     assert panel.state["bio"] == "server"
     write = next(c for c in fake_pool.calls if c[0] == "execute")
     assert "bio" in write[2]
-    assert "Bio: Server" in "\n".join(_texts(panel))
+    assert "Bio: Members of the servers we share" in "\n".join(_texts(panel))
 
 
 async def test_set_level_re_reads_the_whole_map_after_writing(
@@ -842,7 +842,7 @@ async def test_set_level_re_reads_the_whole_map_after_writing(
     await panel.set_level(interaction, registry.get("bio"), "server")
 
     assert panel.state["accent"] == "public"
-    assert "Accent colour: Public" in "\n".join(_texts(panel))
+    assert "Accent colour: Everyone" in "\n".join(_texts(panel))
     assert sum(1 for call in fake_pool.calls if call[0] == "fetch") == 1
 
 
@@ -859,7 +859,7 @@ async def test_a_failed_re_read_never_undoes_the_write(fake_pool, make_interacti
 
     # The write landed, so the echoed level stands and the panel still shows it.
     assert panel.state["bio"] == "public"
-    assert "Bio: Public" in "\n".join(_texts(panel))
+    assert "Bio: Everyone" in "\n".join(_texts(panel))
     assert not interaction.sent  # not an error the clicker has to be told about
 
 

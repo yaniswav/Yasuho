@@ -839,9 +839,10 @@ async def test_a_choice_the_menu_does_not_list_is_not_kept():
         types.SimpleNamespace(command=_toggle, prefix="?", author=_Author()),
         ac._build_fields(_toggle),
     )
-    assert view.keep(view.fields[0], "On") is False
+    assert view.keep(view.fields[0], "maybe") is False
     assert view.provided == set()
-    assert view.keep(view.fields[0], "on") is True
+    assert view.keep(view.fields[0], "On") is True
+    assert list(view.collected.values()) == ["on"]
 
 
 @pytest.mark.parametrize("fails", [False, True])
@@ -863,3 +864,20 @@ async def test_the_prompt_goes_only_when_the_command_answered(fails):
     assert view.message.deleted is not fails
     if fails:
         assert "Something went wrong" in view.message.edits[-1]["content"]
+
+
+@_command("status")
+async def _status(ctx, status: str, *, title: str):
+    pass
+
+
+@pytest.mark.parametrize("typed, kept", [("completed", "COMPLETED"), ("watching", "watching")])
+async def test_a_word_the_menu_does_not_list_still_opens_the_form(typed, kept, monkeypatch):
+    listed = [("Done", "COMPLETED"), ("Soon", "PLANNING")]
+    monkeypatch.setattr(ac, "_choices", lambda _c, name, _a: listed if name == "status" else None)
+    bot = _Bot(_status)
+    view = (await bot.say(f"?status {typed}"))["view"]
+    assert view.collected == {"status": kept}
+    view.message = _Prompt()
+    await _submit(view, title="Frieren")
+    assert bot.ran[-1] == ((kept,), {"title": "Frieren"})

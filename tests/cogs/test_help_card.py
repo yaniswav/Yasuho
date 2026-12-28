@@ -107,7 +107,7 @@ async def test_a_card_reads_as_sentences(bot):
     ]
     with i18n.locale("fr"):
         text = "\n".join(help_card.blocks(ban, "?"))
-    assert "Bannir un membre du serveur." in text
+    assert "Bannit un membre du serveur." in text
     assert "Il faut : Gérer les rôles, Bannir des membres" in text
     assert "Le membre à bannir." in text
 
@@ -178,12 +178,17 @@ def ask(bot, monkeypatch):
         async def card(command):
             said.append(("card", command.qualified_name))
 
-        async def unknown(typed, close):
+        def unknown(typed, close, _prefix):
             said.append(("unknown", typed, [c.qualified_name for c in close]))
+            return ["x"]
+
+        async def nothing(view):
+            pass
 
         monkeypatch.setattr(help_command, "send_bot_help", home)
         monkeypatch.setattr(help_command, "send_command_help", card)
-        monkeypatch.setattr(help_command, "send_unknown", unknown)
+        monkeypatch.setattr(help_command, "_send", nothing)
+        monkeypatch.setattr(help_mod, "unknown_blocks", unknown)
         await help_command.command_callback(help_command.context, command=text)
         (answer,) = said
         return answer
@@ -257,7 +262,8 @@ async def test_an_unknown_name_is_quoted_harmlessly(bot):
         clean_prefix="?", bot=bot, interaction=None,
         channel=types.SimpleNamespace(send=send),
     )  # fmt: skip
-    await help_command.send_unknown("`<@1>` " + "x" * 300, [bot.get_command("ban")])
+    blocks = help_mod.unknown_blocks("`<@1>` " + "x" * 300, [bot.get_command("ban")], "?")
+    await help_command._send(view=help_mod._HelpCard(blocks))
     (kwargs,) = sent
     assert kwargs["allowed_mentions"].to_dict() == {"parse": []}
     texts = [
@@ -266,6 +272,49 @@ async def test_an_unknown_name_is_quoted_harmlessly(bot):
     first, *_rest = texts[1].split("\n")
     assert first.count("`") == 2 and len(first) < 90
     assert "`?ban` - Ban a member from the server." in texts[1]
+
+
+# -- /help command ---------------------------------------------------------------
+
+
+async def test_the_command_option_is_found_by_name_then_by_meaning(bot):
+    def names(typed):
+        return [c.value for c in help_mod.suggest_commands(bot, typed)]
+
+    assert names("ban") == ["ban"]
+    assert names("/case e") == ["case edit"]
+    assert [c.value for c in help_mod.suggest_commands(bot, "?ban", "?")] == ["ban"]
+    # By an alias, and by what it does.
+    assert names("b")[0] == "ban"
+    assert names("queue") == ["play"]
+    # Subcommands wait for something to be typed; hidden ones never show.
+    assert "case" in names("") and "case edit" not in names("")
+    assert "case secret" not in names("case")
+    with i18n.locale("fr"):
+        (choice,) = help_mod.suggest_commands(bot, "bannit")
+        assert choice.name == "ban - Bannit un membre du serveur."
+        assert names("ajoute a la file") == names("Ajoute à la FILE") == ["play"]
+
+
+@pytest.mark.parametrize(
+    "typed, expected", [("case edit", "### `?case edit`"), ("zzzzzzzz", "### Help")]
+)
+async def test_slash_help_shows_one_card_privately(
+    bot, make_interaction, monkeypatch, typed, expected
+):
+    async def is_owner(_user):
+        return False
+
+    monkeypatch.setattr(bot, "is_owner", is_owner)
+    bot.prefixes, bot.default_prefix = {}, "?"
+    inter = make_interaction(user_id=7)
+    inter.client, inter.guild = bot, None
+    await help_mod.Help.slash_help.callback(object(), inter, command=typed)
+    ((_args, kwargs),) = inter.sent
+    assert kwargs["ephemeral"] is True
+    assert kwargs["allowed_mentions"].to_dict() == {"parse": []}
+    texts = [c.content for c in kwargs["view"].walk_children() if hasattr(c, "content")]
+    assert texts[0] == expected
 
 
 async def test_the_home_arrow_works_and_the_page_is_translated(bot):
