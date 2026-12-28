@@ -40,6 +40,9 @@ class _FakeMember:
         self.top_role = _Rank(5)
         self.roles = []
 
+    def is_timed_out(self):
+        return False
+
     async def remove_roles(self, *roles, reason=None):
         raise AssertionError("remove_roles must not be called with no mute role")
 
@@ -59,6 +62,9 @@ class _FakeDBPool:
     async def fetchval(self, *args, **kwargs):
         return None  # no muterole row either
 
+    async def execute(self, *args, **kwargs):
+        return "DELETE 0"
+
 
 class _FakeBot:
     def __init__(self):
@@ -77,6 +83,6 @@ async def test_unmute_with_no_mute_role_sends_clear_message_no_exception(caplog)
 
     assert len(ctx.sends) == 1
     args, kwargs = ctx.sends[0]
-    assert "mute role" in args[0].lower()
+    assert "not muted" in args[0]
     # No log.exception ("Failed to unmute member") must have fired.
     assert not any(r.levelno >= logging.ERROR for r in caplog.records)

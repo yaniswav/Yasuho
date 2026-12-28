@@ -29,7 +29,7 @@ discord.py 2.7 with menus, buttons and forms.
   (pause / skip / volume / loop / shuffle / queue / add), per-user favourites and
   playlists, and idle auto-disconnect, via [sonolink](https://github.com/sonolink/sonolink)
   + a Lavalink v4 server (set it up with `./setup-lavalink.sh`).
-- **Moderation 🛡️** - kick / ban / mute (durable), `massban` for raid cleanup, a
+- **Moderation 🛡️** - kick / ban / mute (timed or durable), `massban` for raid cleanup, a
   numbered case system with warns, purge / clean, a hybrid AutoMod (anti-link /
   anti-invite / anti-spam, native + custom), an interactive mod-log panel, and a
   blacklist.

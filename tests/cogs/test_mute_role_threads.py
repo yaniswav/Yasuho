@@ -773,7 +773,7 @@ async def test_a_new_channel_is_muted_by_a_bot_without_tts(rule):
 # --- /mute says so when the role it just created does not silence everywhere --
 async def _first_mute(monkeypatch, pool, channels):
     """Run the real ``mute`` on a server with no mute role; what was sent."""
-    guild = _with_bot(_Guild(channels))
+    guild = _with_bot(_Guild(channels), discord.Permissions(manage_roles=True))
     guild.roles = []
     cases = []
     posted = []

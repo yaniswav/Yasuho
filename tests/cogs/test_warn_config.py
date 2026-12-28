@@ -74,6 +74,7 @@ class _FakeMember:
         self.mention = f"<@{member_id}>"
         self.fail = fail
         self.timeouts = []
+        self.timed_out_until = None
         self.dms = []
 
     async def timeout(self, delta, reason=None):
@@ -372,6 +373,16 @@ async def test_load_policy_malformed_falls_back_and_logs(fake_pool, caplog):
 # ---------------------------------------------------------------------------
 # cogs.moderation.modactions.apply_escalation_action
 # ---------------------------------------------------------------------------
+async def test_a_warning_never_shortens_a_moderators_mute(fake_pool):
+    member = _FakeMember()
+    member.timed_out_until = discord.utils.utcnow() + datetime.timedelta(days=7)
+    rule = {"threshold": 3, "action": "timeout", "duration": 600}
+    assert await modactions.apply_escalation_action(
+        _FakeBot(fake_pool), _FakeGuild(), member, rule
+    )
+    assert member.timeouts == []
+
+
 async def test_apply_timeout_calls_member_timeout(fake_pool):
     bot = _FakeBot(fake_pool)
     guild = _FakeGuild()

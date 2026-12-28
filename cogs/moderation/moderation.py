@@ -1,5 +1,8 @@
 import asyncio
+import datetime
 import logging
+import re
+import typing
 
 import discord
 from discord.ext import commands
@@ -23,6 +26,10 @@ log = logging.getLogger(__name__)
 
 # Discord's code for a member who is not connected to voice.
 NOT_IN_VOICE = 40032
+# The longest timeout Discord accepts.
+MAX_MUTE = datetime.timedelta(days=28)
+# "1.5h spam", "for 2 days": maybe a duration, which was not read as one.
+A_NUMBER_FIRST = re.compile(r"\W*(?:\w+\s+)?\d")
 
 # Seconds /newusers waits for a member chunk before giving up.
 NEWUSERS_CHUNK_TIMEOUT = 30
@@ -34,6 +41,27 @@ CASE_HISTORY_CAP = 250
 def trim_reason(reason):
     """Truncate a moderation reason to 100 characters, appending an ellipsis when clipped."""
     return reason if len(reason) <= 100 else f"{reason[:100]}..."
+
+
+class MuteTime:
+    """How long a mute lasts: "10m", "2 jours", "1h30", <t:...>.
+
+    ``seconds`` counts from now, not from the message: the form that completes a
+    command runs it again minutes later.
+    """
+
+    def __init__(self, argument):
+        self.typed = argument
+        found = duration_choices.leading_duration(argument)
+        if found and not found[1]:
+            self.seconds = found[0]
+        else:
+            until = ShortTime(argument).dt
+            self.seconds = (until - discord.utils.utcnow()).total_seconds()
+
+    @classmethod
+    async def convert(cls, ctx, argument):
+        return cls(argument)
 
 
 class VisibleVoiceChannel(discord.app_commands.Transformer, commands.Converter):
@@ -1109,13 +1137,20 @@ class Moderation(commands.Cog):
     @commands.hybrid_command()
     @commands.guild_only()
     @commands.has_permissions(manage_messages=True)
-    @commands.bot_has_permissions(manage_roles=True)
-    @discord.app_commands.describe(user="The member to mute.", reason="Why they're being muted.")
-    async def mute(self, ctx, user: discord.Member, *, reason: str = None):
-        """Mute a member."""
-
-        if reason is None:
-            reason = modactions.NO_REASON
+    @discord.app_commands.describe(
+        user="The member to mute.",
+        duration="How long, up to 28 days. Leave it empty for a mute without an end.",
+        reason="Why they're being muted.",
+    )
+    async def mute(
+        self,
+        ctx,
+        user: discord.Member,
+        duration: typing.Optional[MuteTime] = None,
+        *,
+        reason: str = None,
+    ):
+        """Mute a member, for a while or until you unmute them."""
 
         err = modchecks.reason_error(reason)
         if err:
@@ -1125,12 +1160,30 @@ class Moderation(commands.Cog):
         if err:
             return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
 
+        seconds = duration.seconds if duration else None
+        if ctx.interaction is None:
+            # On text the duration and the reason follow each other: "1d 12h spam",
+            # "2 jours spam". The slash command has an option for each.
+            typed = f"{duration.typed if duration else ''} {reason or ''}"
+            found = duration_choices.leading_duration(typed)
+            # "2 years of harassment" is a reason.
+            if found and (
+                duration or not found[1] or found[0] <= MAX_MUTE.total_seconds()
+            ):
+                seconds, reason = found
+        reason = reason or modactions.NO_REASON
+
         role_id = await self._get_mute_role_id(ctx.guild.id)
         mutedrole = (
             discord.utils.get(ctx.guild.roles, id=role_id)
             if role_id is not None
             else None
         )
+        if seconds is not None and mutedrole not in user.roles:
+            return await self._timed_mute(ctx, user, seconds, reason)
+        # Only here: a mute with a duration needs no role.
+        if not ctx.guild.me.guild_permissions.manage_roles:
+            raise commands.BotMissingPermissions(["manage_roles"])
         refused = 0
 
         try:
@@ -1172,6 +1225,10 @@ class Moderation(commands.Cog):
                     ),
                     timestamp=discord.utils.utcnow(),
                 )
+                if seconds is not None:
+                    embed.description += "\n" + _(
+                        "That mute has no end. To give it one, use `unmute` first."
+                    )
                 return await ctx.send(embed=embed)
 
             if mutedrole >= ctx.guild.me.top_role:
@@ -1184,7 +1241,7 @@ class Moderation(commands.Cog):
                 )
 
             await user.add_roles(
-                mutedrole, reason=f"""Muted By: {ctx.author} for: {reason} """
+                mutedrole, reason=trim_reason(f"Muted by {ctx.author}: {reason}")
             )
 
             query = (
@@ -1201,16 +1258,14 @@ class Moderation(commands.Cog):
                 "mute",
                 reason,
             )
-            # Read in the language of the moderator who typed it.
-            endless = duration_choices.starts_with_duration(reason)
             with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
                 embed = modactions.case_embed(num, "mute", user, ctx.author, reason)
-                if endless:
+                if A_NUMBER_FIRST.match(reason):
                     embed.add_field(
                         name=_("This mute has no end"),
                         value=_(
-                            "I read the duration as part of the reason. Use "
-                            "`unmute` when you want to stop it."
+                            "If you meant a duration, use `unmute`, then type it "
+                            "right after the member, like `10m`."
                         ),
                         inline=False,
                     )
@@ -1235,10 +1290,84 @@ class Moderation(commands.Cog):
         if refused:
             await ctx.send(_refused_channels_line(refused))
 
+    @mute.autocomplete("duration")
+    async def mute_duration_autocomplete(self, interaction, current):
+        await i18n.apply_interaction_locale(interaction)
+        return duration_choices.suggest(
+            current,
+            ((10, "m"), (1, "h"), (1, "d"), (7, "d"), (28, "d")),
+            low=duration_choices.MINUTE,
+            high=MAX_MUTE.total_seconds(),
+        )
+
+    async def _timed_mute(self, ctx, user, seconds, reason):
+        """Mute ``user`` for that long with Discord's own timeout.
+
+        Discord ends it by itself, even with the bot off, and keeps it on a member who
+        leaves and comes back: no role, no row, no timer.
+        """
+        err = None
+        if not duration_choices.MINUTE <= seconds <= MAX_MUTE.total_seconds():
+            err = _(
+                "A mute with an end lasts from 1 minute to 28 days. Leave the duration "
+                "out to mute until you use `unmute`."
+            )
+        elif user.guild_permissions.administrator:
+            err = _("Discord does not let anyone mute an admin for a while.")
+        if err:
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
+        if not ctx.guild.me.guild_permissions.moderate_members:
+            raise commands.BotMissingPermissions(["moderate_members"])
+
+        until = min(
+            discord.utils.utcnow() + datetime.timedelta(seconds=seconds),
+            # By Discord's clock, which refuses one second more.
+            ctx.message.created_at + MAX_MUTE,
+        )
+        before = user.timed_out_until if user.is_timed_out() else None
+        try:
+            await user.timeout(
+                until, reason=trim_reason(f"Muted by {ctx.author}: {reason}")
+            )
+        except discord.HTTPException as error:
+            log.exception("Failed to time out member")
+            return await self._action_failed(
+                ctx, error, _("This member is not in this server any more.")
+            )
+
+        try:
+            num = await modactions.create_case(
+                self.bot.db_pool,
+                ctx.guild.id,
+                user.id,
+                ctx.author.id,
+                "mute",
+                reason,
+                expires=until,
+            )
+        except Exception:
+            # The member is muted all the same: do not say that it failed.
+            log.exception("Failed to file a timed mute")
+            return await ctx.send(
+                _("{user} is muted until {time}, but I could not file the case.").format(
+                    user=user.mention, time=discord.utils.format_dt(until, "f")
+                )
+            )
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+            embed = modactions.case_embed(
+                num, "mute", user, ctx.author, reason, expires=until
+            )
+            if before:
+                embed.add_field(
+                    name=_("Replaces the mute until"),
+                    value=discord.utils.format_dt(before, "f"),
+                )
+        await ctx.send(embed=embed)
+        await self._post_modlog(ctx.guild, embed)
+
     @commands.hybrid_command()
     @commands.guild_only()
     @commands.has_permissions(manage_messages=True)
-    @commands.bot_has_permissions(manage_roles=True)
     @discord.app_commands.describe(user="The member to unmute.")
     async def unmute(self, ctx, user: discord.Member):
         """Unmute a member."""
@@ -1256,22 +1385,41 @@ class Moderation(commands.Cog):
             if role_id is not None
             else None
         )
-        if mutedrole is None:
-            return await ctx.send(
-                _(
-                    "This server has no mute role yet - I create one the first "
-                    "time you use `mute`."
-                ),
-                delete_after=modchecks.REFUSAL_SECONDS,
-            )
+        # A mute can be the role, a timeout, or both.
+        has_role = mutedrole is not None and mutedrole in user.roles
+        timed = user.is_timed_out()
+        refused = None
 
         try:
-            await user.remove_roles(mutedrole, reason=f"""Unmuted by {ctx.author}""")
+            if has_role:
+                try:
+                    await user.remove_roles(mutedrole, reason=f"Unmuted by {ctx.author}")
+                except discord.HTTPException as error:
+                    log.exception("Failed to remove the mute role")
+                    has_role, refused = False, error
+            if refused is None:
+                # Even without the role: this row gives it back on a rejoin.
+                await self.bot.db_pool.execute(
+                    "DELETE FROM mutedmembers WHERE mguild_id = $1 AND member_id = $2;",
+                    ctx.guild.id,
+                    user.id,
+                )
+            if timed:
+                try:
+                    await user.timeout(None, reason=f"Unmuted by {ctx.author}")
+                except discord.HTTPException as error:
+                    log.exception("Failed to end a timeout")
+                    timed, refused = False, error
 
-            query = (
-                """DELETE FROM mutedmembers WHERE mguild_id = $1 AND member_id = $2;"""
-            )
-            await self.bot.db_pool.execute(query, ctx.guild.id, user.id)
+            if not has_role and not timed:
+                if refused is None:
+                    return await ctx.send(
+                        _("This member is not muted."),
+                        delete_after=modchecks.REFUSAL_SECONDS,
+                    )
+                return await self._action_failed(
+                    ctx, refused, _("This member is not in this server any more.")
+                )
 
             num = await modactions.create_case(
                 self.bot.db_pool,
@@ -1285,6 +1433,18 @@ class Moderation(commands.Cog):
                 embed = modactions.case_embed(num, "unmute", user, ctx.author, None)
             await ctx.send(embed=embed)
             await self._post_modlog(ctx.guild, embed)
+            if refused is not None:
+                await ctx.send(
+                    _(
+                        "I removed the mute role, but Discord did not let me end the "
+                        "timeout: this member still can't talk."
+                    )
+                    if has_role
+                    else _(
+                        "I ended the timeout, but Discord did not let me remove the "
+                        "mute role: this member still can't talk."
+                    )
+                )
 
         except Exception:
             log.exception("Failed to unmute member")

@@ -62,3 +62,53 @@ def test_the_limits_of_the_command_are_respected():
 def test_nothing_the_command_refuses_is_offered(typed, locale):
     with i18n.locale(locale):
         assert _offered(typed, low=60, high=14 * 86400) == []
+
+
+@pytest.mark.parametrize(
+    "text, seconds, rest",
+    [
+        ("10m spam", 600, "spam"),
+        ("10m, spam", 600, "spam"),
+        ("10m", 600, ""),
+        ("1h30 spam", 5400, "spam"),
+        ("2h30m: Spam ici", 9000, "Spam ici"),
+        ("10 minutes, Spam", 600, "Spam"),
+        ("1 day.", 86400, ""),
+        ("2 jours de pause", 172800, "de pause"),
+        ("2 semanas por spam", 1209600, "por spam"),
+        ("2 \u03bc\u03ad\u03c1\u03b5\u03c2 spam", 172800, "spam"),
+        ("10\u5206\u30b9\u30d1\u30e0", 600, "\u30b9\u30d1\u30e0"),
+        ("3\u65e5\u9593\u30df\u30e5\u30fc\u30c8", 259200, "\u30df\u30e5\u30fc\u30c8"),
+        ("7 days ban", 604800, "ban"),
+        ("10m\nspam", 600, "spam"),
+        ("1 h 30 spam", 5400, "spam"),
+        ("1h 30 spam", 5400, "spam"),
+        ("1d 12h spam", 129600, "spam"),
+        ("1 hour 30 minutes spam", 5400, "spam"),
+        ("2 jours et 12 heures, spam", 216000, "spam"),
+        # A second duration that is not smaller belongs to the reason.
+        ("10m 2 days of spam", 600, "2 days of spam"),
+        ("1h 24/7 spam", 3600, "24/7 spam"),
+        ("2 hrs spam", 7200, "spam"),
+        ("1 wk x", 604800, "x"),
+        ("10 mn spam", 600, "spam"),
+        ("90 s spam", 90, "spam"),
+        ("2 sem x", 1209600, "x"),
+        ("10\u5206\u9593\u30df\u30e5\u30fc\u30c8", 600, "\u30df\u30e5\u30fc\u30c8"),
+    ],
+)
+def test_a_duration_in_front_of_a_reason_is_read(text, seconds, rest):
+    assert duration_choices.leading_duration(text) == (seconds, rest)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        None, "", "spam", "spam 10m", "2 he said", "3 mi amigo", "2 se pelean",
+        "3 d'affil\u00e9e", "2x spam", "1st offence", "24/7 spam", "3 warnings already", "10",
+        "24h/24 spam", "7j/7 spam", "3D porn", "2 day-old account", "1 h4x link", "2h-3h",
+        "1\u65e5\u4e2d\u30b9\u30d1\u30e0", "12\u65e5\u306e\u30b9\u30d1\u30e0", "3\u65e5\u524d\u304b\u3089", "1.5h spam",
+    ],
+)  # fmt: skip
+def test_a_reason_that_only_starts_with_a_number_is_left_alone(text):
+    assert duration_choices.leading_duration(text) is None

@@ -51,7 +51,9 @@ class _Guild:
     def __init__(self, guild_id, owner_id, bot_top_pos, roles, member):
         self.id = guild_id
         self.owner_id = owner_id
-        self.me = types.SimpleNamespace(top_role=_Role(0, bot_top_pos))
+        self.me = types.SimpleNamespace(
+            top_role=_Role(0, bot_top_pos), guild_permissions=discord.Permissions.all()
+        )
         self.roles = roles
         self._member = member
 
@@ -63,6 +65,7 @@ class _Ctx:
     def __init__(self, author, guild):
         self.author = author
         self.guild = guild
+        self.interaction = None
         self.sent = []
 
     async def send(self, *args, **kwargs):

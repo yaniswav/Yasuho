@@ -257,9 +257,12 @@ async def apply_escalation_action(bot, guild, member, rule):
     try:
         if action == warn_escalation.TIMEOUT:
             seconds = rule.get("duration") or warn_escalation.DEFAULT_TIMEOUT_SECONDS
-            await member.timeout(
-                datetime.timedelta(seconds=seconds), reason=reason
-            )
+            until = discord.utils.utcnow() + datetime.timedelta(seconds=seconds)
+            # Never cut short what a moderator gave with `mute`.
+            if member.timed_out_until is None or member.timed_out_until < until:
+                await member.timeout(
+                    datetime.timedelta(seconds=seconds), reason=reason
+                )
         elif action == warn_escalation.KICK:
             funnel_suppress(bot, guild.id, member.id, "remove")
             await guild.kick(member, reason=reason)

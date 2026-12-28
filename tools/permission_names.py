@@ -14,6 +14,7 @@ _NAMES = {
     "manage_messages": N_("Manage Messages"),
     "manage_roles": N_("Manage Roles"),
     "manage_threads": N_("Manage Threads"),
+    "moderate_members": N_("Timeout Members"),
     "move_members": N_("Move Members"),
     "read_message_history": N_("Read Message History"),
     "send_messages": N_("Send Messages"),

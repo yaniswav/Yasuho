@@ -1040,12 +1040,12 @@ ACCEPTED = {
         "one member.move_to(None)", 1,
     ),
     "cogs.moderation.moderation:Moderation.mute": (
-        "one member.add_roles; the expensive first-use branch (create the role, "
+        "one member.timeout, or one member.add_roles; the expensive first-use branch (create the role, "
         "then walk every channel) defers BEFORE it starts",
         1,
     ),
     "cogs.moderation.moderation:Moderation.unmute": (
-        "one member.remove_roles", 1,
+        "one member.remove_roles and one member.timeout at most", 1,
     ),
     "cogs.moderation.moderation:Moderation.moverole": (
         "one role.edit", 1,

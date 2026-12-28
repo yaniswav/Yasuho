@@ -67,39 +67,90 @@ def _seconds(typed: str):
         return None
 
 
-# Units a reason may name besides the ones suggested here.
-_ALSO = frozenset(
-    "m h d w j min mins sec secs second seconds seconde secondes segundo segundos "
-    "month months mois mes meses year years an ans ano anos μερα μερεσ".split()
-)
+# Units a member may type besides the ones suggested here, as ShortTime reads them.
+_ALSO = {
+    word: unit
+    for unit, words in {
+        "s": "s sec secs second seconds seconde secondes segundo segundos",
+        "m": "m mn min mins",
+        "h": "h hr hrs",
+        "d": "d j μερα μερεσ",
+        "w": "w wk wks sem",
+        "mo": "mo month months mois mes meses",
+        "y": "y year years an ans ano anos",
+    }.items()
+    for word in words.split()
+}
+_LARGEST_FIRST = ("y", "mo", "w", "d", "h", "m", "s")
+# Japanese writes the next word right after the unit; the longest unit goes first.
+_UNSPACED = {
+    "週間": "w", "時間": "h", "日間": "d", "分間": "m", "秒間": "s",
+    "週": "w", "日": "d", "分": "m", "秒": "s",
+}  # fmt: skip
+# "3 days ago", "all day", "on the 12th"...: a moment, not a duration.
+_A_MOMENT = tuple("中前後のに目")
+_CLOSING = ".,:;!)、。，！：）"
+_PART = re.compile(r"(\d{1,4})\s*([^\W\d_]+)")
+_NEXT = re.compile(r"\s*,?\s*(?:(?:and|et|y|και)\s+)?(?=\d)")
+# "1h30": the minutes go without a unit.
+_BARE_MINUTES = re.compile(r"([0-5]\d)(?=$|[\s.,:;!)])")
 
 
 @functools.cache
-def _every_word():
-    """``(words of all the languages, those written with no space after them)``."""
-    words = {code: set() for code in i18n.LOCALES}
-    for code in words:
+def _every_word() -> dict[str, str]:
+    """The units by name, in all the languages: a reason is typed in any of them."""
+    words = dict(_ALSO)
+    for code in i18n.LOCALES:
         with i18n.locale(code):
-            for unit in _UNITS:
-                words[code] |= _words(unit)
-    return _ALSO.union(*words.values()), tuple(words.get("ja", ()) - words["en"])
+            words |= {word: unit for unit in _UNITS for word in _words(unit)}
+    return words
 
 
-def starts_with_duration(text) -> bool:
-    """True when ``text`` starts like a duration: "10m spam", "2 jours de pause".
+def _unit(word, after):
+    """``(unit, length of its name)`` when ``word`` is one, or starts with one."""
+    # "3D" is not three days.
+    known = None if word == "D" else _every_word().get(fold(word))
+    if known:
+        # Not "24h/24", "2 day-old", "3 d'affilee".
+        whole = not after or after.isspace() or after.isdecimal() or after in _CLOSING
+        return (known, len(word)) if whole else None
+    for name, unit in _UNSPACED.items():
+        if word.startswith(name):
+            moment = word.startswith(_A_MOMENT, len(name))
+            return None if moment else (unit, len(name))
+    return None
 
-    Whole words only, of any language: nobody asked "3 mi amigo" to be minutes.
+
+def leading_duration(text):
+    """``(seconds, the text after it)`` when ``text`` starts with a duration, or None.
+
+    "10m spam", "2 jours de pause", "1d 12h", "1h30, spam". Whole words only: nobody
+    asked "3 mi amigo" to be minutes.
     """
-    typed = fold(text or "").strip()
-    number = _NUMBER.fullmatch(typed)
-    if number is None:
-        return False
-    first = typed.split()[0].rstrip(".,:;!)")
-    if ShortTime.compiled.fullmatch(first) or re.fullmatch(r"\d{1,2}h\d{1,2}", first):
-        return True
-    word, after = re.match(r"([^\W\d_]*)(.?)", number[2], re.DOTALL).groups()
-    known, unspaced = _every_word()
-    return (word in known and after != "'") or word.startswith(unspaced)
+    text = (text or "").strip()
+    parts, end = [], 0
+    while gap := _NEXT.match(text, end):
+        start = gap.end()
+        part = _PART.match(text, start)
+        unit = part and _unit(part[2], text[part.end() : part.end() + 1])
+        if unit and (
+            not parts
+            or _LARGEST_FIRST.index(unit[0]) > _LARGEST_FIRST.index(parts[-1][1])
+        ):
+            parts.append((int(part[1]), unit[0]))
+            end = part.start(2) + unit[1]
+            continue
+        minutes = parts and parts[-1][1] == "h" and _BARE_MINUTES.match(text, start)
+        if minutes:
+            parts.append((int(minutes[1]), "m"))
+            end = minutes.end()
+        elif not parts or start == end:
+            return None  # "3 warnings", "1h4x"
+        break
+    seconds = _seconds("".join(f"{count}{unit}" for count, unit in parts))
+    if seconds is None:
+        return None
+    return seconds, text[end:].lstrip(f" \n-{_CLOSING}")
 
 
 def suggest(current, presets, *, low=1, high=None, label=in_words):
