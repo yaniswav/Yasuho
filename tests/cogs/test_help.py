@@ -40,8 +40,8 @@ class _Cmd:
 def test_category_lines_single_group():
     groups = [("Moderation", [_Cmd("ban", "Ban a member"), _Cmd("kick", "Kick")])]
     lines = _category_lines(groups, "!")
+    # A lone heading would repeat the title of the page.
     assert lines == [
-        "**Moderation**",
         "`!ban` - Ban a member",
         "`!kick` - Kick",
     ]
@@ -49,26 +49,27 @@ def test_category_lines_single_group():
 
 def test_category_lines_blank_spacer_between_groups():
     groups = [
+        ("Warns", [_Cmd("warn", "Warn")]),
         ("Moderation", [_Cmd("ban", "Ban")]),
-        ("Music", [_Cmd("play", "Play")]),
+        ("TempRole", [_Cmd("addrole", "Add")]),
     ]
     lines = _category_lines(groups, "?")
     # A blank spacer line separates the second group's header from the first.
+    # Cogs that share a heading are listed together.
     assert lines == [
-        "**Moderation**",
-        "`?ban` - Ban",
+        "**Warnings**",
+        "`?warn` - Warn",
         "",
-        "**Music**",
-        "`?play` - Play",
+        "**Members and messages**",
+        "`?addrole` - Add",
+        "`?ban` - Ban",
     ]
 
 
 def test_category_lines_missing_doc_falls_back():
     lines = _category_lines([("Fun", [_Cmd("roll", "")])], "!")
     # Empty short_doc uses the reused "No description provided." msgid.
-    assert lines[0] == "**Fun**"
-    assert lines[1].startswith("`!roll` - ")
-    assert lines[1].endswith("No description provided.")
+    assert lines == ["`!roll` - No description provided."]
 
 
 # ---------------------------------------------------------------------------
@@ -153,12 +154,11 @@ def test_cv2_budget_leaves_headroom_under_ceiling():
 
 
 def test_interactive_views_are_gated_layout_views():
-    # The navigable menu and the group toggle carry interactive components, so
-    # they are the author-gated CV2 base; the one-shot card is a plain LayoutView.
+    # The navigable menu carries interactive components, so it is the author-gated
+    # CV2 base; the one-shot card is a plain LayoutView.
     from tools.views import AuthorLayoutView
 
     assert issubclass(help_mod.HelpView, AuthorLayoutView)
-    assert issubclass(help_mod.GroupHelpView, AuthorLayoutView)
     assert issubclass(help_mod._HelpCard, discord.ui.LayoutView)
     assert not issubclass(help_mod._HelpCard, AuthorLayoutView)
 

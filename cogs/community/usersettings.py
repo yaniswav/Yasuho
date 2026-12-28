@@ -105,16 +105,9 @@ PREFS = [
         ),
         default=True,
     ),
-    Preference(
-        key="help_expand",
-        label=N_("Expanded help"),
-        emoji="📖",
-        description=N_("Show every subcommand inline when you browse help."),
-        default=False,
-    ),
     # Seeds a new music session's autoplay mode. The key MUST match
     # cogs/music/music.py's AUTOPLAY_PREF_KEY; the music cog reads it (by literal,
-    # like leveling/help read their keys) when a session starts, and only then -
+    # like leveling reads its keys) when a session starts, and only then -
     # changing it here never flips a session that is already playing.
     #
     # This is the ONE preference whose stored value is a TRI-STATE downstream:
@@ -161,9 +154,7 @@ PREFS = [
         ),
         default=True,
     ),
-    # The 7th and LAST slot MAX_PREFS has room for (see MAX_PREFS' arithmetic
-    # above) - an 8th toggle needs pagination, not a raised cap. The key MUST
-    # match cogs/community/votes.VOTE_REMINDER_PREF_KEY; votes.py reads it (by
+    # The key MUST match cogs/community/votes.VOTE_REMINDER_PREF_KEY; votes.py reads it (by
     # literal, like every other preference here) after a real vote, and again
     # at the reminder's fire time. Default OFF: the additive rule says a
     # member who never opts in gets zero DMs about voting again, ever.

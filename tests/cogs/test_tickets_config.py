@@ -16,7 +16,7 @@ test and the blob is seeded directly into it rather than faked per query.
 import pytest
 
 from cogs.config.tickets import guild_config, preflight
-from tools import settings
+from tools import permission_names, settings
 
 GUILD_ID = 5150
 
@@ -273,10 +273,10 @@ def test_opening_a_ticket_does_not_require_the_panel_only_permissions():
 
 
 def test_every_required_permission_has_a_human_label():
-    assert set(preflight.SETUP_PERMISSIONS) <= set(preflight._LABELS)
+    assert set(preflight.SETUP_PERMISSIONS) <= set(permission_names._NAMES)
 
 
-def test_describe_renders_labels_and_falls_back_to_the_raw_name():
+def test_describe_renders_labels_and_falls_back_to_plain_words():
     assert preflight.describe(["manage_threads"]) == "Manage Threads"
-    assert preflight.describe(["not_a_permission"]) == "not_a_permission"
+    assert preflight.describe(["not_a_permission"]) == "Not A Permission"
     assert preflight.describe([]) == ""

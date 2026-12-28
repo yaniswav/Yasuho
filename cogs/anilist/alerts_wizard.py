@@ -38,8 +38,8 @@ from .breaker import breaker_for
 from .feed_delivery import _FetchError, _RateLimited, _throttle_for
 from .queries import AIRING_NOW_QUERY
 from .replies import NO_PINGS
-from tools import i18n, interactions
-from tools.i18n import N_, _, ngettext
+from tools import i18n, interactions, permission_names
+from tools.i18n import _, ngettext
 from tools.views import AuthorLayoutView
 
 log = logging.getLogger(__name__)
@@ -55,13 +55,8 @@ FAIL_TTL = 60.0
 # A Discord select shows at most 25 options.
 MAX_OPTIONS = 25
 
-# What the feed needs in the target channel to post its cards, as
-# (discord permission name, label msgid).
-_REQUIRED_PERMISSIONS = (
-    ("view_channel", N_("View Channel")),
-    ("send_messages", N_("Send Messages")),
-    ("embed_links", N_("Embed Links")),
-)
+# What the feed needs in the target channel to post its cards.
+_REQUIRED_PERMISSIONS = ("view_channel", "send_messages", "embed_links")
 
 _CHANNEL_TYPES = (discord.ChannelType.text, discord.ChannelType.news)
 
@@ -171,7 +166,11 @@ def missing_bot_permissions(channel, me):
     """Labels of the permissions Yasuho lacks in ``channel`` (empty when fine)."""
 
     perms = channel.permissions_for(me)
-    return [_(label) for name, label in _REQUIRED_PERMISSIONS if not getattr(perms, name)]
+    return [
+        permission_names.name(each)
+        for each in _REQUIRED_PERMISSIONS
+        if not getattr(perms, each)
+    ]
 
 
 async def tracked_titles(cog, guild_id, channel_id):

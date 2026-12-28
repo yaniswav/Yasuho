@@ -85,7 +85,7 @@ class Blacklist(commands.Cog):
             log.warning("Failed to DM blacklisted user %s", user.id, exc_info=True)
         return None
 
-    @commands.hybrid_group(name="blacklist", aliases=["bl"])
+    @commands.hybrid_group(name="blacklist", aliases=["bl"], hidden=True)
     async def blacklist(self, ctx):
         """Manage the bot-wide blacklist: add, remove, list."""
 

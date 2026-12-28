@@ -18,16 +18,15 @@ whether the configured support ROLE can reach the threads it will be pinged in
 (:data:`SUPPORT_ROLE_PERMISSIONS`). That one only warns.
 
 Returning ATTRIBUTE NAMES rather than prose keeps this module pure and
-testable with a plain permissions stand-in; the human labels are marked with
-``N_`` here and translated at use through :func:`describe`, the standard
-module-constant-then-translate-at-use pattern (see tools.i18n.mark).
+testable with a plain permissions stand-in; :func:`describe` turns them into the
+translated names of :mod:`tools.permission_names`.
 
 Typography rule: ASCII '-' and '...' only.
 """
 
 from __future__ import annotations
 
-from tools.i18n import N_, _
+from tools import permission_names
 
 # Needed to put the panel itself in the channel.
 PANEL_PERMISSIONS = ("view_channel", "send_messages", "embed_links")
@@ -65,20 +64,6 @@ OPEN_PERMISSIONS = ("view_channel",) + THREAD_PERMISSIONS
 # and refusing setup over it would block a working configuration.
 SUPPORT_ROLE_PERMISSIONS = ("view_channel", "manage_threads")
 
-# Human labels, in English, translated at render time. Keyed by the exact
-# ``discord.Permissions`` attribute name so a typo in a list above surfaces as a
-# missing key rather than as a silently unchecked permission (see
-# :func:`describe`, which falls back to the raw name and is guarded by a test).
-_LABELS = {
-    "view_channel": N_("View Channel"),
-    "send_messages": N_("Send Messages"),
-    "embed_links": N_("Embed Links"),
-    "create_private_threads": N_("Create Private Threads"),
-    "send_messages_in_threads": N_("Send Messages in Threads"),
-    "manage_threads": N_("Manage Threads"),
-    "read_message_history": N_("Read Message History"),
-}
-
 
 def missing_permissions(permissions, required=SETUP_PERMISSIONS):
     """Names in ``required`` that ``permissions`` does not grant, in order.
@@ -94,19 +79,5 @@ def missing_permissions(permissions, required=SETUP_PERMISSIONS):
 
 
 def describe(names):
-    """Render permission attribute names as a translated, comma-joined list.
-
-    Falls back to the raw attribute name for anything unlabelled, so a list that
-    grows a permission without a label degrades to a slightly uglier - but still
-    correct and actionable - message instead of raising in front of a user.
-
-    The label is bound to a LOCAL before ``_()`` sees it: pybabel's extractor
-    reads ``_(...)`` calls literally, and a subscript expression inside one is
-    the shape that makes it complain (the same reason help.py translates its
-    ``N_`` category blurbs through a plain variable).
-    """
-    parts = []
-    for name in names:
-        label = _LABELS.get(name)
-        parts.append(_(label) if label else name)
-    return ", ".join(parts)
+    """Render permission attribute names as a translated, comma-joined list."""
+    return permission_names.listed(names)

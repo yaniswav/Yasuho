@@ -92,12 +92,14 @@ async def test_a_help_card_answers_a_slash_command_privately():
     command.context = ctx
     view = discord.ui.LayoutView()
     assert await command._send(view=view) == "sent-message"
-    assert ctx.sends == [((), {"view": view, "ephemeral": True})]
+    ((_args, kwargs),) = ctx.sends
+    assert kwargs["view"] is view and kwargs["ephemeral"] is True
     assert channel.sends == []
 
     ctx.interaction = None
     await command._send(view=view)
-    assert channel.sends == [((), {"view": view})]
+    ((_args, kwargs),) = channel.sends
+    assert kwargs["view"] is view and "ephemeral" not in kwargs
 
 
 @pytest.mark.parametrize(

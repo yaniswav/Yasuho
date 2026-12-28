@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 17:20+0000\n"
+"POT-Creation-Date: 2026-12-28 17:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -273,64 +273,45 @@ msgstr "Aucun rôle de notification n'est défini. Utilise `/anilist pingrole se
 msgid "(archived)"
 msgstr "(archivé)"
 
-#: cogs/anilist/alerts_wizard.py:61 cogs/community/serverstats/digest.py:120
-#: cogs/config/tickets/preflight.py:73
-#: tests/cogs/test_anilist_alerts_wizard.py:322
-msgid "View Channel"
-msgstr "Voir le salon"
-
-#: cogs/anilist/alerts_wizard.py:62 cogs/community/serverstats/digest.py:121
-#: cogs/config/tickets/preflight.py:74
-#: tests/cogs/test_anilist_alerts_wizard.py:321
-msgid "Send Messages"
-msgstr "Envoyer des messages"
-
-#: cogs/anilist/alerts_wizard.py:63 cogs/community/serverstats/digest.py:122
-#: cogs/config/tickets/preflight.py:75
-#: tests/cogs/test_anilist_alerts_wizard.py:321
-#: tests/cogs/test_anilist_alerts_wizard.py:392
-msgid "Embed Links"
-msgstr "Intégrer des liens"
-
-#: cogs/anilist/alerts_wizard.py:273
+#: cogs/anilist/alerts_wizard.py:272
 msgid "Pick the channel for the alerts..."
 msgstr "Choisis le salon des alertes..."
 
-#: cogs/anilist/alerts_wizard.py:295
+#: cogs/anilist/alerts_wizard.py:294
 #: tests/cogs/test_anilist_alerts_wizard.py:88
 #: tests/cogs/test_anilist_alerts_wizard.py:448
 #: tests/cogs/test_anilist_alerts_wizard.py:449
 msgid "Already tracked here"
 msgstr "Déjà suivi ici"
 
-#: cogs/anilist/alerts_wizard.py:297
+#: cogs/anilist/alerts_wizard.py:296
 msgid "Archived: over this server's titles limit"
 msgstr "Archivé : limite de titres du serveur dépassée"
 
-#: cogs/anilist/alerts_wizard.py:311
+#: cogs/anilist/alerts_wizard.py:310
 msgid "Pick the anime you follow..."
 msgstr "Choisis les animes que tu suis..."
 
-#: cogs/anilist/alerts_wizard.py:329
+#: cogs/anilist/alerts_wizard.py:328
 msgid "Create alerts"
 msgstr "Créer les alertes"
 
-#: cogs/anilist/alerts_wizard.py:373 cogs/config/settings.py:99
+#: cogs/anilist/alerts_wizard.py:372 cogs/config/settings.py:99
 msgid "Anime alerts"
 msgstr "Alertes anime"
 
-#: cogs/anilist/alerts_wizard.py:375
+#: cogs/anilist/alerts_wizard.py:374
 msgid "Pick a channel and the shows you follow. Yasuho posts every new episode of them there."
 msgstr "Choisis un salon et les séries que tu suis. Yasuho y publiera chaque nouvel épisode."
 
-#: cogs/anilist/alerts_wizard.py:389
+#: cogs/anilist/alerts_wizard.py:388
 #, python-brace-format
 msgid "{count} title is already tracked in this channel."
 msgid_plural "{count} titles are already tracked in this channel."
 msgstr[0] "{count} titre est déjà suivi dans ce salon."
 msgstr[1] "{count} titres sont déjà suivis dans ce salon."
 
-#: cogs/anilist/alerts_wizard.py:397 cogs/anilist/feed_views.py:429
+#: cogs/anilist/alerts_wizard.py:396 cogs/anilist/feed_views.py:429
 #: cogs/anilist/feed_views.py:707 cogs/anilist/feed_views.py:1006
 #: cogs/anilist/feed_views.py:1404 cogs/anilist/feed_views.py:1498
 #: cogs/anilist/hub.py:333 cogs/config/buttonroles.py:571
@@ -338,80 +319,80 @@ msgstr[1] "{count} titres sont déjà suivis dans ce salon."
 msgid "Only you can use these controls."
 msgstr "Toi seul peux utiliser ces commandes."
 
-#: cogs/anilist/alerts_wizard.py:406
+#: cogs/anilist/alerts_wizard.py:405
 msgid "Anime alerts are ready"
 msgstr "Les alertes anime sont prêtes"
 
-#: cogs/anilist/alerts_wizard.py:406
+#: cogs/anilist/alerts_wizard.py:405
 msgid "Anime alerts were not set up"
 msgstr "Les alertes anime n'ont pas été configurées"
 
-#: cogs/anilist/alerts_wizard.py:409
+#: cogs/anilist/alerts_wizard.py:408
 #, python-brace-format
 msgid "Created the AniList feed in {channel}."
 msgstr "Le flux AniList a été créé dans {channel}."
 
-#: cogs/anilist/alerts_wizard.py:411
+#: cogs/anilist/alerts_wizard.py:410
 #, python-brace-format
 msgid "Turned the AniList feed in {channel} back on."
 msgstr "Le flux AniList dans {channel} a été réactivé."
 
-#: cogs/anilist/alerts_wizard.py:415
+#: cogs/anilist/alerts_wizard.py:414
 #, python-brace-format
 msgid "{count} title is now tracked."
 msgid_plural "{count} titles are now tracked."
 msgstr[0] "{count} titre est désormais suivi."
 msgstr[1] "{count} titres sont désormais suivis."
 
-#: cogs/anilist/alerts_wizard.py:423
+#: cogs/anilist/alerts_wizard.py:422
 #, python-brace-format
 msgid "{count} title was already tracked."
 msgid_plural "{count} titles were already tracked."
 msgstr[0] "{count} titre était déjà suivi."
 msgstr[1] "{count} titres étaient déjà suivis."
 
-#: cogs/anilist/alerts_wizard.py:431
+#: cogs/anilist/alerts_wizard.py:430
 #, python-brace-format
 msgid "{count} title was skipped:"
 msgid_plural "{count} titles were skipped:"
 msgstr[0] "{count} titre a été ignoré :"
 msgstr[1] "{count} titres ont été ignorés :"
 
-#: cogs/anilist/alerts_wizard.py:440
+#: cogs/anilist/alerts_wizard.py:439
 #, python-brace-format
 msgid "New episodes of these titles will be posted in {channel}."
 msgstr "Les nouveaux épisodes de ces titres seront publiés dans {channel}."
 
-#: cogs/anilist/alerts_wizard.py:447
+#: cogs/anilist/alerts_wizard.py:446
 msgid "Want to follow AniList users too? Use `/anilistfeed follow`. Manage the tracked titles from `/anilistfeed panel`."
 msgstr "Tu veux aussi suivre des utilisateurs AniList ? Utilise `/anilistfeed follow`. Gère les titres suivis depuis `/anilistfeed panel`."
 
-#: cogs/anilist/alerts_wizard.py:488 cogs/config/config_transfer.py:944
+#: cogs/anilist/alerts_wizard.py:487 cogs/config/config_transfer.py:944
 msgid "You need the Manage Server permission to do that."
 msgstr "Il te faut la permission Gérer le serveur pour faire ça."
 
-#: cogs/anilist/alerts_wizard.py:492
+#: cogs/anilist/alerts_wizard.py:491
 msgid "I can't see that channel any more - pick another one."
 msgstr "Je ne peux plus voir ce salon : choisis-en un autre."
 
-#: cogs/anilist/alerts_wizard.py:498
+#: cogs/anilist/alerts_wizard.py:497
 msgid "That channel can't host alerts: pick a text or announcement channel you can see."
 msgstr "Ce salon ne peut pas accueillir d'alertes : choisis un salon textuel ou d'annonces que tu vois."
 
-#: cogs/anilist/alerts_wizard.py:505
+#: cogs/anilist/alerts_wizard.py:504
 #, python-brace-format
 msgid "I'm missing permissions in {channel}: {permissions}. Grant them and press Create again."
 msgstr "Il me manque des permissions dans {channel} : {permissions}. Accorde-les puis clique de nouveau sur Créer."
 
-#: cogs/anilist/alerts_wizard.py:546
+#: cogs/anilist/alerts_wizard.py:545
 msgid "You need the Manage Server permission to set up anime alerts."
 msgstr "Il te faut la permission Gérer le serveur pour configurer les alertes anime."
 
-#: cogs/anilist/alerts_wizard.py:550
+#: cogs/anilist/alerts_wizard.py:549
 msgid "AniList isn't answering right now. Try again in a few minutes."
 msgstr "AniList ne répond pas pour le moment. Réessaie dans quelques minutes."
 
-#: cogs/anilist/alerts_wizard.py:573
+#: cogs/anilist/alerts_wizard.py:572
 msgid "Anime alerts are unavailable here right now."
 msgstr "Les alertes anime sont indisponibles ici pour le moment."
 
@@ -638,8 +619,8 @@ msgstr "Manga"
 msgid "Pick an entry..."
 msgstr "Choisis une entrée..."
 
-#: cogs/anilist/collection.py:223 cogs/system/arg_completion.py:567
-#: cogs/system/arg_completion.py:733
+#: cogs/anilist/collection.py:223 cogs/system/arg_completion.py:574
+#: cogs/system/arg_completion.py:740
 msgid "Complete"
 msgstr "Terminer"
 
@@ -652,7 +633,7 @@ msgid "Edit"
 msgstr "Modifier"
 
 #: cogs/anilist/collection.py:382 cogs/anilist/feed_views.py:1325
-#: cogs/anilist/hub.py:285 cogs/community/usersettings.py:481
+#: cogs/anilist/hub.py:285 cogs/community/usersettings.py:472
 #: cogs/config/rooms_config.py:492 tools/views.py:80
 msgid "This panel isn't for you."
 msgstr "Ce panneau n'est pas pour toi."
@@ -1473,12 +1454,12 @@ msgstr "Supprimer"
 #: cogs/anilist/feed_views.py:1082 cogs/anilist/feed_views.py:1110
 #: cogs/community/leveling/level_admin.py:68
 #: cogs/community/leveling/level_admin.py:176 cogs/community/profile/cog.py:247
-#: cogs/community/profile/cog.py:293 cogs/community/usersettings.py:246
-#: cogs/community/usersettings.py:333 cogs/community/usersettings.py:361
-#: cogs/community/usersettings.py:396 cogs/config/buttonroles.py:423
+#: cogs/community/profile/cog.py:293 cogs/community/usersettings.py:237
+#: cogs/community/usersettings.py:324 cogs/community/usersettings.py:352
+#: cogs/community/usersettings.py:387 cogs/config/buttonroles.py:423
 #: cogs/config/config_transfer.py:928 cogs/config/config_transfer.py:956
 #: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:132
-#: cogs/music/playlists_shared.py:436 cogs/system/arg_completion.py:569
+#: cogs/music/playlists_shared.py:436 cogs/system/arg_completion.py:576
 #: tests/test_component_labels.py:164
 msgid "Cancel"
 msgstr "Annuler"
@@ -1497,7 +1478,7 @@ msgid "Feed deleted."
 msgstr "Flux supprimé."
 
 #: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1290
-#: cogs/moderation/moderation.py:1363 cogs/system/arg_completion.py:1000
+#: cogs/moderation/moderation.py:1363 cogs/system/arg_completion.py:1007
 msgid "Cancelled."
 msgstr "Annulé."
 
@@ -1794,7 +1775,7 @@ msgstr "Impossible d'ouvrir le formulaire de code."
 #: cogs/anilist/lookup.py:39 cogs/config/settings.py:62
 #: cogs/config/settings.py:194 cogs/config/settings.py:203
 #: cogs/config/settings.py:217 cogs/config/settings.py:225
-#: cogs/system/help.py:573 cogs/utility/info.py:36 cogs/utility/info.py:148
+#: cogs/system/help.py:622 cogs/utility/info.py:36 cogs/utility/info.py:148
 #: cogs/utility/meta.py:142
 msgid "Unknown"
 msgstr "Inconnu"
@@ -2543,146 +2524,138 @@ msgstr "Ping de level-up"
 msgid "Ping you by mention in level-up announcements. Turn off to be named without a ping."
 msgstr "Te mentionne dans les annonces de level-up. Désactive pour être nommé sans ping."
 
-#: cogs/community/usersettings.py:110
-msgid "Expanded help"
-msgstr "Aide détaillée"
-
-#: cogs/community/usersettings.py:112
-msgid "Show every subcommand inline when you browse help."
-msgstr "Affiche chaque sous-commande directement quand tu parcours l'aide."
-
-#: cogs/community/usersettings.py:132
+#: cogs/community/usersettings.py:125
 msgid "Music autoplay"
 msgstr "Lecture automatique de la musique"
 
-#: cogs/community/usersettings.py:135
+#: cogs/community/usersettings.py:128
 msgid "Keep playing recommended tracks when your music queue runs out. Servers can set their own default, which applies until you pick here."
 msgstr "Continue de jouer des titres recommandés quand ta file musicale est vide. Les serveurs peuvent définir leur propre défaut, qui s'applique tant que tu n'as pas choisi ici."
 
-#: cogs/community/usersettings.py:147
+#: cogs/community/usersettings.py:140
 msgid "Play search picker"
 msgstr "Sélecteur de recherche sur play"
 
-#: cogs/community/usersettings.py:150
+#: cogs/community/usersettings.py:143
 msgid "On /play, choose from the top matches instead of instantly queuing the first."
 msgstr "Sur /play, choisis parmi les meilleurs résultats au lieu de lancer directement le premier."
 
-#: cogs/community/usersettings.py:157
+#: cogs/community/usersettings.py:150
 msgid "Avatar history tracking"
 msgstr "Suivi de l'historique des avatars"
 
-#: cogs/community/usersettings.py:160
+#: cogs/community/usersettings.py:153
 msgid "Let Yasuho save future avatar and banner changes for public history."
 msgstr "Laisse Yasuho enregistrer les futurs changements d'avatar et de bannière pour l'historique public."
 
-#: cogs/community/usersettings.py:172
+#: cogs/community/usersettings.py:163
 msgid "Vote-again reminder"
 msgstr "Rappel de vote"
 
-#: cogs/community/usersettings.py:175
+#: cogs/community/usersettings.py:166
 msgid "DM you once you can vote for Yasuho again (about 12h after your last vote)."
 msgstr "T'envoie un MP quand tu peux revoter pour Yasuho (environ 12 h après ton dernier vote)."
 
-#: cogs/community/usersettings.py:190
+#: cogs/community/usersettings.py:181
 msgid "Chapter alert language"
 msgstr "Langue des alertes de chapitres"
 
-#: cogs/community/usersettings.py:193
+#: cogs/community/usersettings.py:184
 msgid "Which translation your new-chapter DMs link to, when it is out. Server posts follow the server language."
 msgstr "La traduction vers laquelle pointent tes MP de nouveaux chapitres, une fois le chapitre sorti. Les publications du serveur suivent la langue du serveur."
 
-#: cogs/community/usersettings.py:198
+#: cogs/community/usersettings.py:189
 msgid "Pick a chapter language..."
 msgstr "Choisis une langue de chapitre..."
 
-#: cogs/community/usersettings.py:245 cogs/community/usersettings.py:248
+#: cogs/community/usersettings.py:236 cogs/community/usersettings.py:239
 msgid "Delete my profile"
 msgstr "Supprimer mon profil"
 
-#: cogs/community/usersettings.py:292
+#: cogs/community/usersettings.py:283
 msgid "Your profile is gone: fields, gaming IDs and every visibility choice."
 msgstr "Ton profil a disparu : champs, identifiants de jeu et tous les choix de visibilité."
 
-#: cogs/community/usersettings.py:296
+#: cogs/community/usersettings.py:287
 msgid "Your scheduled announcements and their pending deliveries are gone."
 msgstr "Tes annonces programmées et leurs envois en attente sont effacés."
 
-#: cogs/community/usersettings.py:298
+#: cogs/community/usersettings.py:289
 msgid "Your suggestions and votes are gone, and I removed what I could of the posted messages."
 msgstr "Tes suggestions et tes votes ont disparu, et j'ai retiré ce que j'ai pu des messages publiés."
 
-#: cogs/community/usersettings.py:300
+#: cogs/community/usersettings.py:291
 msgid "Your shared birthdays are gone, in every server."
 msgstr "Tes anniversaires partagés ont disparu, sur tous les serveurs."
 
-#: cogs/community/usersettings.py:302
+#: cogs/community/usersettings.py:293
 msgid "Your temporary-role records are gone."
 msgstr "Tes enregistrements de rôles temporaires ont disparu."
 
-#: cogs/community/usersettings.py:304
+#: cogs/community/usersettings.py:295
 msgid "Your remembered voice room settings are gone."
 msgstr "Tes réglages de salon vocal mémorisés ont disparu."
 
-#: cogs/community/usersettings.py:306
+#: cogs/community/usersettings.py:297
 msgid "Your ticket ratings and comments are gone."
 msgstr "Tes évaluations et commentaires sur les tickets ont été supprimés."
 
-#: cogs/community/usersettings.py:308
+#: cogs/community/usersettings.py:299
 msgid "Your top.gg vote record is gone too."
 msgstr "Ton historique de votes top.gg est effacé aussi."
 
-#: cogs/community/usersettings.py:310
+#: cogs/community/usersettings.py:301
 msgid "So is your personal rank card."
 msgstr "Ta carte de rang personnelle aussi."
 
-#: cogs/community/usersettings.py:313
+#: cogs/community/usersettings.py:304
 msgid "Your AniList link is gone as well, and your episode and chapter alert opt-ins with it."
 msgstr "Ton lien AniList est effacé lui aussi, et avec lui tes inscriptions aux alertes d'épisodes et de chapitres."
 
-#: cogs/community/usersettings.py:318
+#: cogs/community/usersettings.py:309
 msgid "Your Pack Confort purchase record is gone from our database too (it comes back automatically if you still hold that purchase), and so is the note of your last premium offer reminder."
 msgstr "Ton achat Pack Confort enregistré a aussi été supprimé de notre base (il revient automatiquement si tu possèdes toujours cet achat), tout comme la trace de ton dernier rappel d'offre premium."
 
-#: cogs/community/usersettings.py:329
+#: cogs/community/usersettings.py:320
 msgid "Something went wrong deleting your profile."
 msgstr "Une erreur est survenue lors de la suppression de ton profil."
 
-#: cogs/community/usersettings.py:339
+#: cogs/community/usersettings.py:330
 msgid "Profile deletion cancelled."
 msgstr "Suppression du profil annulée."
 
-#: cogs/community/usersettings.py:360 cogs/community/usersettings.py:364
+#: cogs/community/usersettings.py:351 cogs/community/usersettings.py:355
 msgid "Delete my avatar history"
 msgstr "Supprimer mon historique d'avatars"
 
-#: cogs/community/usersettings.py:381
+#: cogs/community/usersettings.py:372
 #, python-brace-format
 msgid "Deleted {count} saved image(s) ({size}). Future avatar tracking is now turned off."
 msgstr "{count} image(s) sauvegardée(s) supprimée(s) ({size}). Le suivi futur des avatars est désormais désactivé."
 
-#: cogs/community/usersettings.py:392
+#: cogs/community/usersettings.py:383
 msgid "Something went wrong deleting your avatar history."
 msgstr "Un problème est survenu pendant la suppression de ton historique d'avatars."
 
-#: cogs/community/usersettings.py:402
+#: cogs/community/usersettings.py:393
 msgid "Avatar history deletion cancelled."
 msgstr "Suppression de l'historique des avatars annulée."
 
 #: cogs/community/leveling/seasons_views.py:323
-#: cogs/community/usersettings.py:417
+#: cogs/community/usersettings.py:408
 msgid "Turn off"
 msgstr "Désactiver"
 
 #: cogs/community/leveling/seasons_views.py:323
-#: cogs/community/usersettings.py:417
+#: cogs/community/usersettings.py:408
 msgid "Turn on"
 msgstr "Activer"
 
-#: cogs/community/usersettings.py:501
+#: cogs/community/usersettings.py:492
 msgid "## Your preferences"
 msgstr "## Tes préférences"
 
-#: cogs/community/usersettings.py:505
+#: cogs/community/usersettings.py:496
 msgid ""
 "These settings only affect **you**, everywhere I'm used.\n"
 "Use the button beside a preference to toggle it on or off."
@@ -2690,15 +2663,15 @@ msgstr ""
 "Ces réglages n'affectent que **toi**, partout où je suis utilisée.\n"
 "Utilise le bouton à côté d'une préférence pour l'activer ou la désactiver."
 
-#: cogs/community/usersettings.py:515
+#: cogs/community/usersettings.py:506
 msgid "ON"
 msgstr "ACTIVÉ"
 
-#: cogs/community/usersettings.py:515
+#: cogs/community/usersettings.py:506
 msgid "OFF"
 msgstr "DÉSACTIVÉ"
 
-#: cogs/community/usersettings.py:516
+#: cogs/community/usersettings.py:507
 #, python-brace-format
 msgid ""
 "{emoji} **{label}** - {badge} {state}\n"
@@ -2707,7 +2680,7 @@ msgstr ""
 "{emoji} **{label}** - {badge} {state}\n"
 "{description}"
 
-#: cogs/community/usersettings.py:538
+#: cogs/community/usersettings.py:529
 #, python-brace-format
 msgid ""
 "{emoji} **{label}** - {value}\n"
@@ -2716,82 +2689,82 @@ msgstr ""
 "{emoji} **{label}** - {value}\n"
 "{description}"
 
-#: cogs/community/usersettings.py:554
+#: cogs/community/usersettings.py:545
 msgid "-# Your time zone, for reminders: `/language timezone`."
 msgstr "-# Ton fuseau horaire, pour les rappels : `/language timezone`."
 
-#: cogs/community/usersettings.py:556
+#: cogs/community/usersettings.py:547
 msgid "-# Only you can use these controls."
 msgstr "-# Toi seul peux utiliser ces contrôles."
 
-#: cogs/community/usersettings.py:583 cogs/community/usersettings.py:603
-#: cogs/community/usersettings.py:623
+#: cogs/community/usersettings.py:574 cogs/community/usersettings.py:594
+#: cogs/community/usersettings.py:614
 msgid "Something went wrong updating that setting."
 msgstr "Une erreur est survenue lors de la mise à jour de ce paramètre."
 
-#: cogs/community/usersettings.py:682
+#: cogs/community/usersettings.py:673
 #, python-brace-format
 msgid "Use `{prefix}mydata export` to receive your data, `{prefix}mydata deleteprofile` to erase your profile, or `{prefix}mydata deleteavatars` to erase saved avatars."
 msgstr "Utilise `{prefix}mydata export` pour recevoir tes données, `{prefix}mydata deleteprofile` pour effacer ton profil, ou `{prefix}mydata deleteavatars` pour effacer les avatars enregistrés."
 
-#: cogs/community/usersettings.py:755
+#: cogs/community/usersettings.py:746
 msgid "I sent your data export to you by direct message."
 msgstr "Je t'ai envoyé ton export de données par message privé."
 
 #: cogs/community/profile/connectors/cog.py:280
-#: cogs/community/usersettings.py:759
+#: cogs/community/usersettings.py:750
 msgid "I couldn't send you a direct message. Please enable DMs."
 msgstr "Je n'ai pas pu t'envoyer de message privé. Active tes messages privés."
 
-#: cogs/community/usersettings.py:764
+#: cogs/community/usersettings.py:755
 msgid "Something went wrong building your data export."
 msgstr "Un problème est survenu pendant la création de ton export de données."
 
-#: cogs/community/usersettings.py:787
+#: cogs/community/usersettings.py:778
 msgid "This permanently deletes your bio, pronouns, accent colour, custom fields, gaming IDs and every choice you made about who could see them. This cannot be undone."
 msgstr "Cette action supprime définitivement ta bio, tes pronoms, ta couleur d'accent, tes champs personnalisés, tes identifiants de jeu et tous les choix que tu as faits sur qui pouvait les voir. Cette action est irréversible."
 
-#: cogs/community/usersettings.py:793
+#: cogs/community/usersettings.py:784
 msgid "It also deletes your top.gg vote record: your vote streak and your lifetime vote count start over from zero."
 msgstr "Cela supprime aussi ton historique de votes top.gg : ta série de votes et ton total cumulé repartent de zéro."
 
-#: cogs/community/usersettings.py:798
+#: cogs/community/usersettings.py:789
 msgid "Your scheduled announcements and their pending deliveries will be deleted."
 msgstr "Tes annonces programmées et leurs envois en attente seront supprimés."
 
-#: cogs/community/usersettings.py:802
+#: cogs/community/usersettings.py:793
 msgid "It also deletes your suggestions and your votes, and removes the posted suggestion messages where I can. Their discussion threads stay for the other members, renamed and locked."
 msgstr "Cela supprime aussi tes suggestions et tes votes, et retire les messages de suggestion publiés là où je le peux. Leurs fils de discussion restent pour les autres membres, renommés et verrouillés."
 
-#: cogs/community/usersettings.py:807
+#: cogs/community/usersettings.py:798
 msgid "It also deletes your shared birthdays, in every server."
 msgstr "Cela supprime aussi tes anniversaires partagés, sur tous les serveurs."
 
-#: cogs/community/usersettings.py:810
+#: cogs/community/usersettings.py:801
 msgid "It also forgets your temporary roles; the scheduled removal is kept until it runs (at most 90 days)."
 msgstr "Cela efface aussi tes rôles temporaires ; le retrait programmé est conservé jusqu'à son exécution (90 jours au maximum)."
 
-#: cogs/community/usersettings.py:814
+#: cogs/community/usersettings.py:805
 msgid "It also forgets your remembered voice room settings, in every server."
 msgstr "Cela efface aussi tes réglages de salon vocal mémorisés, sur tous les serveurs."
 
-#: cogs/community/usersettings.py:816
+#: cogs/community/usersettings.py:807
 msgid "It also erases the ratings and comments you left on support tickets, in every server."
 msgstr "Cela efface aussi les évaluations et commentaires que tu as laissés sur les tickets de support, sur tous les serveurs."
 
-#: cogs/community/usersettings.py:819
+#: cogs/community/usersettings.py:810
 msgid "And your personal rank card: the background image you uploaded and the accent colour you picked."
 msgstr "Et ta carte de rang personnelle : l'image de fond que tu as envoyée et la couleur d'accent que tu as choisie."
 
-#: cogs/community/usersettings.py:824
+#: cogs/community/usersettings.py:815
 msgid "And your AniList link: the stored login is deleted, so relinking needs a fresh sign-in with AniList. Your episode and chapter alert opt-ins go with it."
 msgstr "Et ton lien AniList : la connexion enregistrée est supprimée, donc te relier nécessitera une nouvelle authentification AniList. Tes inscriptions aux alertes d'épisodes et de chapitres partent avec."
 
-#: cogs/community/usersettings.py:830
+#: cogs/community/usersettings.py:821
 msgid "And your Pack Confort purchase record: it comes back on its own if you still hold that purchase, the next time we check with Discord. Also the note of when you last saw a premium offer reminder, so you may see one again sooner than usual."
 msgstr "Et ton achat Pack Confort enregistré : il revient tout seul à la prochaine vérification avec Discord si tu possèdes toujours cet achat. Ainsi que la trace de la dernière fois où tu as vu un rappel d'offre premium, donc tu pourrais en revoir un plus tôt que d'habitude."
 
-#: cogs/community/usersettings.py:847
+#: cogs/community/usersettings.py:838
 msgid "This permanently deletes every saved global avatar, server avatar and banner for your account. It also turns future tracking off. This cannot be undone."
 msgstr "Ceci supprime définitivement chaque avatar global, avatar de serveur et bannière sauvegardés pour ton compte. Ça désactive aussi le suivi futur. C'est irréversible."
 
@@ -4597,7 +4570,7 @@ msgid "Here is what happened on {guild} yesterday."
 msgstr "Voici ce qui s'est passé sur {guild} hier."
 
 #: cogs/community/serverstats/daily.py:189
-#: cogs/community/serverstats/digest.py:505
+#: cogs/community/serverstats/digest.py:491
 #, python-brace-format
 msgid "{total} messages"
 msgstr "{total} messages"
@@ -4612,12 +4585,12 @@ msgid "{sign}{pct}% vs the day before"
 msgstr "{sign}{pct}% par rapport à la veille"
 
 #: cogs/community/serverstats/daily.py:199
-#: cogs/community/serverstats/digest.py:517
+#: cogs/community/serverstats/digest.py:503
 msgid "Messages"
 msgstr "Messages"
 
 #: cogs/community/serverstats/daily.py:202
-#: cogs/community/serverstats/digest.py:521
+#: cogs/community/serverstats/digest.py:507
 #: cogs/community/serverstats/views.py:415
 #, python-brace-format
 msgid "{joins} joins / {leaves} leaves ({net} net, humans only)"
@@ -4631,7 +4604,7 @@ msgstr[0] "{count} membre en début de journée"
 msgstr[1] "{count} membres en début de journée"
 
 #: cogs/community/serverstats/daily.py:216
-#: cogs/community/serverstats/digest.py:520 cogs/utility/info.py:155
+#: cogs/community/serverstats/digest.py:506 cogs/utility/info.py:155
 msgid "Members"
 msgstr "Membres"
 
@@ -4640,52 +4613,52 @@ msgstr "Membres"
 msgid "{day} (complete UTC day)."
 msgstr "{day} (journée UTC complète)."
 
-#: cogs/community/serverstats/digest.py:498
+#: cogs/community/serverstats/digest.py:484
 msgid "Weekly server digest"
 msgstr "Digest hebdomadaire du serveur"
 
-#: cogs/community/serverstats/digest.py:499
+#: cogs/community/serverstats/digest.py:485
 #, python-brace-format
 msgid "Here is what happened on {guild} last week."
 msgstr "Voici ce qui s'est passé sur {guild} la semaine dernière."
 
-#: cogs/community/serverstats/digest.py:509
+#: cogs/community/serverstats/digest.py:495
 msgid "No comparable full week before this one."
 msgstr "Aucune semaine complète comparable avant celle-ci."
 
-#: cogs/community/serverstats/digest.py:513
+#: cogs/community/serverstats/digest.py:499
 #, python-brace-format
 msgid "{sign}{pct:.1f}% vs the week before"
 msgstr "{sign}{pct:.1f}% par rapport à la semaine précédente"
 
-#: cogs/community/serverstats/digest.py:529
+#: cogs/community/serverstats/digest.py:515
 msgid "Most active day"
 msgstr "Jour le plus actif"
 
-#: cogs/community/serverstats/digest.py:530
+#: cogs/community/serverstats/digest.py:516
 #, python-brace-format
 msgid "{day} - {messages} messages"
 msgstr "{day} - {messages} messages"
 
-#: cogs/community/serverstats/digest.py:538
+#: cogs/community/serverstats/digest.py:524
 msgid "Active members"
 msgstr "Membres actifs"
 
-#: cogs/community/serverstats/digest.py:539
+#: cogs/community/serverstats/digest.py:525
 #, python-brace-format
 msgid "{count} members earned XP this week"
 msgstr "{count} membres ont gagné de l'XP cette semaine"
 
-#: cogs/community/serverstats/digest.py:549
+#: cogs/community/serverstats/digest.py:535
 msgid "Heads up"
 msgstr "Attention"
 
-#: cogs/community/serverstats/digest.py:550
+#: cogs/community/serverstats/digest.py:536
 #, python-brace-format
 msgid "Only {observed} of {days} days were observed."
 msgstr "Seulement {observed} des {days} jours ont été observés."
 
-#: cogs/community/serverstats/digest.py:557
+#: cogs/community/serverstats/digest.py:543
 #, python-brace-format
 msgid "Week {week}: {start} to {end} (complete UTC days)."
 msgstr "Semaine {week} : {start} au {end} (jours UTC complets)."
@@ -5549,7 +5522,7 @@ msgstr "MP de bienvenue et pause en cas de rafale"
 msgid "Tickets"
 msgstr "Tickets"
 
-#: cogs/config/config_transfer.py:383
+#: cogs/config/config_transfer.py:383 cogs/system/help.py:68
 msgid "Music"
 msgstr "Musique"
 
@@ -7509,6 +7482,7 @@ msgid "Use `/verify setup` to turn on verification."
 msgstr "Utilise `/verify setup` pour activer la vérification."
 
 #: cogs/config/verification.py:204 cogs/system/dashboard_actions.py:615
+#: cogs/system/help.py:197
 msgid "Verification"
 msgstr "Vérification"
 
@@ -8247,22 +8221,6 @@ msgstr "Patiente un instant avant de redemander les statistiques."
 #: cogs/config/tickets/panel.py:1134
 msgid "Tickets are off. Threads that are already open stay where they are, and the panel button will say tickets are not set up."
 msgstr "Les tickets sont désactivés. Les fils déjà ouverts restent en place, et le bouton du panneau indiquera que les tickets ne sont pas configurés."
-
-#: cogs/config/tickets/preflight.py:76
-msgid "Create Private Threads"
-msgstr "Créer des fils privés"
-
-#: cogs/config/tickets/preflight.py:77
-msgid "Send Messages in Threads"
-msgstr "Envoyer des messages dans les fils"
-
-#: cogs/config/tickets/preflight.py:78
-msgid "Manage Threads"
-msgstr "Gérer les fils"
-
-#: cogs/config/tickets/preflight.py:79
-msgid "Read Message History"
-msgstr "Voir l'historique des messages"
 
 #: cogs/config/tickets/rating.py:94
 msgid "Add a comment"
@@ -11072,12 +11030,12 @@ msgstr "Passé."
 msgid "Volume set to {volume}%."
 msgstr "Volume réglé sur {volume}%."
 
-#: cogs/music/views.py:1040 cogs/system/help.py:568
+#: cogs/music/views.py:1040 cogs/system/help.py:617
 #: locales/command_strings.py:531
 msgid "off"
 msgstr "désactivée"
 
-#: cogs/music/views.py:1043 cogs/system/help.py:568
+#: cogs/music/views.py:1043 cogs/system/help.py:617
 #: locales/command_strings.py:533
 msgid "on"
 msgstr "activée"
@@ -11504,84 +11462,84 @@ msgstr "Redémarrage nécessaire (rechargement à chaud impossible)"
 msgid "Pick the cogs to reload below, or reload everything."
 msgstr "Choisis les cogs à recharger ci-dessous, ou recharge tout."
 
-#: cogs/system/arg_completion.py:312
+#: cogs/system/arg_completion.py:323
 #, python-brace-format
 msgid "A number from {min} to {max}"
 msgstr "Un nombre de {min} à {max}"
 
-#: cogs/system/arg_completion.py:314
+#: cogs/system/arg_completion.py:325
 #, python-brace-format
 msgid "A number, at least {min}"
 msgstr "Un nombre, {min} minimum"
 
-#: cogs/system/arg_completion.py:315
+#: cogs/system/arg_completion.py:326
 #, python-brace-format
 msgid "A number, at most {max}"
 msgstr "Un nombre, {max} maximum"
 
-#: cogs/system/arg_completion.py:317
+#: cogs/system/arg_completion.py:328
 msgid "A whole number"
 msgstr "Un nombre entier"
 
-#: cogs/system/arg_completion.py:319
+#: cogs/system/arg_completion.py:330
 msgid "A number"
 msgstr "Un nombre"
 
-#: cogs/system/arg_completion.py:321
+#: cogs/system/arg_completion.py:332
 msgid "A user ID or @mention"
 msgstr "Un ID d'utilisateur ou une @mention"
 
-#: cogs/system/arg_completion.py:323
+#: cogs/system/arg_completion.py:334
 msgid "A duration, e.g. 10m, 2h, 1d"
 msgstr "Une durée, ex. 10m, 2h, 1d"
 
-#: cogs/system/arg_completion.py:418
+#: cogs/system/arg_completion.py:425
 msgid "That value isn't valid."
 msgstr "Cette valeur n'est pas valide."
 
-#: cogs/system/arg_completion.py:436
+#: cogs/system/arg_completion.py:443
 #, python-brace-format
 msgid "{name} (optional)"
 msgstr "{name} (facultatif)"
 
-#: cogs/system/arg_completion.py:731
+#: cogs/system/arg_completion.py:738
 msgid "Fix"
 msgstr "Corriger"
 
-#: cogs/system/arg_completion.py:733
+#: cogs/system/arg_completion.py:740
 msgid "Continue"
 msgstr "Continuer"
 
-#: cogs/system/arg_completion.py:737
+#: cogs/system/arg_completion.py:744
 #, python-brace-format
 msgid "Some values were not accepted. Press **{button}** to correct them."
 msgstr "Certaines valeurs n'ont pas été acceptées. Appuie sur **{button}** pour les corriger."
 
-#: cogs/system/arg_completion.py:741
+#: cogs/system/arg_completion.py:748
 #, python-brace-format
 msgid "Press **{button}** to fill in part {page} of {pages}."
 msgstr "Appuie sur **{button}** pour remplir la partie {page} sur {pages}."
 
-#: cogs/system/arg_completion.py:744
+#: cogs/system/arg_completion.py:751
 #, python-brace-format
 msgid "Press **{button}** to fill in the details."
 msgstr "Appuie sur **{button}** pour remplir les détails."
 
-#: cogs/system/arg_completion.py:754 cogs/system/arg_completion.py:1098
+#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1105
 #: cogs/utility/info.py:48 cogs/utility/utility.py:336
 msgid "Yes"
 msgstr "Oui"
 
-#: cogs/system/arg_completion.py:754 cogs/system/arg_completion.py:1099
+#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1106
 #: cogs/utility/info.py:48 cogs/utility/utility.py:337
 msgid "No"
 msgstr "Non"
 
-#: cogs/system/arg_completion.py:759
+#: cogs/system/arg_completion.py:766
 msgid "Let's finish that command"
 msgstr "Terminons cette commande"
 
-#: cogs/system/arg_completion.py:761
+#: cogs/system/arg_completion.py:768
 #, python-brace-format
 msgid ""
 "`{command}` needs a little more info.\n"
@@ -11590,7 +11548,7 @@ msgstr ""
 "`{command}` nécessite un peu plus d'informations.\n"
 "{instructions}"
 
-#: cogs/system/arg_completion.py:774
+#: cogs/system/arg_completion.py:781
 #, python-brace-format
 msgid ""
 "Set: {preview}\n"
@@ -11599,61 +11557,61 @@ msgstr ""
 "Défini : {preview}\n"
 ":warning: {error}"
 
-#: cogs/system/arg_completion.py:780
+#: cogs/system/arg_completion.py:787
 #, python-brace-format
 msgid "Set: {preview}"
 msgstr "Défini : {preview}"
 
-#: cogs/system/arg_completion.py:782
+#: cogs/system/arg_completion.py:789
 msgid "Required"
 msgstr "Requis"
 
-#: cogs/system/arg_completion.py:784
+#: cogs/system/arg_completion.py:791
 msgid "Optional - you can skip this"
 msgstr "Facultatif - tu peux l'ignorer"
 
-#: cogs/system/arg_completion.py:786
+#: cogs/system/arg_completion.py:793
 msgid "Only you can use this - it times out in 3 minutes."
 msgstr "Toi seul peux l'utiliser - cela expire dans 3 minutes."
 
-#: cogs/system/arg_completion.py:796 cogs/system/arg_completion.py:834
+#: cogs/system/arg_completion.py:803 cogs/system/arg_completion.py:841
 msgid "This prompt is no longer active. Please run the command again."
 msgstr "Cette invite n'est plus active. Relance la commande."
 
-#: cogs/system/arg_completion.py:825
+#: cogs/system/arg_completion.py:832
 msgid "Something went wrong with that prompt."
 msgstr "Une erreur est survenue avec cette invite."
 
-#: cogs/system/arg_completion.py:845
+#: cogs/system/arg_completion.py:852
 #, python-brace-format
 msgid "Type the full command instead: `{prefix}{command} {signature}`"
 msgstr "Tape plutôt la commande complète : `{prefix}{command} {signature}`"
 
-#: cogs/system/arg_completion.py:918
+#: cogs/system/arg_completion.py:925
 #, python-brace-format
 msgid "That value for **{field}** ends with a backslash, which I can't type back safely here. Please run `{prefix}{command}` yourself with that value."
 msgstr "La valeur de **{field}** se termine par une barre oblique inversée, je ne peux pas la retaper sans risque ici. Lance `{prefix}{command}` toi-même avec cette valeur."
 
-#: cogs/system/arg_completion.py:928
+#: cogs/system/arg_completion.py:935
 #, python-brace-format
 msgid "Running `{command}`..."
 msgstr "Exécution de `{command}`..."
 
-#: cogs/system/arg_completion.py:1016
+#: cogs/system/arg_completion.py:1023
 msgid "This prompt timed out."
 msgstr "Cette invite a expiré."
 
-#: cogs/system/arg_completion.py:1173
+#: cogs/system/arg_completion.py:1180
 #, python-brace-format
 msgid "Not accepted: {error}"
 msgstr "Refusé : {error}"
 
-#: cogs/system/arg_completion.py:1180
+#: cogs/system/arg_completion.py:1187
 #, python-brace-format
 msgid "Complete {command}"
 msgstr "Compléter {command}"
 
-#: cogs/system/arg_completion.py:1205
+#: cogs/system/arg_completion.py:1212
 msgid "Or a user ID"
 msgstr "Ou un ID d'utilisateur"
 
@@ -12119,99 +12077,196 @@ msgstr "**On dirait qu'il te manque des permissions :**"
 msgid "**Seems like I am missing permissions:**"
 msgstr "**Il semble qu'il me manque des permissions :**"
 
-#: cogs/system/help.py:65
+#: cogs/system/help.py:62
+msgid "Anime & Manga"
+msgstr "Anime et manga"
+
+#: cogs/system/help.py:63
 msgid "Search AniList, track your list and get airing alerts."
 msgstr "Cherche sur AniList, suis ta liste et reçois les alertes de diffusion."
 
-#: cogs/system/help.py:71
+#: cogs/system/help.py:69
 msgid "Play music, queue tracks, tune filters and see lyrics."
 msgstr "Joue de la musique, gère la file, règle les effets et affiche les paroles."
 
-#: cogs/system/help.py:77
+#: cogs/system/help.py:74
+msgid "Fun & Games"
+msgstr "Fun et jeux"
+
+#: cogs/system/help.py:75
 msgid "Memes, dice, minigames and quick laughs."
 msgstr "Memes, dés, mini-jeux et petits délires."
 
-#: cogs/system/help.py:83
+#: cogs/system/help.py:80
+msgid "Levels & XP"
+msgstr "Niveaux et XP"
+
+#: cogs/system/help.py:81
 msgid "Earn XP, climb the leaderboard and set up rewards."
 msgstr "Gagne de l'XP, grimpe au classement et configure les récompenses."
 
-#: cogs/system/help.py:89
+#: cogs/system/help.py:86
+msgid "Profile & Personal"
+msgstr "Profil et réglages perso"
+
+#: cogs/system/help.py:87
 msgid "Your profile, reminders, AFK and personal preferences."
 msgstr "Ton profil, tes rappels, ton AFK et tes préférences personnelles."
 
-#: cogs/system/help.py:104
+#: cogs/system/help.py:101
+msgid "Tools & Info"
+msgstr "Outils et infos"
+
+#: cogs/system/help.py:102
 msgid "Server info, polls, translations and handy utilities."
 msgstr "Infos serveur, sondages, traductions et utilitaires pratiques."
 
-#: cogs/system/help.py:118
+#: cogs/system/help.py:115
+msgid "Moderation"
+msgstr "Modération"
+
+#: cogs/system/help.py:116
 msgid "Kicks, bans, warnings, automod and mod logs."
 msgstr "Expulsions, bannissements, avertissements, automod et logs de modération."
 
-#: cogs/system/help.py:124
+#: cogs/system/help.py:121
+msgid "Server Setup"
+msgstr "Réglages du serveur"
+
+#: cogs/system/help.py:122
 msgid "Welcome messages, starboard, custom commands and more."
 msgstr "Messages de bienvenue, starboard, commandes personnalisées et plus."
 
-#: cogs/system/help.py:144
+#: cogs/system/help.py:141
+msgid "Roles & Access"
+msgstr "Rôles et accès"
+
+#: cogs/system/help.py:142
 msgid "Reaction roles, role menus, button roles and verification."
 msgstr "Rôles par réaction, menus de rôles, rôles par bouton et vérification."
 
 #: cogs/system/help.py:152
+msgid "Search and lists"
+msgstr "Recherche et listes"
+
+#: cogs/system/help.py:153
+msgid "Alerts for the server"
+msgstr "Alertes du serveur"
+
+#: cogs/system/help.py:154
+msgid "Quick laughs"
+msgstr "Pour rire"
+
+#: cogs/system/help.py:155
+msgid "Games"
+msgstr "Jeux"
+
+#: cogs/system/help.py:156 cogs/system/help.py:160
+msgid "Ranks"
+msgstr "Classements"
+
+#: cogs/system/help.py:157 cogs/system/help.py:158 cogs/system/help.py:159
+msgid "Level settings"
+msgstr "Réglages des niveaux"
+
+#: cogs/system/help.py:161 cogs/system/help.py:162 cogs/system/help.py:163
+msgid "Your profile"
+msgstr "Ton profil"
+
+#: cogs/system/help.py:164 cogs/system/help.py:165
+msgid "Reminders and AFK"
+msgstr "Rappels et absence"
+
+#: cogs/system/help.py:166 cogs/system/help.py:167 cogs/system/help.py:168
+msgid "Your settings"
+msgstr "Tes réglages"
+
+#: cogs/system/help.py:169 cogs/system/help.py:170 cogs/system/help.py:171
+msgid "Server, members and bot"
+msgstr "Serveur, membres et bot"
+
+#: cogs/system/help.py:172 cogs/system/help.py:173
+msgid "Look something up"
+msgstr "Chercher une info"
+
+#: cogs/system/help.py:174 cogs/system/help.py:175
+msgid "Handy tools"
+msgstr "Outils pratiques"
+
+#: cogs/system/help.py:176 cogs/system/help.py:177
+msgid "Members and messages"
+msgstr "Membres et messages"
+
+#: cogs/system/help.py:178
+msgid "Warnings"
+msgstr "Avertissements"
+
+#: cogs/system/help.py:179 cogs/system/help.py:180
+msgid "AutoMod and log"
+msgstr "AutoMod et journal"
+
+#: cogs/system/help.py:181
+msgid "General"
+msgstr "Général"
+
+#: cogs/system/help.py:182 cogs/system/help.py:183 cogs/system/help.py:184
+#: cogs/system/help.py:185
+msgid "Welcome and events"
+msgstr "Accueil et événements"
+
+#: cogs/system/help.py:186 cogs/system/help.py:187 cogs/system/help.py:188
+msgid "Announcements and alerts"
+msgstr "Annonces et alertes"
+
+#: cogs/system/help.py:189 cogs/system/help.py:190 cogs/system/help.py:191
+#: cogs/system/help.py:192 cogs/system/help.py:193
+msgid "Community"
+msgstr "Communauté"
+
+#: cogs/system/help.py:194 cogs/system/help.py:195 cogs/system/help.py:196
+msgid "Roles members pick"
+msgstr "Rôles au choix des membres"
+
+#: cogs/system/help.py:201
+msgid "Other"
+msgstr "Autres"
+
+#: cogs/system/help.py:204
 msgid "Anything not yet sorted into a category."
 msgstr "Tout ce qui n'est pas encore classé dans une catégorie."
 
-#: cogs/system/help.py:254 cogs/system/help.py:301 cogs/system/help.py:314
-#: cogs/system/help.py:853
-msgid "No description provided."
-msgstr "Aucune description fournie."
-
-#: cogs/system/help.py:306 cogs/system/help.py:857
-msgid "Aliases"
-msgstr "Alias"
-
-#: cogs/system/help.py:319
-#, python-brace-format
-msgid "This command has {count}. Toggle expansion in /preferences, or use `{prefix}help {group} <subcommand>`."
-msgstr "Cette commande a {count}. Active le développement dans /preferences, ou utilise `{prefix}help {group} <subcommand>`."
-
-#: cogs/system/help.py:324
-#, python-brace-format
-msgid "{n} subcommand"
-msgid_plural "{n} subcommands"
-msgstr[0] "{n} sous-commande"
-msgstr[1] "{n} sous-commandes"
-
-#: cogs/system/help.py:329
-msgid "Subcommands"
-msgstr "Sous-commandes"
-
-#: cogs/system/help.py:358
+#: cogs/system/help.py:406
 msgid "Jump to a category..."
 msgstr "Accéder à une catégorie..."
 
-#: cogs/system/help.py:430 cogs/system/help.py:603 cogs/system/help.py:622
+#: cogs/system/help.py:479 cogs/system/help.py:652 cogs/system/help.py:672
 #, python-brace-format
 msgid "{n} command"
 msgid_plural "{n} commands"
 msgstr[0] "{n} commande"
 msgstr[1] "{n} commandes"
 
-#: cogs/system/help.py:522
+#: cogs/system/help.py:518
+msgid "Home"
+msgstr "Accueil"
+
+#: cogs/system/help.py:571
 #, python-brace-format
 msgid "Anime alerts: set up in {count} channel"
 msgid_plural "Anime alerts: set up in {count} channels"
 msgstr[0] "Alertes anime : configurées dans {count} salon"
 msgstr[1] "Alertes anime : configurées dans {count} salons"
 
-#: cogs/system/help.py:528
+#: cogs/system/help.py:577
 msgid "Anime alerts: not set up - `/anilistfeed quicksetup`"
 msgstr "Alertes anime : non configurées - `/anilistfeed quicksetup`"
 
-#: cogs/system/help.py:539
+#: cogs/system/help.py:588
 #, python-brace-format
 msgid "{bot} • Help"
 msgstr "{bot} • Aide"
 
-#: cogs/system/help.py:541
+#: cogs/system/help.py:590
 #, python-brace-format
 msgid ""
 "Hey there! I'm **{bot}**, glad to help. 💫\n"
@@ -12222,89 +12277,220 @@ msgstr ""
 "\n"
 "Utilise le menu pour accéder à une catégorie, les flèches pour naviguer, ou `{prefix}help <command>` pour une commande spécifique."
 
-#: cogs/system/help.py:575
+#: cogs/system/help.py:624
 #, python-brace-format
 msgid "Prefix: `{prefix}`"
 msgstr "Préfixe : `{prefix}`"
 
-#: cogs/system/help.py:576
+#: cogs/system/help.py:625
 #, python-brace-format
 msgid "Members: **{members}**"
 msgstr "Membres : **{members}**"
 
-#: cogs/system/help.py:581
+#: cogs/system/help.py:630
 #, python-brace-format
 msgid "Leveling: {leveling}"
 msgstr "Niveaux : {leveling}"
 
-#: cogs/system/help.py:582
+#: cogs/system/help.py:631
 msgid "🏠 Server"
 msgstr "🏠 Serveur"
 
-#: cogs/system/help.py:586
+#: cogs/system/help.py:635
 msgid "🏠 Direct Messages"
 msgstr "🏠 Messages privés"
 
-#: cogs/system/help.py:588
+#: cogs/system/help.py:637
 #, python-brace-format
 msgid "Default prefix: `{prefix}`"
 msgstr "Préfixe par défaut : `{prefix}`"
 
-#: cogs/system/help.py:614 tests/cogs/test_help.py:217
+#: cogs/system/help.py:659
+msgid "(for the server team)"
+msgstr "(pour l'équipe du serveur)"
+
+#: cogs/system/help.py:664 tests/cogs/test_help.py:217
 msgid "📚 Categories"
 msgstr "📚 Catégories"
 
-#: cogs/system/help.py:620
+#: cogs/system/help.py:670
 #, python-brace-format
 msgid "{commands} across {categories} • Use the menu or arrows to explore"
 msgstr "{commands} réparties dans {categories} • Utilise le menu ou les flèches pour explorer"
 
-#: cogs/system/help.py:626
+#: cogs/system/help.py:676
 #, python-brace-format
 msgid "{n} category"
 msgid_plural "{n} categories"
 msgstr[0] "{n} catégorie"
 msgstr[1] "{n} catégories"
 
-#: cogs/system/help.py:635
+#: cogs/system/help.py:686
 #, python-brace-format
 msgid "Category {current}/{total} • {prefix}help <command> for details"
 msgstr "Catégorie {current}/{total} • {prefix}help <command> pour les détails"
 
-#: cogs/system/help.py:641
+#: cogs/system/help.py:692
 #, python-brace-format
 msgid "...more commands available. Use `{prefix}help <command>` to see them."
 msgstr "...d'autres commandes disponibles. Utilise `{prefix}help <command>` pour les voir."
 
-#: cogs/system/help.py:658
+#: cogs/system/help.py:709
 msgid "No commands available."
 msgstr "Aucune commande disponible."
 
-#: cogs/system/help.py:723
+#: cogs/system/help.py:774
 msgid "Something went wrong opening the help menu."
 msgstr "Une erreur est survenue à l'ouverture du menu d'aide."
 
-#: cogs/system/help.py:792
-msgid "Collapse subcommands"
-msgstr "Réduire les sous-commandes"
+#: cogs/system/help.py:808 locales/command_strings.py:51
+msgid "Browse every command by category."
+msgstr "Parcours toutes les commandes par catégorie."
 
-#: cogs/system/help.py:792
-msgid "Expand subcommands"
-msgstr "Développer les sous-commandes"
-
-#: cogs/system/help.py:809
-msgid "Something went wrong updating that preference."
-msgstr "Une erreur est survenue lors de la mise à jour de cette préférence."
-
-#: cogs/system/help.py:836 cogs/system/help.py:877
+#: cogs/system/help.py:876 cogs/system/help.py:913
 #: cogs/system/onboarding.py:167
 msgid "Help"
 msgstr "Aide"
 
-#: cogs/system/help.py:838 cogs/system/help.py:902
+#: cogs/system/help.py:878 cogs/system/help.py:937
 #, python-brace-format
 msgid "Use `{prefix}help <command>` for more info on a command."
 msgstr "Utilise `{prefix}help <command>` pour plus d'infos sur une commande."
+
+#: cogs/system/help.py:903
+#, python-brace-format
+msgid "I don't know `{command}`."
+msgstr "Je ne connais pas `{command}`."
+
+#: cogs/system/help.py:908
+msgid "Did you mean:"
+msgstr "Tu voulais dire :"
+
+#: cogs/system/help.py:911
+#, python-brace-format
+msgid "`{prefix}help` shows every command."
+msgstr "`{prefix}help` montre toutes les commandes."
+
+#: cogs/system/help_card.py:28
+msgid "Ban many users at once by id, for raid cleanup."
+msgstr "Bannit plusieurs comptes d'un coup par ID, pour nettoyer un raid."
+
+#: cogs/system/help_card.py:29
+msgid "Show what a member is currently listening to on Spotify."
+msgstr "Montre ce qu'un membre écoute en ce moment sur Spotify."
+
+#: cogs/system/help_card.py:30
+msgid "Show how long the bot has been running."
+msgstr "Montre depuis combien de temps le bot tourne."
+
+#: cogs/system/help_card.py:31
+msgid "List the channel permissions a member currently has."
+msgstr "Liste les permissions d'un membre dans le salon."
+
+#: cogs/system/help_card.py:32
+msgid "List the channel permissions the bot currently has."
+msgstr "Liste mes permissions dans le salon."
+
+#: cogs/system/help_card.py:33
+msgid "Get an invite link to add the bot to your server."
+msgstr "Donne le lien pour inviter le bot sur ton serveur."
+
+#: cogs/system/help_card.py:34
+msgid "Give someone a hug."
+msgstr "Fait un câlin à quelqu'un."
+
+#: cogs/system/help_card.py:35
+msgid "Send a random cat picture."
+msgstr "Envoie une photo de chat au hasard."
+
+#: cogs/system/help_card.py:36
+msgid "Send a random dog picture."
+msgstr "Envoie une photo de chien au hasard."
+
+#: cogs/system/help_card.py:37
+msgid "Send a random fox picture."
+msgstr "Envoie une photo de renard au hasard."
+
+#: cogs/system/help_card.py:38
+msgid "Make Yasuho repeat your message."
+msgstr "Fait répéter ton message par Yasuho."
+
+#: cogs/system/help_card.py:39
+msgid "Make an emoji bigger."
+msgstr "Agrandit un emoji."
+
+#: cogs/system/help_card.py:40
+msgid "Convert text to ASCII art."
+msgstr "Transforme un texte en dessin ASCII."
+
+#: cogs/system/help_card.py:41
+msgid "Answer a yes/no question."
+msgstr "Répond à une question par oui ou non."
+
+#: cogs/system/help_card.py:42
+msgid "Reverse your text."
+msgstr "Écrit ton texte à l'envers."
+
+#: cogs/system/help_card.py:43
+msgid "Rate anything you want, out of 100."
+msgstr "Note ce que tu veux sur 100."
+
+#: cogs/system/help_card.py:44
+msgid "Rate how hot a member is."
+msgstr "Mesure à quel point un membre est canon."
+
+#: cogs/system/help_card.py:45
+msgid "Rate how gay a member is."
+msgstr "Mesure à quel point un membre est gay."
+
+#: cogs/system/help_card.py:46
+msgid "Roll the slot machine."
+msgstr "Lance la machine à sous."
+
+#: cogs/system/help_card.py:47
+msgid "Play Rock Paper Scissors against Yasuho."
+msgstr "Joue à pierre-feuille-ciseaux contre Yasuho."
+
+#: cogs/system/help_card.py:48
+msgid "Show unicode information about the given characters."
+msgstr "Donne les informations Unicode de tes caractères."
+
+#: cogs/system/help_card.py:49
+msgid "Generate a random password and send it to you in DMs."
+msgstr "Crée un mot de passe au hasard et te l'envoie en MP."
+
+#: cogs/system/help_card.py:65
+msgid "No description provided."
+msgstr "Aucune description fournie."
+
+#: cogs/system/help_card.py:79
+#, python-brace-format
+msgid "{n} subcommand"
+msgid_plural "{n} subcommands"
+msgstr[0] "{n} sous-commande"
+msgstr[1] "{n} sous-commandes"
+
+#: cogs/system/help_card.py:134
+msgid "(optional)"
+msgstr "(facultatif)"
+
+#: cogs/system/help_card.py:141
+msgid "How to type it"
+msgstr "Comment l'écrire"
+
+#: cogs/system/help_card.py:149
+#, python-brace-format
+msgid "Also: {names}"
+msgstr "Aussi : {names}"
+
+#: cogs/system/help_card.py:153
+#, python-brace-format
+msgid "Needs: {permissions}"
+msgstr "Il faut : {permissions}"
+
+#: cogs/system/help_card.py:161
+msgid "Subcommands"
+msgstr "Sous-commandes"
 
 #: cogs/system/onboarding.py:164
 msgid "Set up anime alerts"
@@ -13241,10 +13427,6 @@ msgstr "Infos sur le bot, le serveur, les membres et la latence."
 #: locales/command_strings.py:50
 msgid "Browse anime from a season (defaults to the current season)."
 msgstr "Parcourir les animes d'une saison (par défaut la saison actuelle)."
-
-#: locales/command_strings.py:51
-msgid "Browse every command by category."
-msgstr "Parcours toutes les commandes par catégorie."
 
 #: locales/command_strings.py:52
 msgid "Browse the anime trending on AniList right now."
@@ -15263,6 +15445,19 @@ msgstr "🥁 Basses boostées"
 msgid "This menu isn't for you."
 msgstr "Ce menu n'est pas pour toi."
 
+#: tests/cogs/test_anilist_alerts_wizard.py:321 tools/permission_names.py:19
+msgid "Send Messages"
+msgstr "Envoyer des messages"
+
+#: tests/cogs/test_anilist_alerts_wizard.py:321
+#: tests/cogs/test_anilist_alerts_wizard.py:392 tools/permission_names.py:10
+msgid "Embed Links"
+msgstr "Intégrer des liens"
+
+#: tests/cogs/test_anilist_alerts_wizard.py:322 tools/permission_names.py:21
+msgid "View Channel"
+msgstr "Voir le salon"
+
 #: tools/autoroom.py:367
 msgid "unlimited"
 msgstr "illimitée"
@@ -16305,6 +16500,50 @@ msgstr "Rien à afficher."
 #: tools/paginator.py:136
 msgid "Couldn't close the menu, please try again."
 msgstr "Impossible de fermer le menu, réessaie."
+
+#: tools/permission_names.py:8
+msgid "Ban Members"
+msgstr "Bannir des membres"
+
+#: tools/permission_names.py:9
+msgid "Create Private Threads"
+msgstr "Créer des fils privés"
+
+#: tools/permission_names.py:11
+msgid "Kick Members"
+msgstr "Expulser des membres"
+
+#: tools/permission_names.py:12
+msgid "Manage Channels"
+msgstr "Gérer les salons"
+
+#: tools/permission_names.py:13
+msgid "Manage Server"
+msgstr "Gérer le serveur"
+
+#: tools/permission_names.py:14
+msgid "Manage Messages"
+msgstr "Gérer les messages"
+
+#: tools/permission_names.py:15
+msgid "Manage Roles"
+msgstr "Gérer les rôles"
+
+#: tools/permission_names.py:16
+msgid "Manage Threads"
+msgstr "Gérer les fils"
+
+#: tools/permission_names.py:17
+msgid "Move Members"
+msgstr "Déplacer des membres"
+
+#: tools/permission_names.py:18
+msgid "Read Message History"
+msgstr "Voir l'historique des messages"
+
+#: tools/permission_names.py:20
+msgid "Send Messages in Threads"
+msgstr "Envoyer des messages dans les fils"
 
 #: tools/premium_upsell.py:218
 #, python-brace-format

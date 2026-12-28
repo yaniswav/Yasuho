@@ -1,10 +1,12 @@
 import logging
 import types
+import unicodedata
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 
+from . import help_card, suggestions
 from tools import i18n, interactions, settings
 from tools.formats import random_colour
 from tools.i18n import N_, _, ngettext
@@ -40,14 +42,10 @@ REPOST_AFTER_MESSAGES = 4
 # Curated, top-level help taxonomy: one entry per line the home page shows.
 # Each entry is ``(emoji, display name, home-page description, member cogs)``:
 #
-#   * ``emoji`` / ``name`` - the dropdown option and page heading (the names are
-#     bare literals, rendered as-is; they are intentionally NOT translated, which
-#     keeps the taxonomy a stable, language-neutral spine for both users and the
-#     guard test in tests/cogs/test_help_taxonomy.py).
-#   * ``description`` - a one-line blurb under the entry on the home page. It IS
-#     user-facing prose, so it is marked with ``N_`` here (extracted, stored in
-#     English) and translated at render time with ``_(...)`` in ``_build_home``,
-#     the module-constant-then-translate-at-use pattern (see tools.i18n.mark).
+#   * ``emoji`` / ``name`` - the dropdown option and page heading. The English name
+#     is the key (build_categories, STAFF_CATEGORIES, tests); like the description it
+#     is marked with ``N_`` here and translated with ``_(...)`` where it is shown.
+#   * ``description`` - a one-line blurb under the entry on the home page.
 #   * the trailing list holds one or more cog *class names* (what ``bot.get_cog``
 #     expects) grouped under this single, human-friendly category.
 #
@@ -61,31 +59,31 @@ REPOST_AFTER_MESSAGES = 4
 CATEGORIES = [
     (
         "🎬",
-        "Anime & Manga",
+        N_("Anime & Manga"),
         N_("Search AniList, track your list and get airing alerts."),
         ["AniList", "AniListFeed"],
     ),
     (
         "🎵",
-        "Music",
+        N_("Music"),
         N_("Play music, queue tracks, tune filters and see lyrics."),
         ["Music"],
     ),
     (
         "🎮",
-        "Fun & Games",
+        N_("Fun & Games"),
         N_("Memes, dice, minigames and quick laughs."),
         ["Fun", "Games"],
     ),
     (
         "✨",
-        "Levels & XP",
+        N_("Levels & XP"),
         N_("Earn XP, climb the leaderboard and set up rewards."),
         ["Leveling", "LevelRewards", "LevelConfigUI", "LevelAdmin", "Seasons"],
     ),
     (
         "👤",
-        "Profile & Personal",
+        N_("Profile & Personal"),
         N_("Your profile, reminders, AFK and personal preferences."),
         [
             "Profiles",
@@ -100,7 +98,7 @@ CATEGORIES = [
     ),
     (
         "🧰",
-        "Tools & Info",
+        N_("Tools & Info"),
         N_("Server info, polls, translations and handy utilities."),
         [
             "Info",
@@ -114,13 +112,13 @@ CATEGORIES = [
     ),
     (
         "🛡️",
-        "Moderation",
+        N_("Moderation"),
         N_("Kicks, bans, warnings, automod and mod logs."),
-        ["Moderation", "Warns", "TempRole", "AutoMod", "ModLog", "Blacklist"],
+        ["Moderation", "Warns", "TempRole", "AutoMod", "ModLog"],
     ),
     (
         "⚙️",
-        "Server Setup",
+        N_("Server Setup"),
         N_("Welcome messages, starboard, custom commands and more."),
         [
             "Settings",
@@ -140,13 +138,67 @@ CATEGORIES = [
     ),
     (
         "🎭",
-        "Roles & Access",
+        N_("Roles & Access"),
         N_("Reaction roles, role menus, button roles and verification."),
         ["ReactionRoles", "RoleMenus", "ButtonRoles", "Verification"],
     ),
 ]
+# Pages mostly for the server team: said on the home page, never hidden.
+STAFF_CATEGORIES = {"Moderation", "Server Setup", "Roles & Access"}
+
+# The heading a cog's commands get inside a page that has several. Cogs sharing a
+# heading are listed together.
+GROUP_LABELS = {
+    "AniList": N_("Search and lists"),
+    "AniListFeed": N_("Alerts for the server"),
+    "Fun": N_("Quick laughs"),
+    "Games": N_("Games"),
+    "Leveling": N_("Ranks"),
+    "LevelRewards": N_("Level settings"),
+    "LevelConfigUI": N_("Level settings"),
+    "LevelAdmin": N_("Level settings"),
+    "Seasons": N_("Ranks"),
+    "Profiles": N_("Your profile"),
+    "ProfileConnectors": N_("Your profile"),
+    "AvatarHistory": N_("Your profile"),
+    "AFK": N_("Reminders and AFK"),
+    "Reminder": N_("Reminders and AFK"),
+    "UserSettings": N_("Your settings"),
+    "Language": N_("Your settings"),
+    "Votes": N_("Your settings"),
+    "Info": N_("Server, members and bot"),
+    "ServerStats": N_("Server, members and bot"),
+    "PremiumInfo": N_("Server, members and bot"),
+    "Meta": N_("Look something up"),
+    "SearchWeb": N_("Look something up"),
+    "Utility": N_("Handy tools"),
+    "Extras": N_("Handy tools"),
+    "Moderation": N_("Members and messages"),
+    "TempRole": N_("Members and messages"),
+    "Warns": N_("Warnings"),
+    "AutoMod": N_("AutoMod and log"),
+    "ModLog": N_("AutoMod and log"),
+    "Settings": N_("General"),
+    "Welcome": N_("Welcome and events"),
+    "Milestones": N_("Welcome and events"),
+    "EventReminders": N_("Welcome and events"),
+    "Birthdays": N_("Welcome and events"),
+    "Announcements": N_("Announcements and alerts"),
+    "Twitch": N_("Announcements and alerts"),
+    "YouTubeAlerts": N_("Announcements and alerts"),
+    "Suggestions": N_("Community"),
+    "CustomCommands": N_("Community"),
+    "Starboard": N_("Community"),
+    "TemporaryRooms": N_("Community"),
+    "Tickets": N_("Community"),
+    "ReactionRoles": N_("Roles members pick"),
+    "RoleMenus": N_("Roles members pick"),
+    "ButtonRoles": N_("Roles members pick"),
+    "Verification": N_("Verification"),
+}
+
 OTHER_EMOJI = "🧩"
-OTHER_NAME = "Other"
+OTHER_NAME = N_("Other")
 # The catch-all's blurb. It should never render (nothing is unclaimed), but the
 # code path stays as a safety net, so it carries a description like any category.
 OTHER_DESCRIPTION = N_("Anything not yet sorted into a category.")
@@ -156,11 +208,6 @@ OTHER_DESCRIPTION = N_("Anything not yet sorted into a category.")
 # surface anyway - listing them here states the intent and lets the guard test
 # treat them as claimed).
 EXCLUDED_COGS = {"Help", "Admin", "BotStats"}
-
-
-def _visible_commands(cmds):
-    """Non-hidden commands from ``cmds``, sorted by name."""
-    return sorted((c for c in cmds if not c.hidden), key=lambda c: c.name)
 
 
 def build_categories(bot):
@@ -190,7 +237,7 @@ def build_categories(bot):
             cog = bot.get_cog(cog_name)
             if cog is None:
                 continue
-            cmds = _visible_commands(cog.get_commands())
+            cmds = help_card.visible(cog.get_commands())
             if not cmds:
                 continue
             groups.append((cog_name, cmds))
@@ -212,13 +259,13 @@ def build_categories(bot):
     for cog_name, cog in bot.cogs.items():
         if cog_name in claimed:
             continue
-        cmds = _visible_commands(cog.get_commands())
+        cmds = help_card.visible(cog.get_commands())
         if not cmds:
             continue
         other_groups.append((cog_name, cmds))
         other_total += len(cmds)
 
-    cogless = _visible_commands([c for c in bot.commands if c.cog is None])
+    cogless = help_card.visible([c for c in bot.commands if c.cog is None])
     if cogless:
         other_groups.append((NO_CATEGORY, cogless))
         other_total += len(cogless)
@@ -240,20 +287,68 @@ def build_categories(bot):
 def _category_lines(groups, prefix):
     """Render a category's cogs to display lines (pure, no truncation).
 
-    Mirrors the old ``category_embed`` body build: a blank spacer between cogs, a
-    bold sub-header per cog, then one terse ``prefix + qualified_name - short_doc``
-    line per command. Kept side-effect-free so the fitting maths can be tested in
-    isolation.
+    One line per command, under a bold heading per :data:`GROUP_LABELS` label with a
+    blank spacer between them. A page with a single heading does not show it.
     """
+    headings = {}
+    for cog_name, commands_list in groups:
+        label = _(GROUP_LABELS.get(cog_name, cog_name))
+        headings.setdefault(label, []).extend(commands_list)
     rendered = []
-    for position, (label, commands_list) in enumerate(groups):
-        if position:
-            rendered.append("")
-        rendered.append(f"**{label}**")
-        for command in commands_list:
-            doc = command.short_doc or _("No description provided.")
-            rendered.append(f"`{prefix}{command.qualified_name}` - {doc}")
+    for label, commands_list in headings.items():
+        if len(headings) > 1:
+            if rendered:
+                rendered.append("")
+            rendered.append(f"**{label}**")
+        for command in sorted(commands_list, key=lambda c: c.name):
+            rendered.append(help_card.line(command, prefix))
     return rendered
+
+
+def _fold(text):
+    """``text`` as people type it: no capitals, no accents."""
+    folded = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(char for char in folded if not unicodedata.combining(char))
+
+
+def find_category(categories, text, *, whole=False):
+    """The position of the category ``text`` names, or None.
+
+    By its name, the name of one of its cogs or a heading of its page, in English or
+    in the current language; else, unless ``whole``, by how its name starts ("roles").
+    """
+    wanted = _fold(text)
+    for position, category in enumerate(categories):
+        names = [category["name"]]
+        for cog_name, _commands in category["groups"]:
+            names += [cog_name, GROUP_LABELS.get(cog_name, cog_name)]
+        if any(wanted in (_fold(name), _fold(_(name))) for name in names):
+            return position
+    if whole:
+        return None
+    for position, category in enumerate(categories):
+        name = category["name"]
+        if any(_fold(each).startswith(wanted + " ") for each in (name, _(name))):
+            return position
+    return None
+
+
+def find_command(bot, text):
+    """``(command, left)``: the command ``text`` starts with, and the words after it."""
+    words = text.split()
+    command, holder = None, bot
+    while words and isinstance(holder, commands.GroupMixin):
+        found = holder.all_commands.get(words[0])
+        if found is None:
+            break
+        command = holder = found
+        words = words[1:]
+    return command, words
+
+
+def _is_hidden(command):
+    """True when ``command``, or a group it is in, is kept off the help pages."""
+    return any(each.hidden for each in (command, *command.parents))
 
 
 def _fit_lines(rendered, budget, notice, empty_text):
@@ -284,58 +379,11 @@ def _fit_lines(rendered, budget, notice, empty_text):
     return text, truncated
 
 
-def _group_blocks(help_command, group, expand):
-    """Text blocks for a group's help (heading, description, aliases, subcommands).
-
-    Shared by the interactive :class:`GroupHelpView` and the one-shot
-    :class:`_HelpCard` used when a group has no visible subcommands, so both
-    render byte-identical content. Mirrors the old ``group_embed``: the signature
-    as a ``###`` heading, the group help (or the no-description fallback), an
-    optional bold Aliases block, and - only when there are visible subcommands -
-    a Subcommands block that is the full list when ``expand`` else the collapsed
-    notice.
-    """
-    prefix = help_command.context.clean_prefix
-    blocks = [
-        "### " + help_command.get_command_signature(group),
-        group.help or _("No description provided."),
-    ]
-
-    if group.aliases:
-        aliases = ", ".join(f"`{alias}`" for alias in group.aliases)
-        blocks.append("**" + _("Aliases") + "**\n" + aliases)
-
-    subcommands = sorted(
-        (c for c in group.commands if not c.hidden), key=lambda c: c.name
-    )
-    if subcommands:
-        if expand:
-            value = "\n".join(
-                f"`{c.name}` - {c.short_doc or _('No description provided.')}"
-                for c in subcommands
-            )
-        else:
-            value = _(
-                "This command has {count}. "
-                "Toggle expansion in /preferences, or use "
-                "`{prefix}help {group} <subcommand>`."
-            ).format(
-                count=ngettext(
-                    "{n} subcommand", "{n} subcommands", len(subcommands)
-                ).format(n=len(subcommands)),
-                prefix=prefix,
-                group=group.qualified_name,
-            )
-        blocks.append("**" + _("Subcommands") + "**\n" + value)
-
-    return blocks
-
-
 class _HelpCard(LocaleLayoutView):
     """A one-shot Components V2 card: a coloured Container of text blocks.
 
-    Replaces the plain one-shot help embeds - command detail, the error notice,
-    the no-categories fallback and group help with no subcommands. Purely
+    Command and group detail, the "I don't know that command" notice and the
+    no-categories fallback. Purely
     presentational (no interactive components), so it is a plain LayoutView with
     no author gate, and it is a fresh send that is never edited afterwards (no CV2
     transition trap).
@@ -422,9 +470,10 @@ class HelpView(AuthorLayoutView):
     def _select_options(self):
         options = []
         for position, category in enumerate(self.categories):
+            name = category["name"]
             options.append(
                 discord.SelectOption(
-                    label=category["name"],
+                    label=_(name),
                     value=str(position),
                     description=ngettext(
                         "{n} command", "{n} commands", category["total"]
@@ -455,26 +504,26 @@ class HelpView(AuthorLayoutView):
             discord.ui.ActionRow(CategorySelect(self, self._select_options()))
         )
 
-        active = self.index is not None
         container.add_item(
             discord.ui.ActionRow(
                 _NavButton(
                     self.previous,
                     emoji="◀",
                     style=discord.ButtonStyle.secondary,
-                    disabled=not active or self.index == 0,
+                    disabled=not self.index,
                 ),
                 _NavButton(
                     self.home,
                     emoji="🏠",
-                    label="Home",
+                    label=_("Home"),
                     style=discord.ButtonStyle.primary,
+                    disabled=self.index is None,
                 ),
                 _NavButton(
                     self.forward,
                     emoji="▶",
                     style=discord.ButtonStyle.secondary,
-                    disabled=not active or self.index == len(self.categories) - 1,
+                    disabled=self.index == len(self.categories) - 1,
                 ),
             )
         )
@@ -602,12 +651,13 @@ class HelpView(AuthorLayoutView):
             count = ngettext(
                 "{n} command", "{n} commands", category["total"]
             ).format(n=category["total"])
-            lines.append(
-                f"{category['emoji']} **{category['name']}** - {count}"
-            )
             # Bind before translating: babel's token-based extractor would
-            # otherwise capture the literal "description" as a bogus msgid.
-            blurb = category["description"]
+            # otherwise capture the literal "name" as a bogus msgid.
+            name, blurb = category["name"], category["description"]
+            entry = f"{category['emoji']} **{_(name)}** - {count}"
+            if name in STAFF_CATEGORIES:
+                entry += " " + _("(for the server team)")
+            lines.append(entry)
             lines.append("-# " + _(blurb))
         container.add_item(
             discord.ui.TextDisplay(
@@ -630,7 +680,8 @@ class HelpView(AuthorLayoutView):
 
     def _build_category(self, container, index):
         category = self.categories[index]
-        heading = f"### {category['emoji']} {category['name']}"
+        name = category["name"]
+        heading = f"### {category['emoji']} {_(name)}"
         footer = "-# " + _(
             "Category {current}/{total} • "
             "{prefix}help <command> for details"
@@ -749,84 +800,73 @@ class HelpView(AuthorLayoutView):
             await self.report_error(interaction)
 
 
-class _ExpandToggleButton(discord.ui.Button):
-    """The expand/collapse subcommands toggle for :class:`GroupHelpView`."""
-
-    def __init__(self, owner, label):
-        self._owner = owner
-        super().__init__(label=label, style=discord.ButtonStyle.primary)
-
-    async def callback(self, interaction):
-        await self._owner.on_toggle(interaction)
-
-
-class GroupHelpView(AuthorLayoutView):
-    """Author-restricted group help with a per-user expand/collapse toggle.
-
-    A single Components V2 Container of the group's text blocks (see
-    :func:`_group_blocks`) plus a trailing toggle button. Toggling flips the
-    stored ``help_expand`` preference, rebuilds the container in place and edits
-    the message ``view=``-only (the message is CV2 from its first send).
-    """
-
-    def __init__(self, help_command, group, expand, timeout=180):
-        # Preserve the classic deny wording this surface had under AuthorView.
-        super().__init__(
-            help_command.context.author.id,
-            timeout=timeout,
-            deny_message="This menu isn't for you.",
-        )
-        self.help_command = help_command
-        self.bot = help_command.context.bot
-        self.group = group
-        self.expand = expand
-        self.rebuild()
-
-    def rebuild(self):
-        self.clear_items()
-        container = discord.ui.Container(accent_colour=random_colour())
-        for block in _group_blocks(self.help_command, self.group, self.expand):
-            container.add_item(discord.ui.TextDisplay(block))
-        container.add_item(discord.ui.Separator())
-        label = (
-            _("Collapse subcommands") if self.expand else _("Expand subcommands")
-        )
-        container.add_item(discord.ui.ActionRow(_ExpandToggleButton(self, label)))
-        self.add_item(container)
-
-    async def on_toggle(self, interaction):
-        try:
-            self.expand = not self.expand
-            await settings.set_user(
-                self.bot.db_pool, self.author_id, "help_expand", self.expand
-            )
-            self.rebuild()
-            await interaction.response.edit_message(view=self)
-        except Exception:
-            log.exception("Failed to toggle help_expand")
-            try:
-                await interaction.response.send_message(
-                    _("Something went wrong updating that preference."), ephemeral=True
-                )
-            except Exception:
-                pass
-
-
 class YasuhoHelp(commands.HelpCommand):
     """Custom help command for Yasuho (replaces the default help_command)."""
+
+    def __init__(self):
+        super().__init__(
+            command_attrs={"help": N_("Browse every command by category.")}
+        )
+
+    async def command_callback(self, ctx, /, *, command=None):
+        """Lead somewhere whatever was typed after ``?help``.
+
+        In order: a command, a category, then the closest names. discord.py's own
+        lookup tries cog names first and answers nothing at all for them.
+        """
+        typed = " ".join((command or "").lower().split())
+        prefix = self.context.clean_prefix.lower().strip()
+        bare = typed.removeprefix(prefix).removeprefix("/").strip()
+        if not bare:
+            return await self.send_bot_help(None)
+        # A prefix can be a letter, and "music" starts with "m": as typed first.
+        readings = (typed, bare) if prefix[-1:].isalnum() else (bare,)
+        categories = build_categories(ctx.bot)
+        owner = await ctx.bot.is_owner(ctx.author)
+
+        def find(text):
+            found, left = find_command(ctx.bot, text)
+            if found and not owner and _is_hidden(found):
+                return None, text.split()
+            return found, left
+
+        for text in readings:
+            found, left = find(text)
+            # "Levels & XP" is a category, though "levels" is also a command.
+            position = find_category(categories, text, whole=True) if left else None
+            # "?help ban @bob" asks about ban.
+            if (
+                found
+                and position is None
+                and not (left and isinstance(found, commands.Group))
+            ):
+                return await self.send_command_help(found)
+            if position is None:
+                position = find_category(categories, text)
+            if position is not None:
+                return await self.send_bot_help(None, position)
+        found, left = find(readings[0])
+        first, rest = suggestions.split_word(" ".join(left))
+        candidates = found.commands if found else ctx.bot.commands
+        close = [each for _far, each, _rest in suggestions.match(candidates, first, rest)]
+        if found and not close:
+            return await self.send_command_help(found)
+        await self.send_unknown(readings[0], close[: suggestions.MAX_SUGGESTIONS])
 
     async def _send(self, view):
         """Send a help card; privately when it answers a slash command.
 
         The library's ``get_destination()`` is the bare channel: on a slash
         command that leaves the interaction unanswered ("The application did
-        not respond").
+        not respond"). A card can quote what was typed, so it never pings.
         """
+        kwargs = {"view": view, "allowed_mentions": discord.AllowedMentions.none()}
         if self.context.interaction is not None:
-            return await self.context.send(view=view, ephemeral=True)
-        return await self.get_destination().send(view=view)
+            return await self.context.send(ephemeral=True, **kwargs)
+        return await self.get_destination().send(**kwargs)
 
-    async def send_bot_help(self, mapping):
+    async def send_bot_help(self, mapping, position=None):
+        """The menu, on its home page or on the category at ``position``."""
         prefix = self.context.clean_prefix
         categories = build_categories(self.context.bot)
 
@@ -843,39 +883,34 @@ class YasuhoHelp(commands.HelpCommand):
             return
 
         view = HelpView(self, categories)
+        view.index = position
         view.ephemeral = self.context.interaction is not None
         await view.rebuild()
         view.message = await self._send(view=view)
 
     async def send_command_help(self, command):
-        blocks = [
-            "### " + self.get_command_signature(command),
-            command.help or _("No description provided."),
-        ]
-        if command.aliases:
-            aliases = ", ".join(f"`{alias}`" for alias in command.aliases)
-            blocks.append("**" + _("Aliases") + "**\n" + aliases)
-
-        await self._send(view=_HelpCard(blocks))
+        await self._send(
+            view=_HelpCard(help_card.blocks(command, self.context.clean_prefix))
+        )
 
     async def send_group_help(self, group):
-        expand = await settings.get_user(
-            self.context.bot.db_pool, self.context.author.id, "help_expand", False
-        )
+        await self.send_command_help(group)
 
-        if not any(not c.hidden for c in group.commands):
-            await self._send(
-                view=_HelpCard(_group_blocks(self, group, expand))
+    async def send_unknown(self, text, close):
+        """Say the text names nothing, with the closest commands if there are any."""
+        prefix = self.context.clean_prefix
+        lines = [
+            _("I don't know `{command}`.").format(
+                command=text.replace("`", "'")[:60]
             )
-            return
-
-        view = GroupHelpView(self, group, expand)
-        view.message = await self._send(view=view)
-
-    async def send_error_message(self, error):
-        await self._send(
-            view=_HelpCard(["### " + _("Help"), error])
+        ]
+        if close:
+            lines.append("**" + _("Did you mean:") + "**")
+            lines += [help_card.line(command, prefix) for command in close]
+        lines.append(
+            "-# " + _("`{prefix}help` shows every command.").format(prefix=prefix)
         )
+        await self._send(view=_HelpCard(["### " + _("Help"), "\n".join(lines)]))
 
 
 async def open_help_home(interaction):

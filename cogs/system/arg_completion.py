@@ -278,6 +278,19 @@ def _channel_types(param):
     return None
 
 
+def _slash_parameter(command, name):
+    """The slash option called ``name``, or None.
+
+    A slash group takes no option: those of a group that also runs by itself are on
+    its fallback subcommand.
+    """
+    for side in ("_fallback_command", "app_command"):
+        get_parameter = getattr(getattr(command, side, None), "get_parameter", None)
+        if get_parameter is not None:
+            return get_parameter(name)
+    return None
+
+
 def _choices(command, name, annotation):
     """(label, value) options for a fixed-choice parameter, or None.
 
@@ -286,9 +299,7 @@ def _choices(command, name, annotation):
     is read from its Literal or Enum annotation. The value is what the prefix
     converter expects to read back.
     """
-    app_command = getattr(command, "app_command", None)
-    get_parameter = getattr(app_command, "get_parameter", None)
-    app_param = get_parameter(name) if get_parameter is not None else None
+    app_param = _slash_parameter(command, name)
     if app_param is not None and app_param.choices:
         return [(choice.name, str(choice.value)) for choice in app_param.choices]
     if typing.get_origin(annotation) is typing.Literal:
@@ -332,13 +343,9 @@ def _param_description(command, name, param):
     carry ``commands.parameter(description=...)``. ``'\u2026'`` is discord.py's
     placeholder for "nothing described".
     """
-    app_command = getattr(command, "app_command", None)
-    get_parameter = getattr(app_command, "get_parameter", None)
-    if get_parameter is not None:
-        app_param = get_parameter(name)
-        text = getattr(app_param, "description", None)
-        if isinstance(text, str) and text.strip() and text != "\u2026":
-            return text
+    text = getattr(_slash_parameter(command, name), "description", None)
+    if isinstance(text, str) and text.strip() and text != "\u2026":
+        return text
     text = getattr(param, "description", None)
     if isinstance(text, str) and text.strip():
         return text

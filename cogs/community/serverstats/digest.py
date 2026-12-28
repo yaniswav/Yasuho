@@ -70,9 +70,9 @@ import discord
 
 from . import charts, rollups
 from cogs.community.leveling.engine import iso_week_period_key
-from tools import settings
+from tools import permission_names, settings
 from tools.formats import random_colour
-from tools.i18n import N_, _
+from tools.i18n import _
 
 # The guild_settings key. ABSENT means OFF - it is never materialised with a
 # neutral value, so a guild that never configured a digest and one that turned
@@ -115,12 +115,6 @@ CONFIGURER_PERMISSIONS = ("view_channel", "send_messages")
 # before U3.
 CHART_FILENAME = "serverstats_digest_chart.png"
 CHART_RENDER_TIMEOUT = 2.0
-
-_PERMISSION_LABELS = {
-    "view_channel": N_("View Channel"),
-    "send_messages": N_("Send Messages"),
-    "embed_links": N_("Embed Links"),
-}
 
 
 # ---------------------------------------------------------------------------
@@ -272,16 +266,8 @@ def missing_permissions(permissions, required=DIGEST_PERMISSIONS):
 
 
 def describe_permissions(names):
-    """Render permission attribute names as a translated, comma-joined list.
-
-    The label is bound to a LOCAL before ``_()`` sees it: pybabel reads ``_(...)``
-    calls literally and a subscript inside one is the shape it refuses.
-    """
-    parts = []
-    for name in names:
-        label = _PERMISSION_LABELS.get(name)
-        parts.append(_(label) if label else name)
-    return ", ".join(parts)
+    """Render permission attribute names as a translated, comma-joined list."""
+    return permission_names.listed(names)
 
 
 # ---------------------------------------------------------------------------

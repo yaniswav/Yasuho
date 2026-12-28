@@ -103,6 +103,7 @@ def _child_main():
     import conftest  # noqa: F401
     import core
 
+    from cogs.system import help_card
     from tools.translator import collect_command_strings
 
     logging.disable(logging.CRITICAL)
@@ -209,6 +210,15 @@ def _child_main():
             ),
             # Read by tests/test_command_strings.py.
             "strings": collect_command_strings(bot.tree),
+            # Read by tests/cogs/test_help_card.py.
+            "help": {
+                c.qualified_name: help_card.sentence(c)
+                for c in bot.walk_commands()
+                if not c.hidden and not any(p.hidden for p in c.parents)
+            },
+            "permissions": sorted(
+                {p for c in bot.walk_commands() for p in help_card.permissions(c)}
+            ),
             "failures": failures,
         }
 
