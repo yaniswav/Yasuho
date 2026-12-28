@@ -158,4 +158,4 @@ def test_command_names_are_read_in_any_case():
 def test_no_command_that_acts_at_once_is_listed_under_one_of_its_two_names():
     for name in suggestions.NO_RUN_BUTTON:
         group, _, short = name.partition(" ")
-        assert not short or short in suggestions.NO_RUN_BUTTON
+        assert group != "music" or short in suggestions.NO_RUN_BUTTON

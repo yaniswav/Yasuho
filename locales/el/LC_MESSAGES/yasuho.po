@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 17:36+0000\n"
+"POT-Creation-Date: 2026-12-28 18:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -619,8 +619,7 @@ msgstr "Manga"
 msgid "Pick an entry..."
 msgstr "Διάλεξε μια καταχώριση..."
 
-#: cogs/anilist/collection.py:223 cogs/system/arg_completion.py:574
-#: cogs/system/arg_completion.py:740
+#: cogs/anilist/collection.py:223
 msgid "Complete"
 msgstr "Ολοκλήρωση"
 
@@ -886,7 +885,7 @@ msgstr "Η ροή AniList ενεργοποιήθηκε ξανά στο {channel}
 msgid "AniList feed"
 msgstr "Ροή AniList"
 
-#: cogs/anilist/feed.py:2637 cogs/moderation/modactions.py:301
+#: cogs/anilist/feed.py:2637 cogs/moderation/modactions.py:303
 #: cogs/moderation/warns.py:294
 msgid "User"
 msgstr "Χρήστης"
@@ -1458,7 +1457,7 @@ msgstr "Διαγραφή"
 #: cogs/community/usersettings.py:324 cogs/community/usersettings.py:352
 #: cogs/community/usersettings.py:387 cogs/config/buttonroles.py:423
 #: cogs/config/config_transfer.py:928 cogs/config/config_transfer.py:956
-#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:132
+#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:128
 #: cogs/music/playlists_shared.py:436 cogs/system/arg_completion.py:576
 #: tests/test_component_labels.py:164
 msgid "Cancel"
@@ -1477,8 +1476,8 @@ msgstr "Αυτό διαγράφει οριστικά τη ροή AniList στο 
 msgid "Feed deleted."
 msgstr "Η ροή διαγράφηκε."
 
-#: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1290
-#: cogs/moderation/moderation.py:1363 cogs/system/arg_completion.py:1007
+#: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1286
+#: cogs/moderation/moderation.py:1359 cogs/system/arg_completion.py:1020
 msgid "Cancelled."
 msgstr "Ακυρώθηκε."
 
@@ -1775,7 +1774,7 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα της φόρμας κ�
 #: cogs/anilist/lookup.py:39 cogs/config/settings.py:62
 #: cogs/config/settings.py:194 cogs/config/settings.py:203
 #: cogs/config/settings.py:217 cogs/config/settings.py:225
-#: cogs/system/help.py:622 cogs/utility/info.py:36 cogs/utility/info.py:148
+#: cogs/system/help.py:615 cogs/utility/info.py:36 cogs/utility/info.py:148
 #: cogs/utility/meta.py:142
 msgid "Unknown"
 msgstr "Άγνωστο"
@@ -2409,7 +2408,7 @@ msgid "I couldn't understand that time. Try something like `10m`, `tomorrow at 6
 msgstr "Δεν κατάλαβα αυτόν τον χρόνο. Δοκίμασε κάτι σαν `10m`, `αύριο στις 18:00` ή `σε 3 μέρες`."
 
 #: cogs/community/reminders.py:465 cogs/community/reminders.py:2051
-#: cogs/config/announcements.py:251 tools/time.py:291
+#: cogs/config/announcements.py:251 tools/time.py:85
 msgid "That time is in the past. Give me a moment in the future."
 msgstr "Αυτός ο χρόνος είναι στο παρελθόν. Δώσε μου μια στιγμή στο μέλλον."
 
@@ -4995,9 +4994,9 @@ msgstr "Ανοιχτή"
 msgid "Votes"
 msgstr "Ψήφοι"
 
-#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:309
-#: cogs/moderation/moderation.py:585 cogs/moderation/moderation.py:827
-#: cogs/moderation/moderation.py:913 tests/cogs/test_server_language.py:328
+#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:311
+#: cogs/moderation/moderation.py:581 cogs/moderation/moderation.py:823
+#: cogs/moderation/moderation.py:909 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "Λόγος"
 
@@ -5179,7 +5178,7 @@ msgid "Announcement sent to {channel}."
 msgstr "Η ανακοίνωση στάλθηκε στο {channel}."
 
 #: cogs/config/announcements.py:444 cogs/config/announcements.py:714
-#: cogs/moderation/moderation.py:711
+#: cogs/moderation/moderation.py:707
 msgid "Scheduling is unavailable right now."
 msgstr "Ο προγραμματισμός δεν είναι διαθέσιμος αυτή τη στιγμή."
 
@@ -5414,7 +5413,7 @@ msgid "Your button-role panel is live in {channel}."
 msgstr "Το πάνελ ρόλων-κουμπιών σου είναι ενεργό στο {channel}."
 
 #: cogs/config/buttonroles.py:696 cogs/config/youtube.py:477
-#: cogs/moderation/moderation.py:911
+#: cogs/moderation/moderation.py:907
 msgid "Skipped"
 msgstr "Παραλείφθηκε"
 
@@ -5522,7 +5521,7 @@ msgstr "Προσωπικό μήνυμα καλωσορίσματος και πα
 msgid "Tickets"
 msgstr "Εισιτήρια"
 
-#: cogs/config/config_transfer.py:383 cogs/system/help.py:68
+#: cogs/config/config_transfer.py:383 cogs/system/help.py:67
 msgid "Music"
 msgstr "Μουσική"
 
@@ -7455,7 +7454,7 @@ msgstr "Δεν μπορώ να σου δώσω αυτόν τον ρόλο: έχ�
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:289
+#: cogs/moderation/moderation.py:285 cogs/system/arg_completion.py:964
 msgid "Something went wrong, please try again."
 msgstr "Κάτι πήγε στραβά, δοκίμασε ξανά."
 
@@ -7482,7 +7481,7 @@ msgid "Use `/verify setup` to turn on verification."
 msgstr "Χρησιμοποίησε το `/verify setup` για να ενεργοποιήσεις την επαλήθευση."
 
 #: cogs/config/verification.py:204 cogs/system/dashboard_actions.py:615
-#: cogs/system/help.py:197
+#: cogs/system/help.py:196
 msgid "Verification"
 msgstr "Επαλήθευση"
 
@@ -8891,77 +8890,76 @@ msgstr "Τέλος σίγασης"
 msgid "Note"
 msgstr "Σημείωση"
 
-#: cogs/moderation/modactions.py:52
+#: cogs/moderation/modactions.py:49
+msgid "Message deleted"
+msgstr "Διαγραφή μηνύματος"
+
+#: cogs/moderation/modactions.py:54
 msgid "No reason specified"
 msgstr "Δεν δόθηκε λόγος"
 
-#: cogs/moderation/modactions.py:53
+#: cogs/moderation/modactions.py:55
 msgid "Posted a Discord invite link"
 msgstr "Δημοσίευσε πρόσκληση Discord"
 
-#: cogs/moderation/modactions.py:54
+#: cogs/moderation/modactions.py:56
 msgid "Posted a disallowed link"
 msgstr "Δημοσίευσε μη επιτρεπτό σύνδεσμο"
 
-#: cogs/moderation/modactions.py:55
+#: cogs/moderation/modactions.py:57
 msgid "Spamming messages"
 msgstr "Μαζική αποστολή μηνυμάτων"
 
-#: cogs/moderation/modactions.py:292
+#: cogs/moderation/modactions.py:294
 #, python-brace-format
 msgid "Case #{number} - {action}"
 msgstr "Υπόθεση #{number} - {action}"
 
-#: cogs/moderation/modactions.py:302 cogs/moderation/warns.py:295
+#: cogs/moderation/modactions.py:304 cogs/moderation/warns.py:295
 msgid "Moderator"
 msgstr "Συντονιστής"
 
-#: cogs/moderation/modactions.py:311
+#: cogs/moderation/modactions.py:313
 msgid "Expires"
 msgstr "Λήγει"
 
-#: cogs/moderation/modactions.py:312
+#: cogs/moderation/modactions.py:314
 #, python-brace-format
 msgid "User ID: {id}"
 msgstr "ID χρήστη: {id}"
 
-#: cogs/moderation/moderation.py:62
-#, python-brace-format
-msgid "No voice channel named \"{name}\"."
-msgstr "Δεν υπάρχει φωνητικό κανάλι με όνομα \"{name}\"."
-
-#: cogs/moderation/moderation.py:128
+#: cogs/moderation/moderation.py:124
 msgid "Confirm"
 msgstr "Επιβεβαίωση"
 
-#: cogs/moderation/moderation.py:147
+#: cogs/moderation/moderation.py:143
 #, python-brace-format
 msgid "Edit reason - case #{number}"
 msgstr "Επεξεργασία λόγου - υπόθεση #{number}"
 
-#: cogs/moderation/moderation.py:165
+#: cogs/moderation/moderation.py:161
 msgid "New reason"
 msgstr "Νέος λόγος"
 
-#: cogs/moderation/moderation.py:173
+#: cogs/moderation/moderation.py:169
 msgid "The reason can't be empty."
 msgstr "Ο λόγος δεν μπορεί να είναι κενός."
 
-#: cogs/moderation/moderation.py:187 cogs/moderation/moderation.py:1456
-#: cogs/moderation/moderation.py:1527 cogs/moderation/moderation.py:1553
+#: cogs/moderation/moderation.py:183 cogs/moderation/moderation.py:1452
+#: cogs/moderation/moderation.py:1523 cogs/moderation/moderation.py:1549
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "Δεν βρέθηκε υπόθεση #{number} σε αυτόν τον διακομιστή."
 
-#: cogs/moderation/moderation.py:200
+#: cogs/moderation/moderation.py:196
 msgid "Sorry, I couldn't update that reason."
 msgstr "Συγγνώμη, δεν μπόρεσα να ενημερώσω αυτόν τον λόγο."
 
-#: cogs/moderation/moderation.py:218
+#: cogs/moderation/moderation.py:214
 msgid "## New Members"
 msgstr "## Νέα μέλη"
 
-#: cogs/moderation/moderation.py:223
+#: cogs/moderation/moderation.py:219
 #, python-brace-format
 msgid ""
 "**{member}** (ID: {id})\n"
@@ -8970,39 +8968,39 @@ msgstr ""
 "**{member}** (ID: {id})\n"
 "μπήκε {joined}, δημιουργήθηκε {created}"
 
-#: cogs/moderation/moderation.py:243
+#: cogs/moderation/moderation.py:239
 #, python-brace-format
 msgid "{count} channel refused the change - check my role position and permissions there."
 msgid_plural "{count} channels refused the change - check my role position and permissions there."
 msgstr[0] "{count} κανάλι απέρριψε την αλλαγή - έλεγξε τη θέση του ρόλου μου και τα δικαιώματά μου εκεί."
 msgstr[1] "{count} κανάλια απέρριψαν την αλλαγή - έλεγξε τη θέση του ρόλου μου και τα δικαιώματά μου εκεί."
 
-#: cogs/moderation/moderation.py:274
+#: cogs/moderation/moderation.py:270
 msgid "**:x: Sorry, I am missing permissions to do this!**"
 msgstr "**:x: Συγγνώμη, μου λείπουν δικαιώματα για να το κάνω αυτό!**"
 
-#: cogs/moderation/moderation.py:333
+#: cogs/moderation/moderation.py:329
 msgid "Updated by"
 msgstr "Ενημερώθηκε από"
 
-#: cogs/moderation/moderation.py:408
+#: cogs/moderation/moderation.py:404
 msgid "Sorry, I couldn't load the newest members."
 msgstr "Συγγνώμη, δεν μπόρεσα να φορτώσω τα νεότερα μέλη."
 
-#: cogs/moderation/moderation.py:445
+#: cogs/moderation/moderation.py:441
 msgid "That user isn't in this server."
 msgstr "Αυτός ο χρήστης δεν είναι σε αυτόν τον διακομιστή."
 
-#: cogs/moderation/moderation.py:487
+#: cogs/moderation/moderation.py:483
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "Kick | Ο/Η {mod} έδιωξε τον/την {target}"
 
-#: cogs/moderation/moderation.py:493
+#: cogs/moderation/moderation.py:489
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 Πληροφορίες Voice Kick**"
 
-#: cogs/moderation/moderation.py:495
+#: cogs/moderation/moderation.py:491
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -9013,63 +9011,63 @@ msgstr ""
 "Λόγος: **{reason}**\n"
 "Ώρα: **{time}**"
 
-#: cogs/moderation/moderation.py:541
+#: cogs/moderation/moderation.py:537
 msgid "You can't move someone into a channel you can't join."
 msgstr "Δεν μπορείς να μετακινήσεις κάποιον σε κανάλι στο οποίο δεν μπορείς να συνδεθείς."
 
-#: cogs/moderation/moderation.py:548
+#: cogs/moderation/moderation.py:544
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "Ο/Η {user} μετακινήθηκε στο {channel}"
 
-#: cogs/moderation/moderation.py:579
+#: cogs/moderation/moderation.py:575
 msgid "Confirm ban"
 msgstr "Επιβεβαίωση ban"
 
-#: cogs/moderation/moderation.py:580
+#: cogs/moderation/moderation.py:576
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "Είσαι σίγουρος ότι θέλεις να κάνεις ban τον/την {target} (`{id}`);"
 
-#: cogs/moderation/moderation.py:590
+#: cogs/moderation/moderation.py:586
 msgid "Ban cancelled"
 msgstr "Το ban ακυρώθηκε"
 
-#: cogs/moderation/moderation.py:591
+#: cogs/moderation/moderation.py:587
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "Δεν έγινε καμία ενέργεια κατά του/της {target}."
 
-#: cogs/moderation/moderation.py:612
+#: cogs/moderation/moderation.py:608
 msgid "That user doesn't exist anymore."
 msgstr "Αυτός ο λογαριασμός δεν υπάρχει πια."
 
-#: cogs/moderation/moderation.py:660
+#: cogs/moderation/moderation.py:656
 msgid "That user isn't banned here."
 msgstr "Αυτός ο χρήστης δεν είναι αποκλεισμένος εδώ."
 
-#: cogs/moderation/moderation.py:717
+#: cogs/moderation/moderation.py:713
 msgid "I don't have permission to ban that member."
 msgstr "Δεν έχω δικαίωμα να κάνω ban αυτό το μέλος."
 
-#: cogs/moderation/moderation.py:720
+#: cogs/moderation/moderation.py:716
 msgid "Sorry, I couldn't ban that member."
 msgstr "Συγγνώμη, δεν μπόρεσα να κάνω ban αυτό το μέλος."
 
-#: cogs/moderation/moderation.py:753
+#: cogs/moderation/moderation.py:749
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "Δεν ήταν δυνατός ο προγραμματισμός του προσωρινού ban και η επαναφορά απέτυχε. Κάνε unban αυτόν τον χρήστη χειροκίνητα, σε παρακαλώ."
 
-#: cogs/moderation/moderation.py:758
+#: cogs/moderation/moderation.py:754
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "Δεν ήταν δυνατός ο προγραμματισμός του προσωρινού ban, οπότε το ανέστρεψα."
 
-#: cogs/moderation/moderation.py:786
+#: cogs/moderation/moderation.py:782
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "Ο/Η {member} αποκλείστηκε μέχρι {time}."
 
-#: cogs/moderation/moderation.py:806
+#: cogs/moderation/moderation.py:802
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -9077,198 +9075,198 @@ msgstr ""
 "Δώσε μου τουλάχιστον ένα id χρήστη για ban.\n"
 "Χρήση: `massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:811
+#: cogs/moderation/moderation.py:807
 msgid "I can ban at most 200 users in one go."
 msgstr "Μπορώ να κάνω ban το πολύ 200 χρήστες με τη μία."
 
-#: cogs/moderation/moderation.py:821
+#: cogs/moderation/moderation.py:817
 msgid "Confirm mass ban"
 msgstr "Επιβεβαίωση μαζικού ban"
 
-#: cogs/moderation/moderation.py:823
+#: cogs/moderation/moderation.py:819
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "Είσαι σίγουρος ότι θέλεις να κάνεις ban **{count}** χρήστη/ες με id;"
 
-#: cogs/moderation/moderation.py:830
+#: cogs/moderation/moderation.py:826
 msgid "Mass ban cancelled"
 msgstr "Το μαζικό ban ακυρώθηκε"
 
-#: cogs/moderation/moderation.py:831
+#: cogs/moderation/moderation.py:827
 msgid "No action taken."
 msgstr "Δεν έγινε καμία ενέργεια."
 
-#: cogs/moderation/moderation.py:877
+#: cogs/moderation/moderation.py:873
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: Συγγνώμη, δεν μπόρεσα να κάνω ban αυτούς τους χρήστες (λείπουν δικαιώματα;).**"
 
-#: cogs/moderation/moderation.py:905
+#: cogs/moderation/moderation.py:901
 msgid "Mass ban complete"
 msgstr "Το μαζικό ban ολοκληρώθηκε"
 
-#: cogs/moderation/moderation.py:909
+#: cogs/moderation/moderation.py:905
 msgid "Members banned"
 msgstr "Μέλη με ban"
 
-#: cogs/moderation/moderation.py:910
+#: cogs/moderation/moderation.py:906
 msgid "Failed"
 msgstr "Απέτυχε"
 
-#: cogs/moderation/moderation.py:918
+#: cogs/moderation/moderation.py:914
 #, python-brace-format
 msgid "By {author}"
 msgstr "Από {author}"
 
-#: cogs/moderation/moderation.py:942
+#: cogs/moderation/moderation.py:938
 msgid ":warning: | **Count can't be lesser than 0 and greater than 999**"
 msgstr ":warning: | **Ο αριθμός δεν μπορεί να είναι μικρότερος από 0 και μεγαλύτερος από 999**"
 
-#: cogs/moderation/moderation.py:952
+#: cogs/moderation/moderation.py:948
 msgid "**:x: Sorry, I am missing permissions to do this**"
 msgstr "**:x: Συγγνώμη, μου λείπουν δικαιώματα για να το κάνω αυτό**"
 
-#: cogs/moderation/moderation.py:957
+#: cogs/moderation/moderation.py:953
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **Διαγράφηκε με επιτυχία!**"
 
-#: cogs/moderation/moderation.py:973
+#: cogs/moderation/moderation.py:969
 msgid "Invalid amount. Maximum is 500."
 msgstr "Μη έγκυρη ποσότητα. Το μέγιστο είναι 500."
 
-#: cogs/moderation/moderation.py:985
+#: cogs/moderation/moderation.py:981
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} Διαγράφηκαν **{deleted}/{num}** πιθανά μηνύματα για εσένα."
 
-#: cogs/moderation/moderation.py:1047 cogs/moderation/moderation.py:1226
+#: cogs/moderation/moderation.py:1043 cogs/moderation/moderation.py:1222
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "Αυτός ο διακομιστής δεν έχει ακόμη ρόλο σίγασης - τον δημιουργώ την πρώτη φορά που θα χρησιμοποιήσεις το `mute`."
 
-#: cogs/moderation/moderation.py:1058
+#: cogs/moderation/moderation.py:1054
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "Ο ρόλος σίγασης εφαρμόστηκε ξανά σε {count} κανάλι."
 msgstr[1] "Ο ρόλος σίγασης εφαρμόστηκε ξανά σε {count} κανάλια."
 
-#: cogs/moderation/moderation.py:1129
+#: cogs/moderation/moderation.py:1125
 msgid "Mute role is not defined"
 msgstr "Ο ρόλος mute δεν έχει οριστεί"
 
-#: cogs/moderation/moderation.py:1130
+#: cogs/moderation/moderation.py:1126
 msgid "Creating role..."
 msgstr "Δημιουργία ρόλου..."
 
-#: cogs/moderation/moderation.py:1133
+#: cogs/moderation/moderation.py:1129
 msgid "Mute role created!"
 msgstr "Ο ρόλος mute δημιουργήθηκε!"
 
-#: cogs/moderation/moderation.py:1140
+#: cogs/moderation/moderation.py:1136
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "Ο ρόλος σίγασης που έχει οριστεί έχει επικίνδυνα δικαιώματα, οπότε δεν θα τον εφαρμόσω. Όρισε αντί γι' αυτό έναν ρόλο χωρίς κανένα δικαίωμα ως ρόλο σίγασης."
 
-#: cogs/moderation/moderation.py:1152
+#: cogs/moderation/moderation.py:1148
 msgid "Already Muted"
 msgstr "Ήδη σε σίγαση"
 
-#: cogs/moderation/moderation.py:1154
+#: cogs/moderation/moderation.py:1150
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: Ο/Η {user} είναι ήδη σε σίγαση!"
 
-#: cogs/moderation/moderation.py:1187
+#: cogs/moderation/moderation.py:1183
 msgid "Mute failed"
 msgstr "Η σίγαση απέτυχε"
 
-#: cogs/moderation/moderation.py:1190
+#: cogs/moderation/moderation.py:1186
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: Δεν ήταν δυνατή η σίγαση του/της {user}, δοκίμασε ξανά."
 
-#: cogs/moderation/moderation.py:1256
+#: cogs/moderation/moderation.py:1252
 msgid "Unmute failed"
 msgstr "Η κατάργηση σίγασης απέτυχε"
 
-#: cogs/moderation/moderation.py:1259
+#: cogs/moderation/moderation.py:1255
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: Δεν ήταν δυνατή η κατάργηση σίγασης του/της {user}, δοκίμασε ξανά."
 
-#: cogs/moderation/moderation.py:1281
+#: cogs/moderation/moderation.py:1277
 msgid "Confirm mass role add"
 msgstr "Επιβεβαίωση μαζικής προσθήκης ρόλου"
 
-#: cogs/moderation/moderation.py:1283
+#: cogs/moderation/moderation.py:1279
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "Προσθήκη του ρόλου **{role}** σε **όλα** τα μέλη αυτού του διακομιστή; Αυτό μπορεί να πάρει λίγη ώρα."
 
-#: cogs/moderation/moderation.py:1312
+#: cogs/moderation/moderation.py:1308
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "Προστέθηκε το **{role}** σε {done} μέλος/η ({failed} απέτυχαν)."
 
-#: cogs/moderation/moderation.py:1333
+#: cogs/moderation/moderation.py:1329
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} Ο ρόλος **`{role}`** προστέθηκε στον/στην **{member}**"
 
-#: cogs/moderation/moderation.py:1354
+#: cogs/moderation/moderation.py:1350
 msgid "Confirm mass role remove"
 msgstr "Επιβεβαίωση μαζικής αφαίρεσης ρόλου"
 
-#: cogs/moderation/moderation.py:1356
+#: cogs/moderation/moderation.py:1352
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "Αφαίρεση του ρόλου **{role}** από **όλα** τα μέλη αυτού του διακομιστή; Αυτό μπορεί να πάρει λίγη ώρα."
 
-#: cogs/moderation/moderation.py:1385
+#: cogs/moderation/moderation.py:1381
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "Αφαιρέθηκε το **{role}** από {done} μέλος/η ({failed} απέτυχαν)."
 
-#: cogs/moderation/moderation.py:1398
+#: cogs/moderation/moderation.py:1394
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} Ο ρόλος **`{role}`** αφαιρέθηκε από τον/την **{member}**"
 
-#: cogs/moderation/moderation.py:1423
+#: cogs/moderation/moderation.py:1419
 msgid "You can't move a role to or above your highest role."
 msgstr "Δεν μπορείς να μετακινήσεις έναν ρόλο στο ίδιο επίπεδο ή πάνω από τον υψηλότερο ρόλο σου."
 
-#: cogs/moderation/moderation.py:1428
+#: cogs/moderation/moderation.py:1424
 msgid "You can't move a role to or above my highest role."
 msgstr "Δεν μπορείς να μετακινήσεις έναν ρόλο στο ίδιο ή πάνω από τον υψηλότερο ρόλο μου."
 
-#: cogs/moderation/moderation.py:1434
+#: cogs/moderation/moderation.py:1430
 #, python-brace-format
 msgid "{role} moved."
 msgstr "Ο ρόλος {role} μετακινήθηκε."
 
-#: cogs/moderation/moderation.py:1436 cogs/system/errors.py:779
+#: cogs/moderation/moderation.py:1432 cogs/system/errors.py:794
 msgid "You do not have permission to do that"
 msgstr "Δεν έχεις δικαίωμα να το κάνεις αυτό"
 
-#: cogs/moderation/moderation.py:1438
+#: cogs/moderation/moderation.py:1434
 msgid "Failed to move role"
 msgstr "Αποτυχία μετακίνησης ρόλου"
 
-#: cogs/moderation/moderation.py:1440
+#: cogs/moderation/moderation.py:1436
 msgid "Invalid argument"
 msgstr "Μη έγκυρο όρισμα"
 
-#: cogs/moderation/moderation.py:1475
+#: cogs/moderation/moderation.py:1471
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "Ιστορικό υποθέσεων - {guild}"
 
-#: cogs/moderation/moderation.py:1485
+#: cogs/moderation/moderation.py:1481
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "Ιστορικό υποθέσεων - {member}"
 
-#: cogs/moderation/moderation.py:1488
+#: cogs/moderation/moderation.py:1484
 msgid "No cases on record."
 msgstr "Δεν υπάρχουν καταγεγραμμένες υποθέσεις."
 
@@ -10266,14 +10264,14 @@ msgstr "Το 24/7 έχει ρυθμιστεί για το {channel}, αλλά ε
 msgid "24/7 is on for {channel}."
 msgstr "Το 24/7 είναι ενεργό για το {channel}."
 
-#: cogs/music/music.py:5368 tools/time.py:469
+#: cogs/music/music.py:5368 tools/time.py:477
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} δευτερόλεπτο"
 msgstr[1] "{count} δευτερόλεπτα"
 
-#: cogs/music/music.py:5372 tools/time.py:468
+#: cogs/music/music.py:5372 tools/time.py:476
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
@@ -11030,12 +11028,12 @@ msgstr "Παραλείφθηκε."
 msgid "Volume set to {volume}%."
 msgstr "Η ένταση ορίστηκε σε {volume}%."
 
-#: cogs/music/views.py:1040 cogs/system/help.py:617
+#: cogs/music/views.py:1040 cogs/system/help.py:610
 #: locales/command_strings.py:531
 msgid "off"
 msgstr "ανενεργή"
 
-#: cogs/music/views.py:1043 cogs/system/help.py:617
+#: cogs/music/views.py:1043 cogs/system/help.py:610
 #: locales/command_strings.py:533
 msgid "on"
 msgstr "ενεργή"
@@ -11462,45 +11460,45 @@ msgstr "Απαιτείται επανεκκίνηση (δεν γίνεται hot
 msgid "Pick the cogs to reload below, or reload everything."
 msgstr "Διάλεξε τα cogs για επαναφόρτωση παρακάτω ή επαναφόρτωσε τα πάντα."
 
-#: cogs/system/arg_completion.py:323
+#: cogs/system/arg_completion.py:324
 #, python-brace-format
 msgid "A number from {min} to {max}"
 msgstr "Ένας αριθμός από {min} έως {max}"
 
-#: cogs/system/arg_completion.py:325
+#: cogs/system/arg_completion.py:326
 #, python-brace-format
 msgid "A number, at least {min}"
 msgstr "Ένας αριθμός, τουλάχιστον {min}"
 
-#: cogs/system/arg_completion.py:326
+#: cogs/system/arg_completion.py:327
 #, python-brace-format
 msgid "A number, at most {max}"
 msgstr "Ένας αριθμός, το πολύ {max}"
 
-#: cogs/system/arg_completion.py:328
+#: cogs/system/arg_completion.py:329
 msgid "A whole number"
 msgstr "Ένας ακέραιος αριθμός"
 
-#: cogs/system/arg_completion.py:330
+#: cogs/system/arg_completion.py:331
 msgid "A number"
 msgstr "Ένας αριθμός"
 
-#: cogs/system/arg_completion.py:332
+#: cogs/system/arg_completion.py:333
 msgid "A user ID or @mention"
 msgstr "Ένα ID χρήστη ή μια @αναφορά"
 
-#: cogs/system/arg_completion.py:334
+#: cogs/system/arg_completion.py:335
 msgid "A duration, e.g. 10m, 2h, 1d"
 msgstr "Μια διάρκεια, π.χ. 10m, 2h, 1d"
-
-#: cogs/system/arg_completion.py:425
-msgid "That value isn't valid."
-msgstr "Αυτή η τιμή δεν είναι έγκυρη."
 
 #: cogs/system/arg_completion.py:443
 #, python-brace-format
 msgid "{name} (optional)"
 msgstr "{name} (προαιρετικό)"
+
+#: cogs/system/arg_completion.py:574 cogs/system/arg_completion.py:740
+msgid "Fill in"
+msgstr "Συμπλήρωση"
 
 #: cogs/system/arg_completion.py:738
 msgid "Fix"
@@ -11525,12 +11523,12 @@ msgstr "Πάτησε **{button}** για να συμπληρώσεις το μέ
 msgid "Press **{button}** to fill in the details."
 msgstr "Πάτησε **{button}** για να συμπληρώσεις τα στοιχεία."
 
-#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1105
+#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1118
 #: cogs/utility/info.py:48 cogs/utility/utility.py:336
 msgid "Yes"
 msgstr "Ναι"
 
-#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1106
+#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1119
 #: cogs/utility/info.py:48 cogs/utility/utility.py:337
 msgid "No"
 msgstr "Όχι"
@@ -11548,7 +11546,7 @@ msgstr ""
 "Η `{command}` χρειάζεται λίγες ακόμη πληροφορίες.\n"
 "{instructions}"
 
-#: cogs/system/arg_completion.py:781
+#: cogs/system/arg_completion.py:779
 #, python-brace-format
 msgid ""
 "Set: {preview}\n"
@@ -11557,61 +11555,61 @@ msgstr ""
 "Ορίστηκε: {preview}\n"
 ":warning: {error}"
 
-#: cogs/system/arg_completion.py:787
+#: cogs/system/arg_completion.py:785
 #, python-brace-format
 msgid "Set: {preview}"
 msgstr "Ορίστηκε: {preview}"
 
-#: cogs/system/arg_completion.py:789
+#: cogs/system/arg_completion.py:787
 msgid "Required"
 msgstr "Απαιτείται"
 
-#: cogs/system/arg_completion.py:791
+#: cogs/system/arg_completion.py:789
 msgid "Optional - you can skip this"
 msgstr "Προαιρετικό - μπορείς να το παραλείψεις"
 
-#: cogs/system/arg_completion.py:793
+#: cogs/system/arg_completion.py:791
 msgid "Only you can use this - it times out in 3 minutes."
 msgstr "Μόνο εσύ μπορείς να το χρησιμοποιήσεις - λήγει σε 3 λεπτά."
 
-#: cogs/system/arg_completion.py:803 cogs/system/arg_completion.py:841
+#: cogs/system/arg_completion.py:801 cogs/system/arg_completion.py:839
 msgid "This prompt is no longer active. Please run the command again."
 msgstr "Αυτή η προτροπή δεν είναι πλέον ενεργή. Τρέξε ξανά την εντολή."
 
-#: cogs/system/arg_completion.py:832
+#: cogs/system/arg_completion.py:830
 msgid "Something went wrong with that prompt."
 msgstr "Κάτι πήγε στραβά με αυτή την προτροπή."
 
-#: cogs/system/arg_completion.py:852
+#: cogs/system/arg_completion.py:850
 #, python-brace-format
 msgid "Type the full command instead: `{prefix}{command} {signature}`"
 msgstr "Αντί γι' αυτό, πληκτρολόγησε ολόκληρη την εντολή: `{prefix}{command} {signature}`"
 
-#: cogs/system/arg_completion.py:925
+#: cogs/system/arg_completion.py:923
 #, python-brace-format
 msgid "That value for **{field}** ends with a backslash, which I can't type back safely here. Please run `{prefix}{command}` yourself with that value."
 msgstr "Η τιμή για το **{field}** τελειώνει με ανάποδη κάθετο, οπότε δεν μπορώ να την πληκτρολογήσω ξανά με ασφάλεια εδώ. Εκτέλεσε εσύ το `{prefix}{command}` με αυτή την τιμή."
 
-#: cogs/system/arg_completion.py:935
+#: cogs/system/arg_completion.py:933
 #, python-brace-format
 msgid "Running `{command}`..."
 msgstr "Εκτέλεση της `{command}`..."
 
-#: cogs/system/arg_completion.py:1023
+#: cogs/system/arg_completion.py:1036
 msgid "This prompt timed out."
 msgstr "Αυτή η προτροπή έληξε."
 
-#: cogs/system/arg_completion.py:1180
+#: cogs/system/arg_completion.py:1193 tests/cogs/test_error_text.py:64
 #, python-brace-format
 msgid "Not accepted: {error}"
 msgstr "Δεν έγινε δεκτό: {error}"
 
-#: cogs/system/arg_completion.py:1187
+#: cogs/system/arg_completion.py:1200
 #, python-brace-format
 msgid "Complete {command}"
 msgstr "Ολοκλήρωσε την {command}"
 
-#: cogs/system/arg_completion.py:1212
+#: cogs/system/arg_completion.py:1225
 msgid "Or a user ID"
 msgstr "Ή ένα ID χρήστη"
 
@@ -11979,16 +11977,132 @@ msgstr "Αυτή είναι μια δοκιμή από το dashboard: δεν α
 msgid "Here is the personal-data export you requested from the dashboard."
 msgstr "Ορίστε η εξαγωγή των προσωπικών σου δεδομένων που ζήτησες από το dashboard."
 
-#: cogs/system/errors.py:39
+#: cogs/system/error_text.py:21
+#, python-brace-format
+msgid "I can't find the member {name} in this server."
+msgstr "Δεν βρίσκω το μέλος {name} σε αυτόν τον διακομιστή."
+
+#: cogs/system/error_text.py:22
+#, python-brace-format
+msgid "I can't find the user {name}."
+msgstr "Δεν βρίσκω τον χρήστη {name}."
+
+#: cogs/system/error_text.py:23
+#, python-brace-format
+msgid "I can't find the role {name}."
+msgstr "Δεν βρίσκω τον ρόλο {name}."
+
+#: cogs/system/error_text.py:24
+#, python-brace-format
+msgid "I can't find the channel {name}."
+msgstr "Δεν βρίσκω το κανάλι {name}."
+
+#: cogs/system/error_text.py:25
+#, python-brace-format
+msgid "I can't find the thread {name}."
+msgstr "Δεν βρίσκω το νήμα {name}."
+
+#: cogs/system/error_text.py:26
+#, python-brace-format
+msgid "I can't find the message {name}."
+msgstr "Δεν βρίσκω το μήνυμα {name}."
+
+#: cogs/system/error_text.py:27
+#, python-brace-format
+msgid "I can't find the emoji {name}."
+msgstr "Δεν βρίσκω το emoji {name}."
+
+#: cogs/system/error_text.py:28
+#, python-brace-format
+msgid "{name} is not an emoji."
+msgstr "Το {name} δεν είναι emoji."
+
+#: cogs/system/error_text.py:29
+#, python-brace-format
+msgid "I don't know the colour {name}. Try `#5865F2`."
+msgstr "Δεν γνωρίζω το χρώμα {name}. Δοκίμασε `#5865F2`."
+
+#: cogs/system/error_text.py:30
+#, python-brace-format
+msgid "Answer `yes` or `no`, not {name}."
+msgstr "Απάντησε `yes` (ναι) ή `no` (όχι), όχι {name}."
+
+#: cogs/system/error_text.py:45
+#, python-brace-format
+msgid "That text is too long: {max} characters at most."
+msgstr "Αυτό το κείμενο είναι πολύ μεγάλο: έως {max} χαρακτήρες."
+
+#: cogs/system/error_text.py:47
+#, python-brace-format
+msgid "That text is too short: {min} characters at least."
+msgstr "Αυτό το κείμενο είναι πολύ μικρό: τουλάχιστον {min} χαρακτήρες."
+
+#: cogs/system/error_text.py:48
+#, python-brace-format
+msgid "That text must be {min} to {max} characters long."
+msgstr "Αυτό το κείμενο πρέπει να έχει {min} έως {max} χαρακτήρες."
+
+#: cogs/system/error_text.py:52
+#, python-brace-format
+msgid "Give me a number, {max} at most."
+msgstr "Δώσε μου έναν αριθμό, έως {max}."
+
+#: cogs/system/error_text.py:54
+#, python-brace-format
+msgid "Give me a number, {min} at least."
+msgstr "Δώσε μου έναν αριθμό, τουλάχιστον {min}."
+
+#: cogs/system/error_text.py:55
+#, python-brace-format
+msgid "Give me a number from {min} to {max}."
+msgstr "Δώσε μου έναν αριθμό από {min} έως {max}."
+
+#: cogs/system/error_text.py:67
+#, python-brace-format
+msgid "Choose one of these: {choices}."
+msgstr "Διάλεξε ένα από αυτά: {choices}."
+
+#: cogs/system/error_text.py:77
+msgid "Give me a whole number, like `10`."
+msgstr "Δώσε μου έναν ακέραιο αριθμό, όπως `10`."
+
+#: cogs/system/error_text.py:78
+msgid "Give me a number, like `1.5`."
+msgstr "Δώσε μου έναν αριθμό, όπως `1.5`."
+
+#: cogs/system/error_text.py:81
+#, python-brace-format
+msgid "I can't use {value} here."
+msgstr "Δεν μπορώ να χρησιμοποιήσω το {value} εδώ."
+
+#: cogs/system/error_text.py:85
+msgid "That value isn't valid."
+msgstr "Αυτή η τιμή δεν είναι έγκυρη."
+
+#: cogs/system/error_text.py:93
+#, python-brace-format
+msgid "I need the {permissions} permission for `{command}`. A server admin can give it to me."
+msgid_plural "I need these permissions for `{command}`: {permissions}. A server admin can give them to me."
+msgstr[0] "Χρειάζομαι το δικαίωμα {permissions} για το `{command}`. Ένας διαχειριστής του διακομιστή μπορεί να μου το δώσει."
+msgstr[1] "Χρειάζομαι αυτά τα δικαιώματα για το `{command}`: {permissions}. Ένας διαχειριστής του διακομιστή μπορεί να μου τα δώσει."
+
+#: cogs/system/error_text.py:101
+#, python-brace-format
+msgid "You need the {permissions} permission to use `{command}`."
+msgid_plural "You need these permissions to use `{command}`: {permissions}."
+msgstr[0] "Χρειάζεσαι το δικαίωμα {permissions} για να χρησιμοποιήσεις το `{command}`."
+msgstr[1] "Χρειάζεσαι αυτά τα δικαιώματα για να χρησιμοποιήσεις το `{command}`: {permissions}."
+
+#: cogs/system/errors.py:38
 #, python-brace-format
 msgid ":information_source: Command usage: `{prefix}{command} {signature}`"
 msgstr ":information_source: Χρήση εντολής: `{prefix}{command} {signature}`"
 
-#: cogs/system/errors.py:71
+#: cogs/system/errors.py:70
 msgid "**Seems like something went wrong while executing command:**"
 msgstr "**Φαίνεται ότι κάτι πήγε στραβά κατά την εκτέλεση της εντολής:**"
 
-#: cogs/system/errors.py:73
+#: cogs/system/errors.py:72
 #, python-brace-format
 msgid ""
 ":question: What to do: `Report this error identifier to the bot owner`: `{error_id}`\n"
@@ -11997,54 +12111,49 @@ msgstr ""
 ":question: Τι να κάνεις: `Ανέφερε αυτό το αναγνωριστικό σφάλματος στον ιδιοκτήτη του bot`: `{error_id}`\n"
 "{usage}"
 
-#: cogs/system/errors.py:426
+#: cogs/system/errors.py:431
 msgid "**Invalid command entered. Did you mean:**"
 msgstr "**Εισήχθη μη έγκυρη εντολή. Μήπως εννοούσες:**"
 
-#: cogs/system/errors.py:594
+#: cogs/system/errors.py:611
 msgid "**Seems like you're missing a required argument:**"
 msgstr "**Φαίνεται ότι σου λείπει ένα απαιτούμενο όρισμα:**"
 
-#: cogs/system/errors.py:595 cogs/system/errors.py:611
-#: cogs/system/errors.py:721 cogs/system/errors.py:764
+#: cogs/system/errors.py:612
 #, python-brace-format
 msgid ""
-":warning: Error: `{error}`\n"
+":warning: `{name}` is missing.\n"
 "{usage}"
 msgstr ""
-":warning: Σφάλμα: `{error}`\n"
+":warning: Λείπει το `{name}`.\n"
 "{usage}"
 
-#: cogs/system/errors.py:610
+#: cogs/system/errors.py:634
 msgid "**Seems like you gave me a bad argument:**"
 msgstr "**Φαίνεται ότι μου έδωσες ένα λάθος όρισμα:**"
 
-#: cogs/system/errors.py:624
+#: cogs/system/errors.py:646
 msgid "**Seems like you are on cooldown:**"
 msgstr "**Φαίνεται ότι είσαι σε cooldown:**"
 
-#: cogs/system/errors.py:625
+#: cogs/system/errors.py:647
 #, python-brace-format
-msgid ""
-":hourglass: Remaining time: `{time}`\n"
-"{usage}"
-msgstr ""
-":hourglass: Υπολειπόμενος χρόνος: `{time}`\n"
-"{usage}"
+msgid ":hourglass: Try again in {time}."
+msgstr ":hourglass: Δοκίμασε ξανά σε {time}."
 
-#: cogs/system/errors.py:650
+#: cogs/system/errors.py:671
 msgid "I couldn't send that direct message: the recipient has DMs closed or has blocked me."
 msgstr "Δεν μπόρεσα να στείλω αυτό το προσωπικό μήνυμα: ο παραλήπτης έχει κλειστά τα προσωπικά μηνύματα ή με έχει μπλοκάρει."
 
-#: cogs/system/errors.py:659
-msgid "I need more permissions!"
-msgstr "Χρειάζομαι περισσότερα δικαιώματα!"
+#: cogs/system/errors.py:681
+msgid "Discord didn't let me do that: I'm missing a permission. A server admin can check my role, its place in the list and this channel's permissions."
+msgstr "Το Discord δεν με άφησε: μου λείπει ένα δικαίωμα. Ένας διαχειριστής μπορεί να ελέγξει τον ρόλο μου, τη θέση του στη λίστα και τα δικαιώματα του καναλιού."
 
-#: cogs/system/errors.py:669
+#: cogs/system/errors.py:694
 msgid "**Seems like you can't use this command in private messages:**"
 msgstr "**Φαίνεται ότι δεν μπορείς να χρησιμοποιήσεις αυτή την εντολή σε προσωπικά μηνύματα:**"
 
-#: cogs/system/errors.py:671
+#: cogs/system/errors.py:696
 msgid ""
 "Go in a guild where I am or invite me in your server\n"
 "invite.yasuho.xyz"
@@ -12052,11 +12161,11 @@ msgstr ""
 "Πήγαινε σε έναν διακομιστή όπου βρίσκομαι ή προσκάλεσέ με στον διακομιστή σου\n"
 "invite.yasuho.xyz"
 
-#: cogs/system/errors.py:686
+#: cogs/system/errors.py:711
 msgid "**Seems like you gave me too many arguments:**"
 msgstr "**Φαίνεται ότι μου έδωσες πάρα πολλά ορίσματα:**"
 
-#: cogs/system/errors.py:688 cogs/system/errors.py:708
+#: cogs/system/errors.py:713 cogs/system/errors.py:727
 #, python-brace-format
 msgid ""
 ":question: What to do: `look at {prefix}help and try being more specific`\n"
@@ -12065,208 +12174,208 @@ msgstr ""
 ":question: Τι να κάνεις: `δες το {prefix}help και προσπάθησε να είσαι πιο συγκεκριμένος`\n"
 "{usage}"
 
-#: cogs/system/errors.py:706
+#: cogs/system/errors.py:725
 msgid "**Seems like you did something wrong:**"
 msgstr "**Φαίνεται ότι έκανες κάτι λάθος:**"
 
-#: cogs/system/errors.py:720
+#: cogs/system/errors.py:739
 msgid "**Seems like you are missing permissions:**"
 msgstr "**Φαίνεται ότι σου λείπουν δικαιώματα:**"
 
-#: cogs/system/errors.py:763
+#: cogs/system/errors.py:780
 msgid "**Seems like I am missing permissions:**"
 msgstr "**Φαίνεται ότι μου λείπουν δικαιώματα:**"
 
-#: cogs/system/help.py:62
+#: cogs/system/help.py:61
 msgid "Anime & Manga"
 msgstr "Anime και manga"
 
-#: cogs/system/help.py:63
+#: cogs/system/help.py:62
 msgid "Search AniList, track your list and get airing alerts."
 msgstr "Αναζήτησε στο AniList, παρακολούθησε τη λίστα σου και λάβε ειδοποιήσεις προβολής."
 
-#: cogs/system/help.py:69
+#: cogs/system/help.py:68
 msgid "Play music, queue tracks, tune filters and see lyrics."
 msgstr "Παίξε μουσική, βάλε κομμάτια στην ουρά, ρύθμισε εφέ και δες στίχους."
 
-#: cogs/system/help.py:74
+#: cogs/system/help.py:73
 msgid "Fun & Games"
 msgstr "Διασκέδαση και παιχνίδια"
 
-#: cogs/system/help.py:75
+#: cogs/system/help.py:74
 msgid "Memes, dice, minigames and quick laughs."
 msgstr "Memes, ζάρια, μίνι παιχνίδια και γρήγορο γέλιο."
 
-#: cogs/system/help.py:80
+#: cogs/system/help.py:79
 msgid "Levels & XP"
 msgstr "Επίπεδα και XP"
 
-#: cogs/system/help.py:81
+#: cogs/system/help.py:80
 msgid "Earn XP, climb the leaderboard and set up rewards."
 msgstr "Κέρδισε XP, ανέβα στην κατάταξη και όρισε ανταμοιβές."
 
-#: cogs/system/help.py:86
+#: cogs/system/help.py:85
 msgid "Profile & Personal"
 msgstr "Προφίλ και προσωπικά"
 
-#: cogs/system/help.py:87
+#: cogs/system/help.py:86
 msgid "Your profile, reminders, AFK and personal preferences."
 msgstr "Το προφίλ σου, υπενθυμίσεις, AFK και προσωπικές προτιμήσεις."
 
-#: cogs/system/help.py:101
+#: cogs/system/help.py:100
 msgid "Tools & Info"
 msgstr "Εργαλεία και πληροφορίες"
 
-#: cogs/system/help.py:102
+#: cogs/system/help.py:101
 msgid "Server info, polls, translations and handy utilities."
 msgstr "Πληροφορίες διακομιστή, ψηφοφορίες, μεταφράσεις και χρήσιμα εργαλεία."
 
-#: cogs/system/help.py:115
+#: cogs/system/help.py:114
 msgid "Moderation"
 msgstr "Συντονισμός"
 
-#: cogs/system/help.py:116
+#: cogs/system/help.py:115
 msgid "Kicks, bans, warnings, automod and mod logs."
 msgstr "Kicks, bans, προειδοποιήσεις, automod και αρχεία καταγραφής."
 
-#: cogs/system/help.py:121
+#: cogs/system/help.py:120
 msgid "Server Setup"
 msgstr "Ρυθμίσεις διακομιστή"
 
-#: cogs/system/help.py:122
+#: cogs/system/help.py:121
 msgid "Welcome messages, starboard, custom commands and more."
 msgstr "Μηνύματα καλωσορίσματος, starboard, προσαρμοσμένες εντολές και άλλα."
 
-#: cogs/system/help.py:141
+#: cogs/system/help.py:140
 msgid "Roles & Access"
 msgstr "Ρόλοι και πρόσβαση"
 
-#: cogs/system/help.py:142
+#: cogs/system/help.py:141
 msgid "Reaction roles, role menus, button roles and verification."
 msgstr "Ρόλοι με αντίδραση, μενού ρόλων, ρόλοι με κουμπιά και επαλήθευση."
 
-#: cogs/system/help.py:152
+#: cogs/system/help.py:151
 msgid "Search and lists"
 msgstr "Αναζήτηση και λίστες"
 
-#: cogs/system/help.py:153
+#: cogs/system/help.py:152
 msgid "Alerts for the server"
 msgstr "Ειδοποιήσεις διακομιστή"
 
-#: cogs/system/help.py:154
+#: cogs/system/help.py:153
 msgid "Quick laughs"
 msgstr "Για γέλια"
 
-#: cogs/system/help.py:155
+#: cogs/system/help.py:154
 msgid "Games"
 msgstr "Παιχνίδια"
 
-#: cogs/system/help.py:156 cogs/system/help.py:160
+#: cogs/system/help.py:155 cogs/system/help.py:159
 msgid "Ranks"
 msgstr "Κατατάξεις"
 
-#: cogs/system/help.py:157 cogs/system/help.py:158 cogs/system/help.py:159
+#: cogs/system/help.py:156 cogs/system/help.py:157 cogs/system/help.py:158
 msgid "Level settings"
 msgstr "Ρυθμίσεις επιπέδων"
 
-#: cogs/system/help.py:161 cogs/system/help.py:162 cogs/system/help.py:163
+#: cogs/system/help.py:160 cogs/system/help.py:161 cogs/system/help.py:162
 msgid "Your profile"
 msgstr "Το προφίλ σου"
 
-#: cogs/system/help.py:164 cogs/system/help.py:165
+#: cogs/system/help.py:163 cogs/system/help.py:164
 msgid "Reminders and AFK"
 msgstr "Υπενθυμίσεις και AFK"
 
-#: cogs/system/help.py:166 cogs/system/help.py:167 cogs/system/help.py:168
+#: cogs/system/help.py:165 cogs/system/help.py:166 cogs/system/help.py:167
 msgid "Your settings"
 msgstr "Οι ρυθμίσεις σου"
 
-#: cogs/system/help.py:169 cogs/system/help.py:170 cogs/system/help.py:171
+#: cogs/system/help.py:168 cogs/system/help.py:169 cogs/system/help.py:170
 msgid "Server, members and bot"
 msgstr "Διακομιστής, μέλη και bot"
 
-#: cogs/system/help.py:172 cogs/system/help.py:173
+#: cogs/system/help.py:171 cogs/system/help.py:172
 msgid "Look something up"
 msgstr "Αναζήτηση πληροφοριών"
 
-#: cogs/system/help.py:174 cogs/system/help.py:175
+#: cogs/system/help.py:173 cogs/system/help.py:174
 msgid "Handy tools"
 msgstr "Χρήσιμα εργαλεία"
 
-#: cogs/system/help.py:176 cogs/system/help.py:177
+#: cogs/system/help.py:175 cogs/system/help.py:176
 msgid "Members and messages"
 msgstr "Μέλη και μηνύματα"
 
-#: cogs/system/help.py:178
+#: cogs/system/help.py:177
 msgid "Warnings"
 msgstr "Προειδοποιήσεις"
 
-#: cogs/system/help.py:179 cogs/system/help.py:180
+#: cogs/system/help.py:178 cogs/system/help.py:179
 msgid "AutoMod and log"
 msgstr "AutoMod και καταγραφή"
 
-#: cogs/system/help.py:181
+#: cogs/system/help.py:180
 msgid "General"
 msgstr "Γενικά"
 
-#: cogs/system/help.py:182 cogs/system/help.py:183 cogs/system/help.py:184
-#: cogs/system/help.py:185
+#: cogs/system/help.py:181 cogs/system/help.py:182 cogs/system/help.py:183
+#: cogs/system/help.py:184
 msgid "Welcome and events"
 msgstr "Καλωσόρισμα και εκδηλώσεις"
 
-#: cogs/system/help.py:186 cogs/system/help.py:187 cogs/system/help.py:188
+#: cogs/system/help.py:185 cogs/system/help.py:186 cogs/system/help.py:187
 msgid "Announcements and alerts"
 msgstr "Ανακοινώσεις και ειδοποιήσεις"
 
-#: cogs/system/help.py:189 cogs/system/help.py:190 cogs/system/help.py:191
-#: cogs/system/help.py:192 cogs/system/help.py:193
+#: cogs/system/help.py:188 cogs/system/help.py:189 cogs/system/help.py:190
+#: cogs/system/help.py:191 cogs/system/help.py:192
 msgid "Community"
 msgstr "Κοινότητα"
 
-#: cogs/system/help.py:194 cogs/system/help.py:195 cogs/system/help.py:196
+#: cogs/system/help.py:193 cogs/system/help.py:194 cogs/system/help.py:195
 msgid "Roles members pick"
 msgstr "Ρόλοι που διαλέγουν τα μέλη"
 
-#: cogs/system/help.py:201
+#: cogs/system/help.py:200
 msgid "Other"
 msgstr "Άλλα"
 
-#: cogs/system/help.py:204
+#: cogs/system/help.py:203
 msgid "Anything not yet sorted into a category."
 msgstr "Ό,τι δεν έχει ακόμα ταξινομηθεί σε κατηγορία."
 
-#: cogs/system/help.py:406
+#: cogs/system/help.py:399
 msgid "Jump to a category..."
 msgstr "Μετάβαση σε κατηγορία..."
 
-#: cogs/system/help.py:479 cogs/system/help.py:652 cogs/system/help.py:672
+#: cogs/system/help.py:472 cogs/system/help.py:645 cogs/system/help.py:665
 #, python-brace-format
 msgid "{n} command"
 msgid_plural "{n} commands"
 msgstr[0] "{n} εντολή"
 msgstr[1] "{n} εντολές"
 
-#: cogs/system/help.py:518
+#: cogs/system/help.py:511
 msgid "Home"
 msgstr "Αρχική"
 
-#: cogs/system/help.py:571
+#: cogs/system/help.py:564
 #, python-brace-format
 msgid "Anime alerts: set up in {count} channel"
 msgid_plural "Anime alerts: set up in {count} channels"
 msgstr[0] "Ειδοποιήσεις anime: ρυθμίστηκαν σε {count} κανάλι"
 msgstr[1] "Ειδοποιήσεις anime: ρυθμίστηκαν σε {count} κανάλια"
 
-#: cogs/system/help.py:577
+#: cogs/system/help.py:570
 msgid "Anime alerts: not set up - `/anilistfeed quicksetup`"
 msgstr "Ειδοποιήσεις anime: δεν έχουν ρυθμιστεί - `/anilistfeed quicksetup`"
 
-#: cogs/system/help.py:588
+#: cogs/system/help.py:581
 #, python-brace-format
 msgid "{bot} • Help"
 msgstr "{bot} • Βοήθεια"
 
-#: cogs/system/help.py:590
+#: cogs/system/help.py:583
 #, python-brace-format
 msgid ""
 "Hey there! I'm **{bot}**, glad to help. 💫\n"
@@ -12277,96 +12386,96 @@ msgstr ""
 "\n"
 "Χρησιμοποίησε το μενού για να μεταβείς σε μια κατηγορία, τα βέλη για περιήγηση, ή `{prefix}help <command>` για μια συγκεκριμένη εντολή."
 
-#: cogs/system/help.py:624
+#: cogs/system/help.py:617
 #, python-brace-format
 msgid "Prefix: `{prefix}`"
 msgstr "Πρόθεμα: `{prefix}`"
 
-#: cogs/system/help.py:625
+#: cogs/system/help.py:618
 #, python-brace-format
 msgid "Members: **{members}**"
 msgstr "Μέλη: **{members}**"
 
-#: cogs/system/help.py:630
+#: cogs/system/help.py:623
 #, python-brace-format
 msgid "Leveling: {leveling}"
 msgstr "Επίπεδα: {leveling}"
 
-#: cogs/system/help.py:631
+#: cogs/system/help.py:624
 msgid "🏠 Server"
 msgstr "🏠 Διακομιστής"
 
-#: cogs/system/help.py:635
+#: cogs/system/help.py:628
 msgid "🏠 Direct Messages"
 msgstr "🏠 Προσωπικά μηνύματα"
 
-#: cogs/system/help.py:637
+#: cogs/system/help.py:630
 #, python-brace-format
 msgid "Default prefix: `{prefix}`"
 msgstr "Προεπιλεγμένο πρόθεμα: `{prefix}`"
 
-#: cogs/system/help.py:659
+#: cogs/system/help.py:652
 msgid "(for the server team)"
 msgstr "(για την ομάδα του διακομιστή)"
 
-#: cogs/system/help.py:664 tests/cogs/test_help.py:217
+#: cogs/system/help.py:657 tests/cogs/test_help.py:217
 msgid "📚 Categories"
 msgstr "📚 Κατηγορίες"
 
-#: cogs/system/help.py:670
+#: cogs/system/help.py:663
 #, python-brace-format
 msgid "{commands} across {categories} • Use the menu or arrows to explore"
 msgstr "{commands} σε {categories} • Χρησιμοποίησε το μενού ή τα βέλη για εξερεύνηση"
 
-#: cogs/system/help.py:676
+#: cogs/system/help.py:669
 #, python-brace-format
 msgid "{n} category"
 msgid_plural "{n} categories"
 msgstr[0] "{n} κατηγορία"
 msgstr[1] "{n} κατηγορίες"
 
-#: cogs/system/help.py:686
+#: cogs/system/help.py:679
 #, python-brace-format
 msgid "Category {current}/{total} • {prefix}help <command> for details"
 msgstr "Κατηγορία {current}/{total} • {prefix}help <command> για λεπτομέρειες"
 
-#: cogs/system/help.py:692
+#: cogs/system/help.py:685
 #, python-brace-format
 msgid "...more commands available. Use `{prefix}help <command>` to see them."
 msgstr "...υπάρχουν περισσότερες εντολές. Χρησιμοποίησε `{prefix}help <command>` για να τις δεις."
 
-#: cogs/system/help.py:709
+#: cogs/system/help.py:702
 msgid "No commands available."
 msgstr "Δεν υπάρχουν διαθέσιμες εντολές."
 
-#: cogs/system/help.py:774
+#: cogs/system/help.py:767
 msgid "Something went wrong opening the help menu."
 msgstr "Κάτι πήγε στραβά κατά το άνοιγμα του μενού βοήθειας."
 
-#: cogs/system/help.py:808 locales/command_strings.py:51
+#: cogs/system/help.py:801 locales/command_strings.py:51
 msgid "Browse every command by category."
 msgstr "Δες όλες τις εντολές ανά κατηγορία."
 
-#: cogs/system/help.py:876 cogs/system/help.py:913
+#: cogs/system/help.py:869 cogs/system/help.py:906
 #: cogs/system/onboarding.py:167
 msgid "Help"
 msgstr "Βοήθεια"
 
-#: cogs/system/help.py:878 cogs/system/help.py:937
+#: cogs/system/help.py:871 cogs/system/help.py:930
 #, python-brace-format
 msgid "Use `{prefix}help <command>` for more info on a command."
 msgstr "Χρησιμοποίησε `{prefix}help <command>` για περισσότερες πληροφορίες σχετικά με μια εντολή."
 
-#: cogs/system/help.py:903
+#: cogs/system/help.py:896
 #, python-brace-format
 msgid "I don't know `{command}`."
 msgstr "Δεν γνωρίζω το `{command}`."
 
-#: cogs/system/help.py:908
+#: cogs/system/help.py:901
 msgid "Did you mean:"
 msgstr "Μήπως εννοούσες:"
 
-#: cogs/system/help.py:911
+#: cogs/system/help.py:904
 #, python-brace-format
 msgid "`{prefix}help` shows every command."
 msgstr "Το `{prefix}help` δείχνει όλες τις εντολές."
@@ -12813,7 +12922,7 @@ msgstr "Ένας διαχειριστής του διακομιστή μπορε
 msgid "Terms"
 msgstr "Όροι"
 
-#: cogs/system/suggestions.py:389
+#: cogs/system/suggestions.py:486
 #, python-brace-format
 msgid "Run {command}"
 msgstr "Εκτέλεση {command}"
@@ -16638,51 +16747,59 @@ msgstr "η μνήμη ρόλων δεν είναι διαθέσιμη, {count} �
 msgid "I'm not sure when you mean. Write the whole time first, like \"tomorrow at 6pm\" or \"in 3 days\", then your message."
 msgstr "Δεν είμαι σίγουρη ποια στιγμή εννοείς. Γράψε πρώτα ολόκληρη την ώρα, όπως \"αύριο στις 18:00\" ή \"σε 3 μέρες\", και μετά το μήνυμά σου."
 
-#: tools/time.py:463
+#: tools/time.py:80
+msgid "I can't read that duration. Write it like 10m, 2h, 3d or 1w."
+msgstr "Δεν καταλαβαίνω τη διάρκεια. Γράψε π.χ. 10m, 2h, 3d (3 ημέρες) ή 1w."
+
+#: tools/time.py:304
+msgid "Write your message after the time."
+msgstr "Γράψε το μήνυμά σου μετά την ώρα."
+
+#: tools/time.py:471
 #, python-brace-format
 msgid "{count} year"
 msgid_plural "{count} years"
 msgstr[0] "{count} έτος"
 msgstr[1] "{count} έτη"
 
-#: tools/time.py:464
+#: tools/time.py:472
 #, python-brace-format
 msgid "{count} month"
 msgid_plural "{count} months"
 msgstr[0] "{count} μήνα"
 msgstr[1] "{count} μήνες"
 
-#: tools/time.py:465
+#: tools/time.py:473
 #, python-brace-format
 msgid "{count} week"
 msgid_plural "{count} weeks"
 msgstr[0] "{count} εβδομάδα"
 msgstr[1] "{count} εβδομάδες"
 
-#: tools/time.py:466
+#: tools/time.py:474
 #, python-brace-format
 msgid "{count} day"
 msgid_plural "{count} days"
 msgstr[0] "{count} ημέρα"
 msgstr[1] "{count} ημέρες"
 
-#: tools/time.py:467
+#: tools/time.py:475
 #, python-brace-format
 msgid "{count} hour"
 msgid_plural "{count} hours"
 msgstr[0] "{count} ώρα"
 msgstr[1] "{count} ώρες"
 
-#: tools/time.py:545
+#: tools/time.py:553
 msgid "now"
 msgstr "μόλις τώρα"
 
-#: tools/time.py:551
+#: tools/time.py:559
 #, python-brace-format
 msgid "{items} and {last}"
 msgstr "{items} και {last}"
 
-#: tools/time.py:554
+#: tools/time.py:562
 #, python-brace-format
 msgid "{duration} ago"
 msgstr "πριν από {duration}"

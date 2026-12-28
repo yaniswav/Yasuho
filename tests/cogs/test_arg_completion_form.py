@@ -271,7 +271,7 @@ async def test_a_long_command_pages_and_the_title_shows_where_you_are():
 async def test_the_prompt_has_one_primary_button_and_cancel():
     view = ac._CompletionView(_ctx(_warnish), ac._build_fields(_warnish))
     labels = [child.label for child in view.children]
-    assert labels == ["Complete", "Cancel"]
+    assert labels == ["Fill in", "Cancel"]
 
 
 async def test_pressing_the_button_opens_the_current_page():
@@ -374,7 +374,7 @@ async def test_a_missing_required_value_sends_the_member_back_to_its_page():
 
     assert ctx.bot.invoked == []
     assert view.page == 0
-    assert view.primary.label == "Complete"
+    assert view.primary.label == "Fill in"
 
 
 async def test_only_the_author_may_use_the_prompt():

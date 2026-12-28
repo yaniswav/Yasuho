@@ -1,11 +1,10 @@
 import logging
 import secrets
-from datetime import timedelta
 
 import discord
 from discord.ext import commands
 
-from . import arg_completion, suggestions
+from . import arg_completion, error_text, help_card, suggestions
 from tools import botstats_health, i18n, interactions
 from tools.formats import random_colour
 from tools.i18n import _
@@ -86,11 +85,11 @@ def _generic_report(ctx, error_id):
 # CommandInvokeError branch and the final else).
 #
 # It is a FLOOR, not just a default: a branch's own delete_after was chosen for
-# the reply the user was watching for (the Forbidden branch says "I need more
-# permissions!" and clears it after 3 seconds, because on the interaction it
-# appears exactly where the user is looking). The channel fallback is the
-# opposite situation - the user is not looking, which is why it had to be sent
-# at all - so a 3-second life would delete the rescue before it is read. The
+# the reply the user was watching for (some branches clear theirs after 10
+# seconds, because on the interaction it appears exactly where the user is
+# looking). The channel fallback is the opposite situation - the user is not
+# looking, which is why it had to be sent at all - so such a short life would
+# delete the rescue before it is read. The
 # caller may ask for LONGER; it may not ask for shorter than the time it takes
 # to notice a message and copy an error_id out of it.
 _FALLBACK_DELETE_AFTER = 120.0
@@ -318,7 +317,11 @@ async def _safe_send(
     # kept private. Only added when a command actually marked the flow (see
     # tools.interactions.defer_ephemeral), so every other call shape is
     # byte-identical to before.
-    private = interactions.prefers_ephemeral(ctx)
+    # An interaction nobody answered yet can still answer in private, and an error
+    # concerns nobody else. After a public "thinking" state Discord keeps it public.
+    private = interactions.prefers_ephemeral(ctx) or (
+        interaction is not None and not acknowledged
+    )
     if private:
         kwargs["ephemeral"] = True
 
@@ -410,10 +413,12 @@ class Errors(commands.Cog):
     async def _suggest(self, ctx, picked, surface):
         """The "did you mean" reply, one Run button per suggestion that is safe
         to run in one click."""
-        listing = " | ".join(command.qualified_name for command, _rest in picked)
+        listing = "\n".join(
+            help_card.line(command, ctx.clean_prefix) for command, _rest in picked
+        )
         # A line already re-invoked from a Run button that still names
         # no command gets the plain list: no second button, no loop.
-        runnable = suggestions.with_button(picked)
+        runnable = suggestions.with_button(ctx, picked)
         view = (
             None
             if ctx.message.id in suggestions._inflight or not runnable
@@ -424,7 +429,7 @@ class Errors(commands.Cog):
             embed=_error_embed(
                 ctx,
                 _("**Invalid command entered. Did you mean:**"),
-                f"`{listing}`",
+                listing,
             ),
             view=view,
             surface=surface,
@@ -494,6 +499,11 @@ class Errors(commands.Cog):
                 error = commands.NoPrivateMessage(str(app_error))
                 error.__cause__ = app_error
 
+            elif isinstance(app_error, discord.app_commands.MissingPermissions):
+                # It names the permissions, like the text command's own check.
+                error = commands.MissingPermissions(app_error.missing_permissions)
+                error.__cause__ = app_error
+
             elif isinstance(app_error, discord.app_commands.BotMissingPermissions):
                 # Same reason: the ext branch names the permissions I lack,
                 # which reads as "I am missing X" instead of telling the user
@@ -507,8 +517,8 @@ class Errors(commands.Cog):
 
             elif isinstance(app_error, discord.app_commands.CheckFailure):
                 # A deliberate refusal from an @app_commands.check (and the
-                # MissingPermissions / MissingRole shapes that subclass it and
-                # have no dedicated branch): the short discreet reply, never a
+                # MissingRole shapes that subclass it and have no
+                # dedicated branch): the short discreet reply, never a
                 # crash report asking the user to file a bug.
                 error = commands.CheckFailure(str(app_error))
                 error.__cause__ = app_error
@@ -534,6 +544,13 @@ class Errors(commands.Cog):
             error.original, discord.Forbidden
         ):
             error = error.original
+
+        # In a direct message nobody holds server permissions, and the permission
+        # check often runs before the "servers only" one: say the useful thing.
+        if ctx.guild is None and isinstance(
+            error, (commands.MissingPermissions, commands.BotMissingPermissions)
+        ):
+            error = commands.NoPrivateMessage()
 
         if isinstance(error, commands.CommandNotFound):
             # No built-in or custom command can START with a non-alphanumeric
@@ -592,14 +609,21 @@ class Errors(commands.Cog):
                 embed=_error_embed(
                     ctx,
                     _("**Seems like you're missing a required argument:**"),
-                    _(":warning: Error: `{error}`\n{usage}").format(
-                        error=error, usage=_usage(ctx)
+                    _(":warning: `{name}` is missing.\n{usage}").format(
+                        name=error.param.name, usage=_usage(ctx)
                     ),
                 ),
                 surface="missing-required-argument",
             )
 
-        elif isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
+        elif isinstance(
+            error,
+            (
+                commands.BadArgument,
+                commands.BadLiteralArgument,
+                commands.BadUnionArgument,
+            ),
+        ):
             if await _offer_form(ctx, error):
                 return
 
@@ -608,9 +632,7 @@ class Errors(commands.Cog):
                 embed=_error_embed(
                     ctx,
                     _("**Seems like you gave me a bad argument:**"),
-                    _(":warning: Error: `{error}`\n{usage}").format(
-                        error=error, usage=_usage(ctx)
-                    ),
+                    f":warning: {error_text.refused_value(error)}\n{_usage(ctx)}",
                 ),
                 surface="bad-argument",
             )
@@ -622,9 +644,8 @@ class Errors(commands.Cog):
                 embed=_error_embed(
                     ctx,
                     _("**Seems like you are on cooldown:**"),
-                    _(":hourglass: Remaining time: `{time}`\n{usage}").format(
-                        time=timedelta(seconds=int(error.retry_after)),
-                        usage=_usage(ctx),
+                    _(":hourglass: Try again in {time}.").format(
+                        time=error_text.wait(error.retry_after)
                     ),
                 ),
                 delete_after=60,
@@ -656,8 +677,12 @@ class Errors(commands.Cog):
             else:
                 await _safe_send(
                     ctx,
-                    _("I need more permissions!"),
-                    delete_after=3,
+                    _(
+                        "Discord didn't let me do that: I'm missing a permission. "
+                        "A server admin can check my role, its place in the list "
+                        "and this channel's permissions."
+                    ),
+                    delete_after=30,
                     surface="forbidden",
                 )
 
@@ -693,12 +718,6 @@ class Errors(commands.Cog):
             )
 
         elif isinstance(error, commands.UserInputError):
-            # Not a BadArgument subclass, but the same mistake.
-            if isinstance(error, commands.BadLiteralArgument) and await _offer_form(
-                ctx, error
-            ):
-                return
-
             await _safe_send(
                 ctx,
                 embed=_error_embed(
@@ -718,9 +737,7 @@ class Errors(commands.Cog):
                 embed=_error_embed(
                     ctx,
                     _("**Seems like you are missing permissions:**"),
-                    _(":warning: Error: `{error}`\n{usage}").format(
-                        error=error, usage=_usage(ctx)
-                    ),
+                    ":warning: " + error_text.missing_permissions(error, ctx.command),
                 ),
                 surface="missing-permissions",
             )
@@ -761,9 +778,7 @@ class Errors(commands.Cog):
                 embed=_error_embed(
                     ctx,
                     _("**Seems like I am missing permissions:**"),
-                    _(":warning: Error: `{error}`\n{usage}").format(
-                        error=error, usage=_usage(ctx)
-                    ),
+                    ":warning: " + error_text.missing_permissions(error, ctx.command),
                 ),
                 surface="bot-missing-permissions",
             )

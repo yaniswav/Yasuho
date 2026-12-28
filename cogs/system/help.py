@@ -1,6 +1,5 @@
 import logging
 import types
-import unicodedata
 
 import discord
 from discord import app_commands
@@ -8,7 +7,7 @@ from discord.ext import commands
 
 from . import help_card, suggestions
 from tools import i18n, interactions, settings
-from tools.formats import random_colour
+from tools.formats import fold, random_colour
 from tools.i18n import N_, _, ngettext
 from tools.views import AuthorLayoutView, LocaleLayoutView
 
@@ -305,30 +304,24 @@ def _category_lines(groups, prefix):
     return rendered
 
 
-def _fold(text):
-    """``text`` as people type it: no capitals, no accents."""
-    folded = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(char for char in folded if not unicodedata.combining(char))
-
-
 def find_category(categories, text, *, whole=False):
     """The position of the category ``text`` names, or None.
 
     By its name, the name of one of its cogs or a heading of its page, in English or
     in the current language; else, unless ``whole``, by how its name starts ("roles").
     """
-    wanted = _fold(text)
+    wanted = fold(text)
     for position, category in enumerate(categories):
         names = [category["name"]]
         for cog_name, _commands in category["groups"]:
             names += [cog_name, GROUP_LABELS.get(cog_name, cog_name)]
-        if any(wanted in (_fold(name), _fold(_(name))) for name in names):
+        if any(wanted in (fold(name), fold(_(name))) for name in names):
             return position
     if whole:
         return None
     for position, category in enumerate(categories):
         name = category["name"]
-        if any(_fold(each).startswith(wanted + " ") for each in (name, _(name))):
+        if any(fold(each).startswith(wanted + " ") for each in (name, _(name))):
             return position
     return None
 

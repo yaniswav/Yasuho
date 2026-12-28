@@ -29,6 +29,7 @@ import discord
 from discord.ext import commands
 
 from .arg_completion import UsageCounter
+from tools.formats import fold
 from tools.i18n import _
 from tools.views import AuthorView
 
@@ -40,10 +41,53 @@ MAX_SUGGESTIONS = 3
 # must not be one click away from kicking bob.
 NO_RUN_BUTTON = frozenset(
     {
-        "clean", "clearqueue", "delwarn", "disconnect", "kick", "music clearqueue",
-        "music disconnect", "mute", "purge", "stop", "tempban", "voicekick", "warn",
+        "anilist logout", "clean", "clearqueue", "delwarn", "disconnect", "kick",
+        "music clearqueue", "music disconnect", "mute", "purge", "stop", "tempban",
+        "twitch removerole", "voicekick", "warn",
     }
 )  # fmt: skip
+# Words of other languages, and of other bots, that are no typo of a command. A
+# server's own custom command of that name still wins: it is tried first.
+_WORDS = {
+    "help": "aide ayuda ajuda hilfe aiuto commandes comandos commands cmds βοήθεια ヘルプ 助けて",
+    "play": "jouer joue lecture musique reproducir tocar musica παίξε 再生",
+    "skip": "passer passe suivant suivante saltar siguiente fs スキップ",
+    "previous": "précédent anterior",
+    "queue": "file cola lista ουρά キュー",
+    "pause": "pausa 一時停止",
+    "resume": "reprendre reprise continuar unpause",
+    "stop": "arrêter arrêt parar detener",
+    "disconnect": "quitter salir",
+    "volume": "volumen 音量",
+    "lyrics": "paroles letra letras 歌詞",
+    "shuffle": "mélanger mezclar aleatorio",
+    "loop": "boucle bucle repeat",
+    "music alwayson": "247 24/7",
+    "remind": "rappel rappelle recordar recordatorio",
+    "rank": "niveau niveaux nivel xp ランク",
+    "leaderboard": "classement clasificación lb",
+    "profile": "profil perfil",
+    "poll": "sondage encuesta",
+    "translate": "traduire traduction traducir",
+    "weather": "météo clima tiempo",
+    "language": "langue idioma γλώσσα 言語",
+    "birthday": "anniversaire cumpleaños bday",
+    "ticket": "support soporte",
+    "suggest": "suggérer proposer sugerir",
+    "ban": "bannir banear",
+    "unban": "débannir desbanear",
+    "kick": "expulser expulsar",
+    "mute": "silencier silenciar timeout",
+    "warn": "avertir advertir",
+    "purge": "supprimer nettoyer borrar limpiar",
+    "serverinfo": "serveur servidor server",
+    "userinfo": "membre",
+}
+_TARGETS = {fold(word): name for name, words in _WORDS.items() for word in words.split()}
+
+# What the word after these groups is for: "?profile @bob", "?prefix !".
+_DEFAULT_SUBCOMMANDS = {"prefix": "set", "profile": "view"}
+
 # A button label holds at most 80 characters.
 _LABEL_LIMIT = 80
 
@@ -124,8 +168,12 @@ def edit_distance(a: str, b: str) -> int:
     return previous[len(b)]
 
 
-def _distance(word: str, command) -> int:
-    """Closest edit distance from ``word`` to the command's name or an alias.
+def _closest(word: str, command):
+    """How far ``word`` is from the command: ``(distance, via alias, other letter)``.
+
+    The distance is the edit distance to the closest name. The two flags only break
+    ties: the real name goes before an alias, and a name starting with the same letter
+    before the others, since a slip rarely hits the first one.
 
     A name whose length differs from the word by more than the word's budget
     cannot match (the distance is at least the length difference), so it is
@@ -135,21 +183,17 @@ def _distance(word: str, command) -> int:
     """
     word = word.lower()
     limit = max_distance(word)
-    names = (command.name, *command.aliases)
-    if len(word) == 1:
+    names = [command.name.lower(), *(alias.lower() for alias in command.aliases)]
+    ranks = [(limit + 1, False, False)]
+    for position, name in enumerate(names):
         # One edit turns any letter into any other one-letter alias ("b" for
         # ban, "k" for kick...): that is noise, not a typo. Longer names stay,
         # and so does the same letter in the other case ("?P" means "?p").
-        names = [name for name in names if len(name) > 1 or name.lower() == word]
-    return min(
-        (
-            edit_distance(word, name.lower())
-            if abs(len(word) - len(name)) <= limit
-            else limit + 1
-            for name in names
-        ),
-        default=limit + 1,
-    )
+        if len(word) == len(name) == 1 and name != word:
+            continue
+        if abs(len(word) - len(name)) <= limit:
+            ranks.append((edit_distance(word, name), position > 0, name[:1] != word[:1]))
+    return min(ranks)
 
 
 def match(candidates, first: str, rest: str):
@@ -165,31 +209,56 @@ def match(candidates, first: str, rest: str):
     """
     found = {}
 
-    def consider(distance, command, remainder):
+    def consider(rank, command, remainder):
         known = found.get(command.qualified_name)
-        if known is None or distance < known[0]:
-            found[command.qualified_name] = (distance, command, remainder)
+        if known is None or rank < known[0]:
+            found[command.qualified_name] = (rank, command, remainder)
 
     second, after_second = split_word(rest)
     for command in candidates:
         if command.hidden:
             continue
-        distance = _distance(first, command)
-        if distance > max_distance(first):
+        rank = _closest(first, command)
+        if rank[0] > max_distance(first):
             continue
         matched_child = False
         if second and isinstance(command, commands.GroupMixin):
             for child in command.commands:
                 if child.hidden:
                     continue
-                child_distance = _distance(second, child)
-                if child_distance <= max_distance(second):
-                    consider(distance + child_distance, child, after_second)
+                child_rank = _closest(second, child)
+                if child_rank[0] <= max_distance(second):
+                    total = (rank[0] + child_rank[0], *child_rank[1:])
+                    consider(total, child, after_second)
                     matched_child = True
         if not matched_child:
-            consider(distance, command, rest)
+            consider(rank, command, rest)
 
-    return sorted(found.values(), key=lambda item: (item[0], item[1].qualified_name))
+    ranked = sorted(found.values(), key=lambda item: (item[0], item[1].qualified_name))
+    return [(rank[0], command, remainder) for rank, command, remainder in ranked]
+
+
+def meant_by(bot, word):
+    """The command a word of another language stands for, or None."""
+    name = _TARGETS.get(fold(word))
+    return bot.get_command(name) if name else None
+
+
+def _subcommands_named(bot, word):
+    """The subcommands called exactly ``word``: "timezone" for "language timezone".
+
+    Nothing when there are more than can be offered: "add" or "list" name a dozen of
+    them and say nothing of which one is meant.
+    """
+    word = word.lower()
+    named = {
+        command.qualified_name: command
+        for command in bot.walk_commands()
+        if command.parent is not None
+        and word in (command.name, *command.aliases)
+        and not any(each.hidden for each in (command, *command.parents))
+    }
+    return list(named.values()) if len(named) <= MAX_SUGGESTIONS else []
 
 
 async def _runnable(ctx, command) -> bool:
@@ -233,9 +302,16 @@ async def _pick_runnable(ctx, matches):
 
 async def pick(ctx):
     """The commands an unknown prefix command most likely meant."""
-    view = ctx.view
+    view, word = ctx.view, ctx.invoked_with
     rest = view.buffer[view.index :]
-    return await _pick_runnable(ctx, match(ctx.bot.commands, ctx.invoked_with, rest))
+    meant = meant_by(ctx.bot, word)
+    return (
+        (meant and await _pick_runnable(ctx, [(0, meant, rest)]))
+        or await _pick_runnable(ctx, match(ctx.bot.commands, word, rest))
+        or await _pick_runnable(
+            ctx, [(0, command, rest) for command in _subcommands_named(ctx.bot, word)]
+        )
+    )
 
 
 class UnknownSubcommand(commands.CommandError):
@@ -308,18 +384,39 @@ def mistyped_subcommand(ctx):
 
 
 async def unknown_subcommand(ctx, group, word, rest):
-    """An :class:`UnknownSubcommand` when ``word`` is close to a subcommand.
+    """An :class:`UnknownSubcommand` when it is clear what ``word`` was for.
 
-    None when nothing close enough is runnable by the invoker: the group body
-    then runs as it always did.
+    In order: a subcommand it is close to, a command of its own ("?music play x"), or
+    the argument of the group's usual subcommand ("?profile @bob"). None when the
+    invoker can run none of them: the group body then runs as it always did.
     """
     picked = await _pick_runnable(ctx, match(group.commands, word, rest))
+    if not picked and len(word) > 1:
+        other = ctx.bot.get_command(word.lower()) or meant_by(ctx.bot, word)
+        if other is not None and other.qualified_name == "help":
+            # "?ticket help": the group body is its help.
+            return None
+        if other is not None and other is not group and not other.hidden:
+            picked = await _pick_runnable(ctx, [(0, other, rest)])
+    if not picked and group.qualified_name in _DEFAULT_SUBCOMMANDS:
+        usual = group.get_command(_DEFAULT_SUBCOMMANDS[group.qualified_name])
+        picked = await _pick_runnable(ctx, [(0, usual, f" {word}{rest}")])
     return UnknownSubcommand(group, word, picked) if picked else None
 
 
-def with_button(picked):
-    """The suggestions that may be run in one click."""
-    return [item for item in picked if item[0].qualified_name not in NO_RUN_BUTTON]
+def with_button(ctx, picked):
+    """The suggestions that may be run in one click.
+
+    Not a subcommand found by its own name alone: "?delete-role @Members", meant for
+    another bot, must not be one click away from deleting the Twitch role.
+    """
+    word = ctx.invoked_with.lower()
+    return [
+        (command, remainder)
+        for command, remainder in picked
+        if command.qualified_name not in NO_RUN_BUTTON
+        and not (command.parent and word in (command.name, *command.aliases))
+    ]
 
 
 class SuggestionView(AuthorView):

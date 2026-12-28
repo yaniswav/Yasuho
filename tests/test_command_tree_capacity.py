@@ -216,6 +216,8 @@ def _child_main():
                 for c in bot.walk_commands()
                 if not c.hidden and not any(p.hidden for p in c.parents)
             },
+            # Read by tests/cogs/test_errors_suggestions.py.
+            "typed": sorted(bot.all_commands),
             "permissions": sorted(
                 {p for c in bot.walk_commands() for p in help_card.permissions(c)}
             ),

@@ -45,6 +45,8 @@ ACTION_VERBS = {
     "unban": N_("Unbanned"),
     "unmute": N_("Unmuted"),
     "note": N_("Note"),
+    # AutoMod, when it only removes the message.
+    "delete": N_("Message deleted"),
 }
 
 # Reasons the bot writes itself. They are stored in English, like every case

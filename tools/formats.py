@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import random
+import unicodedata
 from typing import Any, Optional, Sequence
 
 import discord
@@ -16,6 +17,12 @@ ECHO_LIMIT = 80
 def random_colour() -> int:
     """Return a random embed colour spanning the full RGB range."""
     return random.randint(0x000000, 0xFFFFFF)
+
+
+def fold(text: str) -> str:
+    """``text`` as people type it in a hurry: no capitals, no accents."""
+    folded = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(char for char in folded if not unicodedata.combining(char))
 
 
 class plural:

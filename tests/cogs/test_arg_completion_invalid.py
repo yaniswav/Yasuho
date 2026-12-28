@@ -94,9 +94,13 @@ class _Context(commands.Context):
 class _Prompt:
     def __init__(self):
         self.edits = []
+        self.deleted = False
 
     async def edit(self, **kwargs):
         self.edits.append(kwargs)
+
+    async def delete(self):
+        self.deleted = True
 
 
 class _Bot(commands.Bot):
@@ -244,7 +248,7 @@ def _is_bad_argument_embed(reply):
     return (
         "view" not in reply
         and field.name == "**Seems like you gave me a bad argument:**"
-        and field.value.startswith(":warning: Error: `")
+        and field.value.startswith(":warning: ")
         and ":information_source: Command usage: `?" in field.value
     )
 
@@ -321,7 +325,9 @@ async def test_a_bad_member_keeps_the_reason():
     assert "Press **Fix**" in reply["embed"].description
     fields = _embed_fields(reply)
     # A menu cannot show the rejected text: the warning alone, no "Set: None".
-    assert fields["Target"] == ':warning: Member "@unknwn" not found.'
+    assert fields["Target"] == (
+        ":warning: I can't find the member `@unknwn` in this server."
+    )
     assert fields["Reason"] == "Set: spam and  more"
     assert bot.ran == []
 
@@ -607,13 +613,13 @@ async def test_an_unrecoverable_line_gets_the_usual_embed(command, line):
     assert bot.ran == []
 
 
-async def test_a_bad_literal_keeps_its_own_embed_when_the_form_cannot_help():
+async def test_a_bad_literal_names_the_choices_when_the_form_cannot_help():
     bot = _Bot(_toggle_strict)
     reply = await bot.say("?strict-toggle onn extra")
     (field,) = reply["embed"].fields
     assert "view" not in reply
-    assert field.name == "**Seems like you did something wrong:**"
-    assert field.value.startswith(":question: What to do: `look at ?help")
+    assert field.name == "**Seems like you gave me a bad argument:**"
+    assert "Choose one of these: `on`, `off`." in field.value
 
 
 @_command("strict-toggle")
@@ -836,3 +842,24 @@ async def test_a_choice_the_menu_does_not_list_is_not_kept():
     assert view.keep(view.fields[0], "On") is False
     assert view.provided == set()
     assert view.keep(view.fields[0], "on") is True
+
+
+@pytest.mark.parametrize("fails", [False, True])
+async def test_the_prompt_goes_only_when_the_command_answered(fails):
+    @_command("repeat")
+    async def repeat(ctx, times: int):
+        pass
+
+    bot = _Bot(repeat)
+    view = (await bot.say("?repeat many"))["view"]
+    view.message = _Prompt()
+    if fails:
+
+        async def broken(_ctx):
+            raise RuntimeError("no answer")
+
+        bot.invoke = broken
+    await _submit(view, times="3")
+    assert view.message.deleted is not fails
+    if fails:
+        assert "Something went wrong" in view.message.edits[-1]["content"]

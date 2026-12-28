@@ -65,6 +65,11 @@ def _levelconfig():
     return _group("levelconfig", [xp, _cmd("show")])
 
 
+# The commands of their own that the word after a group may name.
+_TOP = {"play": _cmd("play"), "ban": _cmd("ban"), "secret": _cmd("secret"), "help": _cmd("help")}
+_TOP["secret"].hidden = True
+
+
 def _refuse(_ctx):
     return False
 
@@ -79,12 +84,13 @@ def _ctx(top, content, *, interaction=None):
         return True
 
     return types.SimpleNamespace(
-        bot=types.SimpleNamespace(can_run=can_run),
+        bot=types.SimpleNamespace(can_run=can_run, get_command=_TOP.get),
         command=top,
         invoked_with=invoked,
         interaction=interaction,
         view=view,
         prefix="?",
+        clean_prefix="?",
         author=types.SimpleNamespace(
             id=AUTHOR_ID,
             display_avatar=types.SimpleNamespace(url="https://example.com/a.png"),
@@ -173,6 +179,11 @@ async def test_no_close_subcommand_falls_through():
     found = suggestions.mistyped_subcommand(ctx)
     assert found is not None
     assert await suggestions.unknown_subcommand(ctx, *found) is None
+
+
+@pytest.mark.parametrize("word", ["help", "aide", "HELP me please"])
+async def test_asking_a_group_for_help_runs_the_group(word):
+    assert await _typo(_music(), f"?music {word}") is None
 
 
 async def test_a_nested_group_is_walked_down_to_the_mistyped_word():
@@ -354,7 +365,7 @@ async def test_handler_offers_the_subcommand_with_a_run_button(monkeypatch):
 
     ((_args, kwargs),) = sent
     assert "Invalid command entered" in kwargs["embed"].fields[0].name
-    assert kwargs["embed"].fields[0].value == "`music seek`"
+    assert kwargs["embed"].fields[0].value.startswith("`?music seek` - ")
     view = kwargs["view"]
     assert [b.content for b in view.children] == ["?music seek 1:30"]
     assert view.message == "sent-message"
@@ -446,3 +457,23 @@ def test_an_exact_subcommand_name_or_alias_is_never_a_typo(group):
         line = f"?{group.qualified_name} {word}{args}"
         top = group.root_parent or group
         assert suggestions.mistyped_subcommand(_ctx(top, line)) is None, line
+
+
+@pytest.mark.parametrize(
+    "group, line, expected",
+    [
+        # A command of its own, typed after a group.
+        ("filters", "?filters play daft punk", ("play", " daft punk")),
+        ("filters", "?filters jouer daft punk", ("play", " daft punk")),
+        # The argument of the group's usual subcommand.
+        ("profile", "?profile <@5>", ("profile view", " <@5>")),
+        ("prefix", "?prefix !", ("prefix set", " !")),
+        # A hidden command is never offered, and other groups open as before.
+        ("filters", "?filters secret", None),
+        ("filters", "?filters naruto", None),
+    ],
+)
+async def test_the_words_after_a_group_are_understood(group, line, expected):
+    top = _group(group, [_cmd("view"), _cmd("set")])
+    error = await _typo(top, line)
+    assert (error and _picked(error)) == (expected and [expected])

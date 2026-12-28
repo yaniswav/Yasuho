@@ -31,7 +31,7 @@ def from_timestamp(seconds: str) -> datetime.datetime:
     except (OverflowError, ValueError, OSError):
         dt = None
     if dt is None or dt.year > 9000:
-        raise commands.BadArgument('invalid time provided')
+        raise commands.BadArgument(bad_duration())
     return dt
 
 
@@ -73,6 +73,16 @@ def unsure_time() -> str:
         "I'm not sure when you mean. Write the whole time first, like "
         '"tomorrow at 6pm" or "in 3 days", then your message.'
     )
+
+
+def bad_duration() -> str:
+    """What to tell a member whose duration could not be read."""
+    return _("I can't read that duration. Write it like 10m, 2h, 3d or 1w.")
+
+
+def past_time() -> str:
+    """What to tell a member who gave a moment that is already gone."""
+    return _("That time is in the past. Give me a moment in the future.")
 
 
 def tidy(argument: str) -> str:
@@ -122,7 +132,7 @@ class ShortTime:
                     self.dt = self.dt.astimezone(tzinfo)
                 return
             else:
-                raise commands.BadArgument('invalid time provided')
+                raise commands.BadArgument(bad_duration())
 
         data = {k: int(v) for k, v in match.groupdict(default=0).items()}
         now = now or datetime.datetime.now(datetime.timezone.utc)
@@ -197,7 +207,7 @@ class HumanTime:
 
         dt, status = self.calendar.parseDT(argument, sourceTime=now, tzinfo=None)
         if not status.hasDateOrTime:
-            raise commands.BadArgument('invalid time provided, try e.g. "tomorrow" or "3 days"')
+            raise commands.BadArgument(unsure_time())
 
         if not status.hasTime:
             # replace it with the current time
@@ -243,7 +253,7 @@ class FutureTime(Time):
         super().__init__(argument, now=now, tzinfo=tzinfo)
 
         if self._past:
-            raise commands.BadArgument('this time is in the past')
+            raise commands.BadArgument(past_time())
 
 
 class BadTimeTransform(app_commands.AppCommandError):
@@ -287,13 +297,11 @@ class FriendlyTimeResult:
     async def ensure_constraints(self, ctx: Context, uft: UserFriendlyTime, now: datetime.datetime, remaining: str) -> None:
         utc = datetime.timezone.utc
         if self.dt.astimezone(utc) < now.astimezone(utc):
-            raise commands.BadArgument(
-                _("That time is in the past. Give me a moment in the future.")
-            )
+            raise commands.BadArgument(past_time())
 
         if not remaining:
             if uft.default is None:
-                raise commands.BadArgument('Missing argument after the time.')
+                raise commands.BadArgument(_("Write your message after the time."))
             remaining = uft.default
 
         if uft.converter is not None:
@@ -442,10 +450,10 @@ class UserFriendlyTime(commands.Converter):
             if begin == 1:
                 # check if it's quoted:
                 if argument[0] != '"':
-                    raise commands.BadArgument('Expected quote before time input...')
+                    raise commands.BadArgument(unsure_time())
 
                 if not (end < len(argument) and argument[end] == '"'):
-                    raise commands.BadArgument('If the time is quoted, you must unquote it.')
+                    raise commands.BadArgument(unsure_time())
 
                 remaining = argument[end + 1 :].lstrip(' ,.!')
             else:

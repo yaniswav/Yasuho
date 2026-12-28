@@ -43,6 +43,7 @@ from discord import app_commands
 from discord.ext import commands
 from discord.ext.commands.view import StringView
 
+from .error_text import refused_value
 from tools import interactions
 from tools.formats import random_colour
 from tools.i18n import _
@@ -421,8 +422,7 @@ def _plain_converter(converter):
 
 def _error_text(exc) -> str:
     """A converter error as one short line, safe to show back to the member."""
-    text = " ".join(str(exc).split())
-    return _clip(text, 90) if text else _("That value isn't valid.")
+    return _clip(refused_value(exc), 150)
 
 
 def _clip(text: str, limit: int) -> str:
@@ -571,7 +571,7 @@ class _CompletionView(AuthorView):
         self.flagged = False
         self.finished = False
 
-        self.primary = _ActionButton(self, _("Complete"), discord.ButtonStyle.primary, "modal")
+        self.primary = _ActionButton(self, _("Fill in"), discord.ButtonStyle.primary, "modal")
         self.add_item(self.primary)
         self.add_item(_ActionButton(self, _("Cancel"), discord.ButtonStyle.danger, "cancel"))
 
@@ -737,7 +737,7 @@ class _CompletionView(AuthorView):
         if self.errors:
             self.primary.label = _("Fix")
         else:
-            self.primary.label = _("Complete") if self.page == 0 else _("Continue")
+            self.primary.label = _("Fill in") if self.page == 0 else _("Continue")
 
     def _instructions(self) -> str:
         if self.errors:
@@ -774,9 +774,7 @@ class _CompletionView(AuthorView):
         )
         for field in self.fields:
             if field.name in self.errors:
-                error = discord.utils.escape_mentions(
-                    discord.utils.escape_markdown(self.errors[field.name])
-                )
+                error = discord.utils.escape_mentions(self.errors[field.name])
                 if field.name in self.provided:
                     value = _("Set: {preview}\n:warning: {error}").format(
                         preview=self._preview(field), error=error
@@ -954,9 +952,22 @@ class _CompletionView(AuthorView):
         counters.bump("run")
         if self.flagged:
             counters.bump("fixed")
-        await self._reinvoke(content)
+        ran = await self._reinvoke(content)
+        if self.message is None:
+            return
+        try:
+            if ran:
+                # The command has answered: "Running..." has nothing left to say.
+                await self.message.delete()
+            else:
+                await self.message.edit(
+                    content=_("Something went wrong, please try again.")
+                )
+        except discord.HTTPException:
+            log.debug("arg completion: could not close the prompt", exc_info=True)
 
-    async def _reinvoke(self, content):
+    async def _reinvoke(self, content) -> bool:
+        """Run the completed line. False when nothing answered the member."""
         _remember(self.ctx.message.id)
         message = self.ctx.message
         original = message.content
@@ -980,6 +991,7 @@ class _CompletionView(AuthorView):
                         exc_info=True,
                     )
             await self.ctx.bot.invoke(new_ctx)
+            return True
         except Exception:
             # THE COMMAND, NEVER THE COMMAND LINE. ``content`` is a rebuilt
             # message: it carries the arguments this member just typed into the
@@ -994,6 +1006,7 @@ class _CompletionView(AuthorView):
                 self.command.qualified_name,
                 len(self.provided),
             )
+            return False
         finally:
             # Leave the shared cached Message object exactly as we found it.
             message.content = original

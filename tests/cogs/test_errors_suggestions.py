@@ -12,8 +12,11 @@ import discord
 import pytest
 from discord.ext import commands
 
+from tests.test_command_tree_capacity import _tree
+
 from cogs.system import arg_completion, errors, suggestions
 from tools import i18n
+from tools.formats import fold
 
 AUTHOR_ID = 4242
 
@@ -155,11 +158,24 @@ def test_matches_are_ranked_closest_first():
 # ---------------------------------------------------------------------------
 
 
+def _known(bot_commands):
+    """How the suggestion scan reads the bot's commands."""
+
+    def walk():
+        for command in bot_commands:
+            yield command
+            if isinstance(command, commands.Group):
+                yield from command.walk_commands()
+
+    names = {command.qualified_name: command for command in walk()}
+    return {"commands": bot_commands, "walk_commands": walk, "get_command": names.get}
+
+
 def _ctx(bot_commands, invoked, rest="", *, global_ok=True):
     async def can_run(_ctx):
         return global_ok
 
-    bot = types.SimpleNamespace(commands=bot_commands, can_run=can_run)
+    bot = types.SimpleNamespace(can_run=can_run, **_known(bot_commands))
     buffer = f"?{invoked}{rest}"
     return types.SimpleNamespace(
         bot=bot,
@@ -167,6 +183,7 @@ def _ctx(bot_commands, invoked, rest="", *, global_ok=True):
         invoked_with=invoked,
         view=types.SimpleNamespace(buffer=buffer, index=1 + len(invoked)),
         prefix="?",
+        clean_prefix="?",
         author=types.SimpleNamespace(id=AUTHOR_ID),
         message=types.SimpleNamespace(id=777, content=buffer),
     )
@@ -365,7 +382,7 @@ def _handler(bot_commands, invoked, rest=""):
     bot = types.SimpleNamespace(
         user=types.SimpleNamespace(name="Yasuho"),
         on_command_error=None,
-        commands=bot_commands,
+        **_known(bot_commands),
         can_run=can_run,
         get_cog=lambda _name: None,
     )
@@ -387,6 +404,7 @@ def _handler(bot_commands, invoked, rest=""):
             id=555, content=buffer, created_at=discord.utils.utcnow()
         ),
         prefix="?",
+        clean_prefix="?",
         bot=bot,
         send=send,
         invoked_with=invoked,
@@ -401,7 +419,10 @@ async def test_handler_sends_a_lasting_reply_with_one_run_button_per_suggestion(
 
     ((_args, kwargs),) = sent
     assert "delete_after" not in kwargs
-    assert kwargs["embed"].fields[0].value == "`bad | ban`"
+    assert kwargs["embed"].fields[0].value.split("\n") == [
+        "`?bad` - No description provided.",
+        "`?ban` - No description provided.",
+    ]
     view = kwargs["view"]
     assert [b.label for b in view.children] == ["Run bad", "Run ban"]
     assert [b.content for b in view.children] == ["?bad @x", "?ban @x"]
@@ -414,7 +435,9 @@ async def test_a_command_that_acts_at_once_is_named_without_a_run_button():
     cog, ctx, sent = _handler([_cmd("kick"), _cmd("pick")], "nick", " @bob Bobby")
     await cog._on_command_error(ctx, commands.CommandNotFound())
     ((_args, kwargs),) = sent
-    assert kwargs["embed"].fields[0].value == "`kick | pick`"
+    assert [
+        line.split(" - ")[0] for line in kwargs["embed"].fields[0].value.split("\n")
+    ] == ["`?kick`", "`?pick`"]
     assert [b.label for b in kwargs["view"].children] == ["Run pick"]
 
     cog, ctx, sent = _handler([_cmd("kick")], "nick", " @bob Bobby")
@@ -468,3 +491,55 @@ async def test_usage_counts_shown_replies_and_runs(monkeypatch):
     await button.callback(_interaction())
     await button.callback(_interaction())  # second click runs nothing
     assert usage.stats() == {"shown": 1, "run": 1}
+
+
+# -- words that are no typo ------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "typed, rest, expected",
+    [
+        ("aide", "", ("help", "")),
+        ("Ayuda", " ban", ("help", " ban")),
+        ("jouer", " daft punk", ("play", " daft punk")),
+        ("meteo", " Paris", ("weather", " Paris")),
+        ("météo", " Paris", ("weather", " Paris")),
+        ("ヘルプ", "", ("help", "")),
+        ("247", " on", ("music alwayson", " on")),
+    ],
+)
+async def test_a_word_of_another_language_finds_its_command(typed, rest, expected):
+    known = [_cmd("help"), _cmd("play"), _cmd("weather"), _group("music", [_cmd("alwayson")])]
+    ((command, remainder),) = await suggestions.pick(_ctx(known, typed, rest))
+    assert (command.qualified_name, remainder) == expected
+
+
+async def test_a_subcommand_typed_alone_is_found():
+    known = [
+        _group("language", [_cmd("timezone"), _cmd("list")]),
+        *(_group(name, [_cmd("list")]) for name in ("temprole", "twitch", "youtube")),
+    ]
+    ((command, rest),) = await suggestions.pick(_ctx(known, "timezone", " Paris"))
+    assert (command.qualified_name, rest) == ("language timezone", " Paris")
+    # Found by that name alone, it is one guess among others: no button.
+    named = _ctx(known, "timezone", " Paris")
+    assert suggestions.with_button(named, await suggestions.pick(named)) == []
+    typo = _ctx(known, "langage", " timezone Paris")
+    assert len(suggestions.with_button(typo, await suggestions.pick(typo))) == 1
+    # "list" says nothing of which one is meant.
+    assert await suggestions.pick(_ctx(known, "list")) == []
+
+
+def test_ties_prefer_the_real_name_then_the_same_first_letter():
+    tied = [_cmd("aaa", aliases=["rang"]), _cmd("sank"), _cmd("rand")]
+    assert _names(suggestions.match(tied, "rank", "")) == ["rand", "sank", "aaa"]
+
+
+def test_every_word_leads_to_a_real_command():
+    tree = _tree()
+    assert set(suggestions._WORDS) - {"help"} <= set(tree["help"])
+    # A word that is already a command or an alias would never be looked up.
+    taken = {fold(name) for name in tree["typed"]}
+    assert sorted(taken & set(suggestions._TARGETS)) == []
+    words = [word for words in suggestions._WORDS.values() for word in words.split()]
+    assert len(words) == len(suggestions._TARGETS), "a word is listed twice"

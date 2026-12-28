@@ -13,8 +13,8 @@ import asyncpg
 import discord
 import pytest
 
-from cogs.moderation import modactions
-from tools import db
+from cogs.moderation import automod_panel, modactions
+from tools import db, i18n
 
 # ---------------------------------------------------------------------------
 # small local fakes for the discord side of case_embed
@@ -331,3 +331,10 @@ async def test_remove_latest_warns_is_bounded_and_atomic(fake_pool):
     assert "ORDER BY case_number DESC LIMIT $3" in query
     assert "UPDATE warns" in query
     assert args == (10, 20, 2)
+
+
+def test_every_automod_action_has_a_translated_name():
+    for action in automod_panel.VALID_ACTIONS:
+        assert action in modactions.ACTION_VERBS
+    with i18n.locale("fr"):
+        assert modactions.action_verb("delete") == "Message supprimé"

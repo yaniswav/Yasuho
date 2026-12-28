@@ -253,21 +253,46 @@ async def test_hybrid_app_mapped_shapes_preserve_the_cause(monkeypatch):
 
 
 async def test_hybrid_app_check_subclass_without_branch_stays_generic(caplog):
-    """Ordering guard: only the two shapes WITH a dedicated branch are mapped.
-    Any other app CheckFailure subclass (here MissingPermissions) still
-    flattens to the generic discreet refusal.
-    """
+    """An app CheckFailure with no branch of its own keeps the short refusal."""
     sent = []
     cog, ctx = _handler_ctx(sent)
 
-    app_error = discord.app_commands.MissingPermissions(["manage_guild"])
     with caplog.at_level("ERROR"):
-        await cog._on_command_error(ctx, commands.HybridCommandError(app_error))
+        await cog._on_command_error(
+            ctx, commands.HybridCommandError(discord.app_commands.MissingRole("DJ"))
+        )
 
     assert caplog.text == ""
-    assert len(sent) == 1
     assert "do not have permission" in sent[0][0][0]
     assert "embed" not in sent[0][1]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        commands.MissingPermissions(["manage_guild"]),
+        commands.HybridCommandError(
+            discord.app_commands.MissingPermissions(["manage_guild"])
+        ),
+    ],
+)
+async def test_a_missing_permission_is_named_without_a_usage_line(error):
+    sent = []
+    cog, ctx = _handler_ctx(sent)
+    await cog._on_command_error(ctx, error)
+    (field,) = sent[0][1]["embed"].fields
+    assert "You need the **Manage Server** permission" in field.value
+    assert "usage" not in field.value
+
+
+async def test_in_a_direct_message_the_member_is_sent_to_a_server():
+    """Nobody has server permissions in a DM: naming one would be a dead end."""
+    sent = []
+    cog, ctx = _handler_ctx(sent)
+    ctx.guild = None
+    await cog._on_command_error(ctx, commands.MissingPermissions(["ban_members"]))
+    (field,) = sent[0][1]["embed"].fields
+    assert "private messages" in field.name
 
 
 async def test_hybrid_app_transformer_error_takes_the_input_branch(caplog):
@@ -288,7 +313,7 @@ async def test_hybrid_app_transformer_error_takes_the_input_branch(caplog):
     assert caplog.text == ""
     field = sent[0][1]["embed"].fields[0]
     assert "bad argument" in field.name
-    assert "Failed to convert abc" in field.value
+    assert "I can't use `abc` here." in field.value
 
 
 async def test_hybrid_app_cooldown_takes_the_cooldown_branch(caplog):
@@ -307,7 +332,7 @@ async def test_hybrid_app_cooldown_takes_the_cooldown_branch(caplog):
     assert caplog.text == ""
     field = sent[0][1]["embed"].fields[0]
     assert "cooldown" in field.name
-    assert "0:01:05" in field.value
+    assert "1 minute and 5 seconds" in field.value
 
 
 async def test_unknown_error_type_is_logged_and_reported(monkeypatch, caplog):
@@ -355,7 +380,7 @@ def _forbidden(code=50013, message="Missing Permissions"):
 async def test_wrapped_forbidden_asks_for_permissions(monkeypatch, caplog, wrap):
     """A 403 inside a command (add_roles without Manage Roles...) reaches the
     handler wrapped in CommandInvokeError, never raw. It is a missing bot
-    permission, not a crash: "I need more permissions!", no ERROR traceback,
+    permission, not a crash: a sentence for the admins, no ERROR traceback,
     no crash counted on the health page.
     """
     noted = []
@@ -370,7 +395,7 @@ async def test_wrapped_forbidden_asks_for_permissions(monkeypatch, caplog, wrap)
 
     assert caplog.text == ""
     assert noted == []
-    assert sent[0][0][0] == "I need more permissions!"
+    assert "missing a permission" in sent[0][0][0]
 
 
 async def test_wrapped_cannot_dm_forbidden_says_dms_are_closed(caplog):
@@ -426,21 +451,26 @@ async def test_command_with_own_on_error_is_left_alone():
     assert sent == []
 
 
-class _FakeCommand:
+async def _nothing(_ctx):
+    return None
+
+
+def _FakeCommand(name):
     """Visible, runnable top-level bot command for the suggestion scan."""
+    return commands.Command(_nothing, name=name)
 
-    def __init__(self, name):
-        self.name = name
-        self.qualified_name = name
-        self.aliases = []
-        self.parents = []
-        self.hidden = False
 
-    async def can_run(self, _ctx):
+def _known(*names, **attrs):
+    """What the suggestion scan reads on the bot, with commands called ``names``."""
+    cmds = {name: _FakeCommand(name) for name in names}
+
+    async def can_run(_ctx):
         return True
 
-    def __str__(self):
-        return self.name
+    return dict(
+        commands=list(cmds.values()), get_command=cmds.get, can_run=can_run,
+        walk_commands=lambda: iter(cmds.values()), **attrs,
+    )  # fmt: skip
 
 
 async def test_command_not_found_does_not_reach_the_else(caplog):
@@ -450,7 +480,7 @@ async def test_command_not_found_does_not_reach_the_else(caplog):
     bot = types.SimpleNamespace(
         user=types.SimpleNamespace(name="Yasuho"),
         on_command_error=None,
-        commands=[_FakeCommand("xyz2")],
+        **_known("xyz2"),
         get_cog=lambda _name: None,
     )
     sent = []
@@ -557,7 +587,7 @@ async def test_alnum_invocation_keeps_the_did_you_mean_reply(invoked, close):
     bot = types.SimpleNamespace(
         user=types.SimpleNamespace(name="Yasuho"),
         on_command_error=None,
-        commands=[_FakeCommand(close)],
+        **_known(close),
         get_cog=lambda name: looked_up.append(name),
     )
     sent = []
@@ -579,7 +609,7 @@ async def test_no_suggestion_found_stays_silent():
     bot = types.SimpleNamespace(
         user=types.SimpleNamespace(name="Yasuho"),
         on_command_error=None,
-        commands=[_FakeCommand("play"), _FakeCommand("rank")],
+        **_known("play", "rank"),
         get_cog=lambda name: looked_up.append(name),
     )
     sent = []

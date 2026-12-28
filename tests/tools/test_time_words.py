@@ -435,3 +435,10 @@ def test_every_example_shown_is_understood(locale):
     assert [stamp(field(text)) for text in shown[1]] == ["2026-12-25 14:00", "2026-12-26 09:00", days]
     assert [stamp(field(text)) for text in shown[2]] == [evening, days]
     assert [stamp(field(text)) for text in hints] == [evening, "2026-12-26 09:00"]
+
+
+@pytest.mark.parametrize("text", ["(tomorrow at 6pm) pay rent", '"tomorrow at 6pm pay rent'])
+async def test_a_time_in_odd_quotes_is_refused_in_the_members_language(text):
+    with i18n.locale("fr"), pytest.raises(commands.BadArgument) as refused:
+        await remind(text)
+    assert "Je ne suis pas s\u00fbre" in str(refused.value)

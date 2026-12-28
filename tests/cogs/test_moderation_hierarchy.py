@@ -32,7 +32,7 @@ from discord.ext import commands
 
 from cogs.moderation import moderation
 from cogs.moderation.warns import Warns
-from cogs.system import arg_completion
+from cogs.system import arg_completion, error_text
 from tools import modchecks
 
 
@@ -530,8 +530,9 @@ async def test_the_unknown_room_is_quoted_short_and_inside_its_code_span():
     for typed in ("`[click](https://evil.example)`", "x" * 4000):
         with pytest.raises(commands.BadArgument) as refused:
             await moderation.VisibleVoiceChannel().convert(ctx, typed)
-        assert "`" not in str(refused.value)
-        assert len(str(refused.value)) < 120
+        said = error_text.refused_value(refused.value)
+        assert said.count("`") == 2 and "](" not in said.split("`")[2]
+        assert len(said) < 120
 
 
 # ---------------------------------------------------------------------------

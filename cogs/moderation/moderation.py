@@ -57,12 +57,8 @@ class VisibleVoiceChannel(discord.app_commands.Transformer, commands.Converter):
 
     @staticmethod
     def _not_found(name):
-        # Shown inside a code span: keep it short, and unable to close the span.
-        return commands.BadArgument(
-            _('No voice channel named "{name}".').format(
-                name=name.replace("`", "'")[:80]
-            )
-        )
+        # The error report quotes the name safely and in the member's language.
+        return commands.ChannelNotFound(name)
 
     async def convert(self, ctx, argument):
         def visible(channel):

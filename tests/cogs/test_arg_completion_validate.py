@@ -47,9 +47,13 @@ class _Response:
 class _Message:
     def __init__(self):
         self.edits = []
+        self.deleted = False
 
     async def edit(self, **kwargs):
         self.edits.append(kwargs)
+
+    async def delete(self):
+        self.deleted = True
 
 
 def _interaction():
@@ -243,12 +247,12 @@ async def test_a_range_error_names_its_own_parameter():
     await _submit(view, {"day": "3", "month": "may"})
 
     assert list(view.errors) == ["month"]
-    assert '"month"' in view.errors["month"]
+    assert view.errors["month"] == "Give me a whole number, like `10`."
 
 
 def test_the_error_line_is_one_short_line():
     text = ac._error_text(commands.BadArgument("bad\n\n" + "x" * 300))
-    assert "\n" not in text and len(text) <= 90
+    assert "\n" not in text and len(text) <= 150
     assert ac._error_text(commands.BadArgument("")) == "That value isn't valid."
 
 

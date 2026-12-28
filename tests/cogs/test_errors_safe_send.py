@@ -117,7 +117,8 @@ async def test_rung_1_live_interaction_replies_normally():
 
     await errors._safe_send(ctx, embed=embed, surface="unit")
 
-    assert ctx.recorded.send.calls == [((), {"embed": embed})]
+    # Nobody answered the interaction yet: the error is for the invoker alone.
+    assert ctx.recorded.send.calls == [((), {"embed": embed, "ephemeral": True})]
     assert ctx.recorded.channel.calls == []
     assert ctx.recorded.followup.calls == []
 
@@ -135,7 +136,7 @@ async def test_only_the_kwargs_the_caller_set_are_forwarded():
 
     (args, kwargs) = ctx.recorded.send.calls[0]
     assert args == ("no permission",)
-    assert kwargs == {"delete_after": 10}
+    assert kwargs == {"delete_after": 10, "ephemeral": True}
     assert "embed" not in kwargs
 
 
@@ -165,7 +166,7 @@ async def test_rung_2_already_acknowledged_falls_back_to_followup(failure):
 
     await errors._safe_send(ctx, embed=embed, surface="unit")
 
-    assert ctx.recorded.followup.calls == [((), {"embed": embed})]
+    assert ctx.recorded.followup.calls == [((), {"embed": embed, "ephemeral": True})]
     assert ctx.recorded.channel.calls == []
 
 
@@ -408,13 +409,13 @@ async def test_the_followup_rung_is_ephemeral_too():
     assert ctx.recorded.followup.calls[0][1]["ephemeral"] is True
 
 
-async def test_an_unmarked_command_sends_exactly_as_before():
-    """No marker, no kwarg: the call shape of every other branch is untouched."""
-    ctx = _ctx()
-
-    await errors._safe_send(ctx, "boom", surface="unit")
-
-    assert "ephemeral" not in ctx.recorded.send.calls[0][1]
+async def test_an_error_after_a_public_answer_stays_public():
+    """Discord decides the visibility of the first answer; a text command has none."""
+    for ctx in (_ctx(done=True), _ctx()):
+        if not ctx.interaction.response.is_done():
+            ctx.interaction = None
+        await errors._safe_send(ctx, "boom", surface="unit")
+        assert "ephemeral" not in ctx.recorded.send.calls[0][1]
 
 
 async def test_the_channel_fallback_of_an_ephemeral_flow_still_delivers():

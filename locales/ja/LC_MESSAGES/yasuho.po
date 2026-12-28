@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 17:36+0000\n"
+"POT-Creation-Date: 2026-12-28 18:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -614,8 +614,7 @@ msgstr "マンガ"
 msgid "Pick an entry..."
 msgstr "エントリを選んでください..."
 
-#: cogs/anilist/collection.py:223 cogs/system/arg_completion.py:574
-#: cogs/system/arg_completion.py:740
+#: cogs/anilist/collection.py:223
 msgid "Complete"
 msgstr "完了"
 
@@ -879,7 +878,7 @@ msgstr "{channel} のAniListフィードを再度有効にしました。"
 msgid "AniList feed"
 msgstr "AniListフィード"
 
-#: cogs/anilist/feed.py:2637 cogs/moderation/modactions.py:301
+#: cogs/anilist/feed.py:2637 cogs/moderation/modactions.py:303
 #: cogs/moderation/warns.py:294
 msgid "User"
 msgstr "ユーザー"
@@ -1439,7 +1438,7 @@ msgstr "削除"
 #: cogs/community/usersettings.py:324 cogs/community/usersettings.py:352
 #: cogs/community/usersettings.py:387 cogs/config/buttonroles.py:423
 #: cogs/config/config_transfer.py:928 cogs/config/config_transfer.py:956
-#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:132
+#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:128
 #: cogs/music/playlists_shared.py:436 cogs/system/arg_completion.py:576
 #: tests/test_component_labels.py:164
 msgid "Cancel"
@@ -1458,8 +1457,8 @@ msgstr "{channel} のAniListフィードとフォロー中のユーザーがす�
 msgid "Feed deleted."
 msgstr "フィードを削除しました。"
 
-#: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1290
-#: cogs/moderation/moderation.py:1363 cogs/system/arg_completion.py:1007
+#: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1286
+#: cogs/moderation/moderation.py:1359 cogs/system/arg_completion.py:1020
 msgid "Cancelled."
 msgstr "キャンセルしました。"
 
@@ -1756,7 +1755,7 @@ msgstr "コードフォームを開けませんでした。"
 #: cogs/anilist/lookup.py:39 cogs/config/settings.py:62
 #: cogs/config/settings.py:194 cogs/config/settings.py:203
 #: cogs/config/settings.py:217 cogs/config/settings.py:225
-#: cogs/system/help.py:622 cogs/utility/info.py:36 cogs/utility/info.py:148
+#: cogs/system/help.py:615 cogs/utility/info.py:36 cogs/utility/info.py:148
 #: cogs/utility/meta.py:142
 msgid "Unknown"
 msgstr "不明"
@@ -2383,7 +2382,7 @@ msgid "I couldn't understand that time. Try something like `10m`, `tomorrow at 6
 msgstr "その時間を理解できませんでした。`10m`、`明日18時`、`3日後` のように入力してみてください。"
 
 #: cogs/community/reminders.py:465 cogs/community/reminders.py:2051
-#: cogs/config/announcements.py:251 tools/time.py:291
+#: cogs/config/announcements.py:251 tools/time.py:85
 msgid "That time is in the past. Give me a moment in the future."
 msgstr "その時間は過去です。未来の時刻を指定してください。"
 
@@ -4963,9 +4962,9 @@ msgstr "受付中"
 msgid "Votes"
 msgstr "投票"
 
-#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:309
-#: cogs/moderation/moderation.py:585 cogs/moderation/moderation.py:827
-#: cogs/moderation/moderation.py:913 tests/cogs/test_server_language.py:328
+#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:311
+#: cogs/moderation/moderation.py:581 cogs/moderation/moderation.py:823
+#: cogs/moderation/moderation.py:909 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "理由"
 
@@ -5147,7 +5146,7 @@ msgid "Announcement sent to {channel}."
 msgstr "{channel} にアナウンスを送信しました。"
 
 #: cogs/config/announcements.py:444 cogs/config/announcements.py:714
-#: cogs/moderation/moderation.py:711
+#: cogs/moderation/moderation.py:707
 msgid "Scheduling is unavailable right now."
 msgstr "予約機能は現在利用できません。"
 
@@ -5382,7 +5381,7 @@ msgid "Your button-role panel is live in {channel}."
 msgstr "あなたのボタンロールパネルが {channel} で公開されました。"
 
 #: cogs/config/buttonroles.py:696 cogs/config/youtube.py:477
-#: cogs/moderation/moderation.py:911
+#: cogs/moderation/moderation.py:907
 msgid "Skipped"
 msgstr "スキップしました"
 
@@ -5490,7 +5489,7 @@ msgstr "ウェルカムDMと参加集中時の一時停止"
 msgid "Tickets"
 msgstr "チケット"
 
-#: cogs/config/config_transfer.py:383 cogs/system/help.py:68
+#: cogs/config/config_transfer.py:383 cogs/system/help.py:67
 msgid "Music"
 msgstr "音楽"
 
@@ -7416,7 +7415,7 @@ msgstr "そのロールは付与できません。自動では付与しない権
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:289
+#: cogs/moderation/moderation.py:285 cogs/system/arg_completion.py:964
 msgid "Something went wrong, please try again."
 msgstr "問題が発生しました。もう一度お試しください。"
 
@@ -7443,7 +7442,7 @@ msgid "Use `/verify setup` to turn on verification."
 msgstr "`/verify setup` で認証を有効にできます。"
 
 #: cogs/config/verification.py:204 cogs/system/dashboard_actions.py:615
-#: cogs/system/help.py:197
+#: cogs/system/help.py:196
 msgid "Verification"
 msgstr "認証"
 
@@ -8849,77 +8848,76 @@ msgstr "ミュート解除"
 msgid "Note"
 msgstr "メモ"
 
-#: cogs/moderation/modactions.py:52
+#: cogs/moderation/modactions.py:49
+msgid "Message deleted"
+msgstr "メッセージ削除"
+
+#: cogs/moderation/modactions.py:54
 msgid "No reason specified"
 msgstr "理由の記載なし"
 
-#: cogs/moderation/modactions.py:53
+#: cogs/moderation/modactions.py:55
 msgid "Posted a Discord invite link"
 msgstr "Discordの招待リンクを投稿"
 
-#: cogs/moderation/modactions.py:54
+#: cogs/moderation/modactions.py:56
 msgid "Posted a disallowed link"
 msgstr "許可されていないリンクを投稿"
 
-#: cogs/moderation/modactions.py:55
+#: cogs/moderation/modactions.py:57
 msgid "Spamming messages"
 msgstr "メッセージの連投"
 
-#: cogs/moderation/modactions.py:292
+#: cogs/moderation/modactions.py:294
 #, python-brace-format
 msgid "Case #{number} - {action}"
 msgstr "ケース #{number} - {action}"
 
-#: cogs/moderation/modactions.py:302 cogs/moderation/warns.py:295
+#: cogs/moderation/modactions.py:304 cogs/moderation/warns.py:295
 msgid "Moderator"
 msgstr "モデレーター"
 
-#: cogs/moderation/modactions.py:311
+#: cogs/moderation/modactions.py:313
 msgid "Expires"
 msgstr "期限"
 
-#: cogs/moderation/modactions.py:312
+#: cogs/moderation/modactions.py:314
 #, python-brace-format
 msgid "User ID: {id}"
 msgstr "ユーザーID: {id}"
 
-#: cogs/moderation/moderation.py:62
-#, python-brace-format
-msgid "No voice channel named \"{name}\"."
-msgstr "「{name}」という名前のボイスチャンネルはありません。"
-
-#: cogs/moderation/moderation.py:128
+#: cogs/moderation/moderation.py:124
 msgid "Confirm"
 msgstr "確認"
 
-#: cogs/moderation/moderation.py:147
+#: cogs/moderation/moderation.py:143
 #, python-brace-format
 msgid "Edit reason - case #{number}"
 msgstr "理由を編集 - ケース #{number}"
 
-#: cogs/moderation/moderation.py:165
+#: cogs/moderation/moderation.py:161
 msgid "New reason"
 msgstr "新しい理由"
 
-#: cogs/moderation/moderation.py:173
+#: cogs/moderation/moderation.py:169
 msgid "The reason can't be empty."
 msgstr "理由を空にすることはできません。"
 
-#: cogs/moderation/moderation.py:187 cogs/moderation/moderation.py:1456
-#: cogs/moderation/moderation.py:1527 cogs/moderation/moderation.py:1553
+#: cogs/moderation/moderation.py:183 cogs/moderation/moderation.py:1452
+#: cogs/moderation/moderation.py:1523 cogs/moderation/moderation.py:1549
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "このサーバーでケース #{number} が見つかりませんでした。"
 
-#: cogs/moderation/moderation.py:200
+#: cogs/moderation/moderation.py:196
 msgid "Sorry, I couldn't update that reason."
 msgstr "申し訳ありませんが、その理由を更新できませんでした。"
 
-#: cogs/moderation/moderation.py:218
+#: cogs/moderation/moderation.py:214
 msgid "## New Members"
 msgstr "## 新規メンバー"
 
-#: cogs/moderation/moderation.py:223
+#: cogs/moderation/moderation.py:219
 #, python-brace-format
 msgid ""
 "**{member}** (ID: {id})\n"
@@ -8928,38 +8926,38 @@ msgstr ""
 "**{member}** (ID: {id})\n"
 "参加: {joined}、作成: {created}"
 
-#: cogs/moderation/moderation.py:243
+#: cogs/moderation/moderation.py:239
 #, python-brace-format
 msgid "{count} channel refused the change - check my role position and permissions there."
 msgid_plural "{count} channels refused the change - check my role position and permissions there."
 msgstr[0] "{count} 件のチャンネルで変更が拒否されました。そこでの私のロールの位置と権限を確認してください。"
 
-#: cogs/moderation/moderation.py:274
+#: cogs/moderation/moderation.py:270
 msgid "**:x: Sorry, I am missing permissions to do this!**"
 msgstr "**:x: 申し訳ありませんが、これを行う権限がありません!**"
 
-#: cogs/moderation/moderation.py:333
+#: cogs/moderation/moderation.py:329
 msgid "Updated by"
 msgstr "更新者"
 
-#: cogs/moderation/moderation.py:408
+#: cogs/moderation/moderation.py:404
 msgid "Sorry, I couldn't load the newest members."
 msgstr "すみません、新規メンバーを読み込めませんでした。"
 
-#: cogs/moderation/moderation.py:445
+#: cogs/moderation/moderation.py:441
 msgid "That user isn't in this server."
 msgstr "そのユーザーはこのサーバーにいません。"
 
-#: cogs/moderation/moderation.py:487
+#: cogs/moderation/moderation.py:483
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "キック | {mod} が {target} をキックしました"
 
-#: cogs/moderation/moderation.py:493
+#: cogs/moderation/moderation.py:489
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 ボイスキック情報**"
 
-#: cogs/moderation/moderation.py:495
+#: cogs/moderation/moderation.py:491
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -8970,63 +8968,63 @@ msgstr ""
 "理由: **{reason}**\n"
 "時刻: **{time}**"
 
-#: cogs/moderation/moderation.py:541
+#: cogs/moderation/moderation.py:537
 msgid "You can't move someone into a channel you can't join."
 msgstr "自分が参加できないチャンネルに他の人を移動することはできません。"
 
-#: cogs/moderation/moderation.py:548
+#: cogs/moderation/moderation.py:544
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "{user} を {channel} に移動しました"
 
-#: cogs/moderation/moderation.py:579
+#: cogs/moderation/moderation.py:575
 msgid "Confirm ban"
 msgstr "BANの確認"
 
-#: cogs/moderation/moderation.py:580
+#: cogs/moderation/moderation.py:576
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "{target} (`{id}`) をBANしてもよろしいですか?"
 
-#: cogs/moderation/moderation.py:590
+#: cogs/moderation/moderation.py:586
 msgid "Ban cancelled"
 msgstr "BANをキャンセルしました"
 
-#: cogs/moderation/moderation.py:591
+#: cogs/moderation/moderation.py:587
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "{target} に対して何も実行しませんでした。"
 
-#: cogs/moderation/moderation.py:612
+#: cogs/moderation/moderation.py:608
 msgid "That user doesn't exist anymore."
 msgstr "そのアカウントはもう存在しません。"
 
-#: cogs/moderation/moderation.py:660
+#: cogs/moderation/moderation.py:656
 msgid "That user isn't banned here."
 msgstr "そのユーザーはここではBANされていません。"
 
-#: cogs/moderation/moderation.py:717
+#: cogs/moderation/moderation.py:713
 msgid "I don't have permission to ban that member."
 msgstr "そのメンバーをBANする権限がありません。"
 
-#: cogs/moderation/moderation.py:720
+#: cogs/moderation/moderation.py:716
 msgid "Sorry, I couldn't ban that member."
 msgstr "申し訳ありませんが、そのメンバーをBANできませんでした。"
 
-#: cogs/moderation/moderation.py:753
+#: cogs/moderation/moderation.py:749
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "一時BANのスケジュールに失敗し、ロールバックも失敗しました。そのユーザーを手動でBAN解除してください。"
 
-#: cogs/moderation/moderation.py:758
+#: cogs/moderation/moderation.py:754
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "一時BANのスケジュールに失敗したため、ロールバックしました。"
 
-#: cogs/moderation/moderation.py:786
+#: cogs/moderation/moderation.py:782
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "{member} を {time} まで禁止しました。"
 
-#: cogs/moderation/moderation.py:806
+#: cogs/moderation/moderation.py:802
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -9034,197 +9032,197 @@ msgstr ""
 "BANするユーザーIDを少なくとも1つ指定してください。\n"
 "使い方: `massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:811
+#: cogs/moderation/moderation.py:807
 msgid "I can ban at most 200 users in one go."
 msgstr "一度にBANできるのは最大200人までです。"
 
-#: cogs/moderation/moderation.py:821
+#: cogs/moderation/moderation.py:817
 msgid "Confirm mass ban"
 msgstr "一括BANの確認"
 
-#: cogs/moderation/moderation.py:823
+#: cogs/moderation/moderation.py:819
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "IDで **{count}** 人のユーザーをBANしてもよろしいですか?"
 
-#: cogs/moderation/moderation.py:830
+#: cogs/moderation/moderation.py:826
 msgid "Mass ban cancelled"
 msgstr "一括BANをキャンセルしました"
 
-#: cogs/moderation/moderation.py:831
+#: cogs/moderation/moderation.py:827
 msgid "No action taken."
 msgstr "何も実行しませんでした。"
 
-#: cogs/moderation/moderation.py:877
+#: cogs/moderation/moderation.py:873
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: 申し訳ありませんが、それらのユーザーをBANできませんでした (権限不足?)。**"
 
-#: cogs/moderation/moderation.py:905
+#: cogs/moderation/moderation.py:901
 msgid "Mass ban complete"
 msgstr "一括BANが完了しました"
 
-#: cogs/moderation/moderation.py:909
+#: cogs/moderation/moderation.py:905
 msgid "Members banned"
 msgstr "BANしたメンバー"
 
-#: cogs/moderation/moderation.py:910
+#: cogs/moderation/moderation.py:906
 msgid "Failed"
 msgstr "失敗"
 
-#: cogs/moderation/moderation.py:918
+#: cogs/moderation/moderation.py:914
 #, python-brace-format
 msgid "By {author}"
 msgstr "実行者: {author}"
 
-#: cogs/moderation/moderation.py:942
+#: cogs/moderation/moderation.py:938
 msgid ":warning: | **Count can't be lesser than 0 and greater than 999**"
 msgstr ":warning: | **数は0未満や999より大きくはできません**"
 
-#: cogs/moderation/moderation.py:952
+#: cogs/moderation/moderation.py:948
 msgid "**:x: Sorry, I am missing permissions to do this**"
 msgstr "**:x: 申し訳ありませんが、これを行う権限がありません**"
 
-#: cogs/moderation/moderation.py:957
+#: cogs/moderation/moderation.py:953
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **正常に削除しました!**"
 
-#: cogs/moderation/moderation.py:973
+#: cogs/moderation/moderation.py:969
 msgid "Invalid amount. Maximum is 500."
 msgstr "無効な数です。最大は500です。"
 
-#: cogs/moderation/moderation.py:985
+#: cogs/moderation/moderation.py:981
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} **{deleted}/{num}** 件のメッセージを削除しました。"
 
-#: cogs/moderation/moderation.py:1047 cogs/moderation/moderation.py:1226
+#: cogs/moderation/moderation.py:1043 cogs/moderation/moderation.py:1222
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "このサーバーにはまだミュートロールがありません。`mute` を初めて使ったときに作成します。"
 
-#: cogs/moderation/moderation.py:1058
+#: cogs/moderation/moderation.py:1054
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "{count} 件のチャンネルにミュートロールを再適用しました。"
 
-#: cogs/moderation/moderation.py:1129
+#: cogs/moderation/moderation.py:1125
 msgid "Mute role is not defined"
 msgstr "ミュートロールが定義されていません"
 
-#: cogs/moderation/moderation.py:1130
+#: cogs/moderation/moderation.py:1126
 msgid "Creating role..."
 msgstr "ロールを作成中..."
 
-#: cogs/moderation/moderation.py:1133
+#: cogs/moderation/moderation.py:1129
 msgid "Mute role created!"
 msgstr "ミュートロールを作成しました!"
 
-#: cogs/moderation/moderation.py:1140
+#: cogs/moderation/moderation.py:1136
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "設定されたミュートロールには危険な権限が含まれているため、適用しません。代わりに、権限のないロールをミュートロールに設定してください。"
 
-#: cogs/moderation/moderation.py:1152
+#: cogs/moderation/moderation.py:1148
 msgid "Already Muted"
 msgstr "すでにミュート済み"
 
-#: cogs/moderation/moderation.py:1154
+#: cogs/moderation/moderation.py:1150
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: {user} はすでにミュートされています!"
 
-#: cogs/moderation/moderation.py:1187
+#: cogs/moderation/moderation.py:1183
 msgid "Mute failed"
 msgstr "ミュートに失敗しました"
 
-#: cogs/moderation/moderation.py:1190
+#: cogs/moderation/moderation.py:1186
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: {user} をミュートできませんでした。もう一度お試しください。"
 
-#: cogs/moderation/moderation.py:1256
+#: cogs/moderation/moderation.py:1252
 msgid "Unmute failed"
 msgstr "ミュート解除に失敗しました"
 
-#: cogs/moderation/moderation.py:1259
+#: cogs/moderation/moderation.py:1255
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: {user} のミュートを解除できませんでした。もう一度お試しください。"
 
-#: cogs/moderation/moderation.py:1281
+#: cogs/moderation/moderation.py:1277
 msgid "Confirm mass role add"
 msgstr "一括ロール付与の確認"
 
-#: cogs/moderation/moderation.py:1283
+#: cogs/moderation/moderation.py:1279
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "このサーバーの **すべて** のメンバーに **{role}** ロールを付与しますか? 時間がかかる場合があります。"
 
-#: cogs/moderation/moderation.py:1312
+#: cogs/moderation/moderation.py:1308
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "**{role}** を {done} 人のメンバーに付与しました ({failed} 件失敗)。"
 
-#: cogs/moderation/moderation.py:1333
+#: cogs/moderation/moderation.py:1329
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} **`{role}`** ロールを **{member}** に付与しました"
 
-#: cogs/moderation/moderation.py:1354
+#: cogs/moderation/moderation.py:1350
 msgid "Confirm mass role remove"
 msgstr "一括ロール削除の確認"
 
-#: cogs/moderation/moderation.py:1356
+#: cogs/moderation/moderation.py:1352
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "このサーバーの **すべて** のメンバーから **{role}** ロールを削除しますか? 時間がかかる場合があります。"
 
-#: cogs/moderation/moderation.py:1385
+#: cogs/moderation/moderation.py:1381
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "**{role}** を {done} 人のメンバーから削除しました ({failed} 件失敗)。"
 
-#: cogs/moderation/moderation.py:1398
+#: cogs/moderation/moderation.py:1394
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} **`{role}`** ロールを **{member}** から削除しました"
 
-#: cogs/moderation/moderation.py:1423
+#: cogs/moderation/moderation.py:1419
 msgid "You can't move a role to or above your highest role."
 msgstr "あなたの最上位ロール以上の位置にロールを移動することはできません。"
 
-#: cogs/moderation/moderation.py:1428
+#: cogs/moderation/moderation.py:1424
 msgid "You can't move a role to or above my highest role."
 msgstr "私の最上位ロール以上の位置にロールを移動することはできません。"
 
-#: cogs/moderation/moderation.py:1434
+#: cogs/moderation/moderation.py:1430
 #, python-brace-format
 msgid "{role} moved."
 msgstr "{role} を移動しました。"
 
-#: cogs/moderation/moderation.py:1436 cogs/system/errors.py:779
+#: cogs/moderation/moderation.py:1432 cogs/system/errors.py:794
 msgid "You do not have permission to do that"
 msgstr "それを行う権限がありません"
 
-#: cogs/moderation/moderation.py:1438
+#: cogs/moderation/moderation.py:1434
 msgid "Failed to move role"
 msgstr "ロールの移動に失敗しました"
 
-#: cogs/moderation/moderation.py:1440
+#: cogs/moderation/moderation.py:1436
 msgid "Invalid argument"
 msgstr "無効な引数"
 
-#: cogs/moderation/moderation.py:1475
+#: cogs/moderation/moderation.py:1471
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "ケース履歴 - {guild}"
 
-#: cogs/moderation/moderation.py:1485
+#: cogs/moderation/moderation.py:1481
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "ケース履歴 - {member}"
 
-#: cogs/moderation/moderation.py:1488
+#: cogs/moderation/moderation.py:1484
 msgid "No cases on record."
 msgstr "記録されているケースはありません。"
 
@@ -10217,13 +10215,13 @@ msgstr "24/7は{channel}に設定されていますが、次の/playまたは再
 msgid "24/7 is on for {channel}."
 msgstr "{channel}で24/7がオンになっています。"
 
-#: cogs/music/music.py:5368 tools/time.py:469
+#: cogs/music/music.py:5368 tools/time.py:477
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count}秒"
 
-#: cogs/music/music.py:5372 tools/time.py:468
+#: cogs/music/music.py:5372 tools/time.py:476
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
@@ -10967,12 +10965,12 @@ msgstr "スキップしました。"
 msgid "Volume set to {volume}%."
 msgstr "音量を {volume}% に設定しました。"
 
-#: cogs/music/views.py:1040 cogs/system/help.py:617
+#: cogs/music/views.py:1040 cogs/system/help.py:610
 #: locales/command_strings.py:531
 msgid "off"
 msgstr "オフ"
 
-#: cogs/music/views.py:1043 cogs/system/help.py:617
+#: cogs/music/views.py:1043 cogs/system/help.py:610
 #: locales/command_strings.py:533
 msgid "on"
 msgstr "オン"
@@ -11399,45 +11397,45 @@ msgstr "再起動が必要です (ホットリロード不可)"
 msgid "Pick the cogs to reload below, or reload everything."
 msgstr "下でリロードするコグを選ぶか、すべてをリロードしてください。"
 
-#: cogs/system/arg_completion.py:323
+#: cogs/system/arg_completion.py:324
 #, python-brace-format
 msgid "A number from {min} to {max}"
 msgstr "{min}から{max}までの数値"
 
-#: cogs/system/arg_completion.py:325
+#: cogs/system/arg_completion.py:326
 #, python-brace-format
 msgid "A number, at least {min}"
 msgstr "{min}以上の数値"
 
-#: cogs/system/arg_completion.py:326
+#: cogs/system/arg_completion.py:327
 #, python-brace-format
 msgid "A number, at most {max}"
 msgstr "{max}以下の数値"
 
-#: cogs/system/arg_completion.py:328
+#: cogs/system/arg_completion.py:329
 msgid "A whole number"
 msgstr "整数"
 
-#: cogs/system/arg_completion.py:330
+#: cogs/system/arg_completion.py:331
 msgid "A number"
 msgstr "数値"
 
-#: cogs/system/arg_completion.py:332
+#: cogs/system/arg_completion.py:333
 msgid "A user ID or @mention"
 msgstr "ユーザーIDまたは@メンション"
 
-#: cogs/system/arg_completion.py:334
+#: cogs/system/arg_completion.py:335
 msgid "A duration, e.g. 10m, 2h, 1d"
 msgstr "期間 (例: 10m、2h、1d)"
-
-#: cogs/system/arg_completion.py:425
-msgid "That value isn't valid."
-msgstr "この値は無効です。"
 
 #: cogs/system/arg_completion.py:443
 #, python-brace-format
 msgid "{name} (optional)"
 msgstr "{name} (任意)"
+
+#: cogs/system/arg_completion.py:574 cogs/system/arg_completion.py:740
+msgid "Fill in"
+msgstr "入力する"
 
 #: cogs/system/arg_completion.py:738
 msgid "Fix"
@@ -11462,12 +11460,12 @@ msgstr "**{button}** を押して {page}/{pages} ページ目を入力してく�
 msgid "Press **{button}** to fill in the details."
 msgstr "**{button}** を押して詳細を入力してください。"
 
-#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1105
+#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1118
 #: cogs/utility/info.py:48 cogs/utility/utility.py:336
 msgid "Yes"
 msgstr "はい"
 
-#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1106
+#: cogs/system/arg_completion.py:761 cogs/system/arg_completion.py:1119
 #: cogs/utility/info.py:48 cogs/utility/utility.py:337
 msgid "No"
 msgstr "いいえ"
@@ -11485,7 +11483,7 @@ msgstr ""
 "`{command}` にはもう少し情報が必要です。\n"
 "{instructions}"
 
-#: cogs/system/arg_completion.py:781
+#: cogs/system/arg_completion.py:779
 #, python-brace-format
 msgid ""
 "Set: {preview}\n"
@@ -11494,61 +11492,61 @@ msgstr ""
 "設定済み: {preview}\n"
 ":warning: {error}"
 
-#: cogs/system/arg_completion.py:787
+#: cogs/system/arg_completion.py:785
 #, python-brace-format
 msgid "Set: {preview}"
 msgstr "設定済み: {preview}"
 
-#: cogs/system/arg_completion.py:789
+#: cogs/system/arg_completion.py:787
 msgid "Required"
 msgstr "必須"
 
-#: cogs/system/arg_completion.py:791
+#: cogs/system/arg_completion.py:789
 msgid "Optional - you can skip this"
 msgstr "任意 - これはスキップできます"
 
-#: cogs/system/arg_completion.py:793
+#: cogs/system/arg_completion.py:791
 msgid "Only you can use this - it times out in 3 minutes."
 msgstr "これはあなただけが使用できます - 3分でタイムアウトします。"
 
-#: cogs/system/arg_completion.py:803 cogs/system/arg_completion.py:841
+#: cogs/system/arg_completion.py:801 cogs/system/arg_completion.py:839
 msgid "This prompt is no longer active. Please run the command again."
 msgstr "このプロンプトはもうアクティブではありません。もう一度コマンドを実行してください。"
 
-#: cogs/system/arg_completion.py:832
+#: cogs/system/arg_completion.py:830
 msgid "Something went wrong with that prompt."
 msgstr "そのプロンプトで問題が発生しました。"
 
-#: cogs/system/arg_completion.py:852
+#: cogs/system/arg_completion.py:850
 #, python-brace-format
 msgid "Type the full command instead: `{prefix}{command} {signature}`"
 msgstr "代わりにコマンド全体を入力してください: `{prefix}{command} {signature}`"
 
-#: cogs/system/arg_completion.py:925
+#: cogs/system/arg_completion.py:923
 #, python-brace-format
 msgid "That value for **{field}** ends with a backslash, which I can't type back safely here. Please run `{prefix}{command}` yourself with that value."
 msgstr "**{field}** の値がバックスラッシュで終わっているため、ここでは安全に入力し直せません。その値で `{prefix}{command}` をご自身で実行してください。"
 
-#: cogs/system/arg_completion.py:935
+#: cogs/system/arg_completion.py:933
 #, python-brace-format
 msgid "Running `{command}`..."
 msgstr "`{command}` を実行中..."
 
-#: cogs/system/arg_completion.py:1023
+#: cogs/system/arg_completion.py:1036
 msgid "This prompt timed out."
 msgstr "このプロンプトはタイムアウトしました。"
 
-#: cogs/system/arg_completion.py:1180
+#: cogs/system/arg_completion.py:1193 tests/cogs/test_error_text.py:64
 #, python-brace-format
 msgid "Not accepted: {error}"
 msgstr "無効な値: {error}"
 
-#: cogs/system/arg_completion.py:1187
+#: cogs/system/arg_completion.py:1200
 #, python-brace-format
 msgid "Complete {command}"
 msgstr "{command} を完成"
 
-#: cogs/system/arg_completion.py:1212
+#: cogs/system/arg_completion.py:1225
 msgid "Or a user ID"
 msgstr "またはユーザーID"
 
@@ -11916,16 +11914,130 @@ msgstr "これはダッシュボードから送信されたテストです。誰
 msgid "Here is the personal-data export you requested from the dashboard."
 msgstr "ダッシュボードからリクエストされた個人データのエクスポートです。"
 
-#: cogs/system/errors.py:39
+#: cogs/system/error_text.py:21
+#, python-brace-format
+msgid "I can't find the member {name} in this server."
+msgstr "このサーバーにメンバー {name} が見つかりません。"
+
+#: cogs/system/error_text.py:22
+#, python-brace-format
+msgid "I can't find the user {name}."
+msgstr "ユーザー {name} が見つかりません。"
+
+#: cogs/system/error_text.py:23
+#, python-brace-format
+msgid "I can't find the role {name}."
+msgstr "ロール {name} が見つかりません。"
+
+#: cogs/system/error_text.py:24
+#, python-brace-format
+msgid "I can't find the channel {name}."
+msgstr "チャンネル {name} が見つかりません。"
+
+#: cogs/system/error_text.py:25
+#, python-brace-format
+msgid "I can't find the thread {name}."
+msgstr "スレッド {name} が見つかりません。"
+
+#: cogs/system/error_text.py:26
+#, python-brace-format
+msgid "I can't find the message {name}."
+msgstr "メッセージ {name} が見つかりません。"
+
+#: cogs/system/error_text.py:27
+#, python-brace-format
+msgid "I can't find the emoji {name}."
+msgstr "絵文字 {name} が見つかりません。"
+
+#: cogs/system/error_text.py:28
+#, python-brace-format
+msgid "{name} is not an emoji."
+msgstr "{name} は絵文字ではありません。"
+
+#: cogs/system/error_text.py:29
+#, python-brace-format
+msgid "I don't know the colour {name}. Try `#5865F2`."
+msgstr "色 {name} は分かりません。`#5865F2` のように入力してください。"
+
+#: cogs/system/error_text.py:30
+#, python-brace-format
+msgid "Answer `yes` or `no`, not {name}."
+msgstr "{name} ではなく `yes`(はい)か `no`(いいえ)で答えてください。"
+
+#: cogs/system/error_text.py:45
+#, python-brace-format
+msgid "That text is too long: {max} characters at most."
+msgstr "テキストが長すぎます。{max}文字以内にしてください。"
+
+#: cogs/system/error_text.py:47
+#, python-brace-format
+msgid "That text is too short: {min} characters at least."
+msgstr "テキストが短すぎます。{min}文字以上にしてください。"
+
+#: cogs/system/error_text.py:48
+#, python-brace-format
+msgid "That text must be {min} to {max} characters long."
+msgstr "テキストは{min}〜{max}文字にしてください。"
+
+#: cogs/system/error_text.py:52
+#, python-brace-format
+msgid "Give me a number, {max} at most."
+msgstr "{max}以下の数字を入力してください。"
+
+#: cogs/system/error_text.py:54
+#, python-brace-format
+msgid "Give me a number, {min} at least."
+msgstr "{min}以上の数字を入力してください。"
+
+#: cogs/system/error_text.py:55
+#, python-brace-format
+msgid "Give me a number from {min} to {max}."
+msgstr "{min}から{max}までの数字を入力してください。"
+
+#: cogs/system/error_text.py:67
+#, python-brace-format
+msgid "Choose one of these: {choices}."
+msgstr "次の中から選んでください: {choices}"
+
+#: cogs/system/error_text.py:77
+msgid "Give me a whole number, like `10`."
+msgstr "`10` のような整数を入力してください。"
+
+#: cogs/system/error_text.py:78
+msgid "Give me a number, like `1.5`."
+msgstr "`1.5` のような数字を入力してください。"
+
+#: cogs/system/error_text.py:81
+#, python-brace-format
+msgid "I can't use {value} here."
+msgstr "ここでは {value} を使えません。"
+
+#: cogs/system/error_text.py:85
+msgid "That value isn't valid."
+msgstr "この値は無効です。"
+
+#: cogs/system/error_text.py:93
+#, python-brace-format
+msgid "I need the {permissions} permission for `{command}`. A server admin can give it to me."
+msgid_plural "I need these permissions for `{command}`: {permissions}. A server admin can give them to me."
+msgstr[0] "`{command}` には私に {permissions} の権限が必要です。サーバー管理者が付与できます。"
+
+#: cogs/system/error_text.py:101
+#, python-brace-format
+msgid "You need the {permissions} permission to use `{command}`."
+msgid_plural "You need these permissions to use `{command}`: {permissions}."
+msgstr[0] "`{command}` を使うには {permissions} の権限が必要です。"
+
+#: cogs/system/errors.py:38
 #, python-brace-format
 msgid ":information_source: Command usage: `{prefix}{command} {signature}`"
 msgstr ":information_source: コマンドの使い方: `{prefix}{command} {signature}`"
 
-#: cogs/system/errors.py:71
+#: cogs/system/errors.py:70
 msgid "**Seems like something went wrong while executing command:**"
 msgstr "**コマンドの実行中に問題が発生したようです:**"
 
-#: cogs/system/errors.py:73
+#: cogs/system/errors.py:72
 #, python-brace-format
 msgid ""
 ":question: What to do: `Report this error identifier to the bot owner`: `{error_id}`\n"
@@ -11934,54 +12046,49 @@ msgstr ""
 ":question: 対処法: `このエラーIDをボットの所有者に報告してください`: `{error_id}`\n"
 "{usage}"
 
-#: cogs/system/errors.py:426
+#: cogs/system/errors.py:431
 msgid "**Invalid command entered. Did you mean:**"
 msgstr "**無効なコマンドが入力されました。もしかして:**"
 
-#: cogs/system/errors.py:594
+#: cogs/system/errors.py:611
 msgid "**Seems like you're missing a required argument:**"
 msgstr "**必須の引数が不足しているようです:**"
 
-#: cogs/system/errors.py:595 cogs/system/errors.py:611
-#: cogs/system/errors.py:721 cogs/system/errors.py:764
+#: cogs/system/errors.py:612
 #, python-brace-format
 msgid ""
-":warning: Error: `{error}`\n"
+":warning: `{name}` is missing.\n"
 "{usage}"
 msgstr ""
-":warning: エラー: `{error}`\n"
+":warning: `{name}` が足りません。\n"
 "{usage}"
 
-#: cogs/system/errors.py:610
+#: cogs/system/errors.py:634
 msgid "**Seems like you gave me a bad argument:**"
 msgstr "**不正な引数が指定されたようです:**"
 
-#: cogs/system/errors.py:624
+#: cogs/system/errors.py:646
 msgid "**Seems like you are on cooldown:**"
 msgstr "**クールダウン中のようです:**"
 
-#: cogs/system/errors.py:625
+#: cogs/system/errors.py:647
 #, python-brace-format
-msgid ""
-":hourglass: Remaining time: `{time}`\n"
-"{usage}"
-msgstr ""
-":hourglass: 残り時間: `{time}`\n"
-"{usage}"
+msgid ":hourglass: Try again in {time}."
+msgstr ":hourglass: {time}後にもう一度試してください。"
 
-#: cogs/system/errors.py:650
+#: cogs/system/errors.py:671
 msgid "I couldn't send that direct message: the recipient has DMs closed or has blocked me."
 msgstr "ダイレクトメッセージを送信できませんでした。相手がDMを閉じているか、私をブロックしています。"
 
-#: cogs/system/errors.py:659
-msgid "I need more permissions!"
-msgstr "もっと権限が必要です!"
+#: cogs/system/errors.py:681
+msgid "Discord didn't let me do that: I'm missing a permission. A server admin can check my role, its place in the list and this channel's permissions."
+msgstr "権限が足りないため、Discordに拒否されました。サーバー管理者は、私のロールとその順位、このチャンネルの権限を確認してください。"
 
-#: cogs/system/errors.py:669
+#: cogs/system/errors.py:694
 msgid "**Seems like you can't use this command in private messages:**"
 msgstr "**このコマンドはプライベートメッセージでは使用できないようです:**"
 
-#: cogs/system/errors.py:671
+#: cogs/system/errors.py:696
 msgid ""
 "Go in a guild where I am or invite me in your server\n"
 "invite.yasuho.xyz"
@@ -11989,11 +12096,11 @@ msgstr ""
 "私がいるサーバーに移動するか、あなたのサーバーに私を招待してください\n"
 "invite.yasuho.xyz"
 
-#: cogs/system/errors.py:686
+#: cogs/system/errors.py:711
 msgid "**Seems like you gave me too many arguments:**"
 msgstr "**引数が多すぎるようです:**"
 
-#: cogs/system/errors.py:688 cogs/system/errors.py:708
+#: cogs/system/errors.py:713 cogs/system/errors.py:727
 #, python-brace-format
 msgid ""
 ":question: What to do: `look at {prefix}help and try being more specific`\n"
@@ -12002,206 +12109,206 @@ msgstr ""
 ":question: 対処法: `{prefix}help を見て、もっと具体的に指定してみてください`\n"
 "{usage}"
 
-#: cogs/system/errors.py:706
+#: cogs/system/errors.py:725
 msgid "**Seems like you did something wrong:**"
 msgstr "**何か間違ったことをしたようです:**"
 
-#: cogs/system/errors.py:720
+#: cogs/system/errors.py:739
 msgid "**Seems like you are missing permissions:**"
 msgstr "**権限が不足しているようです:**"
 
-#: cogs/system/errors.py:763
+#: cogs/system/errors.py:780
 msgid "**Seems like I am missing permissions:**"
 msgstr "**私の権限が不足しているようです:**"
 
-#: cogs/system/help.py:62
+#: cogs/system/help.py:61
 msgid "Anime & Manga"
 msgstr "アニメ・マンガ"
 
-#: cogs/system/help.py:63
+#: cogs/system/help.py:62
 msgid "Search AniList, track your list and get airing alerts."
 msgstr "AniListを検索し、リストを管理して放送通知を受け取れます。"
 
-#: cogs/system/help.py:69
+#: cogs/system/help.py:68
 msgid "Play music, queue tracks, tune filters and see lyrics."
 msgstr "音楽を再生し、キューに追加し、フィルターを調整して歌詞を表示します。"
 
-#: cogs/system/help.py:74
+#: cogs/system/help.py:73
 msgid "Fun & Games"
 msgstr "お楽しみ・ゲーム"
 
-#: cogs/system/help.py:75
+#: cogs/system/help.py:74
 msgid "Memes, dice, minigames and quick laughs."
 msgstr "ミーム、サイコロ、ミニゲームで気軽に楽しめます。"
 
-#: cogs/system/help.py:80
+#: cogs/system/help.py:79
 msgid "Levels & XP"
 msgstr "レベル・XP"
 
-#: cogs/system/help.py:81
+#: cogs/system/help.py:80
 msgid "Earn XP, climb the leaderboard and set up rewards."
 msgstr "XPを獲得してランキングを上げ、報酬を設定できます。"
 
-#: cogs/system/help.py:86
+#: cogs/system/help.py:85
 msgid "Profile & Personal"
 msgstr "プロフィール・個人設定"
 
-#: cogs/system/help.py:87
+#: cogs/system/help.py:86
 msgid "Your profile, reminders, AFK and personal preferences."
 msgstr "プロフィール、リマインダー、AFK、個人設定。"
 
-#: cogs/system/help.py:101
+#: cogs/system/help.py:100
 msgid "Tools & Info"
 msgstr "ツール・情報"
 
-#: cogs/system/help.py:102
+#: cogs/system/help.py:101
 msgid "Server info, polls, translations and handy utilities."
 msgstr "サーバー情報、投票、翻訳、便利なユーティリティ。"
 
-#: cogs/system/help.py:115
+#: cogs/system/help.py:114
 msgid "Moderation"
 msgstr "モデレーション"
 
-#: cogs/system/help.py:116
+#: cogs/system/help.py:115
 msgid "Kicks, bans, warnings, automod and mod logs."
 msgstr "キック、BAN、警告、自動モデレーション、モデレーションログ。"
 
-#: cogs/system/help.py:121
+#: cogs/system/help.py:120
 msgid "Server Setup"
 msgstr "サーバー設定"
 
-#: cogs/system/help.py:122
+#: cogs/system/help.py:121
 msgid "Welcome messages, starboard, custom commands and more."
 msgstr "ウェルカムメッセージ、スターボード、カスタムコマンドなど。"
 
-#: cogs/system/help.py:141
+#: cogs/system/help.py:140
 msgid "Roles & Access"
 msgstr "ロール・アクセス"
 
-#: cogs/system/help.py:142
+#: cogs/system/help.py:141
 msgid "Reaction roles, role menus, button roles and verification."
 msgstr "リアクションロール、ロールメニュー、ボタンロール、認証。"
 
-#: cogs/system/help.py:152
+#: cogs/system/help.py:151
 msgid "Search and lists"
 msgstr "検索・リスト"
 
-#: cogs/system/help.py:153
+#: cogs/system/help.py:152
 msgid "Alerts for the server"
 msgstr "サーバー向け通知"
 
-#: cogs/system/help.py:154
+#: cogs/system/help.py:153
 msgid "Quick laughs"
 msgstr "ちょっとした遊び"
 
-#: cogs/system/help.py:155
+#: cogs/system/help.py:154
 msgid "Games"
 msgstr "ゲーム"
 
-#: cogs/system/help.py:156 cogs/system/help.py:160
+#: cogs/system/help.py:155 cogs/system/help.py:159
 msgid "Ranks"
 msgstr "ランキング"
 
-#: cogs/system/help.py:157 cogs/system/help.py:158 cogs/system/help.py:159
+#: cogs/system/help.py:156 cogs/system/help.py:157 cogs/system/help.py:158
 msgid "Level settings"
 msgstr "レベル設定"
 
-#: cogs/system/help.py:161 cogs/system/help.py:162 cogs/system/help.py:163
+#: cogs/system/help.py:160 cogs/system/help.py:161 cogs/system/help.py:162
 msgid "Your profile"
 msgstr "プロフィール"
 
-#: cogs/system/help.py:164 cogs/system/help.py:165
+#: cogs/system/help.py:163 cogs/system/help.py:164
 msgid "Reminders and AFK"
 msgstr "リマインダー・AFK"
 
-#: cogs/system/help.py:166 cogs/system/help.py:167 cogs/system/help.py:168
+#: cogs/system/help.py:165 cogs/system/help.py:166 cogs/system/help.py:167
 msgid "Your settings"
 msgstr "個人設定"
 
-#: cogs/system/help.py:169 cogs/system/help.py:170 cogs/system/help.py:171
+#: cogs/system/help.py:168 cogs/system/help.py:169 cogs/system/help.py:170
 msgid "Server, members and bot"
 msgstr "サーバー・メンバー・ボット"
 
-#: cogs/system/help.py:172 cogs/system/help.py:173
+#: cogs/system/help.py:171 cogs/system/help.py:172
 msgid "Look something up"
 msgstr "調べもの"
 
-#: cogs/system/help.py:174 cogs/system/help.py:175
+#: cogs/system/help.py:173 cogs/system/help.py:174
 msgid "Handy tools"
 msgstr "便利ツール"
 
-#: cogs/system/help.py:176 cogs/system/help.py:177
+#: cogs/system/help.py:175 cogs/system/help.py:176
 msgid "Members and messages"
 msgstr "メンバー・メッセージ"
 
-#: cogs/system/help.py:178
+#: cogs/system/help.py:177
 msgid "Warnings"
 msgstr "警告"
 
-#: cogs/system/help.py:179 cogs/system/help.py:180
+#: cogs/system/help.py:178 cogs/system/help.py:179
 msgid "AutoMod and log"
 msgstr "AutoMod・ログ"
 
-#: cogs/system/help.py:181
+#: cogs/system/help.py:180
 msgid "General"
 msgstr "全般"
 
-#: cogs/system/help.py:182 cogs/system/help.py:183 cogs/system/help.py:184
-#: cogs/system/help.py:185
+#: cogs/system/help.py:181 cogs/system/help.py:182 cogs/system/help.py:183
+#: cogs/system/help.py:184
 msgid "Welcome and events"
 msgstr "ウェルカム・イベント"
 
-#: cogs/system/help.py:186 cogs/system/help.py:187 cogs/system/help.py:188
+#: cogs/system/help.py:185 cogs/system/help.py:186 cogs/system/help.py:187
 msgid "Announcements and alerts"
 msgstr "お知らせ・通知"
 
-#: cogs/system/help.py:189 cogs/system/help.py:190 cogs/system/help.py:191
-#: cogs/system/help.py:192 cogs/system/help.py:193
+#: cogs/system/help.py:188 cogs/system/help.py:189 cogs/system/help.py:190
+#: cogs/system/help.py:191 cogs/system/help.py:192
 msgid "Community"
 msgstr "コミュニティ"
 
-#: cogs/system/help.py:194 cogs/system/help.py:195 cogs/system/help.py:196
+#: cogs/system/help.py:193 cogs/system/help.py:194 cogs/system/help.py:195
 msgid "Roles members pick"
 msgstr "メンバーが選ぶロール"
 
-#: cogs/system/help.py:201
+#: cogs/system/help.py:200
 msgid "Other"
 msgstr "その他"
 
-#: cogs/system/help.py:204
+#: cogs/system/help.py:203
 msgid "Anything not yet sorted into a category."
 msgstr "まだカテゴリに分類されていないもの。"
 
-#: cogs/system/help.py:406
+#: cogs/system/help.py:399
 msgid "Jump to a category..."
 msgstr "カテゴリに移動..."
 
-#: cogs/system/help.py:479 cogs/system/help.py:652 cogs/system/help.py:672
+#: cogs/system/help.py:472 cogs/system/help.py:645 cogs/system/help.py:665
 #, python-brace-format
 msgid "{n} command"
 msgid_plural "{n} commands"
 msgstr[0] "{n} 個のコマンド"
 
-#: cogs/system/help.py:518
+#: cogs/system/help.py:511
 msgid "Home"
 msgstr "ホーム"
 
-#: cogs/system/help.py:571
+#: cogs/system/help.py:564
 #, python-brace-format
 msgid "Anime alerts: set up in {count} channel"
 msgid_plural "Anime alerts: set up in {count} channels"
 msgstr[0] "アニメ通知: {count} チャンネルで設定済み"
 
-#: cogs/system/help.py:577
+#: cogs/system/help.py:570
 msgid "Anime alerts: not set up - `/anilistfeed quicksetup`"
 msgstr "アニメ通知: 未設定 - `/anilistfeed quicksetup`"
 
-#: cogs/system/help.py:588
+#: cogs/system/help.py:581
 #, python-brace-format
 msgid "{bot} • Help"
 msgstr "{bot} • ヘルプ"
 
-#: cogs/system/help.py:590
+#: cogs/system/help.py:583
 #, python-brace-format
 msgid ""
 "Hey there! I'm **{bot}**, glad to help. 💫\n"
@@ -12212,95 +12319,95 @@ msgstr ""
 "\n"
 "メニューでカテゴリに移動したり、矢印で閲覧したり、特定のコマンドは `{prefix}help <command>` で確認してください。"
 
-#: cogs/system/help.py:624
+#: cogs/system/help.py:617
 #, python-brace-format
 msgid "Prefix: `{prefix}`"
 msgstr "プレフィックス: `{prefix}`"
 
-#: cogs/system/help.py:625
+#: cogs/system/help.py:618
 #, python-brace-format
 msgid "Members: **{members}**"
 msgstr "メンバー: **{members}**"
 
-#: cogs/system/help.py:630
+#: cogs/system/help.py:623
 #, python-brace-format
 msgid "Leveling: {leveling}"
 msgstr "レベリング: {leveling}"
 
-#: cogs/system/help.py:631
+#: cogs/system/help.py:624
 msgid "🏠 Server"
 msgstr "🏠 サーバー"
 
-#: cogs/system/help.py:635
+#: cogs/system/help.py:628
 msgid "🏠 Direct Messages"
 msgstr "🏠 ダイレクトメッセージ"
 
-#: cogs/system/help.py:637
+#: cogs/system/help.py:630
 #, python-brace-format
 msgid "Default prefix: `{prefix}`"
 msgstr "デフォルトのプレフィックス: `{prefix}`"
 
-#: cogs/system/help.py:659
+#: cogs/system/help.py:652
 msgid "(for the server team)"
 msgstr "(サーバー運営向け)"
 
-#: cogs/system/help.py:664 tests/cogs/test_help.py:217
+#: cogs/system/help.py:657 tests/cogs/test_help.py:217
 msgid "📚 Categories"
 msgstr "📚 カテゴリ"
 
-#: cogs/system/help.py:670
+#: cogs/system/help.py:663
 #, python-brace-format
 msgid "{commands} across {categories} • Use the menu or arrows to explore"
 msgstr "{categories} にわたる {commands} • メニューや矢印で探索してください"
 
-#: cogs/system/help.py:676
+#: cogs/system/help.py:669
 #, python-brace-format
 msgid "{n} category"
 msgid_plural "{n} categories"
 msgstr[0] "{n} 個のカテゴリー"
 
-#: cogs/system/help.py:686
+#: cogs/system/help.py:679
 #, python-brace-format
 msgid "Category {current}/{total} • {prefix}help <command> for details"
 msgstr "カテゴリ {current}/{total} • 詳細は {prefix}help <command>"
 
-#: cogs/system/help.py:692
+#: cogs/system/help.py:685
 #, python-brace-format
 msgid "...more commands available. Use `{prefix}help <command>` to see them."
 msgstr "...他にもコマンドがあります。`{prefix}help <command>` を使って確認してください。"
 
-#: cogs/system/help.py:709
+#: cogs/system/help.py:702
 msgid "No commands available."
 msgstr "利用可能なコマンドがありません。"
 
-#: cogs/system/help.py:774
+#: cogs/system/help.py:767
 msgid "Something went wrong opening the help menu."
 msgstr "ヘルプメニューを開く際に問題が発生しました。"
 
-#: cogs/system/help.py:808 locales/command_strings.py:51
+#: cogs/system/help.py:801 locales/command_strings.py:51
 msgid "Browse every command by category."
 msgstr "すべてのコマンドをカテゴリ別に見ます。"
 
-#: cogs/system/help.py:876 cogs/system/help.py:913
+#: cogs/system/help.py:869 cogs/system/help.py:906
 #: cogs/system/onboarding.py:167
 msgid "Help"
 msgstr "ヘルプ"
 
-#: cogs/system/help.py:878 cogs/system/help.py:937
+#: cogs/system/help.py:871 cogs/system/help.py:930
 #, python-brace-format
 msgid "Use `{prefix}help <command>` for more info on a command."
 msgstr "コマンドの詳細は `{prefix}help <command>` を使ってください。"
 
-#: cogs/system/help.py:903
+#: cogs/system/help.py:896
 #, python-brace-format
 msgid "I don't know `{command}`."
 msgstr "`{command}` は見つかりません。"
 
-#: cogs/system/help.py:908
+#: cogs/system/help.py:901
 msgid "Did you mean:"
 msgstr "もしかして:"
 
-#: cogs/system/help.py:911
+#: cogs/system/help.py:904
 #, python-brace-format
 msgid "`{prefix}help` shows every command."
 msgstr "`{prefix}help` ですべてのコマンドを表示します。"
@@ -12746,7 +12853,7 @@ msgstr "サーバーの管理者が `/{command}` で管理できます。"
 msgid "Terms"
 msgstr "利用規約"
 
-#: cogs/system/suggestions.py:389
+#: cogs/system/suggestions.py:486
 #, python-brace-format
 msgid "Run {command}"
 msgstr "{command} を実行"
@@ -16571,46 +16678,54 @@ msgstr "ロールキャッシュを利用できないため、{count} 件の設�
 msgid "I'm not sure when you mean. Write the whole time first, like \"tomorrow at 6pm\" or \"in 3 days\", then your message."
 msgstr "いつのことかはっきり分かりませんでした。\"明日18時\" や \"3日後\" のように、先に日時をすべて書いてからメッセージを書いてください。"
 
-#: tools/time.py:463
+#: tools/time.py:80
+msgid "I can't read that duration. Write it like 10m, 2h, 3d or 1w."
+msgstr "時間を読み取れません。10m(10分)、2h(2時間)、3d(3日)、1w(1週間)のように入力してください。"
+
+#: tools/time.py:304
+msgid "Write your message after the time."
+msgstr "時間の後にメッセージを書いてください。"
+
+#: tools/time.py:471
 #, python-brace-format
 msgid "{count} year"
 msgid_plural "{count} years"
 msgstr[0] "{count}年"
 
-#: tools/time.py:464
+#: tools/time.py:472
 #, python-brace-format
 msgid "{count} month"
 msgid_plural "{count} months"
 msgstr[0] "{count}か月"
 
-#: tools/time.py:465
+#: tools/time.py:473
 #, python-brace-format
 msgid "{count} week"
 msgid_plural "{count} weeks"
 msgstr[0] "{count}週間"
 
-#: tools/time.py:466
+#: tools/time.py:474
 #, python-brace-format
 msgid "{count} day"
 msgid_plural "{count} days"
 msgstr[0] "{count}日"
 
-#: tools/time.py:467
+#: tools/time.py:475
 #, python-brace-format
 msgid "{count} hour"
 msgid_plural "{count} hours"
 msgstr[0] "{count}時間"
 
-#: tools/time.py:545
+#: tools/time.py:553
 msgid "now"
 msgstr "たった今"
 
-#: tools/time.py:551
+#: tools/time.py:559
 #, python-brace-format
 msgid "{items} and {last}"
 msgstr "{items}と{last}"
 
-#: tools/time.py:554
+#: tools/time.py:562
 #, python-brace-format
 msgid "{duration} ago"
 msgstr "{duration}前"
