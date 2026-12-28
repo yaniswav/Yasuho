@@ -18,7 +18,7 @@ import discord
 from . import feed_policy as af
 from .alerts_wizard import open_anime_alerts_wizard
 from .feed_delivery import _run_add, _run_like, _run_reply
-from tools import i18n, interactions, premium, premium_upsell
+from tools import channel_access, i18n, interactions, premium, premium_upsell
 from tools.i18n import N_, _, ngettext
 from tools.premium_archive import classify as classify_archival
 from tools.views import (
@@ -211,6 +211,9 @@ class _FeedChannelSelect(discord.ui.ChannelSelect):
     async def callback(self, interaction):
         try:
             target = self.values[0]
+            problem = channel_access.refusal(self._owner.guild, target.id)
+            if problem:
+                return await interactions.reply(interaction, problem)
             cog = self._owner.cog
             if self._owner.selected_channel_id is None:
                 error = await cog._create_feed(

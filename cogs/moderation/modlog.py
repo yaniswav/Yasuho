@@ -6,7 +6,7 @@ import discord
 from discord.ext import commands
 
 from cogs.moderation import modactions
-from tools import db, embed_creator, i18n, interactions, settings
+from tools import channel_access, db, embed_creator, i18n, interactions, settings
 from tools.i18n import N_, _
 from tools.lru_cache import BoundedLRU
 from tools.modchecks import everyone_can_read
@@ -114,6 +114,11 @@ class LogChannelSelect(discord.ui.ChannelSelect):
     async def callback(self, interaction):
         try:
             channel = self.values[0]
+            problem = channel_access.refusal(
+                interaction.guild, channel.id, "embed_links"
+            )
+            if problem:
+                return await interactions.reply(interaction, problem)
             await self.panel.cog._set_channel(interaction.guild.id, channel.id)
             self.panel.channel_id = channel.id
             await self.panel._rerender(interaction)
@@ -196,9 +201,10 @@ class ModLogPanel(AuthorLayoutView):
     unset here.
     """
 
-    def __init__(self, cog, author_id, *, channel_id, events, timeout=180):
+    def __init__(self, cog, guild, author_id, *, channel_id, events, timeout=180):
         super().__init__(author_id, timeout=timeout)
         self.cog = cog
+        self.guild = guild
         self.channel_id = channel_id
         # ``events`` is None (unset -> everything enabled) or an explicit list.
         self.events = events
@@ -215,6 +221,11 @@ class ModLogPanel(AuthorLayoutView):
         enabled = self._enabled_set()
         if self.channel_id:
             channel_value = f"<#{self.channel_id}>"
+            problem = channel_access.refusal(
+                self.guild, self.channel_id, "embed_links"
+            )
+            if problem:
+                channel_value += "\n\u26a0\ufe0f " + problem
         else:
             channel_value = _("*Not set - logging is off.*")
 
@@ -256,6 +267,7 @@ class ModLogPanel(AuthorLayoutView):
 
         new = ModLogPanel(
             self.cog,
+            self.guild,
             self.author_id,
             channel_id=self.channel_id,
             events=self.events,
@@ -283,6 +295,11 @@ class ModLogStatusView(LocaleLayoutView):
             if enabled
             else ("\U0001F534 " + _("Disabled"))
         )
+        problem = (
+            channel_access.refusal(guild, channel_id, "embed_links") if enabled else None
+        )
+        if problem:
+            status_value = "\u26a0\ufe0f " + _("Nothing is logged right now.")
         lines = _event_lines(enabled_set)
 
         container = discord.ui.Container(accent_colour=0x5865F2)
@@ -299,6 +316,8 @@ class ModLogStatusView(LocaleLayoutView):
                 )
             )
         )
+        if problem:
+            container.add_item(discord.ui.TextDisplay(problem))
         container.add_item(discord.ui.Separator())
         container.add_item(
             discord.ui.TextDisplay(
@@ -417,7 +436,7 @@ class ModLog(commands.Cog):
         channel_id = self._channels.get(ctx.guild.id)
         events = await self._get_events(ctx.guild.id)
         view = ModLogPanel(
-            self, ctx.author.id, channel_id=channel_id, events=events
+            self, ctx.guild, ctx.author.id, channel_id=channel_id, events=events
         )
         view.message = await ctx.send(view=view)
 
@@ -428,6 +447,9 @@ class ModLog(commands.Cog):
     async def modlog_set(self, ctx, channel: discord.TextChannel):
         """Set the channel where moderation logs are sent."""
 
+        problem = channel_access.refusal(ctx.guild, channel, "embed_links")
+        if problem:
+            return await ctx.send(problem, ephemeral=True)
         await self._set_channel(ctx.guild.id, channel.id)
         description = _("Mod-log channel set to {channel}.").format(
             channel=channel.mention

@@ -39,6 +39,9 @@ class GoodbyePanel(welcome.WelcomePanel):
 
     placeholder_hint = arrivals.GOODBYE_HINT
 
+    def channel_needs(self):
+        return ("embed_links",) if self.config["mode"] == arrivals.MODE_EMBED else ()
+
     def _build(self):
         config = self.config
         embed_cfg = config["embed"]

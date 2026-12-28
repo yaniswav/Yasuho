@@ -16,6 +16,7 @@ import pytest
 from cogs.anilist import alerts_wizard as aw
 from cogs.anilist.breaker import breaker_for
 from cogs.anilist.feed_delivery import _FetchError
+from tools.channel_access import missing_permissions
 from tools.i18n import _
 
 
@@ -389,9 +390,10 @@ async def test_manager_gets_the_wizard_ephemerally():
 
 def test_missing_bot_permissions_helper_lists_only_the_missing_ones():
     channel = _Channel(discord.Permissions(view_channel=True, send_messages=True))
-    assert aw.missing_bot_permissions(channel, None) == [_("Embed Links")]
+    assert missing_permissions(channel, None, "embed_links") == [_("Embed Links")]
+    assert missing_permissions(channel, None) == []
     full = _Channel(discord.Permissions(view_channel=True, send_messages=True, embed_links=True))
-    assert aw.missing_bot_permissions(full, None) == []
+    assert missing_permissions(full, None, "embed_links") == []
 
 
 def test_current_channel_is_the_default_only_when_a_feed_may_live_there():

@@ -26,6 +26,7 @@ import discord
 from discord.ext import commands
 
 from .message_ref import parse_message_ref
+from .rolemenus import valid_emoji
 from tools import embed_creator, i18n, interactions, modchecks
 from tools.formats import random_colour
 from tools.i18n import _
@@ -291,11 +292,18 @@ class AddButtonModal(LocaleModal):
                     allowed_mentions=discord.AllowedMentions.none(),
                 )
                 return
+            emoji = self.emoji_field.value.strip()
+            if emoji and not valid_emoji(emoji):
+                await interaction.response.send_message(
+                    _("That emoji isn't valid. Use a single emoji, or leave it blank."),
+                    ephemeral=True,
+                )
+                return
             buttons.append(
                 {
                     "role_id": self.role.id,
                     "label": (self.label_field.value.strip() or self.role.name)[:80],
-                    "emoji": self.emoji_field.value.strip(),
+                    "emoji": emoji,
                     "style": _parse_style(self.style_field.value),
                 }
             )

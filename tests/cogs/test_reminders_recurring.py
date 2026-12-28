@@ -22,6 +22,8 @@ import types
 import discord
 import pytest
 
+from tests.cogs.test_channel_access import channel as open_channel
+
 from cogs.community import reminders_store as rem
 from cogs.community.reminders import (
     _RECURRING_LOCK_CLASS,
@@ -1481,8 +1483,8 @@ class _CommandCtx:
     def __init__(self, *, interaction=None):
         self.sends = []
         self.author = types.SimpleNamespace(id=5)
-        self.guild = types.SimpleNamespace(id=3)
-        self.channel = types.SimpleNamespace(id=9)
+        self.guild = types.SimpleNamespace(id=3, me=object())
+        self.channel = open_channel(9)
         self.message = types.SimpleNamespace(created_at=datetime.datetime.now(UTC))
         self.interaction = interaction
 

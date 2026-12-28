@@ -5674,13 +5674,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         guild = getattr(getattr(player, "channel", None), "guild", None)
         if channel is None or guild is None or not result.is_timed:
             return lyrics.START_UNAVAILABLE
-        session = await self.lyrics_sessions.start(
-            guild_id=guild.id,
-            player=player,
-            channel=channel,
-            result=result,
-            track=getattr(player, "current", None),
-        )
+        try:
+            session = await self.lyrics_sessions.start(
+                guild_id=guild.id,
+                player=player,
+                channel=channel,
+                result=result,
+                track=getattr(player, "current", None),
+            )
+        except lyrics.LyricsPostFailed:
+            return lyrics.START_UNAVAILABLE
         return lyrics.START_OK if session is not None else lyrics.START_CEILING_FULL
 
     @music.command(name="lyrics")

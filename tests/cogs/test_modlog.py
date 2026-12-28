@@ -13,6 +13,8 @@ import types
 
 import discord
 
+from tests.cogs.test_channel_access import channel as open_channel
+
 from cogs.moderation import modlog
 from cogs.moderation.modlog import EVENT_KEYS, ModLog, ModLogStatusView
 from tools.i18n import _
@@ -38,8 +40,13 @@ class _FakeGuild:
         self.id = guild_id
         self.name = name
 
+        self.me = object()
+
     def get_channel(self, cid):
         return None  # channel resolution isn't exercised by the status card
+
+    def get_channel_or_thread(self, cid):
+        return open_channel(cid)
 
 
 class _Ctx:

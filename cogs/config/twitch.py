@@ -5,7 +5,7 @@ import typing
 import discord
 from discord.ext import commands
 
-from tools import embed_creator, i18n, interactions, modchecks, role_audit, settings
+from tools import channel_access, embed_creator, i18n, interactions, modchecks, role_audit, settings
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.paginator import Paginator, paginate_lines
@@ -149,6 +149,11 @@ class MessageModal(LocaleModal):
 # ----------------------------------------------------------------------
 # Panel components
 # ----------------------------------------------------------------------
+def _needs(config):
+    """What an alert needs in its channel, besides being able to write there."""
+    return ("embed_links",) if config.get("style", "embed") == "embed" else ()
+
+
 class TwitchChannelSelect(discord.ui.ChannelSelect):
     """Pick the channel live alerts are posted to."""
 
@@ -170,6 +175,11 @@ class TwitchChannelSelect(discord.ui.ChannelSelect):
 
     async def callback(self, interaction):
         try:
+            problem = channel_access.refusal(
+                self.panel.guild, self.values[0].id, *_needs(self.panel.config)
+            )
+            if problem:
+                return await interactions.reply(interaction, problem)
             self.panel.config["channel_id"] = self.values[0].id
             await self.panel.cog.save(self.panel.guild.id, self.panel.config)
             await self.panel._rerender(interaction)
@@ -816,6 +826,11 @@ class Twitch(commands.Cog):
     ):
         """Add a member to the live-alert watchlist (channel is an optional override)."""
 
+        problem = channel and channel_access.refusal(
+            ctx.guild, channel, *_needs(await self.get_config(ctx.guild.id))
+        )
+        if problem:
+            return await ctx.send(problem, ephemeral=True)
         override = channel.id if channel else 0
         try:
             # One watch entry per member: wipe any prior channel variants and

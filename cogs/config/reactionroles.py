@@ -4,6 +4,7 @@ import discord
 from discord.ext import commands
 
 from .message_ref import parse_message_ref
+from .rolemenus import valid_emoji
 from tools import modchecks
 from tools.formats import random_colour
 from tools.i18n import N_, _
@@ -18,11 +19,17 @@ log = logging.getLogger(__name__)
 # reading the log must not be able to tell which one ran.
 REMOVE_REASON = "Reaction role removed"
 
+UNKNOWN_EMOJI = 10014  # Discord's error code
+
 
 # ----------------------------------------------------------------------
 # Guided add: a modal (message ref + emoji + role picker) and, for the
 # prefix path where no interaction exists yet, a one-button opener view.
 # ----------------------------------------------------------------------
+class ReactionRoleRefused(Exception):
+    """The mapping could never work; the text says why, nothing was stored."""
+
+
 class AddReactionRoleModal(LocaleModal):
     """Collect a message ref, an emoji and a role, then persist the mapping.
 
@@ -113,6 +120,9 @@ class AddReactionRoleModal(LocaleModal):
             embed = await self.cog._persist_reaction_role(
                 self.guild, channel, message_id, emoji, role
             )
+        except ReactionRoleRefused as exc:
+            await interaction.followup.send(str(exc), ephemeral=True)
+            return
         except Exception:
             log.exception("Reaction-role add modal failed")
             await notify_failure(interaction)
@@ -172,7 +182,13 @@ class ReactionRoles(commands.Cog):
             await ctx.send_help(ctx.command)
 
     async def _persist_reaction_role(self, guild, channel, mid, emoji, role):
-        """Best-effort react + upsert the mapping and refresh the cache.
+        """React + upsert the mapping and refresh the cache.
+
+        Raises :class:`ReactionRoleRefused` when the message is not in that channel
+        or the emoji does not exist: such a row could never give anybody the role.
+        When only the bot's own reaction fails, the mapping is kept and the embed
+        says so (a custom emoji of another server still works once a member has
+        reacted with it).
 
         Shared by the classic text command and the guided modal so both paths
         behave identically. Returns the confirmation embed to send, or None when
@@ -194,9 +210,27 @@ class ReactionRoles(commands.Cog):
 
         try:
             msg = await channel.fetch_message(mid)
+        except (discord.NotFound, discord.Forbidden, AttributeError):
+            # AttributeError: a category or a forum holds no message itself.
+            raise ReactionRoleRefused(
+                _(
+                    "I can't find that message in {channel}, or I can't read it. "
+                    "Check the ID and the channel."
+                ).format(channel=channel.mention)
+            ) from None
+        reacted = True
+        try:
             await msg.add_reaction(emoji)
-        except Exception:
-            log.exception("Failed to pre-add reaction")
+        except Exception as exc:
+            # Discord knows every emoji but the custom ones of servers Yasuho is not in,
+            # which a member can still react with.
+            unknown = getattr(exc, "code", None) == UNKNOWN_EMOJI
+            if not valid_emoji(emoji) or (unknown and not emoji.startswith("<")):
+                raise ReactionRoleRefused(
+                    _("Pick a different emoji: I don't know that one.")
+                ) from None
+            log.info("Could not pre-add a reaction role's emoji: %r", exc)
+            reacted = False
 
         stored_emoji = emoji.replace("\uFE0F", "")
 
@@ -226,6 +260,11 @@ class ReactionRoles(commands.Cog):
         embed.add_field(name=_("Message"), value=f"`{mid}`")
         embed.add_field(name=_("Emoji"), value=emoji)
         embed.add_field(name=_("Role"), value=f"<@&{role.id}>")
+        if not reacted:
+            embed.description = _(
+                "I couldn't add the reaction myself. React with that emoji once so "
+                "the others can click it."
+            )
         return embed
 
     async def _prompt_add(self, ctx):
@@ -292,9 +331,13 @@ class ReactionRoles(commands.Cog):
         # Show a typing indicator (and let the slash interaction resolve) so the
         # message fetch, reaction add and DB write can't blow the 3s window.
         async with ctx.typing():
-            embed = await self._persist_reaction_role(
-                ctx.guild, ctx.channel, mid, emoji, role
-            )
+            try:
+                embed = await self._persist_reaction_role(
+                    ctx.guild, ctx.channel, mid, emoji, role
+                )
+            except ReactionRoleRefused as exc:
+                await ctx.send(str(exc))
+                return
 
         if embed is None:
             await ctx.send(

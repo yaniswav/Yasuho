@@ -13,6 +13,7 @@ from . import arrivals, welcome_card
 from cogs.community.leveling import rank_card
 from tools import (
     card_themes,
+    channel_access,
     embed_creator,
     i18n,
     interactions,
@@ -303,6 +304,11 @@ class WelcomeChannelSelect(discord.ui.ChannelSelect):
 
     async def callback(self, interaction):
         try:
+            problem = channel_access.refusal(
+                self.panel.guild, self.values[0].id, *self.panel.channel_needs()
+            )
+            if problem:
+                return await interactions.reply(interaction, problem)
             self.panel.config["channel_id"] = self.values[0].id
             await self.panel.save()
             await self.panel._rerender(interaction)
@@ -641,6 +647,11 @@ class WelcomePanel(AuthorLayoutView):
         # change. Like ``config``, the same dict follows every rebuilt panel.
         self.base = copy.deepcopy(config) if base is None else base
         self._build()
+
+    def channel_needs(self):
+        """Permissions a message needs besides writing: a refused welcome embed is
+        sent again as plain text."""
+        return ()
 
     # -- embed_creator.EmbedEditorHost contract -------------------------
     @property
@@ -1181,6 +1192,9 @@ class Welcome(PanelStore, commands.Cog):
         Placeholders: {mention}, {user}, {server}, {count}, {membercount}.
         """
 
+        problem = channel_access.refusal(ctx.guild, channel)
+        if problem:
+            return await ctx.send(problem, ephemeral=True)
         config = await self.get_config(ctx.guild.id)
         base = copy.deepcopy(config)
         config["channel_id"] = channel.id

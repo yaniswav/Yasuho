@@ -163,7 +163,7 @@ from .helpers import API_URL, channel_allows_adult, resolve_guild_limits
 from .queries import SEARCH_QUERY, VIEWER_QUERY
 from .replies import NoPingReplies
 from .throttle import note_response, recorder_for
-from tools import i18n, interactions, premium, premium_upsell
+from tools import channel_access, i18n, interactions, premium, premium_upsell
 from tools.db import affected_rows
 from tools.http import TIMEOUT, get_session
 from tools.i18n import _, ngettext
@@ -2549,6 +2549,9 @@ class AniListFeed(NoPingReplies, commands.Cog):
         """Create or re-enable an AniList feed on a channel (default: here)."""
 
         target = channel or ctx.channel
+        problem = channel_access.refusal(ctx.guild, target)
+        if problem:
+            return await ctx.send(problem, ephemeral=True)
         row = await self.bot.db_pool.fetchrow(
             "SELECT enabled FROM anilist_feeds WHERE guild_id = $1 AND channel_id = $2;",
             ctx.guild.id,

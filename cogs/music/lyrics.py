@@ -128,6 +128,11 @@ START_CEILING_FULL = "ceiling_full"
 START_UNAVAILABLE = "unavailable"
 
 
+class LyricsPostFailed(Exception):
+    """The live lyrics message could not be posted in the music channel."""
+
+
+
 # ---------------------------------------------------------------------------
 # Pure structures.
 # ---------------------------------------------------------------------------
@@ -1238,6 +1243,8 @@ class LyricsSessions:
     ) -> typing.Optional[SyncedLyricsSession]:
         """Start (replacing any existing) a session; None when the ceiling is full.
 
+        Raises :class:`LyricsPostFailed` when the live message could not be posted.
+
         A re-invoke replaces the guild's session rather than stacking a second, so
         there is never more than one live message per guild. The old session is
         stopped WITHOUT a closing edit (it is being superseded, not ended).
@@ -1257,10 +1264,10 @@ class LyricsSessions:
         self._sessions[guild_id] = session
         try:
             await session.start()
-        except Exception:
+        except Exception as exc:
             log.exception("Failed to start synced lyrics for guild %s", guild_id)
             self._detach(guild_id)
-            return None
+            raise LyricsPostFailed from exc
         return session
 
     async def stop(self, guild_id: int, *, finalize: bool = True) -> bool:

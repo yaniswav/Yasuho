@@ -38,7 +38,8 @@ from .breaker import breaker_for
 from .feed_delivery import _FetchError, _RateLimited, _throttle_for
 from .queries import AIRING_NOW_QUERY
 from .replies import NO_PINGS
-from tools import i18n, interactions, permission_names
+from tools import i18n, interactions
+from tools.channel_access import missing_permissions
 from tools.i18n import _, ngettext
 from tools.views import AuthorLayoutView
 
@@ -56,8 +57,6 @@ FAIL_TTL = 60.0
 MAX_OPTIONS = 25
 
 # What the feed needs in the target channel to post its cards.
-_REQUIRED_PERMISSIONS = ("view_channel", "send_messages", "embed_links")
-
 _CHANNEL_TYPES = (discord.ChannelType.text, discord.ChannelType.news)
 
 
@@ -160,17 +159,6 @@ async def fetch_airing_titles(cog):
         return titles
 
     return await _airing_cache.get(fetch)
-
-
-def missing_bot_permissions(channel, me):
-    """Labels of the permissions Yasuho lacks in ``channel`` (empty when fine)."""
-
-    perms = channel.permissions_for(me)
-    return [
-        permission_names.name(each)
-        for each in _REQUIRED_PERMISSIONS
-        if not getattr(perms, each)
-    ]
 
 
 async def tracked_titles(cog, guild_id, channel_id):
@@ -498,7 +486,7 @@ class AnimeAlertsWizard(AuthorLayoutView):
                 "channel you can see."
             )
             return await self._finish(interaction)
-        missing = missing_bot_permissions(channel, self.guild.me)
+        missing = missing_permissions(channel, self.guild.me, "embed_links")
         if missing:
             self.note = _(
                 "I'm missing permissions in {channel}: {permissions}. Grant them "

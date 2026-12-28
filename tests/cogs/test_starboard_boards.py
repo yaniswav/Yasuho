@@ -6,6 +6,8 @@ Typography rule: ASCII '-' and '...' only.
 import datetime
 import types
 
+from tests.cogs.test_channel_access import channel as open_channel
+
 from cogs.config.starboard import STAR, Board, Starboard, parse_emoji
 from tools import premium
 
@@ -177,7 +179,7 @@ class _AddPool(_Pool):
 
 class _Ctx:
     def __init__(self):
-        self.guild = types.SimpleNamespace(id=42)
+        self.guild = types.SimpleNamespace(id=42, me=object())
         self.author = object()
         self.sent = []
 
@@ -207,7 +209,7 @@ def _add_cog(limits, taken=()):
 
 async def _add(cog, emoji=HEART):
     ctx = _Ctx()
-    channel = types.SimpleNamespace(id=10, mention="#b")
+    channel = open_channel(10)
     await cog.starboard_add.callback(cog, ctx, channel, emoji, 3)
     return ctx
 

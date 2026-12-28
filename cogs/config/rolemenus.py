@@ -71,6 +71,8 @@ log = logging.getLogger(__name__)
 # for how a Yasuho+ guild gets a higher EFFECTIVE cap without this changing).
 MAX_MENUS_PER_GUILD = 25
 
+# 1️⃣, #️⃣, *️⃣: the only emoji that start with a plain character.
+_KEYCAP = re.compile("^[0-9#*]\ufe0f?\u20e3$")
 _CUSTOM_EMOJI = re.compile(r"^<a?:\w{2,32}:\d+>$")
 
 # Quick-pick durations for a temporary self-role: (extractable label, value fed
@@ -97,14 +99,16 @@ def valid_emoji(text):
     text = (text or "").strip()
     if not text:
         return False
-    if _CUSTOM_EMOJI.match(text):
+    if _CUSTOM_EMOJI.match(text) or _KEYCAP.match(text):
         return True
     # A unicode emoji: short, carries a high codepoint, and holds NO ASCII
     # letter/digit - that last check kills the common "typed a word (+ emoji)"
     # mistake (e.g. "blue", "x") that Discord would 400 on send.
     if any(c.isascii() and c.isalnum() for c in text):
         return False
-    return len(text) <= 8 and any(ord(c) > 0x2000 for c in text)
+    # Joined emoji (families, couples with skin tones) are the long ones.
+    longest = 12 if "\u200d" in text else 8
+    return len(text) <= longest and any(ord(c) > 0x2000 for c in text)
 
 
 def _format_duration(seconds):

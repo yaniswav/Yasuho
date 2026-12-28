@@ -9,6 +9,8 @@ import types
 import discord
 import pytest
 
+from tests.cogs.test_channel_access import channel as open_channel
+
 from cogs.config import config_transfer
 from cogs.config.welcome import (
     MAX_CONTENT,
@@ -279,9 +281,10 @@ async def test_welcome_set_never_leaves_its_message_unseen(mode, after):
     async def _send(**kwargs):
         return None
 
-    ctx = types.SimpleNamespace(guild=_Guild(), send=_send)
-    channel = types.SimpleNamespace(id=5, mention="<#5>")
-    await Welcome.welcome_set.callback(cog, ctx, channel, message="Hello")
+    guild = _Guild()
+    guild.me = object()
+    ctx = types.SimpleNamespace(guild=guild, send=_send)
+    await Welcome.welcome_set.callback(cog, ctx, open_channel(5), message="Hello")
     assert saved[0]["mode"] == after and saved[0]["embed"]["description"] == "Hello"
 
 

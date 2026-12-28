@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 import discord
 from discord.ext import commands
 
-from tools import embed_creator, i18n, premium, premium_upsell
+from tools import channel_access, embed_creator, i18n, premium, premium_upsell
 from tools.formats import random_colour
 from tools.i18n import _, ngettext
 from tools.paginator import Paginator, paginate_lines
@@ -243,6 +243,11 @@ class StarboardSetModal(LocaleModal):
                     interaction, _("Please pick a starboard channel.")
                 )
             channel = values[0]
+            problem = channel_access.refusal(
+                interaction.guild, channel.id, "embed_links"
+            )
+            if problem:
+                return await embed_creator.notify_failure(interaction, problem)
 
             await self.cog._apply_set(interaction.guild.id, channel.id, threshold)
             embed = self.cog._set_embed(channel, threshold)
@@ -426,6 +431,9 @@ class Starboard(commands.Cog):
 
         if not _valid_threshold(threshold):
             return await ctx.send(_("The star threshold must be a positive whole number."))
+        problem = channel_access.refusal(ctx.guild, channel, "embed_links")
+        if problem:
+            return await ctx.send(problem, ephemeral=True)
         await self._apply_set(ctx.guild.id, channel.id, threshold)
         await ctx.send(embed=self._set_embed(channel, threshold))
 
@@ -520,6 +528,9 @@ class Starboard(commands.Cog):
             return await ctx.send(
                 _("Pick a different emoji: a real emoji that is not {star}.").format(star=STAR)
             )
+        problem = channel_access.refusal(ctx.guild, channel, "embed_links")
+        if problem:
+            return await ctx.send(problem, ephemeral=True)
         if not await self.get_config(ctx.guild.id):
             return await ctx.send(
                 _("Set up the main starboard first with `/starboard set`.")

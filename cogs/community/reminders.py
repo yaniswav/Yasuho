@@ -9,7 +9,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from . import reminders_store as reminders_tool
-from tools import duration_choices, i18n, premium, premium_upsell, timezones
+from tools import channel_access, duration_choices, i18n, premium, premium_upsell, timezones
 from tools.formats import random_colour
 from tools.i18n import _, ngettext
 from tools.premium_archive import classify as classify_archival
@@ -2010,6 +2010,13 @@ class Reminder(commands.Cog):
         repeat_seconds, problem = reminders_tool.parse_repeat(repeat)
         if problem is not None:
             return await ctx.send(repeat_problem_message(problem))
+
+        # A slash answer needs no permission, the reminder itself will. Checked
+        # before the form opens too: it posts in this same channel.
+        if ctx.guild is not None:
+            problem = channel_access.refusal(ctx.guild, ctx.channel)
+            if problem:
+                return await ctx.send(problem, ephemeral=True)
 
         # Nothing at all supplied -> offer the interactive form. Slash
         # invocations can open the modal straight away; prefix invocations have
