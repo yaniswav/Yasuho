@@ -254,8 +254,10 @@ If you choose to read the dashboard in another language, another cookie
 remembers that choice for one year. It holds only the language, and choosing English again
 deletes it. The database itself is not encrypted at rest (the server's disk is not encrypted);
 database backups are encrypted (GPG), and OAuth tokens are additionally
-encrypted at the application level. Backups are kept for disaster recovery and are subject to
-the same deletion schedule on restore.
+encrypted at the application level. An encrypted copy of the backups is also kept
+on a second server run by the operator, hosted by Hostup AB in Sweden. Backups
+are kept for disaster recovery and are subject to the same deletion schedule on
+restore.
 
 ## Why we use it (legal bases)
 
