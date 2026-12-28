@@ -243,8 +243,8 @@ No server ID, no server name, no user ID.
 
 All data is stored in a private PostgreSQL database on a privately owned
 server in France, housed by Planet Service SARL (Paris), with no cloud hosting
-provider. Access to the data is limited to the bot process and its operator. The web dashboard runs on a second privately
-owned machine, also in France, on the same private network; it has no database of its own, does
+provider. Access to the data is limited to the bot process and its operator. The web
+dashboard runs on the same server; it has no database of its own, does
 not keep your Discord login token (it is used once to sign you in, then
 discarded), and keeps your session only in a signed cookie in your browser.
 After you log in, a second small cookie remembers for 30 days that this browser
