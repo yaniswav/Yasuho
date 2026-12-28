@@ -6,7 +6,7 @@ import discord
 from discord.ext import commands
 
 from . import arg_completion, suggestions
-from tools import botstats_health, interactions
+from tools import botstats_health, i18n, interactions
 from tools.formats import random_colour
 from tools.i18n import _
 
@@ -567,6 +567,17 @@ class Errors(commands.Cog):
                 if not picked:
                     log.debug("No suggestion for unknown command %r", invoked)
                     return
+                # get_context only sets the language of a real command.
+                try:
+                    i18n.current_locale.set(
+                        await i18n.resolve_locale(
+                            self.bot,
+                            user_id=ctx.author.id,
+                            guild_id=ctx.guild.id if ctx.guild else None,
+                        )
+                    )
+                except Exception:
+                    log.debug("Language lookup failed", exc_info=True)
                 await self._suggest(ctx, picked, "command-not-found")
 
             except Exception:

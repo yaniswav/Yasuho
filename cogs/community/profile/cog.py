@@ -52,7 +52,7 @@ from .visibility import ViewerContext
 from cogs.community import votes
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
-from tools.i18n import _
+from tools.i18n import N_, _
 from tools.views import AuthorView
 
 log = logging.getLogger(__name__)
@@ -246,7 +246,7 @@ class ProfileClearView(AuthorView):
         self.confirm.label = _("Clear my profile")
         self.cancel.label = _("Cancel")
 
-    @discord.ui.button(label="Clear my profile", style=discord.ButtonStyle.danger)
+    @discord.ui.button(label=N_("Clear my profile"), style=discord.ButtonStyle.danger)
     async def confirm(self, interaction, button):
         if self._running:
             # A second click while the first is still deleting. Answered with a
@@ -290,7 +290,7 @@ class ProfileClearView(AuthorView):
             view=self,
         )
 
-    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label=N_("Cancel"), style=discord.ButtonStyle.secondary)
     async def cancel(self, interaction, button):
         self.stop()
         for child in self.children:

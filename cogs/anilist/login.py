@@ -15,7 +15,7 @@ import logging
 import discord
 
 from tools import interactions
-from tools.i18n import _
+from tools.i18n import N_, _
 from tools.views import AuthorView, LocaleModal
 
 log = logging.getLogger(__name__)
@@ -24,22 +24,22 @@ log = logging.getLogger(__name__)
 # ----------------------------------------------------------------------
 # Interactive components (discord.ui)
 # ----------------------------------------------------------------------
-class LoginModal(LocaleModal, title="Enter your AniList code"):
+class LoginModal(LocaleModal):
     """Collect the OAuth PIN and finish linking without ever echoing it."""
 
-    code = discord.ui.TextInput(
-        label="Code",
-        placeholder="Paste the code AniList showed you",
-        required=True,
-        style=discord.TextStyle.paragraph,
-        max_length=4000,
-    )
-
     def __init__(self, cog, author_id, login_view=None):
-        super().__init__()
+        super().__init__(title=_("Enter your AniList code"))
         self.cog = cog
         self.author_id = author_id
         self.login_view = login_view
+        self.code = discord.ui.TextInput(
+            label=_("Code"),
+            placeholder=_("Paste the code AniList showed you"),
+            required=True,
+            style=discord.TextStyle.paragraph,
+            max_length=4000,
+        )
+        self.add_item(self.code)
 
     async def on_submit(self, interaction):
         # Defer first: the token exchange is a network round-trip that can exceed
@@ -88,7 +88,7 @@ class LoginView(AuthorView):
         )
         self.cog = cog
 
-    @discord.ui.button(label="Enter code", style=discord.ButtonStyle.primary)
+    @discord.ui.button(label=N_("Enter code"), style=discord.ButtonStyle.primary)
     async def enter_code(self, interaction, button):
         try:
             await interaction.response.send_modal(

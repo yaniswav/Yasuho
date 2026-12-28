@@ -27,6 +27,7 @@ import discord
 from .helpers import (
     DEFAULT_SCORE_FORMAT,
     _format_score,
+    _is_manga,
     _media_title,
     _media_unit,
     _progress_max,
@@ -36,7 +37,7 @@ from .helpers import (
     score_hint,
 )
 from .queries import SAVE_ENTRY_QUERY
-from tools.i18n import _
+from tools.i18n import N_, _
 from tools.views import AuthorView, LocaleModal
 
 log = logging.getLogger(__name__)
@@ -150,8 +151,7 @@ class EditEntryModal(LocaleModal):
         self.score_format = score_format or DEFAULT_SCORE_FORMAT
         entry = entry or {}
 
-        unit = _media_unit(media)
-        watching = _("Reading") if unit == "chapter" else _("Watching")
+        watching = _("Reading") if _is_manga(media) else _("Watching")
         current_status = entry.get("status")
         choices = [
             ("CURRENT", watching),
@@ -188,7 +188,9 @@ class EditEntryModal(LocaleModal):
         )
         self.add_item(
             discord.ui.Label(
-                text=_("Progress ({unit}s)").format(unit=unit),
+                text=_("Progress ({unit})").format(
+                    unit=_media_unit(media, plural=True)
+                ),
                 component=self.progress_input,
             )
         )
@@ -337,11 +339,11 @@ class TypeView(AuthorView):
             except Exception:
                 pass
 
-    @discord.ui.button(label="📺 Anime", style=discord.ButtonStyle.primary)
+    @discord.ui.button(label=N_("📺 Anime"), style=discord.ButtonStyle.primary)
     async def anime_button(self, interaction, button):
         await self._choose_type(interaction, "ANIME")
 
-    @discord.ui.button(label="📖 Manga", style=discord.ButtonStyle.success)
+    @discord.ui.button(label=N_("📖 Manga"), style=discord.ButtonStyle.success)
     async def manga_button(self, interaction, button):
         await self._choose_type(interaction, "MANGA")
 

@@ -2298,12 +2298,14 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # now a number in that summary, and sending here is exactly the
             # behaviour that earned the rate limit.
             return
-        await self._send_failure_notice(
-            home,
-            _("There was a problem playing **{title}**, skipping it.").format(
-                title=safetext.public_echo(event.track.title, limit=TITLE_ECHO_LIMIT)
-            ),
+        language = await i18n.resolve_guild_locale(
+            self.bot, getattr(home, "guild", None)
         )
+        with i18n.locale(language):
+            notice = _("There was a problem playing **{title}**, skipping it.").format(
+                title=safetext.public_echo(event.track.title, limit=TITLE_ECHO_LIMIT)
+            )
+        await self._send_failure_notice(home, notice)
         self.track_failures.arm(key, self._summarise_track_failures(key, home))
 
     @commands.Cog.listener()
@@ -2331,14 +2333,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         count = self.track_failures.close(key)
         if count <= 0:
             return
-        await self._send_failure_notice(
-            home,
-            ngettext(
+        language = await i18n.resolve_guild_locale(
+            self.bot, getattr(home, "guild", None)
+        )
+        with i18n.locale(language):
+            notice = ngettext(
                 "{count} more track could not be played, skipping it.",
                 "{count} more tracks could not be played, skipping them.",
                 count,
-            ).format(count=count),
-        )
+            ).format(count=count)
+        await self._send_failure_notice(home, notice)
 
     @staticmethod
     async def _send_failure_notice(home, content: str) -> None:

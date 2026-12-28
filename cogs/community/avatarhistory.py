@@ -144,15 +144,15 @@ class AvatarHistoryView(AuthorView):
                 _("Something went wrong loading that history."), ephemeral=True
             )
 
-    @discord.ui.button(label="Global")
+    @discord.ui.button(label=N_("Global"))
     async def global_button(self, interaction, button):
         await self._show(interaction, "global")
 
-    @discord.ui.button(label="Server")
+    @discord.ui.button(label=N_("Server"))
     async def server_button(self, interaction, button):
         await self._show(interaction, "guild")
 
-    @discord.ui.button(label="Banner")
+    @discord.ui.button(label=N_("Banner"))
     async def banner_button(self, interaction, button):
         await self._show(interaction, "banner")
 

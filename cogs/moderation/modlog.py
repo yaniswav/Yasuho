@@ -6,8 +6,8 @@ import discord
 from discord.ext import commands
 
 from cogs.moderation import modactions
-from tools import db, embed_creator, interactions, settings
-from tools.i18n import _
+from tools import db, embed_creator, i18n, interactions, settings
+from tools.i18n import N_, _
 from tools.lru_cache import BoundedLRU
 from tools.modchecks import everyone_can_read
 from tools.views import AuthorLayoutView, LocaleLayoutView
@@ -48,23 +48,32 @@ EVENT_COLOURS = {
 # Human labels for the panel's multi-select. Order defines the option order and
 # the max_values (one per event key).
 EVENT_LABELS = {
-    "join": "Member joins",
-    "leave": "Member leaves / kicks",
-    "ban": "Member bans",
-    "unban": "Member unbans",
-    "message_delete": "Message deletions",
-    "message_edit": "Message edits",
+    "join": N_("Member joins"),
+    "leave": N_("Member leaves / kicks"),
+    "ban": N_("Member bans"),
+    "unban": N_("Member unbans"),
+    "message_delete": N_("Message deletions"),
+    "message_edit": N_("Message edits"),
 }
 
 EVENT_KEYS = list(EVENT_LABELS)
 
+
+def _event_lines(enabled):
+    """One line per event, with a green dot on the logged ones."""
+    return [
+        f"{'🟢' if key in enabled else '⚪'} {_(label)}"
+        for key, label in EVENT_LABELS.items()
+    ]
+
+
 # Embed titles for the shared member-event embed, keyed by the same action key
 # used for EVENT_COLOURS.
 MEMBER_EVENT_TITLES = {
-    "join": "Member Joined",
-    "leave": "Member Left / Kicked",
-    "ban": "Member Banned",
-    "unban": "Member Unbanned",
+    "join": N_("Member Joined"),
+    "leave": N_("Member Left / Kicked"),
+    "ban": N_("Member Banned"),
+    "unban": N_("Member Unbanned"),
 }
 
 
@@ -77,7 +86,7 @@ def _member_event_embed(user, action):
     """
 
     embed = discord.Embed(
-        title=MEMBER_EVENT_TITLES[action],
+        title=_(MEMBER_EVENT_TITLES[action]),
         description=f"{user.mention} ({user})",
         colour=EVENT_COLOURS[action],
         timestamp=discord.utils.utcnow(),
@@ -121,11 +130,11 @@ class EventSelect(discord.ui.Select):
         enabled = panel._enabled_set()
         options = [
             discord.SelectOption(
-                label=EVENT_LABELS[key],
+                label=_(label),
                 value=key,
                 default=key in enabled,
             )
-            for key in EVENT_KEYS
+            for key, label in EVENT_LABELS.items()
         ]
         super().__init__(
             placeholder=_("Choose which events to log..."),
@@ -148,8 +157,7 @@ class EventSelect(discord.ui.Select):
 class _DisableButton(discord.ui.Button):
     def __init__(self, panel):
         self.panel = panel
-        # Not _()-wrapped: preserved verbatim from the pre-CV2 literal label.
-        super().__init__(label="Disable logging", style=discord.ButtonStyle.danger)
+        super().__init__(label=_("Disable logging"), style=discord.ButtonStyle.danger)
 
     async def callback(self, interaction):
         try:
@@ -210,10 +218,7 @@ class ModLogPanel(AuthorLayoutView):
         else:
             channel_value = _("*Not set - logging is off.*")
 
-        lines = [
-            f"{'🟢' if key in enabled else '⚪'} {EVENT_LABELS[key]}"
-            for key in EVENT_KEYS
-        ]
+        lines = _event_lines(enabled)
 
         container = discord.ui.Container(accent_colour=0x5865F2)
         header_lines = [
@@ -278,10 +283,7 @@ class ModLogStatusView(LocaleLayoutView):
             if enabled
             else ("\U0001F534 " + _("Disabled"))
         )
-        lines = [
-            f"{'🟢' if key in enabled_set else '⚪'} {EVENT_LABELS[key]}"
-            for key in EVENT_KEYS
-        ]
+        lines = _event_lines(enabled_set)
 
         container = discord.ui.Container(accent_colour=0x5865F2)
         container.add_item(
@@ -520,7 +522,8 @@ class ModLog(commands.Cog):
         if not await self._enabled(guild.id, "ban"):
             return
 
-        embed = _member_event_embed(user, "ban")
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            embed = _member_event_embed(user, "ban")
         await self.post_action(guild, embed)
 
     @commands.Cog.listener()
@@ -538,7 +541,8 @@ class ModLog(commands.Cog):
         if not await self._enabled(guild.id, "unban"):
             return
 
-        embed = _member_event_embed(user, "unban")
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            embed = _member_event_embed(user, "unban")
         await self.post_action(guild, embed)
 
     @commands.Cog.listener()
@@ -555,7 +559,8 @@ class ModLog(commands.Cog):
         if not await self._enabled(member.guild.id, "leave"):
             return
 
-        embed = _member_event_embed(member, "leave")
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, member.guild)):
+            embed = _member_event_embed(member, "leave")
         await self.post_action(member.guild, embed)
 
     @commands.Cog.listener()
@@ -563,11 +568,12 @@ class ModLog(commands.Cog):
         if not await self._enabled(member.guild.id, "join"):
             return
 
-        embed = _member_event_embed(member, "join")
-        embed.add_field(
-            name=_("Account created"),
-            value=discord.utils.format_dt(member.created_at, "R"),
-        )
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, member.guild)):
+            embed = _member_event_embed(member, "join")
+            embed.add_field(
+                name=_("Account created"),
+                value=discord.utils.format_dt(member.created_at, "R"),
+            )
         await self.post_action(member.guild, embed)
 
     @commands.Cog.listener()
@@ -597,29 +603,30 @@ class ModLog(commands.Cog):
         if channel is None:
             return
 
-        embed = discord.Embed(
-            title=_("Message Deleted"),
-            colour=EVENT_COLOURS["message_delete"],
-            timestamp=discord.utils.utcnow(),
-        )
-        embed.set_thumbnail(url=message.author.display_avatar.url)
-        embed.add_field(
-            name=_("Author"), value=f"{message.author.mention} ({message.author})"
-        )
-        embed.add_field(name=_("Channel"), value=message.channel.mention)
-        embed.add_field(
-            name=_("Content"),
-            value=_logged_text(channel, message.content, 1024),
-            inline=False,
-        )
-        jump = getattr(message, "jump_url", None)
-        if jump:
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, message.guild)):
+            embed = discord.Embed(
+                title=_("Message Deleted"),
+                colour=EVENT_COLOURS["message_delete"],
+                timestamp=discord.utils.utcnow(),
+            )
+            embed.set_thumbnail(url=message.author.display_avatar.url)
             embed.add_field(
-                name=_("Jump"),
-                value=_("[Go to location]({url})").format(url=jump),
+                name=_("Author"), value=f"{message.author.mention} ({message.author})"
+            )
+            embed.add_field(name=_("Channel"), value=message.channel.mention)
+            embed.add_field(
+                name=_("Content"),
+                value=_logged_text(channel, message.content, 1024),
                 inline=False,
             )
-        embed.set_footer(text=_("ID: {id}").format(id=message.author.id))
+            jump = getattr(message, "jump_url", None)
+            if jump:
+                embed.add_field(
+                    name=_("Jump"),
+                    value=_("[Go to location]({url})").format(url=jump),
+                    inline=False,
+                )
+            embed.set_footer(text=_("ID: {id}").format(id=message.author.id))
         await self.post_action(message.guild, embed)
 
     @commands.Cog.listener()
@@ -707,37 +714,38 @@ class ModLog(commands.Cog):
                 return
             self._logged_edits[after.id] = edited_at
 
-        if before is not None:
-            before_value = _logged_text(channel, before.content, 512)
-        else:
-            before_value = _(
-                "*Not in the bot's cache - previous content unknown.*"
-            )
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, after.guild)):
+            if before is not None:
+                before_value = _logged_text(channel, before.content, 512)
+            else:
+                before_value = _(
+                    "*Not in the bot's cache - previous content unknown.*"
+                )
 
-        embed = discord.Embed(
-            title=_("Message Edited"),
-            colour=EVENT_COLOURS["message_edit"],
-            timestamp=discord.utils.utcnow(),
-        )
-        embed.set_thumbnail(url=after.author.display_avatar.url)
-        embed.add_field(
-            name=_("Author"), value=f"{after.author.mention} ({after.author})"
-        )
-        embed.add_field(name=_("Channel"), value=after.channel.mention)
-        embed.add_field(name=_("Before"), value=before_value, inline=False)
-        embed.add_field(
-            name=_("After"),
-            value=_logged_text(channel, after.content, 512),
-            inline=False,
-        )
-        jump = getattr(after, "jump_url", None)
-        if jump:
+            embed = discord.Embed(
+                title=_("Message Edited"),
+                colour=EVENT_COLOURS["message_edit"],
+                timestamp=discord.utils.utcnow(),
+            )
+            embed.set_thumbnail(url=after.author.display_avatar.url)
             embed.add_field(
-                name=_("Jump"),
-                value=_("[Go to message]({url})").format(url=jump),
+                name=_("Author"), value=f"{after.author.mention} ({after.author})"
+            )
+            embed.add_field(name=_("Channel"), value=after.channel.mention)
+            embed.add_field(name=_("Before"), value=before_value, inline=False)
+            embed.add_field(
+                name=_("After"),
+                value=_logged_text(channel, after.content, 512),
                 inline=False,
             )
-        embed.set_footer(text=_("ID: {id}").format(id=after.author.id))
+            jump = getattr(after, "jump_url", None)
+            if jump:
+                embed.add_field(
+                    name=_("Jump"),
+                    value=_("[Go to message]({url})").format(url=jump),
+                    inline=False,
+                )
+            embed.set_footer(text=_("ID: {id}").format(id=after.author.id))
         await self.post_action(after.guild, embed)
 
 

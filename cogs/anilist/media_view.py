@@ -24,19 +24,22 @@ from . import feed_policy as af
 from .edit_forms import EditEntryModal, _deny_if_throttled
 from .helpers import (
     DEFAULT_SCORE_FORMAT,
+    _api_word,
     _clean_description,
     _format_fuzzy_date,
     _format_ranking,
+    _is_manga,
     _media_colour,
     _media_title,
     _media_unit,
     _progress_max,
+    _status_label,
     _step_season,
     channel_allows_adult,
     render_score,
 )
 from .queries import MEDIA_QUERY, PAGE_QUERY
-from tools.i18n import _
+from tools.i18n import N_, _
 from tools.views import AuthorView
 
 log = logging.getLogger(__name__)
@@ -183,7 +186,7 @@ class SeasonView(AuthorView):
             if not media:
                 return await interaction.followup.send(
                     _("No anime found for {season} {year}.").format(
-                        season=season.title(), year=year
+                        season=_api_word(season), year=year
                     ),
                     ephemeral=True,
                 )
@@ -192,7 +195,7 @@ class SeasonView(AuthorView):
             view.message = await interaction.edit_original_response(
                 content=_(
                     "**{season} {year} anime** - pick one for details:"
-                ).format(season=season.title(), year=year),
+                ).format(season=_api_word(season), year=year),
                 view=view,
             )
         except Exception:
@@ -205,13 +208,13 @@ class SeasonView(AuthorView):
                 pass
 
     @discord.ui.button(
-        label="◀ Previous season", style=discord.ButtonStyle.secondary, row=1
+        label=N_("◀ Previous season"), style=discord.ButtonStyle.secondary, row=1
     )
     async def previous_season(self, interaction, button):
         await self._change_season(interaction, forward=False)
 
     @discord.ui.button(
-        label="Next season ▶", style=discord.ButtonStyle.secondary, row=1
+        label=N_("Next season ▶"), style=discord.ButtonStyle.secondary, row=1
     )
     async def next_season(self, interaction, button):
         await self._change_season(interaction, forward=True)
@@ -225,7 +228,7 @@ class StatusSelect(discord.ui.Select):
         self.media = media
         self.author_id = author_id
 
-        watching = _("Reading") if _media_unit(media) == "chapter" else _("Watching")
+        watching = _("Reading") if _is_manga(media) else _("Watching")
         options = [
             discord.SelectOption(label=watching, value="CURRENT", emoji="▶️"),
             discord.SelectOption(label=_("Completed"), value="COMPLETED", emoji="✅"),
@@ -406,7 +409,7 @@ class MediaView(AuthorView):
         year = media.get("seasonYear")
         if season and year:
             embed.add_field(
-                name=_("Season"), value=f"{season.title()} {year}", inline=True
+                name=_("Season"), value=f"{_api_word(season)} {year}", inline=True
             )
         elif year:
             embed.add_field(name=_("Year"), value=str(year), inline=True)
@@ -426,7 +429,7 @@ class MediaView(AuthorView):
                 continue
             role = edge.get("role")
             if role:
-                lines.append(f"**{role.title()}** - {name}")
+                lines.append(f"**{_api_word(role)}** - {name}")
             else:
                 lines.append(name)
 
@@ -447,7 +450,7 @@ class MediaView(AuthorView):
             if not title:
                 continue
             rel = edge.get("relationType")
-            label = rel.replace("_", " ").title() if rel else _("Related")
+            label = _api_word(rel) if rel else _("Related")
             fmt = node.get("format")
             suffix = f" ({fmt})" if fmt else ""
             lines.append(f"**{label}:** {title}{suffix}")
@@ -490,24 +493,12 @@ class MediaView(AuthorView):
         if not viewer_entry:
             return _("Not on your list yet.")
 
-        watch_word = (
-            _("Reading") if _media_unit(self.media) == "chapter" else _("Watching")
-        )
-        labels = {
-            "CURRENT": watch_word,
-            "PLANNING": _("Planning"),
-            "COMPLETED": _("Completed"),
-            "DROPPED": _("Dropped"),
-            "PAUSED": _("Paused"),
-            "REPEATING": _("Repeating"),
-        }
-
         lines = [_("On your list ✓")]
         status = viewer_entry.get("status")
         if status:
             lines.append(
                 _("Status: {status}").format(
-                    status=labels.get(status, str(status).title())
+                    status=_status_label(status, self.media)
                 )
             )
 
@@ -694,25 +685,25 @@ class MediaView(AuthorView):
         await interaction.response.edit_message(embed=embed, view=self)
 
     # -- section buttons (row 0) ---------------------------------------
-    @discord.ui.button(label="Overview", style=discord.ButtonStyle.primary, row=0)
+    @discord.ui.button(label=N_("Overview"), style=discord.ButtonStyle.primary, row=0)
     async def overview_button(self, interaction, button):
         await self._show(interaction, self.overview_embed)
 
-    @discord.ui.button(label="Characters", style=discord.ButtonStyle.secondary, row=0)
+    @discord.ui.button(label=N_("Characters"), style=discord.ButtonStyle.secondary, row=0)
     async def characters_button(self, interaction, button):
         await self._show(interaction, self.characters_embed)
 
-    @discord.ui.button(label="Relations", style=discord.ButtonStyle.secondary, row=0)
+    @discord.ui.button(label=N_("Relations"), style=discord.ButtonStyle.secondary, row=0)
     async def relations_button(self, interaction, button):
         await self._show(interaction, self.relations_embed)
 
     @discord.ui.button(
-        label="Recommendations", style=discord.ButtonStyle.secondary, row=0
+        label=N_("Recommendations"), style=discord.ButtonStyle.secondary, row=0
     )
     async def recommendations_button(self, interaction, button):
         await self._show(interaction, self.recommendations_embed)
 
-    @discord.ui.button(label="📊 Stats", style=discord.ButtonStyle.secondary, row=0)
+    @discord.ui.button(label=N_("📊 Stats"), style=discord.ButtonStyle.secondary, row=0)
     async def stats_button(self, interaction, button):
         try:
             if await _deny_if_throttled(self.cog, interaction):
@@ -738,7 +729,7 @@ class MediaView(AuthorView):
         await interaction.response.edit_message(embed=embed, view=self)
 
     # -- back to the originating menu (row 3, only when we have a parent) --
-    @discord.ui.button(label="◀ Back", style=discord.ButtonStyle.secondary, row=3)
+    @discord.ui.button(label=N_("◀ Back"), style=discord.ButtonStyle.secondary, row=3)
     async def back_button(self, interaction, button):
         try:
             # Re-link the restored menu to this message so it stays interactive.
@@ -768,7 +759,7 @@ class MediaView(AuthorView):
     async def increment_button(self, interaction, button):
         await self._step_progress(interaction, +1)
 
-    @discord.ui.button(label="✅ Complete", style=discord.ButtonStyle.success, row=2)
+    @discord.ui.button(label=N_("✅ Complete"), style=discord.ButtonStyle.success, row=2)
     async def complete_button(self, interaction, button):
         try:
             if await _deny_if_throttled(self.cog, interaction):
@@ -786,7 +777,7 @@ class MediaView(AuthorView):
             except Exception:
                 pass
 
-    @discord.ui.button(label="✏️ Edit", style=discord.ButtonStyle.primary, row=2)
+    @discord.ui.button(label=N_("✏️ Edit"), style=discord.ButtonStyle.primary, row=2)
     async def edit_button(self, interaction, button):
         try:
             if await _deny_if_throttled(self.cog, interaction):

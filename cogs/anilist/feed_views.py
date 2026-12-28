@@ -1091,7 +1091,7 @@ class _DeleteConfirmView(AuthorView):
             colour=0xE74C3C,
         )
 
-    @discord.ui.button(label="Delete", style=discord.ButtonStyle.danger)
+    @discord.ui.button(label=N_("Delete"), style=discord.ButtonStyle.danger)
     async def confirm_button(self, interaction, button):
         try:
             await self.panel.cog._delete_feed_rows(
@@ -1107,7 +1107,7 @@ class _DeleteConfirmView(AuthorView):
             log.exception("AniList feed panel delete confirm failed")
             await interactions.notify_failure(interaction)
 
-    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label=N_("Cancel"), style=discord.ButtonStyle.secondary)
     async def cancel_button(self, interaction, button):
         for child in self.children:
             child.disabled = True

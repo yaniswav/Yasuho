@@ -12,10 +12,12 @@ from .helpers import (
     REDIRECT_URI,
     SCORE_FORMATS,
     TOKEN_URL,
+    _api_word,
     _format_score,
     _media_title,
     _media_unit,
     _progress_max,
+    _status_label,
     channel_allows_adult,
     render_score,
 )
@@ -466,11 +468,11 @@ class AniListBase:
                 name=name,
                 unit=unit,
                 progress=entry.get("progress"),
-                status=entry.get("status"),
+                status=_status_label(entry.get("status"), media),
             )
         elif field == "status":
             message = _("Set **{name}** to {status}.").format(
-                name=name, status=entry.get("status")
+                name=name, status=_status_label(entry.get("status"), media)
             )
         elif field == "complete":
             progress = entry.get("progress")
@@ -773,7 +775,7 @@ class AniListBase:
         if not media:
             return {
                 "content": _("No anime found for {season} {year}.").format(
-                    season=season.title(), year=year
+                    season=_api_word(season), year=year
                 )
             }, None
 
@@ -781,6 +783,6 @@ class AniListBase:
         return {
             "content": _(
                 "**{season} {year} anime** - pick one for details:"
-            ).format(season=season.title(), year=year),
+            ).format(season=_api_word(season), year=year),
             "view": view,
         }, view

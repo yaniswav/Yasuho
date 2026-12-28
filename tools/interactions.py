@@ -35,10 +35,10 @@ async def reply(interaction, message, *, ephemeral: bool = True) -> None:
         log.debug("interactions.reply failed", exc_info=True)
 
 
-async def notify_failure(interaction, message: str = "Something went wrong.") -> None:
+async def notify_failure(interaction, message: str | None = None) -> None:
     """Best-effort ephemeral error reply that respects the response state."""
 
-    await reply(interaction, message, ephemeral=True)
+    await reply(interaction, message or _("Something went wrong."), ephemeral=True)
 
 
 async def report_component_error(interaction, error: Exception, *, where: str) -> str:

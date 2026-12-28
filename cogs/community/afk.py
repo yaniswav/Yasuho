@@ -27,6 +27,7 @@ import logging
 import discord
 from discord.ext import commands
 
+from tools import i18n
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
 from tools.i18n import _
@@ -131,11 +132,13 @@ class AFK(commands.Cog):
         if not deleted:
             return
         self.afk_users.pop(message.author.id, None)
-        await message.channel.send(
-            _("Welcome back {user}, you were AFK for {duration}.").format(
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, message.guild)):
+            text = _("Welcome back {user}, you were AFK for {duration}.").format(
                 user=message.author.mention,
                 duration=human_timedelta(deleted["since"], suffix=False),
-            ),
+            )
+        await message.channel.send(
+            text,
             delete_after=10,
             # No free text here, but the policy is stated on every
             # send in this cog: the only pingable party is the
@@ -184,12 +187,14 @@ class AFK(commands.Cog):
             status = r["message"]
             if isinstance(status, str) and len(status) > MAX_AFK_MESSAGE:
                 status = status[: MAX_AFK_MESSAGE - 3] + "..."
-            await message.channel.send(
-                _("{name} is AFK: {message} ({duration})").format(
+            with i18n.locale(await i18n.resolve_guild_locale(self.bot, message.guild)):
+                text = _("{name} is AFK: {message} ({duration})").format(
                     name=user.display_name,
                     message=status,
                     duration=human_timedelta(r["since"]),
-                ),
+                )
+            await message.channel.send(
+                text,
                 # The status text (and the display name) are free text
                 # authored by the AFK member, and this line is
                 # re-broadcast every single time somebody pings them.

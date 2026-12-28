@@ -139,11 +139,11 @@ class RoleMenuSelect(discord.ui.Select):
             )
         exclusive = bool(config.get("exclusive"))
         super().__init__(
-            placeholder=config.get("placeholder") or "Pick your roles...",
+            placeholder=config.get("placeholder") or _("Pick your roles..."),
             custom_id=f"rolemenu:{message_id}",
             min_values=0,
             max_values=1 if exclusive else max(1, len(options)),
-            options=options or [discord.SelectOption(label="(no roles)", value="0")],
+            options=options or [discord.SelectOption(label=_("(no roles)"), value="0")],
             row=0,
         )
 
@@ -762,8 +762,13 @@ class RoleMenuBuilder(AuthorLayoutView):
 
         # Post first (no view) to learn the message id, then attach the view so
         # its select carries a message-unique, restart-stable custom_id.
-        message = await channel.send(embed=self.header_embed())
-        view = RoleMenuView(message.id, config)
+        # Everyone reads the menu: it speaks the server's language.
+        loc = await i18n.resolve_guild_locale(self.cog.bot, self.guild)
+        with i18n.locale(loc):
+            embed = self.header_embed()
+        message = await channel.send(embed=embed)
+        with i18n.locale(loc):
+            view = RoleMenuView(message.id, config)
         try:
             await message.edit(view=view)
         except discord.HTTPException:

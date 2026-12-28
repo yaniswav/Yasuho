@@ -34,6 +34,7 @@ import uuid
 from collections import defaultdict
 from dataclasses import dataclass
 
+from tools.i18n import _
 from tools.snowflake import coerce_id
 
 # --- Discord platform limits (fixed, documented for the reader) -------------
@@ -358,21 +359,21 @@ class HubRename:
 
 
 def summarise_hub(hub):
-    """Return a one-line English summary of ``hub`` for the setup panel.
+    """Return a one-line summary of ``hub`` for the setup panel.
 
-    Kept translation-free on purpose: this is a pure formatting helper the cog
-    can wrap or localise. Fields are read defensively so it never raises on a
-    partially-formed hub.
+    Fields are read defensively so it never raises on a partially-formed hub.
     """
     limit = _coerce_int(hub.get("user_limit")) or 0
-    limit_text = "unlimited" if limit <= 0 else str(limit)
+    limit_text = _("unlimited") if limit <= 0 else str(limit)
     max_rooms = _coerce_int(hub.get("max_rooms"))
     max_rooms = DEFAULT_MAX_ROOMS if max_rooms is None else max_rooms
-    lock = "private" if hub.get("private") else "open"
+    lock = _("private room") if hub.get("private") else _("open to all")
     template = hub.get("template") if isinstance(hub.get("template"), str) else DEFAULT_TEMPLATE
     template = template or DEFAULT_TEMPLATE
     label = hub.get("label") or DEFAULT_LABEL
-    return "{label} - limit {limit}, up to {rooms} rooms ({lock}) - template: {template}".format(
+    return _(
+        "{label} - limit {limit}, up to {rooms} rooms ({lock}) - template: {template}"
+    ).format(
         label=label,
         limit=limit_text,
         rooms=max_rooms,
@@ -395,15 +396,14 @@ SLOT_VALUES = (0, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 50, 99)
 def slot_value_label(value):
     """Human label for a slot value: 0 (or less) reads 'Unlimited', else the count.
 
-    Kept translation-free on purpose (the cog wraps it): garbage or negative
-    input collapses to the unlimited case so the picker never renders a broken
-    option.
+    Garbage or negative input collapses to the unlimited case so the picker
+    never renders a broken option.
     """
     try:
         value = int(value)
     except (TypeError, ValueError):
         value = 0
-    return "Unlimited" if value <= 0 else str(value)
+    return _("Unlimited") if value <= 0 else str(value)
 
 
 def blacklisted_targets(pairs):

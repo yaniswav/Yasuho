@@ -6,7 +6,7 @@ from discord.ext import commands
 from .message_ref import parse_message_ref
 from tools import modchecks
 from tools.formats import random_colour
-from tools.i18n import _
+from tools.i18n import N_, _
 from tools.interactions import notify_failure
 from tools.paginator import Paginator, paginate_lines
 from tools.views import AuthorView, LocaleModal
@@ -137,7 +137,7 @@ class AddReactionRoleView(AuthorView):
         self.guild = guild
         self.default_channel_id = default_channel_id
 
-    @discord.ui.button(label="Open builder", style=discord.ButtonStyle.primary)
+    @discord.ui.button(label=N_("Open builder"), style=discord.ButtonStyle.primary)
     async def open_button(self, interaction, button):
         try:
             await interaction.response.send_modal(

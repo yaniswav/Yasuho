@@ -139,7 +139,19 @@ class LocaleView(_ReportsComponentErrors, discord.ui.View):
     handed to ``on_error`` (see :class:`_ReportsComponentErrors`): the user gets
     one ephemeral reply with an error id instead of Discord's bare "This
     interaction failed", and the id is in the log next to the traceback.
+
+    A decorator label is evaluated once, at import, so it cannot be translated
+    there: write ``label=N_("...")`` and it is translated here, in the language
+    the view is built in. ``tests/test_component_labels.py`` refuses a bare one.
     """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for item in self.children:
+            for attr in ("label", "placeholder"):
+                text = getattr(item, attr, None)
+                if text:
+                    setattr(item, attr, _(text))
 
     async def interaction_check(self, interaction):
         await i18n.apply_interaction_locale(interaction)

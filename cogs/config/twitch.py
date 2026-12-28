@@ -5,7 +5,7 @@ import typing
 import discord
 from discord.ext import commands
 
-from tools import embed_creator, interactions, modchecks, role_audit, settings
+from tools import embed_creator, i18n, interactions, modchecks, role_audit, settings
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.paginator import Paginator, paginate_lines
@@ -773,7 +773,8 @@ class Twitch(commands.Cog):
         channel = guild.get_channel(channel_id) if channel_id else None
         if channel is not None:
             try:
-                content, embed = self._compose(config, member, activity)
+                with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+                    content, embed = self._compose(config, member, activity)
                 kwargs = {}
                 if content:
                     kwargs["content"] = content

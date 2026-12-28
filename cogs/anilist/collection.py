@@ -25,6 +25,7 @@ from . import feed_policy as af
 from .edit_forms import EditEntryModal
 from .helpers import (
     DEFAULT_SCORE_FORMAT,
+    _is_manga,
     _media_title,
     _media_unit,
     _progress_max,
@@ -435,7 +436,7 @@ class CollectionView(LocaleLayoutView):
         total = _progress_max(media)
         progress = entry.get("progress") or 0
         total_text = str(total) if total else "?"
-        if _media_unit(media) == "chapter":
+        if _is_manga(media):
             progress_line = _("Chapter {progress}/{total}").format(
                 progress=progress, total=total_text
             )

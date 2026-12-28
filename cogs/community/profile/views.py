@@ -166,7 +166,7 @@ class ProfileEditView(AuthorView):
         self.cog = cog
 
     @discord.ui.button(
-        label="Edit a field", emoji="\U0000270F", style=discord.ButtonStyle.primary
+        label=N_("Edit a field"), emoji="\U0000270F", style=discord.ButtonStyle.primary
     )
     async def edit(self, interaction, button):
         try:

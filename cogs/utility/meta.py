@@ -139,22 +139,25 @@ class Meta(commands.Cog):
                 color=random_colour(),
                 timestamp=ctx.message.created_at,
                 title=_("Astronomy Picture of the Day"),
-                description=f'`{cont.get("title", "Unknown")}` ● `{cont.get("date", "")}`'
+                description=f'`{cont.get("title") or _("Unknown")}` ● `{cont.get("date", "")}`'
                 f'\n\n{cont.get("explanation", "")}',
             )
 
             if url and not url.endswith(("gif", "png", "jpg")):
                 embed.add_field(
-                    name="**🔴 Watch**",
-                    value=f"**[➢ Watch this!]({url})**")
+                    name="**🔴 " + _("Watch") + "**",
+                    value="**[➢ {text}]({url})**".format(text=_("Watch this!"), url=url),
+                )
             elif url:
                 embed.set_image(url=url)
 
             hdurl = cont.get("hdurl")
             if hdurl:
                 embed.add_field(
-                    name="**🖼 Download**",
-                    value=f'**[➢ HD Download]({hdurl})**',
+                    name="**🖼 " + _("Download") + "**",
+                    value="**[➢ {text}]({url})**".format(
+                        text=_("HD Download"), url=hdurl
+                    ),
                 )
 
             embed.set_footer(

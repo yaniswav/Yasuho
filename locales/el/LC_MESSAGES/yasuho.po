@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:56+0000\n"
+"POT-Creation-Date: 2026-12-28 17:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -76,11 +76,11 @@ msgstr ""
 msgid "No AniList user found."
 msgstr "Δεν βρέθηκε χρήστης AniList."
 
-#: cogs/anilist/account.py:267 cogs/anilist/base.py:452
-#: cogs/anilist/base.py:506 cogs/anilist/base.py:574
-#: cogs/anilist/collection.py:591 cogs/anilist/collection.py:648
-#: cogs/anilist/collection.py:707 cogs/anilist/collection.py:802
-#: cogs/anilist/edit_forms.py:251
+#: cogs/anilist/account.py:267 cogs/anilist/base.py:454
+#: cogs/anilist/base.py:508 cogs/anilist/base.py:576
+#: cogs/anilist/collection.py:592 cogs/anilist/collection.py:649
+#: cogs/anilist/collection.py:708 cogs/anilist/collection.py:803
+#: cogs/anilist/edit_forms.py:253
 msgid "Link your account first with `/anilist login`."
 msgstr "Σύνδεσε πρώτα τον λογαριασμό σου με `/anilist login`."
 
@@ -268,7 +268,7 @@ msgstr "Δεν έχει οριστεί ρόλος ειδοποιήσεων. Χρ
 #: cogs/anilist/feed_views.py:675 cogs/anilist/feed_views.py:970
 #: cogs/anilist/feed_views.py:1366 cogs/anilist/feed_views.py:1423
 #: cogs/anilist/watchalong.py:498 cogs/community/reminders.py:762
-#: cogs/config/rooms.py:1376 cogs/config/rooms_config.py:433
+#: cogs/config/rooms.py:1377 cogs/config/rooms_config.py:433
 #: cogs/music/playlists_shared.py:392 cogs/music/views.py:2515
 msgid "(archived)"
 msgstr "(αρχειοθετημένο)"
@@ -333,8 +333,8 @@ msgstr[1] "{count} τίτλοι παρακολουθούνται ήδη σε α�
 #: cogs/anilist/alerts_wizard.py:397 cogs/anilist/feed_views.py:429
 #: cogs/anilist/feed_views.py:707 cogs/anilist/feed_views.py:1006
 #: cogs/anilist/feed_views.py:1404 cogs/anilist/feed_views.py:1498
-#: cogs/anilist/hub.py:333 cogs/config/buttonroles.py:572
-#: cogs/moderation/modlog.py:244
+#: cogs/anilist/hub.py:333 cogs/config/buttonroles.py:571
+#: cogs/moderation/modlog.py:249
 msgid "Only you can use these controls."
 msgstr "Μόνο εσύ μπορείς να χρησιμοποιήσεις αυτά τα στοιχεία ελέγχου."
 
@@ -415,91 +415,91 @@ msgstr "Το AniList δεν απαντά αυτή τη στιγμή. Δοκίμ�
 msgid "Anime alerts are unavailable here right now."
 msgstr "Οι ειδοποιήσεις anime δεν είναι διαθέσιμες εδώ αυτή τη στιγμή."
 
-#: cogs/anilist/base.py:316
+#: cogs/anilist/base.py:318
 msgid "AniList user"
 msgstr "Χρήστης AniList"
 
-#: cogs/anilist/base.py:457 cogs/anilist/collection.py:659
-#: cogs/anilist/collection.py:716 cogs/anilist/edit_forms.py:262
+#: cogs/anilist/base.py:459 cogs/anilist/collection.py:660
+#: cogs/anilist/collection.py:717 cogs/anilist/edit_forms.py:264
 msgid "Could not update that entry."
 msgstr "Δεν ήταν δυνατή η ενημέρωση αυτής της καταχώρισης."
 
-#: cogs/anilist/base.py:465
+#: cogs/anilist/base.py:467
 #, python-brace-format
 msgid "Set **{name}** to {unit} {progress} ({status})."
 msgstr "Ορίστηκε το **{name}** σε {unit} {progress} ({status})."
 
-#: cogs/anilist/base.py:472
+#: cogs/anilist/base.py:474
 #, python-brace-format
 msgid "Set **{name}** to {status}."
 msgstr "Ορίστηκε το **{name}** σε {status}."
 
-#: cogs/anilist/base.py:479
+#: cogs/anilist/base.py:481
 #, python-brace-format
 msgid "Completed **{name}** ({progress} {unit})."
 msgstr "Ολοκληρώθηκε το **{name}** ({progress} {unit})."
 
-#: cogs/anilist/base.py:483
+#: cogs/anilist/base.py:485
 #, python-brace-format
 msgid "Marked **{name}** as completed."
 msgstr "Το **{name}** σημειώθηκε ως ολοκληρωμένο."
 
-#: cogs/anilist/base.py:489
+#: cogs/anilist/base.py:491
 #, python-brace-format
 msgid "Scored **{name}** {score}."
 msgstr "Βαθμολογήθηκε το **{name}** με {score}."
 
-#: cogs/anilist/base.py:515 cogs/anilist/base.py:551
-#: cogs/anilist/edit_forms.py:106 cogs/anilist/edit_forms.py:375
-#: cogs/anilist/edit_forms.py:463 cogs/anilist/media_view.py:105
+#: cogs/anilist/base.py:517 cogs/anilist/base.py:553
+#: cogs/anilist/edit_forms.py:107 cogs/anilist/edit_forms.py:377
+#: cogs/anilist/edit_forms.py:465 cogs/anilist/media_view.py:108
 msgid "Could not load that title."
 msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του τίτλου."
 
-#: cogs/anilist/base.py:523 cogs/anilist/base.py:588
+#: cogs/anilist/base.py:525 cogs/anilist/base.py:590
 #, python-brace-format
 msgid "No result for **{title}**."
 msgstr "Κανένα αποτέλεσμα για **{title}**."
 
-#: cogs/anilist/base.py:534
+#: cogs/anilist/base.py:536
 #, python-brace-format
 msgid "Multiple matches for **{title}** - pick the right one:"
 msgstr "Πολλαπλά αποτελέσματα για **{title}** - διάλεξε το σωστό:"
 
-#: cogs/anilist/base.py:605
+#: cogs/anilist/base.py:607
 #, python-brace-format
 msgid "You track several titles matching **{title}** - which one?"
 msgstr "Παρακολουθείς πολλούς τίτλους που ταιριάζουν με **{title}** - ποιον;"
 
-#: cogs/anilist/base.py:627
+#: cogs/anilist/base.py:629
 #, python-brace-format
 msgid "**{title}** - is it an anime or a manga?"
 msgstr "**{title}** - είναι anime ή manga;"
 
-#: cogs/anilist/base.py:637 cogs/anilist/edit_forms.py:322
+#: cogs/anilist/base.py:639 cogs/anilist/edit_forms.py:324
 msgid "Pick the exact title to update:"
 msgstr "Διάλεξε τον ακριβή τίτλο για ενημέρωση:"
 
-#: cogs/anilist/base.py:674 cogs/anilist/base.py:683 cogs/anilist/base.py:729
+#: cogs/anilist/base.py:676 cogs/anilist/base.py:685 cogs/anilist/base.py:731
 #: cogs/anilist/hub.py:66
 msgid "No result."
 msgstr "Κανένα αποτέλεσμα."
 
-#: cogs/anilist/base.py:695
+#: cogs/anilist/base.py:697
 #, python-brace-format
 msgid "Found {count} results for **{search}** - pick one:"
 msgstr "Βρέθηκαν {count} αποτελέσματα για **{search}** - διάλεξε ένα:"
 
-#: cogs/anilist/base.py:733
+#: cogs/anilist/base.py:735
 #, python-brace-format
 msgid "**{label}** - pick one for details:"
 msgstr "**{label}** - διάλεξε ένα για λεπτομέρειες:"
 
-#: cogs/anilist/base.py:775 cogs/anilist/media_view.py:185
+#: cogs/anilist/base.py:777 cogs/anilist/media_view.py:188
 #, python-brace-format
 msgid "No anime found for {season} {year}."
 msgstr "Δεν βρέθηκαν anime για {season} {year}."
 
-#: cogs/anilist/base.py:783 cogs/anilist/media_view.py:194
+#: cogs/anilist/base.py:785 cogs/anilist/media_view.py:197
 #, python-brace-format
 msgid "**{season} {year} anime** - pick one for details:"
 msgstr "**anime {season} {year}** - διάλεξε ένα για λεπτομέρειες:"
@@ -568,173 +568,173 @@ msgstr ""
 "Οι ειδοποιήσεις κεφαλαίων είναι τώρα **ενεργές**. Θα σου στέλνω μήνυμα όταν βγαίνει νέο κεφάλαιο ενός τίτλου από τη λίστα manga **Reading** σου, με ένα κουμπί Ανάγνωση με ένα κλικ.\n"
 "-# Η λίστα manga σου στο AniList πρέπει να είναι δημόσια για να λειτουργήσει αυτό."
 
-#: cogs/anilist/collection.py:55 cogs/anilist/collection.py:365
-#: cogs/anilist/edit_forms.py:154 cogs/anilist/media_view.py:228
-#: cogs/anilist/media_view.py:494
+#: cogs/anilist/collection.py:56 cogs/anilist/collection.py:366
+#: cogs/anilist/edit_forms.py:154 cogs/anilist/helpers.py:188
+#: cogs/anilist/media_view.py:231
 msgid "Reading"
 msgstr "Ανάγνωση"
 
-#: cogs/anilist/collection.py:55 cogs/anilist/collection.py:365
+#: cogs/anilist/collection.py:56 cogs/anilist/collection.py:366
 #: cogs/anilist/edit_forms.py:154 cogs/anilist/feed_delivery.py:181
-#: cogs/anilist/media_view.py:228 cogs/anilist/media_view.py:494
-#: cogs/anilist/media_view.py:622
+#: cogs/anilist/helpers.py:158 cogs/anilist/media_view.py:231
+#: cogs/anilist/media_view.py:613
 msgid "Watching"
 msgstr "Παρακολούθηση"
 
-#: cogs/anilist/collection.py:63 cogs/anilist/collection.py:367
+#: cogs/anilist/collection.py:64 cogs/anilist/collection.py:368
 #: cogs/anilist/edit_forms.py:158 cogs/anilist/feed_delivery.py:182
-#: cogs/anilist/media_view.py:232 cogs/anilist/media_view.py:498
-#: cogs/anilist/media_view.py:623
+#: cogs/anilist/helpers.py:159 cogs/anilist/media_view.py:235
+#: cogs/anilist/media_view.py:614
 msgid "Planning"
 msgstr "Σε σχεδιασμό"
 
-#: cogs/anilist/collection.py:67 cogs/anilist/collection.py:368
+#: cogs/anilist/collection.py:68 cogs/anilist/collection.py:369
 #: cogs/anilist/edit_forms.py:159 cogs/anilist/feed_delivery.py:183
-#: cogs/anilist/media_view.py:231 cogs/anilist/media_view.py:499
-#: cogs/anilist/media_view.py:624
+#: cogs/anilist/helpers.py:160 cogs/anilist/media_view.py:234
+#: cogs/anilist/media_view.py:615
 msgid "Completed"
 msgstr "Ολοκληρωμένα"
 
-#: cogs/anilist/collection.py:71 cogs/anilist/collection.py:369
+#: cogs/anilist/collection.py:72 cogs/anilist/collection.py:370
 #: cogs/anilist/edit_forms.py:161 cogs/anilist/feed_delivery.py:185
-#: cogs/anilist/media_view.py:233 cogs/anilist/media_view.py:501
-#: cogs/anilist/media_view.py:626
+#: cogs/anilist/helpers.py:162 cogs/anilist/media_view.py:236
+#: cogs/anilist/media_view.py:617
 msgid "Paused"
 msgstr "Σε παύση"
 
-#: cogs/anilist/collection.py:75 cogs/anilist/collection.py:370
+#: cogs/anilist/collection.py:76 cogs/anilist/collection.py:371
 #: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:184
-#: cogs/anilist/media_view.py:234 cogs/anilist/media_view.py:500
-#: cogs/anilist/media_view.py:625
+#: cogs/anilist/helpers.py:161 cogs/anilist/media_view.py:237
+#: cogs/anilist/media_view.py:616
 msgid "Dropped"
 msgstr "Εγκαταλειμμένα"
 
-#: cogs/anilist/collection.py:79 cogs/anilist/collection.py:371
+#: cogs/anilist/collection.py:80 cogs/anilist/collection.py:372
 #: cogs/anilist/edit_forms.py:160 cogs/anilist/feed_delivery.py:186
-#: cogs/anilist/media_view.py:235 cogs/anilist/media_view.py:502
-#: cogs/anilist/media_view.py:627
+#: cogs/anilist/helpers.py:163 cogs/anilist/media_view.py:238
+#: cogs/anilist/media_view.py:618
 msgid "Repeating"
 msgstr "Επανάληψη"
 
-#: cogs/anilist/collection.py:84
+#: cogs/anilist/collection.py:85
 msgid "Filter by status..."
 msgstr "Φιλτράρισμα κατά κατάσταση..."
 
-#: cogs/anilist/collection.py:110 cogs/anilist/collection.py:359
+#: cogs/anilist/collection.py:111 cogs/anilist/collection.py:360
 #: cogs/anilist/feed_views.py:142 cogs/anilist/feed_views.py:353
 #: cogs/anilist/feed_views.py:535 cogs/anilist/feed_views.py:668
 #: cogs/anilist/hub.py:55
 msgid "Anime"
 msgstr "Anime"
 
-#: cogs/anilist/collection.py:110 cogs/anilist/collection.py:359
+#: cogs/anilist/collection.py:111 cogs/anilist/collection.py:360
 #: cogs/anilist/feed_views.py:143 cogs/anilist/feed_views.py:353
 #: cogs/anilist/feed_views.py:535 cogs/anilist/feed_views.py:668
 #: cogs/anilist/hub.py:56
 msgid "Manga"
 msgstr "Manga"
 
-#: cogs/anilist/collection.py:153
+#: cogs/anilist/collection.py:154
 msgid "Pick an entry..."
 msgstr "Διάλεξε μια καταχώριση..."
 
-#: cogs/anilist/collection.py:222 cogs/system/arg_completion.py:567
+#: cogs/anilist/collection.py:223 cogs/system/arg_completion.py:567
 #: cogs/system/arg_completion.py:733
 msgid "Complete"
 msgstr "Ολοκλήρωση"
 
-#: cogs/anilist/collection.py:236
+#: cogs/anilist/collection.py:237
 msgid "Drop"
 msgstr "Εγκατάλειψη"
 
-#: cogs/anilist/collection.py:250 cogs/config/rooms_config.py:427
+#: cogs/anilist/collection.py:251 cogs/config/rooms_config.py:427
 msgid "Edit"
 msgstr "Επεξεργασία"
 
-#: cogs/anilist/collection.py:381 cogs/anilist/feed_views.py:1325
+#: cogs/anilist/collection.py:382 cogs/anilist/feed_views.py:1325
 #: cogs/anilist/hub.py:285 cogs/community/usersettings.py:481
 #: cogs/config/rooms_config.py:492 tools/views.py:80
 msgid "This panel isn't for you."
 msgstr "Αυτό το πάνελ δεν είναι για εσένα."
 
-#: cogs/anilist/collection.py:404
+#: cogs/anilist/collection.py:405
 #, python-brace-format
 msgid "{count} entry"
 msgid_plural "{count} entries"
 msgstr[0] "{count} καταχώριση"
 msgstr[1] "{count} καταχωρίσεις"
 
-#: cogs/anilist/collection.py:409
+#: cogs/anilist/collection.py:410
 #, python-brace-format
 msgid "Your {type} list"
 msgstr "Η λίστα {type} σου"
 
-#: cogs/anilist/collection.py:417
+#: cogs/anilist/collection.py:418
 #, python-brace-format
 msgid "{count} adult title is hidden here - open this list in an age-restricted (NSFW) channel to see it."
 msgid_plural "{count} adult titles are hidden here - open this list in an age-restricted (NSFW) channel to see them."
 msgstr[0] "{count} ακατάλληλος τίτλος είναι κρυμμένος εδώ - άνοιξε αυτή τη λίστα σε κανάλι με περιορισμό ηλικίας (NSFW) για να τον δεις."
 msgstr[1] "{count} ακατάλληλοι τίτλοι είναι κρυμμένοι εδώ - άνοιξε αυτή τη λίστα σε κανάλι με περιορισμό ηλικίας (NSFW) για να τους δεις."
 
-#: cogs/anilist/collection.py:439
+#: cogs/anilist/collection.py:440
 #, python-brace-format
 msgid "Chapter {progress}/{total}"
 msgstr "Κεφάλαιο {progress}/{total}"
 
-#: cogs/anilist/collection.py:443
+#: cogs/anilist/collection.py:444
 #, python-brace-format
 msgid "Episode {progress}/{total}"
 msgstr "Επεισόδιο {progress}/{total}"
 
-#: cogs/anilist/collection.py:455
+#: cogs/anilist/collection.py:456
 #, python-brace-format
 msgid "Score: {score}"
 msgstr "Βαθμολογία: {score}"
 
-#: cogs/anilist/collection.py:495
+#: cogs/anilist/collection.py:496
 #, python-brace-format
 msgid "Nothing on your {status} {media_type} list."
 msgstr "Δεν υπάρχει τίποτα στη λίστα {media_type} σου ({status})."
 
-#: cogs/anilist/collection.py:514 cogs/anilist/schedule.py:501
+#: cogs/anilist/collection.py:515 cogs/anilist/schedule.py:501
 #: tools/paginator.py:61
 #, python-brace-format
 msgid "Page {current}/{total}"
 msgstr "Σελίδα {current}/{total}"
 
-#: cogs/anilist/collection.py:686 cogs/anilist/media_view.py:871
+#: cogs/anilist/collection.py:687 cogs/anilist/media_view.py:862
 msgid "Mark completed"
 msgstr "Σήμανση ως ολοκληρωμένο"
 
-#: cogs/anilist/collection.py:689 cogs/anilist/media_view.py:874
+#: cogs/anilist/collection.py:690 cogs/anilist/media_view.py:865
 #, python-brace-format
 msgid "That was the last {unit} - mark **{title}** as completed?"
 msgstr "Αυτό ήταν το τελευταίο {unit} - να σημειωθεί το **{title}** ως ολοκληρωμένο;"
 
-#: cogs/anilist/collection.py:806
+#: cogs/anilist/collection.py:807
 msgid "Could not reach your AniList account."
 msgstr "Δεν ήταν δυνατή η πρόσβαση στον λογαριασμό σου AniList."
 
-#: cogs/anilist/edit_forms.py:64 cogs/anilist/feed_delivery.py:365
+#: cogs/anilist/edit_forms.py:65 cogs/anilist/feed_delivery.py:365
 msgid "Slow down a little - too many AniList requests right now. Give it a few seconds and try again."
 msgstr "Πιο αργά - πάρα πολλά αιτήματα AniList αυτή τη στιγμή. Περίμενε λίγα δευτερόλεπτα και δοκίμασε ξανά."
 
-#: cogs/anilist/edit_forms.py:97
+#: cogs/anilist/edit_forms.py:98
 msgid "Pick the right title..."
 msgstr "Διάλεξε τον σωστό τίτλο..."
 
-#: cogs/anilist/edit_forms.py:112
+#: cogs/anilist/edit_forms.py:113
 #, python-brace-format
 msgid "Updating **{title}**..."
 msgstr "Ενημέρωση του **{title}**..."
 
-#: cogs/anilist/edit_forms.py:124 cogs/anilist/edit_forms.py:285
-#: cogs/anilist/media_view.py:262 cogs/anilist/media_view.py:303
-#: cogs/anilist/media_view.py:784
+#: cogs/anilist/edit_forms.py:125 cogs/anilist/edit_forms.py:287
+#: cogs/anilist/media_view.py:265 cogs/anilist/media_view.py:306
+#: cogs/anilist/media_view.py:775
 msgid "Something went wrong updating that entry."
 msgstr "Κάτι πήγε στραβά κατά την ενημέρωση αυτής της καταχώρισης."
 
-#: cogs/anilist/edit_forms.py:145
+#: cogs/anilist/edit_forms.py:146
 #, python-brace-format
 msgid "Edit: {title}"
 msgstr "Επεξεργασία: {title}"
@@ -744,48 +744,48 @@ msgid "Keep current status"
 msgstr "Διατήρηση τρέχουσας κατάστασης"
 
 #: cogs/anilist/edit_forms.py:179 cogs/anilist/feed_views.py:1433
-#: cogs/anilist/media_view.py:396 cogs/community/birthdays/panel.py:170
+#: cogs/anilist/media_view.py:399 cogs/community/birthdays/panel.py:170
 #: cogs/community/suggestions/panel.py:195
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:59 cogs/config/milestones.py:246
 #: cogs/config/twitch.py:439 cogs/config/welcome.py:694
-#: cogs/config/welcome.py:833 cogs/config/welcome.py:1304
-#: cogs/config/welcome.py:1337
+#: cogs/config/welcome.py:833 cogs/config/welcome.py:1307
+#: cogs/config/welcome.py:1340
 msgid "Status"
 msgstr "Κατάσταση"
 
 #: cogs/anilist/edit_forms.py:191
 #, python-brace-format
-msgid "Progress ({unit}s)"
-msgstr "Πρόοδος ({unit}s)"
+msgid "Progress ({unit})"
+msgstr "Πρόοδος ({unit})"
 
-#: cogs/anilist/edit_forms.py:205 cogs/anilist/media_view.py:393
+#: cogs/anilist/edit_forms.py:207 cogs/anilist/media_view.py:396
 msgid "Score"
 msgstr "Βαθμολογία"
 
-#: cogs/anilist/edit_forms.py:218
+#: cogs/anilist/edit_forms.py:220
 msgid "Progress must be a whole number."
 msgstr "Η πρόοδος πρέπει να είναι ακέραιος αριθμός."
 
-#: cogs/anilist/edit_forms.py:224
+#: cogs/anilist/edit_forms.py:226
 #, python-brace-format
 msgid "Score must be a number in the {hint} range."
 msgstr "Η βαθμολογία πρέπει να είναι αριθμός μέσα στο εύρος {hint}."
 
-#: cogs/anilist/edit_forms.py:240
+#: cogs/anilist/edit_forms.py:242
 msgid "Nothing to update - pick a status or fill in progress/score."
 msgstr "Τίποτα προς ενημέρωση - διάλεξε κατάσταση ή συμπλήρωσε πρόοδο/βαθμολογία."
 
-#: cogs/anilist/edit_forms.py:273
+#: cogs/anilist/edit_forms.py:275
 #, python-brace-format
 msgid "Updated **{name}** - {unit} {progress}, score {score}."
 msgstr "Ενημερώθηκε το **{name}** - {unit} {progress}, βαθμολογία {score}."
 
-#: cogs/anilist/edit_forms.py:317
+#: cogs/anilist/edit_forms.py:319
 msgid "No matching titles of that type."
 msgstr "Δεν υπάρχουν τίτλοι αυτού του τύπου που να ταιριάζουν."
 
-#: cogs/anilist/edit_forms.py:331 cogs/anilist/edit_forms.py:335
+#: cogs/anilist/edit_forms.py:333 cogs/anilist/edit_forms.py:337
 #: cogs/community/leveling/level_admin.py:91
 #: cogs/community/leveling/level_config_ui.py:791
 #: cogs/community/leveling/level_config_ui.py:870
@@ -796,20 +796,28 @@ msgstr "Δεν υπάρχουν τίτλοι αυτού του τύπου που
 #: cogs/config/rolemenus.py:732 cogs/config/welcome.py:221
 #: cogs/config/welcome.py:279 cogs/config/welcome.py:513
 #: cogs/config/welcome.py:793 cogs/music/playlists_shared.py:452
-#: cogs/system/botstats.py:1648
+#: cogs/system/botstats.py:1648 tools/interactions.py:41
 msgid "Something went wrong."
 msgstr "Κάτι πήγε στραβά."
 
-#: cogs/anilist/edit_forms.py:366
+#: cogs/anilist/edit_forms.py:342
+msgid "📺 Anime"
+msgstr "📺 Anime"
+
+#: cogs/anilist/edit_forms.py:346
+msgid "📖 Manga"
+msgstr "📖 Manga"
+
+#: cogs/anilist/edit_forms.py:368
 msgid "Pick the exact title..."
 msgstr "Διάλεξε τον ακριβή τίτλο..."
 
-#: cogs/anilist/edit_forms.py:392 cogs/anilist/edit_forms.py:397
-#: cogs/anilist/edit_forms.py:479 cogs/anilist/edit_forms.py:484
+#: cogs/anilist/edit_forms.py:394 cogs/anilist/edit_forms.py:399
+#: cogs/anilist/edit_forms.py:481 cogs/anilist/edit_forms.py:486
 msgid "Something went wrong opening the editor."
 msgstr "Κάτι πήγε στραβά κατά το άνοιγμα του επεξεργαστή."
 
-#: cogs/anilist/edit_forms.py:453
+#: cogs/anilist/edit_forms.py:455
 msgid "Pick which one to update..."
 msgstr "Διάλεξε ποιο να ενημερωθεί..."
 
@@ -897,7 +905,8 @@ msgstr "Η ροή AniList ενεργοποιήθηκε ξανά στο {channel}
 msgid "AniList feed"
 msgstr "Ροή AniList"
 
-#: cogs/anilist/feed.py:2637 cogs/moderation/warns.py:286
+#: cogs/anilist/feed.py:2637 cogs/moderation/modactions.py:301
+#: cogs/moderation/warns.py:294
 msgid "User"
 msgstr "Χρήστης"
 
@@ -1035,7 +1044,7 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "Η ροή AniList στο {channel} αφαιρέθηκε."
 
 #: cogs/anilist/feed_delivery.py:118 cogs/anilist/feed_views.py:356
-#: cogs/music/music.py:5997 cogs/music/search.py:342 cogs/music/views.py:2306
+#: cogs/music/music.py:6001 cogs/music/search.py:342 cogs/music/views.py:2306
 #: cogs/music/views.py:2489 cogs/music/views.py:2623 cogs/music/views.py:2765
 msgid "Unknown title"
 msgstr "Άγνωστος τίτλος"
@@ -1067,7 +1076,7 @@ msgid_plural "Like removed - this activity now has {n} likes."
 msgstr[0] "Το like αφαιρέθηκε - αυτή η δραστηριότητα έχει τώρα {n} like."
 msgstr[1] "Το like αφαιρέθηκε - αυτή η δραστηριότητα έχει τώρα {n} like."
 
-#: cogs/anilist/feed_delivery.py:495
+#: cogs/anilist/feed_delivery.py:495 cogs/anilist/feed_delivery.py:507
 msgid "Set progress / score"
 msgstr "Πρόοδος / βαθμολογία"
 
@@ -1298,7 +1307,7 @@ msgstr "Τα μέλη μπορούν να μπουν: {state}"
 #: cogs/config/welcome.py:716 cogs/config/welcome.py:841
 #: cogs/config/welcome.py:843 cogs/config/welcome.py:845
 #: cogs/config/welcome.py:877 cogs/config/welcome.py:879
-#: cogs/config/welcome.py:1304 cogs/config/welcome.py:1337
+#: cogs/config/welcome.py:1307 cogs/config/welcome.py:1340
 #: tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "On"
 msgstr "Ενεργό"
@@ -1309,7 +1318,7 @@ msgstr "Ενεργό"
 #: cogs/config/welcome.py:841 cogs/config/welcome.py:843
 #: cogs/config/welcome.py:845 cogs/config/welcome.py:865
 #: cogs/config/welcome.py:877 cogs/config/welcome.py:879
-#: cogs/config/welcome.py:1304 cogs/config/welcome.py:1337
+#: cogs/config/welcome.py:1307 cogs/config/welcome.py:1340
 #: cogs/music/views.py:525 tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "Off"
 msgstr "Ανενεργό"
@@ -1456,15 +1465,21 @@ msgstr "Απενεργοποίηση"
 msgid "Enable"
 msgstr "Ενεργοποίηση"
 
-#: cogs/anilist/feed_views.py:1081 cogs/config/announcements.py:602
+#: cogs/anilist/feed_views.py:1081 cogs/anilist/feed_views.py:1094
+#: cogs/config/announcements.py:602
 msgid "Delete"
 msgstr "Διαγραφή"
 
-#: cogs/anilist/feed_views.py:1082 cogs/community/leveling/level_admin.py:68
+#: cogs/anilist/feed_views.py:1082 cogs/anilist/feed_views.py:1110
+#: cogs/community/leveling/level_admin.py:68
 #: cogs/community/leveling/level_admin.py:176 cogs/community/profile/cog.py:247
-#: cogs/community/usersettings.py:246 cogs/community/usersettings.py:361
-#: cogs/config/config_transfer.py:928 cogs/config/tickets/lifecycle.py:280
+#: cogs/community/profile/cog.py:293 cogs/community/usersettings.py:246
+#: cogs/community/usersettings.py:333 cogs/community/usersettings.py:361
+#: cogs/community/usersettings.py:396 cogs/config/buttonroles.py:423
+#: cogs/config/config_transfer.py:928 cogs/config/config_transfer.py:956
+#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:132
 #: cogs/music/playlists_shared.py:436 cogs/system/arg_completion.py:569
+#: tests/test_component_labels.py:164
 msgid "Cancel"
 msgstr "Ακύρωση"
 
@@ -1481,8 +1496,8 @@ msgstr "Αυτό διαγράφει οριστικά τη ροή AniList στο 
 msgid "Feed deleted."
 msgstr "Η ροή διαγράφηκε."
 
-#: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1274
-#: cogs/moderation/moderation.py:1347 cogs/system/arg_completion.py:1000
+#: cogs/anilist/feed_views.py:1116 cogs/moderation/moderation.py:1290
+#: cogs/moderation/moderation.py:1363 cogs/system/arg_completion.py:1000
 msgid "Cancelled."
 msgstr "Ακυρώθηκε."
 
@@ -1530,7 +1545,7 @@ msgstr "Ένα feed δημοσιεύει τι κάνουν οι χρήστες �
 #: cogs/config/settings.py:63 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:424
 #: cogs/config/verification.py:111 cogs/config/welcome.py:682
-#: cogs/config/welcome.py:820 cogs/moderation/modlog.py:277
+#: cogs/config/welcome.py:820 cogs/moderation/modlog.py:282
 msgid "Enabled"
 msgstr "Ενεργοποιημένο"
 
@@ -1540,8 +1555,8 @@ msgstr "Ενεργοποιημένο"
 #: cogs/config/settings.py:63 cogs/config/tickets/panel.py:100
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:426
 #: cogs/config/verification.py:113 cogs/config/welcome.py:684
-#: cogs/config/welcome.py:822 cogs/config/welcome.py:1219
-#: cogs/moderation/modlog.py:279
+#: cogs/config/welcome.py:822 cogs/config/welcome.py:1222
+#: cogs/moderation/modlog.py:284
 msgid "Disabled"
 msgstr "Απενεργοποιημένο"
 
@@ -1560,8 +1575,8 @@ msgstr "Ρύθμισε πώς η δραστηριότητα AniList αντικα
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:686
 #: cogs/config/starboard.py:380 cogs/config/twitch.py:441
 #: cogs/config/welcome.py:696 cogs/config/welcome.py:835
-#: cogs/config/welcome.py:1192 cogs/moderation/modlog.py:609
-#: cogs/moderation/modlog.py:726
+#: cogs/config/welcome.py:1195 cogs/moderation/modlog.py:616
+#: cogs/moderation/modlog.py:734
 msgid "Channel"
 msgstr "Κανάλι"
 
@@ -1577,6 +1592,102 @@ msgstr "Τύποι"
 #, python-brace-format
 msgid "Following ({count})"
 msgstr "Ακολουθεί ({count})"
+
+#: cogs/anilist/helpers.py:195
+msgid "Winter"
+msgstr "Χειμώνας"
+
+#: cogs/anilist/helpers.py:196
+msgid "Spring"
+msgstr "Άνοιξη"
+
+#: cogs/anilist/helpers.py:197
+msgid "Summer"
+msgstr "Καλοκαίρι"
+
+#: cogs/anilist/helpers.py:198
+msgid "Fall"
+msgstr "Φθινόπωρο"
+
+#: cogs/anilist/helpers.py:199
+msgid "Main"
+msgstr "Κύριος"
+
+#: cogs/anilist/helpers.py:200
+msgid "Supporting"
+msgstr "Δευτερεύων"
+
+#: cogs/anilist/helpers.py:201
+msgid "Background role"
+msgstr "Κομπάρσος"
+
+#: cogs/anilist/helpers.py:202
+msgid "Adaptation"
+msgstr "Διασκευή"
+
+#: cogs/anilist/helpers.py:203
+msgid "Prequel"
+msgstr "Προηγούμενη ιστορία"
+
+#: cogs/anilist/helpers.py:204
+msgid "Sequel"
+msgstr "Συνέχεια"
+
+#: cogs/anilist/helpers.py:205
+msgid "Parent story"
+msgstr "Κύρια ιστορία"
+
+#: cogs/anilist/helpers.py:206
+msgid "Side story"
+msgstr "Παράλληλη ιστορία"
+
+#: cogs/anilist/helpers.py:207
+msgid "Shared characters"
+msgstr "Κοινοί χαρακτήρες"
+
+#: cogs/anilist/helpers.py:208
+msgid "Recap"
+msgstr "Ανακεφαλαίωση"
+
+#: cogs/anilist/helpers.py:209
+msgid "Alternative"
+msgstr "Εναλλακτική εκδοχή"
+
+#: cogs/anilist/helpers.py:210
+msgid "Spin-off"
+msgstr "Spin-off"
+
+#: cogs/anilist/helpers.py:211 cogs/anilist/media_view.py:453
+msgid "Related"
+msgstr "Σχετικά"
+
+#: cogs/anilist/helpers.py:212
+msgid "Original work"
+msgstr "Πρωτότυπο έργο"
+
+#: cogs/anilist/helpers.py:213
+msgid "Compilation"
+msgstr "Συλλογή"
+
+#: cogs/anilist/helpers.py:214
+msgid "Contains"
+msgstr "Περιέχει"
+
+#: cogs/anilist/helpers.py:306
+msgid "chapters"
+msgstr "κεφάλαια"
+
+#: cogs/anilist/helpers.py:306
+msgid "chapter"
+msgstr "κεφάλαιο"
+
+#: cogs/anilist/helpers.py:307
+msgid "episodes"
+msgstr "επεισόδια"
+
+#: cogs/anilist/helpers.py:307
+msgid "episode"
+msgstr "επεισόδιο"
 
 #: cogs/anilist/hub.py:40
 msgid "Search AniList"
@@ -1656,9 +1767,25 @@ msgstr "Ανακάλυψη"
 msgid "You"
 msgstr "Εσύ"
 
+#: cogs/anilist/login.py:31
+msgid "Enter your AniList code"
+msgstr "Γράψε τον κωδικό σου AniList"
+
+#: cogs/anilist/login.py:36
+msgid "Code"
+msgstr "Κωδικός"
+
+#: cogs/anilist/login.py:37
+msgid "Paste the code AniList showed you"
+msgstr "Επικόλλησε τον κωδικό που σου έδειξε το AniList"
+
 #: cogs/anilist/login.py:76
 msgid "Something went wrong linking your account."
 msgstr "Κάτι πήγε στραβά κατά τη σύνδεση του λογαριασμού σου."
+
+#: cogs/anilist/login.py:91
+msgid "Enter code"
+msgstr "Εισαγωγή κωδικού"
 
 #: cogs/anilist/login.py:101
 msgid "Could not open the code form."
@@ -1668,6 +1795,7 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα της φόρμας κ�
 #: cogs/config/settings.py:194 cogs/config/settings.py:203
 #: cogs/config/settings.py:217 cogs/config/settings.py:225
 #: cogs/system/help.py:573 cogs/utility/info.py:36 cogs/utility/info.py:148
+#: cogs/utility/meta.py:142
 msgid "Unknown"
 msgstr "Άγνωστο"
 
@@ -1691,192 +1819,228 @@ msgstr "Δεν βρέθηκε χαρακτήρας."
 msgid "No studio found."
 msgstr "Δεν βρέθηκε στούντιο."
 
-#: cogs/anilist/media_view.py:57
+#: cogs/anilist/media_view.py:60
 msgid "That title is marked adult on AniList, so I can only show it in an age-restricted (NSFW) channel."
 msgstr "Αυτός ο τίτλος είναι σημειωμένος ως ακατάλληλος στο AniList, οπότε μπορώ να τον δείξω μόνο σε κανάλι με περιορισμό ηλικίας (NSFW)."
 
-#: cogs/anilist/media_view.py:86
+#: cogs/anilist/media_view.py:89
 msgid "Pick a title..."
 msgstr "Διάλεξε έναν τίτλο..."
 
-#: cogs/anilist/media_view.py:134
+#: cogs/anilist/media_view.py:137
 msgid "Something went wrong loading that title."
 msgstr "Κάτι πήγε στραβά κατά τη φόρτωση αυτού του τίτλου."
 
-#: cogs/anilist/media_view.py:202
+#: cogs/anilist/media_view.py:205
 msgid "Something went wrong loading that season."
 msgstr "Κάτι πήγε στραβά κατά τη φόρτωση αυτής της σεζόν."
 
-#: cogs/anilist/media_view.py:238
+#: cogs/anilist/media_view.py:211
+msgid "◀ Previous season"
+msgstr "◀ Προηγούμενη σεζόν"
+
+#: cogs/anilist/media_view.py:217
+msgid "Next season ▶"
+msgstr "Επόμενη σεζόν ▶"
+
+#: cogs/anilist/media_view.py:241
 msgid "Set status..."
 msgstr "Όρισε κατάσταση..."
 
-#: cogs/anilist/media_view.py:368
+#: cogs/anilist/media_view.py:371
 #, python-brace-format
 msgid "{popularity} in lists"
 msgstr "{popularity} σε λίστες"
 
-#: cogs/anilist/media_view.py:381
+#: cogs/anilist/media_view.py:384
 msgid "Format"
 msgstr "Μορφή"
 
-#: cogs/anilist/media_view.py:384
+#: cogs/anilist/media_view.py:387
 msgid "Episodes"
 msgstr "Επεισόδια"
 
-#: cogs/anilist/media_view.py:388
+#: cogs/anilist/media_view.py:391
 msgid "Chapters"
 msgstr "Κεφάλαια"
 
-#: cogs/anilist/media_view.py:402
+#: cogs/anilist/media_view.py:405
 msgid "Studio"
 msgstr "Στούντιο"
 
-#: cogs/anilist/media_view.py:409
+#: cogs/anilist/media_view.py:412
 msgid "Season"
 msgstr "Σεζόν"
 
-#: cogs/anilist/media_view.py:412
+#: cogs/anilist/media_view.py:415
 msgid "Year"
 msgstr "Έτος"
 
-#: cogs/anilist/media_view.py:418
+#: cogs/anilist/media_view.py:421
 #, python-brace-format
 msgid "{title} - Characters"
 msgstr "{title} - Χαρακτήρες"
 
-#: cogs/anilist/media_view.py:434
+#: cogs/anilist/media_view.py:437
 msgid "No character data."
 msgstr "Δεν υπάρχουν δεδομένα χαρακτήρων."
 
-#: cogs/anilist/media_view.py:440
+#: cogs/anilist/media_view.py:443
 #, python-brace-format
 msgid "{title} - Relations"
 msgstr "{title} - Σχέσεις"
 
-#: cogs/anilist/media_view.py:450
-msgid "Related"
-msgstr "Σχετικά"
-
-#: cogs/anilist/media_view.py:455
+#: cogs/anilist/media_view.py:458
 msgid "No relations."
 msgstr "Δεν υπάρχουν σχέσεις."
 
-#: cogs/anilist/media_view.py:460
+#: cogs/anilist/media_view.py:463
 #, python-brace-format
 msgid "{title} - Recommendations"
 msgstr "{title} - Προτάσεις"
 
-#: cogs/anilist/media_view.py:476
+#: cogs/anilist/media_view.py:479
 msgid "No recommendations."
 msgstr "Δεν υπάρχουν προτάσεις."
 
-#: cogs/anilist/media_view.py:487
+#: cogs/anilist/media_view.py:490
 msgid "🔗 Link your AniList with `/anilist login` to see your personal stats."
 msgstr "🔗 Σύνδεσε το AniList σου με `/anilist login` για να δεις τα προσωπικά σου στατιστικά."
 
-#: cogs/anilist/media_view.py:491
+#: cogs/anilist/media_view.py:494
 msgid "Not on your list yet."
 msgstr "Δεν είναι ακόμη στη λίστα σου."
 
-#: cogs/anilist/media_view.py:505
+#: cogs/anilist/media_view.py:496
 msgid "On your list ✓"
 msgstr "Στη λίστα σου ✓"
 
-#: cogs/anilist/media_view.py:509
+#: cogs/anilist/media_view.py:500
 #, python-brace-format
 msgid "Status: {status}"
 msgstr "Κατάσταση: {status}"
 
-#: cogs/anilist/media_view.py:516
+#: cogs/anilist/media_view.py:507
 #, python-brace-format
 msgid "Your score: {score}"
 msgstr "Η βαθμολογία σου: {score}"
 
-#: cogs/anilist/media_view.py:525
+#: cogs/anilist/media_view.py:516
 #, python-brace-format
 msgid "Progress: {progress}/{total} {unit}"
 msgstr "Πρόοδος: {progress}/{total} {unit}"
 
-#: cogs/anilist/media_view.py:532
+#: cogs/anilist/media_view.py:523
 #, python-brace-format
 msgid "Repeats: {repeat}"
 msgstr "Επαναλήψεις: {repeat}"
 
-#: cogs/anilist/media_view.py:536
+#: cogs/anilist/media_view.py:527
 #, python-brace-format
 msgid "Started: {started}"
 msgstr "Ξεκίνησε: {started}"
 
-#: cogs/anilist/media_view.py:539
+#: cogs/anilist/media_view.py:530
 #, python-brace-format
 msgid "Completed: {completed}"
 msgstr "Ολοκληρώθηκε: {completed}"
 
-#: cogs/anilist/media_view.py:548
+#: cogs/anilist/media_view.py:539
 #, python-brace-format
 msgid "{title} - Stats"
 msgstr "{title} - Στατιστικά"
 
-#: cogs/anilist/media_view.py:574
+#: cogs/anilist/media_view.py:565
 msgid "No stats available."
 msgstr "Δεν υπάρχουν διαθέσιμα στατιστικά."
 
-#: cogs/anilist/media_view.py:576 cogs/anilist/media_view.py:683
+#: cogs/anilist/media_view.py:567 cogs/anilist/media_view.py:674
 msgid "👤 Your stats"
 msgstr "👤 Τα στατιστικά σου"
 
-#: cogs/anilist/media_view.py:581
+#: cogs/anilist/media_view.py:572
 msgid "Mean score"
 msgstr "Μέση βαθμολογία"
 
-#: cogs/anilist/media_view.py:584
+#: cogs/anilist/media_view.py:575
 msgid "Average score"
 msgstr "Μέσος όρος βαθμολογίας"
 
-#: cogs/anilist/media_view.py:588
+#: cogs/anilist/media_view.py:579
 msgid "Popularity"
 msgstr "Δημοτικότητα"
 
-#: cogs/anilist/media_view.py:589
+#: cogs/anilist/media_view.py:580
 #, python-brace-format
 msgid "{popularity} followers"
 msgstr "{popularity} ακόλουθοι"
 
-#: cogs/anilist/media_view.py:596
+#: cogs/anilist/media_view.py:587
 msgid "Favourites"
 msgstr "Αγαπημένα"
 
-#: cogs/anilist/media_view.py:614
+#: cogs/anilist/media_view.py:605
 msgid "Score distribution"
 msgstr "Κατανομή βαθμολογίας"
 
-#: cogs/anilist/media_view.py:644 cogs/anilist/media_view.py:652
+#: cogs/anilist/media_view.py:635 cogs/anilist/media_view.py:643
 #, python-brace-format
 msgid "{label}: {amount}"
 msgstr "{label}: {amount}"
 
-#: cogs/anilist/media_view.py:658
+#: cogs/anilist/media_view.py:649
 msgid "Status distribution"
 msgstr "Κατανομή κατάστασης"
 
-#: cogs/anilist/media_view.py:678
+#: cogs/anilist/media_view.py:669
 msgid "Rankings"
 msgstr "Κατατάξεις"
 
-#: cogs/anilist/media_view.py:692 cogs/anilist/media_view.py:736
+#: cogs/anilist/media_view.py:683 cogs/anilist/media_view.py:727
 msgid "Could not render that section."
 msgstr "Δεν ήταν δυνατή η εμφάνιση αυτής της ενότητας."
 
-#: cogs/anilist/media_view.py:757
+#: cogs/anilist/media_view.py:688 cogs/system/botstats.py:1177
+msgid "Overview"
+msgstr "Επισκόπηση"
+
+#: cogs/anilist/media_view.py:692
+msgid "Characters"
+msgstr "Χαρακτήρες"
+
+#: cogs/anilist/media_view.py:696
+msgid "Relations"
+msgstr "Σχέσεις"
+
+#: cogs/anilist/media_view.py:701
+msgid "Recommendations"
+msgstr "Προτάσεις"
+
+#: cogs/anilist/media_view.py:706
+msgid "📊 Stats"
+msgstr "📊 Στατιστικά"
+
+#: cogs/anilist/media_view.py:732
+msgid "◀ Back"
+msgstr "◀ Πίσω"
+
+#: cogs/anilist/media_view.py:748
 msgid "Could not go back."
 msgstr "Δεν ήταν δυνατή η επιστροφή."
 
-#: cogs/anilist/media_view.py:812
+#: cogs/anilist/media_view.py:762
+msgid "✅ Complete"
+msgstr "✅ Ολοκλήρωση"
+
+#: cogs/anilist/media_view.py:780
+msgid "✏️ Edit"
+msgstr "✏️ Επεξεργασία"
+
+#: cogs/anilist/media_view.py:803
 msgid "Could not open the edit form."
 msgstr "Δεν ήταν δυνατό το άνοιγμα της φόρμας επεξεργασίας."
 
-#: cogs/anilist/media_view.py:844
+#: cogs/anilist/media_view.py:835
 msgid "Something went wrong updating progress."
 msgstr "Κάτι πήγε στραβά κατά την ενημέρωση της προόδου."
 
@@ -2028,22 +2192,22 @@ msgstr "Το watch-along σταμάτησε. Το νήμα μένει όπως �
 msgid "No watch-along yet. Use `/anilist watchalong start`."
 msgstr "Δεν υπάρχει ακόμη watch-along. Χρησιμοποίησε το `/anilist watchalong start`."
 
-#: cogs/community/afk.py:84
+#: cogs/community/afk.py:85
 #, python-brace-format
 msgid "That AFK message is too long - keep it to {limit} characters or fewer."
 msgstr "Αυτό το μήνυμα AFK είναι πολύ μεγάλο - έως {limit} χαρακτήρες."
 
-#: cogs/community/afk.py:105
+#: cogs/community/afk.py:106
 #, python-brace-format
 msgid "{user} you are now AFK: {message}"
 msgstr "{user} είσαι πλέον AFK: {message}"
 
-#: cogs/community/afk.py:135
+#: cogs/community/afk.py:136
 #, python-brace-format
 msgid "Welcome back {user}, you were AFK for {duration}."
 msgstr "Καλώς ήρθες ξανά {user}, ήσουν AFK για {duration}."
 
-#: cogs/community/afk.py:188
+#: cogs/community/afk.py:191
 #, python-brace-format
 msgid "{name} is AFK: {message} ({duration})"
 msgstr "Ο/Η {name} είναι AFK: {message} ({duration})"
@@ -2088,6 +2252,18 @@ msgstr "Ξεφυλλίζεις πολύ γρήγορα - δώσε μου μια 
 msgid "Something went wrong loading that history."
 msgstr "Κάτι πήγε στραβά κατά τη φόρτωση αυτού του ιστορικού."
 
+#: cogs/community/avatarhistory.py:147
+msgid "Global"
+msgstr "Γενικό"
+
+#: cogs/community/avatarhistory.py:151 cogs/community/profile/views.py:731
+msgid "Server"
+msgstr "Διακομιστής"
+
+#: cogs/community/avatarhistory.py:155
+msgid "Banner"
+msgstr "Banner"
+
 #: cogs/community/avatarhistory.py:404
 #, python-brace-format
 msgid "No {kind} history recorded yet."
@@ -2098,40 +2274,52 @@ msgstr "Δεν έχει καταγραφεί ακόμη ιστορικό {kind}.
 msgid "Showing `{count}` of up to `{limit}` changes"
 msgstr "Εμφανίζονται `{count}` από έως `{limit}` αλλαγές"
 
-#: cogs/community/language.py:82
+#: cogs/community/language.py:73
+msgid "Automatic"
+msgstr "Αυτόματα"
+
+#: cogs/community/language.py:75
+msgid "The server's language, or your Discord one."
+msgstr "Η γλώσσα του διακομιστή ή του Discord σου."
+
+#: cogs/community/language.py:79
+msgid "Choose your language..."
+msgstr "Διάλεξε τη γλώσσα σου..."
+
+#: cogs/community/language.py:94
 #, python-brace-format
 msgid "Your language is now **{lang}**."
 msgstr "Η γλώσσα σου είναι πλέον **{lang}**."
 
-#: cogs/community/language.py:92
+#: cogs/community/language.py:104
 msgid "Sorry, I couldn't change your language."
 msgstr "Συγγνώμη, δεν μπόρεσα να αλλάξω τη γλώσσα σου."
 
-#: cogs/community/language.py:120
+#: cogs/community/language.py:132
 msgid "Pick your language:"
 msgstr "Διάλεξε τη γλώσσα σου:"
 
-#: cogs/community/language.py:138 cogs/config/announcements.py:226
+#: cogs/community/language.py:150 cogs/config/announcements.py:226
 #, python-brace-format
 msgid "I don't know the time zone `{tz}`. Use a name like `Europe/Paris` or `UTC`."
 msgstr "Δεν γνωρίζω τη ζώνη ώρας `{tz}`. Χρησιμοποίησε ένα όνομα όπως `Europe/Paris` ή `UTC`."
 
-#: cogs/community/language.py:153
+#: cogs/community/language.py:165
 #, python-brace-format
 msgid "Your time zone: **{zone}**. It is {time} there."
 msgstr "Η ζώνη ώρας σου: **{zone}**. Η ώρα εκεί είναι {time}."
 
-#: cogs/community/language.py:156
+#: cogs/community/language.py:168
 #, python-brace-format
 msgid "Your time zone follows your language: **{zone}**. It is {time} there. If that is wrong, pick yours with `/language timezone`."
 msgstr "Η ζώνη ώρας σου ακολουθεί τη γλώσσα σου: **{zone}**. Η ώρα εκεί είναι {time}. Αν δεν είναι σωστή, διάλεξε τη δική σου με `/language timezone`."
 
-#: cogs/community/language.py:182
+#: cogs/community/language.py:194
 #, python-brace-format
 msgid "Unknown language. Available: {options}"
 msgstr "Άγνωστη γλώσσα. Διαθέσιμες: {options}"
 
-#: cogs/community/language.py:186
+#: cogs/community/language.py:198
 #, python-brace-format
 msgid "Server default language set to **{lang}**."
 msgstr "Η προεπιλεγμένη γλώσσα του διακομιστή ορίστηκε σε **{lang}**."
@@ -2218,7 +2406,7 @@ msgstr "π.χ. 10m, αύριο στις 18:00, ή μια ετικέτα <t:...>"
 #: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:404
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:226
 #: cogs/config/reactionroles.py:344 cogs/config/twitch.py:36
-#: cogs/config/twitch.py:458 cogs/config/welcome.py:1194
+#: cogs/config/twitch.py:458 cogs/config/welcome.py:1197
 #: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "Μήνυμα"
@@ -2239,12 +2427,12 @@ msgstr "hourly, daily, weekly, ή π.χ. 2d - κενό για μία φορά"
 msgid "I couldn't understand that time. Try something like `10m`, `tomorrow at 6pm`, or `in 3 days`."
 msgstr "Δεν κατάλαβα αυτόν τον χρόνο. Δοκίμασε κάτι σαν `10m`, `αύριο στις 18:00` ή `σε 3 μέρες`."
 
-#: cogs/community/reminders.py:465 cogs/community/reminders.py:2036
+#: cogs/community/reminders.py:465 cogs/community/reminders.py:2051
 #: cogs/config/announcements.py:251 tools/time.py:291
 msgid "That time is in the past. Give me a moment in the future."
 msgstr "Αυτός ο χρόνος είναι στο παρελθόν. Δώσε μου μια στιγμή στο μέλλον."
 
-#: cogs/community/reminders.py:481 cogs/community/reminders.py:2076
+#: cogs/community/reminders.py:481 cogs/community/reminders.py:2091
 #, python-brace-format
 msgid "You already have {count} reminders pending - wait for some to fire before adding more."
 msgstr "Έχεις ήδη {count} εκκρεμείς υπενθυμίσεις - περίμενε να ενεργοποιηθούν κάποιες πριν προσθέσεις κι άλλες."
@@ -2325,16 +2513,16 @@ msgstr[1] "Ήμουν εκτός σύνδεσης, οπότε χάθηκαν {co
 msgid "Repeats {interval} - next {when}"
 msgstr "Επαναλαμβάνεται {interval} - επόμενη {when}"
 
-#: cogs/community/reminders.py:1915
+#: cogs/community/reminders.py:1929
 #, python-brace-format
 msgid "<@{author_id}>, {when}: {message}"
 msgstr "<@{author_id}>, {when}: {message}"
 
-#: cogs/community/reminders.py:2021
+#: cogs/community/reminders.py:2036
 msgid "Tap the button below to set a reminder."
 msgstr "Πάτησε το κουμπί παρακάτω για να ορίσεις μια υπενθύμιση."
 
-#: cogs/community/reminders.py:2060
+#: cogs/community/reminders.py:2075
 #, python-brace-format
 msgid "That reminder is too long - keep it to {limit} characters or fewer."
 msgstr "Αυτή η υπενθύμιση είναι πολύ μεγάλη - έως {limit} χαρακτήρες."
@@ -2407,7 +2595,7 @@ msgstr "Η μετάφραση στην οποία συνδέονται τα DM �
 msgid "Pick a chapter language..."
 msgstr "Επιλέξτε γλώσσα κεφαλαίου..."
 
-#: cogs/community/usersettings.py:245
+#: cogs/community/usersettings.py:245 cogs/community/usersettings.py:248
 msgid "Delete my profile"
 msgstr "Διαγραφή του προφίλ μου"
 
@@ -2463,7 +2651,7 @@ msgstr "Κάτι πήγε στραβά κατά τη διαγραφή του π�
 msgid "Profile deletion cancelled."
 msgstr "Η διαγραφή του προφίλ ακυρώθηκε."
 
-#: cogs/community/usersettings.py:360
+#: cogs/community/usersettings.py:360 cogs/community/usersettings.py:364
 msgid "Delete my avatar history"
 msgstr "Διάγραψε το ιστορικό avatar μου"
 
@@ -2800,12 +2988,12 @@ msgstr "Τα μέλη μοιράζονται τα γενέθλιά τους με
 
 #: cogs/community/birthdays/panel.py:173
 #: cogs/community/suggestions/panel.py:198 cogs/config/announcements.py:333
-#: cogs/config/buttonroles.py:550 cogs/config/event_reminders.py:265
+#: cogs/config/buttonroles.py:549 cogs/config/event_reminders.py:265
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:252
 #: cogs/config/rolemenus.py:679 cogs/config/tickets/panel.py:163
 #: cogs/config/twitch.py:420 cogs/config/verification.py:118
 #: cogs/config/welcome.py:680 cogs/config/welcome.py:818
-#: cogs/config/welcome.py:868 cogs/moderation/modlog.py:275
+#: cogs/config/welcome.py:868 cogs/moderation/modlog.py:280
 msgid "*Not set.*"
 msgstr "*Δεν έχει οριστεί.*"
 
@@ -2875,7 +3063,7 @@ msgstr "Επιβεβαίωση πλήρους μηδενισμού"
 
 #: cogs/community/leveling/level_admin.py:120
 msgid "Type the server name to confirm"
-msgstr "Πληκτρολόγησε το όνομα του διακομιστή για επιβεβαίωση"
+msgstr "Όνομα διακομιστή για επιβεβαίωση"
 
 #: cogs/community/leveling/level_admin.py:133
 msgid "That doesn't match the server name - nothing was reset."
@@ -2934,7 +3122,7 @@ msgid "Level down"
 msgstr "Πτώση επιπέδου"
 
 #: cogs/community/leveling/level_admin.py:294
-#: cogs/community/leveling/leveling.py:1839 cogs/utility/searchweb.py:292
+#: cogs/community/leveling/leveling.py:1840 cogs/utility/searchweb.py:292
 msgid "Level"
 msgstr "Επίπεδο"
 
@@ -3668,68 +3856,68 @@ msgstr[1] "{count} μέλη"
 msgid "-# Page {page}/{pages} - {members}"
 msgstr "-# Σελίδα {page}/{pages} - {members}"
 
-#: cogs/community/leveling/leveling.py:1401
+#: cogs/community/leveling/leveling.py:1402
 #, python-brace-format
 msgid "{base} ... and earned {roles}"
 msgstr "{base} ... και κέρδισε {roles}"
 
-#: cogs/community/leveling/leveling.py:1409
+#: cogs/community/leveling/leveling.py:1410
 #, python-brace-format
 msgid "{user} reached level **{level}**! ... and earned {roles}"
 msgstr "Ο/Η {user} έφτασε στο επίπεδο **{level}**! ... και κέρδισε {roles}"
 
-#: cogs/community/leveling/leveling.py:1416
+#: cogs/community/leveling/leveling.py:1417
 #, python-brace-format
 msgid "{user} reached level **{level}**!"
 msgstr "Ο/Η {user} έφτασε στο επίπεδο **{level}**!"
 
-#: cogs/community/leveling/leveling.py:1834
+#: cogs/community/leveling/leveling.py:1835
 #, python-brace-format
 msgid "Rank | {name}"
 msgstr "Κατάταξη | {name}"
 
-#: cogs/community/leveling/leveling.py:1838 cogs/utility/searchweb.py:289
+#: cogs/community/leveling/leveling.py:1839 cogs/utility/searchweb.py:289
 msgid "Rank"
 msgstr "Κατάταξη"
 
-#: cogs/community/leveling/leveling.py:1840
+#: cogs/community/leveling/leveling.py:1841
 msgid "XP"
 msgstr "XP"
 
-#: cogs/community/leveling/leveling.py:1842
+#: cogs/community/leveling/leveling.py:1843
 msgid "XP for next level"
 msgstr "XP για το επόμενο επίπεδο"
 
-#: cogs/community/leveling/leveling.py:1870
+#: cogs/community/leveling/leveling.py:1871
 #, python-brace-format
 msgid "Leaderboard | {guild}"
 msgstr "Πίνακας κατάταξης | {guild}"
 
-#: cogs/community/leveling/leveling.py:1875
+#: cogs/community/leveling/leveling.py:1876
 msgid "No one has earned any XP yet!"
 msgstr "Κανείς δεν έχει κερδίσει XP ακόμη!"
 
-#: cogs/community/leveling/leveling.py:1889
-#: cogs/community/leveling/leveling.py:1944
+#: cogs/community/leveling/leveling.py:1890
+#: cogs/community/leveling/leveling.py:1945
 #, python-brace-format
 msgid "User {uid}"
 msgstr "Χρήστης {uid}"
 
-#: cogs/community/leveling/leveling.py:1923
+#: cogs/community/leveling/leveling.py:1924
 #, python-brace-format
 msgid "Weekly leaderboard | {guild}"
 msgstr "Εβδομαδιαία κατάταξη | {guild}"
 
-#: cogs/community/leveling/leveling.py:1924
+#: cogs/community/leveling/leveling.py:1925
 msgid "No one has earned any XP this week yet!"
 msgstr "Κανείς δεν έχει κερδίσει XP αυτή την εβδομάδα ακόμα!"
 
-#: cogs/community/leveling/leveling.py:1926
+#: cogs/community/leveling/leveling.py:1927
 #, python-brace-format
 msgid "Monthly leaderboard | {guild}"
 msgstr "Μηνιαία κατάταξη | {guild}"
 
-#: cogs/community/leveling/leveling.py:1929
+#: cogs/community/leveling/leveling.py:1930
 msgid "No one has earned any XP this month yet!"
 msgstr "Κανείς δεν έχει κερδίσει XP αυτόν τον μήνα ακόμα!"
 
@@ -3911,7 +4099,7 @@ msgstr "Κάτι πήγε στραβά κατά την ενημέρωση του
 msgid "Set a fixed announce channel first with `/levelconfig announce mode` before turning the season announce on."
 msgstr "Ορίστε πρώτα ένα σταθερό κανάλι ανακοινώσεων με `/levelconfig announce mode` πριν ενεργοποιήσετε την ανακοίνωση σεζόν."
 
-#: cogs/community/profile/cog.py:246
+#: cogs/community/profile/cog.py:246 cogs/community/profile/cog.py:249
 msgid "Clear my profile"
 msgstr "Διαγραφή του προφίλ μου"
 
@@ -4133,6 +4321,10 @@ msgstr "Διάλεξε ένα πεδίο και πληκτρολόγησε μι�
 msgid "Unknown field."
 msgstr "Άγνωστο πεδίο."
 
+#: cogs/community/profile/views.py:169
+msgid "Edit a field"
+msgstr "Επεξεργασία πεδίου"
+
 #: cogs/community/profile/views.py:426
 msgid "Supporter"
 msgstr "Υποστηρικτής"
@@ -4148,10 +4340,6 @@ msgstr "Αυτό το προφίλ είναι πολύ μεγάλο για να 
 #: cogs/community/profile/views.py:730 cogs/config/rooms_config.py:237
 msgid "Public"
 msgstr "Δημόσιο"
-
-#: cogs/community/profile/views.py:731
-msgid "Server"
-msgstr "Διακομιστής"
 
 #: cogs/community/profile/views.py:732 cogs/config/rooms_config.py:234
 msgid "Private"
@@ -4834,8 +5022,9 @@ msgstr "Ανοιχτή"
 msgid "Votes"
 msgstr "Ψήφοι"
 
-#: cogs/community/suggestions/render.py:59 cogs/moderation/moderation.py:579
-#: cogs/moderation/moderation.py:818 cogs/moderation/moderation.py:902
+#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:309
+#: cogs/moderation/moderation.py:585 cogs/moderation/moderation.py:827
+#: cogs/moderation/moderation.py:913 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "Λόγος"
 
@@ -4861,13 +5050,25 @@ msgid "New suggestion"
 msgstr "Νέα πρόταση"
 
 #: cogs/community/suggestions/views.py:178 cogs/config/rolemenus.py:314
-#: tools/embed_creator.py:439
+#: tools/embed_creator.py:82 tools/embed_creator.py:439
 msgid "Title"
 msgstr "Τίτλος"
 
 #: cogs/community/suggestions/views.py:181
 msgid "Details"
 msgstr "Λεπτομέρειες"
+
+#: cogs/config/announcements.py:36 cogs/config/customcommands.py:43
+msgid "The server name"
+msgstr "Το όνομα του διακομιστή"
+
+#: cogs/config/announcements.py:37 cogs/config/customcommands.py:44
+msgid "The current member count"
+msgstr "Ο τρέχων αριθμός μελών"
+
+#: cogs/config/announcements.py:38
+msgid "A mention of the target channel"
+msgstr "Αναφορά του καναλιού προορισμού"
 
 #: cogs/config/announcements.py:91
 msgid "Target channel..."
@@ -4877,9 +5078,9 @@ msgstr "Κανάλι προορισμού..."
 msgid "Ping a role (optional)..."
 msgstr "Ping σε έναν ρόλο (προαιρετικό)..."
 
-#: cogs/config/announcements.py:145 cogs/config/event_reminders.py:212
-#: cogs/config/milestones.py:209 cogs/config/twitch.py:303
-#: cogs/config/welcome.py:399
+#: cogs/config/announcements.py:145 cogs/config/buttonroles.py:406
+#: cogs/config/event_reminders.py:212 cogs/config/milestones.py:209
+#: cogs/config/twitch.py:303 cogs/config/welcome.py:399
 msgid "Preview"
 msgstr "Προεπισκόπηση"
 
@@ -4949,11 +5150,6 @@ msgstr "Προγραμματισμός"
 msgid "Edit the announcement embed..."
 msgstr "Επεξεργασία του embed της ανακοίνωσης..."
 
-#: cogs/config/announcements.py:298 cogs/config/customcommands.py:340
-#: cogs/config/twitch.py:278
-msgid "Placeholders"
-msgstr "Placeholders"
-
 #: cogs/config/announcements.py:322
 msgid "Announcement builder"
 msgstr "Δημιουργός ανακοινώσεων"
@@ -4973,7 +5169,7 @@ msgstr "Ping"
 msgid "None"
 msgstr "Κανένα"
 
-#: cogs/config/announcements.py:342 cogs/config/buttonroles.py:543
+#: cogs/config/announcements.py:342 cogs/config/buttonroles.py:542
 #: cogs/config/goodbye.py:72 cogs/config/twitch.py:428
 #: cogs/config/twitch.py:471 cogs/config/welcome.py:122
 #: cogs/config/welcome.py:724 cogs/config/welcome.py:862
@@ -4989,7 +5185,7 @@ msgstr "Μόνο εσύ μπορείς να το χρησιμοποιήσεις 
 msgid "Pick a target channel first."
 msgstr "Διάλεξε πρώτα ένα κανάλι προορισμού."
 
-#: cogs/config/announcements.py:380 cogs/config/buttonroles.py:675
+#: cogs/config/announcements.py:380 cogs/config/buttonroles.py:674
 #: cogs/config/rolemenus.py:751 cogs/config/verification.py:197
 #, python-brace-format
 msgid "I can't send messages in {channel}."
@@ -5010,7 +5206,7 @@ msgid "Announcement sent to {channel}."
 msgstr "Η ανακοίνωση στάλθηκε στο {channel}."
 
 #: cogs/config/announcements.py:444 cogs/config/announcements.py:714
-#: cogs/moderation/moderation.py:703
+#: cogs/moderation/moderation.py:711
 msgid "Scheduling is unavailable right now."
 msgstr "Ο προγραμματισμός δεν είναι διαθέσιμος αυτή τη στιγμή."
 
@@ -5161,7 +5357,7 @@ msgstr "Στυλ"
 msgid "A panel can have at most {max} buttons."
 msgstr "Ένα πάνελ μπορεί να έχει το πολύ {max} κουμπιά."
 
-#: cogs/config/buttonroles.py:287 cogs/config/buttonroles.py:612
+#: cogs/config/buttonroles.py:287 cogs/config/buttonroles.py:611
 #, python-brace-format
 msgid "{role} already has a button on this panel."
 msgstr "Ο ρόλος {role} έχει ήδη κουμπί σε αυτό το πάνελ."
@@ -5174,151 +5370,159 @@ msgstr "Επισύναψη σε μήνυμα"
 msgid "Message ID or link"
 msgstr "ID μηνύματος ή σύνδεσμος"
 
-#: cogs/config/buttonroles.py:394 cogs/config/buttonroles.py:709
+#: cogs/config/buttonroles.py:374
+msgid "Post panel"
+msgstr "Δημοσίευση πίνακα"
+
+#: cogs/config/buttonroles.py:387
+msgid "Attach to message"
+msgstr "Προσθήκη σε μήνυμα"
+
+#: cogs/config/buttonroles.py:393 cogs/config/buttonroles.py:708
 msgid "Add at least one assignable role button before attaching."
 msgstr "Πρόσθεσε τουλάχιστον ένα κουμπί ρόλου που μπορεί να ανατεθεί πριν την επισύναψη."
 
-#: cogs/config/buttonroles.py:509
+#: cogs/config/buttonroles.py:508
 msgid "Button role builder"
 msgstr "Δημιουργός ρόλων κουμπιών"
 
-#: cogs/config/buttonroles.py:511
+#: cogs/config/buttonroles.py:510
 msgid "Design the panel below. Edit the embed, add role buttons, then **Post panel** to a channel or **Attach to message** to drop the buttons onto a message I already sent. Every change is kept until you post."
 msgstr "Σχεδίασε το πάνελ παρακάτω. Επεξεργάσου το embed, πρόσθεσε κουμπιά ρόλων και μετά κάνε **Post panel** σε ένα κανάλι ή **Attach to message** για να προσθέσεις τα κουμπιά σε ένα μήνυμα που έχω ήδη στείλει. Κάθε αλλαγή διατηρείται μέχρι να δημοσιεύσεις."
 
-#: cogs/config/buttonroles.py:531
+#: cogs/config/buttonroles.py:530
 msgid "*No buttons yet. Pick a role below to add one.*"
 msgstr "*Κανένα κουμπί ακόμη. Διάλεξε έναν ρόλο παρακάτω για να προσθέσεις ένα.*"
 
-#: cogs/config/buttonroles.py:535
+#: cogs/config/buttonroles.py:534
 #, python-brace-format
 msgid "Buttons ({count})"
 msgstr "Κουμπιά ({count})"
 
-#: cogs/config/buttonroles.py:553
+#: cogs/config/buttonroles.py:552
 msgid "Post target"
 msgstr "Προορισμός δημοσίευσης"
 
-#: cogs/config/buttonroles.py:581
+#: cogs/config/buttonroles.py:580
 msgid "Self-assignable roles"
 msgstr "Ρόλοι αυτοανάθεσης"
 
-#: cogs/config/buttonroles.py:584
+#: cogs/config/buttonroles.py:583
 msgid "Click a button below to give yourself a role, or click it again to remove it:"
 msgstr "Κάνε κλικ σε ένα κουμπί παρακάτω για να δώσεις στον εαυτό σου έναν ρόλο, ή κάνε ξανά κλικ για να τον αφαιρέσεις:"
 
-#: cogs/config/buttonroles.py:637
+#: cogs/config/buttonroles.py:636
 msgid "Cancelled"
 msgstr "Ακυρώθηκε"
 
-#: cogs/config/buttonroles.py:637
+#: cogs/config/buttonroles.py:636
 msgid "Panel building was cancelled."
 msgstr "Η δημιουργία του πάνελ ακυρώθηκε."
 
-#: cogs/config/buttonroles.py:647
+#: cogs/config/buttonroles.py:646
 msgid "Add at least one role button before posting."
 msgstr "Πρόσθεσε τουλάχιστον ένα κουμπί ρόλου πριν τη δημοσίευση."
 
-#: cogs/config/buttonroles.py:653
+#: cogs/config/buttonroles.py:652
 msgid "None of those roles can be assigned by me - they're either managed by an integration or above my highest role."
 msgstr "Κανένας από αυτούς τους ρόλους δεν μπορεί να ανατεθεί από εμένα - είτε τους διαχειρίζεται μια ενσωμάτωση είτε είναι πάνω από τον υψηλότερο ρόλο μου."
 
-#: cogs/config/buttonroles.py:664
+#: cogs/config/buttonroles.py:663
 msgid "Pick a valid text channel to post the panel in."
 msgstr "Διάλεξε ένα έγκυρο κανάλι κειμένου για τη δημοσίευση του πάνελ."
 
-#: cogs/config/buttonroles.py:684
+#: cogs/config/buttonroles.py:683
 msgid "Something went wrong posting the panel."
 msgstr "Κάτι πήγε στραβά κατά τη δημοσίευση του πάνελ."
 
-#: cogs/config/buttonroles.py:691
+#: cogs/config/buttonroles.py:690
 #, python-brace-format
 msgid "Your button-role panel is live in {channel}."
 msgstr "Το πάνελ ρόλων-κουμπιών σου είναι ενεργό στο {channel}."
 
-#: cogs/config/buttonroles.py:697 cogs/config/youtube.py:477
-#: cogs/moderation/moderation.py:901
+#: cogs/config/buttonroles.py:696 cogs/config/youtube.py:477
+#: cogs/moderation/moderation.py:911
 msgid "Skipped"
 msgstr "Παραλείφθηκε"
 
-#: cogs/config/buttonroles.py:699
+#: cogs/config/buttonroles.py:698
 #, python-brace-format
 msgid "{count} role(s) I can't assign were left off."
 msgstr "{count} ρόλος/ρόλοι που δεν μπορώ να αναθέσω παραλείφθηκαν."
 
-#: cogs/config/buttonroles.py:703
+#: cogs/config/buttonroles.py:702
 msgid "Panel posted"
 msgstr "Το πάνελ δημοσιεύτηκε"
 
-#: cogs/config/buttonroles.py:717 cogs/config/reactionroles.py:92
+#: cogs/config/buttonroles.py:716 cogs/config/reactionroles.py:92
 msgid "That doesn't look like a message ID or a Discord message link."
 msgstr "Αυτό δεν μοιάζει με ID μηνύματος ή σύνδεσμο μηνύματος Discord."
 
-#: cogs/config/buttonroles.py:724 cogs/config/reactionroles.py:99
+#: cogs/config/buttonroles.py:723 cogs/config/reactionroles.py:99
 msgid "That message link points to a different server."
 msgstr "Αυτός ο σύνδεσμος μηνύματος δείχνει σε άλλον διακομιστή."
 
-#: cogs/config/buttonroles.py:732 cogs/config/reactionroles.py:107
+#: cogs/config/buttonroles.py:731 cogs/config/reactionroles.py:107
 msgid "I can't find that channel in this server."
 msgstr "Δεν μπορώ να βρω αυτό το κανάλι σε αυτόν τον διακομιστή."
 
-#: cogs/config/buttonroles.py:740
+#: cogs/config/buttonroles.py:739
 msgid "I couldn't find a message with that ID in that channel."
 msgstr "Δεν μπόρεσα να βρω μήνυμα με αυτό το ID σε εκείνο το κανάλι."
 
-#: cogs/config/buttonroles.py:746
+#: cogs/config/buttonroles.py:745
 #, python-brace-format
 msgid "I can't read messages in {channel}."
 msgstr "Δεν μπορώ να διαβάσω μηνύματα στο {channel}."
 
-#: cogs/config/buttonroles.py:755
+#: cogs/config/buttonroles.py:754
 msgid "Something went wrong fetching that message."
 msgstr "Κάτι πήγε στραβά κατά την ανάκτηση αυτού του μηνύματος."
 
-#: cogs/config/buttonroles.py:763
+#: cogs/config/buttonroles.py:762
 msgid "I can only add role buttons to a message I posted myself - Discord won't let a bot edit buttons onto someone else's message. Use **Post panel** to publish a fresh panel instead (I'll happily recreate the same embed and buttons there)."
 msgstr "Μπορώ να προσθέσω κουμπιά ρόλων μόνο σε μήνυμα που έστειλα ο ίδιος - το Discord δεν επιτρέπει σε ένα bot να επεξεργαστεί κουμπιά στο μήνυμα κάποιου άλλου. Χρησιμοποίησε **Post panel** για να δημοσιεύσεις ένα νέο πάνελ (θα αναδημιουργήσω ευχαρίστως το ίδιο embed και τα κουμπιά εκεί)."
 
-#: cogs/config/buttonroles.py:783
+#: cogs/config/buttonroles.py:782
 msgid "I'm not allowed to edit that message."
 msgstr "Δεν μου επιτρέπεται να επεξεργαστώ αυτό το μήνυμα."
 
-#: cogs/config/buttonroles.py:789
+#: cogs/config/buttonroles.py:788
 msgid "Something went wrong attaching the buttons."
 msgstr "Κάτι πήγε στραβά κατά την επισύναψη των κουμπιών."
 
-#: cogs/config/buttonroles.py:796
+#: cogs/config/buttonroles.py:795
 #, python-brace-format
 msgid "Added the role button(s) to [that message]({link}) in {channel}."
 msgstr "Προστέθηκαν τα κουμπιά ρόλου σε [εκείνο το μήνυμα]({link}) στο {channel}."
 
-#: cogs/config/buttonroles.py:798
+#: cogs/config/buttonroles.py:797
 msgid "Buttons attached"
 msgstr "Τα κουμπιά επισυνάφθηκαν"
 
-#: cogs/config/buttonroles.py:959 cogs/config/buttonroles.py:981
+#: cogs/config/buttonroles.py:958 cogs/config/buttonroles.py:980
 #: tools/botstats_features.py:84
 msgid "Button roles"
 msgstr "Ρόλοι κουμπιών"
 
-#: cogs/config/buttonroles.py:961
+#: cogs/config/buttonroles.py:960
 msgid "No button-role panels have been set up for this guild."
 msgstr "Δεν έχουν ρυθμιστεί πάνελ ρόλων-κουμπιών για αυτόν τον διακομιστή."
 
-#: cogs/config/buttonroles.py:994 cogs/config/reactionroles.py:280
+#: cogs/config/buttonroles.py:993 cogs/config/reactionroles.py:280
 #: cogs/config/reactionroles.py:320
 msgid "That doesn't look like a valid message ID."
 msgstr "Αυτό δεν μοιάζει με έγκυρο ID μηνύματος."
 
-#: cogs/config/buttonroles.py:1005
+#: cogs/config/buttonroles.py:1004
 msgid "No button-role panel found with that message ID."
 msgstr "Δεν βρέθηκε πάνελ ρόλων-κουμπιών με αυτό το ID μηνύματος."
 
-#: cogs/config/buttonroles.py:1019
+#: cogs/config/buttonroles.py:1018
 msgid "Button-role panel deleted"
 msgstr "Το πάνελ ρόλων-κουμπιών διαγράφηκε"
 
-#: cogs/config/buttonroles.py:1021
+#: cogs/config/buttonroles.py:1020
 #, python-brace-format
 msgid "Removed `{count}` role button(s) for message `{mid}`."
 msgstr "Αφαιρέθηκαν `{count}` κουμπιά ρόλου για το μήνυμα `{mid}`."
@@ -5441,7 +5645,7 @@ msgstr "Αυτό το αρχείο δεν είναι εξαγωγή ρυθμίσ
 msgid "Configuration import and templates are a Yasuho+ feature."
 msgstr "Η εισαγωγή ρυθμίσεων και τα πρότυπα είναι λειτουργία του Yasuho+."
 
-#: cogs/config/config_transfer.py:927
+#: cogs/config/config_transfer.py:927 cogs/config/config_transfer.py:936
 msgid "Apply"
 msgstr "Εφαρμογή"
 
@@ -5536,6 +5740,10 @@ msgstr "1m"
 #: cogs/config/customcommands.py:38
 msgid "5m"
 msgstr "5m"
+
+#: cogs/config/customcommands.py:42
+msgid "A mention of whoever ran the command"
+msgstr "Αναφορά όποιου έτρεξε την εντολή"
 
 #: cogs/config/customcommands.py:50
 msgid "The command name can't be empty."
@@ -5976,6 +6184,10 @@ msgstr "Δώσε μου ένα emoji για την αντίδραση."
 msgid "That message already has a reaction role in another server."
 msgstr "Αυτο το μηνυμα εχει ηδη role-reaction σε αλλον διακομιστη."
 
+#: cogs/config/reactionroles.py:140
+msgid "Open builder"
+msgstr "Άνοιγμα επεξεργαστή"
+
 #: cogs/config/reactionroles.py:223
 msgid "Reaction role added"
 msgstr "Προστέθηκε ρόλος αντίδρασης"
@@ -6030,6 +6242,14 @@ msgstr "7 ημέρες"
 msgid "Permanent"
 msgstr "Μόνιμο"
 
+#: cogs/config/rolemenus.py:142
+msgid "Pick your roles..."
+msgstr "Διάλεξε τους ρόλους σου..."
+
+#: cogs/config/rolemenus.py:146
+msgid "(no roles)"
+msgstr "(κανένας ρόλος)"
+
 #: cogs/config/rolemenus.py:156
 msgid "Roles can only be set inside a server."
 msgstr "Οι ρόλοι μπορούν να οριστούν μόνο μέσα σε έναν διακομιστή."
@@ -6061,7 +6281,8 @@ msgstr "Καμία αλλαγή."
 msgid "Menu header"
 msgstr "Επικεφαλίδα μενού"
 
-#: cogs/config/rolemenus.py:320 tools/embed_creator.py:463
+#: cogs/config/rolemenus.py:320 tools/embed_creator.py:83
+#: tools/embed_creator.py:463
 msgid "Description"
 msgstr "Περιγραφή"
 
@@ -6180,12 +6401,12 @@ msgstr "*προεπιλογή*"
 msgid "Header"
 msgstr "Επικεφαλίδα"
 
-#: cogs/config/rolemenus.py:711 cogs/config/rolemenus.py:1020
-#: cogs/system/dashboard_actions.py:1536
+#: cogs/config/rolemenus.py:711 cogs/config/rolemenus.py:1025
+#: cogs/system/dashboard_actions.py:1537
 msgid "Pick your roles"
 msgstr "Διάλεξε τους ρόλους σου"
 
-#: cogs/config/rolemenus.py:718 cogs/system/dashboard_actions.py:1541
+#: cogs/config/rolemenus.py:718 cogs/system/dashboard_actions.py:1542
 #: cogs/utility/info.py:158
 msgid "Roles"
 msgstr "Ρόλοι"
@@ -6198,127 +6419,127 @@ msgstr "Διάλεξε πρώτα τουλάχιστον έναν ρόλο."
 msgid "Pick a channel to post the menu in first."
 msgstr "Διάλεξε πρώτα ένα κανάλι για τη δημοσίευση του μενού."
 
-#: cogs/config/rolemenus.py:772
+#: cogs/config/rolemenus.py:777
 msgid "Posting failed, please try again."
 msgstr "Η δημοσίευση απέτυχε, δοκίμασε ξανά."
 
-#: cogs/config/rolemenus.py:784
+#: cogs/config/rolemenus.py:789
 #, python-brace-format
 msgid "Posted the role menu in {channel}."
 msgstr "Το μενού ρόλων δημοσιεύτηκε στο {channel}."
 
-#: cogs/config/rolemenus.py:1015
+#: cogs/config/rolemenus.py:1020
 #, python-brace-format
 msgid "This server already has the maximum of {n} role menus."
 msgstr "Αυτός ο διακομιστής έχει ήδη το μέγιστο των {n} μενού ρόλων."
 
-#: cogs/config/rooms.py:710 cogs/config/rooms_config.py:528
+#: cogs/config/rooms.py:711 cogs/config/rooms_config.py:528
 #, python-brace-format
 msgid "You already have the maximum of {max_hubs} hubs."
 msgstr "Έχεις ήδη το μέγιστο των {max_hubs} hub."
 
-#: cogs/config/rooms.py:718
+#: cogs/config/rooms.py:719
 #, python-brace-format
 msgid "This server is at Discord's limit of {max} categories."
 msgstr "Αυτός ο διακομιστής βρίσκεται στο όριο του Discord των {max} κατηγοριών."
 
-#: cogs/config/rooms.py:724
+#: cogs/config/rooms.py:725
 #, python-brace-format
 msgid "This server is too close to Discord's {budget}-channel limit to add another hub."
 msgstr "Αυτός ο διακομιστής είναι πολύ κοντά στο όριο των {budget} καναλιών του Discord για να προστεθεί άλλο hub."
 
-#: cogs/config/rooms.py:750
+#: cogs/config/rooms.py:751
 msgid "Something went wrong while creating the hub's channels, and the empty category left behind could not be removed - please delete it by hand."
 msgstr "Κάτι πήγε στραβά κατά τη δημιουργία των καναλιών του hub, και η άδεια κατηγορία που έμεινε δεν μπόρεσε να διαγραφεί - διέγραψέ την χειροκίνητα."
 
-#: cogs/config/rooms.py:757
+#: cogs/config/rooms.py:758
 msgid "Something went wrong while creating the hub's channels."
 msgstr "Κάτι πήγε στραβά κατά τη δημιουργία των καναλιών του hub."
 
-#: cogs/config/rooms.py:774
+#: cogs/config/rooms.py:775
 #, python-brace-format
 msgid "Created the **{label}** hub. Members can join {channel} now."
 msgstr "Δημιουργήθηκε το hub **{label}**. Τα μέλη μπορούν να μπουν στο {channel} τώρα."
 
-#: cogs/config/rooms.py:785 cogs/config/rooms.py:863 cogs/config/rooms.py:976
+#: cogs/config/rooms.py:786 cogs/config/rooms.py:864 cogs/config/rooms.py:977
 #: cogs/config/rooms_config.py:562
 msgid "That hub no longer exists."
 msgstr "Αυτό το hub δεν υπάρχει πλέον."
 
-#: cogs/config/rooms.py:794
+#: cogs/config/rooms.py:795
 #, python-brace-format
 msgid "Updated the **{label}** hub."
 msgstr "Το hub **{label}** ενημερώθηκε."
 
-#: cogs/config/rooms.py:943
+#: cogs/config/rooms.py:944
 #, python-brace-format
 msgid "Removed the **{label}** hub from the settings, but {count} of its channels could not be deleted - please remove it by hand."
 msgid_plural "Removed the **{label}** hub from the settings, but {count} of its channels could not be deleted - please remove them by hand."
 msgstr[0] "Το hub **{label}** αφαιρέθηκε από τις ρυθμίσεις, αλλά {count} από τα κανάλια του δεν μπόρεσε να διαγραφεί - διέγραψέ το χειροκίνητα."
 msgstr[1] "Το hub **{label}** αφαιρέθηκε από τις ρυθμίσεις, αλλά {count} από τα κανάλια του δεν μπόρεσαν να διαγραφούν - διέγραψέ τα χειροκίνητα."
 
-#: cogs/config/rooms.py:950
+#: cogs/config/rooms.py:951
 #, python-brace-format
 msgid "Removed the **{label}** hub."
 msgstr "Το hub **{label}** αφαιρέθηκε."
 
-#: cogs/config/rooms.py:953
+#: cogs/config/rooms.py:954
 #, python-brace-format
 msgid "Its category was kept: it still holds {count} channel that is not recorded as one of its temporary rooms."
 msgid_plural "Its category was kept: it still holds {count} channels that are not recorded as its temporary rooms."
 msgstr[0] "Η κατηγορία του διατηρήθηκε: περιέχει ακόμη {count} κανάλι που δεν έχει καταγραφεί ως προσωρινό του δωμάτιο."
 msgstr[1] "Η κατηγορία του διατηρήθηκε: περιέχει ακόμη {count} κανάλια που δεν έχουν καταγραφεί ως προσωρινά του δωμάτια."
 
-#: cogs/config/rooms.py:988
+#: cogs/config/rooms.py:989
 msgid "category"
 msgstr "κατηγορία"
 
-#: cogs/config/rooms.py:988
+#: cogs/config/rooms.py:989
 msgid "join-to-create channel"
 msgstr "κανάλι join-to-create"
 
-#: cogs/config/rooms.py:991
+#: cogs/config/rooms.py:992
 #, python-brace-format
 msgid "Renamed the {targets}."
 msgstr "Έγινε μετονομασία: {targets}."
 
-#: cogs/config/rooms.py:992
+#: cogs/config/rooms.py:993
 #, python-brace-format
 msgid "Already had that name: {targets}."
 msgstr "Είχε ήδη αυτό το όνομα: {targets}."
 
-#: cogs/config/rooms.py:993
+#: cogs/config/rooms.py:994
 #, python-brace-format
 msgid "Not found in this server: {targets}."
 msgstr "Δεν βρέθηκε σε αυτόν τον διακομιστή: {targets}."
 
-#: cogs/config/rooms.py:994
+#: cogs/config/rooms.py:995
 #, python-brace-format
 msgid "Could not rename: {targets}."
 msgstr "Δεν ήταν δυνατή η μετονομασία: {targets}."
 
-#: cogs/config/rooms.py:998
+#: cogs/config/rooms.py:999
 #, python-brace-format
 msgid "Discord did not answer in time, so the name may be unchanged: {targets}. A channel can only be renamed twice every ten minutes: try again later."
 msgstr "Το Discord δεν απάντησε εγκαίρως, οπότε το όνομα ίσως δεν άλλαξε: {targets}. Ένα κανάλι μπορεί να μετονομαστεί μόνο δύο φορές κάθε δέκα λεπτά: δοκίμασε ξανά αργότερα."
 
-#: cogs/config/rooms.py:1008
+#: cogs/config/rooms.py:1009
 msgid "Give at least one new name."
 msgstr "Δώσε τουλάχιστον ένα νέο όνομα."
 
-#: cogs/config/rooms.py:1358
+#: cogs/config/rooms.py:1359
 msgid "There are no autoroom hubs set up in this server."
 msgstr "Δεν έχουν ρυθμιστεί hub αυτόματων δωματίων σε αυτόν τον διακομιστή."
 
-#: cogs/config/rooms.py:1367
+#: cogs/config/rooms.py:1368
 msgid "Autoroom hubs"
 msgstr "Hub αυτόματων δωματίων"
 
-#: cogs/config/rooms.py:1371
+#: cogs/config/rooms.py:1372
 msgid "channel missing"
 msgstr "λείπει κανάλι"
 
-#: cogs/config/rooms.py:1379
+#: cogs/config/rooms.py:1380
 #, python-brace-format
 msgid ""
 "{location}\n"
@@ -6327,55 +6548,55 @@ msgstr ""
 "{location}\n"
 "{summary}"
 
-#: cogs/config/rooms.py:1396
+#: cogs/config/rooms.py:1397
 msgid "Saving is turned off for your rooms in this server."
 msgstr "Η αποθήκευση είναι απενεργοποιημένη για τα δωμάτιά σας σε αυτόν τον διακομιστή."
 
-#: cogs/config/rooms.py:1400
+#: cogs/config/rooms.py:1401
 #, python-brace-format
 msgid "Name: {name}"
 msgstr "Όνομα: {name}"
 
-#: cogs/config/rooms.py:1402
+#: cogs/config/rooms.py:1403
 #, python-brace-format
 msgid "User limit: {n}"
 msgstr "Όριο χρηστών: {n}"
 
-#: cogs/config/rooms.py:1404
+#: cogs/config/rooms.py:1405
 #, python-brace-format
 msgid "Locked: {state}"
 msgstr "Κλειδωμένο: {state}"
 
-#: cogs/config/rooms.py:1404 cogs/config/rooms.py:1406
+#: cogs/config/rooms.py:1405 cogs/config/rooms.py:1407
 msgid "yes"
 msgstr "ναι"
 
-#: cogs/config/rooms.py:1404 cogs/config/rooms.py:1406
+#: cogs/config/rooms.py:1405 cogs/config/rooms.py:1407
 msgid "no"
 msgstr "όχι"
 
-#: cogs/config/rooms.py:1406
+#: cogs/config/rooms.py:1407
 #, python-brace-format
 msgid "Hidden: {state}"
 msgstr "Κρυφό: {state}"
 
-#: cogs/config/rooms.py:1410
+#: cogs/config/rooms.py:1411
 msgid "Nothing is remembered for your rooms in this server."
 msgstr "Δεν υπάρχει αποθηκευμένη ρύθμιση για τα δωμάτιά σας σε αυτόν τον διακομιστή."
 
-#: cogs/config/rooms.py:1422
+#: cogs/config/rooms.py:1423
 msgid "Forgotten. Your next room starts from the defaults."
 msgstr "Ξεχάστηκε. Το επόμενο δωμάτιό σας θα ξεκινήσει με τις προεπιλογές."
 
-#: cogs/config/rooms.py:1432
+#: cogs/config/rooms.py:1433
 msgid "Your room settings will be remembered."
 msgstr "Οι ρυθμίσεις των δωματίων σας θα αποθηκευτούν."
 
-#: cogs/config/rooms.py:1434
+#: cogs/config/rooms.py:1435
 msgid "Your room settings are forgotten and will not be saved."
 msgstr "Οι ρυθμίσεις των δωματίων σας ξεχνιούνται και δεν θα αποθηκευτούν."
 
-#: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:94
+#: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:99
 msgid "User limit..."
 msgstr "Όριο χρηστών..."
 
@@ -6475,226 +6696,226 @@ msgstr "Διαχείριση του hub **{label}**:"
 msgid "Something went wrong removing that hub."
 msgstr "Κάτι πήγε στραβά κατά την αφαίρεση αυτού του hub."
 
-#: cogs/config/rooms_panels.py:79
+#: cogs/config/rooms_panels.py:84
 msgid "Could not change the owner of this room. A server admin can check that I have the Manage Roles permission."
 msgstr "Δεν ήταν δυνατή η αλλαγή ιδιοκτήτη αυτού του δωματίου. Ένας διαχειριστής του διακομιστή μπορεί να ελέγξει ότι έχω το δικαίωμα Διαχείριση ρόλων."
 
-#: cogs/config/rooms_panels.py:108 cogs/config/rooms_panels.py:196
-#: cogs/config/rooms_panels.py:418 cogs/config/rooms_panels.py:649
+#: cogs/config/rooms_panels.py:113 cogs/config/rooms_panels.py:201
+#: cogs/config/rooms_panels.py:424 cogs/config/rooms_panels.py:655
 msgid "Only the room owner can use these controls."
 msgstr "Μόνο ο ιδιοκτήτης του δωματίου μπορεί να χρησιμοποιήσει αυτά τα στοιχεία ελέγχου."
 
-#: cogs/config/rooms_panels.py:114 cogs/config/rooms_panels.py:201
-#: cogs/config/rooms_panels.py:398 cogs/config/rooms_panels.py:655
+#: cogs/config/rooms_panels.py:119 cogs/config/rooms_panels.py:206
+#: cogs/config/rooms_panels.py:404 cogs/config/rooms_panels.py:661
 msgid "This room no longer exists."
 msgstr "Αυτό το δωμάτιο δεν υπάρχει πλέον."
 
-#: cogs/config/rooms_panels.py:121
+#: cogs/config/rooms_panels.py:126
 msgid "Could not change the user limit."
 msgstr "Δεν ήταν δυνατή η αλλαγή του ορίου χρηστών."
 
-#: cogs/config/rooms_panels.py:126
+#: cogs/config/rooms_panels.py:131
 msgid "Updated the user limit."
 msgstr "Το όριο χρηστών ενημερώθηκε."
 
-#: cogs/config/rooms_panels.py:150
+#: cogs/config/rooms_panels.py:155
 msgid "Select a member to remove..."
 msgstr "Διάλεξε ένα μέλος προς αφαίρεση..."
 
-#: cogs/config/rooms_panels.py:151
+#: cogs/config/rooms_panels.py:156
 msgid "Select a member to unblacklist..."
 msgstr "Διάλεξε ένα μέλος για αφαίρεση από τη μαύρη λίστα..."
 
-#: cogs/config/rooms_panels.py:152
+#: cogs/config/rooms_panels.py:157
 msgid "Select the new owner..."
 msgstr "Διάλεξε τον νέο ιδιοκτήτη..."
 
-#: cogs/config/rooms_panels.py:155
+#: cogs/config/rooms_panels.py:160
 msgid "Select a member..."
 msgstr "Διάλεξε ένα μέλος..."
 
-#: cogs/config/rooms_panels.py:180
+#: cogs/config/rooms_panels.py:185
 msgid "Rename room"
 msgstr "Μετονομασία δωματίου"
 
-#: cogs/config/rooms_panels.py:183
+#: cogs/config/rooms_panels.py:188
 msgid "New room name"
 msgstr "Νέο όνομα δωματίου"
 
-#: cogs/config/rooms_panels.py:205
+#: cogs/config/rooms_panels.py:210
 msgid "Give the room a name."
 msgstr "Δώσε ένα όνομα στο δωμάτιο."
 
-#: cogs/config/rooms_panels.py:223
+#: cogs/config/rooms_panels.py:228
 msgid "Could not rename the room."
 msgstr "Δεν ήταν δυνατή η μετονομασία του δωματίου."
 
-#: cogs/config/rooms_panels.py:227
+#: cogs/config/rooms_panels.py:232
 #, python-brace-format
 msgid "Renamed the room to **{name}**."
 msgstr "Το δωμάτιο μετονομάστηκε σε **{name}**."
 
-#: cogs/config/rooms_panels.py:301
+#: cogs/config/rooms_panels.py:307
 msgid "## Room controls"
 msgstr "## Στοιχεία ελέγχου δωματίου"
 
-#: cogs/config/rooms_panels.py:305
+#: cogs/config/rooms_panels.py:311
 #, python-brace-format
 msgid "Owner: <@{owner_id}> - use the buttons below to manage the room."
 msgstr "Ιδιοκτήτης: <@{owner_id}> - χρησιμοποίησε τα κουμπιά παρακάτω για να διαχειριστείς το δωμάτιο."
 
-#: cogs/config/rooms_panels.py:309
+#: cogs/config/rooms_panels.py:315
 msgid "No owner right now - anyone in the room can Claim it below."
 msgstr "Κανένας ιδιοκτήτης αυτή τη στιγμή - οποιοσδήποτε στο δωμάτιο μπορεί να το διεκδικήσει παρακάτω."
 
-#: cogs/config/rooms_panels.py:319
+#: cogs/config/rooms_panels.py:325
 msgid "Slots"
 msgstr "Θέσεις"
 
-#: cogs/config/rooms_panels.py:325
+#: cogs/config/rooms_panels.py:331
 msgid "Rename"
 msgstr "Μετονομασία"
 
-#: cogs/config/rooms_panels.py:331
+#: cogs/config/rooms_panels.py:337
 msgid "Unlock"
 msgstr "Ξεκλείδωμα"
 
-#: cogs/config/rooms_panels.py:331
+#: cogs/config/rooms_panels.py:337
 msgid "Lock"
 msgstr "Κλείδωμα"
 
-#: cogs/config/rooms_panels.py:337
+#: cogs/config/rooms_panels.py:343
 msgid "Unhide"
 msgstr "Εμφάνιση"
 
-#: cogs/config/rooms_panels.py:337
+#: cogs/config/rooms_panels.py:343
 msgid "Hide"
 msgstr "Απόκρυψη"
 
-#: cogs/config/rooms_panels.py:343
+#: cogs/config/rooms_panels.py:349
 msgid "Kick + blacklist"
 msgstr "Αποβολή + μαύρη λίστα"
 
-#: cogs/config/rooms_panels.py:351
+#: cogs/config/rooms_panels.py:357
 msgid "Remove from blacklist"
 msgstr "Αφαίρεση από μαύρη λίστα"
 
-#: cogs/config/rooms_panels.py:357
+#: cogs/config/rooms_panels.py:363
 msgid "Transfer lead"
 msgstr "Μεταβίβαση ιδιοκτησίας"
 
-#: cogs/config/rooms_panels.py:363
+#: cogs/config/rooms_panels.py:369
 msgid "Bump to top"
 msgstr "Ανέβασμα στην κορυφή"
 
-#: cogs/config/rooms_panels.py:369 cogs/config/tickets/lifecycle.py:229
+#: cogs/config/rooms_panels.py:375 cogs/config/tickets/lifecycle.py:229
 msgid "Claim"
 msgstr "Διεκδίκηση"
 
-#: cogs/config/rooms_panels.py:380
+#: cogs/config/rooms_panels.py:386
 msgid "-# Only the room owner can use these controls (except Claim)."
 msgstr "-# Μόνο ο ιδιοκτήτης του δωματίου μπορεί να χρησιμοποιήσει αυτά τα στοιχεία ελέγχου (εκτός από τη Διεκδίκηση)."
 
-#: cogs/config/rooms_panels.py:436 cogs/config/rooms_panels.py:692
+#: cogs/config/rooms_panels.py:442 cogs/config/rooms_panels.py:698
 msgid "Unknown action."
 msgstr "Άγνωστη ενέργεια."
 
-#: cogs/config/rooms_panels.py:443
+#: cogs/config/rooms_panels.py:449
 msgid "Something went wrong with that action."
 msgstr "Κάτι πήγε στραβά με αυτή την ενέργεια."
 
-#: cogs/config/rooms_panels.py:453
+#: cogs/config/rooms_panels.py:459
 msgid "Choose a user limit for the room:"
 msgstr "Διάλεξε ένα όριο χρηστών για το δωμάτιο:"
 
-#: cogs/config/rooms_panels.py:478
+#: cogs/config/rooms_panels.py:484
 msgid "Could not change the lock."
 msgstr "Δεν ήταν δυνατή η αλλαγή του κλειδώματος."
 
-#: cogs/config/rooms_panels.py:483
+#: cogs/config/rooms_panels.py:489
 msgid "Unlocked the room - anyone can join."
 msgstr "Το δωμάτιο ξεκλειδώθηκε - οποιοσδήποτε μπορεί να μπει."
 
-#: cogs/config/rooms_panels.py:485
+#: cogs/config/rooms_panels.py:491
 msgid "Locked the room - no one new can join."
 msgstr "Το δωμάτιο κλειδώθηκε - κανένας νέος δεν μπορεί να μπει."
 
-#: cogs/config/rooms_panels.py:505
+#: cogs/config/rooms_panels.py:511
 msgid "Could not change visibility."
 msgstr "Δεν ήταν δυνατή η αλλαγή της ορατότητας."
 
-#: cogs/config/rooms_panels.py:510
+#: cogs/config/rooms_panels.py:516
 msgid "The room is visible again."
 msgstr "Το δωμάτιο είναι ξανά ορατό."
 
-#: cogs/config/rooms_panels.py:512
+#: cogs/config/rooms_panels.py:518
 msgid "Hid the room from everyone else."
 msgstr "Το δωμάτιο κρύφτηκε από όλους τους άλλους."
 
-#: cogs/config/rooms_panels.py:531
+#: cogs/config/rooms_panels.py:537
 msgid "There's no one else in the room to remove."
 msgstr "Δεν υπάρχει κανένας άλλος στο δωμάτιο για αφαίρεση."
 
-#: cogs/config/rooms_panels.py:535
+#: cogs/config/rooms_panels.py:541
 msgid "Pick who to kick and blacklist:"
 msgstr "Διάλεξε ποιον να αποβάλεις και να βάλεις στη μαύρη λίστα:"
 
-#: cogs/config/rooms_panels.py:552
+#: cogs/config/rooms_panels.py:558
 msgid "No one is blacklisted here."
 msgstr "Κανένας δεν είναι στη μαύρη λίστα εδώ."
 
-#: cogs/config/rooms_panels.py:555
+#: cogs/config/rooms_panels.py:561
 msgid "Pick who to remove from the blacklist:"
 msgstr "Διάλεξε ποιον να αφαιρέσεις από τη μαύρη λίστα:"
 
-#: cogs/config/rooms_panels.py:574
+#: cogs/config/rooms_panels.py:580
 msgid "There's no one else here to hand the room to."
 msgstr "Δεν υπάρχει κανένας άλλος εδώ για να παραδώσεις το δωμάτιο."
 
-#: cogs/config/rooms_panels.py:578
+#: cogs/config/rooms_panels.py:584
 msgid "Pick the new room owner:"
 msgstr "Διάλεξε τον νέο ιδιοκτήτη του δωματίου:"
 
-#: cogs/config/rooms_panels.py:605
+#: cogs/config/rooms_panels.py:611
 msgid "Could not bump the room."
 msgstr "Δεν ήταν δυνατό το ανέβασμα του δωματίου."
 
-#: cogs/config/rooms_panels.py:608
+#: cogs/config/rooms_panels.py:614
 msgid "Bumped the room to the top."
 msgstr "Το δωμάτιο ανέβηκε στην κορυφή."
 
-#: cogs/config/rooms_panels.py:619
+#: cogs/config/rooms_panels.py:625
 msgid "The room already has an owner who's still here."
 msgstr "Το δωμάτιο έχει ήδη ιδιοκτήτη που βρίσκεται ακόμη εδώ."
 
-#: cogs/config/rooms_panels.py:624
+#: cogs/config/rooms_panels.py:630
 msgid "Join the room first to claim it."
 msgstr "Μπες πρώτα στο δωμάτιο για να το διεκδικήσεις."
 
-#: cogs/config/rooms_panels.py:639
+#: cogs/config/rooms_panels.py:645
 msgid "You're now the owner of this room."
 msgstr "Είσαι πλέον ο/η ιδιοκτήτης αυτού του δωματίου."
 
-#: cogs/config/rooms_panels.py:661
+#: cogs/config/rooms_panels.py:667
 msgid "That member is no longer here."
 msgstr "Αυτό το μέλος δεν είναι πλέον εδώ."
 
-#: cogs/config/rooms_panels.py:673
+#: cogs/config/rooms_panels.py:679
 #, python-brace-format
 msgid "Removed and blacklisted {name}."
 msgstr "Ο/Η {name} αφαιρέθηκε και μπήκε στη μαύρη λίστα."
 
-#: cogs/config/rooms_panels.py:680
+#: cogs/config/rooms_panels.py:686
 #, python-brace-format
 msgid "Removed {name} from the blacklist."
 msgstr "Ο/Η {name} αφαιρέθηκε από τη μαύρη λίστα."
 
-#: cogs/config/rooms_panels.py:686
+#: cogs/config/rooms_panels.py:692
 #, python-brace-format
 msgid "Transferred room ownership to {name}."
 msgstr "Η ιδιοκτησία του δωματίου μεταβιβάστηκε στον/στην {name}."
 
-#: cogs/config/rooms_panels.py:695
+#: cogs/config/rooms_panels.py:701
 msgid "Could not complete that action."
 msgstr "Δεν ήταν δυνατή η ολοκλήρωση αυτής της ενέργειας."
 
@@ -7112,6 +7333,11 @@ msgstr "Στυλ: Embed"
 msgid "Style: Classic"
 msgstr "Στυλ: Κλασικό"
 
+#: cogs/config/twitch.py:278 tools/embed_creator.py:787
+#: tools/embed_creator.py:799
+msgid "Placeholders"
+msgstr "Placeholders"
+
 #: cogs/config/twitch.py:289
 msgid "Twitch alert placeholders"
 msgstr "Placeholders ειδοποίησης Twitch"
@@ -7158,74 +7384,78 @@ msgstr "{mention} είναι τώρα live! {url}"
 msgid "Nothing to preview yet - add a message or some embed content."
 msgstr "Δεν υπάρχει τίποτα για προεπισκόπηση ακόμη - πρόσθεσε ένα μήνυμα ή λίγο περιεχόμενο embed."
 
-#: cogs/config/twitch.py:842
+#: cogs/config/twitch.py:843
 msgid "Could not add that member to the watchlist."
 msgstr "Δεν ήταν δυνατή η προσθήκη αυτού του μέλους στη λίστα παρακολούθησης."
 
-#: cogs/config/twitch.py:846
+#: cogs/config/twitch.py:847
 msgid "the configured alert channel"
 msgstr "το ρυθμισμένο κανάλι ειδοποίησης"
 
-#: cogs/config/twitch.py:848 cogs/config/twitch.py:873
-#: cogs/config/twitch.py:900
+#: cogs/config/twitch.py:849 cogs/config/twitch.py:874
+#: cogs/config/twitch.py:901
 msgid "Twitch watchlist"
 msgstr "Λίστα παρακολούθησης Twitch"
 
-#: cogs/config/twitch.py:849
+#: cogs/config/twitch.py:850
 msgid "Now watching"
 msgstr "Παρακολούθηση τώρα"
 
-#: cogs/config/twitch.py:850
+#: cogs/config/twitch.py:851
 msgid "Alerts in"
 msgstr "Ειδοποιήσεις στο"
 
-#: cogs/config/twitch.py:851
+#: cogs/config/twitch.py:852
 msgid "Use /twitch panel to open the builder."
 msgstr "Χρησιμοποίησε το /twitch panel για να ανοίξεις τον δημιουργό."
 
-#: cogs/config/twitch.py:871
+#: cogs/config/twitch.py:872
 msgid "Could not remove that member."
 msgstr "Δεν ήταν δυνατή η αφαίρεση αυτού του μέλους."
 
-#: cogs/config/twitch.py:874
+#: cogs/config/twitch.py:875
 msgid "Removed"
 msgstr "Αφαιρέθηκε"
 
-#: cogs/config/twitch.py:891
+#: cogs/config/twitch.py:892
 msgid "Could not load the watchlist."
 msgstr "Δεν ήταν δυνατή η φόρτωση της λίστας παρακολούθησης."
 
-#: cogs/config/twitch.py:896
+#: cogs/config/twitch.py:897
 msgid "default alert channel"
 msgstr "προεπιλεγμένο κανάλι ειδοποίησης"
 
-#: cogs/config/twitch.py:919
+#: cogs/config/twitch.py:920
 msgid "Your guild already has a Live streamer role - it is now linked."
 msgstr "Ο διακομιστής σου έχει ήδη έναν ρόλο Live streamer - τώρα συνδέθηκε."
 
-#: cogs/config/twitch.py:930
+#: cogs/config/twitch.py:931
 msgid "Could not create the Live streamer role."
 msgstr "Δεν ήταν δυνατή η δημιουργία του ρόλου Live streamer."
 
-#: cogs/config/twitch.py:938
+#: cogs/config/twitch.py:939
 msgid "Live streamer role created and linked. Move it to your preferred position in the role list."
 msgstr "Ο ρόλος Live streamer δημιουργήθηκε και συνδέθηκε. Μετακίνησέ τον στην προτιμώμενη θέση στη λίστα ρόλων."
 
-#: cogs/config/twitch.py:953
+#: cogs/config/twitch.py:954
 msgid "No Live streamer role is set up."
 msgstr "Δεν έχει ρυθμιστεί ρόλος Live streamer."
 
-#: cogs/config/twitch.py:971
+#: cogs/config/twitch.py:972
 msgid "To just unlink it without deleting it, open `/twitch panel` and clear the Live role select."
 msgstr "Για να το αποσυνδέσεις χωρίς να το διαγράψεις, άνοιξε το `/twitch panel` και καθάρισε την επιλογή του ρόλου Live."
 
-#: cogs/config/twitch.py:980
+#: cogs/config/twitch.py:981
 msgid "Could not delete the Live streamer role."
 msgstr "Δεν ήταν δυνατή η διαγραφή του ρόλου Live streamer."
 
-#: cogs/config/twitch.py:986
+#: cogs/config/twitch.py:987
 msgid "Live streamer role removed."
 msgstr "Ο ρόλος Live streamer αφαιρέθηκε."
+
+#: cogs/config/verification.py:32
+msgid "Verify"
+msgstr "Επαλήθευση"
 
 #: cogs/config/verification.py:44
 msgid "Verification only works inside a server."
@@ -7252,7 +7482,7 @@ msgstr "Δεν μπορώ να σου δώσω αυτόν τον ρόλο: έχ�
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:292
+#: cogs/moderation/moderation.py:289
 msgid "Something went wrong, please try again."
 msgstr "Κάτι πήγε στραβά, δοκίμασε ξανά."
 
@@ -7278,20 +7508,20 @@ msgstr ""
 msgid "Use `/verify setup` to turn on verification."
 msgstr "Χρησιμοποίησε το `/verify setup` για να ενεργοποιήσεις την επαλήθευση."
 
-#: cogs/config/verification.py:203 cogs/system/dashboard_actions.py:615
+#: cogs/config/verification.py:204 cogs/system/dashboard_actions.py:615
 msgid "Verification"
 msgstr "Επαλήθευση"
 
-#: cogs/config/verification.py:206 cogs/system/dashboard_actions.py:618
+#: cogs/config/verification.py:207 cogs/system/dashboard_actions.py:618
 msgid "Click the button below to verify and unlock the server."
 msgstr "Πάτησε το κουμπί παρακάτω για να επαληθευτείς και να ξεκλειδώσεις τον διακομιστή."
 
-#: cogs/config/verification.py:212
+#: cogs/config/verification.py:214
 #, python-brace-format
 msgid "Verification is set up - clicking grants {role} in {channel}."
 msgstr "Η επαλήθευση έχει ρυθμιστεί - το κλικ παραχωρεί τον ρόλο {role} στο {channel}."
 
-#: cogs/config/verification.py:223
+#: cogs/config/verification.py:225
 msgid "Verification disabled."
 msgstr "Η επαλήθευση απενεργοποιήθηκε."
 
@@ -7447,11 +7677,11 @@ msgstr "Δες επίσης: {commands}"
 msgid "Welcome | {guild}"
 msgstr "Καλωσόρισμα | {guild}"
 
-#: cogs/config/welcome.py:876 cogs/config/welcome.py:1300
+#: cogs/config/welcome.py:876 cogs/config/welcome.py:1303
 msgid "Welcome DM"
 msgstr "Προσωπικό μήνυμα καλωσορίσματος"
 
-#: cogs/config/welcome.py:878 cogs/config/welcome.py:1329
+#: cogs/config/welcome.py:878 cogs/config/welcome.py:1332
 msgid "Pause during a burst of joins"
 msgstr "Παύση κατά τις μαζικές εισόδους"
 
@@ -7460,37 +7690,37 @@ msgid "Use `/welcome panel` to open the full builder."
 msgstr "Χρησιμοποίησε το `/welcome panel` για να ανοίξεις τον πλήρη δημιουργό."
 
 #: cogs/config/welcome.py:1031 cogs/config/welcome.py:1046
-#: cogs/config/welcome.py:1065
+#: cogs/config/welcome.py:1068
 #, python-brace-format
 msgid "Welcome {mention}!"
 msgstr "Καλώς ήρθες {mention}!"
 
-#: cogs/config/welcome.py:1191 cogs/config/welcome.py:1212
+#: cogs/config/welcome.py:1194 cogs/config/welcome.py:1215
 msgid "Welcome message"
 msgstr "Μήνυμα καλωσορίσματος"
 
-#: cogs/config/welcome.py:1198
+#: cogs/config/welcome.py:1201
 msgid "Use /welcome panel to open the full builder."
 msgstr "Χρησιμοποίησε το /welcome panel για να ανοίξεις τον πλήρη δημιουργό."
 
-#: cogs/config/welcome.py:1213
+#: cogs/config/welcome.py:1216
 msgid "Welcome messages have been turned off."
 msgstr "Τα μηνύματα καλωσορίσματος απενεργοποιήθηκαν."
 
-#: cogs/config/welcome.py:1216
+#: cogs/config/welcome.py:1219
 msgid "New members still get the welcome DM. To turn it off, use `/welcome dm` with `enabled` set to False."
 msgstr "Τα νέα μέλη εξακολουθούν να λαμβάνουν το προσωπικό μήνυμα καλωσορίσματος. Για να το απενεργοποιήσεις, χρησιμοποίησε το `/welcome dm` με το `enabled` στο False."
 
-#: cogs/config/welcome.py:1307
+#: cogs/config/welcome.py:1310
 msgid "Shown with you as the new member. Members with closed DMs do not receive it, and none is sent during a burst of joins."
 msgstr "Εμφανίζεται σαν να ήσουν εσύ το νέο μέλος. Τα μέλη με κλειστά προσωπικά μηνύματα δεν το λαμβάνουν, και δεν στέλνεται κανένα κατά τις μαζικές εισόδους."
 
-#: cogs/config/welcome.py:1331
+#: cogs/config/welcome.py:1334
 #, python-brace-format
 msgid "When on, no welcome message is posted while {count} or more members join within {seconds} seconds. The auto-roles are not affected, and the welcome DM always stops during a burst."
 msgstr "Όταν είναι ενεργό, δεν δημοσιεύεται μήνυμα καλωσορίσματος όσο μπαίνουν {count} ή περισσότερα μέλη μέσα σε {seconds} δευτερόλεπτα. Οι αυτόματοι ρόλοι δεν επηρεάζονται, και το προσωπικό μήνυμα καλωσορίσματος σταματά πάντα στις μαζικές εισόδους."
 
-#: cogs/config/welcome.py:1371
+#: cogs/config/welcome.py:1374
 #, python-brace-format
 msgid "Welcome {member}!"
 msgstr "Καλώς ήρθες {member}!"
@@ -8361,6 +8591,10 @@ msgstr "Τρίλιζα: κέρδισα! ⭕ Καλύτερη τύχη την ε�
 msgid "Tic-Tac-Toe: it's a draw!"
 msgstr "Τρίλιζα: ισοπαλία!"
 
+#: cogs/fun/games.py:84
+msgid "Tic-Tac-Toe: you are X"
+msgstr "Τρίλιζα: παίζεις με το X"
+
 #: cogs/fun/games.py:169
 msgid "Tic-Tac-Toe: time's up, game over!"
 msgstr "Τρίλιζα: τελείωσε ο χρόνος, τέλος παιχνιδιού!"
@@ -8464,17 +8698,17 @@ msgstr "Φιλτράρισμα προσκλήσεων"
 msgid "Spam filtering"
 msgstr "Φιλτράρισμα spam"
 
-#: cogs/moderation/automod.py:749
+#: cogs/moderation/automod.py:751
 #, python-brace-format
 msgid "{user} Discord invite links aren't allowed here."
 msgstr "{user} οι σύνδεσμοι πρόσκλησης Discord δεν επιτρέπονται εδώ."
 
-#: cogs/moderation/automod.py:754
+#: cogs/moderation/automod.py:753
 #, python-brace-format
 msgid "{user} links aren't allowed here."
 msgstr "{user} οι σύνδεσμοι δεν επιτρέπονται εδώ."
 
-#: cogs/moderation/automod.py:1029
+#: cogs/moderation/automod.py:1028
 #, python-brace-format
 msgid "{user} slow down - you're sending messages too fast."
 msgstr "{user} πιο αργά - στέλνεις μηνύματα πολύ γρήγορα."
@@ -8659,10 +8893,88 @@ msgstr "Μαύρη λίστα"
 msgid "The blacklist is empty."
 msgstr "Η μαύρη λίστα είναι κενή."
 
+#: cogs/moderation/modactions.py:38
+msgid "Banned"
+msgstr "Ban"
+
+#: cogs/moderation/modactions.py:39
+msgid "Temp-banned"
+msgstr "Προσωρινό ban"
+
+#: cogs/moderation/modactions.py:40
+msgid "Soft-banned"
+msgstr "Αποβολή με καθαρισμό"
+
+#: cogs/moderation/modactions.py:41
+msgid "Kicked"
+msgstr "Αποβολή"
+
+#: cogs/moderation/modactions.py:42
+msgid "Muted"
+msgstr "Σίγαση"
+
+#: cogs/moderation/modactions.py:43
+msgid "Temp-muted"
+msgstr "Προσωρινή σίγαση"
+
+#: cogs/moderation/modactions.py:44
+msgid "Warned"
+msgstr "Προειδοποίηση"
+
+#: cogs/moderation/modactions.py:45
+msgid "Unbanned"
+msgstr "Άρση ban"
+
+#: cogs/moderation/modactions.py:46
+msgid "Unmuted"
+msgstr "Τέλος σίγασης"
+
+#: cogs/moderation/modactions.py:47
+msgid "Note"
+msgstr "Σημείωση"
+
+#: cogs/moderation/modactions.py:52
+msgid "No reason specified"
+msgstr "Δεν δόθηκε λόγος"
+
+#: cogs/moderation/modactions.py:53
+msgid "Posted a Discord invite link"
+msgstr "Δημοσίευσε πρόσκληση Discord"
+
+#: cogs/moderation/modactions.py:54
+msgid "Posted a disallowed link"
+msgstr "Δημοσίευσε μη επιτρεπτό σύνδεσμο"
+
+#: cogs/moderation/modactions.py:55
+msgid "Spamming messages"
+msgstr "Μαζική αποστολή μηνυμάτων"
+
+#: cogs/moderation/modactions.py:292
+#, python-brace-format
+msgid "Case #{number} - {action}"
+msgstr "Υπόθεση #{number} - {action}"
+
+#: cogs/moderation/modactions.py:302 cogs/moderation/warns.py:295
+msgid "Moderator"
+msgstr "Συντονιστής"
+
+#: cogs/moderation/modactions.py:311
+msgid "Expires"
+msgstr "Λήγει"
+
+#: cogs/moderation/modactions.py:312
+#, python-brace-format
+msgid "User ID: {id}"
+msgstr "ID χρήστη: {id}"
+
 #: cogs/moderation/moderation.py:62
 #, python-brace-format
 msgid "No voice channel named \"{name}\"."
 msgstr "Δεν υπάρχει φωνητικό κανάλι με όνομα \"{name}\"."
+
+#: cogs/moderation/moderation.py:128
+msgid "Confirm"
+msgstr "Επιβεβαίωση"
 
 #: cogs/moderation/moderation.py:147
 #, python-brace-format
@@ -8677,25 +8989,21 @@ msgstr "Νέος λόγος"
 msgid "The reason can't be empty."
 msgstr "Ο λόγος δεν μπορεί να είναι κενός."
 
-#: cogs/moderation/moderation.py:187 cogs/moderation/moderation.py:1440
-#: cogs/moderation/moderation.py:1513 cogs/moderation/moderation.py:1539
+#: cogs/moderation/moderation.py:187 cogs/moderation/moderation.py:1456
+#: cogs/moderation/moderation.py:1527 cogs/moderation/moderation.py:1553
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "Δεν βρέθηκε υπόθεση #{number} σε αυτόν τον διακομιστή."
 
-#: cogs/moderation/moderation.py:194 cogs/moderation/moderation.py:1545
-msgid "Updated by"
-msgstr "Ενημερώθηκε από"
-
-#: cogs/moderation/moderation.py:203
+#: cogs/moderation/moderation.py:200
 msgid "Sorry, I couldn't update that reason."
 msgstr "Συγγνώμη, δεν μπόρεσα να ενημερώσω αυτόν τον λόγο."
 
-#: cogs/moderation/moderation.py:221
+#: cogs/moderation/moderation.py:218
 msgid "## New Members"
 msgstr "## Νέα μέλη"
 
-#: cogs/moderation/moderation.py:226
+#: cogs/moderation/moderation.py:223
 #, python-brace-format
 msgid ""
 "**{member}** (ID: {id})\n"
@@ -8704,35 +9012,39 @@ msgstr ""
 "**{member}** (ID: {id})\n"
 "μπήκε {joined}, δημιουργήθηκε {created}"
 
-#: cogs/moderation/moderation.py:246
+#: cogs/moderation/moderation.py:243
 #, python-brace-format
 msgid "{count} channel refused the change - check my role position and permissions there."
 msgid_plural "{count} channels refused the change - check my role position and permissions there."
 msgstr[0] "{count} κανάλι απέρριψε την αλλαγή - έλεγξε τη θέση του ρόλου μου και τα δικαιώματά μου εκεί."
 msgstr[1] "{count} κανάλια απέρριψαν την αλλαγή - έλεγξε τη θέση του ρόλου μου και τα δικαιώματά μου εκεί."
 
-#: cogs/moderation/moderation.py:277
+#: cogs/moderation/moderation.py:274
 msgid "**:x: Sorry, I am missing permissions to do this!**"
 msgstr "**:x: Συγγνώμη, μου λείπουν δικαιώματα για να το κάνω αυτό!**"
 
-#: cogs/moderation/moderation.py:403
+#: cogs/moderation/moderation.py:333
+msgid "Updated by"
+msgstr "Ενημερώθηκε από"
+
+#: cogs/moderation/moderation.py:408
 msgid "Sorry, I couldn't load the newest members."
 msgstr "Συγγνώμη, δεν μπόρεσα να φορτώσω τα νεότερα μέλη."
 
-#: cogs/moderation/moderation.py:440
+#: cogs/moderation/moderation.py:445
 msgid "That user isn't in this server."
 msgstr "Αυτός ο χρήστης δεν είναι σε αυτόν τον διακομιστή."
 
-#: cogs/moderation/moderation.py:481
+#: cogs/moderation/moderation.py:487
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "Kick | Ο/Η {mod} έδιωξε τον/την {target}"
 
-#: cogs/moderation/moderation.py:487
+#: cogs/moderation/moderation.py:493
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 Πληροφορίες Voice Kick**"
 
-#: cogs/moderation/moderation.py:489
+#: cogs/moderation/moderation.py:495
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -8743,63 +9055,63 @@ msgstr ""
 "Λόγος: **{reason}**\n"
 "Ώρα: **{time}**"
 
-#: cogs/moderation/moderation.py:535
+#: cogs/moderation/moderation.py:541
 msgid "You can't move someone into a channel you can't join."
 msgstr "Δεν μπορείς να μετακινήσεις κάποιον σε κανάλι στο οποίο δεν μπορείς να συνδεθείς."
 
-#: cogs/moderation/moderation.py:542
+#: cogs/moderation/moderation.py:548
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "Ο/Η {user} μετακινήθηκε στο {channel}"
 
-#: cogs/moderation/moderation.py:573
+#: cogs/moderation/moderation.py:579
 msgid "Confirm ban"
 msgstr "Επιβεβαίωση ban"
 
-#: cogs/moderation/moderation.py:574
+#: cogs/moderation/moderation.py:580
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "Είσαι σίγουρος ότι θέλεις να κάνεις ban τον/την {target} (`{id}`);"
 
-#: cogs/moderation/moderation.py:584
+#: cogs/moderation/moderation.py:590
 msgid "Ban cancelled"
 msgstr "Το ban ακυρώθηκε"
 
-#: cogs/moderation/moderation.py:585
+#: cogs/moderation/moderation.py:591
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "Δεν έγινε καμία ενέργεια κατά του/της {target}."
 
-#: cogs/moderation/moderation.py:606
+#: cogs/moderation/moderation.py:612
 msgid "That user doesn't exist anymore."
 msgstr "Αυτός ο λογαριασμός δεν υπάρχει πια."
 
-#: cogs/moderation/moderation.py:653
+#: cogs/moderation/moderation.py:660
 msgid "That user isn't banned here."
 msgstr "Αυτός ο χρήστης δεν είναι αποκλεισμένος εδώ."
 
-#: cogs/moderation/moderation.py:709
+#: cogs/moderation/moderation.py:717
 msgid "I don't have permission to ban that member."
 msgstr "Δεν έχω δικαίωμα να κάνω ban αυτό το μέλος."
 
-#: cogs/moderation/moderation.py:712
+#: cogs/moderation/moderation.py:720
 msgid "Sorry, I couldn't ban that member."
 msgstr "Συγγνώμη, δεν μπόρεσα να κάνω ban αυτό το μέλος."
 
-#: cogs/moderation/moderation.py:745
+#: cogs/moderation/moderation.py:753
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "Δεν ήταν δυνατός ο προγραμματισμός του προσωρινού ban και η επαναφορά απέτυχε. Κάνε unban αυτόν τον χρήστη χειροκίνητα, σε παρακαλώ."
 
-#: cogs/moderation/moderation.py:750
+#: cogs/moderation/moderation.py:758
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "Δεν ήταν δυνατός ο προγραμματισμός του προσωρινού ban, οπότε το ανέστρεψα."
 
-#: cogs/moderation/moderation.py:777
+#: cogs/moderation/moderation.py:786
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "Ο/Η {member} αποκλείστηκε μέχρι {time}."
 
-#: cogs/moderation/moderation.py:797
+#: cogs/moderation/moderation.py:806
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -8807,245 +9119,285 @@ msgstr ""
 "Δώσε μου τουλάχιστον ένα id χρήστη για ban.\n"
 "Χρήση: `massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:802
+#: cogs/moderation/moderation.py:811
 msgid "I can ban at most 200 users in one go."
 msgstr "Μπορώ να κάνω ban το πολύ 200 χρήστες με τη μία."
 
-#: cogs/moderation/moderation.py:812
+#: cogs/moderation/moderation.py:821
 msgid "Confirm mass ban"
 msgstr "Επιβεβαίωση μαζικού ban"
 
-#: cogs/moderation/moderation.py:814
+#: cogs/moderation/moderation.py:823
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "Είσαι σίγουρος ότι θέλεις να κάνεις ban **{count}** χρήστη/ες με id;"
 
-#: cogs/moderation/moderation.py:821
+#: cogs/moderation/moderation.py:830
 msgid "Mass ban cancelled"
 msgstr "Το μαζικό ban ακυρώθηκε"
 
-#: cogs/moderation/moderation.py:822
+#: cogs/moderation/moderation.py:831
 msgid "No action taken."
 msgstr "Δεν έγινε καμία ενέργεια."
 
-#: cogs/moderation/moderation.py:868
+#: cogs/moderation/moderation.py:877
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: Συγγνώμη, δεν μπόρεσα να κάνω ban αυτούς τους χρήστες (λείπουν δικαιώματα;).**"
 
-#: cogs/moderation/moderation.py:895
+#: cogs/moderation/moderation.py:905
 msgid "Mass ban complete"
 msgstr "Το μαζικό ban ολοκληρώθηκε"
 
-#: cogs/moderation/moderation.py:899
-msgid "Banned"
-msgstr "Έγινε ban"
+#: cogs/moderation/moderation.py:909
+msgid "Members banned"
+msgstr "Μέλη με ban"
 
-#: cogs/moderation/moderation.py:900
+#: cogs/moderation/moderation.py:910
 msgid "Failed"
 msgstr "Απέτυχε"
 
-#: cogs/moderation/moderation.py:904
+#: cogs/moderation/moderation.py:918
 #, python-brace-format
 msgid "By {author}"
 msgstr "Από {author}"
 
-#: cogs/moderation/moderation.py:928
+#: cogs/moderation/moderation.py:942
 msgid ":warning: | **Count can't be lesser than 0 and greater than 999**"
 msgstr ":warning: | **Ο αριθμός δεν μπορεί να είναι μικρότερος από 0 και μεγαλύτερος από 999**"
 
-#: cogs/moderation/moderation.py:938
+#: cogs/moderation/moderation.py:952
 msgid "**:x: Sorry, I am missing permissions to do this**"
 msgstr "**:x: Συγγνώμη, μου λείπουν δικαιώματα για να το κάνω αυτό**"
 
-#: cogs/moderation/moderation.py:943
+#: cogs/moderation/moderation.py:957
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **Διαγράφηκε με επιτυχία!**"
 
-#: cogs/moderation/moderation.py:959
+#: cogs/moderation/moderation.py:973
 msgid "Invalid amount. Maximum is 500."
 msgstr "Μη έγκυρη ποσότητα. Το μέγιστο είναι 500."
 
-#: cogs/moderation/moderation.py:971
+#: cogs/moderation/moderation.py:985
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} Διαγράφηκαν **{deleted}/{num}** πιθανά μηνύματα για εσένα."
 
-#: cogs/moderation/moderation.py:1033 cogs/moderation/moderation.py:1211
+#: cogs/moderation/moderation.py:1047 cogs/moderation/moderation.py:1226
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "Αυτός ο διακομιστής δεν έχει ακόμη ρόλο σίγασης - τον δημιουργώ την πρώτη φορά που θα χρησιμοποιήσεις το `mute`."
 
-#: cogs/moderation/moderation.py:1044
+#: cogs/moderation/moderation.py:1058
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "Ο ρόλος σίγασης εφαρμόστηκε ξανά σε {count} κανάλι."
 msgstr[1] "Ο ρόλος σίγασης εφαρμόστηκε ξανά σε {count} κανάλια."
 
-#: cogs/moderation/moderation.py:1115
+#: cogs/moderation/moderation.py:1129
 msgid "Mute role is not defined"
 msgstr "Ο ρόλος mute δεν έχει οριστεί"
 
-#: cogs/moderation/moderation.py:1116
+#: cogs/moderation/moderation.py:1130
 msgid "Creating role..."
 msgstr "Δημιουργία ρόλου..."
 
-#: cogs/moderation/moderation.py:1119
+#: cogs/moderation/moderation.py:1133
 msgid "Mute role created!"
 msgstr "Ο ρόλος mute δημιουργήθηκε!"
 
-#: cogs/moderation/moderation.py:1126
+#: cogs/moderation/moderation.py:1140
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "Ο ρόλος σίγασης που έχει οριστεί έχει επικίνδυνα δικαιώματα, οπότε δεν θα τον εφαρμόσω. Όρισε αντί γι' αυτό έναν ρόλο χωρίς κανένα δικαίωμα ως ρόλο σίγασης."
 
-#: cogs/moderation/moderation.py:1138
+#: cogs/moderation/moderation.py:1152
 msgid "Already Muted"
 msgstr "Ήδη σε σίγαση"
 
-#: cogs/moderation/moderation.py:1140
+#: cogs/moderation/moderation.py:1154
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: Ο/Η {user} είναι ήδη σε σίγαση!"
 
-#: cogs/moderation/moderation.py:1172
+#: cogs/moderation/moderation.py:1187
 msgid "Mute failed"
 msgstr "Η σίγαση απέτυχε"
 
-#: cogs/moderation/moderation.py:1175
+#: cogs/moderation/moderation.py:1190
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: Δεν ήταν δυνατή η σίγαση του/της {user}, δοκίμασε ξανά."
 
-#: cogs/moderation/moderation.py:1240
+#: cogs/moderation/moderation.py:1256
 msgid "Unmute failed"
 msgstr "Η κατάργηση σίγασης απέτυχε"
 
-#: cogs/moderation/moderation.py:1243
+#: cogs/moderation/moderation.py:1259
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: Δεν ήταν δυνατή η κατάργηση σίγασης του/της {user}, δοκίμασε ξανά."
 
-#: cogs/moderation/moderation.py:1265
+#: cogs/moderation/moderation.py:1281
 msgid "Confirm mass role add"
 msgstr "Επιβεβαίωση μαζικής προσθήκης ρόλου"
 
-#: cogs/moderation/moderation.py:1267
+#: cogs/moderation/moderation.py:1283
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "Προσθήκη του ρόλου **{role}** σε **όλα** τα μέλη αυτού του διακομιστή; Αυτό μπορεί να πάρει λίγη ώρα."
 
-#: cogs/moderation/moderation.py:1296
+#: cogs/moderation/moderation.py:1312
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "Προστέθηκε το **{role}** σε {done} μέλος/η ({failed} απέτυχαν)."
 
-#: cogs/moderation/moderation.py:1317
+#: cogs/moderation/moderation.py:1333
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} Ο ρόλος **`{role}`** προστέθηκε στον/στην **{member}**"
 
-#: cogs/moderation/moderation.py:1338
+#: cogs/moderation/moderation.py:1354
 msgid "Confirm mass role remove"
 msgstr "Επιβεβαίωση μαζικής αφαίρεσης ρόλου"
 
-#: cogs/moderation/moderation.py:1340
+#: cogs/moderation/moderation.py:1356
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "Αφαίρεση του ρόλου **{role}** από **όλα** τα μέλη αυτού του διακομιστή; Αυτό μπορεί να πάρει λίγη ώρα."
 
-#: cogs/moderation/moderation.py:1369
+#: cogs/moderation/moderation.py:1385
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "Αφαιρέθηκε το **{role}** από {done} μέλος/η ({failed} απέτυχαν)."
 
-#: cogs/moderation/moderation.py:1382
+#: cogs/moderation/moderation.py:1398
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} Ο ρόλος **`{role}`** αφαιρέθηκε από τον/την **{member}**"
 
-#: cogs/moderation/moderation.py:1407
+#: cogs/moderation/moderation.py:1423
 msgid "You can't move a role to or above your highest role."
 msgstr "Δεν μπορείς να μετακινήσεις έναν ρόλο στο ίδιο επίπεδο ή πάνω από τον υψηλότερο ρόλο σου."
 
-#: cogs/moderation/moderation.py:1412
+#: cogs/moderation/moderation.py:1428
 msgid "You can't move a role to or above my highest role."
 msgstr "Δεν μπορείς να μετακινήσεις έναν ρόλο στο ίδιο ή πάνω από τον υψηλότερο ρόλο μου."
 
-#: cogs/moderation/moderation.py:1418
+#: cogs/moderation/moderation.py:1434
 #, python-brace-format
 msgid "{role} moved."
 msgstr "Ο ρόλος {role} μετακινήθηκε."
 
-#: cogs/moderation/moderation.py:1420 cogs/system/errors.py:768
+#: cogs/moderation/moderation.py:1436 cogs/system/errors.py:779
 msgid "You do not have permission to do that"
 msgstr "Δεν έχεις δικαίωμα να το κάνεις αυτό"
 
-#: cogs/moderation/moderation.py:1422
+#: cogs/moderation/moderation.py:1438
 msgid "Failed to move role"
 msgstr "Αποτυχία μετακίνησης ρόλου"
 
-#: cogs/moderation/moderation.py:1424
+#: cogs/moderation/moderation.py:1440
 msgid "Invalid argument"
 msgstr "Μη έγκυρο όρισμα"
 
-#: cogs/moderation/moderation.py:1459
+#: cogs/moderation/moderation.py:1475
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "Ιστορικό υποθέσεων - {guild}"
 
-#: cogs/moderation/moderation.py:1469
+#: cogs/moderation/moderation.py:1485
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "Ιστορικό υποθέσεων - {member}"
 
-#: cogs/moderation/moderation.py:1472
+#: cogs/moderation/moderation.py:1488
 msgid "No cases on record."
 msgstr "Δεν υπάρχουν καταγεγραμμένες υποθέσεις."
 
-#: cogs/moderation/moderation.py:1479 cogs/moderation/warns.py:141
-msgid "No reason"
-msgstr "Χωρίς λόγο"
+#: cogs/moderation/modlog.py:51
+msgid "Member joins"
+msgstr "Είσοδοι μελών"
 
-#: cogs/moderation/modlog.py:86 cogs/moderation/modlog.py:622
-#: cogs/moderation/modlog.py:740
+#: cogs/moderation/modlog.py:52
+msgid "Member leaves / kicks"
+msgstr "Αποχωρήσεις και αποβολές"
+
+#: cogs/moderation/modlog.py:53
+msgid "Member bans"
+msgstr "Ban μελών"
+
+#: cogs/moderation/modlog.py:54
+msgid "Member unbans"
+msgstr "Άρσεις ban"
+
+#: cogs/moderation/modlog.py:55
+msgid "Message deletions"
+msgstr "Διαγραφές μηνυμάτων"
+
+#: cogs/moderation/modlog.py:56
+msgid "Message edits"
+msgstr "Επεξεργασίες μηνυμάτων"
+
+#: cogs/moderation/modlog.py:73
+msgid "Member Joined"
+msgstr "Νέο μέλος"
+
+#: cogs/moderation/modlog.py:74
+msgid "Member Left / Kicked"
+msgstr "Μέλος που έφυγε ή αποβλήθηκε"
+
+#: cogs/moderation/modlog.py:75
+msgid "Member Banned"
+msgstr "Ban μέλους"
+
+#: cogs/moderation/modlog.py:76
+msgid "Member Unbanned"
+msgstr "Άρση ban μέλους"
+
+#: cogs/moderation/modlog.py:95 cogs/moderation/modlog.py:629
+#: cogs/moderation/modlog.py:748
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID: {id}"
 
-#: cogs/moderation/modlog.py:100
+#: cogs/moderation/modlog.py:109
 msgid "Select the log channel..."
 msgstr "Επίλεξε το κανάλι καταγραφής..."
 
-#: cogs/moderation/modlog.py:131
+#: cogs/moderation/modlog.py:140
 msgid "Choose which events to log..."
 msgstr "Διάλεξε ποια συμβάντα θα καταγράφονται..."
 
-#: cogs/moderation/modlog.py:211
+#: cogs/moderation/modlog.py:160
+msgid "Disable logging"
+msgstr "Απενεργοποίηση καταγραφής"
+
+#: cogs/moderation/modlog.py:219
 msgid "*Not set - logging is off.*"
 msgstr "*Δεν έχει οριστεί - η καταγραφή είναι ανενεργή.*"
 
-#: cogs/moderation/modlog.py:220
+#: cogs/moderation/modlog.py:225
 msgid "Mod-log settings"
 msgstr "Ρυθμίσεις mod-log"
 
-#: cogs/moderation/modlog.py:222
+#: cogs/moderation/modlog.py:227
 msgid "Choose where server events are logged and which events to record. Changes apply instantly."
 msgstr "Διάλεξε πού καταγράφονται τα συμβάντα του διακομιστή και ποια συμβάντα θα καταγράφονται. Οι αλλαγές εφαρμόζονται αμέσως."
 
-#: cogs/moderation/modlog.py:230
+#: cogs/moderation/modlog.py:235
 msgid "Log channel"
 msgstr "Κανάλι καταγραφής"
 
-#: cogs/moderation/modlog.py:235 cogs/moderation/modlog.py:303
+#: cogs/moderation/modlog.py:240 cogs/moderation/modlog.py:305
 msgid "Events"
 msgstr "Συμβάντα"
 
-#: cogs/moderation/modlog.py:289
+#: cogs/moderation/modlog.py:291
 #, python-brace-format
 msgid "Mod-log | {guild}"
 msgstr "Αρχείο συντονισμού | {guild}"
 
-#: cogs/moderation/modlog.py:295
+#: cogs/moderation/modlog.py:297
 #, python-brace-format
 msgid ""
 "**Status:** {status}\n"
@@ -9054,78 +9406,79 @@ msgstr ""
 "**Κατάσταση:** {status}\n"
 "**Κανάλι καταγραφής:** {channel}"
 
-#: cogs/moderation/modlog.py:310
+#: cogs/moderation/modlog.py:312
 msgid "Use `/modlog set` to choose a log channel."
 msgstr "Χρησιμοποίησε το `/modlog set` για να επιλέξεις κανάλι καταγραφής."
 
-#: cogs/moderation/modlog.py:325
+#: cogs/moderation/modlog.py:327
 msgid "*Hidden: everyone can read this log channel. Make it staff-only to see message text here.*"
 msgstr "*Κρυφό: όλοι μπορούν να διαβάσουν αυτό το κανάλι καταγραφής. Κάν' το μόνο για το staff για να βλέπεις εδώ το κείμενο των μηνυμάτων.*"
 
-#: cogs/moderation/modlog.py:430
+#: cogs/moderation/modlog.py:432
 #, python-brace-format
 msgid "Mod-log channel set to {channel}."
 msgstr "Το κανάλι mod-log ορίστηκε σε {channel}."
 
-#: cogs/moderation/modlog.py:435
+#: cogs/moderation/modlog.py:437
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so edited and deleted message text is hidden there. Make it staff-only to see it."
 msgstr "Προσοχή: όλοι μπορούν να διαβάσουν το {channel}, οπότε το κείμενο των επεξεργασμένων και διαγραμμένων μηνυμάτων κρύβεται εκεί. Κάν' το μόνο για το staff για να το βλέπεις."
 
-#: cogs/moderation/modlog.py:439 cogs/moderation/modlog.py:453
+#: cogs/moderation/modlog.py:441 cogs/moderation/modlog.py:455
 #: tools/botstats_features.py:107
 msgid "Mod log"
 msgstr "Mod log"
 
-#: cogs/moderation/modlog.py:454
+#: cogs/moderation/modlog.py:456
 msgid "Mod-log has been disabled for this guild."
 msgstr "Το mod-log απενεργοποιήθηκε για αυτόν τον διακομιστή."
 
-#: cogs/moderation/modlog.py:568
+#: cogs/moderation/modlog.py:574
 msgid "Account created"
 msgstr "Ο λογαριασμός δημιουργήθηκε"
 
-#: cogs/moderation/modlog.py:601
+#: cogs/moderation/modlog.py:608
 msgid "Message Deleted"
 msgstr "Το μήνυμα διαγράφηκε"
 
-#: cogs/moderation/modlog.py:607 cogs/moderation/modlog.py:724
+#: cogs/moderation/modlog.py:614 cogs/moderation/modlog.py:732
+#: tools/embed_creator.py:85
 msgid "Author"
 msgstr "Συγγραφέας"
 
-#: cogs/moderation/modlog.py:611
+#: cogs/moderation/modlog.py:618
 msgid "Content"
 msgstr "Περιεχόμενο"
 
-#: cogs/moderation/modlog.py:618 cogs/moderation/modlog.py:736
+#: cogs/moderation/modlog.py:625 cogs/moderation/modlog.py:744
 #: cogs/utility/extras.py:101
 msgid "Jump"
 msgstr "Μετάβαση"
 
-#: cogs/moderation/modlog.py:619
+#: cogs/moderation/modlog.py:626
 #, python-brace-format
 msgid "[Go to location]({url})"
 msgstr "[Μετάβαση στην τοποθεσία]({url})"
 
-#: cogs/moderation/modlog.py:714
+#: cogs/moderation/modlog.py:722
 msgid "*Not in the bot's cache - previous content unknown.*"
 msgstr "*Δεν βρίσκεται στην προσωρινή μνήμη του bot - το προηγούμενο περιεχόμενο είναι άγνωστο.*"
 
-#: cogs/moderation/modlog.py:718
+#: cogs/moderation/modlog.py:726
 msgid "Message Edited"
 msgstr "Το μήνυμα επεξεργάστηκε"
 
-#: cogs/moderation/modlog.py:727 tests/cogs/test_modlog.py:253
+#: cogs/moderation/modlog.py:735 tests/cogs/test_modlog.py:253
 #: tests/cogs/test_modlog.py:295
 msgid "Before"
 msgstr "Πριν"
 
-#: cogs/moderation/modlog.py:729 tests/cogs/test_modlog.py:254
+#: cogs/moderation/modlog.py:737 tests/cogs/test_modlog.py:254
 #: tests/cogs/test_modlog.py:555
 msgid "After"
 msgstr "Μετά"
 
-#: cogs/moderation/modlog.py:737
+#: cogs/moderation/modlog.py:745
 #, python-brace-format
 msgid "[Go to message]({url})"
 msgstr "[Μετάβαση στο μήνυμα]({url})"
@@ -9193,7 +9546,7 @@ msgstr "Προσωρινοί ρόλοι | {guild}"
 msgid "No active temporary roles."
 msgstr "Δεν υπάρχουν ενεργοί προσωρινοί ρόλοι."
 
-#: cogs/moderation/temprole.py:371
+#: cogs/moderation/temprole.py:372
 msgid "Temporary role expired"
 msgstr "Ο προσωρινός ρόλος έληξε"
 
@@ -9382,11 +9735,11 @@ msgstr "Προειδοποιήσεις - {member}"
 msgid "No warnings on record."
 msgstr "Δεν υπάρχουν καταγεγραμμένες προειδοποιήσεις."
 
-#: cogs/moderation/warns.py:111
+#: cogs/moderation/warns.py:114
 msgid "*No reason provided*"
 msgstr "*Δεν δόθηκε λόγος*"
 
-#: cogs/moderation/warns.py:118
+#: cogs/moderation/warns.py:122
 #, python-brace-format
 msgid ""
 "**Case #{case}** - {reason}\n"
@@ -9395,60 +9748,60 @@ msgstr ""
 "**Υπόθεση #{case}** - {reason}\n"
 "από {mod} - {when}"
 
-#: cogs/moderation/warns.py:128
+#: cogs/moderation/warns.py:132
 #, python-brace-format
 msgid "Page {current}/{total} - {count} warn(s)"
 msgstr "Σελίδα {current}/{total} - {count} προειδοποίηση/εις"
 
-#: cogs/moderation/warns.py:144
+#: cogs/moderation/warns.py:148
 #, python-brace-format
 msgid "Case #{case}"
 msgstr "Υπόθεση #{case}"
 
-#: cogs/moderation/warns.py:155
+#: cogs/moderation/warns.py:159
 msgid "No warnings"
 msgstr "Καμία προειδοποίηση"
 
-#: cogs/moderation/warns.py:176
+#: cogs/moderation/warns.py:180
 msgid "Couldn't select that warn, please try again."
 msgstr "Δεν ήταν δυνατή η επιλογή αυτής της προειδοποίησης, δοκίμασε ξανά."
 
-#: cogs/moderation/warns.py:200 tools/paginator.py:104
+#: cogs/moderation/warns.py:204 tools/paginator.py:104
 msgid "Couldn't turn the page, please try again."
 msgstr "Δεν ήταν δυνατή η αλλαγή σελίδας, δοκίμασε ξανά."
 
 #: cogs/moderation/warns.py:209
+msgid "Remove warn"
+msgstr "Αφαίρεση προειδοποίησης"
+
+#: cogs/moderation/warns.py:213
 msgid "Pick a warn from the dropdown first."
 msgstr "Διάλεξε πρώτα μια προειδοποίηση από το αναπτυσσόμενο μενού."
 
-#: cogs/moderation/warns.py:239
+#: cogs/moderation/warns.py:243
 #, python-brace-format
 msgid "Removed case #{case} for {member}."
 msgstr "Η υπόθεση #{case} αφαιρέθηκε για τον/την {member}."
 
-#: cogs/moderation/warns.py:262
+#: cogs/moderation/warns.py:266
 msgid "Couldn't remove that warn, please try again."
 msgstr "Δεν ήταν δυνατή η αφαίρεση αυτής της προειδοποίησης, δοκίμασε ξανά."
 
-#: cogs/moderation/warns.py:281
+#: cogs/moderation/warns.py:289
 msgid "Warn removed"
 msgstr "Η προειδοποίηση αφαιρέθηκε"
 
-#: cogs/moderation/warns.py:287
-msgid "Moderator"
-msgstr "Συντονιστής"
-
-#: cogs/moderation/warns.py:320
+#: cogs/moderation/warns.py:328
 #, python-brace-format
 msgid "{member} has no warns."
 msgstr "Ο/Η {member} δεν έχει προειδοποιήσεις."
 
-#: cogs/moderation/warns.py:324
+#: cogs/moderation/warns.py:332
 #, python-brace-format
 msgid "{member} has {count} warn(s)"
 msgstr "Ο/Η {member} έχει {count} προειδοποίηση/εις"
 
-#: cogs/moderation/warns.py:366
+#: cogs/moderation/warns.py:374
 msgid "Warns"
 msgstr "Προειδοποιήσεις"
 
@@ -9456,21 +9809,21 @@ msgstr "Προειδοποιήσεις"
 msgid "Auto-action"
 msgstr "Αυτόματη ενέργεια"
 
-#: cogs/moderation/warns.py:432
+#: cogs/moderation/warns.py:444
 msgid "The number of warns must be at least 1."
 msgstr "Ο αριθμός των warns πρέπει να είναι τουλάχιστον 1."
 
-#: cogs/moderation/warns.py:444
+#: cogs/moderation/warns.py:456
 #, python-brace-format
 msgid "{member} has no warns!"
 msgstr "Ο/Η {member} δεν έχει προειδοποιήσεις!"
 
-#: cogs/moderation/warns.py:448
+#: cogs/moderation/warns.py:461 tests/cogs/test_server_language.py:317
 #, python-brace-format
 msgid "Removed all warns for {member}."
 msgstr "Αφαιρέθηκαν όλες οι προειδοποιήσεις για τον/την {member}."
 
-#: cogs/moderation/warns.py:450
+#: cogs/moderation/warns.py:464
 #, python-brace-format
 msgid "Removed {num} warn(s) for {member}. [{remaining} warns]"
 msgstr "Αφαιρέθηκαν {num} προειδοποίηση/εις για τον/την {member}. [{remaining} προειδοποιήσεις]"
@@ -9635,7 +9988,7 @@ msgstr "Η ουρά είναι γεμάτη ({cap} κομμάτια). Παράλ
 msgid "I'm not connected to a voice channel."
 msgstr "Δεν είμαι συνδεδεμένος σε φωνητικό κανάλι."
 
-#: cogs/music/music.py:1351 cogs/music/music.py:3781
+#: cogs/music/music.py:1351 cogs/music/music.py:3785
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr "Πρέπει να είσαι στο φωνητικό μου κανάλι για να το κάνεις αυτό."
@@ -9644,19 +9997,19 @@ msgstr "Πρέπει να είσαι στο φωνητικό μου κανάλι
 msgid "I can only play public links - I can't reach that one."
 msgstr "Μπορώ να παίξω μόνο δημόσιους συνδέσμους - σε αυτόν δεν έχω πρόσβαση."
 
-#: cogs/music/music.py:2303
+#: cogs/music/music.py:2305
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr "Υπήρξε πρόβλημα στην αναπαραγωγή του **{title}**, παραλείπεται."
 
-#: cogs/music/music.py:2337
+#: cogs/music/music.py:2341
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] "{count} ακόμη κομμάτι δεν μπόρεσε να παιχτεί, το παραλείπω."
 msgstr[1] "{count} ακόμη κομμάτια δεν μπόρεσαν να παιχτούν, τα παραλείπω."
 
-#: cogs/music/music.py:3498
+#: cogs/music/music.py:3502
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, resume, stop, volume, nowplaying - stay on their own):\n"
@@ -9683,18 +10036,18 @@ msgstr ""
 "- `{p}music filter <preset>` - εφαρμογη ηχητικου εφε\n"
 "- `{p}music disconnect` - αποχωρηση απο το φωνητικο καναλι"
 
-#: cogs/music/music.py:3621
+#: cogs/music/music.py:3625
 msgid "Here is the player."
 msgstr "Ορίστε ο player."
 
-#: cogs/music/music.py:3624 cogs/music/music.py:3788
+#: cogs/music/music.py:3628 cogs/music/music.py:3792
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "Ο player είναι ήδη ενεργός στο {channel}."
 
-#: cogs/music/music.py:3729 cogs/music/music.py:3810 cogs/music/music.py:4339
-#: cogs/music/music.py:5770 cogs/music/music.py:5912
+#: cogs/music/music.py:3733 cogs/music/music.py:3814 cogs/music/music.py:4343
+#: cogs/music/music.py:5774 cogs/music/music.py:5916
 #: cogs/music/playlists_shared.py:1102 cogs/music/playlists_shared.py:1159
 #: cogs/music/playlists_shared.py:1556 cogs/music/playlists_shared.py:1629
 #: cogs/music/search.py:516 cogs/music/views.py:2683
@@ -9702,396 +10055,396 @@ msgstr "Ο player είναι ήδη ενεργός στο {channel}."
 msgid "Music is currently unavailable - no Lavalink node is connected."
 msgstr "Η μουσική δεν είναι διαθέσιμη αυτή τη στιγμή - κανένας κόμβος Lavalink δεν είναι συνδεδεμένος."
 
-#: cogs/music/music.py:3748 cogs/music/music.py:4331 cogs/music/music.py:5798
+#: cogs/music/music.py:3752 cogs/music/music.py:4335 cogs/music/music.py:5802
 #: cogs/music/playlists_shared.py:945
 msgid "You must be in a voice channel first."
 msgstr "Πρέπει πρώτα να είσαι σε ένα φωνητικό κανάλι."
 
-#: cogs/music/music.py:3816 cogs/music/music.py:5918
+#: cogs/music/music.py:3820 cogs/music/music.py:5922
 msgid "Could not find any tracks for that query."
 msgstr "Δεν βρέθηκαν κομμάτια για αυτό το ερώτημα."
 
-#: cogs/music/music.py:3844
+#: cogs/music/music.py:3848
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] "Η playlist **{name}** προστέθηκε στην ουρά ({count} κομμάτι)."
 msgstr[1] "Η playlist **{name}** προστέθηκε στην ουρά ({count} κομμάτια)."
 
-#: cogs/music/music.py:3865
+#: cogs/music/music.py:3869
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr "Το **{title}** από `{author}` προστέθηκε στην ουρά."
 
-#: cogs/music/music.py:4377 cogs/music/views.py:1232
+#: cogs/music/music.py:4381 cogs/music/views.py:1232
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr "Μόνο ο DJ ({dj}) μπορεί να αλλάξει σταθμό."
 
-#: cogs/music/music.py:4401 cogs/music/views.py:1252
+#: cogs/music/music.py:4405 cogs/music/views.py:1252
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr "Δεν βρήκα κανένα κομμάτι {genre} αυτή τη στιγμή."
 
-#: cogs/music/music.py:4410 cogs/music/views.py:1259
+#: cogs/music/music.py:4414 cogs/music/views.py:1259
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr "Άλλαξα στον σταθμό {genre} ({count} κομμάτι(α))."
 
-#: cogs/music/music.py:4417
+#: cogs/music/music.py:4421
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr "Ξεκινάει μια συνεδρία {genre} με {count} κομμάτι/α. Καλή διασκέδαση!"
 
-#: cogs/music/music.py:4467
+#: cogs/music/music.py:4471
 msgid "Something went wrong starting that song. Please try again."
 msgstr "Κάτι πήγε στραβά κατά την έναρξη του τραγουδιού. Δοκίμασε ξανά."
 
-#: cogs/music/music.py:4470
+#: cogs/music/music.py:4474
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr "Ξεκινάει το **{song}**..."
 
-#: cogs/music/music.py:4495
+#: cogs/music/music.py:4499
 msgid "The player is already paused."
 msgstr "Ο player είναι ήδη σε παύση."
 
-#: cogs/music/music.py:4500
+#: cogs/music/music.py:4504
 msgid "Paused the player."
 msgstr "Ο player τέθηκε σε παύση."
 
-#: cogs/music/music.py:4510
+#: cogs/music/music.py:4514
 msgid "The player is not paused."
 msgstr "Ο player δεν είναι σε παύση."
 
-#: cogs/music/music.py:4515
+#: cogs/music/music.py:4519
 msgid "Resumed the player."
 msgstr "Ο player συνεχίστηκε."
 
-#: cogs/music/music.py:4709 cogs/music/voteskip.py:168
+#: cogs/music/music.py:4713 cogs/music/voteskip.py:168
 msgid "There are no more tracks in the queue to skip to."
 msgstr "Δεν υπάρχουν άλλα κομμάτια στην ουρά για παράλειψη."
 
-#: cogs/music/music.py:4712
+#: cogs/music/music.py:4716
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "Παράλειψη στο **{title}** από `{author}`."
 
-#: cogs/music/music.py:4718
+#: cogs/music/music.py:4722
 msgid "Skipped. The queue is now empty."
 msgstr "Παραλείφθηκε. Η ουρά είναι πλέον κενή."
 
-#: cogs/music/music.py:4784
+#: cogs/music/music.py:4788
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "Χρησιμοποίησε το `{p}music requests post [channel]` για να δημοσιεύσεις έναν πίνακα αιτημάτων και το `{p}music requests remove [channel]` για να τον αφαιρέσεις."
 
-#: cogs/music/music.py:4819
+#: cogs/music/music.py:4823
 msgid "Fair queue is now on: requesters take turns."
 msgstr "Η δίκαιη ουρά είναι πλέον ενεργοποιημένη: όσοι ζητούν κομμάτια εναλλάσσονται."
 
-#: cogs/music/music.py:4821
+#: cogs/music/music.py:4825
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "Η δίκαιη ουρά είναι πλέον απενεργοποιημένη: τα κομμάτια παίζουν με σειρά άφιξης."
 
-#: cogs/music/music.py:4836 cogs/music/views.py:982
+#: cogs/music/music.py:4840 cogs/music/views.py:982
 msgid "There's no previous track to go back to."
 msgstr "Δεν υπάρχει προηγούμενο κομμάτι για να επιστρέψω."
 
-#: cogs/music/music.py:4841 cogs/music/views.py:988
+#: cogs/music/music.py:4845 cogs/music/views.py:988
 msgid "I can't go back - the previous track is no longer available."
 msgstr "Δεν μπορώ να γυρίσω πίσω - το προηγούμενο κομμάτι δεν είναι πια διαθέσιμο."
 
-#: cogs/music/music.py:4845 cogs/music/views.py:993
+#: cogs/music/music.py:4849 cogs/music/views.py:993
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "Επέστρεψα στο **{title}** από `{author}`."
 
-#: cogs/music/music.py:4863 cogs/music/music.py:5580
+#: cogs/music/music.py:4867 cogs/music/music.py:5584
 msgid "There's nothing playing right now."
 msgstr "Δεν παίζει τίποτα αυτή τη στιγμή."
 
-#: cogs/music/music.py:4866
+#: cogs/music/music.py:4870
 msgid "I can't seek within a live stream."
 msgstr "Δεν μπορώ να μετακινηθώ μέσα σε ζωντανή ροή."
 
-#: cogs/music/music.py:4871
+#: cogs/music/music.py:4875
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "Δεν κατάλαβα αυτή τη θέση. Δοκίμασε `1:23`, `90` ή `+30`."
 
-#: cogs/music/music.py:4883
+#: cogs/music/music.py:4887
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "Μεταπήδησα στο {position}."
 
-#: cogs/music/music.py:4898
+#: cogs/music/music.py:4902
 msgid "Stopped playback and cleared the queue."
 msgstr "Η αναπαραγωγή σταμάτησε και η ουρά εκκαθαρίστηκε."
 
-#: cogs/music/music.py:4911
+#: cogs/music/music.py:4915
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "Η ένταση ορίστηκε σε {volume}%."
 
-#: cogs/music/music.py:4921
+#: cogs/music/music.py:4925
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "Πρόσθεσε μερικά ακόμη κομμάτια στην ουρά πριν το ανακάτεμα."
 
-#: cogs/music/music.py:4924 cogs/music/views.py:1092 cogs/music/views.py:1968
+#: cogs/music/music.py:4928 cogs/music/views.py:1092 cogs/music/views.py:1968
 msgid "Shuffled the queue."
 msgstr "Η ουρά ανακατεύτηκε."
 
-#: cogs/music/music.py:4935 cogs/music/views.py:1985
+#: cogs/music/music.py:4939 cogs/music/views.py:1985
 msgid "The queue is already empty."
 msgstr "Η ουρά είναι ήδη άδεια."
 
-#: cogs/music/music.py:4945 cogs/music/views.py:1993
+#: cogs/music/music.py:4949 cogs/music/views.py:1993
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "Αφαίρεσα {count} κομμάτι(α) από την ουρά."
 
-#: cogs/music/music.py:4966
+#: cogs/music/music.py:4970
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "Η λειτουργία επανάληψης ορίστηκε σε `{mode}`."
 
-#: cogs/music/music.py:5001 cogs/music/views.py:2102
+#: cogs/music/music.py:5005 cogs/music/views.py:2102
 msgid "Nothing has played yet in this session."
 msgstr "Δεν έχει παίξει τίποτα ακόμα σε αυτή τη συνεδρία."
 
-#: cogs/music/music.py:5015 cogs/music/views.py:465
+#: cogs/music/music.py:5019 cogs/music/views.py:465
 msgid "Nothing is playing right now."
 msgstr "Δεν παίζει τίποτα αυτή τη στιγμή."
 
-#: cogs/music/music.py:5046
+#: cogs/music/music.py:5050
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "Αποσυνδέθηκα από το φωνητικό κανάλι. Το 24/7 είναι σε παύση σε αυτόν τον διακομιστή μέχρι το επόμενο /play σου ή την επανενεργοποίησή του."
 
-#: cogs/music/music.py:5051
+#: cogs/music/music.py:5055
 msgid "Disconnected from the voice channel."
 msgstr "Αποσυνδέθηκε από το φωνητικό κανάλι."
 
-#: cogs/music/music.py:5078
+#: cogs/music/music.py:5082
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "Η μουσική 24/7 είναι μέρος του Yasuho+. Δες το /premium για επιλογές."
 
-#: cogs/music/music.py:5118 cogs/music/music.py:5169
+#: cogs/music/music.py:5122 cogs/music/music.py:5173
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "Δεν έχω άδεια να συνδεθώ στο {channel} (χρειάζομαι Σύνδεση και Ομιλία εκεί). Το 24/7 δεν ενεργοποιήθηκε."
 
-#: cogs/music/music.py:5137
+#: cogs/music/music.py:5141
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Το 24/7 του Yasuho+ είναι γεμάτο αυτή τη στιγμή ({max} διακομιστές). Δοκίμασε ξανά αργότερα."
 
-#: cogs/music/music.py:5157
+#: cogs/music/music.py:5161
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "Το 24/7 ρυθμίστηκε για το {channel}, αλλά δεν μπόρεσα να συνδεθώ ακόμα: {reason}"
 
-#: cogs/music/music.py:5178
+#: cogs/music/music.py:5182
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "Το 24/7 είναι ενεργό για το {channel}. Θα μείνω συνδεδεμένο εκεί."
 
-#: cogs/music/music.py:5191
+#: cogs/music/music.py:5195
 msgid "24/7 is already off for this server."
 msgstr "Το 24/7 είναι ήδη απενεργοποιημένο σε αυτόν τον διακομιστή."
 
-#: cogs/music/music.py:5196
+#: cogs/music/music.py:5200
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "Το 24/7 απενεργοποιήθηκε σε αυτόν τον διακομιστή. Θα φεύγω κανονικά όταν δεν υπάρχει δραστηριότητα ή το κανάλι είναι άδειο."
 
-#: cogs/music/music.py:5257
+#: cogs/music/music.py:5261
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "Το 24/7 δεν είναι ακόμη ενεργό. Χρησιμοποίησε πρώτα το /music alwayson enable."
 
-#: cogs/music/music.py:5262 cogs/music/playlists_shared.py:1111
+#: cogs/music/music.py:5266 cogs/music/playlists_shared.py:1111
 #: cogs/music/playlists_shared.py:1304 cogs/music/playlists_shared.py:1345
 #: cogs/music/playlists_shared.py:1733
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "Δεν υπάρχει playlist διακομιστή με το όνομα **{name}**."
 
-#: cogs/music/music.py:5269
+#: cogs/music/music.py:5273
 msgid "The 24/7 playlist is off."
 msgstr "Η λίστα 24/7 είναι απενεργοποιημένη."
 
-#: cogs/music/music.py:5272
+#: cogs/music/music.py:5276
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "Η λίστα 24/7 είναι τώρα **{name}** ({order})."
 
-#: cogs/music/music.py:5289
+#: cogs/music/music.py:5293
 msgid "24/7 playlist: off"
 msgstr "Λίστα 24/7: απενεργοποιημένη"
 
-#: cogs/music/music.py:5294
+#: cogs/music/music.py:5298
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "Λίστα 24/7: **{name}** ({order})"
 
-#: cogs/music/music.py:5312
+#: cogs/music/music.py:5316
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "Το 24/7 είναι απενεργοποιημένο σε αυτόν τον διακομιστή. Δες το /premium για να το ενεργοποιήσεις."
 
-#: cogs/music/music.py:5317
+#: cogs/music/music.py:5321
 msgid "an unknown channel"
 msgstr "ένα άγνωστο κανάλι"
 
-#: cogs/music/music.py:5324
+#: cogs/music/music.py:5328
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "Το 24/7 έχει ρυθμιστεί για το {channel} (ανενεργό - χρειάζεται Yasuho+)."
 
-#: cogs/music/music.py:5334
+#: cogs/music/music.py:5338
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "Το 24/7 έχει ρυθμιστεί για το {channel}, αλλά είναι σε παύση μέχρι το επόμενο /play ή την επανεκκίνηση (κάποιος με αποσύνδεσε)."
 
-#: cogs/music/music.py:5342
+#: cogs/music/music.py:5346
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "Το 24/7 είναι ενεργό για το {channel}."
 
-#: cogs/music/music.py:5364
+#: cogs/music/music.py:5368 tools/time.py:469
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} δευτερόλεπτο"
 msgstr[1] "{count} δευτερόλεπτα"
 
-#: cogs/music/music.py:5368
+#: cogs/music/music.py:5372 tools/time.py:468
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} λεπτό"
 msgstr[1] "{count} λεπτά"
 
-#: cogs/music/music.py:5392 cogs/music/music.py:5508
+#: cogs/music/music.py:5396 cogs/music/music.py:5512
 msgid "That effect isn't available."
 msgstr "Αυτό το εφέ δεν είναι διαθέσιμο."
 
-#: cogs/music/music.py:5401
+#: cogs/music/music.py:5405
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "Αλλάζεις εφέ πολύ γρήγορα. Δοκίμασε ξανά σε {delay}."
 
-#: cogs/music/music.py:5406
+#: cogs/music/music.py:5410
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "Πολλοί διακομιστές χρησιμοποιούν εφέ αυτή τη στιγμή - δοκίμασε ξανά σε λίγο."
 
-#: cogs/music/music.py:5409
+#: cogs/music/music.py:5413
 msgid "Something went wrong applying that effect."
 msgstr "Κάτι πήγε στραβά κατά την εφαρμογή του εφέ."
 
-#: cogs/music/music.py:5418
+#: cogs/music/music.py:5422
 msgid "Effects cleared."
 msgstr "Τα εφέ αφαιρέθηκαν."
 
-#: cogs/music/music.py:5419
+#: cogs/music/music.py:5423
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "Το εφέ ορίστηκε σε {emoji} {label}."
 
-#: cogs/music/music.py:5482
+#: cogs/music/music.py:5486
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "Μόνο τα μέλη με το δικαίωμα Διαχείριση Διακομιστή ή τον ρόλο DJ μπορούν να αποθηκεύσουν το προεπιλεγμένο εφέ του διακομιστή."
 
-#: cogs/music/music.py:5489
+#: cogs/music/music.py:5493
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "Η αποθήκευση προεπιλεγμένου εφέ είναι προνόμιο του Yasuho+."
 
-#: cogs/music/music.py:5505
+#: cogs/music/music.py:5509
 msgid "Saved as this server's default effect."
 msgstr "Αποθηκεύτηκε ως προεπιλεγμένο εφέ αυτού του διακομιστή."
 
-#: cogs/music/music.py:5507
+#: cogs/music/music.py:5511
 msgid "The server's default effect was cleared."
 msgstr "Το προεπιλεγμένο εφέ του διακομιστή αφαιρέθηκε."
 
-#: cogs/music/music.py:5595
+#: cogs/music/music.py:5599
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "Αναζήτησες στίχους πάρα πολλές φορές. Δοκίμασε ξανά σε {delay}."
 
-#: cogs/music/music.py:5606
+#: cogs/music/music.py:5610
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "Αυτός ο διακομιστής αναζήτησε πάρα πολλούς στίχους. Δοκίμασε ξανά σε {delay}."
 
-#: cogs/music/music.py:5620
+#: cogs/music/music.py:5624
 msgid "I couldn't find any lyrics for this track."
 msgstr "Δεν βρήκα στίχους για αυτό το κομμάτι."
 
-#: cogs/music/music.py:5728 cogs/music/views.py:2480
+#: cogs/music/music.py:5732 cogs/music/views.py:2480
 msgid "You have no saved favourites yet."
 msgstr "Δεν έχεις ακόμη αποθηκευμένα αγαπημένα."
 
-#: cogs/music/music.py:5731
+#: cogs/music/music.py:5735
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "Ο/Η {name} δεν έχει ακόμη αποθηκευμένα αγαπημένα."
 
-#: cogs/music/music.py:5786
+#: cogs/music/music.py:5790
 msgid "You have no saved favourites to play."
 msgstr "Δεν έχεις αποθηκευμένα αγαπημένα για αναπαραγωγή."
 
-#: cogs/music/music.py:5819
+#: cogs/music/music.py:5823
 msgid "None of your favourites could be loaded right now."
 msgstr "Κανένα από τα αγαπημένα σου δεν μπόρεσε να φορτωθεί αυτή τη στιγμή."
 
-#: cogs/music/music.py:5825 cogs/music/music.py:5883
+#: cogs/music/music.py:5829 cogs/music/music.py:5887
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " {deferred} παλιό αγαπημένο περιμένει ακόμα - τρέξε ξανά την εντολή για να το προσθέσεις."
 msgstr[1] " {deferred} παλιά αγαπημένα περιμένουν ακόμα - τρέξε ξανά την εντολή για να τα προσθέσεις."
 
-#: cogs/music/music.py:5866
+#: cogs/music/music.py:5870
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "Προστέθηκε {count} κομμάτι από τα αγαπημένα σου στην ουρά."
 msgstr[1] "Προστέθηκαν {count} κομμάτια από τα αγαπημένα σου στην ουρά."
 
-#: cogs/music/music.py:5874 cogs/music/playlists_shared.py:1223
+#: cogs/music/music.py:5878 cogs/music/playlists_shared.py:1223
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " {skipped} κομμάτι παραλείφθηκε - δεν μπόρεσε να φορτωθεί."
 msgstr[1] " {skipped} κομμάτια παραλείφθηκαν - δεν μπόρεσαν να φορτωθούν."
 
-#: cogs/music/music.py:5905
+#: cogs/music/music.py:5909
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "Δεν παίζει τίποτα - δώσε μου ένα όνομα τραγουδιού ή URL για αποθήκευση."
 
-#: cogs/music/music.py:5924
+#: cogs/music/music.py:5928
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "Το **{title}** από `{author}` προστέθηκε στα αγαπημένα σου."
 
-#: cogs/music/music.py:5934 cogs/music/views.py:1139
+#: cogs/music/music.py:5938 cogs/music/views.py:1139
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "Τα αγαπημένα σου είναι γεμάτα (μέγιστο {max}). Αφαίρεσε μερικά πρώτα."
 
-#: cogs/music/music.py:5966 cogs/music/views.py:1159
+#: cogs/music/music.py:5970 cogs/music/views.py:1159
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "Το **{title}** είναι ήδη στα αγαπημένα σου."
 
-#: cogs/music/music.py:5984
+#: cogs/music/music.py:5988
 msgid "You have no saved favourites to remove."
 msgstr "Δεν έχεις αποθηκευμένα αγαπημένα για αφαίρεση."
 
-#: cogs/music/music.py:5988
+#: cogs/music/music.py:5992
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "Διάλεξε έναν αριθμό μεταξύ 1 και {max}."
 
-#: cogs/music/music.py:5995 cogs/music/views.py:2767
+#: cogs/music/music.py:5999 cogs/music/views.py:2767
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "Το **{title}** αφαιρέθηκε από τα αγαπημένα σου."
@@ -10359,11 +10712,11 @@ msgstr "Ζήτα ένα τραγούδι"
 msgid "Music is unavailable right now."
 msgstr "Η μουσική δεν είναι διαθέσιμη αυτή τη στιγμή."
 
-#: cogs/music/requests.py:129 cogs/music/views.py:2815
+#: cogs/music/requests.py:129 cogs/music/views.py:244 cogs/music/views.py:2815
 msgid "Song or URL"
 msgstr "Τραγούδι ή URL"
 
-#: cogs/music/requests.py:130 cogs/music/views.py:2816
+#: cogs/music/requests.py:130 cogs/music/views.py:245 cogs/music/views.py:2816
 msgid "A song name to search, or a full URL"
 msgstr "Ένα όνομα τραγουδιού για αναζήτηση, ή ένα πλήρες URL"
 
@@ -10535,6 +10888,10 @@ msgstr "Μόνο ένας DJ ή ένας συντονιστής μπορεί ν�
 #, python-brace-format
 msgid "Only the DJ ({dj}) or a moderator can control playback."
 msgstr "Μόνο ο DJ ({dj}) ή ένας συντονιστής μπορεί να ελέγξει την αναπαραγωγή."
+
+#: cogs/music/views.py:242
+msgid "Add a song"
+msgstr "Προσθήκη τραγουδιού"
 
 #: cogs/music/views.py:284
 #, python-brace-format
@@ -11614,10 +11971,6 @@ msgstr "Επιλεγμένοι πίνακες"
 msgid "Largest tables"
 msgstr "Μεγαλύτεροι πίνακες"
 
-#: cogs/system/botstats.py:1177
-msgid "Overview"
-msgstr "Επισκόπηση"
-
 #: cogs/system/botstats.py:1179
 msgid "Usage"
 msgstr "Χρήση"
@@ -11690,12 +12043,12 @@ msgstr ""
 msgid "**Invalid command entered. Did you mean:**"
 msgstr "**Εισήχθη μη έγκυρη εντολή. Μήπως εννοούσες:**"
 
-#: cogs/system/errors.py:583
+#: cogs/system/errors.py:594
 msgid "**Seems like you're missing a required argument:**"
 msgstr "**Φαίνεται ότι σου λείπει ένα απαιτούμενο όρισμα:**"
 
-#: cogs/system/errors.py:584 cogs/system/errors.py:600
-#: cogs/system/errors.py:710 cogs/system/errors.py:753
+#: cogs/system/errors.py:595 cogs/system/errors.py:611
+#: cogs/system/errors.py:721 cogs/system/errors.py:764
 #, python-brace-format
 msgid ""
 ":warning: Error: `{error}`\n"
@@ -11704,15 +12057,15 @@ msgstr ""
 ":warning: Σφάλμα: `{error}`\n"
 "{usage}"
 
-#: cogs/system/errors.py:599
+#: cogs/system/errors.py:610
 msgid "**Seems like you gave me a bad argument:**"
 msgstr "**Φαίνεται ότι μου έδωσες ένα λάθος όρισμα:**"
 
-#: cogs/system/errors.py:613
+#: cogs/system/errors.py:624
 msgid "**Seems like you are on cooldown:**"
 msgstr "**Φαίνεται ότι είσαι σε cooldown:**"
 
-#: cogs/system/errors.py:614
+#: cogs/system/errors.py:625
 #, python-brace-format
 msgid ""
 ":hourglass: Remaining time: `{time}`\n"
@@ -11721,19 +12074,19 @@ msgstr ""
 ":hourglass: Υπολειπόμενος χρόνος: `{time}`\n"
 "{usage}"
 
-#: cogs/system/errors.py:639
+#: cogs/system/errors.py:650
 msgid "I couldn't send that direct message: the recipient has DMs closed or has blocked me."
 msgstr "Δεν μπόρεσα να στείλω αυτό το προσωπικό μήνυμα: ο παραλήπτης έχει κλειστά τα προσωπικά μηνύματα ή με έχει μπλοκάρει."
 
-#: cogs/system/errors.py:648
+#: cogs/system/errors.py:659
 msgid "I need more permissions!"
 msgstr "Χρειάζομαι περισσότερα δικαιώματα!"
 
-#: cogs/system/errors.py:658
+#: cogs/system/errors.py:669
 msgid "**Seems like you can't use this command in private messages:**"
 msgstr "**Φαίνεται ότι δεν μπορείς να χρησιμοποιήσεις αυτή την εντολή σε προσωπικά μηνύματα:**"
 
-#: cogs/system/errors.py:660
+#: cogs/system/errors.py:671
 msgid ""
 "Go in a guild where I am or invite me in your server\n"
 "invite.yasuho.xyz"
@@ -11741,11 +12094,11 @@ msgstr ""
 "Πήγαινε σε έναν διακομιστή όπου βρίσκομαι ή προσκάλεσέ με στον διακομιστή σου\n"
 "invite.yasuho.xyz"
 
-#: cogs/system/errors.py:675
+#: cogs/system/errors.py:686
 msgid "**Seems like you gave me too many arguments:**"
 msgstr "**Φαίνεται ότι μου έδωσες πάρα πολλά ορίσματα:**"
 
-#: cogs/system/errors.py:677 cogs/system/errors.py:697
+#: cogs/system/errors.py:688 cogs/system/errors.py:708
 #, python-brace-format
 msgid ""
 ":question: What to do: `look at {prefix}help and try being more specific`\n"
@@ -11754,15 +12107,15 @@ msgstr ""
 ":question: Τι να κάνεις: `δες το {prefix}help και προσπάθησε να είσαι πιο συγκεκριμένος`\n"
 "{usage}"
 
-#: cogs/system/errors.py:695
+#: cogs/system/errors.py:706
 msgid "**Seems like you did something wrong:**"
 msgstr "**Φαίνεται ότι έκανες κάτι λάθος:**"
 
-#: cogs/system/errors.py:709
+#: cogs/system/errors.py:720
 msgid "**Seems like you are missing permissions:**"
 msgstr "**Φαίνεται ότι σου λείπουν δικαιώματα:**"
 
-#: cogs/system/errors.py:752
+#: cogs/system/errors.py:763
 msgid "**Seems like I am missing permissions:**"
 msgstr "**Φαίνεται ότι μου λείπουν δικαιώματα:**"
 
@@ -12491,25 +12844,41 @@ msgstr "Δεν ήταν δυνατή η ανάκτηση της Αστρονομ
 msgid "Astronomy Picture of the Day"
 msgstr "Αστρονομική Εικόνα της Ημέρας"
 
-#: cogs/utility/meta.py:161
+#: cogs/utility/meta.py:148
+msgid "Watch"
+msgstr "Παρακολούθηση"
+
+#: cogs/utility/meta.py:149
+msgid "Watch this!"
+msgstr "Δες το!"
+
+#: cogs/utility/meta.py:157
+msgid "Download"
+msgstr "Λήψη"
+
+#: cogs/utility/meta.py:159
+msgid "HD Download"
+msgstr "Εικόνα HD"
+
+#: cogs/utility/meta.py:164
 #, python-brace-format
 msgid "APOD Requested by {user}"
 msgstr "APOD ζητήθηκε από {user}"
 
-#: cogs/utility/meta.py:185 cogs/utility/meta.py:188 cogs/utility/meta.py:194
+#: cogs/utility/meta.py:188 cogs/utility/meta.py:191 cogs/utility/meta.py:197
 msgid "Could not fetch the weather right now."
 msgstr "Δεν ήταν δυνατή η ανάκτηση του καιρού αυτή τη στιγμή."
 
-#: cogs/utility/meta.py:192
+#: cogs/utility/meta.py:195
 msgid "City not found."
 msgstr "Η πόλη δεν βρέθηκε."
 
-#: cogs/utility/meta.py:211
+#: cogs/utility/meta.py:214
 #, python-brace-format
 msgid "{status} - {desc}"
 msgstr "{status} - {desc}"
 
-#: cogs/utility/meta.py:215
+#: cogs/utility/meta.py:218
 #, python-brace-format
 msgid ""
 "**Temperature:** `{temp}C`\n"
@@ -14894,6 +15263,27 @@ msgstr "🥁 Bass Boost"
 msgid "This menu isn't for you."
 msgstr "Αυτό το μενού δεν είναι για εσένα."
 
+#: tools/autoroom.py:367
+msgid "unlimited"
+msgstr "χωρίς όριο"
+
+#: tools/autoroom.py:370
+msgid "private room"
+msgstr "ιδιωτικό δωμάτιο"
+
+#: tools/autoroom.py:370
+msgid "open to all"
+msgstr "ανοιχτό σε όλους"
+
+#: tools/autoroom.py:375
+#, python-brace-format
+msgid "{label} - limit {limit}, up to {rooms} rooms ({lock}) - template: {template}"
+msgstr "{label} - όριο: {limit}, έως {rooms} δωμάτια ({lock}) - πρότυπο: {template}"
+
+#: tools/autoroom.py:406
+msgid "Unlimited"
+msgstr "Χωρίς όριο"
+
 #: tools/botstats_features.py:51
 msgid "Server playlists"
 msgstr "Λίστες αναπαραγωγής server"
@@ -15611,6 +16001,30 @@ msgstr "Βασίζεται μόνο στα στοιχεία των άλλων σ
 msgid "Classic"
 msgstr "Κλασικό"
 
+#: tools/embed_creator.py:84
+msgid "Colour"
+msgstr "Χρώμα"
+
+#: tools/embed_creator.py:86
+msgid "Footer"
+msgstr "Υποσέλιδο"
+
+#: tools/embed_creator.py:87
+msgid "Thumbnail"
+msgstr "Μικρογραφία"
+
+#: tools/embed_creator.py:88
+msgid "Image"
+msgstr "Εικόνα"
+
+#: tools/embed_creator.py:89
+msgid "Add field"
+msgstr "Προσθήκη πεδίου"
+
+#: tools/embed_creator.py:90
+msgid "Clear fields"
+msgstr "Καθαρισμός πεδίων"
+
 #: tools/embed_creator.py:311
 msgid "default"
 msgstr "προεπιλογή"
@@ -15709,16 +16123,6 @@ msgstr "Κείμενο υποσέλιδου"
 msgid "Footer icon URL"
 msgstr "URL εικονιδίου υποσέλιδου"
 
-#: tools/embed_creator.py:623
-#, python-brace-format
-msgid "Edit {label}"
-msgstr "Επεξεργασία {label}"
-
-#: tools/embed_creator.py:626
-#, python-brace-format
-msgid "{label} URL"
-msgstr "URL {label}"
-
 #: tools/embed_creator.py:647
 msgid "Add a field"
 msgstr "Πρόσθεσε ένα πεδίο"
@@ -15744,7 +16148,27 @@ msgstr "Τοποθέτησέ το δίπλα σε άλλα πεδία αντί �
 msgid "An embed can have at most {limit} fields."
 msgstr "Ένα embed μπορεί να έχει το πολύ {limit} πεδία."
 
-#: tools/embed_creator.py:797
+#: tools/embed_creator.py:724
+msgid "Edit the embed..."
+msgstr "Επεξεργασία του embed..."
+
+#: tools/embed_creator.py:741
+msgid "Edit the thumbnail"
+msgstr "Επεξεργασία μικρογραφίας"
+
+#: tools/embed_creator.py:741
+msgid "Thumbnail URL"
+msgstr "URL μικρογραφίας"
+
+#: tools/embed_creator.py:747
+msgid "Edit the image"
+msgstr "Επεξεργασία εικόνας"
+
+#: tools/embed_creator.py:747
+msgid "Image URL"
+msgstr "URL εικόνας"
+
+#: tools/embed_creator.py:807
 msgid "Could not open the guide."
 msgstr "Δεν ήταν δυνατό το άνοιγμα του οδηγού."
 
@@ -15974,6 +16398,55 @@ msgstr "η μνήμη ρόλων δεν είναι διαθέσιμη, {count} �
 #: tools/time.py:73
 msgid "I'm not sure when you mean. Write the whole time first, like \"tomorrow at 6pm\" or \"in 3 days\", then your message."
 msgstr "Δεν είμαι σίγουρη ποια στιγμή εννοείς. Γράψε πρώτα ολόκληρη την ώρα, όπως \"αύριο στις 18:00\" ή \"σε 3 μέρες\", και μετά το μήνυμά σου."
+
+#: tools/time.py:463
+#, python-brace-format
+msgid "{count} year"
+msgid_plural "{count} years"
+msgstr[0] "{count} έτος"
+msgstr[1] "{count} έτη"
+
+#: tools/time.py:464
+#, python-brace-format
+msgid "{count} month"
+msgid_plural "{count} months"
+msgstr[0] "{count} μήνα"
+msgstr[1] "{count} μήνες"
+
+#: tools/time.py:465
+#, python-brace-format
+msgid "{count} week"
+msgid_plural "{count} weeks"
+msgstr[0] "{count} εβδομάδα"
+msgstr[1] "{count} εβδομάδες"
+
+#: tools/time.py:466
+#, python-brace-format
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} ημέρα"
+msgstr[1] "{count} ημέρες"
+
+#: tools/time.py:467
+#, python-brace-format
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} ώρα"
+msgstr[1] "{count} ώρες"
+
+#: tools/time.py:545
+msgid "now"
+msgstr "μόλις τώρα"
+
+#: tools/time.py:551
+#, python-brace-format
+msgid "{items} and {last}"
+msgstr "{items} και {last}"
+
+#: tools/time.py:554
+#, python-brace-format
+msgid "{duration} ago"
+msgstr "πριν από {duration}"
 
 #: tools/views.py:81
 msgid "This prompt isn't for you."

@@ -133,7 +133,7 @@ async def test_delwarn_ignores_the_bots_rank(fake_pool):
 
         await Warns.delwarn.callback(cog, ctx, target, 1)
 
-        assert len(pool.calls) == 1
+        assert sum("DELETE" in query for _kind, query, _args in pool.calls) == 1
         assert len(cog.bot.modlog.posts) == 1
 
 
@@ -146,7 +146,7 @@ async def test_delwarn_removes_and_posts_modlog(fake_pool):
 
     await Warns.delwarn.callback(cog, ctx, target, 1)
 
-    assert len(fake_pool.calls) == 1
+    assert sum("DELETE" in query for _kind, query, _args in fake_pool.calls) == 1
     [embed] = cog.bot.modlog.posts
     assert "<@2>" in embed.description
     assert any(f.value == "<@5>" for f in embed.fields)

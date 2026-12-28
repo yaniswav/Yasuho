@@ -670,7 +670,7 @@ async def test_massban_skips_member_ranked_above_invoker(fake_pool):
     assert guild.bulk_ban_lots == []
     summary = ctx.confirm_message.edits[-1]["embed"]
     fields = {f.name: f.value for f in summary.fields}
-    assert fields["Banned"] == "0"
+    assert fields["Members banned"] == "0"
     assert fields["Skipped"] == "1"
 
 
@@ -685,7 +685,7 @@ async def test_massban_bans_non_member_hackban(fake_pool):
     assert guild.bulk_ban_lots == [[42]]
     summary = ctx.confirm_message.edits[-1]["embed"]
     fields = {f.name: f.value for f in summary.fields}
-    assert fields["Banned"] == "1"
+    assert fields["Members banned"] == "1"
     assert fields["Skipped"] == "0"
 
 
@@ -723,7 +723,7 @@ async def test_massban_mixed_lot_bans_only_eligible(fake_pool):
     assert guild.bulk_ban_lots == [[3, 42]]
     summary = ctx.confirm_message.edits[-1]["embed"]
     fields = {f.name: f.value for f in summary.fields}
-    assert fields["Banned"] == "2"
+    assert fields["Members banned"] == "2"
     assert fields["Skipped"] == "1"
 
 

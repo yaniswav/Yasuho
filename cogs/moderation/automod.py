@@ -29,7 +29,7 @@ from cogs.moderation.automod_panel import (
     VALID_ACTIONS,
     AutoModPanel,
 )
-from tools import db, settings, warn_escalation
+from tools import db, i18n, settings, warn_escalation
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
 from tools.i18n import _
@@ -745,14 +745,14 @@ class AutoMod(commands.Cog):
                 return
         if member.bot or member.guild_permissions.manage_messages:
             return
-        if execution.matched_keyword in self.FILTER_PATTERNS["invite"]:
-            notice = _("{user} Discord invite links aren't allowed here.").format(
-                user=member.mention
-            )
-            reason = "Posted a Discord invite link"
-        else:
-            notice = _("{user} links aren't allowed here.").format(user=member.mention)
-            reason = "Posted a disallowed link"
+        invite = execution.matched_keyword in self.FILTER_PATTERNS["invite"]
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            notice = (
+                _("{user} Discord invite links aren't allowed here.")
+                if invite
+                else _("{user} links aren't allowed here.")
+            ).format(user=member.mention)
+        reason = modactions.INVITE_REASON if invite else modactions.LINK_REASON
         await self._punish(
             guild, member, execution.channel, notice=notice, reason=reason
         )
@@ -807,9 +807,10 @@ class AutoMod(commands.Cog):
                 log.exception("AutoMod failed to create case")
                 return
 
-        embed = modactions.case_embed(
-            case_number, action, target, guild.me, reason
-        )
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            embed = modactions.case_embed(
+                case_number, action, target, guild.me, reason
+            )
         await modactions.funnel_action(self.bot, guild, embed)
 
     async def _handle_violation(self, message, *, kind, notice, reason):
@@ -1022,13 +1023,15 @@ class AutoMod(commands.Cog):
 
             if len(recent) > _SPAM_THRESHOLD:
                 self._spam.pop(key, None)
+                with i18n.locale(await i18n.resolve_guild_locale(self.bot, message.guild)):
+                    notice = _(
+                        "{user} slow down - you're sending messages too fast."
+                    ).format(user=message.author.mention)
                 await self._handle_violation(
                     message,
                     kind="spam",
-                    notice=_(
-                        "{user} slow down - you're sending messages too fast."
-                    ).format(user=message.author.mention),
-                    reason="Spamming messages",
+                    notice=notice,
+                    reason=modactions.SPAM_REASON,
                 )
 
 

@@ -9,7 +9,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from . import reminders_store as reminders_tool
-from tools import premium, premium_upsell, timezones
+from tools import i18n, premium, premium_upsell, timezones
 from tools.formats import random_colour
 from tools.i18n import _, ngettext
 from tools.premium_archive import classify as classify_archival
@@ -1872,6 +1872,20 @@ class Reminder(commands.Cog):
             return False
         return self.bot.get_guild(guild_id) is None
 
+    async def _author_locale(self, extra):
+        """The language of the reminder's author, else their server's.
+
+        The timer row is already deleted at this point: a failed lookup costs the
+        translation, never the reminder.
+        """
+        try:
+            return await i18n.resolve_locale(
+                self.bot, user_id=extra["author_id"], guild_id=extra.get("guild_id")
+            )
+        except Exception:
+            log.exception("Could not resolve the language of a reminder")
+            return i18n.DEFAULT_LOCALE
+
     async def call_timer(self, row):
         extra = reminders_tool.parse_extra(row["extra"])
         event = row["event"]
@@ -1911,13 +1925,14 @@ class Reminder(commands.Cog):
                     undeliverable.reason,
                 )
                 raise undeliverable
-            await ch.send(
-                _("<@{author_id}>, {when}: {message}").format(
+            with i18n.locale(await self._author_locale(extra)):
+                text = _("<@{author_id}>, {when}: {message}").format(
                     author_id=extra["author_id"],
                     when=human_timedelta(row["created"]),
                     message=clip_reminder_message(extra["message"]),
-                )
-                + self._recurrence_footer(extra),
+                ) + self._recurrence_footer(extra)
+            await ch.send(
+                text,
                 # The body is free text the author typed, and a recurring
                 # reminder re-broadcasts it on a schedule - with default
                 # mentions that is a ping-harassment tool pointed at whoever

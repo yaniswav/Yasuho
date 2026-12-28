@@ -504,7 +504,7 @@ class _ConfigureEntryView(LocaleView):
                 pass
 
     @discord.ui.button(
-        label="Set progress / score", style=discord.ButtonStyle.primary, emoji="✏️"
+        label=N_("Set progress / score"), style=discord.ButtonStyle.primary, emoji="✏️"
     )
     async def configure(self, interaction, button):
         # (Label is localised in __init__; the decorator needs a placeholder.)

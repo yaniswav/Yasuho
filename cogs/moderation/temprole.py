@@ -45,7 +45,7 @@ import logging
 import discord
 from discord.ext import commands
 
-from tools import modchecks, premium, premium_upsell, role_audit
+from tools import i18n, modchecks, premium, premium_upsell, role_audit
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.paginator import Paginator, paginate_lines
@@ -368,7 +368,9 @@ class TempRole(commands.Cog):
                 return
             member = await self._member(guild, user_id)
             if member is not None and role in member.roles:
-                await member.remove_roles(role, reason=_("Temporary role expired"))
+                with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+                    why = _("Temporary role expired")
+                await member.remove_roles(role, reason=why)
         except discord.NotFound:
             return
         except discord.Forbidden:

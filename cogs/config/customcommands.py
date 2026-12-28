@@ -39,9 +39,9 @@ _COOLDOWN_PRESETS = (
 )
 
 PLACEHOLDERS = [
-    ("{user}", "A mention of whoever ran the command"),
-    ("{server}", "The server name"),
-    ("{members}", "The current member count"),
+    ("{user}", N_("A mention of whoever ran the command")),
+    ("{server}", N_("The server name")),
+    ("{members}", N_("The current member count")),
 ]
 PLACEHOLDER_HINT = "{user} {server} {members}"
 
@@ -337,7 +337,7 @@ class CustomEmbedPanel(AuthorView):
         )
         self.add_item(_SaveEmbedButton(self))
         self.add_item(
-            embed_creator.PlaceholderGuideButton(PLACEHOLDERS, label=_("Placeholders"), row=1)
+            embed_creator.PlaceholderGuideButton(PLACEHOLDERS, row=1)
         )
 
     @property

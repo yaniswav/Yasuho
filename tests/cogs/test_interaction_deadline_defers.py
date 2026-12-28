@@ -48,6 +48,8 @@ class _Recorder:
 
 
 class _Author:
+    guild = None
+
     def __init__(self, log, user_id=7):
         self.id = user_id
         self.name = "someone"
@@ -365,6 +367,7 @@ async def test_welcome_test_defers_before_rendering_the_card(log):
         return None
 
     cog = types.SimpleNamespace(
+        bot=None,
         get_config=_get_config,
         _compose=lambda config, member: ("hello", object()),
         _render_card_file=_render,
@@ -386,6 +389,7 @@ async def test_welcome_test_still_defers_when_the_card_is_off(log):
         return {"card": False}
 
     cog = types.SimpleNamespace(
+        bot=None,
         get_config=_get_config,
         _compose=lambda config, member: (None, object()),
         _render_card_file=None,

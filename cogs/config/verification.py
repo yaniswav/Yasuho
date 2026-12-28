@@ -29,7 +29,7 @@ class VerifyButton(discord.ui.Button):
 
     def __init__(self):
         super().__init__(
-            label="Verify",
+            label=_("Verify"),
             style=discord.ButtonStyle.success,
             emoji="\U00002705",
             custom_id="verify_button",
@@ -199,15 +199,17 @@ class Verification(commands.Cog):
 
         await settings.set_guild(self.bot.db_pool, ctx.guild.id, "verify_role", role.id)
 
-        embed = discord.Embed(
-            title=_("Verification"),
-            description=(
-                message
-                or _("Click the button below to verify and unlock the server.")
-            ),
-            colour=random_colour(),
-        )
-        await channel.send(embed=embed, view=VerifyView())
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+            embed = discord.Embed(
+                title=_("Verification"),
+                description=(
+                    message
+                    or _("Click the button below to verify and unlock the server.")
+                ),
+                colour=random_colour(),
+            )
+            view = VerifyView()
+        await channel.send(embed=embed, view=view)
         await ctx.send(
             _("Verification is set up - clicking grants {role} in {channel}.").format(
                 role=role.mention, channel=channel.mention

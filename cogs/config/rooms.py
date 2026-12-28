@@ -89,7 +89,7 @@ from .rooms_panels import (
     _RoomSubView,  # noqa: F401
     _SlotSelect,  # noqa: F401
 )
-from tools import premium, roomprefs, roomrecords, settings
+from tools import i18n, premium, roomprefs, roomrecords, settings
 from tools.autoroom import (
     CHANNEL_NAME_LIMIT,
     CREATE_COOLDOWN_SECONDS,
@@ -572,7 +572,8 @@ class TemporaryRooms(commands.Cog):
         before the panel renders (the room-creation path already sets it).
         """
         try:
-            view = RoomControlView(self, channel.id)
+            with i18n.locale(await i18n.resolve_guild_locale(self.bot, channel.guild)):
+                view = RoomControlView(self, channel.id)
             message = await channel.send(
                 view=view,
                 allowed_mentions=discord.AllowedMentions.none(),

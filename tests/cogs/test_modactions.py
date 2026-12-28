@@ -202,7 +202,7 @@ def test_case_embed_default_reason():
     embed = modactions.case_embed(1, "warn", target, moderator, None)
     reason_field = _field(embed, "Reason")
     assert reason_field is not None
-    assert reason_field.value == "*No reason provided*"
+    assert reason_field.value == "No reason specified"
 
 
 def test_case_embed_unknown_action_titlecased():

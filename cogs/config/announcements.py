@@ -33,9 +33,9 @@ log = logging.getLogger(__name__)
 
 # Tokens an announcement body may interpolate, shown in the placeholder guide.
 PLACEHOLDERS = [
-    ("{server}", "The server name"),
-    ("{members}", "The current member count"),
-    ("{channel}", "A mention of the target channel"),
+    ("{server}", N_("The server name")),
+    ("{members}", N_("The current member count")),
+    ("{channel}", N_("A mention of the target channel")),
 ]
 PLACEHOLDER_HINT = "{server} {members} {channel}"
 
@@ -295,7 +295,7 @@ class AnnouncePanel(AuthorView):
         self.add_item(_SendButton(self))
         self.add_item(_ScheduleButton(self))
         self.add_item(
-            embed_creator.PlaceholderGuideButton(PLACEHOLDERS, label=_("Placeholders"), row=3)
+            embed_creator.PlaceholderGuideButton(PLACEHOLDERS, row=3)
         )
 
     # -- embed_creator.EmbedEditorHost contract -------------------------

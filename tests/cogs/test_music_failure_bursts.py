@@ -185,6 +185,7 @@ def _player(home, guild_id=99):
 
 def _cog(window=0):
     cog = music.Music.__new__(music.Music)
+    cog.bot = None
     cog.track_failures = failures.TrackFailureBursts(window=window)
     return cog
 

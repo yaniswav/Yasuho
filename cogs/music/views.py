@@ -229,25 +229,25 @@ async def _ensure_can_control(
     return False
 
 
-class AddSongModal(LocaleModal, title="Add a song"):
+class AddSongModal(LocaleModal):
     """Modal that queues a track from a search query or a full URL.
 
     A modal is used instead of listening for a follow-up chat message so the
     flow stays self-contained and does not leak extra messages into the channel.
     """
 
-    song: discord.ui.TextInput = discord.ui.TextInput(
-        label="Song or URL",
-        placeholder="A song name to search, or a full URL",
-        style=discord.TextStyle.short,
-        required=True,
-        max_length=400,
-    )
-
     def __init__(
         self, cog: "Music", owner: 'typing.Union["MusicController", "QueueView"]'
     ) -> None:
-        super().__init__()
+        super().__init__(title=_("Add a song"))
+        self.song: discord.ui.TextInput = discord.ui.TextInput(
+            label=_("Song or URL"),
+            placeholder=_("A song name to search, or a full URL"),
+            style=discord.TextStyle.short,
+            required=True,
+            max_length=400,
+        )
+        self.add_item(self.song)
         self.cog = cog
         # The surface that opened this modal: the now-playing controller or the
         # queue view. Both expose ``.player`` and a no-arg async ``_rerender()``

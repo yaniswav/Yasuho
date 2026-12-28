@@ -4,6 +4,7 @@ import re
 
 from tools import premium as _premium
 from tools.formats import random_colour
+from tools.i18n import N_, _
 from tools.premium_archive import classify as _classify_archival
 
 log = logging.getLogger(__name__)
@@ -154,12 +155,12 @@ VALID_STATUSES = {
 
 # Friendly labels for the AniList list statuses (CURRENT is type-aware below).
 _STATUS_LABELS = {
-    "CURRENT": "Watching",
-    "PLANNING": "Planning",
-    "COMPLETED": "Completed",
-    "DROPPED": "Dropped",
-    "PAUSED": "Paused",
-    "REPEATING": "Repeating",
+    "CURRENT": N_("Watching"),
+    "PLANNING": N_("Planning"),
+    "COMPLETED": N_("Completed"),
+    "DROPPED": N_("Dropped"),
+    "PAUSED": N_("Paused"),
+    "REPEATING": N_("Repeating"),
 }
 
 # Accept friendly words / aliases (not just the raw enum) when a user types a status.
@@ -183,9 +184,41 @@ def _status_label(status, media=None):
     if not status:
         return None
     upper = status.upper()
-    if upper == "CURRENT" and media is not None and _media_unit(media) == "chapter":
-        return "Reading"
-    return _STATUS_LABELS.get(upper, status.title())
+    if upper == "CURRENT" and media is not None and _is_manga(media):
+        return _("Reading")
+    label = _STATUS_LABELS.get(upper)
+    return _(label) if label else status.title()
+
+
+# AniList's own words for seasons, character roles and relations, as shown on a card.
+_API_WORDS = {
+    "WINTER": N_("Winter"),
+    "SPRING": N_("Spring"),
+    "SUMMER": N_("Summer"),
+    "FALL": N_("Fall"),
+    "MAIN": N_("Main"),
+    "SUPPORTING": N_("Supporting"),
+    "BACKGROUND": N_("Background role"),
+    "ADAPTATION": N_("Adaptation"),
+    "PREQUEL": N_("Prequel"),
+    "SEQUEL": N_("Sequel"),
+    "PARENT": N_("Parent story"),
+    "SIDE_STORY": N_("Side story"),
+    "CHARACTER": N_("Shared characters"),
+    "SUMMARY": N_("Recap"),
+    "ALTERNATIVE": N_("Alternative"),
+    "SPIN_OFF": N_("Spin-off"),
+    "OTHER": N_("Related"),
+    "SOURCE": N_("Original work"),
+    "COMPILATION": N_("Compilation"),
+    "CONTAINS": N_("Contains"),
+}
+
+
+def _api_word(value):
+    """``Side story`` for "SIDE_STORY", in the current language."""
+    label = _API_WORDS.get(value.upper())
+    return _(label) if label else value.replace("_", " ").title()
 
 
 def _parse_status(text):
@@ -256,23 +289,22 @@ def _profile_colour(value):
     return None
 
 
-def _media_unit(media, *, plural=False):
-    """Return the progress unit word ("episode"/"chapter") for a media dict.
+def _is_manga(media):
+    """Whether ``media`` is read in chapters rather than watched in episodes.
 
-    Manga track chapters, everything else tracks episodes. Relies on the
-    ``type`` field, falling back to whichever count the media actually has.
+    Relies on the ``type`` field, falling back to whichever count it actually has.
     """
-
     mtype = media.get("type")
-    if mtype == "MANGA":
-        is_manga = True
-    elif mtype == "ANIME":
-        is_manga = False
-    else:
-        is_manga = bool(media.get("chapters")) and not media.get("episodes")
+    if mtype in ("MANGA", "ANIME"):
+        return mtype == "MANGA"
+    return bool(media.get("chapters")) and not media.get("episodes")
 
-    word = "chapter" if is_manga else "episode"
-    return word + "s" if plural else word
+
+def _media_unit(media, *, plural=False):
+    """The progress unit ("episode"/"chapter") of ``media``, in the current language."""
+    if _is_manga(media):
+        return _("chapters") if plural else _("chapter")
+    return _("episodes") if plural else _("episode")
 
 
 def _progress_max(media):
@@ -282,7 +314,7 @@ def _progress_max(media):
     callers should treat a missing value as "no upper bound".
     """
 
-    if _media_unit(media) == "chapter":
+    if _is_manga(media):
         total = media.get("chapters")
     else:
         total = media.get("episodes")

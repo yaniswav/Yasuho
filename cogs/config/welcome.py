@@ -1055,14 +1055,17 @@ class Welcome(PanelStore, commands.Cog):
         be one); a card-only greeting then falls back to a line of text.
         """
 
-        content, embed = self._compose(config, member)
+        language = await i18n.resolve_guild_locale(self.bot, member.guild)
+        with i18n.locale(language):
+            content, embed = self._compose(config, member)
         file = (
             await self._render_card_file(member, config)
             if wants_card(config)
             else None
         )
         if embed is None and file is None and config.get("mode") == MODE_CARD:
-            content = self._substitution(member)(_("Welcome {mention}!"))
+            with i18n.locale(language):
+                content = self._substitution(member)(_("Welcome {mention}!"))
         kwargs = {
             # The text style posts the admin's own words as content, where a role or
             # @everyone mention would ping: only the member ever can.
@@ -1367,9 +1370,9 @@ class Welcome(PanelStore, commands.Cog):
                 config = await self.get_config(member.guild.id)
                 channel = member.guild.get_channel(config.get("channel_id"))
                 if channel is not None:
-                    await channel.send(
-                        _("Welcome {member}!").format(member=member.mention)
-                    )
+                    with i18n.locale(await i18n.resolve_guild_locale(self.bot, member.guild)):
+                        text = _("Welcome {member}!").format(member=member.mention)
+                    await channel.send(text)
             except Exception:
                 log.exception("Welcome fallback send failed")
 

@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 import discord
 from discord.ext import commands
 
-from tools import embed_creator, premium, premium_upsell
+from tools import embed_creator, i18n, premium, premium_upsell
 from tools.formats import random_colour
 from tools.i18n import _, ngettext
 from tools.paginator import Paginator, paginate_lines
@@ -864,7 +864,8 @@ class Starboard(commands.Cog):
                 # Nothing on screen would change: spend no request.
                 return
 
-            embed = self._star_embed(msg, count, emoji)
+            with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+                embed = self._star_embed(msg, count, emoji)
 
             if entry is not None and post_ch is not star_ch:
                 # The board moved since this was posted: take the old copy

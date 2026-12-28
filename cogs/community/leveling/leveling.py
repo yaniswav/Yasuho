@@ -13,7 +13,7 @@ from . import engine as leveling
 from . import gate as leveling_gate
 from . import rank_card
 from .rank_card_user import RankCardUserMixin, may_attach_files
-from tools import card_themes, rendering, settings
+from tools import card_themes, i18n, rendering, settings
 from tools.cooldowns import Cooldowns
 from tools.formats import public_echo, random_colour
 from tools.i18n import _, ngettext
@@ -1385,37 +1385,38 @@ class Leveling(RankCardUserMixin, commands.Cog):
         # only the send can. The two always travel together.
         user_text = member.mention if ping else public_echo(member.display_name)
 
-        if config.announce_template:
-            # A custom template replaces the whole sentence, so the granted-
-            # roles suffix (translatable on its own) is appended afterwards
-            # rather than folded into one combined msgid - the default,
-            # no-custom-template branch below keeps the original single
-            # sentences verbatim for translators.
-            base_text = leveling.render_announce_template(
-                config.announce_template,
-                user_text=user_text,
-                level=new_level,
-                guild_name=guild.name,
-            )
-            if granted:
-                text = _("{base} ... and earned {roles}").format(
-                    base=base_text,
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            if config.announce_template:
+                # A custom template replaces the whole sentence, so the granted-
+                # roles suffix (translatable on its own) is appended afterwards
+                # rather than folded into one combined msgid - the default,
+                # no-custom-template branch below keeps the original single
+                # sentences verbatim for translators.
+                base_text = leveling.render_announce_template(
+                    config.announce_template,
+                    user_text=user_text,
+                    level=new_level,
+                    guild_name=guild.name,
+                )
+                if granted:
+                    text = _("{base} ... and earned {roles}").format(
+                        base=base_text,
+                        roles=", ".join(r.mention for r in granted),
+                    )
+                else:
+                    text = base_text
+            elif granted:
+                text = _(
+                    "{user} reached level **{level}**! ... and earned {roles}"
+                ).format(
+                    user=user_text,
+                    level=new_level,
                     roles=", ".join(r.mention for r in granted),
                 )
             else:
-                text = base_text
-        elif granted:
-            text = _(
-                "{user} reached level **{level}**! ... and earned {roles}"
-            ).format(
-                user=user_text,
-                level=new_level,
-                roles=", ".join(r.mention for r in granted),
-            )
-        else:
-            text = _("{user} reached level **{level}**!").format(
-                user=user_text, level=new_level
-            )
+                text = _("{user} reached level **{level}**!").format(
+                    user=user_text, level=new_level
+                )
 
         # Ping only the member who leveled up (or no one, per levelup_ping).
         # The granted-roles suffix embeds role mentions (<@&id>); with the

@@ -12,8 +12,8 @@ from discord.ext import commands
 from discord.utils import TIMESTAMP_PATTERN
 
 from . import time_words
-from .formats import format_dt, human_join, plural
-from .i18n import _, current_locale
+from .formats import format_dt
+from .i18n import _, current_locale, ngettext
 
 if TYPE_CHECKING:
     from discord.ext.commands import Context
@@ -457,6 +457,20 @@ class UserFriendlyTime(commands.Converter):
         return result
 
 
+def _count_of(n: int, unit: str) -> str:
+    """``3 days`` in the current language."""
+    text = {
+        'year': lambda: ngettext('{count} year', '{count} years', n),
+        'month': lambda: ngettext('{count} month', '{count} months', n),
+        'week': lambda: ngettext('{count} week', '{count} weeks', n),
+        'day': lambda: ngettext('{count} day', '{count} days', n),
+        'hour': lambda: ngettext('{count} hour', '{count} hours', n),
+        'minute': lambda: ngettext('{count} minute', '{count} minutes', n),
+        'second': lambda: ngettext('{count} second', '{count} seconds', n),
+    }[unit]()
+    return text.format(count=n)
+
+
 def human_timedelta(
     dt: datetime.datetime,
     *,
@@ -487,10 +501,10 @@ def human_timedelta(
     # A query like "11 months" can be interpreted as "!1 months and 6 days"
     if dt > now:
         delta = relativedelta(dt, now)
-        output_suffix = ''
+        ago = False
     else:
         delta = relativedelta(now, dt)
-        output_suffix = ' ago' if suffix else ''
+        ago = suffix
 
     attrs = [
         ('year', 'y'),
@@ -512,7 +526,7 @@ def human_timedelta(
             if weeks:
                 elem -= weeks * 7
                 if not brief:
-                    output.append(format(plural(weeks), 'week'))
+                    output.append(_count_of(weeks, 'week'))
                 else:
                     output.append(f'{weeks}w')
 
@@ -522,18 +536,22 @@ def human_timedelta(
         if brief:
             output.append(f'{elem}{brief_attr}')
         else:
-            output.append(format(plural(elem), attr))
+            output.append(_count_of(elem, attr))
 
     if accuracy is not None:
         output = output[:accuracy]
 
     if len(output) == 0:
-        return 'now'
+        return _('now')
+    if brief:
+        text = ' '.join(output)
+    elif len(output) == 1:
+        text = output[0]
     else:
-        if not brief:
-            return human_join(output, final='and') + output_suffix
-        else:
-            return ' '.join(output) + output_suffix
+        text = _('{items} and {last}').format(
+            items=', '.join(output[:-1]), last=output[-1]
+        )
+    return _('{duration} ago').format(duration=text) if ago else text
 
 
 def format_relative(dt: datetime.datetime) -> str:

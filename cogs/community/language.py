@@ -53,7 +53,7 @@ LANGUAGE_NAMES = {
 
 
 # Typed instead of a zone to go back to the one guessed from the language.
-AUTO_ZONE = "auto"
+AUTO = "auto"
 
 
 def _offered():
@@ -68,16 +68,28 @@ class LanguageSelect(discord.ui.Select):
             discord.SelectOption(label=name, value=code, default=(code == current))
             for code, name in _offered()
         ]
-        super().__init__(placeholder="Choose your language...", options=options)
+        options.append(
+            discord.SelectOption(
+                label=_("Automatic"),
+                value=AUTO,
+                description=_("The server's language, or your Discord one."),
+                default=current is None,
+            )
+        )
+        super().__init__(placeholder=_("Choose your language..."), options=options)
 
     async def callback(self, interaction):
         try:
             code = self.values[0]
             await settings.set_user(
-                interaction.client.db_pool, interaction.user.id, "locale", code
+                interaction.client.db_pool,
+                interaction.user.id,
+                "locale",
+                None if code == AUTO else code,
             )
             # Switch this very task so the confirmation is already localized.
-            i18n.current_locale.set(code)
+            await i18n.apply_interaction_locale(interaction)
+            code = i18n.current_locale.get()
             await interaction.response.edit_message(
                 content=_("Your language is now **{lang}**.").format(
                     lang=LANGUAGE_NAMES.get(code, code)
@@ -112,7 +124,7 @@ class Language(commands.Cog):
         if ctx.invoked_subcommand is not None:
             return
         current = await settings.get_user(
-            self.bot.db_pool, ctx.author.id, "locale", i18n.DEFAULT_LOCALE
+            self.bot.db_pool, ctx.author.id, "locale", None
         )
         view = LanguageView(ctx.author.id, current)
         # A personal choice: private on slash (a text reply ignores the flag).
@@ -128,7 +140,7 @@ class Language(commands.Cog):
         """Set the time zone your reminder times are read in."""
         pool = self.bot.db_pool
         if zone is not None:
-            if zone.strip().casefold() == AUTO_ZONE:
+            if zone.strip().casefold() == AUTO:
                 name = None
             else:
                 name = timezones.find(zone)
@@ -165,8 +177,8 @@ class Language(commands.Cog):
     @language_timezone.autocomplete("zone")
     async def timezone_autocomplete(self, interaction, current):
         names = timezones.suggest(current)
-        if AUTO_ZONE.startswith(current.strip().casefold()):
-            names = [AUTO_ZONE, *names[:24]]
+        if AUTO.startswith(current.strip().casefold()):
+            names = [AUTO, *names[:24]]
         return [discord.app_commands.Choice(name=name, value=name) for name in names]
 
     @language.command(name="server", aliases=["guild", "default"])

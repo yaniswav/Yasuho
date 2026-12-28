@@ -10,10 +10,10 @@ from cogs.moderation.warns import (  # noqa: F401  (WarningsView re-exported for
     WarningsView,
     Warns,
 )
-from tools import db, modchecks, role_audit
+from tools import db, i18n, modchecks, role_audit
 from tools.config_loader import config_loader
 from tools.formats import random_colour, unquoted
-from tools.i18n import _, ngettext
+from tools.i18n import N_, _, ngettext
 from tools.interactions import notify_failure
 from tools.paginator import Paginator, paginate_lines
 from tools.time import ShortTime
@@ -125,11 +125,11 @@ class ConfirmView(AuthorView):
         finally:
             self.stop()
 
-    @discord.ui.button(label="Confirm", style=discord.ButtonStyle.danger)
+    @discord.ui.button(label=N_("Confirm"), style=discord.ButtonStyle.danger)
     async def confirm(self, interaction, button):
         await self._finish(interaction, True)
 
-    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label=N_("Cancel"), style=discord.ButtonStyle.secondary)
     async def cancel(self, interaction, button):
         await self._finish(interaction, False)
 
@@ -189,11 +189,8 @@ class ReasonEditModal(LocaleModal):
                     ),
                 )
 
-            embed = self.cog._case_record_embed(self.guild, row)
-            embed.add_field(
-                name=_("Updated by"),
-                value=interaction.user.mention,
-                inline=False,
+            embed = await self.cog._updated_case_embed(
+                self.guild, row, interaction.user
             )
             await interaction.response.send_message(embed=embed)
             await self.cog._post_modlog(self.guild, embed)
@@ -328,6 +325,14 @@ class Moderation(commands.Cog):
             self.bot.muteroles[guild_id] = role_id
         return role_id
 
+    async def _updated_case_embed(self, guild, row, editor):
+        """The card of a case whose reason ``editor`` changed, for the channel and
+        the mod-log: in the server's language."""
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            embed = self._case_record_embed(guild, row)
+            embed.add_field(name=_("Updated by"), value=editor.mention, inline=False)
+        return embed
+
     def _case_record_embed(self, guild, row):
         """Render a stored case row (DB record) as a consistent case embed.
 
@@ -411,7 +416,7 @@ class Moderation(commands.Cog):
         """Kick a member from the server."""
 
         if reason is None:
-            reason = "No reason specified"
+            reason = modactions.NO_REASON
 
         err = modchecks.reason_error(reason)
         if err:
@@ -448,7 +453,8 @@ class Moderation(commands.Cog):
             "kick",
             reason,
         )
-        embed = modactions.case_embed(num, "kick", target, ctx.author, reason)
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+            embed = modactions.case_embed(num, "kick", target, ctx.author, reason)
         await ctx.send(embed=embed)
         await self._post_modlog(ctx.guild, embed)
 
@@ -467,7 +473,7 @@ class Moderation(commands.Cog):
         """Disconnect a member from their voice channel."""
 
         if reason is None:
-            reason = "No reason specified"
+            reason = modactions.NO_REASON
 
         err = modchecks.hierarchy_error(ctx, user) or modchecks.voice_source_error(
             ctx, user
@@ -489,7 +495,7 @@ class Moderation(commands.Cog):
                 "Moderator: **{mod}**\nReason: **{reason}**\nTime: **{time}**"
             ).format(
                 mod=ctx.author.mention,
-                reason=trim_reason(reason),
+                reason=trim_reason(modactions.shown_reason(reason)),
                 time=ctx.message.created_at,
             ),
         )
@@ -556,7 +562,7 @@ class Moderation(commands.Cog):
         """Ban a member from the server."""
 
         if reason is None:
-            reason = "No reason specified"
+            reason = modactions.NO_REASON
 
         err = modchecks.reason_error(reason)
         if err:
@@ -576,7 +582,7 @@ class Moderation(commands.Cog):
             ),
             colour=modactions.action_colour("ban"),
         )
-        confirm.add_field(name=_("Reason"), value=trim_reason(reason), inline=False)
+        confirm.add_field(name=_("Reason"), value=trim_reason(modactions.shown_reason(reason)), inline=False)
         confirm.set_thumbnail(url=target.display_avatar.url)
 
         if not await self._confirm(ctx, confirm):
@@ -615,7 +621,8 @@ class Moderation(commands.Cog):
             "ban",
             reason,
         )
-        embed = modactions.case_embed(num, "ban", target, ctx.author, reason)
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+            embed = modactions.case_embed(num, "ban", target, ctx.author, reason)
         try:
             await ctx.confirm_message.edit(embed=embed, view=None)
         except discord.HTTPException:
@@ -631,7 +638,7 @@ class Moderation(commands.Cog):
         """Unban a user from the server."""
 
         if reason is None:
-            reason = "No reason specified"
+            reason = modactions.NO_REASON
 
         err = modchecks.reason_error(reason)
         if err:
@@ -662,7 +669,8 @@ class Moderation(commands.Cog):
             "unban",
             reason,
         )
-        embed = modactions.case_embed(num, "unban", target, ctx.author, reason)
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+            embed = modactions.case_embed(num, "unban", target, ctx.author, reason)
         await ctx.send(embed=embed)
         await self._post_modlog(ctx.guild, embed)
 
@@ -763,14 +771,15 @@ class Moderation(commands.Cog):
         except Exception:
             log.exception("Failed to record temp-ban moderation case")
         else:
-            embed = modactions.case_embed(
-                num,
-                "tempban",
-                member,
-                ctx.author,
-                reason,
-                expires=duration.dt,
-            )
+            with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+                embed = modactions.case_embed(
+                    num,
+                    "tempban",
+                    member,
+                    ctx.author,
+                    reason,
+                    expires=duration.dt,
+                )
             await self._post_modlog(ctx.guild, embed)
 
         await ctx.send(
@@ -802,7 +811,7 @@ class Moderation(commands.Cog):
             return await ctx.send(_("I can ban at most 200 users in one go."))
 
         if reason is None:
-            reason = "No reason specified"
+            reason = modactions.NO_REASON
 
         err = modchecks.reason_error(reason)
         if err:
@@ -815,7 +824,7 @@ class Moderation(commands.Cog):
             ).format(count=len(users)),
             colour=modactions.action_colour("ban"),
         )
-        confirm.add_field(name=_("Reason"), value=trim_reason(reason), inline=False)
+        confirm.add_field(name=_("Reason"), value=trim_reason(modactions.shown_reason(reason)), inline=False)
         if not await self._confirm(ctx, confirm):
             aborted = discord.Embed(
                 title=_("Mass ban cancelled"),
@@ -891,19 +900,24 @@ class Moderation(commands.Cog):
                 except Exception:
                     log.exception("Failed to record mass-ban case for %s", obj.id)
 
-        embed = discord.Embed(
-            title=_("Mass ban complete"),
-            colour=modactions.action_colour("ban"),
-            timestamp=discord.utils.utcnow(),
-        )
-        embed.add_field(name=_("Banned"), value=str(len(banned)))
-        embed.add_field(name=_("Failed"), value=str(len(failed)))
-        embed.add_field(name=_("Skipped"), value=str(skipped))
-        embed.add_field(name=_("Reason"), value=trim_reason(reason), inline=False)
-        embed.set_footer(
-            text=_("By {author}").format(author=ctx.author),
-            icon_url=ctx.author.display_avatar.url,
-        )
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+            embed = discord.Embed(
+                title=_("Mass ban complete"),
+                colour=modactions.action_colour("ban"),
+                timestamp=discord.utils.utcnow(),
+            )
+            embed.add_field(name=_("Members banned"), value=str(len(banned)))
+            embed.add_field(name=_("Failed"), value=str(len(failed)))
+            embed.add_field(name=_("Skipped"), value=str(skipped))
+            embed.add_field(
+                name=_("Reason"),
+                value=trim_reason(modactions.shown_reason(reason)),
+                inline=False,
+            )
+            embed.set_footer(
+                text=_("By {author}").format(author=ctx.author),
+                icon_url=ctx.author.display_avatar.url,
+            )
         try:
             await ctx.confirm_message.edit(embed=embed, view=None)
         except discord.HTTPException:
@@ -1089,7 +1103,7 @@ class Moderation(commands.Cog):
         """Mute a member."""
 
         if reason is None:
-            reason = "No reason specified"
+            reason = modactions.NO_REASON
 
         err = modchecks.reason_error(reason)
         if err:
@@ -1162,7 +1176,8 @@ class Moderation(commands.Cog):
                 "mute",
                 reason,
             )
-            embed = modactions.case_embed(num, "mute", user, ctx.author, reason)
+            with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+                embed = modactions.case_embed(num, "mute", user, ctx.author, reason)
             await ctx.send(embed=embed)
             await self._post_modlog(ctx.guild, embed)
 
@@ -1230,7 +1245,8 @@ class Moderation(commands.Cog):
                 "unmute",
                 None,
             )
-            embed = modactions.case_embed(num, "unmute", user, ctx.author, None)
+            with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+                embed = modactions.case_embed(num, "unmute", user, ctx.author, None)
             await ctx.send(embed=embed)
             await self._post_modlog(ctx.guild, embed)
 
@@ -1473,10 +1489,8 @@ class Moderation(commands.Cog):
 
         lines = []
         for row in rows:
-            verb = modactions.ACTION_VERBS.get(
-                row["action"], row["action"].title()
-            )
-            reason = row["reason"] or _("No reason")
+            verb = modactions.action_verb(row["action"])
+            reason = modactions.shown_reason(row["reason"])
             if len(reason) > 60:
                 reason = f"{reason[:57]}..."
             when = discord.utils.format_dt(row["created_at"], "d")
@@ -1541,8 +1555,7 @@ class Moderation(commands.Cog):
                 )
             )
 
-        embed = self._case_record_embed(ctx.guild, row)
-        embed.add_field(name=_("Updated by"), value=ctx.author.mention, inline=False)
+        embed = await self._updated_case_embed(ctx.guild, row, ctx.author)
         await ctx.send(embed=embed)
         await self._post_modlog(ctx.guild, embed)
 

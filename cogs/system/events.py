@@ -9,6 +9,7 @@ from cogs.moderation.blacklist import BLACKLIST_JOIN_BAN_REASON
 from tools import (
     autoroles,
     botstats_growth,
+    i18n,
     modchecks,
     premium,
     retention,
@@ -191,14 +192,14 @@ class Events(commands.Cog):
             # ban then fails.
             dm = None
             if _ban_can_succeed(member):
-                try:
-                    dm = await member.send(
-                        _(
-                            "You are blacklisted from bot. You can ask to be "
-                            "unblacklisted by send a message to "
-                            "<@228895251576782858>"
-                        )
+                with i18n.locale(await i18n.resolve_guild_locale(self.bot, member.guild)):
+                    text = _(
+                        "You are blacklisted from bot. You can ask to be "
+                        "unblacklisted by send a message to "
+                        "<@228895251576782858>"
                     )
+                try:
+                    dm = await member.send(text)
                 except discord.DiscordException:
                     # Broader than HTTPException on purpose: a RateLimited
                     # raised from the DM must never skip the ban below.

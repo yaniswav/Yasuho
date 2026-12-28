@@ -371,8 +371,7 @@ class _DoneView(LocaleLayoutView):
 class _PostButton(discord.ui.Button):
     def __init__(self, panel):
         self.panel = panel
-        # Not _()-wrapped: preserved verbatim from the pre-CV2 literal label.
-        super().__init__(label="Post panel", style=discord.ButtonStyle.success)
+        super().__init__(label=_("Post panel"), style=discord.ButtonStyle.success)
 
     async def callback(self, interaction):
         try:
@@ -385,7 +384,7 @@ class _PostButton(discord.ui.Button):
 class _AttachButton(discord.ui.Button):
     def __init__(self, panel):
         self.panel = panel
-        super().__init__(label="Attach to message", style=discord.ButtonStyle.primary)
+        super().__init__(label=_("Attach to message"), style=discord.ButtonStyle.primary)
 
     async def callback(self, interaction):
         try:
@@ -404,7 +403,7 @@ class _AttachButton(discord.ui.Button):
 class _PreviewButton(discord.ui.Button):
     def __init__(self, panel):
         self.panel = panel
-        super().__init__(label="Preview", style=discord.ButtonStyle.secondary)
+        super().__init__(label=_("Preview"), style=discord.ButtonStyle.secondary)
 
     async def callback(self, interaction):
         try:
@@ -421,7 +420,7 @@ class _PreviewButton(discord.ui.Button):
 class _CancelButton(discord.ui.Button):
     def __init__(self, panel):
         self.panel = panel
-        super().__init__(label="Cancel", style=discord.ButtonStyle.danger)
+        super().__init__(label=_("Cancel"), style=discord.ButtonStyle.danger)
 
     async def callback(self, interaction):
         try:

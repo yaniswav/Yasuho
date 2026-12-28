@@ -13,6 +13,7 @@ import asyncpg
 import discord
 
 from tools import settings, warn_escalation
+from tools.i18n import N_, _
 
 log = logging.getLogger(__name__)
 
@@ -34,17 +35,37 @@ ACTION_COLOURS = {
     "note": 0x95A5A6,
 }
 ACTION_VERBS = {
-    "ban": "Banned",
-    "tempban": "Temp-banned",
-    "softban": "Soft-banned",
-    "kick": "Kicked",
-    "mute": "Muted",
-    "tempmute": "Temp-muted",
-    "warn": "Warned",
-    "unban": "Unbanned",
-    "unmute": "Unmuted",
-    "note": "Note",
+    "ban": N_("Banned"),
+    "tempban": N_("Temp-banned"),
+    "softban": N_("Soft-banned"),
+    "kick": N_("Kicked"),
+    "mute": N_("Muted"),
+    "tempmute": N_("Temp-muted"),
+    "warn": N_("Warned"),
+    "unban": N_("Unbanned"),
+    "unmute": N_("Unmuted"),
+    "note": N_("Note"),
 }
+
+# Reasons the bot writes itself. They are stored in English, like every case
+# before them, and translated when they are shown (see shown_reason).
+NO_REASON = N_("No reason specified")
+INVITE_REASON = N_("Posted a Discord invite link")
+LINK_REASON = N_("Posted a disallowed link")
+SPAM_REASON = N_("Spamming messages")
+_STOCK_REASONS = {NO_REASON, INVITE_REASON, LINK_REASON, SPAM_REASON}
+
+
+def action_verb(action):
+    """``Banned`` for "ban", in the current language."""
+    return _(ACTION_VERBS[action]) if action in ACTION_VERBS else action.title()
+
+
+def shown_reason(reason):
+    """A case's reason as shown: the bot's own ones in the current language."""
+    if not reason:
+        return _(NO_REASON)
+    return _(reason) if reason in _STOCK_REASONS else reason
 
 
 def action_colour(action):
@@ -261,30 +282,34 @@ EMBED_FIELD_LIMIT = 1024
 
 
 def case_embed(case_number, action, target, moderator, reason, expires=None):
-    """A consistent, colour-coded embed for a moderation action."""
+    """A consistent, colour-coded embed for a moderation action.
 
-    verb = ACTION_VERBS.get(action, action.title())
+    In the current language. The card of a live action is read by the channel and
+    copied to the mod-log, so its callers build it in the server's language.
+    """
+
     embed = discord.Embed(
-        title=f"Case #{case_number} - {verb}",
+        title=_("Case #{number} - {action}").format(
+            number=case_number, action=action_verb(action)
+        ),
         colour=action_colour(action),
         timestamp=discord.utils.utcnow(),
     )
     avatar = getattr(getattr(target, "display_avatar", None), "url", None)
     if avatar:
         embed.set_thumbnail(url=avatar)
-    embed.add_field(name="User", value=f"{target.mention} (`{target.id}`)")
-    embed.add_field(name="Moderator", value=moderator.mention)
+    embed.add_field(name=_("User"), value=f"{target.mention} (`{target.id}`)")
+    embed.add_field(name=_("Moderator"), value=moderator.mention)
     # New reasons are capped at input (modchecks.reason_error), but a stored
     # one can predate the cap, and an embed field over 1024 characters makes
     # Discord reject the whole embed.
-    if reason and len(reason) > EMBED_FIELD_LIMIT:
+    reason = shown_reason(reason)
+    if len(reason) > EMBED_FIELD_LIMIT:
         reason = reason[: EMBED_FIELD_LIMIT - 3] + "..."
-    embed.add_field(
-        name="Reason", value=reason or "*No reason provided*", inline=False
-    )
+    embed.add_field(name=_("Reason"), value=reason, inline=False)
     if expires is not None:
-        embed.add_field(name="Expires", value=discord.utils.format_dt(expires, "R"))
-    embed.set_footer(text=f"User ID: {target.id}")
+        embed.add_field(name=_("Expires"), value=discord.utils.format_dt(expires, "R"))
+    embed.set_footer(text=_("User ID: {id}").format(id=target.id))
     return embed
 
 

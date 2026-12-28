@@ -32,7 +32,7 @@ from typing import Callable, Optional, Protocol
 import discord
 
 from tools.formats import random_colour
-from tools.i18n import _
+from tools.i18n import N_, _
 from tools.interactions import (  # noqa: F401  (re-exported for cogs)
     notify_failure,
     refresh_in_place,
@@ -79,15 +79,15 @@ COLOUR_NAMES = {
 # Default edit-dropdown order: (value, label, emoji). Cogs may pass a subset or a
 # reordering to make_edit_select (twitch varies it by style).
 DEFAULT_EDIT_OPTIONS = [
-    ("title", "Title", "\U0001F4DD"),
-    ("description", "Description", "\U0001F4C4"),
-    ("color", "Colour", "\U0001F3A8"),
-    ("author", "Author", "\U0001F464"),
-    ("footer", "Footer", "\U0001F516"),
-    ("thumbnail", "Thumbnail", "\U0001F5BC"),
-    ("image", "Image", "\U0001F305"),
-    ("addfield", "Add field", "\U00002795"),
-    ("clearfields", "Clear fields", "\U0001F9F9"),
+    ("title", N_("Title"), "\U0001F4DD"),
+    ("description", N_("Description"), "\U0001F4C4"),
+    ("color", N_("Colour"), "\U0001F3A8"),
+    ("author", N_("Author"), "\U0001F464"),
+    ("footer", N_("Footer"), "\U0001F516"),
+    ("thumbnail", N_("Thumbnail"), "\U0001F5BC"),
+    ("image", N_("Image"), "\U0001F305"),
+    ("addfield", N_("Add field"), "\U00002795"),
+    ("clearfields", N_("Clear fields"), "\U0001F9F9"),
 ]
 
 
@@ -619,11 +619,11 @@ class FooterModal(_EmbedModal):
 class AssetModal(_EmbedModal):
     """Edit a single image URL field (key is 'thumbnail' or 'image')."""
 
-    def __init__(self, host, key, label):
-        super().__init__(host, _("Edit {label}").format(label=label.lower()))
+    def __init__(self, host, key, title, label):
+        super().__init__(host, title)
         self.key = key
         self.field = discord.ui.TextInput(
-            label=_("{label} URL").format(label=label),
+            label=label,
             required=False,
             max_length=1024,
             default=self.embed_config.get(key) or None,
@@ -713,15 +713,15 @@ _MODAL_FACTORIES = {
 class _EditSelect(discord.ui.Select):
     """Choose which embed part to edit; opens the matching modal or clears."""
 
-    def __init__(self, host, *, options=None, placeholder="Edit the embed...", row=None):
+    def __init__(self, host, *, options=None, placeholder=None, row=None):
         self.host = host
         specs = options if options is not None else DEFAULT_EDIT_OPTIONS
         select_options = [
-            discord.SelectOption(label=label, value=value, emoji=emoji)
+            discord.SelectOption(label=_(label), value=value, emoji=emoji)
             for value, label, emoji in specs
         ]
         super().__init__(
-            placeholder=placeholder,
+            placeholder=placeholder or _("Edit the embed..."),
             min_values=1,
             max_values=1,
             options=select_options,
@@ -737,12 +737,14 @@ class _EditSelect(discord.ui.Select):
                 return
             if choice == "thumbnail":
                 await interaction.response.send_modal(
-                    AssetModal(self.host, "thumbnail", "Thumbnail")
+                    AssetModal(
+                        self.host, "thumbnail", _("Edit the thumbnail"), _("Thumbnail URL")
+                    )
                 )
                 return
             if choice == "image":
                 await interaction.response.send_modal(
-                    AssetModal(self.host, "image", "Image")
+                    AssetModal(self.host, "image", _("Edit the image"), _("Image URL"))
                 )
                 return
             if choice == "clearfields":
@@ -756,12 +758,13 @@ class _EditSelect(discord.ui.Select):
 
 
 def make_edit_select(
-    host, *, options=None, placeholder: str = "Edit the embed...", row=None
+    host, *, options=None, placeholder: Optional[str] = None, row=None
 ) -> discord.ui.Select:
     """Return an embed-edit dropdown bound to ``host``.
 
     ``options`` is an optional list of (value, label, emoji) tuples (defaults to
     DEFAULT_EDIT_OPTIONS); pass a subset or reordering to vary the menu by style.
+    Labels are marked with ``N_`` and translated when the menu is built.
     """
 
     return _EditSelect(host, options=options, placeholder=placeholder, row=row)
@@ -773,21 +776,28 @@ def make_edit_select(
 class PlaceholderGuideButton(discord.ui.Button):
     """Optional drop-in that sends placeholder_guide(entries) ephemerally.
 
+    ``entries`` are (token, description) pairs, the description marked with ``N_``.
+
     Replaces a cog's bespoke "Placeholders" button with one line. Cogs that want
     custom styling can call placeholder_guide() directly from their own button.
     """
 
-    def __init__(self, entries, *, label="Placeholders", row=None, colour=None):
+    def __init__(self, entries, *, label=None, row=None, colour=None):
         super().__init__(
-            label=label, style=discord.ButtonStyle.secondary, row=row
+            label=label or _("Placeholders"),
+            style=discord.ButtonStyle.secondary,
+            row=row,
         )
         self._entries = entries
         self._colour = colour
 
     async def callback(self, interaction):
         try:
+            entries = [(token, _(text)) for token, text in self._entries]
             await interaction.response.send_message(
-                embed=placeholder_guide(self._entries, colour=self._colour),
+                embed=placeholder_guide(
+                    entries, title=_("Placeholders"), colour=self._colour
+                ),
                 ephemeral=True,
             )
         except Exception:

@@ -619,8 +619,9 @@ async def _exec_verify_button_post(bot, guild_id, payload, actor):
             ),
             colour=random_colour(),
         )
+        view = _verify_view_cls()()
 
-    sent = await channel.send(embed=embed, view=_verify_view_cls()())
+    sent = await channel.send(embed=embed, view=view)
     return {
         "ok": True,
         "channel_id": str(channel.id),
@@ -1546,7 +1547,8 @@ async def _exec_role_menu_post(bot, guild_id, payload, actor):
     # Post first (no view) to learn the message id, then attach the view so its
     # select carries a message-unique, restart-stable custom_id -- the cog's trick.
     message = await channel.send(embed=embed)
-    view = rm.RoleMenuView(message.id, config)
+    with i18n.locale(loc):
+        view = rm.RoleMenuView(message.id, config)
     try:
         await message.edit(view=view)
     except discord.HTTPException:

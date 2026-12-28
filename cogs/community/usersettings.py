@@ -245,7 +245,7 @@ class ProfileDeletionView(AuthorView):
         self.confirm.label = _("Delete my profile")
         self.cancel.label = _("Cancel")
 
-    @discord.ui.button(label="Delete my profile", style=discord.ButtonStyle.danger)
+    @discord.ui.button(label=N_("Delete my profile"), style=discord.ButtonStyle.danger)
     async def confirm(self, interaction, button):
         if self._running:
             return
@@ -330,7 +330,7 @@ class ProfileDeletionView(AuthorView):
                 ephemeral=True,
             )
 
-    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label=N_("Cancel"), style=discord.ButtonStyle.secondary)
     async def cancel(self, interaction, button):
         self.stop()
         for child in self.children:
@@ -361,7 +361,7 @@ class AvatarDeletionView(AuthorView):
         self.cancel.label = _("Cancel")
 
     @discord.ui.button(
-        label="Delete my avatar history",
+        label=N_("Delete my avatar history"),
         style=discord.ButtonStyle.danger,
     )
     async def confirm(self, interaction, button):
@@ -393,7 +393,7 @@ class AvatarDeletionView(AuthorView):
                 ephemeral=True,
             )
 
-    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label=N_("Cancel"), style=discord.ButtonStyle.secondary)
     async def cancel(self, interaction, button):
         self.stop()
         for child in self.children:

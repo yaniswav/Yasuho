@@ -8,7 +8,7 @@ from discord.ext import commands
 from tools import interactions
 from tools.config_loader import config_loader
 from tools.formats import random_colour
-from tools.i18n import _
+from tools.i18n import N_, _
 from tools.views import AuthorView, LocaleModal, LocaleView
 
 log = logging.getLogger(__name__)
@@ -56,7 +56,7 @@ class TicTacToeButton(discord.ui.Button):
                 result = view.check_state()
 
             # 3) Resolve the outcome and update the board in a single edit.
-            content = view.PROMPT
+            content = _(view.PROMPT)
             if result is not None:
                 view.disable_all()
                 view.stop()
@@ -81,7 +81,7 @@ class TicTacToeView(AuthorView):
     X = "X"
     BOT_MARK = "O"
     DRAW = "draw"
-    PROMPT = "Tic-Tac-Toe: you are X"
+    PROMPT = N_("Tic-Tac-Toe: you are X")
 
     def __init__(self, player: discord.abc.User):
         super().__init__(
@@ -272,7 +272,7 @@ class Games(commands.Cog):
     async def tictactoe(self, ctx):
         """Play a game of Tic-Tac-Toe against the bot. You are X."""
         view = TicTacToeView(ctx.author)
-        view.message = await ctx.send(TicTacToeView.PROMPT, view=view)
+        view.message = await ctx.send(_(TicTacToeView.PROMPT), view=view)
 
     @commands.hybrid_command(aliases=["typerace"])
     @commands.guild_only()

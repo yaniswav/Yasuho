@@ -21,7 +21,12 @@ from tools.autoroom import (
     slot_value_label,
 )
 from tools.i18n import _
-from tools.views import LocaleLayoutView, LocaleModal, LocaleView
+from tools.views import (
+    LocaleLayoutView,
+    LocaleModal,
+    LocaleView,
+    PinnedRenderLocale,
+)
 
 log = logging.getLogger(__name__)
 
@@ -231,7 +236,7 @@ class _RoomRenameModal(LocaleModal):
         )
 
 
-class RoomControlView(LocaleLayoutView):
+class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
     """Per-room voicemaster panel: owner-gated, lives while the channel does.
 
     A Components V2 ``LayoutView`` (following ``MusicController``): a coloured
@@ -241,7 +246,8 @@ class RoomControlView(LocaleLayoutView):
     in-memory map instead of a fixed author id. ``timeout=None`` keeps it
     responsive for the whole life of the room. Every button either acts on the
     channel directly or opens an ephemeral sub-picker/modal for its input; the
-    stateful Lock/Hide buttons re-render in place so their label tracks state.
+    stateful Lock/Hide buttons re-render in place so their label tracks state,
+    in the language the panel was posted in.
     """
 
     def __init__(self, cog, channel_id):
@@ -294,7 +300,7 @@ class RoomControlView(LocaleLayoutView):
 
         return handler
 
-    def _build(self):
+    def _compose(self):
         """(Re)assemble the layout, reflecting the room's current lock/hide state."""
         self.clear_items()
         container = discord.ui.Container(accent_colour=discord.Colour.blurple())

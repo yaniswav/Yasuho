@@ -44,8 +44,8 @@ from cogs.moderation.warn_config import (
     escalation_failure_notice,
     escalation_summary,
 )
-from tools import modchecks, warn_escalation
-from tools.i18n import _
+from tools import i18n, modchecks, warn_escalation
+from tools.i18n import N_, _
 from tools.views import AuthorView
 
 log = logging.getLogger(__name__)
@@ -108,7 +108,11 @@ class WarningsView(AuthorView):
         else:
             lines = []
             for warn in page:
-                reason = warn["reason"] or _("*No reason provided*")
+                reason = (
+                    modactions.shown_reason(warn["reason"])
+                    if warn["reason"]
+                    else _("*No reason provided*")
+                )
                 # Ten full reasons would overrun the 4096-character embed
                 # description, so each row shows the start of its reason.
                 if len(reason) > WARN_LIST_REASON_LIMIT:
@@ -138,7 +142,7 @@ class WarningsView(AuthorView):
         page = self._page_slice()
         options = []
         for warn in page:
-            reason = warn["reason"] or _("No reason")
+            reason = modactions.shown_reason(warn["reason"])
             options.append(
                 discord.SelectOption(
                     label=_("Case #{case}").format(case=warn["case_number"]),
@@ -202,7 +206,7 @@ class WarningsView(AuthorView):
                 except Exception:
                     log.exception("Warnings pagination failed")
 
-    @discord.ui.button(label="Remove warn", style=discord.ButtonStyle.danger, row=1)
+    @discord.ui.button(label=N_("Remove warn"), style=discord.ButtonStyle.danger, row=1)
     async def remove_warn(self, interaction, button):
         if self.selected is None:
             return await interaction.response.send_message(
@@ -236,7 +240,7 @@ class WarningsView(AuthorView):
                     self.guild,
                     self.member,
                     interaction.user,
-                    _("Removed case #{case} for {member}.").format(
+                    lambda: _("Removed case #{case} for {member}.").format(
                         case=removed, member=self.member.mention
                     ),
                 )
@@ -276,15 +280,19 @@ class Warns(commands.Cog):
         await modactions.funnel_action(self.bot, guild, embed)
 
     async def _log_warn_removal(self, guild, member, moderator, summary):
-        """Record a warn removal in the mod-log (the cases are hard-deleted)."""
-        embed = discord.Embed(
-            title=_("Warn removed"),
-            description=summary,
-            colour=modactions.action_colour("note"),
-            timestamp=discord.utils.utcnow(),
-        )
-        embed.add_field(name=_("User"), value=f"{member.mention} (`{member.id}`)")
-        embed.add_field(name=_("Moderator"), value=moderator.mention)
+        """Record a warn removal in the mod-log (the cases are hard-deleted).
+
+        ``summary`` is called here so that it is written in the server's language.
+        """
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            embed = discord.Embed(
+                title=_("Warn removed"),
+                description=summary(),
+                colour=modactions.action_colour("note"),
+                timestamp=discord.utils.utcnow(),
+            )
+            embed.add_field(name=_("User"), value=f"{member.mention} (`{member.id}`)")
+            embed.add_field(name=_("Moderator"), value=moderator.mention)
         await self._post_modlog(guild, embed)
 
     async def remove_warn_case(self, guild_id, user_id, case_number):
@@ -359,11 +367,20 @@ class Warns(commands.Cog):
         )
         rule = warn_escalation.action_for_count(policy, new_count)
 
-        embed = modactions.case_embed(num, "warn", member, ctx.author, reason)
+        # Read by the channel and copied to the mod-log: the server's language.
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, ctx.guild)):
+            embed = modactions.case_embed(num, "warn", member, ctx.author, reason)
+            if rule is None:
+                embed.add_field(name=_("Warns"), value=str(new_count), inline=False)
+            else:
+                embed.add_field(
+                    name=_("Auto-action"),
+                    value=escalation_summary(new_count, rule),
+                    inline=False,
+                )
 
         # No rule fires at this exact count: record the warn and show the total.
         if rule is None:
-            embed.add_field(name=_("Warns"), value=str(new_count), inline=False)
             await ctx.send(embed=embed)
             await self._post_modlog(ctx.guild, embed)
             return
@@ -373,11 +390,6 @@ class Warns(commands.Cog):
         # failure degrades to a clear notice while the warn stays recorded. The
         # case embed reads the same either way, so it answers first and the
         # DM and action below never hold up the interaction.
-        embed.add_field(
-            name=_("Auto-action"),
-            value=escalation_summary(new_count, rule),
-            inline=False,
-        )
         await ctx.send(embed=embed)
 
         # A kicked or banned member usually shares no guild with the bot any
@@ -444,14 +456,17 @@ class Warns(commands.Cog):
                 _("{member} has no warns!").format(member=member.mention)
             )
 
-        if remaining == 0:
-            text = _("Removed all warns for {member}.").format(member=member.mention)
-        else:
-            text = _("Removed {num} warn(s) for {member}. [{remaining} warns]").format(
+        def summary():
+            if remaining == 0:
+                return _("Removed all warns for {member}.").format(
+                    member=member.mention
+                )
+            return _("Removed {num} warn(s) for {member}. [{remaining} warns]").format(
                 num=removed, member=member.mention, remaining=remaining
             )
-        await ctx.send(text)
-        await self._log_warn_removal(ctx.guild, member, ctx.author, text)
+
+        await ctx.send(summary())
+        await self._log_warn_removal(ctx.guild, member, ctx.author, summary)
 
     @commands.hybrid_group(
         name="warnings",

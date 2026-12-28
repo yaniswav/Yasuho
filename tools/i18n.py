@@ -104,6 +104,8 @@ async def resolve_locale(bot, *, user_id, guild_id=None, interaction=None):
     Chain: per-user setting -> per-guild setting -> the user's Discord client
     locale -> the default. The first that maps to a real catalog wins. The
     settings reads are served from the in-memory settings cache after warmup.
+    A text command says nothing about the member's Discord client, so the
+    guild's own Discord language stands in for it.
     """
     from tools import settings  # local import avoids an import cycle
 
@@ -115,10 +117,9 @@ async def resolve_locale(bot, *, user_id, guild_id=None, interaction=None):
         if loc:
             return loc
     if interaction is not None:
-        loc = normalize(getattr(interaction, "locale", None))
-        if loc:
-            return loc
-    return DEFAULT_LOCALE
+        return normalize(getattr(interaction, "locale", None)) or DEFAULT_LOCALE
+    guild = bot.get_guild(guild_id) if guild_id is not None else None
+    return normalize(getattr(guild, "preferred_locale", None)) or DEFAULT_LOCALE
 
 
 async def resolve_guild_locale(bot, guild):

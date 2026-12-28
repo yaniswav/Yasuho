@@ -933,7 +933,7 @@ class ImportConfirmView(AuthorView):
             child.disabled = True
         self.stop()
 
-    @discord.ui.button(label="Apply", style=discord.ButtonStyle.success)
+    @discord.ui.button(label=N_("Apply"), style=discord.ButtonStyle.success)
     async def apply_button(self, interaction, button):
         if self._done:
             return await interaction.response.defer()
@@ -953,7 +953,7 @@ class ImportConfirmView(AuthorView):
         embed = discord.Embed(title=_("Import finished"), description=render_results(results))
         await interaction.edit_original_response(embed=embed, view=self)
 
-    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label=N_("Cancel"), style=discord.ButtonStyle.secondary)
     async def cancel_button(self, interaction, button):
         if self._done:
             return await interaction.response.defer()
