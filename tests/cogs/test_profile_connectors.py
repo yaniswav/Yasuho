@@ -612,7 +612,8 @@ async def test_a_successful_link_stores_the_normalised_handle_and_hints(
         "Yanis",
     )
     embed = _last_embed(ctx)
-    assert embed.fields[0].value == "Yanis"
+    # A text answer is public, and the section is not.
+    assert embed.fields[0].value == "\u2705"
     # Born private, so the answer must name the command that publishes it.
     assert "?connections visibility steam server" in embed.footer.text
 
@@ -628,6 +629,7 @@ async def test_a_published_section_is_told_who_can_see_the_new_handle(seam, exam
     cog = _cog()
     ctx = _Ctx()
     await cog.connections_link.callback(cog, ctx, "steam", handle="Yanis")
+    assert _last_embed(ctx).fields[0].value == "Yanis"
     footer = _last_embed(ctx).footer.text
     assert "connections visibility" not in footer
     assert footer == "Linked as Yanis - visible to the servers you share"

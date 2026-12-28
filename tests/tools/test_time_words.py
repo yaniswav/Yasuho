@@ -442,3 +442,87 @@ async def test_a_time_in_odd_quotes_is_refused_in_the_members_language(text):
     with i18n.locale("fr"), pytest.raises(commands.BadArgument) as refused:
         await remind(text)
     assert "Je ne suis pas s\u00fbre" in str(refused.value)
+
+
+@pytest.mark.parametrize("hour, text, expected", [
+    (9, "tonight call", "2026-12-25 21:00"),
+    (14, "tonight call", "2026-12-25 21:00"),
+    (14, "call tonight", "2026-12-25 21:00"),
+    # 2026-12-25 is a Friday: the library alone answers Monday.
+    (14, "this evening call", "2026-12-25 18:00"),
+    (14, "this evening at 8pm call", "2026-12-25 20:00"),
+    (14, "call this evening", "2026-12-25 18:00"),
+    (14, "call this evening at 8pm", "2026-12-25 20:00"),
+    (9, "this afternoon call", "2026-12-25 13:00"),
+    (9, "at noon call", "2026-12-25 12:00"),
+    (14, "at noon call", "2026-12-26 12:00"),
+    (9, "midnight call", "2026-12-26 00:00"),
+    (22, "at midnight call", "2026-12-26 00:00"),
+    (14, "tomorrow night call", "2026-12-26 21:00"),
+])
+async def test_a_part_of_the_day_is_the_next_one(hour, text, expected):
+    with i18n.locale("en"):
+        result = await remind(text, now=NOW.replace(hour=hour))
+    assert (stamp(result.dt), result.arg) == (expected, "call")
+
+
+@pytest.mark.parametrize("text, expected, message", [
+    ("in 2 hours call mom about this evening", "2026-12-25 16:00", "call mom about this evening"),
+    ("in 3 days check the plan for this evening", "2026-12-28 14:00", "check the plan for this evening"),
+    ("2h what to wear this evening", "2026-12-25 16:00", "what to wear this evening"),
+    ("tomorrow at 6pm finish what I began this morning", "2026-12-26 18:00",
+     "finish what I began this morning"),
+])
+async def test_the_time_comes_first_and_the_message_is_left_alone(text, expected, message):
+    with i18n.locale("en"):
+        result = await remind(text, now=NOW.replace(hour=14, minute=0))
+    assert (stamp(result.dt), result.arg) == (expected, message)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "this evening at 8 call mom",
+        "this morning's notes in 2 hours",
+        "call mom at 9pm this evening",
+        "9pm this evening call mom",
+        "call mom at 8 this evening",
+    ],
+)
+async def test_a_part_of_the_day_followed_by_more_is_not_guessed(text):
+    with i18n.locale("en"), pytest.raises(commands.BadArgument):
+        await remind(text, now=NOW.replace(hour=14))
+
+
+@pytest.mark.parametrize("hour, text, expected", [
+    (9, "midnight", "2026-12-26 00:00"),
+    (14, "noon", "2026-12-26 12:00"),
+    (19, "this evening", "2026-12-26 18:00"),
+    (22, "tonight", "2026-12-26 21:00"),
+])
+def test_the_form_takes_the_next_one_too(hour, text, expected):
+    with i18n.locale("en"):
+        assert stamp(field(text, now=NOW.replace(hour=hour))) == expected
+
+
+@pytest.mark.parametrize("text", ["this evening at 8", "9pm this evening"])
+def test_the_form_never_moves_a_typed_hour_to_tomorrow_evening(text):
+    with i18n.locale("en"):
+        with pytest.raises(commands.BadArgument):
+            field(text, now=NOW.replace(hour=19, minute=30))
+
+
+async def test_this_evening_stays_in_the_words_of_the_reminder():
+    with i18n.locale("en"):
+        result = await remind("tomorrow at 9am finish this evening dress")
+    assert (stamp(result.dt), result.arg) == ("2026-12-26 09:00", "finish this evening dress")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("this evening", "2026-12-25 18:00"),
+    ("this evening at 8pm", "2026-12-25 20:00"),
+    ("tonight", "2026-12-25 21:00"),
+])
+def test_the_form_reads_this_evening_as_today(text, expected):
+    with i18n.locale("en"):
+        assert stamp(field(text)) == expected

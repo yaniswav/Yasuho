@@ -372,8 +372,15 @@ class ProfileConnectors(commands.Cog):
                 else _("Connection updated"),
                 colour=random_colour(),
             )
-            embed.add_field(name=_(base.label_for(name)), value=shown)
             levels = await self._levels(ctx.author.id)
+            # A text answer is public: only repeat the account the others may see.
+            hidden = (
+                ctx.interaction is None
+                and visibility.level_for(levels, name) == visibility.PRIVATE
+            )
+            embed.add_field(
+                name=_(base.label_for(name)), value="\u2705" if hidden else shown
+            )
             # The footer always states the audience. When the section is still
             # private the hint also names the command that publishes it; when
             # it is already published the plain line is what matters, because

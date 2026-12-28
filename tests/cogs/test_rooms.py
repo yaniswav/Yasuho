@@ -25,6 +25,7 @@ per-guild writers that mutate it from three other modules.
 
 import asyncio
 import types
+from unittest import mock
 
 import discord
 import pytest
@@ -579,7 +580,9 @@ class _OwnedChannel(discord.VoiceChannel):
         self.permissions_set = []
         self.edited = []
         members = {m.id: m for m in cached}
-        self.guild = types.SimpleNamespace(get_member=members.get)
+        self.guild = types.SimpleNamespace(
+            get_member=members.get, default_role=types.SimpleNamespace(id=1)
+        )
 
     @property
     def overwrites(self):
@@ -827,3 +830,83 @@ async def test_a_transfer_discord_refused_is_not_announced_as_done():
     (edit,) = interaction.response.edited
     assert "Transferred" not in edit["content"]
     assert "Manage Roles" in edit["content"]
+
+
+# -- Lock and Hide keep the bot and the owner in -----------------------------
+
+
+def _open_room(*, bot_can_move=True):
+    owner, me = _CachedMember(OWNER_A), _CachedMember(500)
+    everyone = mock.MagicMock(spec=discord.Role)
+    everyone.id = 1
+    channel = _OwnedChannel({owner: _owner_grant()}, cached=(owner, me))
+    channel.guild.me = me
+    channel.guild.default_role = everyone
+    channel.permissions_for = lambda _me: discord.Permissions(move_members=bot_can_move)
+    return channel, owner
+
+
+@pytest.mark.parametrize("bot_can_move", [True, False])
+@pytest.mark.parametrize("action, bit", [("lock", "connect"), ("hide", "view_channel")])
+async def test_the_bot_can_still_manage_a_room_it_closes(action, bit, bot_can_move):
+    channel, owner = _open_room(bot_can_move=bot_can_move)
+    view = _control_view(_FakeRoomsCog(owner_id=OWNER_A), channel)
+    view._rerender = mock.AsyncMock()
+    interaction = _FakeInteraction(OWNER_A)
+    interaction.user = owner
+
+    await getattr(view, f"_do_{action}")(interaction)
+
+    # @everyone last: once denied, Discord refuses the grants.
+    assert [target for target, _ow in channel.permissions_set] == [500, OWNER_A, 1]
+    grants = dict(channel.permissions_set)
+    assert grants[500].manage_channels and grants[500].view_channel and grants[500].connect
+    assert grants[500].move_members is (True if bot_can_move else None)
+    assert grants[OWNER_A].view_channel and grants[OWNER_A].manage_channels
+    assert getattr(grants[1], bit) is False
+
+    channel.permissions_set.clear()
+    await getattr(view, f"_do_{action}")(interaction)
+    assert [target for target, _ow in channel.permissions_set] == [1]
+    assert getattr(channel.permissions_set[0][1], bit) is None
+
+
+async def test_a_refused_grant_closes_nothing():
+    channel, owner = _open_room()
+    channel.set_permissions = mock.AsyncMock(
+        side_effect=discord.Forbidden(types.SimpleNamespace(status=403, reason="no"), "no")
+    )
+    view = _control_view(_FakeRoomsCog(owner_id=OWNER_A), channel)
+    interaction = _FakeInteraction(OWNER_A)
+    interaction.user = owner
+    await view._do_hide(interaction)
+    assert channel.set_permissions.await_count == 1
+    assert "visibility" in interaction.followup.sent[0][0][0]
+
+
+@pytest.mark.parametrize("action", ["_do_lock", "_do_hide"])
+async def test_the_click_is_acknowledged_before_the_requests(action):
+    channel, owner = _open_room()
+    interaction = _FakeInteraction(OWNER_A)
+    interaction.user = owner
+    acknowledged = []
+
+    async def set_permissions(*args, **kwargs):
+        acknowledged.append(interaction.response.is_done())
+
+    channel.set_permissions = set_permissions
+    view = _control_view(_FakeRoomsCog(owner_id=OWNER_A), channel)
+    await getattr(view, action)(interaction)
+    assert acknowledged and all(acknowledged)
+
+
+@pytest.mark.parametrize("hidden", [True, False])
+async def test_the_new_owner_of_a_hidden_room_can_see_it(hidden):
+    channel, _owner = _open_room()
+    if hidden:
+        channel._ows[channel.guild.default_role] = discord.PermissionOverwrite(
+            view_channel=False
+        )
+    new = _CachedMember(NEW_OWNER_B)
+    assert await rooms.TemporaryRooms._grant_room_owner(None, channel, new)
+    assert channel.permissions_set[-1][1].view_channel is (True if hidden else None)

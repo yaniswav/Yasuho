@@ -47,6 +47,9 @@ class _Member:
         self.display_avatar = types.SimpleNamespace(url="https://cdn/avatar.png")
 
 
+PUBLISHED = {name: "server" for name in registry.FIELD_NAMES}
+
+
 class _Ctx:
     def __init__(self, author):
         self.author = author
@@ -57,7 +60,8 @@ class _Ctx:
         self.sends = []
         self.message = types.SimpleNamespace(attachments=[])
 
-    def typing(self):
+    def typing(self, *, ephemeral=False):
+        self.typed_privately = ephemeral
         return _Typing()
 
     async def send(self, *args, **kwargs):
@@ -308,6 +312,7 @@ async def test_unroutable_names_return_none_and_write_nothing(writes, name):
 
 async def test_set_confirms_with_the_field_label(writes, owner):
     ctx = _Ctx(owner)
+    ctx.interaction = object()
     await Profiles.profile_set.callback(_cog(), ctx, "bio", value="hello")
     embed = _last_embed(ctx)
     assert embed.title
@@ -369,13 +374,57 @@ async def test_view_reports_nothing_when_the_user_has_no_profile(reads, owner):
     assert "no profile" in _last_text(ctx)
 
 
-async def test_the_owner_sees_their_own_unpublished_fields(reads, owner):
-    reads["profile"] = _profile(bio="my secret bio")
-    reads["visibility"] = {}
+async def test_your_own_card_never_shows_private_fields_to_the_channel(reads, owner):
+    reads["profile"] = _profile(bio="my secret bio", pronouns="she/her")
+    reads["visibility"] = {"pronouns": "server"}
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, owner)
-    assert "my secret bio" in _card_text(_last_view(ctx))
-    assert "embed" not in ctx.sends[-1][1]
+    ((_args, kwargs),) = ctx.sends
+    text = _card_text(kwargs["view"])
+    assert "she/her" in text and "my secret bio" not in text
+    assert "?profile panel" in text
+
+
+async def test_an_all_private_profile_says_so_without_showing_it(reads, owner):
+    reads["profile"] = _profile(bio="my secret bio")
+    ctx = _Ctx(owner)
+    await Profiles.profile_view.callback(_cog(), ctx, owner)
+    ((args, kwargs),) = ctx.sends
+    assert "Nobody else can see your profile" in args[0] and "view" not in kwargs
+
+
+@pytest.mark.parametrize("levels", [{}, {"pronouns": "public"}])
+async def test_slash_shows_the_whole_card_to_its_owner_only(reads, owner, levels):
+    reads["profile"] = _profile(bio="my secret bio", pronouns="she/her")
+    reads["visibility"] = levels
+    ctx = _Ctx(owner)
+    ctx.interaction = object()
+    await Profiles.profile_view.callback(_cog(), ctx, None)
+    (public_args, public), (_args, private) = ctx.sends
+    assert not public.get("ephemeral") and private["ephemeral"]
+    shown = _card_text(public["view"]) if "view" in public else public_args[0]
+    assert "my secret bio" not in shown
+    assert "my secret bio" in _card_text(private["view"])
+
+
+async def test_a_fully_published_profile_carries_no_note(reads, owner):
+    reads["profile"] = _profile(bio="hello")
+    reads["visibility"] = {"bio": "server"}
+    ctx = _Ctx(owner)
+    ctx.interaction = object()
+    await Profiles.profile_view.callback(_cog(), ctx, owner)
+    ((_args, kwargs),) = ctx.sends
+    assert "profile panel" not in _card_text(kwargs["view"])
+
+
+async def test_set_does_not_repeat_a_private_value_in_the_channel(writes, owner):
+    ctx = _Ctx(owner)
+    await Profiles.profile_set.callback(_cog(), ctx, "bio", value="my secret bio")
+    assert _last_embed(ctx).fields[0].value == "\u2705"
+    ctx.interaction = object()
+    await Profiles.profile_set.callback(_cog(), ctx, "bio", value="my secret bio")
+    assert _last_embed(ctx).fields[0].value == "my secret bio"
+    assert ctx.sends[-1][1]["ephemeral"] and ctx.typed_privately
 
 
 async def test_another_member_does_not_see_an_unpublished_field(reads, friend, owner):
@@ -400,6 +449,7 @@ async def test_another_member_sees_a_server_published_field(reads, friend, owner
 
 async def test_the_accent_becomes_the_card_colour_when_visible(reads, owner):
     reads["profile"] = _profile(accent=0x5865F2, bio="hi")
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, owner)
     assert _card_accent(_last_view(ctx)) == 0x5865F2
@@ -419,6 +469,7 @@ async def test_gaming_ids_and_custom_fields_render_in_registry_order(reads, owne
         gaming_ids={"steam_id": "steam-1", "switch": "SW-1"},
         custom_fields=[{"label": "Fav game", "value": "Persona 5"}],
     )
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, owner)
     text = _card_text(_last_view(ctx))
@@ -434,6 +485,7 @@ async def test_gaming_ids_and_custom_fields_render_in_registry_order(reads, owne
 
 async def test_view_defaults_to_the_caller(reads, owner):
     reads["profile"] = _profile(bio="hi")
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, None)
     assert "Owner" in _card_text(_last_view(ctx))
@@ -447,6 +499,7 @@ async def test_view_defaults_to_the_caller(reads, owner):
 async def test_a_recent_voter_gets_the_supporter_badge(reads, owner):
     reads["profile"] = _profile(bio="hi")
     reads["last_vote_at"] = datetime.datetime.now(datetime.timezone.utc)
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, owner)
     assert "Supporter" in _card_text(_last_view(ctx))
@@ -455,6 +508,7 @@ async def test_a_recent_voter_gets_the_supporter_badge(reads, owner):
 async def test_a_never_voted_member_gets_no_badge(reads, owner):
     reads["profile"] = _profile(bio="hi")
     reads["last_vote_at"] = None
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, owner)
     assert "Supporter" not in _card_text(_last_view(ctx))
@@ -465,6 +519,7 @@ async def test_a_vote_over_a_week_old_gets_no_badge(reads, owner):
     reads["last_vote_at"] = datetime.datetime.now(
         datetime.timezone.utc
     ) - datetime.timedelta(days=8)
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, owner)
     assert "Supporter" not in _card_text(_last_view(ctx))
@@ -472,6 +527,7 @@ async def test_a_vote_over_a_week_old_gets_no_badge(reads, owner):
 
 async def test_the_bare_group_shows_the_callers_profile(reads, owner):
     reads["profile"] = _profile(bio="hi")
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile.callback(_cog(), ctx)
     assert "hi" in _card_text(_last_view(ctx))
@@ -482,6 +538,7 @@ async def test_view_sends_with_mentions_suppressed(reads, owner):
     Components V2 TextDisplay DOES get parsed for mentions - so the card must
     never be sent without AllowedMentions.none()."""
     reads["profile"] = _profile(bio="hi")
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, owner)
     sent = ctx.sends[-1][1]["allowed_mentions"]
@@ -505,7 +562,7 @@ async def test_the_panel_defers_before_reading_and_binds_its_message(reads, owne
     ctx = _Ctx(owner)
     real_typing = ctx.typing
 
-    def _record():
+    def _record(**_kwargs):
         typings.append(True)
         return real_typing()
 
@@ -551,6 +608,7 @@ async def test_a_section_is_badged_only_once_it_is_really_linked(reads, owner):
 
 async def test_a_normal_profile_carries_no_truncation_footer(reads, owner):
     reads["profile"] = _profile(bio="hi", gaming_ids={"switch": "SW-1"})
+    reads["visibility"] = PUBLISHED
     ctx = _Ctx(owner)
     await Profiles.profile_view.callback(_cog(), ctx, owner)
     assert "too long to show in full" not in _card_text(_last_view(ctx))
@@ -593,7 +651,8 @@ async def test_a_failing_visibility_read_never_costs_the_confirmation(
     monkeypatch.setattr(storage, "get_visibility", boom)
     ctx = _Ctx(owner)
     await Profiles.profile_set.callback(_cog(), ctx, "bio", value="hello")
-    assert _last_embed(ctx).fields[0].value == "hello"
+    # On text the answer is public: unknown counts as hidden.
+    assert _last_embed(ctx).fields[0].value == "\u2705"
 
 
 @pytest.mark.parametrize("level", ("public", "server", "PRIVATE"))

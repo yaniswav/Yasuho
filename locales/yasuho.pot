@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 18:36+0000\n"
+"POT-Creation-Date: 2026-12-28 23:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -262,7 +262,7 @@ msgstr ""
 #: cogs/anilist/feed_views.py:675 cogs/anilist/feed_views.py:970
 #: cogs/anilist/feed_views.py:1366 cogs/anilist/feed_views.py:1423
 #: cogs/anilist/watchalong.py:498 cogs/community/reminders.py:762
-#: cogs/config/rooms.py:1377 cogs/config/rooms_config.py:433
+#: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
 #: cogs/music/playlists_shared.py:392 cogs/music/views.py:2515
 msgid "(archived)"
 msgstr ""
@@ -1052,7 +1052,7 @@ msgid "Removed the AniList feed in {channel}."
 msgstr ""
 
 #: cogs/anilist/feed_delivery.py:118 cogs/anilist/feed_views.py:356
-#: cogs/music/music.py:6009 cogs/music/search.py:342 cogs/music/views.py:2306
+#: cogs/music/music.py:6110 cogs/music/search.py:342 cogs/music/views.py:2306
 #: cogs/music/views.py:2489 cogs/music/views.py:2623 cogs/music/views.py:2764
 msgid "Unknown title"
 msgstr ""
@@ -3493,7 +3493,7 @@ msgstr ""
 #: cogs/community/leveling/level_config_ui.py:583
 #: cogs/community/leveling/seasons_views.py:185
 #: cogs/community/leveling/seasons_views.py:431
-#: cogs/community/profile/views.py:895 cogs/community/serverstats/views.py:769
+#: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:769
 #: cogs/config/settings.py:287 cogs/config/tickets/panel.py:609
 #: cogs/moderation/automod_panel.py:401 cogs/moderation/warn_config.py:471
 msgid "Only you can use these controls"
@@ -3502,7 +3502,7 @@ msgstr ""
 #: cogs/community/leveling/level_config_ui.py:585
 #: cogs/community/leveling/seasons_views.py:187
 #: cogs/community/leveling/seasons_views.py:433
-#: cogs/community/profile/views.py:897 cogs/community/serverstats/views.py:771
+#: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:771
 #: cogs/config/settings.py:289 cogs/config/tickets/panel.py:611
 #: cogs/moderation/automod_panel.py:403 cogs/moderation/warn_config.py:473
 msgid "times out after 3 min"
@@ -4258,74 +4258,88 @@ msgstr ""
 msgid "Nothing was cleared."
 msgstr ""
 
-#: cogs/community/profile/cog.py:448
+#: cogs/community/profile/cog.py:457
 #, python-brace-format
 msgid ""
 "Only you can see this for now. Use `{prefix}profile visibility {section} "
 "server` to show it to the servers you share."
 msgstr ""
 
-#: cogs/community/profile/cog.py:635
+#: cogs/community/profile/cog.py:629
+#, python-brace-format
+msgid ""
+"Part of your profile is hidden from the others. Use `{prefix}profile "
+"panel` to choose what they see."
+msgstr ""
+
+#: cogs/community/profile/cog.py:655
+#, python-brace-format
+msgid ""
+"Nobody else can see your profile yet. Use `{prefix}profile panel` to "
+"choose what they see."
+msgstr ""
+
+#: cogs/community/profile/cog.py:664
 #, python-brace-format
 msgid "{name} has no profile set."
 msgstr ""
 
-#: cogs/community/profile/cog.py:670 cogs/community/profile/cog.py:748
-#: cogs/community/profile/cog.py:800
+#: cogs/community/profile/cog.py:716 cogs/community/profile/cog.py:797
+#: cogs/community/profile/cog.py:849
 #: cogs/community/profile/connectors/cog.py:146
 #: cogs/community/profile/presence.py:1293
 #: cogs/community/profile/presence.py:1312 cogs/community/profile/views.py:154
 msgid "Failed to update your profile, please try again later."
 msgstr ""
 
-#: cogs/community/profile/cog.py:676
+#: cogs/community/profile/cog.py:723
 #, python-brace-format
 msgid "Unknown field. Choose: {options}"
 msgstr ""
 
-#: cogs/community/profile/cog.py:686
+#: cogs/community/profile/cog.py:734
 #, python-brace-format
 msgid "Cleared {field}."
 msgstr ""
 
-#: cogs/community/profile/cog.py:689 cogs/community/profile/views.py:141
+#: cogs/community/profile/cog.py:737 cogs/community/profile/views.py:141
 msgid "Profile updated"
 msgstr ""
 
-#: cogs/community/profile/cog.py:727
+#: cogs/community/profile/cog.py:776
 #, python-brace-format
 msgid "Unknown section. Choose: {options}"
 msgstr ""
 
-#: cogs/community/profile/cog.py:736
-#: cogs/community/profile/connectors/cog.py:457
+#: cogs/community/profile/cog.py:785
+#: cogs/community/profile/connectors/cog.py:464
 #, python-brace-format
 msgid "Unknown visibility. Choose: {options}"
 msgstr ""
 
-#: cogs/community/profile/cog.py:755
-#: cogs/community/profile/connectors/cog.py:475
+#: cogs/community/profile/cog.py:804
+#: cogs/community/profile/connectors/cog.py:482
 #, python-brace-format
 msgid "{field} is now visible to anyone."
 msgstr ""
 
-#: cogs/community/profile/cog.py:759
-#: cogs/community/profile/connectors/cog.py:480
+#: cogs/community/profile/cog.py:808
+#: cogs/community/profile/connectors/cog.py:487
 #, python-brace-format
 msgid "{field} is now visible to the servers you share."
 msgstr ""
 
-#: cogs/community/profile/cog.py:765
-#: cogs/community/profile/connectors/cog.py:487
+#: cogs/community/profile/cog.py:814
+#: cogs/community/profile/connectors/cog.py:494
 #, python-brace-format
 msgid "{field} is now visible to you only."
 msgstr ""
 
-#: cogs/community/profile/cog.py:816
+#: cogs/community/profile/cog.py:865
 msgid "Click below to edit a profile field:"
 msgstr ""
 
-#: cogs/community/profile/cog.py:852
+#: cogs/community/profile/cog.py:901
 msgid ""
 "Clear your whole profile? This deletes your fields and gaming IDs, every "
 "visibility choice you made, the accounts you linked, and the games your "
@@ -4405,12 +4419,12 @@ msgstr ""
 msgid "Pronouns"
 msgstr ""
 
-#: cogs/community/profile/registry.py:241 cogs/community/profile/views.py:622
+#: cogs/community/profile/registry.py:241 cogs/community/profile/views.py:632
 #: locales/command_strings.py:89
 msgid "Custom fields"
 msgstr ""
 
-#: cogs/community/profile/registry.py:249 cogs/community/profile/views.py:628
+#: cogs/community/profile/registry.py:249 cogs/community/profile/views.py:638
 #: locales/command_strings.py:122
 msgid "Gaming IDs"
 msgstr ""
@@ -4486,39 +4500,39 @@ msgstr ""
 msgid "Linked"
 msgstr ""
 
-#: cogs/community/profile/views.py:640
+#: cogs/community/profile/views.py:650
 msgid "This profile is too long to show in full."
 msgstr ""
 
-#: cogs/community/profile/views.py:730 locales/command_strings.py:108
+#: cogs/community/profile/views.py:757 locales/command_strings.py:108
 msgid "Everyone"
 msgstr ""
 
-#: cogs/community/profile/views.py:731 locales/command_strings.py:199
+#: cogs/community/profile/views.py:758 locales/command_strings.py:199
 msgid "Members of the servers we share"
 msgstr ""
 
-#: cogs/community/profile/views.py:732 locales/command_strings.py:209
+#: cogs/community/profile/views.py:759 locales/command_strings.py:209
 msgid "Only me"
 msgstr ""
 
-#: cogs/community/profile/views.py:800
+#: cogs/community/profile/views.py:827
 msgid "Edit a gaming ID..."
 msgstr ""
 
-#: cogs/community/profile/views.py:866
+#: cogs/community/profile/views.py:893
 msgid "Profile visibility"
 msgstr ""
 
-#: cogs/community/profile/views.py:869
+#: cogs/community/profile/views.py:896
 msgid "Choose who can see each part of your profile."
 msgstr ""
 
-#: cogs/community/profile/views.py:876
+#: cogs/community/profile/views.py:903
 msgid "Current visibility"
 msgstr ""
 
-#: cogs/community/profile/views.py:943
+#: cogs/community/profile/views.py:970
 msgid "Something went wrong updating your profile visibility."
 msgstr ""
 
@@ -4627,12 +4641,12 @@ msgstr ""
 msgid "Connection updated"
 msgstr ""
 
-#: cogs/community/profile/connectors/cog.py:428
+#: cogs/community/profile/connectors/cog.py:435
 #, python-brace-format
 msgid "{field} was not linked."
 msgstr ""
 
-#: cogs/community/profile/connectors/cog.py:433
+#: cogs/community/profile/connectors/cog.py:440
 #, python-brace-format
 msgid "{field} is unlinked and hidden again."
 msgstr ""
@@ -6647,49 +6661,49 @@ msgstr ""
 msgid "This server already has the maximum of {n} role menus."
 msgstr ""
 
-#: cogs/config/rooms.py:711 cogs/config/rooms_config.py:528
+#: cogs/config/rooms.py:714 cogs/config/rooms_config.py:528
 #, python-brace-format
 msgid "You already have the maximum of {max_hubs} hubs."
 msgstr ""
 
-#: cogs/config/rooms.py:719
+#: cogs/config/rooms.py:722
 #, python-brace-format
 msgid "This server is at Discord's limit of {max} categories."
 msgstr ""
 
-#: cogs/config/rooms.py:725
+#: cogs/config/rooms.py:728
 #, python-brace-format
 msgid ""
 "This server is too close to Discord's {budget}-channel limit to add "
 "another hub."
 msgstr ""
 
-#: cogs/config/rooms.py:751
+#: cogs/config/rooms.py:754
 msgid ""
 "Something went wrong while creating the hub's channels, and the empty "
 "category left behind could not be removed - please delete it by hand."
 msgstr ""
 
-#: cogs/config/rooms.py:758
+#: cogs/config/rooms.py:761
 msgid "Something went wrong while creating the hub's channels."
 msgstr ""
 
-#: cogs/config/rooms.py:775
+#: cogs/config/rooms.py:778
 #, python-brace-format
 msgid "Created the **{label}** hub. Members can join {channel} now."
 msgstr ""
 
-#: cogs/config/rooms.py:786 cogs/config/rooms.py:864 cogs/config/rooms.py:977
+#: cogs/config/rooms.py:789 cogs/config/rooms.py:867 cogs/config/rooms.py:980
 #: cogs/config/rooms_config.py:562
 msgid "That hub no longer exists."
 msgstr ""
 
-#: cogs/config/rooms.py:795
+#: cogs/config/rooms.py:798
 #, python-brace-format
 msgid "Updated the **{label}** hub."
 msgstr ""
 
-#: cogs/config/rooms.py:944
+#: cogs/config/rooms.py:947
 #, python-brace-format
 msgid ""
 "Removed the **{label}** hub from the settings, but {count} of its "
@@ -6700,12 +6714,12 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/config/rooms.py:951
+#: cogs/config/rooms.py:954
 #, python-brace-format
 msgid "Removed the **{label}** hub."
 msgstr ""
 
-#: cogs/config/rooms.py:954
+#: cogs/config/rooms.py:957
 #, python-brace-format
 msgid ""
 "Its category was kept: it still holds {count} channel that is not "
@@ -6716,113 +6730,113 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/config/rooms.py:989
+#: cogs/config/rooms.py:992
 msgid "category"
 msgstr ""
 
-#: cogs/config/rooms.py:989
-msgid "join-to-create channel"
-msgstr ""
-
 #: cogs/config/rooms.py:992
-#, python-brace-format
-msgid "Renamed the {targets}."
-msgstr ""
-
-#: cogs/config/rooms.py:993
-#, python-brace-format
-msgid "Already had that name: {targets}."
-msgstr ""
-
-#: cogs/config/rooms.py:994
-#, python-brace-format
-msgid "Not found in this server: {targets}."
+msgid "join-to-create channel"
 msgstr ""
 
 #: cogs/config/rooms.py:995
 #, python-brace-format
+msgid "Renamed the {targets}."
+msgstr ""
+
+#: cogs/config/rooms.py:996
+#, python-brace-format
+msgid "Already had that name: {targets}."
+msgstr ""
+
+#: cogs/config/rooms.py:997
+#, python-brace-format
+msgid "Not found in this server: {targets}."
+msgstr ""
+
+#: cogs/config/rooms.py:998
+#, python-brace-format
 msgid "Could not rename: {targets}."
 msgstr ""
 
-#: cogs/config/rooms.py:999
+#: cogs/config/rooms.py:1002
 #, python-brace-format
 msgid ""
 "Discord did not answer in time, so the name may be unchanged: {targets}. "
 "A channel can only be renamed twice every ten minutes: try again later."
 msgstr ""
 
-#: cogs/config/rooms.py:1009
+#: cogs/config/rooms.py:1012
 msgid "Give at least one new name."
 msgstr ""
 
-#: cogs/config/rooms.py:1359
+#: cogs/config/rooms.py:1362
 msgid "There are no autoroom hubs set up in this server."
 msgstr ""
 
-#: cogs/config/rooms.py:1368
+#: cogs/config/rooms.py:1371
 msgid "Autoroom hubs"
 msgstr ""
 
-#: cogs/config/rooms.py:1372
+#: cogs/config/rooms.py:1375
 msgid "channel missing"
 msgstr ""
 
-#: cogs/config/rooms.py:1380
+#: cogs/config/rooms.py:1383
 #, python-brace-format
 msgid ""
 "{location}\n"
 "{summary}"
 msgstr ""
 
-#: cogs/config/rooms.py:1397
+#: cogs/config/rooms.py:1400
 msgid "Saving is turned off for your rooms in this server."
 msgstr ""
 
-#: cogs/config/rooms.py:1401
+#: cogs/config/rooms.py:1404
 #, python-brace-format
 msgid "Name: {name}"
 msgstr ""
 
-#: cogs/config/rooms.py:1403
+#: cogs/config/rooms.py:1406
 #, python-brace-format
 msgid "User limit: {n}"
 msgstr ""
 
-#: cogs/config/rooms.py:1405
+#: cogs/config/rooms.py:1408
 #, python-brace-format
 msgid "Locked: {state}"
 msgstr ""
 
-#: cogs/config/rooms.py:1405 cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1408 cogs/config/rooms.py:1410
 msgid "yes"
 msgstr ""
 
-#: cogs/config/rooms.py:1405 cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1408 cogs/config/rooms.py:1410
 msgid "no"
 msgstr ""
 
-#: cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1410
 #, python-brace-format
 msgid "Hidden: {state}"
 msgstr ""
 
-#: cogs/config/rooms.py:1411
+#: cogs/config/rooms.py:1414
 msgid "Nothing is remembered for your rooms in this server."
 msgstr ""
 
-#: cogs/config/rooms.py:1423
+#: cogs/config/rooms.py:1426
 msgid "Forgotten. Your next room starts from the defaults."
 msgstr ""
 
-#: cogs/config/rooms.py:1433
+#: cogs/config/rooms.py:1436
 msgid "Your room settings will be remembered."
 msgstr ""
 
-#: cogs/config/rooms.py:1435
+#: cogs/config/rooms.py:1438
 msgid "Your room settings are forgotten and will not be saved."
 msgstr ""
 
-#: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:99
+#: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:121
 msgid "User limit..."
 msgstr ""
 
@@ -6932,228 +6946,228 @@ msgstr ""
 msgid "Something went wrong removing that hub."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:84
+#: cogs/config/rooms_panels.py:106
 msgid ""
 "Could not change the owner of this room. A server admin can check that I "
 "have the Manage Roles permission."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:113 cogs/config/rooms_panels.py:201
-#: cogs/config/rooms_panels.py:424 cogs/config/rooms_panels.py:655
+#: cogs/config/rooms_panels.py:135 cogs/config/rooms_panels.py:223
+#: cogs/config/rooms_panels.py:446 cogs/config/rooms_panels.py:685
 msgid "Only the room owner can use these controls."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:119 cogs/config/rooms_panels.py:206
-#: cogs/config/rooms_panels.py:404 cogs/config/rooms_panels.py:661
+#: cogs/config/rooms_panels.py:141 cogs/config/rooms_panels.py:228
+#: cogs/config/rooms_panels.py:426 cogs/config/rooms_panels.py:691
 msgid "This room no longer exists."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:126
+#: cogs/config/rooms_panels.py:148
 msgid "Could not change the user limit."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:131
+#: cogs/config/rooms_panels.py:153
 msgid "Updated the user limit."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:155
+#: cogs/config/rooms_panels.py:177
 msgid "Select a member to remove..."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:156
+#: cogs/config/rooms_panels.py:178
 msgid "Select a member to unblacklist..."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:157
+#: cogs/config/rooms_panels.py:179
 msgid "Select the new owner..."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:160
+#: cogs/config/rooms_panels.py:182
 msgid "Select a member..."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:185
+#: cogs/config/rooms_panels.py:207
 msgid "Rename room"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:188
+#: cogs/config/rooms_panels.py:210
 msgid "New room name"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:210
+#: cogs/config/rooms_panels.py:232
 msgid "Give the room a name."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:228
+#: cogs/config/rooms_panels.py:250
 msgid "Could not rename the room."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:232
+#: cogs/config/rooms_panels.py:254
 #, python-brace-format
 msgid "Renamed the room to **{name}**."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:307
+#: cogs/config/rooms_panels.py:329
 msgid "## Room controls"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:311
+#: cogs/config/rooms_panels.py:333
 #, python-brace-format
 msgid "Owner: <@{owner_id}> - use the buttons below to manage the room."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:315
+#: cogs/config/rooms_panels.py:337
 msgid "No owner right now - anyone in the room can Claim it below."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:325
+#: cogs/config/rooms_panels.py:347
 msgid "Slots"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:331
+#: cogs/config/rooms_panels.py:353
 msgid "Rename"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:337
+#: cogs/config/rooms_panels.py:359
 msgid "Unlock"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:337
+#: cogs/config/rooms_panels.py:359
 msgid "Lock"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:343
+#: cogs/config/rooms_panels.py:365
 msgid "Unhide"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:343
+#: cogs/config/rooms_panels.py:365
 msgid "Hide"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:349
+#: cogs/config/rooms_panels.py:371
 msgid "Kick + blacklist"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:357
+#: cogs/config/rooms_panels.py:379
 msgid "Remove from blacklist"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:363
+#: cogs/config/rooms_panels.py:385
 msgid "Transfer lead"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:369
+#: cogs/config/rooms_panels.py:391
 msgid "Bump to top"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:375 cogs/config/tickets/lifecycle.py:229
+#: cogs/config/rooms_panels.py:397 cogs/config/tickets/lifecycle.py:229
 msgid "Claim"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:386
+#: cogs/config/rooms_panels.py:408
 msgid "-# Only the room owner can use these controls (except Claim)."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:442 cogs/config/rooms_panels.py:698
+#: cogs/config/rooms_panels.py:464 cogs/config/rooms_panels.py:728
 msgid "Unknown action."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:449
+#: cogs/config/rooms_panels.py:471
 msgid "Something went wrong with that action."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:459
+#: cogs/config/rooms_panels.py:481
 msgid "Choose a user limit for the room:"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:484
+#: cogs/config/rooms_panels.py:510
 msgid "Could not change the lock."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:489
+#: cogs/config/rooms_panels.py:515
 msgid "Unlocked the room - anyone can join."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:491
+#: cogs/config/rooms_panels.py:517
 msgid "Locked the room - no one new can join."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:511
+#: cogs/config/rooms_panels.py:541
 msgid "Could not change visibility."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:516
+#: cogs/config/rooms_panels.py:546
 msgid "The room is visible again."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:518
+#: cogs/config/rooms_panels.py:548
 msgid "Hid the room from everyone else."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:537
+#: cogs/config/rooms_panels.py:567
 msgid "There's no one else in the room to remove."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:541
+#: cogs/config/rooms_panels.py:571
 msgid "Pick who to kick and blacklist:"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:558
+#: cogs/config/rooms_panels.py:588
 msgid "No one is blacklisted here."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:561
+#: cogs/config/rooms_panels.py:591
 msgid "Pick who to remove from the blacklist:"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:580
+#: cogs/config/rooms_panels.py:610
 msgid "There's no one else here to hand the room to."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:584
+#: cogs/config/rooms_panels.py:614
 msgid "Pick the new room owner:"
 msgstr ""
 
-#: cogs/config/rooms_panels.py:611
+#: cogs/config/rooms_panels.py:641
 msgid "Could not bump the room."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:614
+#: cogs/config/rooms_panels.py:644
 msgid "Bumped the room to the top."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:625
+#: cogs/config/rooms_panels.py:655
 msgid "The room already has an owner who's still here."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:630
+#: cogs/config/rooms_panels.py:660
 msgid "Join the room first to claim it."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:645
+#: cogs/config/rooms_panels.py:675
 msgid "You're now the owner of this room."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:667
+#: cogs/config/rooms_panels.py:697
 msgid "That member is no longer here."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:679
+#: cogs/config/rooms_panels.py:709
 #, python-brace-format
 msgid "Removed and blacklisted {name}."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:686
+#: cogs/config/rooms_panels.py:716
 #, python-brace-format
 msgid "Removed {name} from the blacklist."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:692
+#: cogs/config/rooms_panels.py:722
 #, python-brace-format
 msgid "Transferred room ownership to {name}."
 msgstr ""
 
-#: cogs/config/rooms_panels.py:701
+#: cogs/config/rooms_panels.py:731
 msgid "Could not complete that action."
 msgstr ""
 
@@ -10271,7 +10285,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/fairqueue.py:101 cogs/music/music.py:827
+#: cogs/music/fairqueue.py:101 cogs/music/music.py:847
 #, python-brace-format
 msgid " {dropped} track was not added - the queue is full at {cap}."
 msgid_plural " {dropped} tracks were not added - the queue is full at {cap}."
@@ -10371,45 +10385,55 @@ msgstr ""
 msgid "Stop"
 msgstr ""
 
-#: cogs/music/music.py:236
+#: cogs/music/music.py:239
 msgid "shuffle"
 msgstr ""
 
-#: cogs/music/music.py:236
+#: cogs/music/music.py:239
 msgid "in order"
 msgstr ""
 
-#: cogs/music/music.py:811
+#: cogs/music/music.py:831
 #, python-brace-format
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr ""
 
-#: cogs/music/music.py:1348 cogs/music/music.py:4714 cogs/music/music.py:5026
+#: cogs/music/music.py:1368 cogs/music/music.py:4815 cogs/music/music.py:5127
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr ""
 
-#: cogs/music/music.py:1351 cogs/music/music.py:3785
+#: cogs/music/music.py:1371 cogs/music/music.py:3886
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr ""
 
-#: cogs/music/music.py:1415 cogs/music/playlists_shared.py:1624
+#: cogs/music/music.py:1435 cogs/music/playlists_shared.py:1624
 msgid "I can only play public links - I can't reach that one."
 msgstr ""
 
-#: cogs/music/music.py:2305
+#: cogs/music/music.py:2321
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr ""
 
-#: cogs/music/music.py:2341
+#: cogs/music/music.py:2394
+msgid "I turned the loop off: these songs can't be played right now."
+msgstr ""
+
+#: cogs/music/music.py:2397
+msgid ""
+"I stopped the music: several songs in a row could not be played. Try "
+"again in a few minutes."
+msgstr ""
+
+#: cogs/music/music.py:2442
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:3502
+#: cogs/music/music.py:3603
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, "
@@ -10426,18 +10450,18 @@ msgid ""
 "- `{p}music disconnect` - leave the voice channel"
 msgstr ""
 
-#: cogs/music/music.py:3625
+#: cogs/music/music.py:3726
 msgid "Here is the player."
 msgstr ""
 
-#: cogs/music/music.py:3628 cogs/music/music.py:3792
+#: cogs/music/music.py:3729 cogs/music/music.py:3893
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr ""
 
-#: cogs/music/music.py:3733 cogs/music/music.py:3814 cogs/music/music.py:4343
-#: cogs/music/music.py:5782 cogs/music/music.py:5924
+#: cogs/music/music.py:3834 cogs/music/music.py:3915 cogs/music/music.py:4444
+#: cogs/music/music.py:5883 cogs/music/music.py:6025
 #: cogs/music/playlists_shared.py:1102 cogs/music/playlists_shared.py:1159
 #: cogs/music/playlists_shared.py:1556 cogs/music/playlists_shared.py:1629
 #: cogs/music/search.py:516 cogs/music/views.py:2683
@@ -10445,361 +10469,361 @@ msgstr ""
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr ""
 
-#: cogs/music/music.py:3752 cogs/music/music.py:4335 cogs/music/music.py:5810
+#: cogs/music/music.py:3853 cogs/music/music.py:4436 cogs/music/music.py:5911
 #: cogs/music/playlists_shared.py:945
 msgid "You must be in a voice channel first."
 msgstr ""
 
-#: cogs/music/music.py:3820 cogs/music/music.py:5930
+#: cogs/music/music.py:3921 cogs/music/music.py:6031
 msgid "Could not find any tracks for that query."
 msgstr ""
 
-#: cogs/music/music.py:3848
+#: cogs/music/music.py:3949
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:3869
+#: cogs/music/music.py:3970
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr ""
 
-#: cogs/music/music.py:4381 cogs/music/views.py:1232
+#: cogs/music/music.py:4482 cogs/music/views.py:1232
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr ""
 
-#: cogs/music/music.py:4405 cogs/music/views.py:1252
+#: cogs/music/music.py:4506 cogs/music/views.py:1252
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr ""
 
-#: cogs/music/music.py:4414 cogs/music/views.py:1259
+#: cogs/music/music.py:4515 cogs/music/views.py:1259
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr ""
 
-#: cogs/music/music.py:4421
+#: cogs/music/music.py:4522
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr ""
 
-#: cogs/music/music.py:4471
+#: cogs/music/music.py:4572
 msgid "Something went wrong starting that song. Please try again."
 msgstr ""
 
-#: cogs/music/music.py:4474
+#: cogs/music/music.py:4575
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr ""
 
-#: cogs/music/music.py:4499
+#: cogs/music/music.py:4600
 msgid "The player is already paused."
 msgstr ""
 
-#: cogs/music/music.py:4504
+#: cogs/music/music.py:4605
 msgid "Paused the player."
 msgstr ""
 
-#: cogs/music/music.py:4514
+#: cogs/music/music.py:4615
 msgid "The player is not paused."
 msgstr ""
 
-#: cogs/music/music.py:4519
+#: cogs/music/music.py:4620
 msgid "Resumed the player."
 msgstr ""
 
-#: cogs/music/music.py:4716
+#: cogs/music/music.py:4817
 msgid "This is the last track. Use `/stop` to stop the music."
 msgstr ""
 
-#: cogs/music/music.py:4718 cogs/music/voteskip.py:168
+#: cogs/music/music.py:4819 cogs/music/voteskip.py:168
 msgid "This is the last track."
 msgstr ""
 
-#: cogs/music/music.py:4722
+#: cogs/music/music.py:4823
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr ""
 
-#: cogs/music/music.py:4728
+#: cogs/music/music.py:4829
 msgid "Skipped. The queue is now empty."
 msgstr ""
 
-#: cogs/music/music.py:4794
+#: cogs/music/music.py:4895
 #, python-brace-format
 msgid ""
 "Use `{p}music requests post [channel]` to post a request panel and "
 "`{p}music requests remove [channel]` to remove it."
 msgstr ""
 
-#: cogs/music/music.py:4829
+#: cogs/music/music.py:4930
 msgid "Fair queue is now on: requesters take turns."
 msgstr ""
 
-#: cogs/music/music.py:4831
+#: cogs/music/music.py:4932
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr ""
 
-#: cogs/music/music.py:4846 cogs/music/views.py:982
+#: cogs/music/music.py:4947 cogs/music/views.py:982
 msgid "There's no previous track to go back to."
 msgstr ""
 
-#: cogs/music/music.py:4851 cogs/music/views.py:988
+#: cogs/music/music.py:4952 cogs/music/views.py:988
 msgid "I can't go back - the previous track is no longer available."
 msgstr ""
 
-#: cogs/music/music.py:4855 cogs/music/views.py:993
+#: cogs/music/music.py:4956 cogs/music/views.py:993
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr ""
 
-#: cogs/music/music.py:4873 cogs/music/music.py:5592
+#: cogs/music/music.py:4974 cogs/music/music.py:5693
 msgid "There's nothing playing right now."
 msgstr ""
 
-#: cogs/music/music.py:4876
+#: cogs/music/music.py:4977
 msgid "I can't seek within a live stream."
 msgstr ""
 
-#: cogs/music/music.py:4881
+#: cogs/music/music.py:4982
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr ""
 
-#: cogs/music/music.py:4893
+#: cogs/music/music.py:4994
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr ""
 
-#: cogs/music/music.py:4908
+#: cogs/music/music.py:5009
 msgid "Stopped playback and cleared the queue."
 msgstr ""
 
-#: cogs/music/music.py:4921
+#: cogs/music/music.py:5022
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr ""
 
-#: cogs/music/music.py:4931
+#: cogs/music/music.py:5032
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr ""
 
-#: cogs/music/music.py:4934 cogs/music/views.py:1092 cogs/music/views.py:1968
+#: cogs/music/music.py:5035 cogs/music/views.py:1092 cogs/music/views.py:1968
 msgid "Shuffled the queue."
 msgstr ""
 
-#: cogs/music/music.py:4945 cogs/music/views.py:1985
+#: cogs/music/music.py:5046 cogs/music/views.py:1985
 msgid "The queue is already empty."
 msgstr ""
 
-#: cogs/music/music.py:4955 cogs/music/views.py:1993
+#: cogs/music/music.py:5056 cogs/music/views.py:1993
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr ""
 
-#: cogs/music/music.py:4976
+#: cogs/music/music.py:5077
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr ""
 
-#: cogs/music/music.py:5011 cogs/music/views.py:2102
+#: cogs/music/music.py:5112 cogs/music/views.py:2102
 msgid "Nothing has played yet in this session."
 msgstr ""
 
-#: cogs/music/music.py:5058
+#: cogs/music/music.py:5159
 msgid ""
 "Disconnected from the voice channel. 24/7 is paused for this server until"
 " you /play again or re-enable it."
 msgstr ""
 
-#: cogs/music/music.py:5063
+#: cogs/music/music.py:5164
 msgid "Disconnected from the voice channel."
 msgstr ""
 
-#: cogs/music/music.py:5090
+#: cogs/music/music.py:5191
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr ""
 
-#: cogs/music/music.py:5130 cogs/music/music.py:5181
+#: cogs/music/music.py:5231 cogs/music/music.py:5282
 #, python-brace-format
 msgid ""
 "I do not have permission to join {channel} (I need Connect and Speak "
 "there). 24/7 was not enabled."
 msgstr ""
 
-#: cogs/music/music.py:5149
+#: cogs/music/music.py:5250
 #, python-brace-format
 msgid ""
 "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again "
 "later."
 msgstr ""
 
-#: cogs/music/music.py:5169
+#: cogs/music/music.py:5270
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr ""
 
-#: cogs/music/music.py:5190
+#: cogs/music/music.py:5291
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr ""
 
-#: cogs/music/music.py:5203
+#: cogs/music/music.py:5304
 msgid "24/7 is already off for this server."
 msgstr ""
 
-#: cogs/music/music.py:5208
+#: cogs/music/music.py:5309
 msgid ""
 "24/7 is now off for this server. I will leave like normal when idle or "
 "empty."
 msgstr ""
 
-#: cogs/music/music.py:5269
+#: cogs/music/music.py:5370
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr ""
 
-#: cogs/music/music.py:5274 cogs/music/playlists_shared.py:1111
+#: cogs/music/music.py:5375 cogs/music/playlists_shared.py:1111
 #: cogs/music/playlists_shared.py:1304 cogs/music/playlists_shared.py:1345
 #: cogs/music/playlists_shared.py:1733
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr ""
 
-#: cogs/music/music.py:5281
+#: cogs/music/music.py:5382
 msgid "The 24/7 playlist is off."
 msgstr ""
 
-#: cogs/music/music.py:5284
+#: cogs/music/music.py:5385
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr ""
 
-#: cogs/music/music.py:5301
+#: cogs/music/music.py:5402
 msgid "24/7 playlist: off"
 msgstr ""
 
-#: cogs/music/music.py:5306
+#: cogs/music/music.py:5407
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr ""
 
-#: cogs/music/music.py:5324
+#: cogs/music/music.py:5425
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr ""
 
-#: cogs/music/music.py:5329
+#: cogs/music/music.py:5430
 msgid "an unknown channel"
 msgstr ""
 
-#: cogs/music/music.py:5336
+#: cogs/music/music.py:5437
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr ""
 
-#: cogs/music/music.py:5346
+#: cogs/music/music.py:5447
 #, python-brace-format
 msgid ""
 "24/7 is configured for {channel}, but paused until the next /play or "
 "restart (someone disconnected me)."
 msgstr ""
 
-#: cogs/music/music.py:5354
+#: cogs/music/music.py:5455
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr ""
 
-#: cogs/music/music.py:5376 tools/time.py:477
+#: cogs/music/music.py:5477 tools/time.py:493
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:5380 tools/duration_choices.py:32 tools/time.py:476
+#: cogs/music/music.py:5481 tools/duration_choices.py:32 tools/time.py:492
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:5404 cogs/music/music.py:5520
+#: cogs/music/music.py:5505 cogs/music/music.py:5621
 msgid "That effect isn't available."
 msgstr ""
 
-#: cogs/music/music.py:5413
+#: cogs/music/music.py:5514
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr ""
 
-#: cogs/music/music.py:5418
+#: cogs/music/music.py:5519
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr ""
 
-#: cogs/music/music.py:5421
+#: cogs/music/music.py:5522
 msgid "Something went wrong applying that effect."
 msgstr ""
 
-#: cogs/music/music.py:5430
+#: cogs/music/music.py:5531
 msgid "Effects cleared."
 msgstr ""
 
-#: cogs/music/music.py:5431
+#: cogs/music/music.py:5532
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr ""
 
-#: cogs/music/music.py:5494
+#: cogs/music/music.py:5595
 msgid ""
 "Only members with Manage Server or the DJ role can save the server's "
 "default effect."
 msgstr ""
 
-#: cogs/music/music.py:5501
+#: cogs/music/music.py:5602
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr ""
 
-#: cogs/music/music.py:5517
+#: cogs/music/music.py:5618
 msgid "Saved as this server's default effect."
 msgstr ""
 
-#: cogs/music/music.py:5519
+#: cogs/music/music.py:5620
 msgid "The server's default effect was cleared."
 msgstr ""
 
-#: cogs/music/music.py:5607
+#: cogs/music/music.py:5708
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr ""
 
-#: cogs/music/music.py:5618
+#: cogs/music/music.py:5719
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr ""
 
-#: cogs/music/music.py:5632
+#: cogs/music/music.py:5733
 msgid "I couldn't find any lyrics for this track."
 msgstr ""
 
-#: cogs/music/music.py:5740 cogs/music/views.py:2480
+#: cogs/music/music.py:5841 cogs/music/views.py:2480
 msgid "You have no saved favourites yet."
 msgstr ""
 
-#: cogs/music/music.py:5743
+#: cogs/music/music.py:5844
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr ""
 
-#: cogs/music/music.py:5798
+#: cogs/music/music.py:5899
 msgid "You have no saved favourites to play."
 msgstr ""
 
-#: cogs/music/music.py:5831
+#: cogs/music/music.py:5932
 msgid "None of your favourites could be loaded right now."
 msgstr ""
 
-#: cogs/music/music.py:5837 cogs/music/music.py:5895
+#: cogs/music/music.py:5938 cogs/music/music.py:5996
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural ""
@@ -10808,81 +10832,81 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:5878
+#: cogs/music/music.py:5979
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:5886 cogs/music/playlists_shared.py:1223
+#: cogs/music/music.py:5987 cogs/music/playlists_shared.py:1223
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:5917
+#: cogs/music/music.py:6018
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr ""
 
-#: cogs/music/music.py:5936
+#: cogs/music/music.py:6037
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr ""
 
-#: cogs/music/music.py:5946 cogs/music/views.py:1139
+#: cogs/music/music.py:6047 cogs/music/views.py:1139
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr ""
 
-#: cogs/music/music.py:5978 cogs/music/views.py:1159
+#: cogs/music/music.py:6079 cogs/music/views.py:1159
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr ""
 
-#: cogs/music/music.py:5996
+#: cogs/music/music.py:6097
 msgid "You have no saved favourites to remove."
 msgstr ""
 
-#: cogs/music/music.py:6000
+#: cogs/music/music.py:6101
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr ""
 
-#: cogs/music/music.py:6007 cogs/music/views.py:2766
+#: cogs/music/music.py:6108 cogs/music/views.py:2766
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr ""
 
-#: cogs/music/player.py:283
+#: cogs/music/player.py:290
 #, python-brace-format
 msgid ""
 "I can't join {channel}: I need the View Channel and Connect permissions "
 "there."
 msgstr ""
 
-#: cogs/music/player.py:287
+#: cogs/music/player.py:294
 #, python-brace-format
 msgid ""
 "I can't join {channel}: it is full. Make room for me, or give me the Move"
 " Members permission there."
 msgstr ""
 
-#: cogs/music/player.py:290
+#: cogs/music/player.py:297
 #, python-brace-format
 msgid "I can't play in {channel}: I need the Speak permission there."
 msgstr ""
 
-#: cogs/music/player.py:376
+#: cogs/music/player.py:383
 msgid "I was unable to join your voice channel. Please try again."
 msgstr ""
 
-#: cogs/music/player.py:386
+#: cogs/music/player.py:393
 msgid "I am still starting up - try again in a moment."
 msgstr ""
 
-#: cogs/music/player.py:405
+#: cogs/music/player.py:412
 msgid ""
 "I could not connect to the voice channel. The problem is on my side - "
 "please try again in a few minutes."
@@ -16887,21 +16911,21 @@ msgstr ""
 msgid "Classic"
 msgstr ""
 
-#: tools/duration_choices.py:34 tools/time.py:475
+#: tools/duration_choices.py:34 tools/time.py:491
 #, python-brace-format
 msgid "{count} hour"
 msgid_plural "{count} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tools/duration_choices.py:36 tools/time.py:474
+#: tools/duration_choices.py:36 tools/time.py:490
 #, python-brace-format
 msgid "{count} day"
 msgid_plural "{count} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tools/duration_choices.py:38 tools/time.py:473
+#: tools/duration_choices.py:38 tools/time.py:489
 #, python-brace-format
 msgid "{count} week"
 msgid_plural "{count} weeks"
@@ -17376,34 +17400,34 @@ msgstr ""
 msgid "I can't read that duration. Write it like 10m, 2h, 3d or 1w."
 msgstr ""
 
-#: tools/time.py:304
+#: tools/time.py:318
 msgid "Write your message after the time."
 msgstr ""
 
-#: tools/time.py:471
+#: tools/time.py:487
 #, python-brace-format
 msgid "{count} year"
 msgid_plural "{count} years"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tools/time.py:472
+#: tools/time.py:488
 #, python-brace-format
 msgid "{count} month"
 msgid_plural "{count} months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tools/time.py:553
+#: tools/time.py:569
 msgid "now"
 msgstr ""
 
-#: tools/time.py:559
+#: tools/time.py:575
 #, python-brace-format
 msgid "{items} and {last}"
 msgstr ""
 
-#: tools/time.py:562
+#: tools/time.py:578
 #, python-brace-format
 msgid "{duration} ago"
 msgstr ""

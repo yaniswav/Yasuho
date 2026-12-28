@@ -1155,3 +1155,175 @@ async def test_negative_control_a_free_track_failure_is_untouched(premium):
     assert len(player.queue.autoplay_tracks) == 1
     assert player.radio247_retry_at == 0.0
     assert len(recorded) == music_mod.RADIO247_FAIL_LIMIT + 2
+
+
+# ---------------------------------------------------------------------------
+# songs that all fail outside the 24/7 playlist (loop, autoplay, station)
+# ---------------------------------------------------------------------------
+
+
+async def _fail_for_ever(cog, player, refill=None, limit=60):
+    """What sonolink does on each loadFailed end: skip() first, then the event."""
+    notices = []
+
+    async def notice(_home, content):
+        notices.append(content)
+
+    cog._send_failure_notice = notice
+    cog._clear = _noop
+    player.home = types.SimpleNamespace(guild=None)
+    for failed in range(limit):
+        dead = player.current
+        if dead is None:
+            return failed, notices
+        try:
+            player._queue._current_track = player.queue.get()
+        except sonolink.QueueEmpty:
+            player._queue._current_track = refill() if refill else None
+        await music_mod.Music.on_sonolink_track_end(
+            cog, player, _end_event(dead, sonolink.TrackEndReason.LOAD_FAILED)
+        )
+    return limit, notices
+
+
+@pytest.fixture
+def silent_locale(monkeypatch):
+    async def resolve(_bot, _guild):
+        return "en"
+
+    monkeypatch.setattr(music_mod.i18n, "resolve_guild_locale", resolve)
+
+
+@pytest.mark.parametrize("mode", [sonolink.QueueMode.LOOP, sonolink.QueueMode.LOOP_ALL])
+async def test_a_loop_of_dead_songs_ends(premium, silent_locale, mode):
+    cog, player, _pool = _env(premium, radio=False, current=_track("a"))
+    player._autoplay_handler = _autoplay(False)
+    player.queue.mode = mode
+    failed, notices = await _fail_for_ever(cog, player)
+    assert failed <= music_mod.LOAD_FAIL_LIMIT + 1
+    assert player.queue.mode == sonolink.QueueMode.NORMAL
+    assert len(notices) == 1 and "loop off" in notices[0]
+
+
+async def test_the_other_songs_of_a_looped_queue_still_play(premium, silent_locale):
+    cog, player, _pool = _env(premium, radio=False, current=_track("dead"))
+    player._autoplay_handler = _autoplay(False)
+    good = _track("good")
+    player.queue.put(good)
+    player.queue.mode = sonolink.QueueMode.LOOP
+    for _ in range(music_mod.LOAD_FAIL_LIMIT + 1):
+        dead = player.current
+        player._queue._current_track = player.queue.get()
+        cog._send_failure_notice = _noop
+        player.home = types.SimpleNamespace(guild=None)
+        await music_mod.Music.on_sonolink_track_end(
+            cog, player, _end_event(dead, sonolink.TrackEndReason.LOAD_FAILED)
+        )
+    assert player.current is good and player.stops == []
+
+
+@pytest.mark.parametrize("genre", [None, "lofi"])
+async def test_music_that_picks_its_own_dead_songs_stops(premium, silent_locale, genre):
+    cog, player, _pool = _env(premium, radio=False, current=_track("a"))
+    player._autoplay_handler = _autoplay(True)
+    player.radio_genre = genre
+    failed, notices = await _fail_for_ever(
+        cog, player, refill=lambda: _track("next", autoplay=True)
+    )
+    assert failed == music_mod.LOAD_FAIL_LIMIT
+    assert player.stops == [True] and player.radio_genre is None
+    assert len(notices) == 1 and "stopped the music" in notices[0]
+
+
+async def test_a_plain_queue_of_dead_songs_goes_to_its_end(premium, silent_locale):
+    cog, player, _pool = _env(premium, radio=False, current=_track("a0"))
+    player._autoplay_handler = _autoplay(False)
+    for i in range(1, 12):
+        player.queue.put(_track(f"a{i}"))
+    failed, notices = await _fail_for_ever(cog, player)
+    assert failed == 12 and player.stops == [] and notices == []
+
+
+async def _fail(cog, player, dead, then=None):
+    """One loadFailed end, with ``then`` already started by sonolink."""
+    player._queue._current_track = then
+    event = _end_event(dead, sonolink.TrackEndReason.LOAD_FAILED)
+    event.original = dead
+    await music_mod.Music.on_sonolink_track_end(cog, player, event)
+
+
+async def test_the_song_a_member_queued_after_dead_ones_plays(premium, silent_locale):
+    cog, player, _pool = _env(premium, radio=False)
+    player._autoplay_handler = _autoplay(True)
+    player.home = types.SimpleNamespace(guild=None)
+    player.load_failures = music_mod.LOAD_FAIL_LIMIT + 3
+    asked = _track("asked")
+    await _fail(cog, player, _track("rec", autoplay=True), then=asked)
+    assert player.stops == [] and player.current is asked
+
+
+async def test_autoplay_gets_a_chance_after_a_queue_of_dead_songs(premium, silent_locale):
+    cog, player, _pool = _env(premium, radio=False)
+    player._autoplay_handler = _autoplay(True)
+    player.home = types.SimpleNamespace(guild=None)
+    player.load_failures = music_mod.LOAD_FAIL_LIMIT + 3
+    await _fail(cog, player, _track("asked"), then=_track("rec", autoplay=True))
+    assert player.stops == []
+
+
+async def test_the_stop_is_told_once_until_a_song_plays(premium, silent_locale):
+    cog, player, _pool = _env(premium, radio=False)
+    player._autoplay_handler = _autoplay(True)
+    player.home = types.SimpleNamespace(guild=None)
+    notices = []
+
+    async def notice(_home, content):
+        notices.append(content)
+
+    cog._send_failure_notice, cog._clear = notice, _noop
+    rec = _track("rec", autoplay=True)
+    for _ in range(2):
+        player.load_failures = music_mod.LOAD_FAIL_LIMIT
+        await _fail(cog, player, rec, then=_track("next", autoplay=True))
+    assert len(player.stops) == 2 and len(notices) == 1
+    assert player.autoplay == sonolink.AutoPlayMode.ENABLED  # only off meanwhile
+    assert player.dead_tracks == {rec.encoded, _track("next").encoded}
+    await music_mod.Music.on_sonolink_track_end(
+        cog, player, _end_event(rec, sonolink.TrackEndReason.FINISHED)
+    )
+    assert player.failures_told is False and player.dead_tracks == set()
+
+
+async def test_a_song_that_played_starts_the_count_over(premium, silent_locale):
+    cog, player, _pool = _env(premium, radio=False, current=_track("a"))
+    player.load_failures = music_mod.LOAD_FAIL_LIMIT - 1
+    await music_mod.Music.on_sonolink_track_end(
+        cog, player, _end_event(_track("a"), sonolink.TrackEndReason.FINISHED)
+    )
+    assert player.load_failures == 0
+
+
+def _autoplay(on):
+    mode = sonolink.AutoPlayMode.ENABLED if on else sonolink.AutoPlayMode.DISABLED
+    return types.SimpleNamespace(_settings=types.SimpleNamespace(mode=mode))
+
+
+async def test_a_refused_stop_leaves_the_next_one_to_be_told(premium, silent_locale):
+    cog, player, _pool = _env(premium, radio=False)
+    player._autoplay_handler = _autoplay(True)
+    player.home = types.SimpleNamespace(guild=None)
+    notices, answers = [], [False, True]
+
+    async def notice(_home, content):
+        notices.append(content)
+
+    async def stop(_player):
+        return answers.pop(0)
+
+    cog._send_failure_notice, cog._stop_failing_player = notice, stop
+    told = []
+    for _ in range(2):
+        player.load_failures = music_mod.LOAD_FAIL_LIMIT
+        await _fail(cog, player, _track("rec", autoplay=True), then=_track("next", autoplay=True))
+        told.append(len(notices))
+    assert told == [0, 1]

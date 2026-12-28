@@ -445,6 +445,9 @@ class TemporaryRooms(commands.Cog):
             overwrite.manage_channels = True
             overwrite.move_members = True
             overwrite.connect = True
+            everyone = channel.overwrites_for(channel.guild.default_role)
+            if everyone.view_channel is False:
+                overwrite.view_channel = True
             await channel.set_permissions(member, overwrite=overwrite)
         except Exception:  # a transport failure is not a discord exception
             log.debug("Could not grant room owner perms", exc_info=True)

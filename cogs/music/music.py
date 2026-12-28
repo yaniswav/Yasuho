@@ -193,6 +193,9 @@ RADIO247_RETRY_SECONDS = 300.0
 # pulls the next one, refills every few tracks and edits the controller each
 # time, for as long as the outage lasts.
 RADIO247_FAIL_LIMIT = 3
+# Songs in a row that fail to load before a loop, or music that picks its own songs,
+# is stopped: both would go on for as long as somebody listens.
+LOAD_FAIL_LIMIT = 5
 
 # How long (seconds) after a controller is posted a same-track track_start still
 # counts as a reconnect re-fire (keep the message, no flicker) rather than a
@@ -457,6 +460,23 @@ def is_autoplay_track(track):
     if is_radio247_track(track):
         return False
     return bool(getattr(track, "autoplay", False))
+
+
+def queued_track(event):
+    """The Playable a track event is about, with its flags.
+
+    ``event.track`` is REBUILT from the Lavalink payload, so it never carries the
+    read-only autoplay flag; ``event.original`` is the Playable that was queued (None
+    on a re-fire without a play() call: fall back). It is the LAST play()'s track, so
+    only trust it when it is this very track.
+    """
+    track = event.track
+    original = getattr(event, "original", None)
+    if original is not None and getattr(original, "encoded", None) == getattr(
+        track, "encoded", None
+    ):
+        return original
+    return track
 
 
 def _autoplay_on(player):
@@ -2166,16 +2186,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
     async def on_sonolink_track_start(
         self, player: Player, event: sonolink.gateway.TrackStartEvent
     ) -> None:
-        # event.track is REBUILT from the Lavalink payload, so it never carries
-        # the read-only autoplay flag; event.original is the Playable that was
-        # queued (None on a re-fire without a play() call: fall back). It is the
-        # LAST play()'s track, so only trust it when it is this very track.
-        track = event.track
-        original = event.original
-        if original is not None and getattr(original, "encoded", None) == getattr(
-            track, "encoded", None
-        ):
-            track = original
+        track = queued_track(event)
+        dead_tracks = getattr(player, "dead_tracks", set())
+        dead_tracks.discard(getattr(track, "encoded", None))
         guild_id = player.channel.guild.id if player.channel else None
         log.debug("Track start: %s (guild=%s)", track.title, guild_id)
 
@@ -2251,7 +2264,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # not None (which would defeat the next restart's stale delete). Pass
         # the event's track: player.current may still be the previous track (or
         # None) while play()'s REST update is in flight.
-        await self._snapshot(player, track)
+        # Not for a song that failed or was stopped meanwhile: its row would bring
+        # the dead session back after a restart.
+        if getattr(track, "encoded", None) not in dead_tracks:
+            await self._snapshot(player, track)
 
         # Radio refill: top the station's user lane back up while it is winding
         # down (a track start with the lane nearly empty), so playback stays
@@ -2312,16 +2328,104 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
     async def on_sonolink_track_end(
         self, player: Player, event: sonolink.gateway.TrackEndEvent
     ) -> None:
-        """A 24/7 playlist track that ended for any reason but a load failure
-        really played: its consecutive-failure count starts over. Lavalink
-        sends TrackStart even for a track that then fails to load (followed by
-        TrackException and a ``loadFailed`` end), so the start is no proof."""
-        if not getattr(player, "radio247_failures", 0):
-            return
+        """Count the songs that fail in a row; one that really played starts over.
+
+        Lavalink sends TrackStart even for a track that then fails to load (followed
+        by TrackException and a ``loadFailed`` end), so the start is no proof."""
         if event.reason == sonolink.TrackEndReason.LOAD_FAILED:
+            self._note_dead(player, event.track)
+            player.load_failures = getattr(player, "load_failures", 0) + 1
+            if player.load_failures >= LOAD_FAIL_LIMIT:
+                await self._stop_endless_failures(player, queued_track(event))
             return
-        if is_radio247_track(event.track):
+        player.load_failures = 0
+        if event.reason == sonolink.TrackEndReason.FINISHED:
+            player.failures_told = False
+            getattr(player, "dead_tracks", set()).clear()
+        elif getattr(player, "failures_told", False):
+            self._note_dead(player, event.track)  # stopped with the others
+        if getattr(player, "radio247_failures", 0) and is_radio247_track(event.track):
             player.radio247_failures = 0
+
+    @staticmethod
+    def _note_dead(player: Player, track: typing.Any) -> None:
+        if not hasattr(player, "dead_tracks"):
+            player.dead_tracks = set()
+        encoded = getattr(track, "encoded", None)
+        if encoded is not None:
+            player.dead_tracks.add(encoded)
+
+    async def _stop_endless_failures(
+        self, player: Player, failed: typing.Any
+    ) -> None:
+        """Every song fails: end what would retry for ever.
+
+        A plain queue ends by itself. A loop gives the same dead songs back, autoplay
+        and a station find new ones. The 24/7 playlist backs off on its own (see
+        :meth:`_radio247_note_failure`).
+        """
+        queue = player.queue
+        looping = queue.mode != sonolink.QueueMode.NORMAL
+        if looping:
+            queue.mode = sonolink.QueueMode.NORMAL
+            player.load_failures = 0
+        # sonolink has already started the next song: it is ``current``, not queued.
+        # One that a member asked for still gets its chance, and so does the first
+        # pick of autoplay after a queue of dead songs.
+        elif getattr(player, "radio_genre", None) or (
+            is_autoplay_track(failed) and is_autoplay_track(player.current)
+        ):
+            if getattr(player, "failures_stopping", False):
+                return
+            told = getattr(player, "failures_told", False)
+            player.failures_told = True
+            if not await self._stop_failing_player(player):
+                player.failures_told = told  # the next try still has to say it
+                return
+            if told:
+                return
+        else:
+            return
+        home = getattr(player, "home", None)
+        if home is None:
+            return
+        language = await i18n.resolve_guild_locale(
+            self.bot, getattr(home, "guild", None)
+        )
+        with i18n.locale(language):
+            notice = (
+                _("I turned the loop off: these songs can't be played right now.")
+                if looping
+                else _(
+                    "I stopped the music: several songs in a row could not be played. "
+                    "Try again in a few minutes."
+                )
+            )
+        await self._send_failure_notice(home, notice)
+
+    async def _stop_failing_player(self, player: Player) -> bool:
+        """Stop and forget the session; False when Lavalink refused.
+
+        Autoplay is off meanwhile and both lanes are emptied first, so a song that
+        fails during the stop leaves sonolink nothing to start.
+        """
+        player.failures_stopping = True
+        current = player.current
+        player.radio_genre = None
+        autoplay = player.autoplay
+        player.autoplay = sonolink.AutoPlayMode.DISABLED
+        purge_queue_lanes(player.queue)
+        try:
+            await player.stop(clear_queue=True)
+        except Exception:
+            log.exception("Could not stop a player whose songs all fail")
+            return False
+        finally:
+            player.autoplay = autoplay
+            player.failures_stopping = False
+        self._note_dead(player, current)
+        await self._clear(playerinfo.guild_id_of(player))
+        return True
 
     async def _summarise_track_failures(self, key, home) -> None:
         """Wait out the burst window, then state what it swallowed in one message.

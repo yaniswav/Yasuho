@@ -85,6 +85,18 @@ def past_time() -> str:
     return _("That time is in the past. Give me a moment in the future.")
 
 
+# parsedatetime reads "this evening" as the evening of Monday; "evening" is today's.
+# Only dropped where the library itself found the time, never in a message.
+_THIS_PART = re.compile(r'this\s+(?=(?:morning|noon|afternoon|evening|night)\b)', re.IGNORECASE)
+# "this morning's notes", "this evening at 8": the rest changes what it means.
+_NOT_THE_PART = re.compile(r"['\u2019]s\b|\s+(?:at\s+)?\d", re.IGNORECASE)
+# "at 9pm this evening": parsedatetime keeps 18:00 and drops the 9pm.
+_HOUR_THEN_PART = re.compile(
+    r'\d\s*(?:[ap]\.?m\.?\s+)?this\s+(?:morning|noon|afternoon|evening|night)$',
+    re.IGNORECASE,
+)
+
+
 def tidy(argument: str) -> str:
     """One character per letter, and no endless blank: parsedatetime takes
     seconds on a message with thousands of spaces."""
@@ -205,6 +217,10 @@ class HumanTime:
             self._past = False
             return
 
+        argument = argument.strip()
+        this_part = _THIS_PART.match(argument)
+        if this_part is not None:
+            argument = argument[this_part.end() :]
         dt, status = self.calendar.parseDT(argument, sourceTime=now, tzinfo=None)
         if not status.hasDateOrTime:
             raise commands.BadArgument(unsure_time())
@@ -215,6 +231,13 @@ class HumanTime:
 
         self.clock = status.hasTime
         self.dt: datetime.datetime = dt.replace(tzinfo=tzinfo)
+        if (
+            status.accuracy == pdt.pdtContext.ACU_HALFDAY
+            and self.dt < local
+            and not re.search(r'\d', argument)
+        ):
+            # "midnight", "noon" once it is gone: the next one.
+            self.dt += datetime.timedelta(days=1)
         self._past: bool = self.dt.astimezone(datetime.timezone.utc) < local
 
     @classmethod
@@ -396,6 +419,14 @@ class UserFriendlyTime(commands.Converter):
         # Have to adjust the timezone so pdt knows how to handle things like "tomorrow at 6pm" in an aware way
         now = local
         elements = calendar.nlp(argument, sourceTime=now)
+        if elements and _HOUR_THEN_PART.search(argument[: elements[0][3]]):
+            raise commands.BadArgument(unsure_time())
+        this_part = elements and _THIS_PART.match(argument, elements[0][2])
+        if this_part:
+            argument = argument[: this_part.start()] + argument[this_part.end() :]
+            elements = calendar.nlp(argument, sourceTime=now)
+            if not elements or _NOT_THE_PART.match(argument, elements[0][3]):
+                raise commands.BadArgument(unsure_time())
         english = bool(elements) and time_words.is_english(
             argument, *elements[0][2:4], english_member=current_locale.get() == 'en'
         )
@@ -437,10 +468,6 @@ class UserFriendlyTime(commands.Converter):
         elif status.hasTime and not status.hasDate and dt < now:
             # if it's in the past, and it has a time but no date,
             # assume it's for the next occurrence of that time
-            dt = dt + datetime.timedelta(days=1)
-
-        # if midnight is provided, just default to next day
-        if status.accuracy == pdt.pdtContext.ACU_HALFDAY:
             dt = dt + datetime.timedelta(days=1)
 
         result = FriendlyTimeResult(dt, clock=status.hasTime and delay is None)

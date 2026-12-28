@@ -78,6 +78,28 @@ _CLAIM_CUSTOM_ID = "autoroom:room:claim"
 _MEMBER_OPTION_CAP = 25
 
 
+async def keep_access(channel, owner):
+    """Give the bot and the room's owner their own way in, before a lock or a hide.
+
+    Denying @everyone takes away everything the bot holds through roles in this
+    channel: it could no longer undo the change, nor delete the empty room. The same
+    grants as :func:`cogs.config.rooms.room_overwrites`, for a room that was created open.
+    """
+    me = channel.guild.me
+    wanted = {me: {"view_channel": True, "connect": True, "manage_channels": True}}
+    # Discord refuses to grant what the bot does not have.
+    if channel.permissions_for(me).move_members:
+        wanted[me]["move_members"] = True
+    if owner is not None:
+        wanted[owner] = {"view_channel": True, "connect": True}
+    for target, grants in wanted.items():
+        overwrite = channel.overwrites_for(target)
+        before = overwrite.pair()
+        overwrite.update(**grants)
+        if overwrite.pair() != before:
+            await channel.set_permissions(target, overwrite=overwrite)
+
+
 def _ownership_refused():
     """The answer when the owner grant of a claim or a transfer failed."""
     return _(
@@ -477,7 +499,11 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
         overwrite = channel.overwrites_for(everyone)
         locked = overwrite.connect is False
         overwrite.connect = None if locked else False
+        # Up to three requests: acknowledge first, the reply is then a follow-up.
+        await interactions.defer(interaction, surface="room access")
         try:
+            if not locked:
+                await keep_access(channel, interaction.user)
             await channel.set_permissions(everyone, overwrite=overwrite)
         except discord.HTTPException:
             await interactions.notify_failure(
@@ -504,7 +530,11 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
         overwrite = channel.overwrites_for(everyone)
         hidden = overwrite.view_channel is False
         overwrite.view_channel = None if hidden else False
+        # Up to three requests: acknowledge first, the reply is then a follow-up.
+        await interactions.defer(interaction, surface="room access")
         try:
+            if not hidden:
+                await keep_access(channel, interaction.user)
             await channel.set_permissions(everyone, overwrite=overwrite)
         except discord.HTTPException:
             await interactions.notify_failure(

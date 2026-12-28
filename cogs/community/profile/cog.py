@@ -427,6 +427,18 @@ class Profiles(commands.Cog):
             return _(registry.get(key).label), format_value(key, stored)
         return None
 
+    async def is_published(self, user_id, section):
+        """Whether anyone but the owner may read this section; None when unknown."""
+
+        if section not in VISIBILITY_CHOICES:
+            return True
+        try:
+            levels = await storage.get_visibility(self.bot.db_pool, user_id)
+        except Exception:
+            log.exception("Failed to read profile visibility for %s", user_id)
+            return None
+        return visibility.level_for(levels, section) != visibility.PRIVATE
+
     async def visibility_note(self, user_id, section, prefix):
         """Warn the owner when what they just wrote is visible to nobody.
 
@@ -435,15 +447,12 @@ class Profiles(commands.Cog):
         panel ships. Naming the command that publishes the section keeps the
         write path from being a dead end.
         """
-        if section not in VISIBILITY_CHOICES:
+        if await self.is_published(user_id, section) is not False:
             return None
-        try:
-            levels = await storage.get_visibility(self.bot.db_pool, user_id)
-        except Exception:
-            log.exception("Failed to read profile visibility for %s", user_id)
-            return None
-        if visibility.level_for(levels, section) != visibility.PRIVATE:
-            return None
+        return self.private_note(section, prefix)
+
+    @staticmethod
+    def private_note(section, prefix):
         return _(
             "Only you can see this for now. Use "
             "`{prefix}profile visibility {section} server` to show it to the "
@@ -577,6 +586,7 @@ class Profiles(commands.Cog):
         """View a member's profile."""
 
         member = member or ctx.author
+        own = member.id == ctx.author.id
 
         async with ctx.typing():
             pool = self.bot.db_pool
@@ -603,11 +613,22 @@ class Profiles(commands.Cog):
             presence.enrich_live(member, connections)
             # guild_only + a Member converter: both parties are in THIS guild, so
             # they share one. No global mutual-guild scan (that is O(guilds)).
+            # The whole channel reads this card, so your own shows what the others may
+            # see: "Only me" fields never leave here in public.
             viewer = ViewerContext(
                 owner_id=member.id,
-                viewer_id=ctx.author.id,
+                viewer_id=None if own else ctx.author.id,
                 shares_guild=True,
             )
+            mine = ViewerContext(owner_id=member.id, viewer_id=member.id)
+            hidden = own and (
+                views.shown_sections(profile, visibility_map, mine, connections)
+                - views.shown_sections(profile, visibility_map, viewer, connections)
+            )
+            note = _(
+                "Part of your profile is hidden from the others. Use `{prefix}profile "
+                "panel` to choose what they see."
+            ).format(prefix=ctx.clean_prefix)
             # The fourth read, and the ONE extra bounded read the "Supporter"
             # badge costs (V2, top.gg vote chantier): a single primary-key
             # lookup on topgg_votes (user_id is the PK), the same cost class as
@@ -625,9 +646,17 @@ class Profiles(commands.Cog):
                 viewer,
                 connections,
                 supporter=supporter,
+                note=note if hidden and ctx.interaction is None else None,
             )
 
-            if card is None:
+            if card is None and hidden:
+                await ctx.send(
+                    _(
+                        "Nobody else can see your profile yet. Use `{prefix}profile "
+                        "panel` to choose what they see."
+                    ).format(prefix=ctx.clean_prefix)
+                )
+            elif card is None:
                 # A nickname is user-controlled too, and this branch is plain
                 # message CONTENT (where "@everyone" from a nickname would
                 # really ping), so it carries the same suppression as the card.
@@ -641,7 +670,24 @@ class Profiles(commands.Cog):
             # contain mention syntax the owner typed - unlike an embed, a
             # Components V2 card's TextDisplay text DOES get parsed for
             # mentions (see views.NO_PINGS).
-            await ctx.send(view=card, allowed_mentions=views.NO_PINGS)
+            if card is not None:
+                await ctx.send(view=card, allowed_mentions=views.NO_PINGS)
+
+            if hidden and ctx.interaction is not None:
+                # The whole card, for its owner only.
+                await ctx.send(
+                    view=await build_profile_card(
+                        member,
+                        profile,
+                        visibility_map,
+                        mine,
+                        connections,
+                        supporter=supporter,
+                        note=note,
+                    ),
+                    allowed_mentions=views.NO_PINGS,
+                    ephemeral=True,
+                )
 
     @profile.command(name="set")
     @commands.guild_only()
@@ -658,16 +704,17 @@ class Profiles(commands.Cog):
     async def profile_set(self, ctx, field: str, *, value: str | None = None):
         """Fill in your profile: bio, pronouns, colour or a gaming ID."""
 
-        async with ctx.typing():
+        async with ctx.typing(ephemeral=True):
             try:
                 applied = await self.apply_field(ctx.author.id, field, value)
             except registry.InvalidValue as error:
-                await ctx.send(invalid_value_message(error))
+                await ctx.send(invalid_value_message(error), ephemeral=True)
                 return
             except Exception:
                 log.exception("Failed to set profile field %s", field)
                 await ctx.send(
-                    _("Failed to update your profile, please try again later.")
+                    _("Failed to update your profile, please try again later."),
+                    ephemeral=True,
                 )
                 return
 
@@ -675,7 +722,8 @@ class Profiles(commands.Cog):
                 await ctx.send(
                     _("Unknown field. Choose: {options}").format(
                         options=", ".join(SET_CHOICES)
-                    )
+                    ),
+                    ephemeral=True,
                 )
                 return
 
@@ -683,17 +731,18 @@ class Profiles(commands.Cog):
             if shown is None:
                 # Omitting the value (or emptying it) is how a text command
                 # clears a field: `?profile set bio` with nothing after it.
-                await ctx.send(_("Cleared {field}.").format(field=label))
+                await ctx.send(_("Cleared {field}.").format(field=label), ephemeral=True)
                 return
 
             embed = discord.Embed(title=_("Profile updated"), colour=random_colour())
-            embed.add_field(name=label, value=shown)
-            note = await self.visibility_note(
-                ctx.author.id, section_for(field), ctx.clean_prefix
-            )
-            if note:
-                embed.set_footer(text=note)
-            await ctx.send(embed=embed)
+            section = section_for(field)
+            published = await self.is_published(ctx.author.id, section)
+            # A text answer is public: only repeat what the others may see.
+            private = ctx.interaction is None and not published
+            embed.add_field(name=label, value="\u2705" if private else shown)
+            if published is False:
+                embed.set_footer(text=self.private_note(section, ctx.clean_prefix))
+            await ctx.send(embed=embed, ephemeral=True)
 
     # Both parameters are closed sets, so slash shows them as a menu of readable names.
     # The text path reads the same words, in any casing, and answers with the list of

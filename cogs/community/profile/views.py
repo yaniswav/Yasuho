@@ -189,15 +189,15 @@ class ProfileEditView(AuthorView):
 CARD_TEXT_BUDGET = 4000
 CARD_COMPONENT_CAP = 40
 _HEADER_RESERVE = 300
-_FOOTER_RESERVE = 100
+_FOOTER_RESERVE = 300
 _CONTENT_BUDGET = CARD_TEXT_BUDGET - _HEADER_RESERVE - _FOOTER_RESERVE
 
 # Components reserved for the fixed furniture: the Container itself, the header
 # Section with its TextDisplay and Thumbnail accessory, and the truncation
-# footer's Separator + TextDisplay. Everything else (content blocks AND the
+# footer's Separator + TextDisplay, then the note. Everything else (content blocks AND the
 # connector sections, whose renderers are written by OTHER lots) is charged
 # against what is left.
-_FIXED_COMPONENTS = 6
+_FIXED_COMPONENTS = 7
 _CONTENT_COMPONENTS = CARD_COMPONENT_CAP - _FIXED_COMPONENTS
 
 # A single free-form line (one gaming ID) kept to one sane on-screen line. Only
@@ -593,12 +593,22 @@ class ProfileCard(LocaleLayoutView):
 
     @classmethod
     async def create(
-        cls, member, visible, connector_sections, viewer, connections, *, supporter=False
+        cls,
+        member,
+        visible,
+        connector_sections,
+        viewer,
+        connections,
+        *,
+        supporter=False,
+        note=None,
     ):
         card = cls()
         await card._build(
             member, visible, connector_sections, viewer, connections, supporter=supporter
         )
+        if note:
+            card.children[0].add_item(discord.ui.TextDisplay("-# " + note))
         return card
 
     async def _build(
@@ -686,8 +696,17 @@ def _connector_sections(visibility_map, viewer, linked):
     ]
 
 
+def shown_sections(profile, visibility_map, viewer, connections):
+    """The names of what the card shows to ``viewer``."""
+    linked = _by_connector(connections)
+    return {
+        *resolve_visible_fields(profile, visibility_map, viewer),
+        *(f.name for f in _connector_sections(visibility_map, viewer, linked)),
+    }
+
+
 async def build_profile_card(
-    member, profile, visibility_map, viewer, connections, *, supporter=False
+    member, profile, visibility_map, viewer, connections, *, supporter=False, note=None
 ):
     """Assemble the card ``/profile view`` sends, or ``None`` when the viewer
     may see nothing at all (the caller falls back to a plain "no profile"
@@ -711,6 +730,8 @@ async def build_profile_card(
     tests/cogs/test_profile_views.py) is unaffected; a card with nothing
     visible still returns None regardless of ``supporter`` - a badge is never
     reason enough to show a card with nothing else on it.
+
+    ``note`` is a small line at the bottom of the card.
     """
     visible = resolve_visible_fields(profile, visibility_map, viewer)
     linked = _by_connector(connections)
@@ -718,7 +739,13 @@ async def build_profile_card(
     if not visible and not connector_sections:
         return None
     return await ProfileCard.create(
-        member, visible, connector_sections, viewer, linked, supporter=supporter
+        member,
+        visible,
+        connector_sections,
+        viewer,
+        linked,
+        supporter=supporter,
+        note=note,
     )
 
 

@@ -192,6 +192,13 @@ class Player(sonolink.Player):
         self.played_ids = vibes.PlayedTracks()
         self._radio_refilling = False
         self._automix_skips = 0
+        # Songs in a row that failed to load (Music.on_sonolink_track_end).
+        self.load_failures = 0
+        # Music._stop_endless_failures: running now, already announced, and the
+        # songs a restart must not bring back.
+        self.failures_stopping = False
+        self.failures_told = False
+        self.dead_tracks: typing.Set[str] = set()
         # Active audio-effect preset key (None = no effect). Set by the effects
         # seam, read by the controller and the snapshot; restored on cold restart.
         self.effect_preset: typing.Optional[str] = None
