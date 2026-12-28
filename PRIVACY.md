@@ -290,7 +290,8 @@ Several of these services are based outside the European Union, mostly in the
 United States. Data sent to them is transferred there under their own
 safeguards (for example the EU-US Data Privacy Framework or standard
 contractual clauses, depending on the service). The bot, its database and the
-dashboard all stay in France.
+dashboard all stay in France. The encrypted copy of the backups stays in the
+European Union, in Sweden.
 
 ## Retention
 
