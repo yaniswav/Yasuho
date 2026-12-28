@@ -30,11 +30,15 @@ received a message. The posted messages stay in that Discord channel, under that
 server's control.
 
 **Moderation records** (per server): warnings and moderation cases created by
-that server's moderators (user ID, moderator ID, reason, timestamp). These exist
-so that server moderation works. There is no automatic expiry: a warning is kept
-until a moderator removes it (`/delwarn`, or the remove button on the warn
-list), and every moderation record is kept until the server removes the bot,
-after which that server's data is purged on the schedule below.
+that server's moderators (user ID, moderator ID, reason, timestamp, and the end
+of a temporary mute or ban). These exist so that server moderation works. When a
+moderator warns you with `/warn`, the bot sends you a direct message with the
+server's name, the reason if they gave one, your number of warnings there and,
+when one follows, the sanction. AutoMod sends none. There is no automatic
+expiry: a warning is kept until a moderator removes it (`/delwarn`, or the
+remove button on the warn list), and every moderation record is kept until the
+server removes the bot, after which that server's data is purged on the schedule
+below.
 
 **Dashboard change log** (per server): if a server manager uses the web
 dashboard, each configuration change made there is recorded - which setting was
