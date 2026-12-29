@@ -711,7 +711,7 @@ async def test_reconcile_once_passes_the_same_sku_filter_to_reconcile(fake_pool,
 
     captured = {}
 
-    async def _fake_reconcile(pool, entitlements, *, application_id, sku_ids=None):
+    async def _fake_reconcile(pool, entitlements, *, application_id, sku_ids=None, **_):
         captured["sku_ids"] = sku_ids
         async for _ in entitlements:
             pass
@@ -731,7 +731,7 @@ async def test_reconcile_once_sku_filter_is_none_when_no_sku_is_configured(fake_
 
     captured = {}
 
-    async def _fake_reconcile(pool, entitlements, *, application_id, sku_ids=None):
+    async def _fake_reconcile(pool, entitlements, *, application_id, sku_ids=None, **_):
         captured["sku_ids"] = sku_ids
         async for _ in entitlements:
             pass
@@ -1234,6 +1234,111 @@ async def test_reconciliation_storm_collapses_to_one_summary_dm():
     assert len(owner.sent) == 1
     assert f"{many} changes" in owner.sent[0]
     assert "one per transition" not in owner.sent[0]  # sanity: not an accidental echo
+
+
+async def _pass_and_dms(cog, owner):
+    """One pass through the loop's own wrapper, and what the owner got from it."""
+    owner.sent.clear()
+    await cog.reconcile_entitlements.coro(cog)
+    await _flush_owner_dms(cog)
+    return list(owner.sent)
+
+
+@pytest.mark.parametrize("broken", ["listing", "stored rows", "cache"])
+async def test_a_sale_is_told_when_the_pass_stops_after_writing_it(broken):
+    table = _ReconcileTable()
+    bought = _now_id()
+    failing = [True]
+
+    async def _stream(**kwargs):
+        yield _remote_entitlement(id=bought, guild_id=10)
+        if broken == "listing" and failing:
+            raise RuntimeError("discord outage")
+
+    cog, bot, owner = _dm_cog(table, stream_factory=_stream)
+    fetch, load = table.fetch, bot.premium.load
+
+    async def _fetch(query, *args):
+        if broken == "stored rows" and failing:
+            raise RuntimeError("db is down")
+        return await fetch(query, *args)
+
+    async def _load(*args):
+        if broken == "cache" and failing:
+            raise RuntimeError("db is down")
+        return await load(*args)
+
+    table.fetch, bot.premium.load = _fetch, _load
+
+    told = await _pass_and_dms(cog, owner)
+    assert len(told) == 1
+    assert "(found by reconciliation)" in told[0]
+
+    failing.clear()
+    assert await _pass_and_dms(cog, owner) == []  # told once
+
+
+async def test_an_end_is_told_only_once_it_is_written():
+    table = _ReconcileTable(seed_rows=[_seeded_row(1), _seeded_row(2)])
+
+    async def _stream(**kwargs):
+        for _ in ():
+            yield _
+
+    cog, bot, owner = _dm_cog(table, stream_factory=_stream)
+    execute, writes = table.execute, []
+
+    async def _execute(query, *args):
+        writes.append(args)
+        if len(writes) == 2:
+            raise RuntimeError("db is down")
+        return await execute(query, *args)
+
+    table.execute = _execute
+
+    assert len(await _pass_and_dms(cog, owner)) == 1
+    assert [row["deleted"] for row in table.rows.values()] == [True, False]
+    assert len(await _pass_and_dms(cog, owner)) == 1  # the other one
+    assert await _pass_and_dms(cog, owner) == []
+
+
+async def test_an_end_is_not_told_when_the_row_was_erased_meanwhile():
+    table = _ReconcileTable(seed_rows=[_seeded_row(1)])
+
+    async def _stream(**kwargs):
+        for _ in ():
+            yield _
+
+    cog, bot, owner = _dm_cog(table, stream_factory=_stream)
+    execute = table.execute
+
+    async def _execute(query, *args):
+        table.rows.clear()
+        return await execute(query, *args)
+
+    table.execute = _execute
+
+    assert await _pass_and_dms(cog, owner) == []
+
+
+async def test_a_sale_is_told_when_the_pass_is_cancelled():
+    table = _ReconcileTable()
+    waiting = asyncio.Event()
+
+    async def _stream(**kwargs):
+        yield _remote_entitlement(id=_now_id(), guild_id=10)
+        waiting.set()
+        await asyncio.Event().wait()
+
+    cog, bot, owner = _dm_cog(table, stream_factory=_stream)
+    task = asyncio.ensure_future(cog._reconcile_once())
+    await waiting.wait()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    await _flush_owner_dms(cog)
+
+    assert len(owner.sent) == 1
 
 
 

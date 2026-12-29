@@ -1046,7 +1046,7 @@ class Premium(commands.Cog):
             text = (
                 f"Premium reconciliation found {total} changes: "
                 f"{len(new_rows)} new sale(s), {len(ended_rows)} ended. "
-                "See the PREMIUM-RECONCILE log line for detail."
+                "See the premium lines in the log for detail."
             )
             task = asyncio.ensure_future(
                 self._deliver_owner_dm(text, kind="reconcile-summary")
@@ -1255,13 +1255,22 @@ class Premium(commands.Cog):
         return [discord.Object(id=sku_id) for sku_id in sku_ids]
 
     async def _reconcile_once(self):
-        """One reconciliation pass: list, diff, (maybe) reload the cache.
+        """One pass, then the owner is told of every sale and end it wrote, even
+        when it stopped midway: the next pass would find them already stored.
 
         Exposed as its own method, separate from the ``tasks.loop`` wrapper
         below, so a test can drive exactly one pass with a fake bot and no
         scheduler - the same split cogs/anilist/airing.py's
         ``_poll_airing``/``_tick`` already uses.
         """
+        new_rows, ended_rows = [], []
+        try:
+            await self._reconcile_pass(new_rows, ended_rows)
+        finally:
+            self._notify_reconcile_transitions(new_rows, ended_rows)
+
+    async def _reconcile_pass(self, new_rows, ended_rows):
+        """List, diff, (maybe) reload the cache."""
         application_id = getattr(self.bot, "application_id", None)
         if application_id is None:
             log.warning(
@@ -1291,6 +1300,8 @@ class Premium(commands.Cog):
             entitlements,
             application_id=application_id,
             sku_ids=sku_ids,
+            new_rows=new_rows,
+            ended_rows=ended_rows,
         )
         if result is None:
             # The fail-safe path already logged inside tools.premium.reconcile.
@@ -1316,14 +1327,6 @@ class Premium(commands.Cog):
             result["seen"],
             result["upserted"],
             result["missing"],
-        )
-        # M5: .get(..., []) rather than result[...] - a test double standing
-        # in for tools.premium.reconcile (several already exist above this
-        # cog's own test suite) may return the bare three-key dict reconcile
-        # had before this lot; treated as "nothing to announce", never a
-        # KeyError.
-        self._notify_reconcile_transitions(
-            result.get("new_rows", []), result.get("ended_rows", [])
         )
 
     @tasks.loop(hours=RECONCILE_INTERVAL_HOURS)

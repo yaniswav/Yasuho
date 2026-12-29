@@ -1033,7 +1033,15 @@ async def load_active_entitlement_rows(pool, *, sku_ids=None):
     return rows
 
 
-async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
+async def reconcile(
+    pool,
+    entitlements,
+    *,
+    application_id,
+    sku_ids=None,
+    new_rows=None,
+    ended_rows=None,
+):
     """Resync ``premium_entitlements`` against a COMPLETE Discord listing.
 
     ``entitlements`` is an async iterable of discord.Entitlement-like
@@ -1121,6 +1129,10 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
     caller (cogs/system/premium.py's ``_reconcile_once``) decides whether
     and how to tell the owner, including the "more than N -> one summary
     DM" storm guard.
+
+    The caller may pass its own two lists: each row is added right after its
+    write, so they are correct even when the pass stops midway. The next pass
+    finds those rows already stored and would never report them.
     """
     # Captured BEFORE the listing starts, so every upsert below can tell
     # "a gateway event touched this row more recently than this whole pass
@@ -1132,8 +1144,8 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
     started_at = datetime.datetime.now(datetime.timezone.utc)
     seen_ids = set()
     upserted = 0
-    new_rows = []
-    ended_rows = []
+    new_rows = [] if new_rows is None else new_rows
+    ended_rows = [] if ended_rows is None else ended_rows
     try:
         async for entitlement in entitlements:
             entitlement_application_id = _get(entitlement, "application_id")
@@ -1171,27 +1183,24 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
         for row in await load_active_entitlement_rows(pool, sku_ids=sku_ids)
         if _get(row, "last_synced_at") is None or _get(row, "last_synced_at") <= started_at
     ]
-    stored_ids = {int(_get(row, "entitlement_id")) for row in stored_rows}
-    missing_ids = stored_ids - seen_ids
-    ended_rows += [
-        row
-        for row in stored_rows
-        if int(_get(row, "entitlement_id")) in missing_ids
-        and classify_entitlement_transition(
+    missing_rows = [
+        row for row in stored_rows if int(_get(row, "entitlement_id")) not in seen_ids
+    ]
+    for row in missing_rows:
+        written = await mark_deleted(pool, int(_get(row, "entitlement_id")))
+        if written and classify_entitlement_transition(
             is_new=False,
             prev_deleted=False,
             now_deleted=True,
             prev_ends_at=_get(row, "ends_at"),
             now=started_at,
-        )
-    ]
-    for entitlement_id in missing_ids:
-        await mark_deleted(pool, entitlement_id)
+        ):
+            ended_rows.append(row)
 
     return {
         "seen": len(seen_ids),
         "upserted": upserted,
-        "missing": len(missing_ids),
+        "missing": len(missing_rows),
         "new_rows": new_rows,
         "ended_rows": ended_rows,
     }
