@@ -539,6 +539,26 @@ def _to_epoch(value):
 # --- The dedup + cursor core ------------------------------------------------
 
 
+# A chapter is old once this many known numbers are above it. Not one: a mistyped
+# "1000" would silence the manga for good.
+_KNOWN_ABOVE = 3
+
+
+def _is_old(chapter, key, known, volumes):
+    """Whether readers are already past this chapter (see plan_chapter_alerts).
+
+    ``known`` holds the numbers of the seen memory, ``volumes`` the
+    ``(number, volume)`` pairs of the chapters already handled: a series that restarts at chapter 1
+    does it in a higher volume.
+    """
+    number = _to_number(key[1]) if key[0] == "ch" else None
+    if number is None or sum(n > number for n in known) < _KNOWN_ABOVE:
+        return False
+    volume = _to_number(chapter.get("volume"))
+    above = [v for n, v in volumes if n > number]
+    return volume is None or not above or volume <= max(above)
+
+
 def plan_chapter_alerts(chapters, cursor_readable_at, seen_keys):
     """Decide which chapters to alert, advancing the cursor and seen memory.
 
@@ -569,6 +589,11 @@ def plan_chapter_alerts(chapters, cursor_readable_at, seen_keys):
       later ``readableAt`` for an already-alerted chapter) AND collapses the
       multiple same-tick group rows for one chapter into a single alert.
 
+    * A numbered chapter with several known ones above it is OLD: another group's
+      upload of chapter 10, or a late translation, when readers are at 100. It is
+      remembered without an alert. Compared with the INCOMING memory, so chapters
+      arriving together all alert.
+
     Pure and total: rows with no dateable ``readableAt`` or no identity key are
     skipped. Pruning the seen memory (by age or per-manga count) is the caller's
     job; this only ever grows the set it was given.
@@ -577,6 +602,7 @@ def plan_chapter_alerts(chapters, cursor_readable_at, seen_keys):
     cursor = _to_epoch(cursor_readable_at)
     first_run = cursor is None
     running_seen = set(seen_keys or ())
+    known = [n for kind, v in running_seen if kind == "ch" and (n := _to_number(v)) is not None]
 
     # Pair each chapter with its epoch + key, dropping undateable / identity-less
     # rows, then order OLDEST-first so first-seen wins and the cursor is monotone.
@@ -588,6 +614,14 @@ def plan_chapter_alerts(chapters, cursor_readable_at, seen_keys):
             continue
         dated.append((ts, key, chapter))
     dated.sort(key=lambda item: item[0])
+    volumes = [
+        (number, volume)
+        for ts, _key, chapter in dated
+        if not first_run
+        and ts <= cursor
+        and (number := _to_number(chapter.get("chapter"))) is not None
+        and (volume := _to_number(chapter.get("volume"))) is not None
+    ]
 
     alerts = []
     new_cursor = cursor_readable_at
@@ -608,7 +642,7 @@ def plan_chapter_alerts(chapters, cursor_readable_at, seen_keys):
         if key in running_seen:
             continue
         running_seen.add(key)
-        if not first_run:
+        if not first_run and not _is_old(chapter, key, known, volumes):
             alerts.append(chapter)
 
     return alerts, new_cursor, running_seen

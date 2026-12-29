@@ -21,7 +21,7 @@ def _guild():
         id=42,
         name="Guild",
         icon=None,
-        owner=None,
+        owner=None, owner_id=None,
         created_at=datetime.datetime(2020, 1, 1, tzinfo=datetime.timezone.utc),
         member_count=10,
         text_channels=[],

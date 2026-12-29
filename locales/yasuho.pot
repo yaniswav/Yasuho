@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 06:06+0000\n"
+"POT-Creation-Date: 2026-12-29 06:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -63,11 +63,12 @@ msgstr ""
 msgid "No AniList user found."
 msgstr ""
 
-#: cogs/anilist/account.py:270 cogs/anilist/base.py:459
-#: cogs/anilist/base.py:513 cogs/anilist/base.py:581
-#: cogs/anilist/collection.py:592 cogs/anilist/collection.py:635
-#: cogs/anilist/collection.py:668 cogs/anilist/collection.py:727
-#: cogs/anilist/collection.py:837 cogs/anilist/edit_forms.py:265
+#: cogs/anilist/account.py:270 cogs/anilist/base.py:461
+#: cogs/anilist/base.py:515 cogs/anilist/base.py:583
+#: cogs/anilist/collection.py:593 cogs/anilist/collection.py:636
+#: cogs/anilist/collection.py:670 cogs/anilist/collection.py:729
+#: cogs/anilist/collection.py:839 cogs/anilist/edit_forms.py:265
+#: cogs/anilist/media_view.py:843
 msgid "Link your account first with `/anilist login`."
 msgstr ""
 
@@ -261,9 +262,9 @@ msgstr ""
 #: cogs/anilist/airing_roles.py:353 cogs/anilist/feed.py:3076
 #: cogs/anilist/feed_views.py:678 cogs/anilist/feed_views.py:973
 #: cogs/anilist/feed_views.py:1369 cogs/anilist/feed_views.py:1426
-#: cogs/anilist/watchalong.py:501 cogs/community/reminders.py:762
+#: cogs/anilist/watchalong.py:501 cogs/community/reminders.py:764
 #: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
-#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2544
+#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2545
 msgid "(archived)"
 msgstr ""
 
@@ -402,88 +403,88 @@ msgstr ""
 msgid "AniList user"
 msgstr ""
 
-#: cogs/anilist/base.py:464 cogs/anilist/collection.py:639
-#: cogs/anilist/collection.py:679 cogs/anilist/collection.py:736
+#: cogs/anilist/base.py:466 cogs/anilist/collection.py:640
+#: cogs/anilist/collection.py:681 cogs/anilist/collection.py:738
 #: cogs/anilist/edit_forms.py:276
 msgid "Could not update that entry."
 msgstr ""
 
-#: cogs/anilist/base.py:472
+#: cogs/anilist/base.py:474
 #, python-brace-format
 msgid "Set **{name}** to {unit} {progress} ({status})."
 msgstr ""
 
-#: cogs/anilist/base.py:479
+#: cogs/anilist/base.py:481
 #, python-brace-format
 msgid "Set **{name}** to {status}."
 msgstr ""
 
-#: cogs/anilist/base.py:486
+#: cogs/anilist/base.py:488
 #, python-brace-format
 msgid "Completed **{name}** ({progress} {unit})."
 msgstr ""
 
-#: cogs/anilist/base.py:490
+#: cogs/anilist/base.py:492
 #, python-brace-format
 msgid "Marked **{name}** as completed."
 msgstr ""
 
-#: cogs/anilist/base.py:496
+#: cogs/anilist/base.py:498
 #, python-brace-format
 msgid "Scored **{name}** {score}."
 msgstr ""
 
-#: cogs/anilist/base.py:522 cogs/anilist/base.py:558
+#: cogs/anilist/base.py:524 cogs/anilist/base.py:560
 #: cogs/anilist/edit_forms.py:107 cogs/anilist/edit_forms.py:395
-#: cogs/anilist/edit_forms.py:483 cogs/anilist/media_view.py:109
+#: cogs/anilist/edit_forms.py:483 cogs/anilist/media_view.py:111
 msgid "Could not load that title."
 msgstr ""
 
-#: cogs/anilist/base.py:530 cogs/anilist/base.py:595
+#: cogs/anilist/base.py:532 cogs/anilist/base.py:597
 #, python-brace-format
 msgid "No result for **{title}**."
 msgstr ""
 
-#: cogs/anilist/base.py:541
+#: cogs/anilist/base.py:543
 #, python-brace-format
 msgid "Multiple matches for **{title}** - pick the right one:"
 msgstr ""
 
-#: cogs/anilist/base.py:612
+#: cogs/anilist/base.py:614
 #, python-brace-format
 msgid "You track several titles matching **{title}** - which one?"
 msgstr ""
 
-#: cogs/anilist/base.py:634
+#: cogs/anilist/base.py:636
 #, python-brace-format
 msgid "**{title}** - is it an anime or a manga?"
 msgstr ""
 
-#: cogs/anilist/base.py:644 cogs/anilist/edit_forms.py:342
+#: cogs/anilist/base.py:646 cogs/anilist/edit_forms.py:342
 msgid "Pick the exact title to update:"
 msgstr ""
 
-#: cogs/anilist/base.py:681 cogs/anilist/base.py:690 cogs/anilist/base.py:736
+#: cogs/anilist/base.py:683 cogs/anilist/base.py:692 cogs/anilist/base.py:738
 #: cogs/anilist/hub.py:78
 msgid "No result."
 msgstr ""
 
-#: cogs/anilist/base.py:702
+#: cogs/anilist/base.py:704
 #, python-brace-format
 msgid "Found {count} results for **{search}** - pick one:"
 msgstr ""
 
-#: cogs/anilist/base.py:740
+#: cogs/anilist/base.py:742
 #, python-brace-format
 msgid "**{label}** - pick one for details:"
 msgstr ""
 
-#: cogs/anilist/base.py:782 cogs/anilist/media_view.py:189
+#: cogs/anilist/base.py:784 cogs/anilist/media_view.py:203
 #, python-brace-format
 msgid "No anime found for {season} {year}."
 msgstr ""
 
-#: cogs/anilist/base.py:790 cogs/anilist/media_view.py:198
+#: cogs/anilist/base.py:792 cogs/anilist/media_view.py:212
 #, python-brace-format
 msgid "**{season} {year} anime** - pick one for details:"
 msgstr ""
@@ -563,107 +564,107 @@ msgid ""
 "-# Your AniList manga list must be public for this to work."
 msgstr ""
 
-#: cogs/anilist/collection.py:56 cogs/anilist/collection.py:366
+#: cogs/anilist/collection.py:57 cogs/anilist/collection.py:367
 #: cogs/anilist/edit_forms.py:158 cogs/anilist/helpers.py:209
-#: cogs/anilist/media_view.py:232
+#: cogs/anilist/media_view.py:247
 msgid "Reading"
 msgstr ""
 
-#: cogs/anilist/collection.py:56 cogs/anilist/collection.py:366
+#: cogs/anilist/collection.py:57 cogs/anilist/collection.py:367
 #: cogs/anilist/edit_forms.py:158 cogs/anilist/feed_delivery.py:181
-#: cogs/anilist/helpers.py:164 cogs/anilist/media_view.py:232
-#: cogs/anilist/media_view.py:618
+#: cogs/anilist/helpers.py:164 cogs/anilist/media_view.py:247
+#: cogs/anilist/media_view.py:633
 msgid "Watching"
 msgstr ""
 
-#: cogs/anilist/collection.py:64 cogs/anilist/collection.py:368
+#: cogs/anilist/collection.py:65 cogs/anilist/collection.py:369
 #: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:182
-#: cogs/anilist/helpers.py:165 cogs/anilist/media_view.py:236
-#: cogs/anilist/media_view.py:619 locales/command_strings.py:245
+#: cogs/anilist/helpers.py:165 cogs/anilist/media_view.py:251
+#: cogs/anilist/media_view.py:634 locales/command_strings.py:245
 msgid "Planning"
 msgstr ""
 
-#: cogs/anilist/collection.py:68 cogs/anilist/collection.py:369
+#: cogs/anilist/collection.py:69 cogs/anilist/collection.py:370
 #: cogs/anilist/edit_forms.py:163 cogs/anilist/feed_delivery.py:183
-#: cogs/anilist/helpers.py:166 cogs/anilist/media_view.py:235
-#: cogs/anilist/media_view.py:620 locales/command_strings.py:78
+#: cogs/anilist/helpers.py:166 cogs/anilist/media_view.py:250
+#: cogs/anilist/media_view.py:635 locales/command_strings.py:78
 msgid "Completed"
 msgstr ""
 
-#: cogs/anilist/collection.py:72 cogs/anilist/collection.py:370
+#: cogs/anilist/collection.py:73 cogs/anilist/collection.py:371
 #: cogs/anilist/edit_forms.py:165 cogs/anilist/feed_delivery.py:185
-#: cogs/anilist/helpers.py:168 cogs/anilist/media_view.py:237
-#: cogs/anilist/media_view.py:622 locales/command_strings.py:237
+#: cogs/anilist/helpers.py:168 cogs/anilist/media_view.py:252
+#: cogs/anilist/media_view.py:637 locales/command_strings.py:237
 msgid "Paused"
 msgstr ""
 
-#: cogs/anilist/collection.py:76 cogs/anilist/collection.py:371
+#: cogs/anilist/collection.py:77 cogs/anilist/collection.py:372
 #: cogs/anilist/edit_forms.py:166 cogs/anilist/feed_delivery.py:184
-#: cogs/anilist/helpers.py:167 cogs/anilist/media_view.py:238
-#: cogs/anilist/media_view.py:621 locales/command_strings.py:104
+#: cogs/anilist/helpers.py:167 cogs/anilist/media_view.py:253
+#: cogs/anilist/media_view.py:636 locales/command_strings.py:104
 msgid "Dropped"
 msgstr ""
 
-#: cogs/anilist/collection.py:80 cogs/anilist/collection.py:372
+#: cogs/anilist/collection.py:81 cogs/anilist/collection.py:373
 #: cogs/anilist/edit_forms.py:164 cogs/anilist/feed_delivery.py:186
-#: cogs/anilist/helpers.py:169 cogs/anilist/media_view.py:239
-#: cogs/anilist/media_view.py:623 locales/command_strings.py:271
+#: cogs/anilist/helpers.py:169 cogs/anilist/media_view.py:254
+#: cogs/anilist/media_view.py:638 locales/command_strings.py:271
 msgid "Repeating"
 msgstr ""
 
-#: cogs/anilist/collection.py:85
+#: cogs/anilist/collection.py:86
 msgid "Filter by status..."
 msgstr ""
 
-#: cogs/anilist/collection.py:111 cogs/anilist/collection.py:360
+#: cogs/anilist/collection.py:112 cogs/anilist/collection.py:361
 #: cogs/anilist/feed_views.py:142 cogs/anilist/feed_views.py:356
 #: cogs/anilist/feed_views.py:538 cogs/anilist/feed_views.py:671
 #: cogs/anilist/hub.py:61 locales/command_strings.py:46
 msgid "Anime"
 msgstr ""
 
-#: cogs/anilist/collection.py:111 cogs/anilist/collection.py:360
+#: cogs/anilist/collection.py:112 cogs/anilist/collection.py:361
 #: cogs/anilist/feed_views.py:143 cogs/anilist/feed_views.py:356
 #: cogs/anilist/feed_views.py:538 cogs/anilist/feed_views.py:671
 #: cogs/anilist/hub.py:62 locales/command_strings.py:194
 msgid "Manga"
 msgstr ""
 
-#: cogs/anilist/collection.py:154
+#: cogs/anilist/collection.py:155
 msgid "Pick an entry..."
 msgstr ""
 
-#: cogs/anilist/collection.py:223
+#: cogs/anilist/collection.py:224
 msgid "Complete"
 msgstr ""
 
-#: cogs/anilist/collection.py:237
+#: cogs/anilist/collection.py:238
 msgid "Drop"
 msgstr ""
 
-#: cogs/anilist/collection.py:251 cogs/config/rooms_config.py:427
+#: cogs/anilist/collection.py:252 cogs/config/rooms_config.py:427
 msgid "Edit"
 msgstr ""
 
-#: cogs/anilist/collection.py:382 cogs/anilist/feed_views.py:1328
+#: cogs/anilist/collection.py:383 cogs/anilist/feed_views.py:1328
 #: cogs/anilist/hub.py:305 cogs/community/usersettings.py:472
 #: cogs/config/rooms_config.py:492 tools/views.py:80
 msgid "This panel isn't for you."
 msgstr ""
 
-#: cogs/anilist/collection.py:405
+#: cogs/anilist/collection.py:406
 #, python-brace-format
 msgid "{count} entry"
 msgid_plural "{count} entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/anilist/collection.py:410
+#: cogs/anilist/collection.py:411
 #, python-brace-format
 msgid "Your {type} list"
 msgstr ""
 
-#: cogs/anilist/collection.py:418
+#: cogs/anilist/collection.py:419
 #, python-brace-format
 msgid ""
 "{count} adult title is hidden here - open this list in an age-restricted "
@@ -674,42 +675,47 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/anilist/collection.py:440
+#: cogs/anilist/collection.py:441
 #, python-brace-format
 msgid "Chapter {progress}/{total}"
 msgstr ""
 
-#: cogs/anilist/collection.py:444
+#: cogs/anilist/collection.py:445
 #, python-brace-format
 msgid "Episode {progress}/{total}"
 msgstr ""
 
-#: cogs/anilist/collection.py:456
+#: cogs/anilist/collection.py:457
 #, python-brace-format
 msgid "Score: {score}"
 msgstr ""
 
-#: cogs/anilist/collection.py:496
+#: cogs/anilist/collection.py:497
 #, python-brace-format
 msgid "Nothing on your {status} {media_type} list."
 msgstr ""
 
-#: cogs/anilist/collection.py:515 cogs/anilist/schedule.py:501
+#: cogs/anilist/collection.py:516 cogs/anilist/schedule.py:501
 #: tools/paginator.py:61
 #, python-brace-format
 msgid "Page {current}/{total}"
 msgstr ""
 
-#: cogs/anilist/collection.py:706 cogs/anilist/media_view.py:870
+#: cogs/anilist/collection.py:647 cogs/anilist/media_view.py:850
+#, python-brace-format
+msgid "Nothing to change: your progress on **{name}** is already {progress}."
+msgstr ""
+
+#: cogs/anilist/collection.py:708 cogs/anilist/media_view.py:890
 msgid "Mark completed"
 msgstr ""
 
-#: cogs/anilist/collection.py:709 cogs/anilist/media_view.py:873
+#: cogs/anilist/collection.py:711 cogs/anilist/media_view.py:893
 #, python-brace-format
 msgid "That was the last {unit} - mark **{title}** as completed?"
 msgstr ""
 
-#: cogs/anilist/collection.py:841 cogs/anilist/media_view.py:492
+#: cogs/anilist/collection.py:843 cogs/anilist/media_view.py:507
 msgid "Could not reach your AniList account."
 msgstr ""
 
@@ -729,8 +735,8 @@ msgid "Updating **{title}**..."
 msgstr ""
 
 #: cogs/anilist/edit_forms.py:125 cogs/anilist/edit_forms.py:299
-#: cogs/anilist/media_view.py:266 cogs/anilist/media_view.py:307
-#: cogs/anilist/media_view.py:783
+#: cogs/anilist/media_view.py:281 cogs/anilist/media_view.py:322
+#: cogs/anilist/media_view.py:798
 msgid "Something went wrong updating that entry."
 msgstr ""
 
@@ -744,7 +750,7 @@ msgid "Keep current status"
 msgstr ""
 
 #: cogs/anilist/edit_forms.py:183 cogs/anilist/feed_views.py:1436
-#: cogs/anilist/media_view.py:400 cogs/community/birthdays/panel.py:170
+#: cogs/anilist/media_view.py:415 cogs/community/birthdays/panel.py:170
 #: cogs/community/suggestions/panel.py:195
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:246
@@ -759,7 +765,7 @@ msgstr ""
 msgid "Progress ({unit})"
 msgstr ""
 
-#: cogs/anilist/edit_forms.py:211 cogs/anilist/media_view.py:397
+#: cogs/anilist/edit_forms.py:211 cogs/anilist/media_view.py:412
 msgid "Score"
 msgstr ""
 
@@ -1058,8 +1064,8 @@ msgid "Removed the AniList feed in {channel}."
 msgstr ""
 
 #: cogs/anilist/feed_delivery.py:118 cogs/anilist/feed_views.py:359
-#: cogs/music/music.py:6183 cogs/music/search.py:342 cogs/music/views.py:2335
-#: cogs/music/views.py:2518 cogs/music/views.py:2652 cogs/music/views.py:2793
+#: cogs/music/music.py:6189 cogs/music/search.py:342 cogs/music/views.py:2336
+#: cogs/music/views.py:2519 cogs/music/views.py:2653 cogs/music/views.py:2794
 msgid "Unknown title"
 msgstr ""
 
@@ -1374,9 +1380,9 @@ msgid "Stop tracking a title..."
 msgstr ""
 
 #: cogs/anilist/feed_views.py:582 cogs/anilist/feed_views.py:861
-#: cogs/community/leveling/leveling.py:245
-#: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:862
-#: cogs/music/views.py:1737 cogs/music/views.py:2170 cogs/music/views.py:2575
+#: cogs/community/leveling/leveling.py:246
+#: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:864
+#: cogs/music/views.py:1738 cogs/music/views.py:2171 cogs/music/views.py:2576
 msgid "Next"
 msgstr ""
 
@@ -1688,7 +1694,7 @@ msgstr ""
 msgid "Spin-off"
 msgstr ""
 
-#: cogs/anilist/helpers.py:232 cogs/anilist/media_view.py:454
+#: cogs/anilist/helpers.py:232 cogs/anilist/media_view.py:469
 msgid "Related"
 msgstr ""
 
@@ -1855,230 +1861,230 @@ msgstr ""
 msgid "No studio found."
 msgstr ""
 
-#: cogs/anilist/media_view.py:61
+#: cogs/anilist/media_view.py:63
 msgid ""
 "That title is marked adult on AniList, so I can only show it in an age-"
 "restricted (NSFW) channel."
 msgstr ""
 
-#: cogs/anilist/media_view.py:90
+#: cogs/anilist/media_view.py:92
 msgid "Pick a title..."
 msgstr ""
 
-#: cogs/anilist/media_view.py:138
+#: cogs/anilist/media_view.py:142
 msgid "Something went wrong loading that title."
 msgstr ""
 
-#: cogs/anilist/media_view.py:206
+#: cogs/anilist/media_view.py:221
 msgid "Something went wrong loading that season."
 msgstr ""
 
-#: cogs/anilist/media_view.py:212
+#: cogs/anilist/media_view.py:227
 msgid "◀ Previous season"
 msgstr ""
 
-#: cogs/anilist/media_view.py:218
+#: cogs/anilist/media_view.py:233
 msgid "Next season ▶"
 msgstr ""
 
-#: cogs/anilist/media_view.py:242
+#: cogs/anilist/media_view.py:257
 msgid "Set status..."
 msgstr ""
 
-#: cogs/anilist/media_view.py:372
+#: cogs/anilist/media_view.py:387
 #, python-brace-format
 msgid "{popularity} in lists"
 msgstr ""
 
-#: cogs/anilist/media_view.py:385
+#: cogs/anilist/media_view.py:400
 msgid "Format"
 msgstr ""
 
-#: cogs/anilist/media_view.py:388
+#: cogs/anilist/media_view.py:403
 msgid "Episodes"
 msgstr ""
 
-#: cogs/anilist/media_view.py:392
+#: cogs/anilist/media_view.py:407
 msgid "Chapters"
 msgstr ""
 
-#: cogs/anilist/media_view.py:406
+#: cogs/anilist/media_view.py:421
 msgid "Studio"
 msgstr ""
 
-#: cogs/anilist/media_view.py:413
+#: cogs/anilist/media_view.py:428
 msgid "Season"
 msgstr ""
 
-#: cogs/anilist/media_view.py:416
+#: cogs/anilist/media_view.py:431
 msgid "Year"
 msgstr ""
 
-#: cogs/anilist/media_view.py:422
+#: cogs/anilist/media_view.py:437
 #, python-brace-format
 msgid "{title} - Characters"
 msgstr ""
 
-#: cogs/anilist/media_view.py:438
+#: cogs/anilist/media_view.py:453
 msgid "No character data."
 msgstr ""
 
-#: cogs/anilist/media_view.py:444
+#: cogs/anilist/media_view.py:459
 #, python-brace-format
 msgid "{title} - Relations"
 msgstr ""
 
-#: cogs/anilist/media_view.py:459
+#: cogs/anilist/media_view.py:474
 msgid "No relations."
 msgstr ""
 
-#: cogs/anilist/media_view.py:464
+#: cogs/anilist/media_view.py:479
 #, python-brace-format
 msgid "{title} - Recommendations"
 msgstr ""
 
-#: cogs/anilist/media_view.py:480
+#: cogs/anilist/media_view.py:495
 msgid "No recommendations."
 msgstr ""
 
-#: cogs/anilist/media_view.py:495
+#: cogs/anilist/media_view.py:510
 msgid "🔗 Link your AniList with `/anilist login` to see your personal stats."
 msgstr ""
 
-#: cogs/anilist/media_view.py:499
+#: cogs/anilist/media_view.py:514
 msgid "Not on your list yet."
 msgstr ""
 
-#: cogs/anilist/media_view.py:501
+#: cogs/anilist/media_view.py:516
 msgid "On your list ✓"
 msgstr ""
 
-#: cogs/anilist/media_view.py:505
+#: cogs/anilist/media_view.py:520
 #, python-brace-format
 msgid "Status: {status}"
 msgstr ""
 
-#: cogs/anilist/media_view.py:512
+#: cogs/anilist/media_view.py:527
 #, python-brace-format
 msgid "Your score: {score}"
 msgstr ""
 
-#: cogs/anilist/media_view.py:521
+#: cogs/anilist/media_view.py:536
 #, python-brace-format
 msgid "Progress: {progress}/{total} {unit}"
 msgstr ""
 
-#: cogs/anilist/media_view.py:528
+#: cogs/anilist/media_view.py:543
 #, python-brace-format
 msgid "Repeats: {repeat}"
 msgstr ""
 
-#: cogs/anilist/media_view.py:532
+#: cogs/anilist/media_view.py:547
 #, python-brace-format
 msgid "Started: {started}"
 msgstr ""
 
-#: cogs/anilist/media_view.py:535
+#: cogs/anilist/media_view.py:550
 #, python-brace-format
 msgid "Completed: {completed}"
 msgstr ""
 
-#: cogs/anilist/media_view.py:544
+#: cogs/anilist/media_view.py:559
 #, python-brace-format
 msgid "{title} - Stats"
 msgstr ""
 
-#: cogs/anilist/media_view.py:570
+#: cogs/anilist/media_view.py:585
 msgid "No stats available."
 msgstr ""
 
-#: cogs/anilist/media_view.py:572 cogs/anilist/media_view.py:679
+#: cogs/anilist/media_view.py:587 cogs/anilist/media_view.py:694
 msgid "👤 Your stats"
 msgstr ""
 
-#: cogs/anilist/media_view.py:577
+#: cogs/anilist/media_view.py:592
 msgid "Mean score"
 msgstr ""
 
-#: cogs/anilist/media_view.py:580
+#: cogs/anilist/media_view.py:595
 msgid "Average score"
 msgstr ""
 
-#: cogs/anilist/media_view.py:584
+#: cogs/anilist/media_view.py:599
 msgid "Popularity"
 msgstr ""
 
-#: cogs/anilist/media_view.py:585
+#: cogs/anilist/media_view.py:600
 #, python-brace-format
 msgid "{popularity} followers"
 msgstr ""
 
-#: cogs/anilist/media_view.py:592
+#: cogs/anilist/media_view.py:607
 msgid "Favourites"
 msgstr ""
 
-#: cogs/anilist/media_view.py:610
+#: cogs/anilist/media_view.py:625
 msgid "Score distribution"
 msgstr ""
 
-#: cogs/anilist/media_view.py:640 cogs/anilist/media_view.py:648
+#: cogs/anilist/media_view.py:655 cogs/anilist/media_view.py:663
 #, python-brace-format
 msgid "{label}: {amount}"
 msgstr ""
 
-#: cogs/anilist/media_view.py:654
+#: cogs/anilist/media_view.py:669
 msgid "Status distribution"
 msgstr ""
 
-#: cogs/anilist/media_view.py:674
+#: cogs/anilist/media_view.py:689
 msgid "Rankings"
 msgstr ""
 
-#: cogs/anilist/media_view.py:688 cogs/anilist/media_view.py:735
+#: cogs/anilist/media_view.py:703 cogs/anilist/media_view.py:750
 msgid "Could not render that section."
 msgstr ""
 
-#: cogs/anilist/media_view.py:693 cogs/system/botstats.py:1177
+#: cogs/anilist/media_view.py:708 cogs/system/botstats.py:1177
 msgid "Overview"
 msgstr ""
 
-#: cogs/anilist/media_view.py:697
+#: cogs/anilist/media_view.py:712
 msgid "Characters"
 msgstr ""
 
-#: cogs/anilist/media_view.py:701
+#: cogs/anilist/media_view.py:716
 msgid "Relations"
 msgstr ""
 
-#: cogs/anilist/media_view.py:706
+#: cogs/anilist/media_view.py:721
 msgid "Recommendations"
 msgstr ""
 
-#: cogs/anilist/media_view.py:711
+#: cogs/anilist/media_view.py:726
 msgid "📊 Stats"
 msgstr ""
 
-#: cogs/anilist/media_view.py:740
+#: cogs/anilist/media_view.py:755
 msgid "◀ Back"
 msgstr ""
 
-#: cogs/anilist/media_view.py:756
+#: cogs/anilist/media_view.py:771
 msgid "Could not go back."
 msgstr ""
 
-#: cogs/anilist/media_view.py:770
+#: cogs/anilist/media_view.py:785
 msgid "✅ Complete"
 msgstr ""
 
-#: cogs/anilist/media_view.py:788
+#: cogs/anilist/media_view.py:803
 msgid "✏️ Edit"
 msgstr ""
 
-#: cogs/anilist/media_view.py:811
+#: cogs/anilist/media_view.py:826
 msgid "Could not open the edit form."
 msgstr ""
 
-#: cogs/anilist/media_view.py:843
+#: cogs/anilist/media_view.py:863
 msgid "Something went wrong updating progress."
 msgstr ""
 
@@ -2384,94 +2390,94 @@ msgstr ""
 msgid "Server default language set to **{lang}**."
 msgstr ""
 
-#: cogs/community/reminders.py:278
+#: cogs/community/reminders.py:279
 #, python-brace-format
 msgid "every week"
 msgid_plural "every {count} weeks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/community/reminders.py:280
+#: cogs/community/reminders.py:281
 #, python-brace-format
 msgid "every day"
 msgid_plural "every {count} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/community/reminders.py:282
+#: cogs/community/reminders.py:283
 #, python-brace-format
 msgid "every hour"
 msgid_plural "every {count} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/community/reminders.py:285
+#: cogs/community/reminders.py:286
 #, python-brace-format
 msgid "every minute"
 msgid_plural "every {count} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/community/reminders.py:288
+#: cogs/community/reminders.py:289
 #, python-brace-format
 msgid "every second"
 msgid_plural "every {count} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/community/reminders.py:300
+#: cogs/community/reminders.py:301
 msgid ""
 "I can only repeat a reminder once an hour at most. Try `hourly` or "
 "something longer like `2d`."
 msgstr ""
 
-#: cogs/community/reminders.py:304
+#: cogs/community/reminders.py:305
 msgid "I can only repeat a reminder for up to a year - try `365d` or less."
 msgstr ""
 
-#: cogs/community/reminders.py:306
+#: cogs/community/reminders.py:307
 msgid ""
 "I couldn't understand that repeat interval. Try `hourly`, `daily`, "
 "`weekly`, or a duration like `2d` or `12h`."
 msgstr ""
 
-#: cogs/community/reminders.py:320
+#: cogs/community/reminders.py:321
 #, python-brace-format
 msgid ""
 "You already have {count} repeating reminders - cancel one with "
 "`/reminders` before adding another."
 msgstr ""
 
-#: cogs/community/reminders.py:350
+#: cogs/community/reminders.py:351
 #, python-brace-format
 msgid "Okay, reminding you {when}: {message}"
 msgstr ""
 
-#: cogs/community/reminders.py:354
+#: cogs/community/reminders.py:355
 #, python-brace-format
 msgid "Okay, reminding you {when} and then {interval}: {message}"
 msgstr ""
 
-#: cogs/community/reminders.py:359
+#: cogs/community/reminders.py:360
 #, python-brace-format
 msgid ""
 "-# Set for {time} ({offset}). Not your time zone? Use `/language "
 "timezone`."
 msgstr ""
 
-#: cogs/community/reminders.py:385 cogs/community/reminders.py:557
+#: cogs/community/reminders.py:386 cogs/community/reminders.py:559
 msgid "Set a reminder"
 msgstr ""
 
-#: cogs/community/reminders.py:395 cogs/config/announcements.py:194
+#: cogs/community/reminders.py:396 cogs/config/announcements.py:194
 msgid "When"
 msgstr ""
 
-#: cogs/community/reminders.py:396
+#: cogs/community/reminders.py:397
 msgid "e.g. 10m, tomorrow at 6pm, or a <t:...> tag"
 msgstr ""
 
-#: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:404
+#: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:405
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:260
 #: cogs/config/reactionroles.py:387 cogs/config/twitch.py:36
 #: cogs/config/twitch.py:468 cogs/config/welcome.py:1211
@@ -2479,127 +2485,127 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
-#: cogs/community/reminders.py:405
+#: cogs/community/reminders.py:406
 msgid "What should I remind you about?"
 msgstr ""
 
-#: cogs/community/reminders.py:416
+#: cogs/community/reminders.py:417
 msgid "Repeat (optional)"
 msgstr ""
 
-#: cogs/community/reminders.py:417
+#: cogs/community/reminders.py:418
 msgid "hourly, daily, weekly, or e.g. 2d - blank for once"
 msgstr ""
 
-#: cogs/community/reminders.py:455
+#: cogs/community/reminders.py:458
 msgid ""
 "I couldn't understand that time. Try something like `10m`, `tomorrow at "
 "6pm`, or `in 3 days`."
 msgstr ""
 
-#: cogs/community/reminders.py:465 cogs/community/reminders.py:2058
+#: cogs/community/reminders.py:467 cogs/community/reminders.py:2063
 #: cogs/config/announcements.py:251 tools/time.py:85
 msgid "That time is in the past. Give me a moment in the future."
 msgstr ""
 
-#: cogs/community/reminders.py:481 cogs/community/reminders.py:2098
+#: cogs/community/reminders.py:483 cogs/community/reminders.py:2103
 #, python-brace-format
 msgid ""
 "You already have {count} reminders pending - wait for some to fire before"
 " adding more."
 msgstr ""
 
-#: cogs/community/reminders.py:608 cogs/community/reminders.py:685
-#: cogs/community/reminders.py:742 cogs/utility/extras.py:92
+#: cogs/community/reminders.py:610 cogs/community/reminders.py:687
+#: cogs/community/reminders.py:744 cogs/utility/extras.py:92
 msgid "(no text)"
 msgstr ""
 
-#: cogs/community/reminders.py:614
+#: cogs/community/reminders.py:616
 #, python-brace-format
 msgid "in {when}"
 msgstr ""
 
-#: cogs/community/reminders.py:620
+#: cogs/community/reminders.py:622
 msgid "Cancel a reminder..."
 msgstr ""
 
-#: cogs/community/reminders.py:622
+#: cogs/community/reminders.py:624
 msgid "(nothing to cancel)"
 msgstr ""
 
-#: cogs/community/reminders.py:695
+#: cogs/community/reminders.py:697
 msgid "Choose which stay active..."
 msgstr ""
 
-#: cogs/community/reminders.py:743
+#: cogs/community/reminders.py:745
 #, python-brace-format
 msgid "{when} - {text}"
 msgstr ""
 
-#: cogs/community/reminders.py:749
+#: cogs/community/reminders.py:751
 #, python-brace-format
 msgid "in <#{channel}>"
 msgstr ""
 
-#: cogs/community/reminders.py:777
+#: cogs/community/reminders.py:779
 msgid "Your reminders"
 msgstr ""
 
-#: cogs/community/reminders.py:784
+#: cogs/community/reminders.py:786
 msgid "You have no reminders set. Use `/remind` to add one."
 msgstr ""
 
-#: cogs/community/reminders.py:809
+#: cogs/community/reminders.py:811
 msgid ""
 "Recurring reminders marked (archived) are over your current limit: they "
 "are paused, not deleted. You can still cancel them, and they resume at "
 "their next time if your limit goes back up."
 msgstr ""
 
-#: cogs/community/reminders.py:825
+#: cogs/community/reminders.py:827
 msgid ""
 "Pick below which recurring reminders stay active within your current "
 "limit."
 msgstr ""
 
-#: cogs/community/reminders.py:839
+#: cogs/community/reminders.py:841
 #, python-brace-format
 msgid "-# {count} pending"
 msgstr ""
 
-#: cogs/community/reminders.py:843
+#: cogs/community/reminders.py:845
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {count} pending"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:238
-#: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:855
-#: cogs/music/views.py:1730 cogs/music/views.py:2163 cogs/music/views.py:2568
+#: cogs/community/leveling/leveling.py:239
+#: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:857
+#: cogs/music/views.py:1731 cogs/music/views.py:2164 cogs/music/views.py:2569
 msgid "Prev"
 msgstr ""
 
-#: cogs/community/reminders.py:1779
+#: cogs/community/reminders.py:1784
 #, python-brace-format
 msgid "I was offline, so {count} occurrence was missed."
 msgid_plural "I was offline, so {count} occurrences were missed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/community/reminders.py:1792
+#: cogs/community/reminders.py:1797
 #, python-brace-format
 msgid "Repeats {interval} - next {when}"
 msgstr ""
 
-#: cogs/community/reminders.py:1929
+#: cogs/community/reminders.py:1934
 #, python-brace-format
 msgid "<@{author_id}>, {when}: {message}"
 msgstr ""
 
-#: cogs/community/reminders.py:2043
+#: cogs/community/reminders.py:2048
 msgid "Tap the button below to set a reminder."
 msgstr ""
 
-#: cogs/community/reminders.py:2082
+#: cogs/community/reminders.py:2087
 #, python-brace-format
 msgid "That reminder is too long - keep it to {limit} characters or fewer."
 msgstr ""
@@ -2953,96 +2959,96 @@ msgstr ""
 msgid "Vote on top.gg"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:45 locales/command_strings.py:150
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:150
 msgid "January"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:45 locales/command_strings.py:113
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:113
 msgid "February"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:45 locales/command_strings.py:196
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:196
 msgid "March"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:45 locales/command_strings.py:50
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:50
 msgid "April"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:45 locales/command_strings.py:198
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:198
 msgid "May"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:45 locales/command_strings.py:154
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:154
 msgid "June"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:152
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:152
 msgid "July"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:52
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:52
 msgid "August"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:291
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:291
 msgid "September"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:207
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:207
 msgid "October"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:206
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:206
 msgid "November"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:93
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:93
 msgid "December"
-msgstr ""
-
-#: cogs/community/birthdays/cog.py:58
-#, python-brace-format
-msgid " and {count} more"
 msgstr ""
 
 #: cogs/community/birthdays/cog.py:59
 #, python-brace-format
+msgid " and {count} more"
+msgstr ""
+
+#: cogs/community/birthdays/cog.py:60
+#, python-brace-format
 msgid "Happy birthday, {users}! I hope your day is wonderful."
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:116 cogs/community/birthdays/cog.py:166
+#: cogs/community/birthdays/cog.py:84 cogs/community/birthdays/cog.py:135
 msgid "Birthdays are not set up in this server."
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:134
+#: cogs/community/birthdays/cog.py:103
 #, python-brace-format
 msgid "No birthdays in the next {days} days."
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:138
+#: cogs/community/birthdays/cog.py:107
 #, python-brace-format
 msgid "**{day} {month}** - {name}"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:145
+#: cogs/community/birthdays/cog.py:114
 msgid "Upcoming birthdays"
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:163
+#: cogs/community/birthdays/cog.py:132
 msgid "That date does not exist."
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:169
+#: cogs/community/birthdays/cog.py:138
 #, python-brace-format
 msgid "Saved. I will celebrate your birthday on {day} {month} in this server."
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:182
+#: cogs/community/birthdays/cog.py:151
 msgid "Your birthday is forgotten in this server."
 msgstr ""
 
-#: cogs/community/birthdays/cog.py:184
+#: cogs/community/birthdays/cog.py:153
 msgid "You had not shared a birthday in this server."
 msgstr ""
 
@@ -3243,7 +3249,7 @@ msgid "Level down"
 msgstr ""
 
 #: cogs/community/leveling/level_admin.py:294
-#: cogs/community/leveling/leveling.py:1846 cogs/utility/searchweb.py:292
+#: cogs/community/leveling/leveling.py:1856 cogs/utility/searchweb.py:292
 msgid "Level"
 msgstr ""
 
@@ -3943,110 +3949,110 @@ msgstr ""
 msgid "Reward mode updated"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:26
+#: cogs/community/leveling/leveling.py:27
 msgid ""
 "Levels are off in this server. An admin can turn them on in `/config "
 "panel`."
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:154
+#: cogs/community/leveling/leveling.py:155
 #, python-brace-format
 msgid "**#{rank}** {name} - level **{level}** ({xp} XP)"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:160
+#: cogs/community/leveling/leveling.py:161
 #, python-brace-format
 msgid "**#{rank}** {name} - {xp} XP"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:170
+#: cogs/community/leveling/leveling.py:171
 #, python-brace-format
 msgid ""
 "{marker} **{name}**\n"
 "Level **{level}** - {xp} XP"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:177
+#: cogs/community/leveling/leveling.py:178
 #, python-brace-format
 msgid ""
 "{marker} **{name}**\n"
 "{xp} XP"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:225
+#: cogs/community/leveling/leveling.py:226
 #, python-brace-format
 msgid "{count} member"
 msgid_plural "{count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/community/leveling/leveling.py:229
+#: cogs/community/leveling/leveling.py:230
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {members}"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1406
+#: cogs/community/leveling/leveling.py:1416
 #, python-brace-format
 msgid "{base} ... and earned {roles}"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1414
+#: cogs/community/leveling/leveling.py:1424
 #, python-brace-format
 msgid "{user} reached level **{level}**! ... and earned {roles}"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1421
+#: cogs/community/leveling/leveling.py:1431
 #, python-brace-format
 msgid "{user} reached level **{level}**!"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1841
+#: cogs/community/leveling/leveling.py:1851
 #, python-brace-format
 msgid "Rank | {name}"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1845 cogs/utility/searchweb.py:289
+#: cogs/community/leveling/leveling.py:1855 cogs/utility/searchweb.py:289
 msgid "Rank"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1847
+#: cogs/community/leveling/leveling.py:1857
 msgid "XP"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1849
+#: cogs/community/leveling/leveling.py:1859
 msgid "XP for next level"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1880
+#: cogs/community/leveling/leveling.py:1891
 #, python-brace-format
 msgid "Leaderboard | {guild}"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1885
+#: cogs/community/leveling/leveling.py:1896
 msgid "No one has earned any XP yet!"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1899
-#: cogs/community/leveling/leveling.py:1956
+#: cogs/community/leveling/leveling.py:1911
+#: cogs/community/leveling/leveling.py:1969
 #, python-brace-format
 msgid "User {uid}"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1933
+#: cogs/community/leveling/leveling.py:1945
 #, python-brace-format
 msgid "Weekly leaderboard | {guild}"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1934
+#: cogs/community/leveling/leveling.py:1946
 msgid "No one has earned any XP this week yet!"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1936
+#: cogs/community/leveling/leveling.py:1948
 #, python-brace-format
 msgid "Monthly leaderboard | {guild}"
 msgstr ""
 
-#: cogs/community/leveling/leveling.py:1939
+#: cogs/community/leveling/leveling.py:1951
 msgid "No one has earned any XP this month yet!"
 msgstr ""
 
@@ -8744,7 +8750,7 @@ msgid ""
 "Result : `{result}`"
 msgstr ""
 
-#: cogs/fun/fun.py:198 cogs/fun/fun.py:213 cogs/fun/fun.py:646
+#: cogs/fun/fun.py:198 cogs/fun/fun.py:213 cogs/fun/fun.py:648
 msgid "RPS Game"
 msgstr ""
 
@@ -8764,126 +8770,126 @@ msgstr ""
 msgid "One hug at a time please, give me a few seconds."
 msgstr ""
 
-#: cogs/fun/fun.py:296
+#: cogs/fun/fun.py:298
 msgid "Sorry, I couldn't make the hug image."
 msgstr ""
 
-#: cogs/fun/fun.py:316 cogs/fun/fun.py:333 cogs/fun/fun.py:351
+#: cogs/fun/fun.py:318 cogs/fun/fun.py:335 cogs/fun/fun.py:353
 msgid ":warning: **ERROR !**"
 msgstr ""
 
-#: cogs/fun/fun.py:388
+#: cogs/fun/fun.py:390
 msgid ":warning: Warning!"
 msgstr ""
 
-#: cogs/fun/fun.py:407
+#: cogs/fun/fun.py:409
 #, python-brace-format
 msgid ""
 "Don't mention everyone {author}\n"
 " Message : {message}"
 msgstr ""
 
-#: cogs/fun/fun.py:416
+#: cogs/fun/fun.py:418
 #, python-brace-format
 msgid ""
 "Please, don't send links {author}\n"
 " Message : {message}"
 msgstr ""
 
-#: cogs/fun/fun.py:423
+#: cogs/fun/fun.py:425
 msgid "Yes, we know."
 msgstr ""
 
-#: cogs/fun/fun.py:445 cogs/fun/fun.py:451
+#: cogs/fun/fun.py:447 cogs/fun/fun.py:453
 msgid "That doesn't look like an emoji I can enlarge."
 msgstr ""
 
-#: cogs/fun/fun.py:463
+#: cogs/fun/fun.py:465
 msgid "**Download link**"
 msgstr ""
 
-#: cogs/fun/fun.py:464
+#: cogs/fun/fun.py:466
 #, python-brace-format
 msgid "**[➡️ URL]({url})**"
 msgstr ""
 
-#: cogs/fun/fun.py:468 cogs/fun/fun.py:536
+#: cogs/fun/fun.py:470 cogs/fun/fun.py:538
 #, python-brace-format
 msgid "Requested by: {user}"
 msgstr ""
 
-#: cogs/fun/fun.py:490
+#: cogs/fun/fun.py:492
 msgid "I can only draw plain letters, digits and punctuation."
 msgstr ""
 
-#: cogs/fun/fun.py:493
+#: cogs/fun/fun.py:495
 msgid "*Message too long.*"
 msgstr ""
 
-#: cogs/fun/fun.py:502
+#: cogs/fun/fun.py:504
 msgid ""
 "**Please input text to convert to ascii art. Ex: ``<prefix> ascii "
 "stuff``**"
 msgstr ""
 
-#: cogs/fun/fun.py:513
+#: cogs/fun/fun.py:515
 msgid "Ask me a question..."
 msgstr ""
 
-#: cogs/fun/fun.py:532
+#: cogs/fun/fun.py:534
 msgid "Reversed:"
 msgstr ""
 
-#: cogs/fun/fun.py:554
+#: cogs/fun/fun.py:556
 #, python-brace-format
 msgid "I'd rate {thing} a **{num}.{deci}/ 100**"
 msgstr ""
 
-#: cogs/fun/fun.py:569
+#: cogs/fun/fun.py:571
 #, python-brace-format
 msgid "**{user}** is **1000%** hot :heart_eyes: :lips:"
 msgstr ""
 
-#: cogs/fun/fun.py:578
+#: cogs/fun/fun.py:580
 #, python-brace-format
 msgid "{user} is hot like a pineapple :pineapple:"
 msgstr ""
 
-#: cogs/fun/fun.py:594
+#: cogs/fun/fun.py:596
 #, python-brace-format
 msgid "**{user}** is **{hot:.2f}%** hot {emoji}"
 msgstr ""
 
-#: cogs/fun/fun.py:611
+#: cogs/fun/fun.py:613
 #, python-brace-format
 msgid "{member} is **0%** gay 👑"
 msgstr ""
 
-#: cogs/fun/fun.py:615
+#: cogs/fun/fun.py:617
 #, python-brace-format
 msgid "{member} is **{y}.{rand}%** gay {emj}"
 msgstr ""
 
-#: cogs/fun/fun.py:632
+#: cogs/fun/fun.py:634
 #, python-brace-format
 msgid "{slot} All matching, you won! 🎉"
 msgstr ""
 
-#: cogs/fun/fun.py:634
+#: cogs/fun/fun.py:636
 #, python-brace-format
 msgid "{slot} 2 in a row, you won! 🎉"
 msgstr ""
 
-#: cogs/fun/fun.py:636
+#: cogs/fun/fun.py:638
 #, python-brace-format
 msgid "{slot} No match, you lost 😢"
 msgstr ""
 
-#: cogs/fun/fun.py:647
+#: cogs/fun/fun.py:649
 msgid "Pick your move below: Rock, Paper or Scissors!"
 msgstr ""
 
-#: cogs/fun/fun.py:649
+#: cogs/fun/fun.py:651
 msgid "I'm waiting for you!"
 msgstr ""
 
@@ -10334,7 +10340,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/fairqueue.py:101 cogs/music/music.py:860
+#: cogs/music/fairqueue.py:101 cogs/music/music.py:861
 #, python-brace-format
 msgid " {dropped} track was not added - the queue is full at {cap}."
 msgid_plural " {dropped} tracks were not added - the queue is full at {cap}."
@@ -10357,7 +10363,7 @@ msgstr ""
 msgid "### 🎤 Lyrics"
 msgstr ""
 
-#: cogs/music/lyrics.py:714 cogs/music/lyrics.py:857
+#: cogs/music/lyrics.py:714 cogs/music/lyrics.py:861
 #, python-brace-format
 msgid "-# Lyrics from {source}"
 msgstr ""
@@ -10375,66 +10381,70 @@ msgstr ""
 msgid "Follow along"
 msgstr ""
 
-#: cogs/music/lyrics.py:780 cogs/music/lyrics.py:1165 cogs/music/lyrics.py:1188
+#: cogs/music/lyrics.py:780 cogs/music/lyrics.py:1169 cogs/music/lyrics.py:1192
 #: cogs/music/views.py:196 cogs/music/voteskip.py:224
 msgid "You must be in my voice channel to use these controls."
 msgstr ""
 
-#: cogs/music/lyrics.py:787
+#: cogs/music/lyrics.py:788 cogs/music/music.py:5048 cogs/music/music.py:5771
+msgid "There's nothing playing right now."
+msgstr ""
+
+#: cogs/music/lyrics.py:790
 msgid "That song is over. Open the lyrics again for this one."
 msgstr ""
 
-#: cogs/music/lyrics.py:796
+#: cogs/music/lyrics.py:800
 msgid "the music channel"
 msgstr ""
 
-#: cogs/music/lyrics.py:797
+#: cogs/music/lyrics.py:801
 #, python-brace-format
 msgid "Now following the lyrics in {channel}."
 msgstr ""
 
-#: cogs/music/lyrics.py:802
+#: cogs/music/lyrics.py:806
 msgid "A lot of servers are following lyrics right now - try again in a moment."
 msgstr ""
 
-#: cogs/music/lyrics.py:805
+#: cogs/music/lyrics.py:809
 msgid "I can't follow the lyrics here right now."
 msgstr ""
 
-#: cogs/music/lyrics.py:847
+#: cogs/music/lyrics.py:851
 msgid "### 🎤 Live Lyrics"
 msgstr ""
 
-#: cogs/music/lyrics.py:863
+#: cogs/music/lyrics.py:867
 #, python-brace-format
 msgid "-# Lyrics offset: {offset}s"
 msgstr ""
 
-#: cogs/music/lyrics.py:870
+#: cogs/music/lyrics.py:874
 msgid "-# Stopped following the lyrics."
 msgstr ""
 
-#: cogs/music/lyrics.py:875
+#: cogs/music/lyrics.py:879
 msgid "-# Following along - the lyrics update as the song plays."
 msgstr ""
 
-#: cogs/music/lyrics.py:888
+#: cogs/music/lyrics.py:892
 msgid "-5s"
 msgstr ""
 
-#: cogs/music/lyrics.py:896
+#: cogs/music/lyrics.py:900
 msgid "-1s"
 msgstr ""
 
-#: cogs/music/lyrics.py:904
+#: cogs/music/lyrics.py:908
 msgid "+1s"
 msgstr ""
 
-#: cogs/music/lyrics.py:912
+#: cogs/music/lyrics.py:916
 msgid "+5s"
 msgstr ""
 
-#: cogs/music/lyrics.py:923
+#: cogs/music/lyrics.py:927
 msgid "Stop"
 msgstr ""
 
@@ -10446,47 +10456,47 @@ msgstr ""
 msgid "in order"
 msgstr ""
 
-#: cogs/music/music.py:844
+#: cogs/music/music.py:845
 #, python-brace-format
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr ""
 
-#: cogs/music/music.py:1411 cogs/music/music.py:4883 cogs/music/music.py:5196
+#: cogs/music/music.py:1412 cogs/music/music.py:4889 cogs/music/music.py:5202
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr ""
 
-#: cogs/music/music.py:1414 cogs/music/music.py:3954
+#: cogs/music/music.py:1415 cogs/music/music.py:3958
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr ""
 
-#: cogs/music/music.py:1478 cogs/music/playlists_shared.py:1625
+#: cogs/music/music.py:1479 cogs/music/playlists_shared.py:1625
 msgid "I can only play public links - I can't reach that one."
 msgstr ""
 
-#: cogs/music/music.py:2360
+#: cogs/music/music.py:2363
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr ""
 
-#: cogs/music/music.py:2457
+#: cogs/music/music.py:2460
 msgid "I turned the loop off: these songs can't be played right now."
 msgstr ""
 
-#: cogs/music/music.py:2460
+#: cogs/music/music.py:2463
 msgid ""
 "I stopped the music: several songs in a row could not be played. Try "
 "again in a few minutes."
 msgstr ""
 
-#: cogs/music/music.py:2506
+#: cogs/music/music.py:2509
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:3671
+#: cogs/music/music.py:3675
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, "
@@ -10503,380 +10513,376 @@ msgid ""
 "- `{p}music disconnect` - leave the voice channel"
 msgstr ""
 
-#: cogs/music/music.py:3794
+#: cogs/music/music.py:3798
 msgid "Here is the player."
 msgstr ""
 
-#: cogs/music/music.py:3797 cogs/music/music.py:3961
+#: cogs/music/music.py:3801 cogs/music/music.py:3965
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr ""
 
-#: cogs/music/music.py:3902 cogs/music/music.py:3983 cogs/music/music.py:4512
-#: cogs/music/music.py:5956 cogs/music/music.py:6098
+#: cogs/music/music.py:3906 cogs/music/music.py:3987 cogs/music/music.py:4516
+#: cogs/music/music.py:5962 cogs/music/music.py:6104
 #: cogs/music/playlists_shared.py:1102 cogs/music/playlists_shared.py:1159
 #: cogs/music/playlists_shared.py:1557 cogs/music/playlists_shared.py:1630
-#: cogs/music/search.py:516 cogs/music/views.py:2712
+#: cogs/music/search.py:516 cogs/music/views.py:2713
 #: cogs/system/onboarding.py:191
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr ""
 
-#: cogs/music/music.py:3921 cogs/music/music.py:4504 cogs/music/music.py:5984
+#: cogs/music/music.py:3925 cogs/music/music.py:4508 cogs/music/music.py:5990
 #: cogs/music/playlists_shared.py:945
 msgid "You must be in a voice channel first."
 msgstr ""
 
-#: cogs/music/music.py:3989 cogs/music/music.py:6104
+#: cogs/music/music.py:3993 cogs/music/music.py:6110
 msgid "Could not find any tracks for that query."
 msgstr ""
 
-#: cogs/music/music.py:4017
+#: cogs/music/music.py:4021
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:4038
+#: cogs/music/music.py:4042
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr ""
 
-#: cogs/music/music.py:4550 cogs/music/views.py:1261
+#: cogs/music/music.py:4554 cogs/music/views.py:1262
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr ""
 
-#: cogs/music/music.py:4574 cogs/music/views.py:1281
+#: cogs/music/music.py:4578 cogs/music/views.py:1282
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr ""
 
-#: cogs/music/music.py:4583 cogs/music/views.py:1288
+#: cogs/music/music.py:4587 cogs/music/views.py:1289
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr ""
 
-#: cogs/music/music.py:4590
+#: cogs/music/music.py:4594
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr ""
 
-#: cogs/music/music.py:4640
+#: cogs/music/music.py:4644
 msgid "Something went wrong starting that song. Please try again."
 msgstr ""
 
-#: cogs/music/music.py:4643
+#: cogs/music/music.py:4647
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr ""
 
-#: cogs/music/music.py:4668
+#: cogs/music/music.py:4672
 msgid "The player is already paused."
 msgstr ""
 
-#: cogs/music/music.py:4673
+#: cogs/music/music.py:4677
 msgid "Paused the player."
 msgstr ""
 
-#: cogs/music/music.py:4683
+#: cogs/music/music.py:4687
 msgid "The player is not paused."
 msgstr ""
 
-#: cogs/music/music.py:4688
+#: cogs/music/music.py:4692
 msgid "Resumed the player."
 msgstr ""
 
-#: cogs/music/music.py:4885
+#: cogs/music/music.py:4891
 msgid "This is the last track. Use `/stop` to stop the music."
 msgstr ""
 
-#: cogs/music/music.py:4887 cogs/music/voteskip.py:168
+#: cogs/music/music.py:4893 cogs/music/voteskip.py:168
 msgid "This is the last track."
 msgstr ""
 
-#: cogs/music/music.py:4891
+#: cogs/music/music.py:4897
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr ""
 
-#: cogs/music/music.py:4897
+#: cogs/music/music.py:4903
 msgid "Skipped. The queue is now empty."
 msgstr ""
 
-#: cogs/music/music.py:4963
+#: cogs/music/music.py:4969
 #, python-brace-format
 msgid ""
 "Use `{p}music requests post [channel]` to post a request panel and "
 "`{p}music requests remove [channel]` to remove it."
 msgstr ""
 
-#: cogs/music/music.py:4998
+#: cogs/music/music.py:5004
 msgid "Fair queue is now on: requesters take turns."
 msgstr ""
 
-#: cogs/music/music.py:5000
+#: cogs/music/music.py:5006
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr ""
 
-#: cogs/music/music.py:5015 cogs/music/views.py:1011
+#: cogs/music/music.py:5021 cogs/music/views.py:1012
 msgid "There's no previous track to go back to."
 msgstr ""
 
-#: cogs/music/music.py:5020 cogs/music/views.py:1017
+#: cogs/music/music.py:5026 cogs/music/views.py:1018
 msgid "I can't go back - the previous track is no longer available."
 msgstr ""
 
-#: cogs/music/music.py:5024 cogs/music/views.py:1022
+#: cogs/music/music.py:5030 cogs/music/views.py:1023
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr ""
 
-#: cogs/music/music.py:5042 cogs/music/music.py:5765
-msgid "There's nothing playing right now."
-msgstr ""
-
-#: cogs/music/music.py:5045
+#: cogs/music/music.py:5051
 msgid "I can't seek within a live stream."
 msgstr ""
 
-#: cogs/music/music.py:5050
+#: cogs/music/music.py:5056
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr ""
 
-#: cogs/music/music.py:5062
+#: cogs/music/music.py:5068
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr ""
 
-#: cogs/music/music.py:5078
+#: cogs/music/music.py:5083
 msgid "Stopped playback and cleared the queue."
 msgstr ""
 
-#: cogs/music/music.py:5091
+#: cogs/music/music.py:5097
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr ""
 
-#: cogs/music/music.py:5101
+#: cogs/music/music.py:5107
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr ""
 
-#: cogs/music/music.py:5104 cogs/music/views.py:1121 cogs/music/views.py:1997
+#: cogs/music/music.py:5110 cogs/music/views.py:1122 cogs/music/views.py:1998
 msgid "Shuffled the queue."
 msgstr ""
 
-#: cogs/music/music.py:5115 cogs/music/views.py:2014
+#: cogs/music/music.py:5121 cogs/music/views.py:2015
 msgid "The queue is already empty."
 msgstr ""
 
-#: cogs/music/music.py:5125 cogs/music/views.py:2022
+#: cogs/music/music.py:5131 cogs/music/views.py:2023
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr ""
 
-#: cogs/music/music.py:5146
+#: cogs/music/music.py:5152
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr ""
 
-#: cogs/music/music.py:5181 cogs/music/views.py:2131
+#: cogs/music/music.py:5187 cogs/music/views.py:2132
 msgid "Nothing has played yet in this session."
 msgstr ""
 
-#: cogs/music/music.py:5228
+#: cogs/music/music.py:5234
 msgid ""
 "Disconnected from the voice channel. 24/7 is paused for this server until"
 " you /play again or re-enable it."
 msgstr ""
 
-#: cogs/music/music.py:5233
+#: cogs/music/music.py:5239
 msgid "Disconnected from the voice channel."
 msgstr ""
 
-#: cogs/music/music.py:5260
+#: cogs/music/music.py:5266
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr ""
 
-#: cogs/music/music.py:5300 cogs/music/music.py:5351
+#: cogs/music/music.py:5306 cogs/music/music.py:5357
 #, python-brace-format
 msgid ""
 "I do not have permission to join {channel} (I need Connect and Speak "
 "there). 24/7 was not enabled."
 msgstr ""
 
-#: cogs/music/music.py:5319
+#: cogs/music/music.py:5325
 #, python-brace-format
 msgid ""
 "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again "
 "later."
 msgstr ""
 
-#: cogs/music/music.py:5339
+#: cogs/music/music.py:5345
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr ""
 
-#: cogs/music/music.py:5360
+#: cogs/music/music.py:5366
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr ""
 
-#: cogs/music/music.py:5373
+#: cogs/music/music.py:5379
 msgid "24/7 is already off for this server."
 msgstr ""
 
-#: cogs/music/music.py:5378
+#: cogs/music/music.py:5384
 msgid ""
 "24/7 is now off for this server. I will leave like normal when idle or "
 "empty."
 msgstr ""
 
-#: cogs/music/music.py:5439
+#: cogs/music/music.py:5445
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr ""
 
-#: cogs/music/music.py:5444 cogs/music/playlists_shared.py:1111
+#: cogs/music/music.py:5450 cogs/music/playlists_shared.py:1111
 #: cogs/music/playlists_shared.py:1305 cogs/music/playlists_shared.py:1346
 #: cogs/music/playlists_shared.py:1734
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr ""
 
-#: cogs/music/music.py:5451
+#: cogs/music/music.py:5457
 msgid "The 24/7 playlist is off."
 msgstr ""
 
-#: cogs/music/music.py:5454
+#: cogs/music/music.py:5460
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr ""
 
-#: cogs/music/music.py:5471
+#: cogs/music/music.py:5477
 msgid "24/7 playlist: off"
 msgstr ""
 
-#: cogs/music/music.py:5476
+#: cogs/music/music.py:5482
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr ""
 
-#: cogs/music/music.py:5494
+#: cogs/music/music.py:5500
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr ""
 
-#: cogs/music/music.py:5499
+#: cogs/music/music.py:5505
 msgid "an unknown channel"
 msgstr ""
 
-#: cogs/music/music.py:5506
+#: cogs/music/music.py:5512
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr ""
 
-#: cogs/music/music.py:5516
+#: cogs/music/music.py:5522
 #, python-brace-format
 msgid ""
 "24/7 is configured for {channel}, but paused until the next /play or "
 "restart (someone disconnected me)."
 msgstr ""
 
-#: cogs/music/music.py:5524
+#: cogs/music/music.py:5530
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr ""
 
-#: cogs/music/music.py:5546 tools/time.py:504
+#: cogs/music/music.py:5552 tools/time.py:514
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:5550 tools/duration_choices.py:32 tools/time.py:503
+#: cogs/music/music.py:5556 tools/duration_choices.py:32 tools/time.py:513
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:5574 cogs/music/music.py:5690
+#: cogs/music/music.py:5580 cogs/music/music.py:5696
 msgid "That effect isn't available."
 msgstr ""
 
-#: cogs/music/music.py:5583
+#: cogs/music/music.py:5589
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr ""
 
-#: cogs/music/music.py:5588
+#: cogs/music/music.py:5594
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr ""
 
-#: cogs/music/music.py:5591
+#: cogs/music/music.py:5597
 msgid "Something went wrong applying that effect."
 msgstr ""
 
-#: cogs/music/music.py:5600
+#: cogs/music/music.py:5606
 msgid "Effects cleared."
 msgstr ""
 
-#: cogs/music/music.py:5601
+#: cogs/music/music.py:5607
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr ""
 
-#: cogs/music/music.py:5664
+#: cogs/music/music.py:5670
 msgid ""
 "Only members with Manage Server or the DJ role can save the server's "
 "default effect."
 msgstr ""
 
-#: cogs/music/music.py:5671
+#: cogs/music/music.py:5677
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr ""
 
-#: cogs/music/music.py:5687
+#: cogs/music/music.py:5693
 msgid "Saved as this server's default effect."
 msgstr ""
 
-#: cogs/music/music.py:5689
+#: cogs/music/music.py:5695
 msgid "The server's default effect was cleared."
 msgstr ""
 
-#: cogs/music/music.py:5780
+#: cogs/music/music.py:5786
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr ""
 
-#: cogs/music/music.py:5791
+#: cogs/music/music.py:5797
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr ""
 
-#: cogs/music/music.py:5806
+#: cogs/music/music.py:5812
 msgid "I couldn't find any lyrics for this track."
 msgstr ""
 
-#: cogs/music/music.py:5914 cogs/music/views.py:2509
+#: cogs/music/music.py:5920 cogs/music/views.py:2510
 msgid "You have no saved favourites yet."
 msgstr ""
 
-#: cogs/music/music.py:5917
+#: cogs/music/music.py:5923
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr ""
 
-#: cogs/music/music.py:5972
+#: cogs/music/music.py:5978
 msgid "You have no saved favourites to play."
 msgstr ""
 
-#: cogs/music/music.py:6005
+#: cogs/music/music.py:6011
 msgid "None of your favourites could be loaded right now."
 msgstr ""
 
-#: cogs/music/music.py:6011 cogs/music/music.py:6069
+#: cogs/music/music.py:6017 cogs/music/music.py:6075
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural ""
@@ -10885,49 +10891,49 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:6052
+#: cogs/music/music.py:6058
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:6060 cogs/music/playlists_shared.py:1224
+#: cogs/music/music.py:6066 cogs/music/playlists_shared.py:1224
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cogs/music/music.py:6091
+#: cogs/music/music.py:6097
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr ""
 
-#: cogs/music/music.py:6110
+#: cogs/music/music.py:6116
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr ""
 
-#: cogs/music/music.py:6120 cogs/music/views.py:1168
+#: cogs/music/music.py:6126 cogs/music/views.py:1169
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr ""
 
-#: cogs/music/music.py:6152 cogs/music/views.py:1188
+#: cogs/music/music.py:6158 cogs/music/views.py:1189
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr ""
 
-#: cogs/music/music.py:6170
+#: cogs/music/music.py:6176
 msgid "You have no saved favourites to remove."
 msgstr ""
 
-#: cogs/music/music.py:6174
+#: cogs/music/music.py:6180
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr ""
 
-#: cogs/music/music.py:6181 cogs/music/views.py:2795
+#: cogs/music/music.py:6187 cogs/music/views.py:2796
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr ""
@@ -11220,11 +11226,11 @@ msgstr ""
 msgid "Music is unavailable right now."
 msgstr ""
 
-#: cogs/music/requests.py:129 cogs/music/views.py:247 cogs/music/views.py:2843
+#: cogs/music/requests.py:129 cogs/music/views.py:247 cogs/music/views.py:2844
 msgid "Song or URL"
 msgstr ""
 
-#: cogs/music/requests.py:130 cogs/music/views.py:248 cogs/music/views.py:2844
+#: cogs/music/requests.py:130 cogs/music/views.py:248 cogs/music/views.py:2845
 msgid "A song name to search, or a full URL"
 msgstr ""
 
@@ -11281,7 +11287,7 @@ msgstr ""
 msgid "You are requesting too fast - give it a moment."
 msgstr ""
 
-#: cogs/music/requests.py:378 cogs/music/views.py:270 cogs/music/views.py:2856
+#: cogs/music/requests.py:378 cogs/music/views.py:270 cogs/music/views.py:2857
 msgid "Give me a song name or URL to add."
 msgstr ""
 
@@ -11395,7 +11401,7 @@ msgstr ""
 msgid "**LIVE**"
 msgstr ""
 
-#: cogs/music/views.py:186 cogs/music/views.py:1325
+#: cogs/music/views.py:186 cogs/music/views.py:1326
 msgid "The player is no longer active."
 msgstr ""
 
@@ -11417,7 +11423,7 @@ msgstr ""
 msgid "Could not find anything for `{query}`."
 msgstr ""
 
-#: cogs/music/views.py:317 cogs/music/views.py:2308 cogs/music/views.py:2769
+#: cogs/music/views.py:317 cogs/music/views.py:2309 cogs/music/views.py:2770
 #, python-brace-format
 msgid "Queued **{title}**."
 msgstr ""
@@ -11533,7 +11539,7 @@ msgstr ""
 msgid "Loop"
 msgstr ""
 
-#: cogs/music/views.py:655 cogs/music/views.py:1744
+#: cogs/music/views.py:655 cogs/music/views.py:1745
 #: locales/command_strings.py:357
 msgid "Shuffle"
 msgstr ""
@@ -11562,8 +11568,8 @@ msgstr ""
 msgid "-# Use the buttons to control playback"
 msgstr ""
 
-#: cogs/music/views.py:833 cogs/music/views.py:1800 cogs/music/views.py:2208
-#: cogs/music/views.py:2587
+#: cogs/music/views.py:833 cogs/music/views.py:1801 cogs/music/views.py:2209
+#: cogs/music/views.py:2588
 msgid "Something went wrong handling that action."
 msgstr ""
 
@@ -11583,258 +11589,258 @@ msgstr ""
 msgid "Skipped."
 msgstr ""
 
-#: cogs/music/views.py:1040 cogs/music/views.py:1057
+#: cogs/music/views.py:1041 cogs/music/views.py:1058
 #, python-brace-format
 msgid "Volume set to {volume}%."
 msgstr ""
 
-#: cogs/music/views.py:1069 cogs/system/help.py:717
+#: cogs/music/views.py:1070 cogs/system/help.py:717
 #: locales/command_strings.py:576
 msgid "off"
 msgstr ""
 
-#: cogs/music/views.py:1072 cogs/system/help.py:717
+#: cogs/music/views.py:1073 cogs/system/help.py:717
 #: locales/command_strings.py:578
 msgid "on"
 msgstr ""
 
-#: cogs/music/views.py:1075
+#: cogs/music/views.py:1076
 #, python-brace-format
 msgid "Queue loop turned {state}."
 msgstr ""
 
-#: cogs/music/views.py:1093
+#: cogs/music/views.py:1094
 msgid ""
 "Autoplay is on. I'll keep the music going with recommendations when the "
 "queue runs out."
 msgstr ""
 
-#: cogs/music/views.py:1098
+#: cogs/music/views.py:1099
 msgid "Autoplay is off. Playback will stop once the queue is empty."
 msgstr ""
 
-#: cogs/music/views.py:1111 cogs/music/views.py:1988
+#: cogs/music/views.py:1112 cogs/music/views.py:1989
 msgid "Add a few more tracks before shuffling."
 msgstr ""
 
-#: cogs/music/views.py:1155
+#: cogs/music/views.py:1156
 msgid "Nothing is playing to favourite right now."
 msgstr ""
 
-#: cogs/music/views.py:1160
+#: cogs/music/views.py:1161
 #, python-brace-format
 msgid "Added **{title}** to your favourites."
 msgstr ""
 
-#: cogs/music/views.py:1271 cogs/music/views.py:2927
+#: cogs/music/views.py:1272 cogs/music/views.py:2928
 msgid "That vibe isn't available right now."
 msgstr ""
 
-#: cogs/music/views.py:1310
+#: cogs/music/views.py:1311
 msgid "Pick an effect..."
 msgstr ""
 
-#: cogs/music/views.py:1358
+#: cogs/music/views.py:1359
 msgid "Save as server default"
 msgstr ""
 
-#: cogs/music/views.py:1445
+#: cogs/music/views.py:1446
 msgid "Pick a vibe..."
 msgstr ""
 
-#: cogs/music/views.py:1469
+#: cogs/music/views.py:1470
 msgid "You are changing the station too fast - give it a moment."
 msgstr ""
 
-#: cogs/music/views.py:1512 cogs/music/views.py:2064
+#: cogs/music/views.py:1513 cogs/music/views.py:2065
 #, python-brace-format
 msgid "by {author} - {duration}"
 msgstr ""
 
-#: cogs/music/views.py:1520
+#: cogs/music/views.py:1521
 msgid "Manage a track..."
 msgstr ""
 
-#: cogs/music/views.py:1567
+#: cogs/music/views.py:1568
 msgid "Play now"
 msgstr ""
 
-#: cogs/music/views.py:1575 cogs/music/views.py:2397
+#: cogs/music/views.py:1576 cogs/music/views.py:2398
 msgid "Remove"
 msgstr ""
 
-#: cogs/music/views.py:1666
+#: cogs/music/views.py:1667
 msgid "### 🎶 Queue"
 msgstr ""
 
-#: cogs/music/views.py:1672
+#: cogs/music/views.py:1673
 #, python-brace-format
 msgid "**Now Playing:** {title} by `{author}` `{duration}`"
 msgstr ""
 
-#: cogs/music/views.py:1681
+#: cogs/music/views.py:1682
 msgid "**Now Playing:** Nothing right now."
 msgstr ""
 
-#: cogs/music/views.py:1692
+#: cogs/music/views.py:1693
 msgid "The queue is empty. Add a track to keep the music going!"
 msgstr ""
 
-#: cogs/music/views.py:1697 cogs/music/views.py:2137
+#: cogs/music/views.py:1698 cogs/music/views.py:2138
 #, python-brace-format
 msgid "{index}. {title} by {author} ({duration})"
 msgstr ""
 
-#: cogs/music/views.py:1708 cogs/music/views.py:2148 cogs/music/views.py:2549
+#: cogs/music/views.py:1709 cogs/music/views.py:2149 cogs/music/views.py:2550
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {count} track(s)"
 msgstr ""
 
-#: cogs/music/views.py:1751
+#: cogs/music/views.py:1752
 msgid "Add track"
 msgstr ""
 
-#: cogs/music/views.py:1757
+#: cogs/music/views.py:1758
 msgid "Clear queue"
 msgstr ""
 
-#: cogs/music/views.py:1854
+#: cogs/music/views.py:1855
 msgid "That track is no longer in the queue."
 msgstr ""
 
-#: cogs/music/views.py:1879
+#: cogs/music/views.py:1880
 #, python-brace-format
 msgid ""
 "**{title}**\n"
 "Jump straight to this track, or drop it from the queue."
 msgstr ""
 
-#: cogs/music/views.py:1935
+#: cogs/music/views.py:1936
 #, python-brace-format
 msgid "Jumped to **{title}**."
 msgstr ""
 
-#: cogs/music/views.py:1965
+#: cogs/music/views.py:1966
 #, python-brace-format
 msgid "Removed **{title}** from the queue."
 msgstr ""
 
-#: cogs/music/views.py:2072
+#: cogs/music/views.py:2073
 msgid "Play it again..."
 msgstr ""
 
-#: cogs/music/views.py:2122
+#: cogs/music/views.py:2123
 msgid "### 🕘 Recently played"
 msgstr ""
 
-#: cogs/music/views.py:2269
+#: cogs/music/views.py:2270
 msgid "That track is no longer in the history."
 msgstr ""
 
-#: cogs/music/views.py:2336 cogs/music/views.py:2520
+#: cogs/music/views.py:2337 cogs/music/views.py:2521
 msgid "Unknown artist"
 msgstr ""
 
-#: cogs/music/views.py:2345
+#: cogs/music/views.py:2346
 #, python-brace-format
 msgid "by {author}"
 msgstr ""
 
-#: cogs/music/views.py:2350
+#: cogs/music/views.py:2351
 msgid "Manage a favourite..."
 msgstr ""
 
-#: cogs/music/views.py:2389
+#: cogs/music/views.py:2390
 msgid "Play"
 msgstr ""
 
-#: cogs/music/views.py:2491
+#: cogs/music/views.py:2492
 msgid "### ⭐ Your favourites"
 msgstr ""
 
-#: cogs/music/views.py:2495
+#: cogs/music/views.py:2496
 #, python-brace-format
 msgid "### ⭐ {name}'s favourites"
 msgstr ""
 
-#: cogs/music/views.py:2534
+#: cogs/music/views.py:2535
 #, python-brace-format
 msgid "`{index}.` {label} by `{author}`"
 msgstr ""
 
-#: cogs/music/views.py:2616 cogs/music/views.py:2797
+#: cogs/music/views.py:2617 cogs/music/views.py:2798
 msgid "That favourite is no longer in your list."
 msgstr ""
 
-#: cogs/music/views.py:2651
+#: cogs/music/views.py:2652
 #, python-brace-format
 msgid ""
 "**{title}**\n"
 "Queue this track, or drop it from your favourites."
 msgstr ""
 
-#: cogs/music/views.py:2684
+#: cogs/music/views.py:2685
 msgid ""
 "That favourite is archived - you are over your current favourites limit. "
 "It can be removed, but not played. See /premium for options."
 msgstr ""
 
-#: cogs/music/views.py:2734
+#: cogs/music/views.py:2735
 msgid "That favourite could not be loaded right now."
 msgstr ""
 
-#: cogs/music/views.py:2821
+#: cogs/music/views.py:2822
 msgid "Change station..."
 msgstr ""
 
-#: cogs/music/views.py:2839
+#: cogs/music/views.py:2840
 msgid "Search for music"
 msgstr ""
 
-#: cogs/music/views.py:2865
+#: cogs/music/views.py:2866
 msgid "Something went wrong searching for that."
 msgstr ""
 
-#: cogs/music/views.py:2875
+#: cogs/music/views.py:2876
 msgid "Search for music instead"
 msgstr ""
 
-#: cogs/music/views.py:2908 tests/cogs/test_onboarding.py:944
+#: cogs/music/views.py:2909 tests/cogs/test_onboarding.py:944
 msgid "## 🎧 Choose your vibe"
 msgstr ""
 
-#: cogs/music/views.py:2911
+#: cogs/music/views.py:2912
 msgid "Pick a genre and I'll spin up a mix, or search for a track."
 msgstr ""
 
-#: cogs/music/views.py:2919
+#: cogs/music/views.py:2920
 msgid "-# Only you can use this menu."
 msgstr ""
 
-#: cogs/music/views.py:2994
+#: cogs/music/views.py:2995
 msgid "## 👋 Welcome"
 msgstr ""
 
-#: cogs/music/views.py:2999
+#: cogs/music/views.py:3000
 msgid "I'm all set to bring the music - let's get you into a room first."
 msgstr ""
 
-#: cogs/music/views.py:3002
+#: cogs/music/views.py:3003
 #, python-brace-format
 msgid ""
 "**{song}** will start when you join a voice channel. I will wait until "
 "{time}."
 msgstr ""
 
-#: cogs/music/views.py:3008
+#: cogs/music/views.py:3009
 msgid "To get started, join a voice channel:"
 msgstr ""
 
-#: cogs/music/views.py:3014
+#: cogs/music/views.py:3015
 msgid "I couldn't find a voice channel here that we can both join."
 msgstr ""
 
-#: cogs/music/views.py:3022
+#: cogs/music/views.py:3023
 #, python-brace-format
 msgid ""
 "-# Join before {time} and this message will update by itself. Later than "
@@ -16970,21 +16976,21 @@ msgid ""
 "there, then try again."
 msgstr ""
 
-#: tools/duration_choices.py:34 tools/time.py:502
+#: tools/duration_choices.py:34 tools/time.py:512
 #, python-brace-format
 msgid "{count} hour"
 msgid_plural "{count} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tools/duration_choices.py:36 tools/time.py:501
+#: tools/duration_choices.py:36 tools/time.py:511
 #, python-brace-format
 msgid "{count} day"
 msgid_plural "{count} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tools/duration_choices.py:38 tools/time.py:500
+#: tools/duration_choices.py:38 tools/time.py:510
 #, python-brace-format
 msgid "{count} week"
 msgid_plural "{count} weeks"
@@ -17463,30 +17469,30 @@ msgstr ""
 msgid "Write your message after the time."
 msgstr ""
 
-#: tools/time.py:498
+#: tools/time.py:508
 #, python-brace-format
 msgid "{count} year"
 msgid_plural "{count} years"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tools/time.py:499
+#: tools/time.py:509
 #, python-brace-format
 msgid "{count} month"
 msgid_plural "{count} months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tools/time.py:580
+#: tools/time.py:590
 msgid "now"
 msgstr ""
 
-#: tools/time.py:586
+#: tools/time.py:596
 #, python-brace-format
 msgid "{items} and {last}"
 msgstr ""
 
-#: tools/time.py:589
+#: tools/time.py:599
 #, python-brace-format
 msgid "{duration} ago"
 msgstr ""

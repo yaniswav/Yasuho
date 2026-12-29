@@ -995,6 +995,10 @@ class AniListChapters(NoPingReplies, commands.Cog):
                     raise _RateLimited(
                         _parse_retry_after(r.headers.get("Retry-After"))
                     )
+                # Not every 4xx: a title MangaDex always refuses would be searched
+                # again on each tick, ahead of the others.
+                if r.status >= 500 or r.status in (403, 408):
+                    raise _FetchError("MangaDex HTTP %s" % r.status)
                 try:
                     data = await r.json()
                 except Exception:
@@ -1442,12 +1446,17 @@ class AniListChapters(NoPingReplies, commands.Cog):
         """Prune a manga's seen memory by age OR beyond the newest N chapters.
 
         Rides the ``mangadex_seen_chapters_prune_idx`` (mangadex_id, first_seen_at)
-        so both the age cut and the newest-N window are index-served.
+        so both the age cut and the newest-N window are index-served. The highest
+        numbers always stay: they tell a new chapter from an old one uploaded again.
         """
 
         await self.bot.db_pool.execute(
             "DELETE FROM mangadex_seen_chapters "
-            "WHERE mangadex_id = $1 AND ("
+            "WHERE mangadex_id = $1 AND chapter_key NOT IN ("
+            "  SELECT chapter_key FROM mangadex_seen_chapters "
+            "  WHERE mangadex_id = $1 AND chapter_key ~ '^ch:[0-9]+([.][0-9]+)?$' "
+            "  ORDER BY substr(chapter_key, 4)::numeric DESC LIMIT 5"
+            ") AND ("
             "  first_seen_at < now() - ($2 || ' days')::interval "
             "  OR chapter_key NOT IN ("
             "    SELECT chapter_key FROM mangadex_seen_chapters "

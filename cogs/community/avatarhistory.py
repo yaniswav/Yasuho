@@ -402,7 +402,7 @@ class AvatarHistory(commands.Cog):
         result = await self._collage_for(member, kind, guild_id)
         if result is None:
             embed.description = _("No {kind} history recorded yet.").format(
-                kind=KIND_NOUNS[kind]
+                kind=_(KIND_NOUNS[kind])
             )
             return embed, None
         buf, count = result

@@ -145,7 +145,7 @@ class Info(commands.Cog):
         embed.add_field(name=_("ID"), value=guild.id)
         embed.add_field(
             name=_("Owner"),
-            value=guild.owner.mention if guild.owner else _("Unknown"),
+            value=f"<@{guild.owner_id}>" if guild.owner_id else _("Unknown"),
         )
         embed.add_field(
             name=_("Created"),

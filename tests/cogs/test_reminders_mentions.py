@@ -290,3 +290,20 @@ async def test_the_modal_confirmation_echo_cannot_ping_what_the_body_names(
     assert f"<@{VICTIM_ID}>" in args[0]  # text verbatim...
     _assert_only(_wire(kwargs), set())  # ...but every token inert
     assert kwargs["ephemeral"] is True
+
+
+@pytest.mark.parametrize(
+    "when, answer",
+    [("18:30", "That time is in the past."), ("blorp", "I couldn't understand that time.")],
+)
+async def test_the_form_tells_a_past_time_from_an_unreadable_one(
+    make_interaction, patched_inputs, when, answer
+):
+    modal = _modal("standup")
+    modal.when_input._test_value = when
+    interaction = make_interaction()
+    interaction.created_at = datetime.datetime(2026, 12, 29, 22, 0, tzinfo=UTC)
+
+    await modal.on_submit(interaction)
+
+    assert interaction.sent[0][0][0].startswith(answer)

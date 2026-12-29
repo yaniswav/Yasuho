@@ -31,6 +31,7 @@ from . import store
 from .panel import BirthdayPanel
 from tools import i18n, premium, role_audit, settings
 from tools.i18n import N_, _
+from tools.members import MEMBER_CHUNK, lookup_members, resolve_members
 
 log = logging.getLogger(__name__)
 
@@ -60,39 +61,6 @@ def render_message(guild, members, template=None):
     return text.replace("{users}", mentions).replace("{server}", guild.name)[:2000]
 
 
-async def lookup_members(guild, user_ids):
-    """``(id -> Member, ids Discord could not tell us about)``: cache first, then
-    gateway queries.
-
-    The bot runs with chunk_guilds_at_startup=False, so get_member only sees cached
-    members. ``limit`` must be passed with user_ids (the default of 5 would truncate
-    a chunk). Members who left are in neither; a failed chunk is skipped, and its ids
-    are in the second.
-    """
-    found, missing, unknown = {}, [], []
-    for uid in dict.fromkeys(user_ids):
-        member = guild.get_member(uid)
-        if member is not None:
-            found[uid] = member
-        else:
-            missing.append(uid)
-    for start in range(0, len(missing), store.MEMBER_CHUNK):
-        chunk = missing[start : start + store.MEMBER_CHUNK]
-        try:
-            members = await guild.query_members(user_ids=chunk, limit=store.MEMBER_CHUNK, cache=True)
-        except Exception:
-            log.warning("BIRTHDAY-SKIP guild=%s reason=member_query", guild.id, exc_info=True)
-            unknown += chunk
-            continue
-        found.update({m.id: m for m in members})
-    return found, unknown
-
-
-async def resolve_members(guild, user_ids):
-    """id -> Member for the ids still in the guild, as far as Discord answered."""
-    return (await lookup_members(guild, user_ids))[0]
-
-
 class Birthdays(commands.Cog):
     """Members share their birthday, Yasuho celebrates it."""
 
@@ -115,7 +83,8 @@ class Birthdays(commands.Cog):
         if not config["enabled"]:
             return await ctx.send(_("Birthdays are not set up in this server."), ephemeral=True)
         today = store.local_today(discord.utils.utcnow(), config["timezone"])
-        months = {today.month, today.month % 12 + 1}
+        last = today + datetime.timedelta(days=store.UPCOMING_DAYS)
+        months = {today.month, today.month % 12 + 1, last.month}
         upcoming = []
         for row in await store.in_months(self.bot.db_pool, ctx.guild.id, months):
             when = store.next_occurrence(today, row["month"], row["day"])
@@ -123,8 +92,8 @@ class Birthdays(commands.Cog):
                 upcoming.append((when, row["user_id"]))
         upcoming.sort()
         coming = []  # absent members stay invisible: only resolved ones are listed
-        for start in range(0, len(upcoming), store.MEMBER_CHUNK):
-            batch = upcoming[start : start + store.MEMBER_CHUNK]
+        for start in range(0, len(upcoming), MEMBER_CHUNK):
+            batch = upcoming[start : start + MEMBER_CHUNK]
             members = await resolve_members(ctx.guild, [uid for _when, uid in batch])
             coming += [(when, members[uid]) for when, uid in batch if uid in members]
             if len(coming) >= LIST_CAP:

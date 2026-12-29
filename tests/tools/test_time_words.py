@@ -526,3 +526,50 @@ async def test_this_evening_stays_in_the_words_of_the_reminder():
 def test_the_form_reads_this_evening_as_today(text, expected):
     with i18n.locale("en"):
         assert stamp(field(text)) == expected
+
+
+@pytest.mark.parametrize("text, minutes, message", [
+    ("1h 30m pizza", 90, "pizza"),
+    ("1d 2h pizza", 26 * 60, "pizza"),
+    ("2h 30min pizza", 150, "pizza"),
+    ("1 hour and 30 minutes pizza", 90, "pizza"),
+    ("1 day, 2 hours, 5 minutes pizza", 26 * 60 + 5, "pizza"),
+    ("1w 1d pizza", 8 * 24 * 60, "pizza"),
+    ("me 1h 30m pizza", 90, "pizza"),
+    ("1h 30m", 90, "something"),
+    # Only the first part is the delay.
+    ("1h pizza", 60, "pizza"),
+    ("1h 30 minutes of yoga", 60, "30 minutes of yoga"),
+    ("1h 2 days of work", 60, "2 days of work"),
+    ("10m 3 meetings", 10, "3 meetings"),
+    ("2h 100m dash", 120, "100m dash"),
+    ("1h 5 minute break", 60, "5 minute break"),
+    ("1w 3 day trip to Rome", 7 * 24 * 60, "3 day trip to Rome"),
+    ("1h 30m² garage", 60, "30m² garage"),
+    # The end of the time, not the message.
+    ("1 day 2 hours from now", 26 * 60, "something"),
+    ("1 day 2 hours 5 minutes from now", 26 * 60 + 5, "something"),
+])
+async def test_a_delay_in_several_parts_is_read_whole(text, minutes, message):
+    result = await remind(text)
+    assert result.dt - NOW == datetime.timedelta(minutes=minutes)
+    assert result.arg == message
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("1 week 2 days at 6pm call mom", "2027-01-03 18:00"),
+    ("1 week 2 days 3 hours at 6pm call mom", "2027-01-03 18:00"),
+    ("1 week 2 days at midnight call mom", "2027-01-03 00:00"),
+])
+async def test_a_clock_time_after_a_long_delay_is_kept(text, expected):
+    with i18n.locale("en"):
+        result = await remind(text)
+    assert (stamp(result.dt), result.arg) == (expected, "call mom")
+
+
+@pytest.mark.parametrize("locale", ["fr", "es", "el", "ja"])
+async def test_20h_then_minutes_stays_unclear_outside_english(locale):
+    with i18n.locale(locale):
+        for asked in ("", "rappelle-moi ", "me "):
+            with pytest.raises(commands.BadArgument):
+                await remind(asked + "20h 10 min pause")

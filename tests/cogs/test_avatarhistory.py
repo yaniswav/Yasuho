@@ -7,6 +7,7 @@ from PIL import Image
 
 from cogs.community import avatarhistory
 from cogs.community.usersettings import PREFS
+from tools import i18n
 from tools.cooldowns import Cooldowns
 
 
@@ -674,3 +675,17 @@ def test_both_doors_into_a_render_are_rationed_at_the_same_rate():
     assert avatarhistory._RENDER_DEBOUNCE.seconds == (
         avatarhistory.HISTORY_COOLDOWN_SECONDS
     )
+
+
+async def test_the_empty_history_is_said_in_one_language():
+    async def nothing(*_args):
+        return None
+
+    member = types.SimpleNamespace(
+        id=1, display_avatar=types.SimpleNamespace(url="https://x.test/a.png")
+    )
+    with i18n.locale("fr"):
+        embed, _file = await avatarhistory.AvatarHistory.build_payload(
+            types.SimpleNamespace(_collage_for=nothing), member, "guild", 1
+        )
+    assert "serveur" in embed.description and "server" not in embed.description

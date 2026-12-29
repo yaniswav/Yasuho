@@ -19,10 +19,12 @@ import datetime
 import types
 
 import discord
+import pytest
 
 from conftest import FakePool
 
 from cogs.community.leveling import engine as leveling
+from cogs.community.leveling import leveling as level_cog
 from cogs.community.leveling import voice_xp
 from cogs.community.leveling.leveling import Leveling
 from cogs.community.leveling.voice_xp import VoiceXP, _VoiceSession
@@ -62,6 +64,7 @@ class _Guild:
         self._members = {m.id: m for m in (members or [])}
         self.afk_channel = afk_channel
         self.voice_channels = list(voice_channels)
+        self.stage_channels = []
 
     def get_member(self, uid):
         return self._members.get(uid)
@@ -875,3 +878,22 @@ async def test_on_ready_seeds_exactly_once(fake_pool):
     await cog.on_ready()
     assert cog._sessions[(1, 2)].last_credit == 12345.0
     assert set(cog._sessions) == set(first)
+
+
+@pytest.mark.parametrize("voice_on", [True, False])
+def test_turning_voice_xp_on_counts_who_is_already_there(fake_pool, voice_on):
+    """Command and dashboard both end in this cache write."""
+    guild = _Guild(1, voice_channels=[_Chan(10, members=[_Member(2)])])
+    guild.stage_channels = [_Chan(11, members=[_Member(3), _Member(4, bot=True)])]
+    voice = VoiceXP(_FakeBot(None, fake_pool, guilds=[guild]))
+    voice._sessions[(1, 2)] = running = voice_xp._VoiceSession(
+        channel_id=10, last_credit=5.0
+    )
+    cog = Leveling(voice.bot)
+    voice.bot.get_cog = lambda name: voice if name == "VoiceXP" else None
+    row = dict.fromkeys(level_cog._CONFIG_COLUMNS.replace(" ", "").split(","))
+
+    cog._cache_config_row(1, row | {"enabled": True, "voice_xp_enabled": voice_on})
+
+    assert set(voice._sessions) == ({(1, 2), (1, 3)} if voice_on else {(1, 2)})
+    assert voice._sessions[(1, 2)] is running and running.last_credit == 5.0

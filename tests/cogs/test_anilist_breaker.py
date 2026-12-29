@@ -1334,3 +1334,17 @@ def test_a_day_long_outage_costs_about_one_request_per_cap_window():
     assert requests <= ceiling
     assert requests == 29
     assert requests < 864 // 25  # under 4% of what the September outage cost
+
+
+@pytest.mark.parametrize("status, failed", [(503, True), (403, True), (400, False)])
+async def test_a_mangadex_error_with_a_body_is_not_an_answer(status, failed):
+    """Read as "not on MangaDex", it switched a title's alerts off for a week."""
+    cog = object.__new__(ch.AniListChapters)
+    cog.bot = _bot(_Session(_Response(status, {"result": "error"})), _Clock())
+    call = cog._mangadex_get("https://api.mangadex.org/manga", [], {})
+
+    if failed:
+        with pytest.raises(feed_delivery._FetchError):
+            await call
+    else:  # always refused: stored as missing, so it does not block the others
+        assert await call == {"result": "error"}

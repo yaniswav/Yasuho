@@ -634,6 +634,48 @@ def english_delay(text, now):
     return _later(now, delay)
 
 
+_EN_UNITS = {
+    "w": "weeks", "d": "days", "h": "hours", "m": "minutes", "s": "seconds",
+}
+# "1h 30m", "1 day and 2 hours": two parts or more, each smaller than the one before.
+# Not "1h 30 minutes of yoga": the second part is the message.
+_EN_LONG_ITEM = (
+    r"[0-9]{1,5}\s*(?:weeks?|w|days?|d|hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)"
+    r"(?![a-z]|\s*(?:of|de)\s|\s+d['\u2019])"
+)
+_EN_LONG = _re(
+    _EN_LONG_ITEM + r"(?:\s*(?:,\s*)?(?:and\s+)?" + _EN_LONG_ITEM + r")++"
+    # "30m\u00b2 garage"; "at 6pm" and "from now" belong to the time: read elsewhere.
+    r"(?![0-9\u00b2/-]|\s+(?:at\s+(?:[0-9]|noon|midnight)|from\s+now|ago\b))"
+)
+_EN_LONG_PART = _re(
+    r"(?P<n>[0-9]+)\s*(?P<unit>[wdhms])(?P<single>(?:eek|ay|our|inute|econd)(?![a-z]))?"
+)
+# From here a later part is the message: "2h 100m dash".
+_EN_LONG_CAP = {"d": 7, "h": 24, "m": 60, "s": 60}
+
+
+def english_delay_start(text, now):
+    """``(moment, end)`` for a delay in several parts at the start of ``text``.
+
+    None for a single part, or when the parts do not read as one delay ("1h 5 minute
+    break"): then only the first one is the delay, as before.
+    """
+    match = _EN_LONG.match(_plain(text))
+    if match is None:
+        return None
+    found = list(_EN_LONG_PART.finditer(match[0]))
+    parts = [(p["unit"], int(p["n"])) for p in found]
+    order = ["wdhms".index(unit) for unit, _n in parts]
+    if order != sorted(set(order)):
+        return None
+    if any(p["single"] and int(p["n"]) > 1 for p in found):
+        return None
+    if any(n >= _EN_LONG_CAP[unit] for unit, n in parts[1:]):
+        return None
+    return _later(now, {_EN_UNITS[unit]: n for unit, n in parts}), match.end()
+
+
 def _read_day_and_clock(text, pos, now):
     """``(dt, end, kind, zoned)`` for a day, a time, or both in either order."""
     today = now.date()

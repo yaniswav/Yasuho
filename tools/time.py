@@ -383,9 +383,19 @@ class UserFriendlyTime(commands.Converter):
             await result.ensure_constraints(ctx, self, now, remaining)
             return result
 
-        if re.match(r'[0-9]+h\s', argument, re.IGNORECASE):
-            check_outside_english(argument)
+        if re.match(r'[0-9]+h\s', spoken, re.IGNORECASE):
+            check_outside_english(spoken)
         match = regex.match(argument)
+        long = time_words.english_delay_start(spoken, local)
+        # "1d12h" whole is the short form's, read as everywhere else.
+        if long is not None and (asked or match is None or match.end() < long[1]):
+            result = FriendlyTimeResult(long[0])
+            remaining = spoken[long[1] :].lstrip(' ,.\u3001')
+            if asked:
+                remaining = _TO.sub('', remaining, count=1)
+            await result.ensure_constraints(ctx, self, now, remaining)
+            return result
+
         if match is not None and match.group(0):
             data = {k: int(v) for k, v in match.groupdict(default=0).items()}
             if current_locale.get() != 'en' and argument[match.end() : match.end() + 1].isalnum():

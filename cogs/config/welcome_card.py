@@ -10,26 +10,14 @@ avatar bytes and delegates here, then ships the buffer as a discord.File.
 import io
 import re
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 from cogs.community.leveling import rank_card
-from tools import card_themes
+from tools import card_fonts, card_themes
 
 # Reuse a TTF already shipped with the bot (see cogs/fun/fun.py); fall back to
 # PIL's bitmap default if the file is missing so a render never hard-fails.
 _FONT_PATH = "ressources/fonts/impact.ttf"
-
-
-def _load_fonts():
-    """Return (title_font, sub_font), falling back to PIL's default font."""
-
-    try:
-        title_font = ImageFont.truetype(_FONT_PATH, size=38)
-        sub_font = ImageFont.truetype(_FONT_PATH, size=24)
-    except Exception:
-        title_font = ImageFont.load_default()
-        sub_font = ImageFont.load_default()
-    return title_font, sub_font
 
 
 # Yasuho+ custom lines: bounded on input (modal, dashboard) and again on render.
@@ -146,8 +134,6 @@ def render_card(
     )
     card.paste(avatar, (avatar_x, avatar_y), mask)
 
-    title_font, sub_font = _load_fonts()
-
     text_x = avatar_x + size + ring + 28
     available = width - text_x - 24
 
@@ -155,6 +141,7 @@ def render_card(
     # display names never overflow the card.
     name = display_name
     welcome_text = f"Welcome {name}!"
+    title_font = card_fonts.font_for(greeting or welcome_text, _FONT_PATH, 38)
     if greeting:
         welcome_text = _fit(draw, greeting, title_font, available)
     else:
@@ -162,6 +149,7 @@ def render_card(
             name = name[:-1]
             welcome_text = f"Welcome {name.rstrip()}...!"
     sub_text = f"Member #{member_count}"
+    sub_font = card_fonts.font_for(subtitle or sub_text, _FONT_PATH, 24)
     if subtitle:
         sub_text = _fit(draw, subtitle, sub_font, available)
 

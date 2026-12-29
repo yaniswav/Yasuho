@@ -192,15 +192,20 @@ async def test_cancel_removes_the_reminder_and_rerenders(make_interaction):
     assert interaction.edits  # re-rendered in place
 
 
-async def test_cancel_of_an_already_fired_reminder_still_drops_it(make_interaction):
-    # cancel_reminder returns False (row already gone), but the card must still
-    # remove it from the visible list - it no longer exists either way.
+async def test_cancel_of_a_reminder_that_just_fired_shows_what_is_left(make_interaction):
+    """A repeating one goes on under a new id: it must come back on the card."""
     cog = _CancelSpyCog(existed=False)
+    again = {**_reminders(1)[0], "id": 9}
+
+    async def pending(_user_id):
+        return [again], False
+
+    cog.list_pending_reminders = pending
     view = RemindersCard(cog, 7, _reminders(2), False)
 
     await view._cancel(make_interaction(user_id=7), 1)
 
-    assert [r["id"] for r in view.reminders] == [2]
+    assert [r["id"] for r in view.reminders] == [9]
 
 
 async def test_cancelling_last_reminder_on_a_page_clamps_not_blank(make_interaction):

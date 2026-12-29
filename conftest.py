@@ -331,6 +331,9 @@ class FakeContext:
         self.guild = guild
         self.interaction = None
 
+    async def defer(self, **kwargs):
+        return None
+
     async def send(self, *args, **kwargs):
         self.sends.append((args, kwargs))
         return _FakeMessage(self)

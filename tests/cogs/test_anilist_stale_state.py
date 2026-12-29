@@ -15,7 +15,7 @@ from tests.cogs.test_anilist_feed_cursor import T, _FakeAniList, _harness
 from tests.cogs.test_anilist_feed_mutes import _cog, _FakeChannel, _follow_row
 from tests.cogs.test_anilist_v4a import SUBS, _tick_cog, _wa
 
-from cogs.anilist import airing, base, chapters, edit_forms, lookup, media_view
+from cogs.anilist import airing, base, chapters, edit_forms, helpers, lookup, media_view
 from cogs.anilist import feed as feed_mod
 from cogs.anilist import feed_policy as af
 from cogs.anilist.helpers import _current_season, _step_season
@@ -83,7 +83,7 @@ class _Cog:
 
     async def _save_entry(self, token, media, field, value):
         self.saves.append((field, value))
-        self.remote = {**(self.remote or {}), field: value}
+        self.remote = {**(self.remote or {}), {"step": "progress"}.get(field, field): value}
         return dict(self.remote)
 
     async def _apply_edit(self, interaction, author_id, media, field, value):
@@ -108,7 +108,7 @@ async def test_plus_one_on_the_list_panel_counts_from_what_anilist_holds():
     cog = _Cog(20)
     view, media = _panel(cog)
     await view._step(_Interaction(), dict(media, episodes=None), 1)
-    assert cog.saves == [("progress", 21)]
+    assert cog.saves == [("step", 21)]
     assert view._by_id[1]["progress"] == 21
 
 
@@ -423,3 +423,67 @@ def test_a_chapter_without_a_number_is_announced_without_one(number):
 def test_december_belongs_to_the_winter_that_is_starting():
     now = datetime.datetime(2026, 12, 28, tzinfo=UTC)
     assert _current_season(now) == ("WINTER", 2027) == _step_season("FALL", 2026)
+
+
+@pytest.mark.parametrize(
+    "status, progress, delta, sent",
+    [
+        (None, 0, 1, {"progress": 1, "status": "CURRENT"}),
+        ("PLANNING", 0, 1, {"progress": 1, "status": "CURRENT"}),
+        ("PAUSED", 4, 1, {"progress": 5, "status": "CURRENT"}),
+        ("DROPPED", 4, 1, {"progress": 5, "status": "CURRENT"}),
+        ("CURRENT", 4, 1, {"progress": 5}),
+        ("REPEATING", 4, 1, {"progress": 5}),
+        ("DROPPED", 4, -1, {"progress": 3}),
+        ("COMPLETED", 12, -1, {"progress": 11}),
+        ("COMPLETED", 12, 1, None),
+        ("PLANNING", 0, -1, None),
+    ],
+)
+def test_a_step_only_starts_a_title_that_was_not_being_watched(
+    status, progress, delta, sent
+):
+    entry = None if status is None else {"status": status, "progress": progress}
+    step = helpers.step_progress(entry, delta, 12)
+    if step is not None:
+        step = base.AniListBase._save_variables(None, {"id": 1}, *step)
+        step.pop("mediaId")
+    assert step == sent
+
+
+async def test_a_step_that_changes_nothing_says_so_and_saves_nothing():
+    cog = _Cog(12)
+    view, media = _panel(cog)
+    interaction = _Interaction()
+    await view._step(interaction, dict(media, episodes=12), 1)
+    assert cog.saves == []
+    assert "already 12" in interaction.response.sent[-1]
+
+
+@pytest.mark.parametrize("season", [False, True])
+async def test_back_opens_a_menu_that_answers(season):
+    results = [{"id": 1, "title": {"romaji": "A"}, "format": "TV"}]
+    menu = (
+        media_view.SeasonView(None, results, AUTHOR, "WINTER", 2024)
+        if season
+        else media_view.ResultView(None, results, AUTHOR, "ANIME")
+    )
+    card = media_view.MediaView(None, results[0], AUTHOR, parent_view=menu)
+    menu.stop()  # what opening the card does
+    shown = {}
+
+    async def edit_message(**kwargs):
+        shown.update(kwargs)
+
+    message = object()
+    await card.back_button.callback(
+        types.SimpleNamespace(
+            message=message, response=types.SimpleNamespace(edit_message=edit_message)
+        )
+    )
+
+    back = shown["view"]
+    assert type(back) is type(menu) and not back.is_finished()
+    assert back.message is message and card.is_finished()
+    picker = next(c for c in back.children if isinstance(c, media_view.ResultSelect))
+    assert picker.options[0].label == "A"

@@ -475,7 +475,8 @@ async def test_a_picker_click_on_an_adult_title_is_refused_ephemerally():
 
 async def test_the_same_click_draws_the_card_in_an_age_restricted_channel():
     cog = _cog(media=[_media(7, adult=True)])
-    select = media_view.ResultSelect(cog, [_media(7, adult=True)], AUTHOR, "ANIME")
+    menu = media_view.ResultView(cog, [_media(7, adult=True)], AUTHOR, "ANIME")
+    select = menu.children[0]
     select._values = ["7"]
     interaction = _ClickInteraction(nsfw=True)
 
@@ -483,6 +484,7 @@ async def test_the_same_click_draws_the_card_in_an_age_restricted_channel():
 
     assert interaction.followup.sent == []
     assert interaction.edited["embed"].title == "Title"
+    assert menu.is_finished()  # or its timeout would draw it over the card
 
 
 async def test_stepping_to_another_season_cannot_walk_around_the_rule():

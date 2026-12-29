@@ -30,6 +30,7 @@ from .helpers import (
     _media_unit,
     _progress_max,
     render_score,
+    step_progress,
 )
 from .media_view import CompletePromptView
 from .queries import COLLECTION_QUERY, VIEWER_QUERY
@@ -639,14 +640,15 @@ class CollectionView(LocaleLayoutView):
                 interaction, _("Could not update that entry.")
             )
         prior_status = entry.get("status")
-        current = entry.get("progress") or 0
-        new = current + delta
-        if new < 0:
-            new = 0
-        maximum = _progress_max(media)
-        if maximum is not None and new > maximum:
-            new = maximum
-        saved = await self._mutate(interaction, media, "progress", new)
+        step = step_progress(entry, delta, _progress_max(media))
+        if step is None:
+            return await interactions.reply(
+                interaction,
+                _("Nothing to change: your progress on **{name}** is already {progress}.").format(
+                    name=_media_title(media), progress=(entry or {}).get("progress") or 0
+                ),
+            )
+        saved = await self._mutate(interaction, media, *step)
         if delta > 0 and saved:
             await self._maybe_prompt_complete(
                 interaction, media, saved, prior_status

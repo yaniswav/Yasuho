@@ -38,8 +38,10 @@ from .helpers import (
     _step_season,
     channel_allows_adult,
     render_score,
+    step_progress,
 )
 from .queries import MEDIA_QUERY, PAGE_QUERY
+from tools import interactions
 from tools.i18n import N_, _
 from tools.views import AuthorView
 
@@ -131,6 +133,8 @@ class ResultSelect(discord.ui.Select):
             view.message = await interaction.edit_original_response(
                 content=None, embed=view.overview_embed(), view=view
             )
+            # Its own timeout would later draw the menu over this card.
+            parent_view.stop()
         except Exception:
             log.exception("AniList result select failed")
             try:
@@ -149,6 +153,11 @@ class ResultView(AuthorView):
             author_id, timeout=timeout, deny_message="This menu isn't for you."
         )
         self.add_item(ResultSelect(cog, results, author_id, media_type))
+        self._args = (cog, results, author_id, media_type)
+
+    def fresh(self):
+        """The same menu again: a stopped view no longer answers."""
+        return ResultView(*self._args)
 
 
 class SeasonView(AuthorView):
@@ -162,6 +171,11 @@ class SeasonView(AuthorView):
         self.season = season
         self.year = year
         self.add_item(ResultSelect(cog, results, author_id, "ANIME"))
+        self._args = (cog, results, author_id, season, year)
+
+    def fresh(self):
+        """The same menu again: a stopped view no longer answers."""
+        return SeasonView(*self._args)
 
     async def _change_season(self, interaction, *, forward):
         try:
@@ -199,6 +213,7 @@ class SeasonView(AuthorView):
                 ).format(season=_api_word(season), year=year),
                 view=view,
             )
+            self.stop()
         except Exception:
             log.exception("AniList season navigation failed")
             try:
@@ -740,12 +755,12 @@ class MediaView(AuthorView):
     @discord.ui.button(label=N_("◀ Back"), style=discord.ButtonStyle.secondary, row=3)
     async def back_button(self, interaction, button):
         try:
-            # Re-link the restored menu to this message so it stays interactive.
-            self.parent_view.message = interaction.message
+            menu = self.parent_view.fresh()
+            menu.message = interaction.message
             await interaction.response.edit_message(
                 content=self.parent_content,
                 embed=self.parent_embed,
-                view=self.parent_view,
+                view=menu,
             )
             # Stop our own timeout so it can't later clobber the restored menu.
             self.stop()
@@ -820,19 +835,24 @@ class MediaView(AuthorView):
             if await _deny_if_throttled(self.cog, interaction):
                 return
             await interaction.response.defer()
-            entry, _logged_in = await self.cog._viewer_entry(
+            entry, logged_in = await self.cog._viewer_entry(
                 interaction.user.id, self.media.get("id")
             )
+            if not logged_in:
+                return await interactions.reply(
+                    interaction, _("Link your account first with `/anilist login`.")
+                )
             prior_status = (entry or {}).get("status")
-            current = (entry or {}).get("progress") or 0
-            new = current + delta
-            if new < 0:
-                new = 0
-            maximum = _progress_max(self.media)
-            if maximum is not None and new > maximum:
-                new = maximum
+            step = step_progress(entry, delta, _progress_max(self.media))
+            if step is None:
+                return await interactions.reply(
+                    interaction,
+                    _("Nothing to change: your progress on **{name}** is already {progress}.").format(
+                        name=_media_title(self.media), progress=(entry or {}).get("progress") or 0
+                    ),
+                )
             saved = await self.cog._apply_edit(
-                interaction, self.author_id, self.media, "progress", new
+                interaction, self.author_id, self.media, *step
             )
             if delta > 0 and saved:
                 await self._maybe_prompt_complete(interaction, saved, prior_status)

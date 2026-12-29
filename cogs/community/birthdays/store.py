@@ -23,7 +23,6 @@ DEFAULT_HOUR = 9
 DEFAULT_TIMEZONE = "UTC"
 LATE_WINDOW = datetime.timedelta(hours=12)
 UPCOMING_DAYS = 30
-MEMBER_CHUNK = 100  # REQUEST_GUILD_MEMBERS accepts at most 100 ids
 
 
 def valid_timezone(name):

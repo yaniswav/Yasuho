@@ -1985,6 +1985,10 @@ class _FakeLBGuild:
     def get_member(self, uid):
         return self._members.get(uid)
 
+    async def query_members(self, *, user_ids, limit, cache):
+        self.asked = user_ids
+        return [m for m in getattr(self, "away", ()) if m.id in user_ids]
+
 
 def _lb_route_fetch(fake_pool, levels_rows=None, period_rows=None):
     """Routes `fetch` by target table, mirroring `_route_fetch` above."""
@@ -2044,6 +2048,25 @@ async def test_levels_weekly_reads_xp_period_for_the_current_week_and_hides_leve
     text = view.children[0].children[2].children[0].content
     assert "Level" not in text  # period views show XP, never a lifetime level
     assert "300 XP" in text
+
+
+@pytest.mark.parametrize("period", [None, "weekly"])
+async def test_the_leaderboard_names_members_the_bot_has_not_seen(
+    fake_pool, make_context, period
+):
+    """It starts without the member lists; only those who really left stay a number."""
+    rows = [{"user_id": uid, "xp": 300} for uid in (2, 3, 4)]
+    _lb_route_fetch(fake_pool, levels_rows=rows, period_rows=rows)
+    cog = Leveling(_make_bot(fake_pool))
+    guild = _FakeLBGuild(1, members=[_FakeLBMember(2, "Ada")])
+    guild.away = [_FakeLBMember(3, "Grace")]
+    ctx = make_context(guild=guild)
+
+    await cog.leaderboard.callback(cog, ctx, period=period)
+
+    names = [entry["name"] for entry in ctx.sends[0][1]["view"].entries]
+    assert names == ["Ada", "Grace", "User 4"]
+    assert guild.asked == [3, 4]
 
 
 async def test_levels_monthly_empty_period_sends_the_period_specific_empty_embed(

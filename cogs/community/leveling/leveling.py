@@ -13,11 +13,12 @@ from . import engine as leveling
 from . import gate as leveling_gate
 from . import rank_card
 from .rank_card_user import RankCardUserMixin, may_attach_files
-from tools import card_themes, i18n, rendering, settings
+from tools import card_fonts, card_themes, i18n, rendering, settings
 from tools.cooldowns import Cooldowns
 from tools.formats import public_echo, random_colour
 from tools.i18n import N_, _, ngettext
 from tools.lru_cache import BoundedLRU
+from tools.members import resolve_members
 from tools.views import AuthorLayoutView
 
 log = logging.getLogger(__name__)
@@ -586,8 +587,17 @@ class Leveling(RankCardUserMixin, commands.Cog):
         config = leveling.resolve_config(row, False)
         if config is not None:
             self._configs[guild_id] = config
+            if config.voice_xp_enabled:
+                self._count_voices(guild_id)
         else:
             self._configs.pop(guild_id, None)
+
+    def _count_voices(self, guild_id):
+        """Voice XP may have just been turned on: who is in voice counts from now."""
+        voice_xp = self.bot.get_cog("VoiceXP")
+        guild = self.bot.get_guild(guild_id) if voice_xp is not None else None
+        if guild is not None:
+            voice_xp.seed_guild(guild)
 
     async def set_announce_mode(self, guild_id, mode, channel_id=None):
         """Persist announce_mode (+ optional fixed-mode channel), refresh cache.
@@ -1690,7 +1700,7 @@ class Leveling(RankCardUserMixin, commands.Cog):
         text_x = av_x + av_size + 40
 
         # Member name, truncated to fit the available width.
-        name_font = cls._load_font(40)
+        name_font = card_fonts.font_for(name, _FONT_PATH, 40)
         name_max = width - text_x - 45
         display = name
         if draw.textlength(display, font=name_font) > name_max:
@@ -1865,6 +1875,7 @@ class Leveling(RankCardUserMixin, commands.Cog):
         self, ctx, period: Optional[Literal["weekly", "monthly"]] = None
     ):
         """Show who has the most XP here: all time, this week or this month."""
+        await ctx.defer()
 
         if period is None:
             # UNCHANGED byte-for-byte from before the L6 period leaderboards:
@@ -1887,6 +1898,7 @@ class Leveling(RankCardUserMixin, commands.Cog):
                 )
                 return await ctx.send(embed=embed)
 
+            members = await resolve_members(ctx.guild, [r["user_id"] for r in rows])
             entries = []
             # Build EVERY fetched row into an entry (the view pages them 15 at a
             # time); the pre-L5 code sliced to the first page here, which the
@@ -1894,7 +1906,7 @@ class Leveling(RankCardUserMixin, commands.Cog):
             for index, row in enumerate(rows, start=1):
                 uid = row["user_id"]
                 xp = row["xp"]
-                member = ctx.guild.get_member(uid)
+                member = members.get(uid)
                 name = (
                     member.display_name if member else _("User {uid}").format(uid=uid)
                 )
@@ -1946,12 +1958,13 @@ class Leveling(RankCardUserMixin, commands.Cog):
                 )
                 return await ctx.send(embed=embed)
 
+            members = await resolve_members(ctx.guild, [r["user_id"] for r in rows])
             entries = []
             # Same as the lifetime branch: build every fetched row, the view pages.
             for index, row in enumerate(rows, start=1):
                 uid = row["user_id"]
                 xp = row["xp"]
-                member = ctx.guild.get_member(uid)
+                member = members.get(uid)
                 name = (
                     member.display_name if member else _("User {uid}").format(uid=uid)
                 )

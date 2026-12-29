@@ -525,26 +525,33 @@ class VoiceXP(commands.Cog):
             log.exception("Failed to seed voice XP sessions on ready")
 
     def _seed_sessions(self):
-        """Scan every voice-XP guild's occupied voice channels once and open a
-        session per non-bot member, marked from NOW (so pre-restart time is never
-        retroactively credited - no banking). Synchronous: all reads hit the
-        gateway caches, no awaits, no DB."""
-        now = time.monotonic()
+        """Open the sessions of every voice-XP guild once (see :meth:`seed_guild`)."""
         seeded = 0
         for guild in self.bot.guilds:
             config = self._config_for(guild.id)
             if config is None or not config.voice_xp_enabled:
                 continue
-            for channel in guild.voice_channels:
-                for member in channel.members:
-                    if member.bot:
-                        continue
-                    self._start_session(guild.id, member.id, channel.id, now)
-                    seeded += 1
+            seeded += self.seed_guild(guild)
         if seeded:
             log.info(
                 "Seeded %d voice XP session(s) from current voice states", seeded
             )
+
+    def seed_guild(self, guild):
+        """Open a session per non-bot member already in voice; returns how many.
+
+        Marked from NOW: time spent before is never credited, and a session already
+        running keeps its own mark. Gateway caches only: no awaits, no DB."""
+        now = time.monotonic()
+        present = [
+            (member.id, channel.id)
+            for channel in (*guild.voice_channels, *guild.stage_channels)
+            for member in channel.members
+            if not member.bot
+        ]
+        for user_id, channel_id in present:
+            self._start_session(guild.id, user_id, channel_id, now)
+        return len(present)
 
 
 async def setup(bot):

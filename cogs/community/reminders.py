@@ -18,6 +18,7 @@ from tools.time import (
     UserFriendlyTime,
     human_timedelta,
     parse_timestamp_token,
+    past_time,
 )
 from tools.views import AuthorLayoutView, AuthorView, LocaleModal
 
@@ -449,14 +450,15 @@ class RemindModal(LocaleModal):
             try:
                 read = FutureTime(when_raw, now=now, tzinfo=tzinfo)
                 dt, clock = read.dt, read.clock
-            except commands.BadArgument:
-                return await interaction.response.send_message(
-                    _(
+            except commands.BadArgument as error:
+                # "In the past" is not the same mistake as "not understood".
+                text = str(error)
+                if text != past_time():
+                    text = _(
                         "I couldn't understand that time. Try something like "
                         "`10m`, `tomorrow at 6pm`, or `in 3 days`."
-                    ),
-                    ephemeral=True,
-                )
+                    )
+                return await interaction.response.send_message(text, ephemeral=True)
         else:
             dt = dt.astimezone(tzinfo)
 
@@ -871,13 +873,16 @@ class RemindersCard(AuthorLayoutView):
 
     async def _cancel(self, interaction, reminder_id):
         # Confirm-less delete: drop it from the DB (author+type scoped) and from
-        # the local list, then re-render in place. Whether or not the row still
-        # existed, it is gone now, so it must leave the card either way.
-        await self.cog.cancel_reminder(reminder_id, self.author_id)
-        self.reminders = [r for r in self.reminders if r["id"] != reminder_id]
-        # Once anything is removed the remaining count is at or below the cap,
-        # so the "25+" overflow marker no longer applies.
-        self.capped = False
+        # the local list, then re-render in place.
+        if await self.cog.cancel_reminder(reminder_id, self.author_id):
+            self.reminders = [r for r in self.reminders if r["id"] != reminder_id]
+            # Once anything is removed the remaining count is at or below the cap,
+            # so the "25+" overflow marker no longer applies.
+            self.capped = False
+        else:
+            # It fired meanwhile: a repeating one goes on under a new id.
+            rows, self.capped = await self.cog.list_pending_reminders(self.author_id)
+            self.reminders = [r for r in rows if r["id"] != reminder_id]
         self._build()
         await interaction.response.edit_message(
             view=self, allowed_mentions=discord.AllowedMentions.none()

@@ -348,6 +348,24 @@ def _media_unit(media, *, plural=False):
     return _("episodes") if plural else _("episode")
 
 
+def step_progress(entry, delta, maximum):
+    """``(field, progress)`` to save for a +1 / -1, or None when nothing changes.
+
+    ``progress`` also marks the title as being watched; ``step`` leaves its status
+    alone. Only a +1 on a title not started, paused or dropped starts it: a finished
+    one or a rewatch stays what it is.
+    """
+    entry = entry or {}
+    current = entry.get("progress") or 0
+    new = max(0, current + delta)
+    if maximum is not None:
+        new = min(new, maximum)
+    if new == current:
+        return None
+    starts = delta > 0 and entry.get("status") in (None, "PLANNING", "PAUSED", "DROPPED")
+    return ("progress" if starts else "step"), new
+
+
 def _progress_max(media):
     """Return the total episodes/chapters for clamping progress, or None.
 

@@ -406,8 +406,8 @@ class AniListBase:
     def _save_variables(self, media, field, value):
         """Build the SaveMediaListEntry variables for a single-field quick edit.
 
-        ``field`` is one of ``progress``/``status``/``score``/``complete``.
-        ``progress`` also sets the status to CURRENT and ``complete`` sets it to
+        ``field`` is one of ``progress``/``step``/``status``/``score``/``complete``.
+        ``progress`` also sets the status to CURRENT, ``step`` leaves it alone and ``complete`` sets it to
         COMPLETED (plus the total progress when known), all in one mutation. This
         is the pure mapping the media editor and the collection dashboard both
         drive; keeping it in one place means both surfaces mutate identically.
@@ -417,6 +417,8 @@ class AniListBase:
         if field == "progress":
             variables["progress"] = value
             variables["status"] = "CURRENT"
+        elif field == "step":
+            variables["progress"] = value
         elif field == "status":
             variables["status"] = value
         elif field == "score":
@@ -467,7 +469,7 @@ class AniListBase:
             "romaji"
         ) or _media_title(media)
 
-        if field == "progress":
+        if field in ("progress", "step"):
             unit = _media_unit(media)
             message = _("Set **{name}** to {unit} {progress} ({status}).").format(
                 name=name,

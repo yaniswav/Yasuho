@@ -7,10 +7,10 @@ import unicodedata
 
 import discord
 from discord.ext import commands
-from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageSequence
+from PIL import Image, ImageColor, ImageDraw, ImageSequence
 from pyfiglet import figlet_format
 
-from tools import interactions, rendering
+from tools import card_fonts, interactions, rendering
 from tools.config_loader import config_loader
 from tools.cooldowns import Cooldowns
 from tools.formats import public_echo, random_colour
@@ -255,7 +255,9 @@ class Fun(commands.Cog):
         member_name = member.display_name
 
         def _render():
-            font = ImageFont.truetype("ressources/fonts/playtime.ttf", size=20)
+            path = "ressources/fonts/playtime.ttf"
+            member_font = card_fonts.font_for(member_name, path, 20)
+            author_font = card_fonts.font_for(author_name, path, 20)
             im = Image.open("ressources/images/hug.gif")
 
             frames = []
@@ -264,8 +266,8 @@ class Fun(commands.Cog):
                 frame = frame.copy()
 
                 d = ImageDraw.Draw(frame)
-                d.text((30, 296), member_name, font=font, fill=hug_colour)
-                d.text((300, 310), author_name, font=font, fill=hug_colour)
+                d.text((30, 296), member_name, font=member_font, fill=hug_colour)
+                d.text((300, 310), author_name, font=author_font, fill=hug_colour)
                 del d
 
                 # Save the modified frame into a BytesIO object

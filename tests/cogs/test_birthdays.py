@@ -584,3 +584,33 @@ async def test_the_dashboard_reconcile_action_returns_the_next_run():
     assert await run(cog.bot, 1, {}) == {"ok": True, "next_run": None}
     cog.bot.get_guild = lambda gid: None
     assert await run(cog.bot, 1, {}) == {"ok": False, "error": "guild_unavailable"}
+
+
+@pytest.mark.parametrize(
+    "today, months",
+    [("2027-01-30", {1, 2, 3}), ("2027-01-10", {1, 2}), ("2026-12-29", {12, 1})],
+)
+async def test_the_list_reads_every_month_of_the_next_30_days(monkeypatch, today, months):
+    asked = []
+
+    async def in_months(_pool, _guild_id, wanted):
+        asked.append(wanted)
+        return []
+
+    async def config_for(_guild_id):
+        return CONFIG
+
+    monkeypatch.setattr(bd_cog.store, "in_months", in_months)
+    monkeypatch.setattr(
+        bd_cog.store, "local_today", lambda *_args: datetime.date.fromisoformat(today)
+    )
+    cog = types.SimpleNamespace(
+        config_for=config_for, bot=types.SimpleNamespace(db_pool=None)
+    )
+    ctx = types.SimpleNamespace(
+        guild=types.SimpleNamespace(id=1), defer=AsyncMock(), send=AsyncMock()
+    )
+
+    await Birthdays.birthday.callback(cog, ctx)
+
+    assert asked == [months]

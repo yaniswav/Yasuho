@@ -10,6 +10,8 @@ whole point is that it shapes the REQUEST only and never the alert identity. All
 payloads are fabricated; nothing touches the network.
 """
 
+import pytest
+
 from tools import mangadex as md
 
 # ---------------------------------------------------------------------------
@@ -524,6 +526,43 @@ def test_plan_empty_feed_returns_inputs_unchanged():
     assert alerts == []
     assert cursor == "2023-01-01T00:00:00Z"
     assert seen == {("ch", "1")}
+
+
+def _out(numbers, seen):
+    """The numbers alerted when these chapters arrive together, newest first."""
+    feed = [
+        _ch(str(n), str(n), "2023-06-%02dT00:00:00Z" % (28 - i))
+        for i, n in enumerate(reversed(numbers))
+    ]
+    seen = {("ch", str(n)) for n in seen}
+    alerts, _, new_seen = md.plan_chapter_alerts(feed, "2023-05-01T00:00:00Z", seen)
+    assert {("ch", str(n)) for n in numbers} <= new_seen  # remembered either way
+    return [c["chapter"] for c in alerts]
+
+
+def test_plan_old_chapters_uploaded_again_or_translated_late_stay_silent():
+    assert _out([10, 11, 51, "96.5"], range(91, 101)) == []
+    assert _out([10, 101, 102, "102.5"], range(91, 101)) == ["101", "102", "102.5"]
+
+
+def test_plan_a_mistyped_number_does_not_silence_the_manga():
+    assert _out([101], [98, 99, 100, 1000]) == ["101"]
+    assert _out([102, 103], [99, 100, 101, 1000, 1001]) == ["102", "103"]
+    assert _out([10, 11, 12], [7, 8, 9, 100]) == ["10", "11", "12"]
+    assert _out([5], [1, 2]) == ["5"]
+
+
+@pytest.mark.parametrize("volume, alerted", [("21", True), ("20", False), (None, False)])
+def test_plan_a_series_that_starts_again_at_chapter_1_is_not_old(volume, alerted):
+    feed = [
+        _ch(f"new{n}", str(n), f"2023-06-0{n}T00:00:00Z", volume=volume)
+        for n in range(5, 0, -1)
+    ] + [
+        _ch("last", "120", "2023-04-01T00:00:00Z", volume="20"),
+    ]
+    seen = {("ch", str(n)) for n in (118, 119, 120)}
+    alerts, _, _ = md.plan_chapter_alerts(feed, "2023-05-01T00:00:00Z", seen)
+    assert len(alerts) == (5 if alerted else 0)
 
 
 def test_plan_skips_malformed_rows_without_crashing():
