@@ -229,9 +229,18 @@ class RoleMenuSelect(discord.ui.Select):
         # Auto-remove any temporary role just added, via the shared timer system.
         # Guarded so a DB hiccup here never leaves the interaction unanswered.
         reminder = interaction.client.get_cog("Reminder")
-        if reminder is not None and added:
+        if reminder is not None and (added or removed):
             by_id = {o["role_id"]: o for o in self.config.get("options", [])}
             try:
+                # The end set by an earlier pick must not cut this one short.
+                await interaction.client.db_pool.execute(
+                    "DELETE FROM timers WHERE event = 'temprole' "
+                    "AND extra->>'guild_id' = $1 AND extra->>'user_id' = $2 "
+                    "AND extra->>'role_id' = ANY($3::text[])",
+                    str(guild.id),
+                    str(member.id),
+                    [str(role.id) for role in (*added, *removed)],
+                )
                 for role in added:
                     secs = int((by_id.get(role.id) or {}).get("temp_seconds") or 0)
                     if secs > 0:
@@ -494,8 +503,11 @@ class _RolePicker(discord.ui.RoleSelect):
                 else:
                     picked.append(r)
 
+            # A role still picked keeps its emoji, description and duration.
+            kept = {o["role_id"]: o for o in self._owner.draft["options"]}
             self._owner.draft["options"] = [
-                {
+                kept.get(r.id)
+                or {
                     "role_id": r.id,
                     "label": r.name[: role_menus.MAX_LABEL],
                     "emoji": None,

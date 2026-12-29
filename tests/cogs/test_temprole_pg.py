@@ -2,6 +2,7 @@
 
 import datetime
 import os
+import types
 import uuid
 from pathlib import Path
 
@@ -106,3 +107,59 @@ async def test_sweep_is_bounded_per_batch(pool):
         await temprole.grant(pool, 1, 2, role, WHEN, 10**9)
     await pool.execute("DELETE FROM timers WHERE event = $1", temprole.TIMER_EVENT)
     assert await temprole.sweep(pool) == 3
+
+
+async def test_a_role_menu_pick_replaces_the_end_of_the_previous_one(
+    pool, make_interaction, monkeypatch
+):
+    """Only this role's, for this member of this server."""
+    from cogs.config import rolemenus
+
+    async def timer(guild_id, user_id, role_id):
+        await pool.execute(
+            "INSERT INTO timers (event, expires, extra) VALUES ('temprole', $1, "
+            "jsonb_build_object('guild_id', $2::bigint, 'user_id', $3::bigint, "
+            "'role_id', $4::bigint))",
+            WHEN, guild_id, user_id, role_id,
+        )
+
+    for key in ((1, 2, 3), (1, 2, 4), (1, 9, 3), (8, 2, 3)):
+        await timer(*key)
+
+    async def create_timer(_when, _event, *, guild_id, user_id, role_id):
+        await timer(guild_id, user_id, role_id)
+
+    async def quiet(*_args, **_kwargs):
+        return None
+
+    class Role:
+        id, managed, mention = 3, False, "<@&3>"
+
+        def __ge__(self, _other):
+            return False
+
+    monkeypatch.setattr(rolemenus.interactions, "defer", quiet)
+    monkeypatch.setattr(rolemenus.i18n, "apply_interaction_locale", quiet)
+    monkeypatch.setattr(rolemenus.discord, "Member", types.SimpleNamespace)
+    interaction = make_interaction(user_id=2)
+    guild = types.SimpleNamespace(
+        id=1, get_role=lambda _rid: Role(), me=types.SimpleNamespace(top_role=0)
+    )
+    interaction.guild = guild
+    interaction.user = types.SimpleNamespace(id=2, roles=[], guild=guild, add_roles=quiet)
+    interaction.client = types.SimpleNamespace(
+        db_pool=pool,
+        get_cog=lambda name: types.SimpleNamespace(create_timer=create_timer)
+        if name == "Reminder"
+        else None,
+    )
+    config = {"options": [{"role_id": 3, "label": "x", "temp_seconds": 60}]}
+    menu = types.SimpleNamespace(config=config, values=["3"], message_id=5)
+
+    await rolemenus.RoleMenuSelect.callback(menu, interaction)
+
+    rows = await pool.fetch(
+        "SELECT extra->>'guild_id' || ':' || (extra->>'user_id') || ':' || "
+        "(extra->>'role_id') AS key FROM timers"
+    )
+    assert sorted(r["key"] for r in rows) == ["1:2:3", "1:2:4", "1:9:3", "8:2:3"]

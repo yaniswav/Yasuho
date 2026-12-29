@@ -175,6 +175,8 @@ class ActionsPool:
 
     async def fetch(self, query, *args):
         self.calls.append(("fetch", query, args))
+        if "FROM reaction_roles" in query:
+            return []
         if "WHERE status = 'pending' ORDER BY id" in query:
             return [
                 {"id": aid}
@@ -846,6 +848,11 @@ class RRPool:
         self.delete_status = delete_status
         self.upsert_result = upsert_result
 
+        self.rows = []
+
+    async def fetch(self, _query, *_args):
+        return [{"emoji": emoji} for emoji in self.rows]
+
     async def execute(self, query, *args):
         self.executed.append((query, args))
         if "DELETE FROM reaction_roles" in query:
@@ -1028,6 +1035,30 @@ async def test_reaction_role_add_strips_variation_selector():
     assert args[1] == stored
     assert cog.cache[(777, stored)] == 888
     assert (777, heart) not in cog.cache
+
+
+async def test_a_custom_emoji_of_the_website_is_known_by_its_id():
+    """The listeners look it up by id: a renamed emoji keeps giving the role."""
+    old, new = "<:old:123456789012345678>", "<:new:123456789012345678>"
+    pool, cog = RRPool(), FakeCog()
+    pool.rows = [old]
+    channel = FakeReactionChannel(555, message=FakeMessage(777))
+    guild = FakeReactionGuild(channels={555: channel}, roles={888: FakeRole(888)})
+    bot = _rr_bot(pool, guild, cog)
+    payload = {"channel_id": "555", "message_id": "777", "emoji": new, "role_id": "888"}
+
+    result = await dashboard_actions._exec_reaction_role_add(
+        bot, 100, payload, _role_actor()
+    )
+
+    assert result["ok"] is True and pool.executed[-1][1][1] == old
+    assert cog.cache == {(777, "123456789012345678"): 888}
+
+    bot = _rr_bot(pool, guild=None, cog=cog)
+    await dashboard_actions._exec_reaction_role_remove(bot, 100, payload, None)
+
+    assert pool.executed[-1][1][1] == [old]
+    assert cog.cache == {}
 
 
 async def test_reaction_role_add_works_without_cog_loaded():
@@ -1279,7 +1310,7 @@ async def test_reaction_role_remove_deletes_and_pops_cache():
     query, args = pool.executed[0]
     assert "DELETE FROM reaction_roles" in query
     # Guild-scoped delete with the AUTHORITATIVE guild_id (100).
-    assert args == (777, "🎮", 100)
+    assert args == (777, ["🎮"], 100)
     # Cache entry popped so on_raw_reaction_add stops granting immediately.
     assert (777, "🎮") not in cog.cache
 
@@ -1296,7 +1327,7 @@ async def test_reaction_role_remove_strips_variation_selector():
     )
 
     _, args = pool.executed[0]
-    assert args[1] == stored  # FE0F stripped before the delete
+    assert args[1] == [stored]  # FE0F stripped before the delete
     assert (777, stored) not in cog.cache
 
 
@@ -1330,7 +1361,7 @@ async def test_reaction_role_remove_keeps_cache_when_no_row_matched():
     )
 
     assert result == {"ok": True}
-    assert pool.executed[0][1] == (777, "🎮", 100)  # still guild-scoped
+    assert pool.executed[0][1] == (777, ["🎮"], 100)  # still guild-scoped
     assert cog.cache == {(777, "🎮"): 888}  # untouched
 
 

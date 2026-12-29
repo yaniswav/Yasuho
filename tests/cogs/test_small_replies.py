@@ -42,10 +42,12 @@ async def test_reactionrole_remove_only_claims_a_real_removal(status, removed):
     async def execute(*_args):
         return status
 
-    pool = types.SimpleNamespace(execute=execute)
-    cog = types.SimpleNamespace(
-        bot=types.SimpleNamespace(db_pool=pool), cache={(5, "x"): 1}
-    )
+    async def fetch(*_args):
+        return []
+
+    pool = types.SimpleNamespace(execute=execute, fetch=fetch)
+    cog = reactionroles.ReactionRoles(types.SimpleNamespace(db_pool=pool))
+    cog.cache = {(5, "x"): 1}
     ctx = _Ctx(guild=types.SimpleNamespace(id=1))
     await reactionroles.ReactionRoles.reactionrole_remove.callback(cog, ctx, "5", "x")
     ((args, kwargs),) = ctx.sends

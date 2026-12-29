@@ -183,8 +183,9 @@ async def test_add_allows_a_role_below_both(fake_pool):
 
     await cog.reactionrole_add(cog, ctx, "777", "\U0001F3AE", FakeRole(888, position=5))
 
-    assert len(fake_pool.calls) == 1
-    method, query, args = fake_pool.calls[0]
+    # One read (how the table spells this emoji), one write.
+    assert len(fake_pool.calls) == 2
+    method, query, args = fake_pool.calls[1]
     assert method == "fetchval" and "INSERT INTO reaction_roles" in query
     assert args == (777, "\U0001F3AE", 888, 100)
     assert cog.cache[(777, "\U0001F3AE")] == 888
@@ -201,7 +202,7 @@ async def test_add_allows_the_guild_owner_to_pick_any_role_under_the_bot(fake_po
 
     await cog.reactionrole_add(cog, ctx, "777", "\U0001F3AE", FakeRole(888, position=9))
 
-    assert len(fake_pool.calls) == 1
+    assert len(fake_pool.calls) == 2
     assert cog.cache[(777, "\U0001F3AE")] == 888
 
 
@@ -285,6 +286,6 @@ async def test_modal_allows_a_role_below_both(
 
     await modal.on_submit(interaction)
 
-    assert len(fake_pool.calls) == 1
+    assert len(fake_pool.calls) == 2
     assert cog.cache[(777, "\U0001F3AE")] == 888
     assert interaction.followups  # the confirmation embed went out

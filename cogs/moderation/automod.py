@@ -286,7 +286,10 @@ class AutoMod(commands.Cog):
             await self._open_panel(ctx)
 
     async def _open_panel(self, ctx):
+        await ctx.defer()
         state = await self._panel_state(ctx.guild)
+        if state["link"] or state["invite"]:
+            state["refused"] = not await self._filters_applied(ctx.guild)
         view = AutoModPanel(self, ctx.guild, ctx.author.id, state)
         view.message = await ctx.send(view=view)
 
@@ -398,6 +401,27 @@ class AutoMod(commands.Cog):
             guild = self.bot.get_guild(guild_id)
             return guild is not None and await self.sync_native_filters(guild)
         return True
+
+    async def _filters_applied(self, guild):
+        """Whether Discord really holds the link / invite rule, after one more try.
+
+        The last sync may have been refused (no Manage Server yet) and the rule may
+        have been deleted in Discord's settings since: the panel said "Enabled".
+        """
+        pool = self.bot.db_pool
+        try:
+            stored = await settings.get_guild(pool, guild.id, self.FILTER_RULE_KEY)
+            last = await settings.get_guild(pool, guild.id, self.SYNC_STATE_KEY)
+            if stored is not None and last and last.get("ok"):
+                rules = await guild.fetch_automod_rules()
+                if any(r.id == int(stored) and r.enabled for r in rules):
+                    return True
+            return await self.sync_native_filters(guild)
+        except discord.HTTPException:
+            return False
+        except Exception:
+            log.exception("AUTOMOD-NATIVE-CHECK-FAILED guild=%s", guild.id)
+            return False
 
     async def _panel_state(self, guild):
         pool = self.bot.db_pool

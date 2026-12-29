@@ -101,6 +101,10 @@ class Cooldowns:
         if len(self._seen) > self._sweep_when:
             self._sweep(now)
 
+    def forget(self, key) -> None:
+        """Undo a :meth:`touch`: what it announced did not happen after all."""
+        self._seen.pop(key, None)
+
     def _sweep(self, now: float) -> None:
         """Drop every entry past its OWN window, then re-arm the next sweep.
 

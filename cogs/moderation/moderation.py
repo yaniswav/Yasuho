@@ -275,6 +275,10 @@ def _refused_channels_line(count):
     ).format(count=count)
 
 
+# How far back /clean looks for the member's messages.
+CLEAN_SEARCH = 1000
+
+
 class Moderation(commands.Cog):
     """Ultracool moderator commands"""
 
@@ -847,13 +851,14 @@ class Moderation(commands.Cog):
     @commands.guild_only()
     @commands.cooldown(1.0, 10.0, commands.BucketType.guild)
     @commands.has_permissions(ban_members=True)
-    @commands.bot_has_permissions(ban_members=True)
+    @commands.bot_has_permissions(ban_members=True, manage_guild=True)
     async def massban(self, ctx, users: commands.Greedy[discord.Object], *, reason: str = None):
         """Ban many users at once by id, for raid cleanup.
 
         Usage: massban <id1> <id2> <id3> ... [reason]
         Bans up to 200 ids in one go and does NOT delete their messages.
-        Requires the Ban Members permission.
+        Requires the Ban Members permission. Yasuho also needs Manage Server:
+        Discord asks for both when many users are banned at once.
         """
         if not users:
             return await ctx.send(
@@ -1029,18 +1034,30 @@ class Moderation(commands.Cog):
     async def clean(self, ctx, num: int, target: discord.Member):
         """Delete a number of a member's recent messages."""
 
-        if num > 500 or num < 0:
+        if num > 500 or num < 1:
             return await ctx.send(_("Invalid amount. Maximum is 500."))
 
-        def msgcheck(amsg):
-            if target:
-                return amsg.author.id == target.id
-            return True
+        found = 0
+
+        def is_wanted(message):
+            nonlocal found
+            wanted = message.author.id == target.id and found < num
+            found += wanted
+            return wanted
 
         if ctx.interaction:
             await ctx.interaction.response.defer()
 
-        deleted = await ctx.channel.purge(limit=num, check=msgcheck)
+        # ``limit`` is how many messages are SEARCHED. Past 14 days Discord only
+        # deletes one by one, which would take minutes. ``after`` alone would make
+        # discord.py read from the oldest.
+        deleted = await ctx.channel.purge(
+            limit=CLEAN_SEARCH,
+            check=is_wanted,
+            before=ctx.message,
+            after=discord.utils.utcnow() - datetime.timedelta(days=14),
+            oldest_first=False,
+        )
         await ctx.send(
             _("{emoji} Deleted **{deleted}/{num}** possible messages for you.").format(
                 emoji=E_VERIF, deleted=len(deleted), num=num

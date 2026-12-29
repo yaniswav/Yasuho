@@ -292,6 +292,9 @@ class _Rows:
     def __init__(self):
         self.stored = []
 
+    async def fetch(self, _sql, *_args):
+        return []
+
     async def fetchval(self, sql, *args):
         self.stored.append(args)
         return args[2]

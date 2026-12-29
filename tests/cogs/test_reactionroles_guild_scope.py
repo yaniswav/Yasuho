@@ -54,6 +54,13 @@ class ScopedPool:
         flat = " ".join(query.split())
         return "reaction_roles.guild_id = EXCLUDED.guild_id" in flat
 
+    async def fetch(self, _query, message_id, guild_id):
+        return [
+            {"emoji": emoji}
+            for (mid, emoji), row in self.rows.items()
+            if mid == message_id and row["guild_id"] == guild_id
+        ]
+
     async def fetchval(self, query, *args):
         self.calls.append(("fetchval", query, args))
         if "INSERT INTO reaction_roles" not in query:

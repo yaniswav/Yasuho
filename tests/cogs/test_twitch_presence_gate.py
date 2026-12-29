@@ -33,6 +33,7 @@ import pytest
 from cogs.config import twitch
 from cogs.config.twitch import LEGACY_ROLE_NAME, Twitch
 from tools import settings
+from tools.cooldowns import Cooldowns
 
 GUILD = 500
 OTHER_GUILD = 501
@@ -138,6 +139,7 @@ def _cog(watch_row=None):
     cog = Twitch.__new__(Twitch)
     cog.bot = types.SimpleNamespace(db_pool=_Pool(watch_row=watch_row))
     cog._acts_in = {}
+    cog._told = Cooldowns(1800)
     return cog
 
 

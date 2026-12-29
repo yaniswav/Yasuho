@@ -127,6 +127,13 @@ def _action_options(current):
     ]
 
 
+RULE_NOT_UPDATED = N_(
+    "Saved, but Discord's rule could not be updated: Yasuho needs "
+    "the **Manage Server** permission, and the server can have at "
+    "most 6 keyword rules (or 20 exempt roles)."
+)
+
+
 # ----------------------------------------------------------------------
 # Interactive panel components (discord.ui)
 # ----------------------------------------------------------------------
@@ -385,6 +392,8 @@ class AutoModPanel(AuthorLayoutView):
             )
         )
 
+        if state.get("refused") and (state["link"] or state["invite"]):
+            container.add_item(discord.ui.TextDisplay("⚠️ " + _(RULE_NOT_UPDATED)))
         if any(state[k] is None for k in ("kw", "nspam", "nmention")):
             container.add_item(
                 discord.ui.TextDisplay(
@@ -413,15 +422,12 @@ class AutoModPanel(AuthorLayoutView):
         new.message = self.message
         self.stop()
         await _refresh_layout(interaction, self.message, new)
+        return new
 
     async def _native_warning(self, interaction):
         try:
             await interaction.followup.send(
-                _(
-                    "Saved, but Discord's rule could not be updated: Yasuho needs "
-                    "the **Manage Server** permission, and the server can have at "
-                    "most 6 keyword rules (or 20 exempt roles)."
-                ),
+                _(RULE_NOT_UPDATED),
                 ephemeral=True,
             )
         except discord.HTTPException:
@@ -461,6 +467,8 @@ class AutoModPanel(AuthorLayoutView):
                 await interactions.defer(interaction, surface="automod panel")
                 ok = await self.cog.set_custom_rule(self.guild.id, key, target)
                 self.state[key] = target
+                if key in self.cog.FILTER_PATTERNS:
+                    self.state["refused"] = not ok
                 await self._rerender(interaction)
                 if not ok:
                     await self._native_warning(interaction)
@@ -493,11 +501,16 @@ class AutoModPanel(AuthorLayoutView):
                 self.cog.bot.db_pool, self.guild.id, key, ids
             )
             self.state[state_key] = ids
-            await self._rerender(interaction)
+            shown = await self._rerender(interaction)
             # The native link / invite rule carries the exemptions itself;
             # synced after the panel answered, so the REST calls never eat the
             # interaction window.
-            if not await self.cog.sync_native_filters(self.guild):
+            ok = await self.cog.sync_native_filters(self.guild)
+            # Another click may have replaced that panel while Discord answered.
+            if bool(shown.state.get("refused")) is ok and not shown.is_finished():
+                shown.state["refused"] = not ok
+                await shown._rerender(interaction)
+            if not ok:
                 await self._native_warning(interaction)
         except Exception:
             log.exception("AutoMod panel exemption update failed")

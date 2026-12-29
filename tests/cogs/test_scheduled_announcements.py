@@ -154,13 +154,14 @@ class Connection:
     def transaction(self):
         return Transaction(self.pool)
 
-    async def fetchval(self, query, *args):
-        self.pool.queries.append((query, args))
-        # The archival probe also passes the row id: count only OLDER rows.
-        return sum(
-            r["guild_id"] == args[0] and (len(args) == 1 or r["id"] < args[1])
+    async def fetch(self, query, guild_id, before):
+        self.pool.queries.append((query, (guild_id, before)))
+        # The archival probe also passes the row id: only OLDER rows.
+        return [
+            dict(r)
             for r in self.pool.rows.values()
-        )
+            if r["guild_id"] == guild_id and (before is None or r["id"] < before)
+        ]
 
     async def fetchrow(self, query, *args):
         pool = self.pool

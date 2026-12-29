@@ -28,6 +28,24 @@ class AnnouncementArchived(ValueError):
     """The announcement is over the guild's current limit (a lapsed Yasuho+)."""
 
 
+class AnnouncementEmbedError(ValueError):
+    """The embed itself cannot be sent: empty, malformed or too long."""
+
+
+def is_finished(row, now=None):
+    """A one-time announcement already posted: it can never run again.
+
+    A paused one whose time has not come still can, so it keeps its slot."""
+    if row["enabled"] or row["recurrence"] != "none":
+        return False
+    try:
+        return next_occurrence(
+            row["local_time"], row["timezone"], "none", now or discord.utils.utcnow()
+        ) is None
+    except (ZoneInfoNotFoundError, ValueError, OverflowError):
+        return False
+
+
 def max_for_guild(bot, guild_id):
     """The guild's scheduled-announcement limit (free 3, Yasuho+ 25).
 
@@ -58,11 +76,14 @@ def validate(values):
     if embed is not None:
         # An embed_creator config: rendered here once to prove it shows
         # something, and again at fire time with the live placeholders.
-        if not isinstance(embed, dict) or len(json.dumps(embed)) > 16384:
-            raise ValueError("Invalid embed")
+        # Real UTF-8 bytes, like the database check: escaped, a Greek or Japanese
+        # letter would count for six.
+        size = len(json.dumps(embed, ensure_ascii=False).encode("utf-8", "replace"))
+        if not isinstance(embed, dict) or size > 16384:
+            raise AnnouncementEmbedError("Invalid embed")
         rendered = render_embed(embed)
         if not embed_creator.embed_has_content(rendered):
-            raise ValueError("Embed has no content")
+            raise AnnouncementEmbedError("Embed has no content")
     if not (content and content.strip()) and embed is None:
         raise ValueError("An announcement needs content or an embed")
     data["embed"] = embed
@@ -92,9 +113,9 @@ def render_embed(config, substitute=None):
     try:
         embed = embed_creator.render(config, substitute=substitute)
     except (AttributeError, TypeError, ValueError, KeyError) as exc:
-        raise ValueError("Invalid embed") from exc
+        raise AnnouncementEmbedError("Invalid embed") from exc
     if len(embed) > 6000:
-        raise ValueError("Embed exceeds 6000 characters")
+        raise AnnouncementEmbedError("Embed exceeds 6000 characters")
     return embed
 
 
@@ -183,12 +204,8 @@ class AnnouncementStore:
         self._validate_render(data)
         async with self.pool.acquire() as conn:
             async with conn.transaction():
-                # Serialize count-and-insert for this guild, including concurrent UIs.
-                await conn.execute("SELECT pg_advisory_xact_lock($1, $2)", 0x414E4E43, guild_id % 2147483647)
-                count = await conn.fetchval(
-                    "SELECT count(*) FROM scheduled_announcements WHERE guild_id = $1", guild_id,
-                )
-                if count >= max_for_guild(self.bot, guild_id):
+                await self._lock_guild(conn, guild_id)
+                if await self._holding(conn, guild_id) >= max_for_guild(self.bot, guild_id):
                     raise AnnouncementLimitReached("Announcement limit reached")
                 row = await conn.fetchrow(
                     "INSERT INTO scheduled_announcements "
@@ -208,11 +225,24 @@ class AnnouncementStore:
         ``limit`` keep working. Recomputed at use time, so it lifts the moment
         the limit rises again or the excess is deleted.
         """
-        older = await conn.fetchval(
-            "SELECT count(*) FROM scheduled_announcements WHERE guild_id = $1 AND id < $2",
-            row["guild_id"], row["id"],
-        )
+        older = await self._holding(conn, row["guild_id"], before=row["id"])
         return older >= max_for_guild(self.bot, row["guild_id"])
+
+    @staticmethod
+    async def _lock_guild(conn, guild_id):
+        """Serialize count-and-write for this guild, including concurrent UIs."""
+        await conn.execute(
+            "SELECT pg_advisory_xact_lock($1, $2)", 0x414E4E43, guild_id % 2147483647
+        )
+
+    async def _holding(self, conn, guild_id, before=None):
+        """How many announcements hold a slot: all but the finished ones."""
+        rows = await conn.fetch(
+            "SELECT enabled, recurrence, local_time, timezone FROM scheduled_announcements "
+            "WHERE guild_id = $1 AND ($2::bigint IS NULL OR id < $2)",
+            guild_id, before,
+        )
+        return sum(not is_finished(row) for row in rows)
 
     @staticmethod
     def _args(data):
@@ -245,6 +275,11 @@ class AnnouncementStore:
                 # An archived row may be paused or deleted, never (re)activated.
                 if data["enabled"] and await self._is_archived(conn, old):
                     raise AnnouncementArchived("Announcement archived over the limit")
+                # A finished one gave its slot back: a new date needs a free one.
+                if is_finished(old) and not is_finished(data):
+                    await self._lock_guild(conn, guild_id)
+                    if await self._holding(conn, guild_id) >= max_for_guild(self.bot, guild_id):
+                        raise AnnouncementArchived("No free slot for a finished announcement")
                 if not data["enabled"]:
                     next_at = None  # paused: no next send to show
                 row = await conn.fetchrow(

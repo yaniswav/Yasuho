@@ -16,6 +16,14 @@ def test_active_within_window_then_expires():
     assert cd.is_active("k", now=1060.0) is False
 
 
+def test_a_forgotten_key_is_free_again():
+    cd = Cooldowns(60)
+    cd.touch("k", now=0.0)
+    cd.forget("k")
+    cd.forget("never seen")
+    assert cd.is_active("k", now=1.0) is False
+
+
 def test_touch_refreshes_the_window():
     cd = Cooldowns(10)
     cd.touch("k", now=0.0)

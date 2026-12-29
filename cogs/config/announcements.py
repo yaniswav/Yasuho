@@ -19,8 +19,10 @@ from discord.ext import commands
 
 from cogs.community.announcements_store import (
     AnnouncementArchived,
+    AnnouncementEmbedError,
     AnnouncementLimitReached,
     can_post_embeds,
+    is_finished,
     max_for_guild,
 )
 from tools import embed_creator, interactions, premium, premium_upsell, timezones
@@ -468,6 +470,15 @@ class AnnouncePanel(AuthorView):
                 ).format(limit=max_for_guild(self.cog.bot, self.guild.id)),
                 responded=True,
             )
+        except AnnouncementEmbedError:
+            log.info("Announcement embed refused", exc_info=True)
+            return await interaction.followup.send(
+                _(
+                    "I can't schedule this embed: it is empty or too long. Change "
+                    "its text, then try again."
+                ),
+                ephemeral=True,
+            )
         except ValueError:
             log.info("Announcement schedule refused", exc_info=True)
             return await interaction.followup.send(
@@ -521,6 +532,10 @@ class AnnouncePanel(AuthorView):
         await interaction.followup.send(message, ephemeral=True)
 
 
+def _finished_word(row):
+    return _("not sent") if row["last_error"] else _("already past")
+
+
 def _summary(row, archived=False):
     """One line per scheduled announcement for the manager panel."""
     embed = row["embed"]
@@ -536,6 +551,8 @@ def _summary(row, archived=False):
         when = discord.utils.format_dt(row["next_run_at"], "R")
     elif row["failures"] >= 3:
         when = _("stopped after repeated failures")
+    elif is_finished(row):
+        when = _finished_word(row)
     else:
         when = _("paused")
     return "`#{id}` <#{channel}> - {repeat}, {when}{title}".format(
@@ -574,7 +591,10 @@ class _ScheduledSelect(discord.ui.Select):
 
 def _summary_plain(row):
     repeat = _(dict(REPEAT_CHOICES).get(row["recurrence"], REPEAT_CHOICES[0][1]))
-    state = _("active") if row["enabled"] else _("paused")
+    if row["enabled"]:
+        state = _("active")
+    else:
+        state = _finished_word(row) if is_finished(row) else _("paused")
     return "{repeat} - {state}".format(repeat=repeat, state=state)[:100]
 
 
@@ -585,7 +605,10 @@ class ScheduledPanel(AuthorView):
         super().__init__(author_id, deny_message="This panel isn't for you.")
         self.cog = cog
         self.guild = guild
-        self.rows = list(rows)
+        # Finished ones last, newest first: they pile up and only 50 are listed.
+        live = [r for r in rows if not is_finished(r)]
+        self.live = len(live)
+        self.rows = live + [r for r in reversed(rows) if is_finished(r)]
         self.selected = selected
         if self.rows:
             for start in range(0, min(len(self.rows), 50), 25):
@@ -621,7 +644,7 @@ class ScheduledPanel(AuthorView):
             # Rows past the limit (newest first) are archived: see the store.
             limit = max_for_guild(self.cog.bot, self.guild.id)
             text = "\n".join(
-                _summary(r, archived=i >= limit) for i, r in enumerate(self.rows[:50])
+                _summary(r, archived=limit <= i < self.live) for i, r in enumerate(self.rows[:50])
             )
             embed.description = text if len(text) <= 4000 else text[:3997] + "..."
         return embed

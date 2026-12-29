@@ -6,6 +6,7 @@ import discord
 from discord.ext import commands
 
 from tools import channel_access, embed_creator, i18n, interactions, modchecks, role_audit, settings
+from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.paginator import Paginator, paginate_lines
@@ -535,6 +536,8 @@ class Twitch(commands.Cog):
         # The presence gate, memoised once per guild. See _probe_acts_in for
         # what the bool means and :meth:`on_presence_update` for why it exists.
         self._acts_in = {}
+        # (guild id, member id) alerted lately.
+        self._told = Cooldowns(30 * 60)
 
     # -- config storage (single JSONB blob per guild) -------------------
     async def get_config(self, guild_id):
@@ -781,7 +784,10 @@ class Twitch(commands.Cog):
         # Per-member override (0 == no override) else the guild channel.
         channel_id = row["channel_id"] or config.get("channel_id")
         channel = guild.get_channel(channel_id) if channel_id else None
-        if channel is not None:
+        # A cut connection or a restart of Discord ends and starts the same stream.
+        told = self._told.is_active((guild.id, member.id))
+        if channel is not None and not told:
+            self._told.touch((guild.id, member.id))
             try:
                 with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
                     content, embed = self._compose(config, member, activity)
@@ -793,6 +799,7 @@ class Twitch(commands.Cog):
                 if kwargs:
                     await channel.send(**kwargs)
             except Exception:
+                self._told.forget((guild.id, member.id))
                 log.exception("Twitch alert send failed")
 
         await self._assign_role(member, config)

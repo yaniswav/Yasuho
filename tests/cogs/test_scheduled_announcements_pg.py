@@ -18,7 +18,12 @@ from types import SimpleNamespace
 import discord
 import pytest
 
-from cogs.community.announcements_store import AnnouncementStore
+from cogs.community.announcements_store import (
+    AnnouncementArchived,
+    AnnouncementLimitReached,
+    AnnouncementStore,
+)
+from cogs.community.scheduled_announcements import ScheduledAnnouncements
 from cogs.system import dashboard_actions
 
 PG_DSN = os.environ.get("YASUHO_TEST_PG_DSN")
@@ -233,3 +238,60 @@ async def test_a_finished_action_keeps_the_text_only_when_refused(connections, k
     assert row["status"] == status
     assert json.loads(row["result"]) == {"ok": status == "done"}
     assert set(json.loads(row["payload"])) == kept
+
+
+async def test_a_finished_announcement_no_longer_takes_a_slot(connections):
+    """The free limit is 3: three past one-time announcements blocked the fourth."""
+    conn = connections[0]
+    await conn.execute(
+        "INSERT INTO scheduled_announcements "
+        "(guild_id, channel_id, author_id, content, timezone, local_time, recurrence, enabled) "
+        "SELECT 3, 9, 5, 'old', 'UTC', $1, 'none', false FROM generate_series(1, 3)",
+        NOW.replace(tzinfo=None),
+    )
+    later = datetime.datetime.now() + datetime.timedelta(days=30)
+    created = [
+        await store(conn).create(3, 9, 5, local_time=later, timezone="UTC", content="new")
+        for _ in range(3)
+    ]
+    assert not await store(conn)._is_archived(conn, created[-1])
+    with pytest.raises(AnnouncementLimitReached):
+        await store(conn).create(3, 9, 5, local_time=later, timezone="UTC", content="new")
+
+
+async def test_a_finished_announcement_needs_a_free_slot_to_live_again(connections):
+    conn = connections[0]
+    past = await conn.fetchval(
+        "INSERT INTO scheduled_announcements "
+        "(guild_id, channel_id, author_id, content, timezone, local_time, recurrence, enabled) "
+        "VALUES (3, 9, 5, 'old', 'UTC', $1, 'none', false) RETURNING id",
+        NOW.replace(tzinfo=None),
+    )
+    later = NOW.replace(tzinfo=None) + datetime.timedelta(days=30)
+    ids = [
+        (await store(conn).create(3, 9, 5, local_time=later, timezone="UTC", content="new"))["id"]
+        for _ in range(3)
+    ]
+    with pytest.raises(AnnouncementArchived):
+        await store(conn).update(3, past, local_time=later)
+    await store(conn).delete(3, ids[0])
+    assert (await store(conn).update(3, past, local_time=later, enabled=True))["enabled"]
+
+
+@pytest.mark.parametrize("code, extra", [
+    ("late", {"scheduled_at": NOW - datetime.timedelta(hours=2)}),
+    ("archived", {"scheduled_at": NOW, "archived": True}),
+])
+async def test_a_one_time_announcement_never_sent_says_so(connections, code, extra):
+    conn = connections[0]
+    row = await conn.fetchrow(
+        "INSERT INTO scheduled_announcements "
+        "(guild_id, channel_id, author_id, content, timezone, local_time, recurrence, enabled) "
+        "VALUES (3, 9, 5, 'old', 'UTC', $1, 'none', false) RETURNING *",
+        NOW.replace(tzinfo=None),
+    )
+    engine = ScheduledAnnouncements(
+        SimpleNamespace(db_pool=ConnectionPool(conn), get_cog=lambda name: None)
+    )
+    await engine.on_announcement_timer_complete({"announcement": dict(row), **extra})
+    assert await conn.fetchval("SELECT last_error FROM scheduled_announcements") == code

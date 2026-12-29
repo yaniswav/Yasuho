@@ -27,9 +27,12 @@ class ScheduledAnnouncements(commands.Cog):
             log.info("ANNOUNCE-SKIP-LATE id=%s guild=%s", row["id"], row["guild_id"])
             if row["recurrence"] == "none":
                 log.info("ANNOUNCE-DISABLED id=%s reason=late-one-shot", row["id"])
+                await self.store.record_result(row, "late")
             return
         if extra.get("archived"):
             log.info("ANNOUNCE-SKIP-ARCHIVED id=%s guild=%s", row["id"], row["guild_id"])
+            if row["recurrence"] == "none":  # its only occasion: say it was missed
+                await self.store.record_result(row, "archived")
             return
         try:
             guild = self.bot.get_guild(row["guild_id"])

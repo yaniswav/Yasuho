@@ -281,6 +281,8 @@ import discord
 from discord.ext import commands
 
 from cogs.config import milestones
+from cogs.config.reactionroles import stored_emojis
+from cogs.config.starboard import emoji_key
 from cogs.system.dashboard_anilist_actions import ACTOR_KINDS as _ANILIST_ACTOR_KINDS
 from cogs.system.dashboard_anilist_actions import EXECUTORS as _ANILIST_EXECUTORS
 from cogs.system.dashboard_announcement_actions import (
@@ -713,7 +715,7 @@ async def _exec_reaction_role_add(bot, guild_id, payload, actor):
     except Exception:
         return {"ok": False, "error": "cant_add_reaction"}
 
-    stored = emoji.replace("\uFE0F", "")
+    stored = (await stored_emojis(bot.db_pool, guild_id, message_id, emoji))[-1]
 
     # The upsert is scoped to the AUTHORITATIVE guild_id the same way the
     # remove executor's DELETE is: the primary key is (message_id, emoji) with
@@ -740,7 +742,7 @@ async def _exec_reaction_role_add(bot, guild_id, payload, actor):
     # restart (on_raw_reaction_add reads self.cache). No-op if the cog is absent.
     cog = bot.get_cog("ReactionRoles")
     if cog is not None:
-        cog.cache[(message_id, stored)] = role_id
+        cog.cache[(message_id, emoji_key(stored))] = role_id
 
     return {
         "ok": True,
@@ -766,15 +768,15 @@ async def _exec_reaction_role_remove(bot, guild_id, payload, actor):
     emoji = payload.get("emoji")
     if not isinstance(emoji, str):
         emoji = ""
-    stored = emoji.replace("\uFE0F", "")
     try:
         message_id = int(payload.get("message_id"))
     except (TypeError, ValueError):
         return {"ok": False, "error": "message_not_found"}
+    stored = await stored_emojis(bot.db_pool, guild_id, message_id, emoji)
 
     query = """
         DELETE FROM reaction_roles
-        WHERE message_id = $1 AND emoji = $2 AND guild_id = $3;
+        WHERE message_id = $1 AND emoji = ANY($2::text[]) AND guild_id = $3;
         """
     result = await bot.db_pool.execute(query, message_id, stored, guild_id)
 
@@ -785,7 +787,7 @@ async def _exec_reaction_role_remove(bot, guild_id, payload, actor):
     # survive, so the breakage would last until the next restart).
     cog = bot.get_cog("ReactionRoles")
     if cog is not None and result != "DELETE 0":
-        cog.cache.pop((message_id, stored), None)
+        cog.cache.pop((message_id, emoji_key(emoji)), None)
 
     # Best-effort: unreact if the message is still cached (no channel id to fetch
     # by). Never let a hiccup here fail the removal.
@@ -798,7 +800,7 @@ async def _exec_reaction_role_remove(bot, guild_id, payload, actor):
             and getattr(message.guild, "id", None) == guild_id
             and guild.me is not None
         ):
-            await message.remove_reaction(emoji or stored, guild.me)
+            await message.remove_reaction(emoji or stored[0], guild.me)
     except Exception:
         pass
 

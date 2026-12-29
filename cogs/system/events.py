@@ -256,6 +256,54 @@ class Events(commands.Cog):
                 )
             except discord.HTTPException:
                 log.exception("Failed to re-apply mute")
+                return
+            await self._log_remute(member)
+
+    async def _log_remute(self, member):
+        """Without this line, staff see a member who cannot talk and no reason."""
+        modlog = self.bot.get_cog("ModLog")
+        if modlog is None:
+            return
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, member.guild)):
+            embed = discord.Embed(
+                title=_("Muted again on return"),
+                description=_(
+                    "{member} left while muted and came back. Use `unmute` to end it."
+                ).format(member=f"{member.mention} ({member})"),
+                colour=discord.Colour.orange(),
+                timestamp=discord.utils.utcnow(),
+            )
+            embed.set_footer(text=_("ID: {id}").format(id=member.id))
+        await modlog.post_action(member.guild, embed)
+
+    @commands.Cog.listener()
+    async def on_member_update(self, before, after):
+        """The mute role taken off by hand ends the mute, like /unmute."""
+        role_id = self.bot.muteroles.get(after.guild.id)
+        if role_id and before.get_role(role_id) and not after.get_role(role_id):
+            await self._forget_mute(after.guild, after.id, role_id)
+
+    @commands.Cog.listener()
+    async def on_audit_log_entry_create(self, entry):
+        """The same for a member the bot has not cached: no member update then."""
+        if entry.action is not discord.AuditLogAction.member_role_update:
+            return
+        role_id = self.bot.muteroles.get(entry.guild.id)
+        removed = getattr(entry.changes.before, "roles", None) or ()
+        if role_id and entry.target and any(r.id == role_id for r in removed):
+            await self._forget_mute(entry.guild, entry.target.id, role_id)
+
+    async def _forget_mute(self, guild, user_id, role_id):
+        if guild.get_role(role_id) is None:
+            return  # the role itself was deleted: nobody unmuted this member
+        try:
+            await self.bot.db_pool.execute(
+                "DELETE FROM mutedmembers WHERE mguild_id = $1 AND member_id = $2;",
+                guild.id,
+                user_id,
+            )
+        except Exception:
+            log.exception("Failed to forget a mute lifted by hand")
 
     async def _give_autoroles(self, member):
         """Give a new member the server's auto-roles, up to its limit."""

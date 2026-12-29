@@ -414,10 +414,10 @@ class CustomEmbedPanel(AuthorView):
 class _CommandSelect(discord.ui.Select):
     """Pick a command to view/delete."""
 
-    def __init__(self, panel):
+    def __init__(self, panel, start=0):
         self._owner = panel
         options = []
-        for name in sorted(panel.commands)[:25]:
+        for name in sorted(panel.commands)[start : start + 25]:
             response = panel.commands[name]
             kind = _("embed") if response.get("type") == "embed" else _("text")
             options.append(
@@ -434,7 +434,7 @@ class _CommandSelect(discord.ui.Select):
             max_values=1,
             options=options or [discord.SelectOption(label=_("(none yet)"), value="_none")],
             disabled=not options,
-            row=0,
+            row=start // 25,
         )
 
     async def callback(self, interaction):
@@ -448,7 +448,7 @@ class _CommandSelect(discord.ui.Select):
 class _AddTextButton(discord.ui.Button):
     def __init__(self, panel):
         self._owner = panel
-        super().__init__(label=_("Add text"), style=discord.ButtonStyle.primary, row=1)
+        super().__init__(label=_("Add text"), style=discord.ButtonStyle.primary, row=2)
 
     async def callback(self, interaction):
         if await self._owner.cog.at_capacity(self._owner.guild.id):
@@ -464,7 +464,7 @@ class _AddTextButton(discord.ui.Button):
 class _AddEmbedButton(discord.ui.Button):
     def __init__(self, panel):
         self._owner = panel
-        super().__init__(label=_("Add embed"), style=discord.ButtonStyle.primary, row=1)
+        super().__init__(label=_("Add embed"), style=discord.ButtonStyle.primary, row=2)
 
     async def callback(self, interaction):
         if await self._owner.cog.at_capacity(self._owner.guild.id):
@@ -483,7 +483,7 @@ class _EditButton(discord.ui.Button):
         super().__init__(
             label=_("Edit selected"),
             style=discord.ButtonStyle.secondary,
-            row=2,
+            row=3,
             disabled=panel.selected is None,
         )
 
@@ -583,7 +583,7 @@ class _ButtonsButton(discord.ui.Button):
         super().__init__(
             label=_("Buttons"),
             style=discord.ButtonStyle.secondary,
-            row=2,
+            row=3,
             disabled=panel.selected is None,
         )
 
@@ -611,7 +611,7 @@ class _DeleteButton(discord.ui.Button):
         super().__init__(
             label=_("Delete selected"),
             style=discord.ButtonStyle.danger,
-            row=2,
+            row=3,
             disabled=panel.selected is None,
         )
 
@@ -635,7 +635,9 @@ class CustomCommandsPanel(AuthorView):
         self.guild = guild
         self.commands = commands_map
         self.selected = selected if selected in commands_map else None
-        self.add_item(_CommandSelect(self))
+        # A select holds 25 options and a server up to 50 commands.
+        for start in range(0, max(len(commands_map), 1), 25)[:2]:
+            self.add_item(_CommandSelect(self, start))
         self.add_item(_AddTextButton(self))
         self.add_item(_AddEmbedButton(self))
         self.add_item(_EditButton(self))
@@ -660,6 +662,8 @@ class CustomCommandsPanel(AuthorView):
                 )
                 for name, resp in sorted(self.commands.items())[:20]
             ]
+            if len(self.commands) > 20:
+                lines.append(_("...and {count} more").format(count=len(self.commands) - 20))
             embed.add_field(
                 name=_("{count} command(s)").format(count=len(self.commands)),
                 value="\n".join(lines),

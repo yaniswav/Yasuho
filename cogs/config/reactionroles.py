@@ -5,6 +5,7 @@ from discord.ext import commands
 
 from .message_ref import parse_message_ref
 from .rolemenus import valid_emoji
+from .starboard import emoji_key
 from tools import modchecks
 from tools.formats import random_colour
 from tools.i18n import N_, _
@@ -158,6 +159,18 @@ class AddReactionRoleView(AuthorView):
             await notify_failure(interaction)
 
 
+async def stored_emojis(pool, guild_id, message_id, emoji):
+    """How the table spells ``emoji`` on this message: the name of a custom one
+    may have changed since, its id has not. As typed when it is not there."""
+    rows = await pool.fetch(
+        "SELECT emoji FROM reaction_roles WHERE message_id = $1 AND guild_id = $2;",
+        message_id,
+        guild_id,
+    )
+    found = [r["emoji"] for r in rows if emoji_key(r["emoji"]) == emoji_key(emoji)]
+    return found or [emoji.replace("\uFE0F", "")]
+
+
 class ReactionRoles(commands.Cog):
     """Assign roles to members when they react to a message."""
 
@@ -169,7 +182,8 @@ class ReactionRoles(commands.Cog):
         query = "SELECT message_id, emoji, role_id FROM reaction_roles;"
         rows = await self.bot.db_pool.fetch(query)
         self.cache = {
-            (row["message_id"], row["emoji"]): row["role_id"] for row in rows
+            (row["message_id"], emoji_key(row["emoji"])): row["role_id"]
+            for row in rows
         }
 
     @commands.hybrid_group(aliases=["rr"])
@@ -232,7 +246,7 @@ class ReactionRoles(commands.Cog):
             log.info("Could not pre-add a reaction role's emoji: %r", exc)
             reacted = False
 
-        stored_emoji = emoji.replace("\uFE0F", "")
+        stored_emoji = (await stored_emojis(self.bot.db_pool, guild.id, mid, emoji))[-1]
 
         query = """
             INSERT INTO reaction_roles
@@ -251,7 +265,7 @@ class ReactionRoles(commands.Cog):
         if written is None:
             return None
 
-        self.cache[(mid, stored_emoji)] = role.id
+        self.cache[(mid, emoji_key(emoji))] = role.id
 
         embed = discord.Embed(
             title=_("Reaction role added"),
@@ -363,22 +377,22 @@ class ReactionRoles(commands.Cog):
             await ctx.send(_("That doesn't look like a valid message ID."))
             return
 
-        stored_emoji = emoji.replace("\uFE0F", "")
+        stored = await stored_emojis(self.bot.db_pool, ctx.guild.id, mid, emoji)
 
         # Scope the delete to this guild so a mod cannot wipe another guild's
         # mapping by guessing a message id; only drop the cache if we removed a row.
         query = """
             DELETE FROM reaction_roles
-            WHERE message_id = $1 AND emoji = $2 AND guild_id = $3;
+            WHERE message_id = $1 AND emoji = ANY($2::text[]) AND guild_id = $3;
             """
 
         result = await self.bot.db_pool.execute(
-            query, mid, stored_emoji, ctx.guild.id
+            query, mid, stored, ctx.guild.id
         )
         if result == "DELETE 0":
             await ctx.send(_("No reaction role with that emoji on that message."))
             return
-        self.cache.pop((mid, stored_emoji), None)
+        self.cache.pop((mid, emoji_key(emoji)), None)
 
         embed = discord.Embed(
             title=_("Reaction role removed"),
@@ -425,7 +439,7 @@ class ReactionRoles(commands.Cog):
         if payload.guild_id is None or payload.member is None or payload.member.bot:
             return
 
-        key = (payload.message_id, str(payload.emoji).replace("\uFE0F", ""))
+        key = (payload.message_id, emoji_key(payload.emoji))
         rid = self.cache.get(key)
 
         if not rid:
@@ -479,7 +493,7 @@ class ReactionRoles(commands.Cog):
         if payload.guild_id is None:
             return
 
-        key = (payload.message_id, str(payload.emoji).replace("\uFE0F", ""))
+        key = (payload.message_id, emoji_key(payload.emoji))
         rid = self.cache.get(key)
 
         if not rid:
