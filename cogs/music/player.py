@@ -202,6 +202,8 @@ class Player(sonolink.Player):
         # Active audio-effect preset key (None = no effect). Set by the effects
         # seam, read by the controller and the snapshot; restored on cold restart.
         self.effect_preset: typing.Optional[str] = None
+        # Picture addresses Discord refused: the panel goes without them.
+        self.refused_covers: typing.Set[str] = set()
         # The server's saved default effect is applied ONCE per player (first
         # track start); a cold restore sets this so the row's own effect wins.
         self.default_effect_done = False

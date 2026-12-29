@@ -324,6 +324,24 @@ class AddSongModal(LocaleModal):
             )
 
 
+def _cover_url(player: "Player", track: typing.Any) -> typing.Optional[str]:
+    """The picture shown beside ``track``, or None.
+
+    Discord fetches it, never this bot. A file anybody hosts (source ``http``)
+    gets none: no site moderates its picture.
+    """
+    url = getattr(track, "artwork", None)
+    if (
+        not isinstance(url, str)
+        or not url.startswith("https://")
+        or len(url) > 2048
+        or url in getattr(player, "refused_covers", ())
+        or getattr(track, "source_name", None) in ("http", "local")
+    ):
+        return None
+    return url
+
+
 class _ControllerButton(discord.ui.Button):
     """A controller button whose callback delegates to a bound handler.
 
@@ -405,6 +423,8 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         # fresh random colour on every build would make the panel blink every 60s.
         self._accent_id: typing.Optional[str] = None
         self._accent_colour: typing.Optional[int] = None
+        # Address of the picture on screen, None without one.
+        self.cover: typing.Optional[str] = None
         # When this view was created; _send_controller only keeps a very recent
         # controller on a same-track re-fire (a reconnect re-fire arrives within
         # seconds), so a later same-track start (loop mode) still re-posts.
@@ -456,6 +476,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         change key (:attr:`_progress_key`), so it needs nothing from this one.
         """
         self.clear_items()
+        self.cover = None
 
         # player.current wins once sonolink has set it; self._track only covers
         # the brief window during a cold restore / track change where the
@@ -498,15 +519,22 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         title = safetext.link_label(track.title, limit=256)
         target = safetext.link_target(track.uri)
         header = f"## [{title}]({target})" if target else f"## {title}"
-        container.add_item(discord.ui.TextDisplay(_("### 🎵 Now Playing")))
-        container.add_item(discord.ui.TextDisplay(header))
-        container.add_item(
+        texts = [
+            discord.ui.TextDisplay(_("### 🎵 Now Playing")),
+            discord.ui.TextDisplay(header),
             discord.ui.TextDisplay(
                 _("by **{author}**").format(
                     author=safetext.public_echo(track.author, limit=120)
                 )
-            )
-        )
+            ),
+        ]
+        self.cover = _cover_url(self.player, track)
+        if self.cover is not None:
+            texts = [
+                discord.ui.Section(*texts, accessory=discord.ui.Thumbnail(self.cover))
+            ]
+        for item in texts:
+            container.add_item(item)
         # Recommendation notice: only when THIS track came from autoplay, so a
         # user-queued track never claims to be a pick. sonolink stamps the flag on
         # every autoplay-sourced track (see is_autoplay_track).
@@ -833,6 +861,36 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             interaction, _("Something went wrong handling that action.")
         )
 
+    def drop_cover(
+        self, exc: discord.HTTPException, cover: typing.Optional[str]
+    ) -> bool:
+        """Redraw without ``cover``, which Discord may have refused; False without one.
+
+        The picture is the only part a third party writes as is: better a panel
+        without it than no panel.
+        """
+        if exc.status not in (400, 403) or cover is None:
+            return False
+        log.warning("Panel refused with its cover: %s", exc)
+        if not hasattr(self.player, "refused_covers"):  # made before a ?reload
+            self.player.refused_covers = set()
+        self.player.refused_covers.add(cover)
+        self._build(keep_rendered_id=True)
+        return True
+
+    async def _edit_message(self) -> None:
+        """Send the current layout, a second time without the cover if refused."""
+        cover = self.cover  # another render may change it during the edit
+        for _attempt in range(2):
+            try:
+                await self.message.edit(
+                    view=self, allowed_mentions=discord.AllowedMentions.none()
+                )
+                return
+            except discord.HTTPException as exc:
+                if _attempt or not self.drop_cover(exc, cover):
+                    raise
+
     async def _rerender(self, *, keep_rendered_id: bool = False) -> None:
         """Re-render the now-playing layout in place so it reflects new state.
 
@@ -845,9 +903,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             return
         self._build(keep_rendered_id=keep_rendered_id)
         try:
-            await self.message.edit(
-                view=self, allowed_mentions=discord.AllowedMentions.none()
-            )
+            await self._edit_message()
         except discord.HTTPException:
             log.exception("Failed to refresh the controller view")
 
@@ -898,9 +954,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         await self._repin_to_guild_locale()
         self._build()
         try:
-            await self.message.edit(
-                view=self, allowed_mentions=discord.AllowedMentions.none()
-            )
+            await self._edit_message()
         except discord.HTTPException:
             log.exception("Failed to re-render the controller for a new track")
             return False

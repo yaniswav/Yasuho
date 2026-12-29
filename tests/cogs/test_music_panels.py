@@ -7,6 +7,7 @@ opened for; a restart brings back what was saved. Each test pins one of those mo
 import types
 from datetime import datetime, timedelta, timezone
 
+import discord
 import pytest
 import sonolink
 
@@ -462,3 +463,155 @@ async def test_a_finished_session_is_not_brought_back(monkeypatch, always_on):
 
     assert bool(player.play_calls) is always_on
     assert cog.cleared == ([] if always_on else [99])
+
+
+# --- the cover beside the song ---------------------------------------------------
+
+COVER = "https://i.ytimg.com/vi/x/maxresdefault.jpg"
+
+
+def _covered(name, url=COVER, source="youtube"):
+    track = _track(name)
+    track._data.info.artwork_url = url
+    track._data.info.source_name = source
+    return track
+
+
+def _covers(view):
+    return [
+        item.media.url for item in view.walk_children()
+        if isinstance(item, discord.ui.Thumbnail)
+    ]
+
+
+async def test_the_panel_shows_the_cover_and_the_same_texts(room):
+    _guild, player = room
+    without = _texts(_panel(player))
+    player.queue._current_track = _covered("Now")
+    panel = _panel(player)
+    assert _covers(panel) == [COVER]
+    assert _texts(panel) == without
+    assert panel.to_components()  # what Discord receives
+
+
+@pytest.mark.parametrize("url, source", [
+    (None, "youtube"),
+    ("", "youtube"),
+    ("http://example.com/a.jpg", "youtube"),
+    ("attachment://a.jpg", "youtube"),
+    ("https://example.com/" + "a" * 2029, "youtube"),  # one letter too long
+    ("https://example.com/a.jpg", "http"),  # a file anybody hosts
+    ("https://example.com/a.jpg", "local"),
+])
+async def test_a_picture_that_cannot_or_must_not_be_shown_is_left_out(room, url, source):
+    _guild, player = room
+    player.queue._current_track = _covered("Now", url, source)
+    assert _covers(_panel(player)) == []
+
+
+def _refusal(status):
+    return discord.HTTPException(types.SimpleNamespace(status=status, reason=""), "")
+
+
+@pytest.fixture
+def channel(room, monkeypatch):
+    """A cog and a home channel that refuses what ``refuses(covers)`` names."""
+    guild, player = room
+    cog = _live_cog()
+    cog.bot = types.SimpleNamespace(db_pool=None, get_guild=lambda _gid: None)
+    seen = types.SimpleNamespace(cog=cog, posts=[], edits=[], refuses=lambda _c: None)
+
+    def check(view, into):
+        into.append(_covers(view))
+        status = seen.refuses(into[-1])
+        if status:
+            raise _refusal(status)
+
+    class Message:
+        id = 5
+
+        async def edit(self, *, view, allowed_mentions):
+            check(view, seen.edits)
+
+        async def delete(self):
+            seen.posts.append("deleted")
+
+    async def send(*, view, allowed_mentions):
+        check(view, seen.posts)
+        return Message()
+
+    async def save(*_args):
+        return None
+
+    monkeypatch.setattr(music.music_state, "save_controller_message_id", save)
+    monkeypatch.setattr(music.playerinfo, "guild_id_of", lambda _player: guild.id)
+    player.home, player.controller = types.SimpleNamespace(send=send), None
+    player.queue._current_track = _covered("Now")
+    return seen
+
+
+@pytest.mark.parametrize("status, tries", [(400, 2), (403, 2), (500, 1)])
+async def test_a_refused_cover_does_not_cost_the_panel(room, channel, status, tries):
+    _guild, player = room
+    channel.refuses = lambda covers: status if covers else None
+
+    await channel.cog._send_controller(player)
+
+    assert channel.posts == [[COVER], []][:tries]
+    assert (player.controller is not None) is (tries == 2)
+    if tries == 2:
+        assert _covers(_panel(player)) == []  # the next redraw leaves it out too
+        player.queue._current_track = _covered("Next", COVER + "?2")
+        assert _covers(_panel(player)) == [COVER + "?2"]
+
+
+@pytest.mark.parametrize("cover, tries", [(COVER, 2), (None, 1)])
+async def test_a_panel_refused_for_another_reason_is_not_sent_again_and_again(
+    room, channel, cover, tries
+):
+    _guild, player = room
+    player.queue._current_track = _covered("Now", cover)
+    channel.refuses = lambda _covers: 400
+
+    await channel.cog._send_controller(player)
+
+    assert len(channel.posts) == tries and player.controller is None
+
+
+async def test_a_new_song_with_a_refused_cover_keeps_the_same_message(room, channel):
+    _guild, player = room
+    await channel.cog._send_controller(player)
+    bad = COVER + "?bad"
+    channel.refuses = lambda covers: 400 if covers == [bad] else None
+    song = player.queue._current_track = _covered("Next", bad)
+
+    await channel.cog._send_controller(player, track=song, dedupe=True)
+
+    assert channel.posts == [[COVER]] and channel.edits == [[bad], []]
+    assert "Next" in str(_texts(player.controller))
+
+
+async def test_a_click_just_before_the_new_song_does_not_freeze_the_panel(room, channel):
+    _guild, player = room
+    await channel.cog._send_controller(player)
+    bad = COVER + "?bad"
+    channel.refuses = lambda covers: 400 if covers == [bad] else None
+    song = player.queue._current_track = _covered("Next", bad)
+
+    await player.controller._rerender()
+    await channel.cog._send_controller(player, track=song, dedupe=True)
+
+    assert channel.edits == [[bad], []] and channel.posts == [[COVER]]
+
+
+async def test_the_fullest_panel_stays_under_the_limit_of_discord(room, monkeypatch):
+    _guild, player = room
+    song = player.queue._current_track = _covered("Now")
+    song._autoplay, song._extras.requester = True, 7
+    for number in range(8):
+        player.queue.put(_track(f"song {number}"))
+    player.radio_genre = next(iter(views.vibes.GENRES_BY_KEY))
+    panel = _panel(player)
+    assert _covers(panel) == [COVER]
+    assert panel.total_children_count == 33  # Discord stops at 40
+    assert panel.to_components()

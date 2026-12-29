@@ -1861,10 +1861,19 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             )
             with i18n.locale(locale_code):
                 view = MusicController(self, player, track=track)
-            try:
-                message = await player.home.send(
+
+            async def post():
+                return await player.home.send(
                     view=view, allowed_mentions=discord.AllowedMentions.none()
                 )
+
+            try:
+                try:
+                    message = await post()
+                except discord.HTTPException as exc:
+                    if not view.drop_cover(exc, view.cover):
+                        raise
+                    message = await post()
             except discord.HTTPException:
                 log.exception("Failed to send the now-playing controller")
                 return
