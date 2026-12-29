@@ -499,6 +499,10 @@ NOT_MIRRORED = {
         "message_id -> [asyncio.Lock, waiters], popped when the last waiter "
         "leaves. Not guild-keyed and not state."
     ),
+    ("Starboard", "_deleted_channels"): (
+        "guild_id -> channels just deleted, popped by the task that takes their "
+        "posts down. Not configuration."
+    ),
     ("Starboard", "_extra"): (
         "guild_id -> {emoji key: Board} of the Yasuho+ extra boards. The table "
         "starboard_boards is written by the bot alone; the dashboard only writes "

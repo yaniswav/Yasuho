@@ -1363,6 +1363,9 @@ class _FakeEntitlementTable:
         raise AssertionError(f"unexpected query: {query}")
 
     async def fetchrow(self, query, *args):
+        if "RETURNING deleted, ends_at" in query:
+            await self.execute(query, *args)
+            return {k: self.rows[args[0]][k] for k in ("deleted", "ends_at")}
         self.calls.append(("fetchrow", query, args))
         assert "SELECT deleted, ends_at FROM premium_entitlements" in query
         row = self.rows.get(args[0])

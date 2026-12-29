@@ -783,6 +783,8 @@ async def test_reconcile_once_complete_pass_reloads_the_cache(fake_pool, monkeyp
             return "INSERT 0 1"
 
         async def fetchrow(self, query, *args):
+            if "RETURNING" in query:
+                await self.execute(query, *args)
             return self.rows.get(args[0])
 
         async def fetch(self, query, *args):
@@ -820,7 +822,7 @@ async def test_reconcile_once_aborted_pass_never_reloads_the_cache(monkeypatch):
             return "INSERT 0 1"
 
         async def fetchrow(self, query, *args):
-            return None
+            return {"deleted": False, "ends_at": None} if "RETURNING" in query else None
 
         async def fetch(self, query, *args, **kwargs):
             self.calls.append(("fetch", query, args))
@@ -1148,6 +1150,8 @@ class _ReconcileTable:
         return "INSERT 0 1"
 
     async def fetchrow(self, query, *args):
+        if "RETURNING" in query:
+            await self.execute(query, *args)
         return self.rows.get(args[0])
 
     async def fetch(self, query, *args):

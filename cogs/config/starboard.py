@@ -150,6 +150,24 @@ def _post_channel(star_ch, row):
     return star_ch.guild.get_channel(channel_id)
 
 
+# Messages read back on a board when a channel is deleted: 50 requests at most.
+BOARD_READ_LIMIT = 5000
+# Seconds to gather deletions: a channel's threads, or several channels, go together.
+CHANNEL_DELETE_WAIT = 5
+# Archived threads looked up when a channel is deleted: one request each.
+THREAD_CHECK_LIMIT = 50
+_JUMP_LINK = re.compile(r"/channels/\d+/(\d+)/\d+")
+
+
+def _source_channel_id(post):
+    """The channel a star post links to, or None. Nothing else records it."""
+    for embed in post.embeds:
+        for field in embed.fields:
+            if link := _JUMP_LINK.search(field.value or ""):
+                return int(link[1])
+    return None
+
+
 def _may_republish(src, star_ch):
     """Whether ``src``'s content may be posted into ``star_ch``. See the rule above."""
 
@@ -304,6 +322,8 @@ class Starboard(commands.Cog):
         # guild_id -> {emoji: Board} for the Yasuho+ extra boards. Loaded whole in
         # cog_load, so a miss means "no extra board" and never costs a query.
         self._extra = {}
+        # guild_id -> {channel or thread just deleted: whether it had threads}
+        self._deleted_channels = {}
         # message_id -> [lock, waiter_count]; serializes concurrent star
         # reactions on the same message and is pruned once nobody holds it, so
         # it cannot grow without bound.
@@ -1028,6 +1048,99 @@ class Starboard(commands.Cog):
                 guild.get_channel(row["channel_id"] or board_id),
                 row["message_id"], row["star_message_id"], row["slot"],
             )
+
+    async def _forget_channel(self, guild, channel_id, *, had_threads=False):
+        """Take down the posts of messages whose channel or thread was deleted.
+
+        One task per server: what is deleted meanwhile waits for its next round.
+        """
+        waiting = self._deleted_channels.get(guild.id)
+        if waiting is not None:
+            waiting[channel_id] = had_threads
+            return
+        self._deleted_channels[guild.id] = waiting = {channel_id: had_threads}
+        try:
+            while waiting:
+                await asyncio.sleep(CHANNEL_DELETE_WAIT)
+                deleted = dict(waiting)
+                waiting.clear()
+                try:
+                    await self._forget_channels(guild, deleted)
+                except Exception:
+                    log.exception("Starboard clean-up failed in guild %s", guild.id)
+        finally:
+            del self._deleted_channels[guild.id]
+
+    async def _forget_channels(self, guild, deleted):
+        cfg = await self.get_config(guild.id)
+        if not cfg:
+            return
+        rows = await self.bot.db_pool.fetch(
+            "SELECT message_id, star_message_id, channel_id FROM starboard_entries "
+            "WHERE guild_id = $1 AND star_message_id IS NOT NULL "
+            "AND message_id >= $2;",  # a message is younger than its channel
+            guild.id,
+            min(deleted),
+        )
+        boards = {}
+        for row in rows:
+            posts = boards.setdefault(row["channel_id"] or cfg[0], {})
+            posts[row["star_message_id"]] = row["message_id"]
+        sources = {}  # channel or thread -> its starred messages
+        for board_id, posts in boards.items():
+            board = guild.get_channel(board_id)
+            if (
+                board is None
+                or not board.permissions_for(guild.me).read_message_history
+            ):
+                continue
+            try:
+                async for post in board.history(
+                    limit=BOARD_READ_LIMIT,
+                    after=discord.Object(min(posts) - 1),
+                    before=discord.Object(max(posts) + 1),
+                ):
+                    if post.id in posts and (source := _source_channel_id(post)):
+                        sources.setdefault(source, set()).add(posts[post.id])
+            except Exception:  # the network too: the other boards still count
+                log.warning("Starboard %s could not be read back", board_id, exc_info=True)
+        gone = set(deleted) & set(sources)
+        if any(deleted.values()):
+            gone |= await self._lost_threads(guild, set(sources) - gone, min(deleted))
+        if gone:
+            await self._forget_messages(
+                guild.id, set().union(*(sources[source] for source in gone))
+            )
+
+    async def _lost_threads(self, guild, channel_ids, oldest):
+        """Those that Discord no longer knows. It announces only the open threads of a
+        deleted channel: an archived one has to be asked for."""
+        unknown = [
+            cid for cid in sorted(channel_ids)
+            if cid > oldest and guild.get_channel_or_thread(cid) is None
+        ]
+        lost = set()
+        for channel_id in unknown[:THREAD_CHECK_LIMIT]:
+            try:
+                await guild.fetch_channel(channel_id)
+            except discord.NotFound:
+                lost.add(channel_id)
+            except Exception:  # it may still be there: keep its posts
+                log.debug("Thread %s could not be looked up", channel_id, exc_info=True)
+        return lost
+
+    @commands.Cog.listener()
+    async def on_guild_channel_delete(self, channel):
+        if not isinstance(channel, discord.CategoryChannel):
+            await self._forget_channel(
+                channel.guild, channel.id, had_threads=hasattr(channel, "threads")
+            )
+
+    @commands.Cog.listener()
+    async def on_raw_thread_delete(self, payload):
+        guild = self.bot.get_guild(payload.guild_id)
+        if guild is not None:
+            await self._forget_channel(guild, payload.thread_id)
 
     @commands.Cog.listener()
     async def on_raw_message_delete(self, payload):

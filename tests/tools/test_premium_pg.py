@@ -177,6 +177,35 @@ async def test_an_end_announced_by_an_event_during_the_pass_is_not_found_again(p
         assert (await premium.load_entitlement_state(pool, 9))["ends_at"] == end
 
 
+async def test_a_subscription_taken_up_again_during_the_pass_is_not_an_end(pool):
+    """The page still had the end date the member has just cancelled."""
+    await premium.upsert_entitlement(pool, _remote(None))
+
+    async def listing():
+        await premium.upsert_entitlement_event(pool, _remote(None))
+        yield _remote(discord.utils.utcnow() + DAY)
+
+    assert await _ended(pool, listing()) == []
+    assert (await premium.load_entitlement_state(pool, 9))["ends_at"] is None
+
+
+async def test_a_refund_between_the_read_and_the_write_is_told_once(pool, monkeypatch):
+    await premium.upsert_entitlement(pool, _remote(None))
+    load = premium.load_entitlement_state
+
+    async def read_then_refund(*args):
+        state = await load(*args)
+        await premium.upsert_entitlement_event(pool, _remote(None), force_deleted=True)
+        return state
+
+    async def listing():
+        yield _remote(None)
+
+    monkeypatch.setattr(premium, "load_entitlement_state", read_then_refund)
+    assert await _ended(pool, listing()) == []  # on_entitlement_delete tells it
+    assert (await load(pool, 9))["deleted"] is True
+
+
 async def test_a_purchase_gone_from_the_listing_keeps_its_start_date(pool):
     """A missing start date labels it a test purchase in the owner's message."""
     bought = _remote(None)

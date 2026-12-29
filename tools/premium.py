@@ -743,6 +743,7 @@ ON CONFLICT (entitlement_id) DO UPDATE SET
         WHEN premium_entitlements.deleted THEN premium_entitlements.ended_at
         ELSE now()
     END
+RETURNING deleted, ends_at, old.last_synced_at > $11 AS event_is_newer
 """
 
 
@@ -808,7 +809,8 @@ async def upsert_entitlement(pool, entitlement, *, not_before=None):
     if not_before is None:
         await pool.execute(_UPSERT_ENTITLEMENT, *args)
     else:
-        await pool.execute(_UPSERT_ENTITLEMENT_GUARDED, *args, not_before)
+        # What is stored now: a newer event may have kept its own values.
+        row.update(await pool.fetchrow(_UPSERT_ENTITLEMENT_GUARDED, *args, not_before))
     return row
 
 
@@ -1145,6 +1147,8 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
             row = await upsert_entitlement(pool, entitlement, not_before=started_at)
             seen_ids.add(row["entitlement_id"])
             upserted += 1
+            if row.pop("event_is_newer", None):
+                continue  # the event's own handler tells the owner
             transition = transition_of(previous, row, now=started_at)
             if transition == "ended":
                 ended_rows.append(row)
