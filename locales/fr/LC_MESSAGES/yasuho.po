@@ -70,7 +70,7 @@ msgstr ""
 "Autorise le bot ici :\n"
 "{authorize_url}\n"
 "\n"
-"Autorise, copie le code qu'AniList t'affiche, puis appuie sur **Enter code** ci-dessous (ou lance `/anilist code <code>`)."
+"Autorise, copie le code qu'AniList t'affiche, puis appuie sur **Entrer le code** ci-dessous (ou lance `/anilist code <code>`)."
 
 #: cogs/anilist/account.py:259
 msgid "No AniList user found."
@@ -547,14 +547,14 @@ msgstr "Lie d'abord ton compte AniList avec `/anilist login`, puis relance cette
 
 #: cogs/anilist/chapters.py:856
 msgid "-# Heads up: I could not see any titles on your Reading list. Make sure your AniList manga list is set to public."
-msgstr "-# Attention : je n'ai trouvé aucun titre dans ta liste Reading. Vérifie que ta liste manga AniList est bien publique."
+msgstr "-# Attention : je n'ai trouvé aucun titre dans ta liste En cours de lecture. Vérifie que ta liste manga AniList est bien publique."
 
 #: cogs/anilist/chapters.py:862
 msgid ""
 "Chapter alerts are now **on**. I will DM you when a new chapter of a title on your **Reading** manga list drops, with a one-click Read button.\n"
 "-# Your AniList manga list must be public for this to work."
 msgstr ""
-"Les alertes de chapitres sont maintenant **activées**. Je t'enverrai un MP dès qu'un nouveau chapitre d'un titre de ta liste manga **Reading** sort, avec un bouton Lire en un clic.\n"
+"Les alertes de chapitres sont maintenant **activées**. Je t'enverrai un MP dès qu'un nouveau chapitre d'un titre de ta liste manga **En cours de lecture** sort, avec un bouton Lire en un clic.\n"
 "-# Ta liste manga AniList doit être publique pour que ça fonctionne."
 
 #: cogs/anilist/collection.py:59 cogs/anilist/collection.py:370
@@ -5414,7 +5414,7 @@ msgstr "Créateur de rôles à boutons"
 
 #: cogs/config/buttonroles.py:518
 msgid "Design the panel below. Edit the embed, add role buttons, then **Post panel** to a channel or **Attach to message** to drop the buttons onto a message I already sent. Every change is kept until you post."
-msgstr "Conçois le panneau ci-dessous. Modifie l'embed, ajoute des boutons de rôle, puis utilise **Post panel** dans un salon ou **Attach to message** pour placer les boutons sur un message que j'ai déjà envoyé. Chaque modification est conservée jusqu'à la publication."
+msgstr "Conçois le panneau ci-dessous. Modifie l'embed, ajoute des boutons de rôle, puis utilise **Publier le panneau** dans un salon ou **Ajouter à un message** pour placer les boutons sur un message que j'ai déjà envoyé. Chaque modification est conservée jusqu'à la publication."
 
 #: cogs/config/buttonroles.py:538
 msgid "*No buttons yet. Pick a role below to add one.*"
@@ -5507,7 +5507,7 @@ msgstr "Une erreur est survenue lors de la récupération de ce message."
 
 #: cogs/config/buttonroles.py:770
 msgid "I can only add role buttons to a message I posted myself - Discord won't let a bot edit buttons onto someone else's message. Use **Post panel** to publish a fresh panel instead (I'll happily recreate the same embed and buttons there)."
-msgstr "Je ne peux ajouter des boutons de rôle qu'à un message que j'ai moi-même publié - Discord n'autorise pas un bot à ajouter des boutons au message de quelqu'un d'autre. Utilise plutôt **Post panel** pour publier un nouveau panneau (je recréerai volontiers le même embed et les mêmes boutons)."
+msgstr "Je ne peux ajouter des boutons de rôle qu'à un message que j'ai moi-même publié - Discord n'autorise pas un bot à ajouter des boutons au message de quelqu'un d'autre. Utilise plutôt **Publier le panneau** pour publier un nouveau panneau (je recréerai volontiers le même embed et les mêmes boutons)."
 
 #: cogs/config/buttonroles.py:790
 msgid "I'm not allowed to edit that message."
@@ -5859,7 +5859,7 @@ msgstr "Commande embed : {name}"
 #: cogs/config/customcommands.py:359
 #, python-brace-format
 msgid "Design the embed this command will reply with, then **Save**. Placeholders: {placeholders}"
-msgstr "Conçois l'embed avec lequel cette commande répondra, puis **Enregistrer**. Variables : {placeholders}"
+msgstr "Conçois l'embed avec lequel cette commande répondra, puis appuie sur **Enregistrer la commande**. Variables : {placeholders}"
 
 #: cogs/config/customcommands.py:365
 msgid "Preview summary"

@@ -70,7 +70,7 @@ msgstr ""
 "Εξουσιοδότησε το bot εδώ:\n"
 "{authorize_url}\n"
 "\n"
-"Εξουσιοδότησε, αντίγραψε τον κωδικό που σου δείχνει το AniList, και μετά πάτησε **Enter code** παρακάτω (ή τρέξε `/anilist code <code>`)."
+"Εξουσιοδότησε, αντίγραψε τον κωδικό που σου δείχνει το AniList, και μετά πάτησε **Εισαγωγή κωδικού** παρακάτω (ή τρέξε `/anilist code <code>`)."
 
 #: cogs/anilist/account.py:259
 msgid "No AniList user found."
@@ -547,14 +547,14 @@ msgstr "Σύνδεσε πρώτα τον λογαριασμό σου στο AniL
 
 #: cogs/anilist/chapters.py:856
 msgid "-# Heads up: I could not see any titles on your Reading list. Make sure your AniList manga list is set to public."
-msgstr "-# Προσοχή: δεν είδα κανέναν τίτλο στη λίστα Reading σου. Βεβαιώσου ότι η λίστα manga σου στο AniList είναι δημόσια."
+msgstr "-# Προσοχή: δεν είδα κανέναν τίτλο στη λίστα Ανάγνωσή σου. Βεβαιώσου ότι η λίστα manga σου στο AniList είναι δημόσια."
 
 #: cogs/anilist/chapters.py:862
 msgid ""
 "Chapter alerts are now **on**. I will DM you when a new chapter of a title on your **Reading** manga list drops, with a one-click Read button.\n"
 "-# Your AniList manga list must be public for this to work."
 msgstr ""
-"Οι ειδοποιήσεις κεφαλαίων είναι τώρα **ενεργές**. Θα σου στέλνω μήνυμα όταν βγαίνει νέο κεφάλαιο ενός τίτλου από τη λίστα manga **Reading** σου, με ένα κουμπί Ανάγνωση με ένα κλικ.\n"
+"Οι ειδοποιήσεις κεφαλαίων είναι τώρα **ενεργές**. Θα σου στέλνω μήνυμα όταν βγαίνει νέο κεφάλαιο ενός τίτλου από τη λίστα manga **Ανάγνωση** σου, με ένα κουμπί Ανάγνωση με ένα κλικ.\n"
 "-# Η λίστα manga σου στο AniList πρέπει να είναι δημόσια για να λειτουργήσει αυτό."
 
 #: cogs/anilist/collection.py:59 cogs/anilist/collection.py:370
@@ -5414,7 +5414,7 @@ msgstr "Δημιουργός ρόλων κουμπιών"
 
 #: cogs/config/buttonroles.py:518
 msgid "Design the panel below. Edit the embed, add role buttons, then **Post panel** to a channel or **Attach to message** to drop the buttons onto a message I already sent. Every change is kept until you post."
-msgstr "Σχεδίασε το πάνελ παρακάτω. Επεξεργάσου το embed, πρόσθεσε κουμπιά ρόλων και μετά κάνε **Post panel** σε ένα κανάλι ή **Attach to message** για να προσθέσεις τα κουμπιά σε ένα μήνυμα που έχω ήδη στείλει. Κάθε αλλαγή διατηρείται μέχρι να δημοσιεύσεις."
+msgstr "Σχεδίασε το πάνελ παρακάτω. Επεξεργάσου το embed, πρόσθεσε κουμπιά ρόλων και μετά κάνε **Δημοσίευση πίνακα** σε ένα κανάλι ή **Προσθήκη σε μήνυμα** για να προσθέσεις τα κουμπιά σε ένα μήνυμα που έχω ήδη στείλει. Κάθε αλλαγή διατηρείται μέχρι να δημοσιεύσεις."
 
 #: cogs/config/buttonroles.py:538
 msgid "*No buttons yet. Pick a role below to add one.*"
@@ -5507,7 +5507,7 @@ msgstr "Κάτι πήγε στραβά κατά την ανάκτηση αυτο
 
 #: cogs/config/buttonroles.py:770
 msgid "I can only add role buttons to a message I posted myself - Discord won't let a bot edit buttons onto someone else's message. Use **Post panel** to publish a fresh panel instead (I'll happily recreate the same embed and buttons there)."
-msgstr "Μπορώ να προσθέσω κουμπιά ρόλων μόνο σε μήνυμα που έστειλα εγώ - το Discord δεν επιτρέπει σε ένα bot να επεξεργαστεί κουμπιά στο μήνυμα κάποιου άλλου. Χρησιμοποίησε **Post panel** για να δημοσιεύσεις ένα νέο πάνελ (θα αναδημιουργήσω ευχαρίστως το ίδιο embed και τα κουμπιά εκεί)."
+msgstr "Μπορώ να προσθέσω κουμπιά ρόλων μόνο σε μήνυμα που έστειλα εγώ - το Discord δεν επιτρέπει σε ένα bot να επεξεργαστεί κουμπιά στο μήνυμα κάποιου άλλου. Χρησιμοποίησε **Δημοσίευση πίνακα** για να δημοσιεύσεις ένα νέο πάνελ (θα αναδημιουργήσω ευχαρίστως το ίδιο embed και τα κουμπιά εκεί)."
 
 #: cogs/config/buttonroles.py:790
 msgid "I'm not allowed to edit that message."
@@ -5859,7 +5859,7 @@ msgstr "Εντολή embed: {name}"
 #: cogs/config/customcommands.py:359
 #, python-brace-format
 msgid "Design the embed this command will reply with, then **Save**. Placeholders: {placeholders}"
-msgstr "Σχεδίασε το embed με το οποίο θα απαντά αυτή η εντολή και μετά πάτησε **Αποθήκευση**. Placeholders: {placeholders}"
+msgstr "Σχεδίασε το embed με το οποίο θα απαντά αυτή η εντολή και μετά πάτησε **Αποθήκευση εντολής**. Placeholders: {placeholders}"
 
 #: cogs/config/customcommands.py:365
 msgid "Preview summary"
@@ -7403,7 +7403,7 @@ msgstr "Ειδοποιήσεις live Twitch"
 
 #: cogs/config/twitch.py:445
 msgid "Design the alert that fires when a watched member goes live on Twitch. Every change saves instantly - hit **Preview** to see it, and add streamers with `/twitch watch`."
-msgstr "Σχεδίασε την ειδοποίηση που ενεργοποιείται όταν ένα παρακολουθούμενο μέλος ξεκινά live στο Twitch. Κάθε αλλαγή αποθηκεύεται αμέσως - πάτησε **Preview** για να τη δεις και πρόσθεσε streamers με `/twitch watch`."
+msgstr "Σχεδίασε την ειδοποίηση που ενεργοποιείται όταν ένα παρακολουθούμενο μέλος ξεκινά live στο Twitch. Κάθε αλλαγή αποθηκεύεται αμέσως - πάτησε **Προεπισκόπηση** για να τη δεις και πρόσθεσε streamers με `/twitch watch`."
 
 #: cogs/config/twitch.py:459
 msgid "Live role"
@@ -7665,7 +7665,7 @@ msgstr "Διαχείριση GIF καλωσορίσματος"
 
 #: cogs/config/welcome.py:557
 msgid "Add image/GIF URLs to the random pool, or remove one below. Turn on **Random GIF** on the main panel to use the pool."
-msgstr "Πρόσθεσε URL εικόνας/GIF στη συλλογή τυχαίων ή αφαίρεσε ένα παρακάτω. Ενεργοποίησε το **Random GIF** στο κύριο πάνελ για να χρησιμοποιήσεις τη συλλογή."
+msgstr "Πρόσθεσε URL εικόνας/GIF στη συλλογή τυχαίων ή αφαίρεσε ένα παρακάτω. Ενεργοποίησε το **Τυχαίο GIF** στο κύριο πάνελ για να χρησιμοποιήσεις τη συλλογή."
 
 #: cogs/config/welcome.py:571
 #, python-brace-format
@@ -7686,7 +7686,7 @@ msgstr "Σύστημα καλωσορίσματος"
 
 #: cogs/config/welcome.py:701
 msgid "Design the greeting new members receive. Use the menus below; every change saves instantly. Hit **Preview** to see it live."
-msgstr "Σχεδίασε τον χαιρετισμό που λαμβάνουν τα νέα μέλη. Χρησιμοποίησε τα μενού παρακάτω, κάθε αλλαγή αποθηκεύεται αμέσως. Πάτησε **Preview** για να το δεις ζωντανά."
+msgstr "Σχεδίασε τον χαιρετισμό που λαμβάνουν τα νέα μέλη. Χρησιμοποίησε τα μενού παρακάτω, κάθε αλλαγή αποθηκεύεται αμέσως. Πάτησε **Προεπισκόπηση** για να το δεις ζωντανά."
 
 #: cogs/config/welcome.py:715 cogs/config/welcome.py:863
 msgid "GIF pool"
@@ -15291,11 +15291,11 @@ msgstr "Η ερώτηση ναι/όχι για να τεθεί."
 
 #: locales/command_strings.py:479
 msgid "Toggle new-chapter DMs for titles on your Reading manga list."
-msgstr "Ενεργοποίησε/απενεργοποίησε τα DMs νέου κεφαλαίου για τίτλους στη λίστα manga Reading σου."
+msgstr "Ενεργοποίησε/απενεργοποίησε τα DMs νέου κεφαλαίου για τίτλους στη λίστα manga Ανάγνωσή σου."
 
 #: locales/command_strings.py:480
 msgid "Toggle new-episode DMs for titles on your Watching anime list."
-msgstr "Ενεργοποίησε/απενεργοποίησε τα DMs νέου επεισοδίου για τίτλους στη λίστα anime Watching σου."
+msgstr "Ενεργοποίησε/απενεργοποίησε τα DMs νέου επεισοδίου για τίτλους στη λίστα anime Παρακολούθησή σου."
 
 #: locales/command_strings.py:481
 msgid "Translate a text into your language."

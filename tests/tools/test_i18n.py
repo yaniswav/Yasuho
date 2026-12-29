@@ -12,6 +12,7 @@ proving a real translation loaded from the compiled .mo.
 
 from __future__ import annotations
 
+import re
 import types
 
 import pytest
@@ -343,3 +344,17 @@ async def test_resolve_guild_exception_returns_default():
     bot = types.SimpleNamespace()  # no db_pool -> AttributeError
     loc = await i18n.resolve_guild_locale(bot, _guild())
     assert loc == i18n.DEFAULT_LOCALE == "en"
+
+
+@pytest.mark.parametrize("code", sorted(set(i18n.translations) - {"en"}))
+def test_a_sentence_names_a_button_the_way_the_button_reads(code):
+    """"Press **Preview**" is no help when the button shows another word."""
+    texts = i18n.translations[code]._catalog
+    wrong = [
+        text
+        for source, text in texts.items()
+        if isinstance(source, str)
+        for name in re.findall(r"\*\*([A-Z][^*{}\n]+)\*\*", source)
+        if f"**{texts.get(name) or name}**".casefold() not in text.casefold() and name in texts
+    ]
+    assert not wrong

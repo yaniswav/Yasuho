@@ -70,7 +70,7 @@ msgstr ""
 "こちらでボットを認可してください:\n"
 "{authorize_url}\n"
 "\n"
-"認可したら、AniListに表示されるコードをコピーして、下の **Enter code** を押してください (または `/anilist code <code>` を実行してください)。"
+"認可したら、AniListに表示されるコードをコピーして、下の **コードを入力** を押してください (または `/anilist code <code>` を実行してください)。"
 
 #: cogs/anilist/account.py:259
 msgid "No AniList user found."
@@ -542,14 +542,14 @@ msgstr "まず `/anilist login` で AniList アカウントを連携してから
 
 #: cogs/anilist/chapters.py:856
 msgid "-# Heads up: I could not see any titles on your Reading list. Make sure your AniList manga list is set to public."
-msgstr "-# ご注意：あなたの Reading リストにタイトルが見つかりませんでした。AniList のマンガリストが公開設定になっているか確認してくださいね。"
+msgstr "-# ご注意：あなたの読書中リストにタイトルが見つかりませんでした。AniList のマンガリストが公開設定になっているか確認してくださいね。"
 
 #: cogs/anilist/chapters.py:862
 msgid ""
 "Chapter alerts are now **on**. I will DM you when a new chapter of a title on your **Reading** manga list drops, with a one-click Read button.\n"
 "-# Your AniList manga list must be public for this to work."
 msgstr ""
-"チャプター通知は今**オン**です。あなたの **Reading** マンガリストにあるタイトルの新しいチャプターが出たら、ワンクリックの「読む」ボタン付きでDMしますね。\n"
+"チャプター通知は今**オン**です。あなたの **読書中** マンガリストにあるタイトルの新しいチャプターが出たら、ワンクリックの「読む」ボタン付きでDMしますね。\n"
 "-# これを機能させるには、AniList のマンガリストを公開設定にしておいてください。"
 
 #: cogs/anilist/collection.py:59 cogs/anilist/collection.py:370
@@ -2524,7 +2524,7 @@ msgstr "音楽キューが空になったらおすすめの曲を再生し続け
 
 #: cogs/community/usersettings.py:140
 msgid "Play search picker"
-msgstr "play の検索ピッカー"
+msgstr "/playの検索結果から曲を選ぶ"
 
 #: cogs/community/usersettings.py:143
 msgid "On /play, choose from the top matches instead of instantly queuing the first."
@@ -2536,7 +2536,7 @@ msgstr "アバター履歴の記録"
 
 #: cogs/community/usersettings.py:153
 msgid "Let Yasuho save future avatar and banner changes for public history."
-msgstr "今後のアバターとバナーの変更を公開履歴としてヤスホに保存させます。"
+msgstr "オンにすると、今後のアバターとバナーの変更を、Yasuhoが公開履歴として保存します。"
 
 #: cogs/community/usersettings.py:163
 msgid "Vote-again reminder"
@@ -5134,7 +5134,7 @@ msgstr "アナウンスビルダー"
 
 #: cogs/config/announcements.py:326
 msgid "Compose the embed with the menu, pick a channel (and optionally a role to ping), then **Send**. Preview shows it only to you."
-msgstr "メニューで埋め込みを作成し、チャンネル (と、任意でメンションするロール) を選んでから、**Send** を押してください。プレビューはあなたにのみ表示されます。"
+msgstr "メニューで埋め込みを作成し、チャンネル (と、任意でメンションするロール) を選んでから、**送信** を押してください。プレビューはあなたにのみ表示されます。"
 
 #: cogs/config/announcements.py:339 cogs/config/welcome.py:726
 #: cogs/config/welcome.py:755 cogs/config/welcome.py:855
@@ -5382,7 +5382,7 @@ msgstr "ボタンロールビルダー"
 
 #: cogs/config/buttonroles.py:518
 msgid "Design the panel below. Edit the embed, add role buttons, then **Post panel** to a channel or **Attach to message** to drop the buttons onto a message I already sent. Every change is kept until you post."
-msgstr "下のパネルをデザインしてください。埋め込みを編集し、ロールボタンを追加してから、**Post panel** でチャンネルに投稿するか、**Attach to message** で私がすでに送信したメッセージにボタンを追加してください。すべての変更は投稿するまで保持されます。"
+msgstr "下のパネルをデザインしてください。埋め込みを編集し、ロールボタンを追加してから、**パネルを投稿** でチャンネルに投稿するか、**メッセージに追加** で私がすでに送信したメッセージにボタンを追加してください。すべての変更は投稿するまで保持されます。"
 
 #: cogs/config/buttonroles.py:538
 msgid "*No buttons yet. Pick a role below to add one.*"
@@ -5475,7 +5475,7 @@ msgstr "そのメッセージの取得中に問題が発生しました。"
 
 #: cogs/config/buttonroles.py:770
 msgid "I can only add role buttons to a message I posted myself - Discord won't let a bot edit buttons onto someone else's message. Use **Post panel** to publish a fresh panel instead (I'll happily recreate the same embed and buttons there)."
-msgstr "私はロールボタンを自分が投稿したメッセージにのみ追加できます - Discordはボットが他人のメッセージにボタンを追加することを許可していません。代わりに **Post panel** で新しいパネルを公開してください (同じ埋め込みとボタンを喜んで再作成します)。"
+msgstr "私はロールボタンを自分が投稿したメッセージにのみ追加できます - Discordはボットが他人のメッセージにボタンを追加することを許可していません。代わりに **パネルを投稿** で新しいパネルを公開してください (同じ埋め込みとボタンを喜んで再作成します)。"
 
 #: cogs/config/buttonroles.py:790
 msgid "I'm not allowed to edit that message."
@@ -5826,7 +5826,7 @@ msgstr "埋め込みコマンド: {name}"
 #: cogs/config/customcommands.py:359
 #, python-brace-format
 msgid "Design the embed this command will reply with, then **Save**. Placeholders: {placeholders}"
-msgstr "このコマンドが返信する埋め込みをデザインしてから、**Save** を押してください。プレースホルダー: {placeholders}"
+msgstr "このコマンドが返信する埋め込みをデザインしてから、**コマンドを保存** を押してください。プレースホルダー: {placeholders}"
 
 #: cogs/config/customcommands.py:365
 msgid "Preview summary"
@@ -5943,7 +5943,7 @@ msgstr "まだありません"
 
 #: cogs/config/customcommands.py:675
 msgid "Use **Add text** or **Add embed** to create one."
-msgstr "**Add text** または **Add embed** を使って作成してください。"
+msgstr "**テキストを追加** または **埋め込みを追加** を使って作成してください。"
 
 #: cogs/config/customcommands.py:682
 msgid "An embed reply."
@@ -6376,7 +6376,7 @@ msgstr "ロールメニュービルダー"
 
 #: cogs/config/rolemenus.py:672
 msgid "Pick the roles to offer, choose the rule, set a channel, then **Post menu**. Members set their roles from a single dropdown."
-msgstr "提供するロールを選び、ルールを選択し、チャンネルを設定してから、**Post menu** を押してください。メンバーは1つのドロップダウンからロールを設定します。"
+msgstr "提供するロールを選び、ルールを選択し、チャンネルを設定してから、**メニューを投稿** を押してください。メンバーは1つのドロップダウンからロールを設定します。"
 
 #: cogs/config/rolemenus.py:680
 msgid "*None yet.*"
@@ -6675,7 +6675,7 @@ msgstr "参加で作成するボイスハブです。ハブに参加したメン
 
 #: cogs/config/rooms_config.py:417
 msgid "No hubs yet. Use **Add hub** to create your first one."
-msgstr "まだハブがありません。**Add hub** を使って最初のハブを作成してください。"
+msgstr "まだハブがありません。**ハブを追加** を使って最初のハブを作成してください。"
 
 #: cogs/config/rooms_config.py:437
 #, python-brace-format
@@ -7319,11 +7319,11 @@ msgstr "メッセージを編集"
 
 #: cogs/config/twitch.py:133
 msgid "Alert message"
-msgstr "アラートメッセージ"
+msgstr "通知メッセージ"
 
 #: cogs/config/twitch.py:172
 msgid "Select the alert channel..."
-msgstr "アラートチャンネルを選択..."
+msgstr "通知チャンネルを選択..."
 
 #: cogs/config/twitch.py:205
 msgid "Select the Live role (optional)..."
@@ -7331,7 +7331,7 @@ msgstr "Liveロールを選択 (任意)..."
 
 #: cogs/config/twitch.py:249
 msgid "Edit the alert message..."
-msgstr "アラートメッセージを編集..."
+msgstr "通知メッセージを編集..."
 
 #: cogs/config/twitch.py:270
 msgid "Style: Embed"
@@ -7348,7 +7348,7 @@ msgstr "プレースホルダー"
 
 #: cogs/config/twitch.py:301
 msgid "Twitch alert placeholders"
-msgstr "Twitchアラートのプレースホルダー"
+msgstr "Twitch通知のプレースホルダー"
 
 #: cogs/config/twitch.py:434
 msgid "*None (legacy lookup).*"
@@ -7360,11 +7360,11 @@ msgstr "クラシックメッセージ"
 
 #: cogs/config/twitch.py:443
 msgid "Twitch live alerts"
-msgstr "Twitchライブアラート"
+msgstr "Twitch配信開始の通知"
 
 #: cogs/config/twitch.py:445
 msgid "Design the alert that fires when a watched member goes live on Twitch. Every change saves instantly - hit **Preview** to see it, and add streamers with `/twitch watch`."
-msgstr "監視中のメンバーがTwitchで配信を開始したときに発動するアラートをデザインしてください。すべての変更は即座に保存されます - **Preview** を押して確認し、`/twitch watch` で配信者を追加してください。"
+msgstr "監視中のメンバーがTwitchで配信を開始したときに送られる通知をデザインしてください。すべての変更は即座に保存されます - **プレビュー** を押して確認し、`/twitch watch` で配信者を追加してください。"
 
 #: cogs/config/twitch.py:459
 msgid "Live role"
@@ -7381,7 +7381,7 @@ msgstr "**コンテンツ行:** {preview}"
 
 #: cogs/config/twitch.py:495
 msgid "Edit the alert embed..."
-msgstr "アラートの埋め込みを編集..."
+msgstr "通知の埋め込みを編集..."
 
 #: cogs/config/twitch.py:590
 #, python-brace-format
@@ -7398,7 +7398,7 @@ msgstr "そのメンバーを監視リストに追加できませんでした。
 
 #: cogs/config/twitch.py:931
 msgid "the configured alert channel"
-msgstr "設定されたアラートチャンネル"
+msgstr "設定された通知チャンネル"
 
 #: cogs/config/twitch.py:933 cogs/config/twitch.py:959
 #: cogs/config/twitch.py:986
@@ -7411,7 +7411,7 @@ msgstr "現在監視中"
 
 #: cogs/config/twitch.py:935
 msgid "Alerts in"
-msgstr "アラート送信先"
+msgstr "通知の送信先"
 
 #: cogs/config/twitch.py:936
 msgid "Use /twitch panel to open the builder."
@@ -7431,7 +7431,7 @@ msgstr "監視リストを読み込めませんでした。"
 
 #: cogs/config/twitch.py:982
 msgid "default alert channel"
-msgstr "デフォルトのアラートチャンネル"
+msgstr "デフォルトの通知チャンネル"
 
 #: cogs/config/twitch.py:1005
 msgid "Your guild already has a Live streamer role - it is now linked."
@@ -7626,7 +7626,7 @@ msgstr "ウェルカムGIFを管理"
 
 #: cogs/config/welcome.py:557
 msgid "Add image/GIF URLs to the random pool, or remove one below. Turn on **Random GIF** on the main panel to use the pool."
-msgstr "ランダムプールに画像/GIFのURLを追加するか、下で削除してください。プールを使用するには、メインパネルで **Random GIF** をオンにしてください。"
+msgstr "ランダムプールに画像/GIFのURLを追加するか、下で削除してください。プールを使用するには、メインパネルで **ランダムGIF** をオンにしてください。"
 
 #: cogs/config/welcome.py:571
 #, python-brace-format
@@ -7647,7 +7647,7 @@ msgstr "ウェルカムシステム"
 
 #: cogs/config/welcome.py:701
 msgid "Design the greeting new members receive. Use the menus below; every change saves instantly. Hit **Preview** to see it live."
-msgstr "新しいメンバーが受け取る挨拶をデザインしてください。下のメニューを使ってください。すべての変更は即座に保存されます。**Preview** を押してライブで確認してください。"
+msgstr "新しいメンバーが受け取る挨拶をデザインしてください。下のメニューを使ってください。すべての変更は即座に保存されます。**プレビュー** を押してライブで確認してください。"
 
 #: cogs/config/welcome.py:715 cogs/config/welcome.py:863
 msgid "GIF pool"
@@ -12961,7 +12961,7 @@ msgstr "**拡張されたサーバープレイリスト**"
 #: tests/cogs/test_premium_panel.py:179
 #, python-brace-format
 msgid "Up to {count} playlists of {tracks} tracks."
-msgstr "最大{count}件のプレイリスト(各{tracks}曲)。"
+msgstr "最大{count}件のプレイリスト（各{tracks}曲）。"
 
 #: cogs/system/premium_panel.py:128
 msgid "**A year of statistics**"
@@ -12975,7 +12975,7 @@ msgstr "過去{days}日間のサーバーのアクティビティを確認でき
 #: cogs/system/premium_panel.py:134
 #, python-brace-format
 msgid "Also includes: a {history}-track Previous history, {feeds} AniList feeds, {menus} role menus, {hubs} voice hubs and the Yasuho+ badge."
-msgstr "さらに含まれるもの:{history}曲の「前へ」履歴、AniListフィード{feeds}件、ロールメニュー{menus}件、ボイスハブ{hubs}件、Yasuho+バッジ。"
+msgstr "さらに含まれるもの：前の曲に戻るための再生履歴{history}曲分、AniListフィード{feeds}件、ロールメニュー{menus}個、自動ルームハブ{hubs}個、Yasuho+バッジ。"
 
 #: cogs/system/premium_panel.py:144
 msgid "## Pack Confort"
@@ -12984,7 +12984,7 @@ msgstr "## Pack Confort"
 #: cogs/system/premium_panel.py:147
 #, python-brace-format
 msgid "A one-time purchase, tied to your Discord account and valid for the lifetime of the Yasuho service: {favourites} favourites, {reminders} reminders including {recurring} recurring."
-msgstr "Discordアカウントに紐づく一回限りの購入で、Yasuhoのサービスが続く限り有効です:お気に入り{favourites}件、リマインダー{reminders}件(うち繰り返し{recurring}件)。"
+msgstr "Discordアカウントにひもづく1回限りの購入で、Yasuhoのサービスが続く限り有効です。お気に入り{favourites}曲、リマインダー{reminders}件（うち繰り返し{recurring}件）まで使えます。"
 
 #: cogs/system/premium_panel.py:162
 msgid "Nothing free becomes paid, nothing is deleted when a perk ends, and purchases are handled by Discord."
@@ -15430,7 +15430,7 @@ msgstr "ウェルカムメッセージを投稿する場所。"
 
 #: locales/command_strings.py:531
 msgid "Where to post their alert (defaults to the configured channel)."
-msgstr "アラートを投稿する場所 (デフォルトは設定済みチャンネル)。"
+msgstr "通知を投稿する場所 (デフォルトは設定済みチャンネル)。"
 
 #: locales/command_strings.py:532
 msgid "Which connection to publish."

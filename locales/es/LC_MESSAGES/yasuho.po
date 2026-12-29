@@ -70,7 +70,7 @@ msgstr ""
 "Autoriza al bot aquí:\n"
 "{authorize_url}\n"
 "\n"
-"Autoriza el acceso, copia el código que te muestra AniList y luego pulsa **Enter code** abajo (o ejecuta `/anilist code <code>`)."
+"Autoriza el acceso, copia el código que te muestra AniList y luego pulsa **Introducir código** abajo (o ejecuta `/anilist code <code>`)."
 
 #: cogs/anilist/account.py:259
 msgid "No AniList user found."
@@ -547,14 +547,14 @@ msgstr "Vincula primero tu cuenta de AniList con `/anilist login`, y luego vuelv
 
 #: cogs/anilist/chapters.py:856
 msgid "-# Heads up: I could not see any titles on your Reading list. Make sure your AniList manga list is set to public."
-msgstr "-# Aviso: no he podido ver ningún título en tu lista Reading. Asegúrate de que tu lista de manga en AniList sea pública."
+msgstr "-# Aviso: no he podido ver ningún título en tu lista Leyendo. Asegúrate de que tu lista de manga en AniList sea pública."
 
 #: cogs/anilist/chapters.py:862
 msgid ""
 "Chapter alerts are now **on**. I will DM you when a new chapter of a title on your **Reading** manga list drops, with a one-click Read button.\n"
 "-# Your AniList manga list must be public for this to work."
 msgstr ""
-"Las alertas de capítulos ahora están **activadas**. Te enviaré un MD cuando salga un nuevo capítulo de un título de tu lista de manga **Reading**, con un botón Leer de un solo clic.\n"
+"Las alertas de capítulos ahora están **activadas**. Te enviaré un MD cuando salga un nuevo capítulo de un título de tu lista de manga **Leyendo**, con un botón Leer de un solo clic.\n"
 "-# Tu lista de manga en AniList debe ser pública para que esto funcione."
 
 #: cogs/anilist/collection.py:59 cogs/anilist/collection.py:370
@@ -5414,7 +5414,7 @@ msgstr "Creador de botones de rol"
 
 #: cogs/config/buttonroles.py:518
 msgid "Design the panel below. Edit the embed, add role buttons, then **Post panel** to a channel or **Attach to message** to drop the buttons onto a message I already sent. Every change is kept until you post."
-msgstr "Diseña el panel de abajo. Edita el embed, añade botones de rol y luego pulsa **Post panel** para publicarlo en un canal, o **Attach to message** para colocar los botones en un mensaje que ya envié. Cada cambio se guarda hasta que lo publiques."
+msgstr "Diseña el panel de abajo. Edita el embed, añade botones de rol y luego pulsa **Publicar el panel** para publicarlo en un canal, o **Añadir a un mensaje** para colocar los botones en un mensaje que ya envié. Cada cambio se guarda hasta que lo publiques."
 
 #: cogs/config/buttonroles.py:538
 msgid "*No buttons yet. Pick a role below to add one.*"
@@ -5507,7 +5507,7 @@ msgstr "Algo salió mal al obtener ese mensaje."
 
 #: cogs/config/buttonroles.py:770
 msgid "I can only add role buttons to a message I posted myself - Discord won't let a bot edit buttons onto someone else's message. Use **Post panel** to publish a fresh panel instead (I'll happily recreate the same embed and buttons there)."
-msgstr "Solo puedo añadir botones de rol a un mensaje que yo misma haya publicado - Discord no permite que un bot edite botones en el mensaje de otra persona. Usa **Publicar panel** para publicar un panel nuevo (encantada de recrear el mismo embed y los mismos botones ahí)."
+msgstr "Solo puedo añadir botones de rol a un mensaje que yo misma haya publicado - Discord no permite que un bot edite botones en el mensaje de otra persona. Usa **Publicar el panel** para publicar un panel nuevo (encantada de recrear el mismo embed y los mismos botones ahí)."
 
 #: cogs/config/buttonroles.py:790
 msgid "I'm not allowed to edit that message."
@@ -5859,7 +5859,7 @@ msgstr "Comando de embed: {name}"
 #: cogs/config/customcommands.py:359
 #, python-brace-format
 msgid "Design the embed this command will reply with, then **Save**. Placeholders: {placeholders}"
-msgstr "Diseña el embed con el que responderá este comando y luego pulsa **Guardar**. Marcadores: {placeholders}"
+msgstr "Diseña el embed con el que responderá este comando y luego pulsa **Guardar comando**. Marcadores: {placeholders}"
 
 #: cogs/config/customcommands.py:365
 msgid "Preview summary"
@@ -15291,11 +15291,11 @@ msgstr "La pregunta de sí/no a hacer."
 
 #: locales/command_strings.py:479
 msgid "Toggle new-chapter DMs for titles on your Reading manga list."
-msgstr "Activa o desactiva los MD de nuevos capítulos para los títulos de tu lista de manga Reading."
+msgstr "Activa o desactiva los MD de nuevos capítulos para los títulos de tu lista de manga Leyendo."
 
 #: locales/command_strings.py:480
 msgid "Toggle new-episode DMs for titles on your Watching anime list."
-msgstr "Activa o desactiva los MD de nuevos episodios para los títulos de tu lista de anime Watching."
+msgstr "Activa o desactiva los MD de nuevos episodios para los títulos de tu lista de anime Viendo."
 
 #: locales/command_strings.py:481
 msgid "Translate a text into your language."
