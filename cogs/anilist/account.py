@@ -13,6 +13,8 @@ from .helpers import (
     _profile_colour,
     _status_refusal,
     channel_allows_adult,
+    no_answer,
+    no_answer_message,
 )
 from .login import LoginView
 from .queries import (
@@ -250,6 +252,8 @@ class AccountMixin:
         """
 
         data = await self._graphql(USER_STATS_QUERY, {"name": name})
+        if no_answer(data):
+            return no_answer_message(), None
         user = ((data or {}).get("data") or {}).get("User")
         if not user:
             return _("No AniList user found."), None

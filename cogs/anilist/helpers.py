@@ -2,6 +2,7 @@ import datetime
 import logging
 import re
 
+import discord
 from discord import app_commands
 
 from tools import premium as _premium
@@ -18,6 +19,96 @@ REDIRECT_URI = "https://anilist.co/api/v2/oauth/pin"
 
 class EntryUnavailable(Exception):
     """AniList did not say what the member's list holds for a title."""
+
+
+def _is_invalid_token(data):
+    """True when an AniList error body rejects the bearer token itself.
+
+    AniList answers a revoked/garbage token with HTTP 400 and
+    ``{"errors": [{"message": "Invalid token", "status": 400}]}``, not a 401,
+    so the status code alone would misread it as a deleted activity.
+    """
+
+    errors = data.get("errors") if isinstance(data, dict) else None
+    if not isinstance(errors, list):
+        return False
+    return any(
+        isinstance(err, dict)
+        and (err.get("message") == "Invalid token" or err.get("status") == 401)
+        for err in errors
+    )
+
+
+def no_answer(data):
+    """Whether AniList failed to answer (down, too slow, our own call limit).
+
+    A title or a person that does not exist is an answer: its error is a 404. An
+    error that leaves nothing in ``data`` (``{"Page": null}``) is not one.
+    """
+
+    if not isinstance(data, dict):
+        return True
+    errors = data.get("errors") or ()
+    if any(isinstance(e, dict) and e.get("status") == 404 for e in errors):
+        return False
+    found = data.get("data")
+    if not isinstance(found, dict):
+        return True
+    return bool(errors) and all(value is None for value in found.values())
+
+
+def no_answer_message(data=None):
+    """``data`` is the answer to a request made with the member's own link."""
+
+    if _is_invalid_token(data):
+        return _(
+            "Your AniList link seems invalid now - re-link it with "
+            "`/anilist login`."
+        )
+    return _("AniList isn't answering right now. Try again in a few minutes.")
+
+
+async def find_channel(bot, channel_id):
+    """The channel or thread, or None. Discord.py forgets an archived thread, so one
+    that is not cached is asked for (one request)."""
+
+    channel = bot.get_channel(channel_id)
+    if channel is None:
+        try:
+            channel = await bot.fetch_channel(channel_id)
+        except discord.HTTPException:
+            return None
+        except Exception:  # the network: it must not stop the poller's round
+            log.warning("AniList: channel %s not found", channel_id, exc_info=True)
+            return None
+    return channel
+
+
+async def wake_thread(thread):
+    """Reopen an archived thread. False when it is locked and stays so."""
+
+    if not thread.archived:
+        return True
+    me = thread.guild.me
+    if thread.locked and not (me and thread.permissions_for(me).manage_threads):
+        return False
+    await thread.edit(archived=False)
+    return True
+
+
+async def open_channel(bot, channel_id):
+    """The channel to post in, its thread reopened if need be, or None.
+
+    A thread that cannot be reopened is returned as it is: the send then says why.
+    """
+
+    channel = await find_channel(bot, channel_id)
+    if isinstance(channel, discord.Thread):
+        try:
+            await wake_thread(channel)
+        except Exception:
+            log.warning("AniList: thread %s not reopened", channel_id, exc_info=True)
+    return channel
 
 
 def resolve_guild_limits(bot, guild_id):
@@ -37,8 +128,8 @@ def resolve_guild_limits(bot, guild_id):
 
 # Why an episode / chapter post did not reach its feed channel, as stored in
 # ``anilist_feeds.release_fail_reason`` and read by the web dashboard:
-# ``unreachable`` - the bot does not see the channel (deleted, hidden from it, or an
-# archived thread); ``wrong_type`` - a channel nobody can post in directly (a forum);
+# ``unreachable`` - the bot does not see the channel (deleted or hidden from it);
+# ``wrong_type`` - a channel nobody can post in directly (a forum);
 # ``forbidden`` / ``not_found`` - Discord's 403 / 404; ``http_error`` - any other
 # refusal from Discord; ``unexpected`` - our own failure.
 RELEASE_FAIL_REASONS = (
@@ -622,8 +713,7 @@ def channel_allows_adult(channel):
     already hold ``ctx.channel`` / ``interaction.channel``).
 
     ``is_nsfw()`` is duck-typed rather than isinstance-checked so a Thread works
-    for free - discord.py delegates a thread's ``is_nsfw()`` to its parent - and
-    so this module keeps its discord-free imports. Anything that cannot answer
+    for free - discord.py delegates a thread's ``is_nsfw()`` to its parent. Anything that cannot answer
     the question (a DM, a partial or unresolvable channel, an object that
     raises) is treated as NOT age-restricted: the safe answer to "may I show
     adult content here?" is no.

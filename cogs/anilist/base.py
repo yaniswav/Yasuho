@@ -20,6 +20,8 @@ from .helpers import (
     _progress_max,
     _status_label,
     channel_allows_adult,
+    no_answer,
+    no_answer_message,
     render_score,
 )
 from .media_view import MediaView, ResultView, SeasonView, adult_blocked_message
@@ -365,13 +367,16 @@ class AniListBase:
             log.exception("AniList: could not re-point chapter opt-in for %s", user_id)
 
     async def _search_candidates(self, title):
-        """Return up to ~10 search candidates across both anime and manga.
+        """Return up to ~10 search candidates across both anime and manga, or None
+        when AniList did not answer.
 
         The lack of a type filter is deliberate: it lets the edit flow tell
         the user that, e.g., "Berserk" exists as both an anime and a manga.
         """
 
         data = await self._graphql(SEARCH_QUERY, {"search": title})
+        if no_answer(data):
+            return None
         page = ((data or {}).get("data") or {}).get("Page") or {}
         return page.get("media") or []
 
@@ -380,14 +385,16 @@ class AniListBase:
         viewer's own ``mediaListEntry`` (resolved via their token). A candidate
         is "on their list" when that entry is not ``None``. The token is never
         logged. Used only by the update wizard; status/score keep the anonymous
-        :meth:`_search_candidates`.
+        :meth:`_search_candidates`. Returns ``(error, candidates)``: one is None.
         """
 
         data = await self._graphql(
             SEARCH_ENTRY_QUERY, {"search": title}, token=token
         )
+        if no_answer(data):
+            return no_answer_message(data), None
         page = ((data or {}).get("data") or {}).get("Page") or {}
-        return page.get("media") or []
+        return None, page.get("media") or []
 
     async def _reply(self, sender, content):
         """Send ``content`` via either a Context or an Interaction."""
@@ -527,6 +534,8 @@ class AniListBase:
         async with ctx.typing():
             candidates = await self._search_candidates(title)
 
+        if candidates is None:
+            return await ctx.send(no_answer_message())
         if not candidates:
             return await ctx.send(
                 _("No result for **{title}**.").format(title=title)
@@ -590,8 +599,10 @@ class AniListBase:
 
         # Token-aware search so each candidate carries the viewer's own entry.
         async with ctx.typing():
-            candidates = await self._search_candidates_for_user(title, token)
+            error, candidates = await self._search_candidates_for_user(title, token)
 
+        if error:
+            return await ctx.send(error)
         if not candidates:
             return await ctx.send(
                 _("No result for **{title}**.").format(title=title)
@@ -670,6 +681,8 @@ class AniListBase:
         data = await self._graphql(
             CANDIDATE_QUERY, {"search": search, "type": media_type}
         )
+        if no_answer(data):
+            return {"content": no_answer_message()}, None
         found = (((data or {}).get("data") or {}).get("Page") or {}).get("media") or []
         candidates = af.drop_adult(found, allow_adult)
         if not candidates:
@@ -687,6 +700,8 @@ class AniListBase:
         # A single match jumps straight to the full media view.
         if len(candidates) == 1:
             full = await self._graphql(MEDIA_QUERY, {"id": candidates[0]["id"]})
+            if no_answer(full):
+                return {"content": no_answer_message()}, None
             media = ((full or {}).get("data") or {}).get("Media")
             if not media:
                 return {"content": _("No result.")}, None
@@ -730,6 +745,8 @@ class AniListBase:
         """
 
         data = await self._graphql(PAGE_QUERY, variables)
+        if no_answer(data):
+            return {"content": no_answer_message()}, None
         media = af.drop_adult(
             (((data or {}).get("data") or {}).get("Page") or {}).get("media"),
             allow_adult,
@@ -775,6 +792,8 @@ class AniListBase:
                 "seasonYear": year,
             },
         )
+        if no_answer(data):
+            return {"content": no_answer_message()}, None
         media = af.drop_adult(
             (((data or {}).get("data") or {}).get("Page") or {}).get("media"),
             allow_adult,

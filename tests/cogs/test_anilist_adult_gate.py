@@ -25,6 +25,7 @@ tests/cogs/test_anilist_feed_mutes.py.
 
 import types
 
+import discord
 import pytest
 
 from cogs.anilist import AniList, collection, media_view
@@ -198,14 +199,20 @@ def test_a_channel_that_raises_is_not_treated_as_age_restricted():
     assert channel_allows_adult(_Rude()) is False
 
 
-def test_the_feed_resolver_is_the_same_one():
+async def test_the_feed_resolver_is_the_same_one():
     """One question, one answer: the feed resolves the id then delegates."""
 
     cog = AniListFeed.__new__(AniListFeed)
-    cog.bot = types.SimpleNamespace(get_channel=lambda cid: {1: _Channel(True)}.get(cid))
 
-    assert cog._allow_adult(1) is True
-    assert cog._allow_adult(2) is False  # unresolvable channel
+    async def gone(_cid):
+        raise discord.NotFound(types.SimpleNamespace(status=404, reason=""), "")
+
+    cog.bot = types.SimpleNamespace(
+        get_channel=lambda cid: {1: _Channel(True)}.get(cid), fetch_channel=gone
+    )
+
+    assert await cog._allow_adult(1) is True
+    assert await cog._allow_adult(2) is False  # unresolvable channel
 
 
 def test_the_feed_still_drops_adult_activities_outside_nsfw():

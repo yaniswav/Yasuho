@@ -131,9 +131,13 @@ def _http(cls, status):
 
 
 def _release_cog(cls, pool, channel, guild):
+    async def fetch_channel(_id):
+        raise discord.NotFound(types.SimpleNamespace(status=404, reason=""), "")
+
     cog = cls.__new__(cls)
     cog.bot = types.SimpleNamespace(
-        db_pool=pool, get_channel=lambda _id: channel, get_guild=lambda _id: guild
+        db_pool=pool, get_channel=lambda _id: channel, get_guild=lambda _id: guild,
+        fetch_channel=fetch_channel,
     )
     return cog
 

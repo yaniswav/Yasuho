@@ -69,7 +69,12 @@ from .feed import (
     _RateLimited,
     _resolve_token,
 )
-from .helpers import API_URL, filter_active_channel_subs, record_release_post
+from .helpers import (
+    API_URL,
+    filter_active_channel_subs,
+    open_channel,
+    record_release_post,
+)
 from .queries import SAVE_ENTRY_QUERY, VIEWER_QUERY
 from .replies import NoPingReplies
 from .throttle import note_response, recorder_for
@@ -1359,7 +1364,7 @@ class AniListAiring(NoPingReplies, commands.Cog):
         Returns True when the post went out pinging that role, else False.
         """
 
-        channel = self.bot.get_channel(channel_id)
+        channel = await open_channel(self.bot, channel_id)
         if channel is None:
             log.warning(
                 "AniList airing: feed channel %s is unresolvable", channel_id

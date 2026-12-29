@@ -37,6 +37,8 @@ from .helpers import (
     _status_label,
     _step_season,
     channel_allows_adult,
+    no_answer,
+    no_answer_message,
     render_score,
     step_progress,
 )
@@ -192,6 +194,10 @@ class SeasonView(AuthorView):
                     "seasonYear": year,
                 },
             )
+            if no_answer(data):
+                return await interaction.followup.send(
+                    no_answer_message(), ephemeral=True
+                )
             # Same rule as the command that opened this browser, re-asked of the
             # channel the click came from: a season page carries adult titles.
             media = af.drop_adult(

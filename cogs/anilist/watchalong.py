@@ -50,6 +50,7 @@ from .airing_roles import (
     tracked_title_choices,
 )
 from .feed_policy import happened_before
+from .helpers import wake_thread
 from tools import i18n, premium, premium_upsell
 from tools.formats import unquoted
 from tools.i18n import _, ngettext
@@ -192,13 +193,11 @@ async def deliver_watchalong(bot, wa, row, pinged=None):
         if guild.me is None:
             return "skipped"
         perms = thread.permissions_for(guild.me)
-        if thread.archived:
-            if thread.locked and not perms.manage_threads:
-                log.warning(
-                    "AniList watch-along: thread %s is archived and locked", thread.id
-                )
-                return "skipped"
-            await thread.edit(archived=False)
+        if not await wake_thread(thread):
+            log.warning(
+                "AniList watch-along: thread %s is archived and locked", thread.id
+            )
+            return "skipped"
 
         role = guild.get_role(wa["role_id"]) if wa["role_id"] else None
         ping = role if role_pingable_by_bot(role, perms.mention_everyone) else None

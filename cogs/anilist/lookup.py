@@ -10,6 +10,8 @@ from .helpers import (
     SEASONS,
     _current_season,
     channel_allows_adult,
+    no_answer,
+    no_answer_message,
 )
 from .queries import CHARACTER_QUERY, STUDIO_QUERY
 from tools.formats import random_colour
@@ -239,6 +241,8 @@ class LookupMixin:
 
         async with ctx.typing():
             data = await self._graphql(CHARACTER_QUERY, {"search": search})
+            if no_answer(data):
+                return await ctx.send(no_answer_message())
             char = ((data or {}).get("data") or {}).get("Character")
             if not char:
                 return await ctx.send(_("No character found."))
@@ -253,6 +257,8 @@ class LookupMixin:
 
         async with ctx.typing():
             data = await self._graphql(STUDIO_QUERY, {"search": search})
+            if no_answer(data):
+                return await ctx.send(no_answer_message())
             studio = ((data or {}).get("data") or {}).get("Studio")
             if not studio:
                 return await ctx.send(_("No studio found."))

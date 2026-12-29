@@ -159,7 +159,13 @@ from .feed_views import (
     _refresh_layout,  # noqa: F401
     _SubsManagerView,
 )
-from .helpers import API_URL, channel_allows_adult, resolve_guild_limits
+from .helpers import (
+    API_URL,
+    channel_allows_adult,
+    find_channel,
+    open_channel,
+    resolve_guild_limits,
+)
 from .queries import SEARCH_QUERY, VIEWER_QUERY
 from .replies import NoPingReplies
 from .throttle import note_response, recorder_for
@@ -1141,6 +1147,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
         followed_since = followed_since or {}
         feed_dicts = []
         feed_by_channel = {}
+        has_adult = any(a.get("is_adult") for a in activities)
         for feed in feeds:
             key = (feed["guild_id"], feed["channel_id"])
             ids = follows_by_channel.get(key)
@@ -1160,7 +1167,8 @@ class AniListFeed(NoPingReplies, commands.Cog):
                     "followed_ids": ids,
                     "followed_since": followed_since.get(key),
                     "muted_ids": mutes_by_channel.get(key) or (),
-                    "allow_adult": self._allow_adult(feed["channel_id"]),
+                    "allow_adult": has_adult
+                    and await self._allow_adult(feed["channel_id"]),
                 }
             )
 
@@ -1201,7 +1209,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
                 continue
             await self._deliver_channel(feed, channel_id, items, pacer=pacer)
 
-    def _allow_adult(self, channel_id):
+    async def _allow_adult(self, channel_id):
         """Whether the destination channel/thread allows adult activities.
 
         Resolves the id, then defers to :func:`helpers.channel_allows_adult` -
@@ -1211,7 +1219,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
         (and is handled as a delivery failure at send time).
         """
 
-        return channel_allows_adult(self.bot.get_channel(channel_id))
+        return channel_allows_adult(await find_channel(self.bot, channel_id))
 
     async def _deliver_channel(self, feed, channel_id, items, *, pacer=None):
         """Post one channel's activities, tracking delivery success/failure.
@@ -1226,7 +1234,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
         wants.
         """
 
-        channel = self.bot.get_channel(channel_id)
+        channel = await open_channel(self.bot, channel_id)
         if channel is None:
             await self._record_failure(feed)
             return

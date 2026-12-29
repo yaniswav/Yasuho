@@ -29,6 +29,8 @@ from .helpers import (
     _media_title,
     _media_unit,
     _progress_max,
+    no_answer,
+    no_answer_message,
     render_score,
     step_progress,
 )
@@ -331,6 +333,7 @@ class CollectionView(LocaleLayoutView):
         a member concludes the bot lost their data.
         """
 
+        self._shown = (self.media_type, self.status)
         self.entries = []
         self._by_id = {}
         self.hidden_adult = 0
@@ -588,13 +591,18 @@ class CollectionView(LocaleLayoutView):
 
         await interactions.defer(interaction, surface="anilist collection reload")
         token = await self.cog._get_token(self.author_id)
-        if not token:
-            return await interactions.reply(
-                interaction, _("Link your account first with `/anilist login`.")
+        if token:
+            error, entries = await self.cog._fetch_collection(
+                token, self.anilist_user_id, self.media_type, self.status
             )
-        entries = await self.cog._fetch_collection(
-            token, self.anilist_user_id, self.media_type, self.status
-        )
+        else:
+            error = _("Link your account first with `/anilist login`.")
+        if error:
+            # The panel goes on showing the list it has, under its own name.
+            self.media_type, self.status = self._shown
+            self._build()
+            await self._rerender(interaction)
+            return await interactions.reply(interaction, error)
         self._set_entries(entries)
         self._build()
         await self._rerender(interaction)
@@ -797,7 +805,8 @@ class CollectionMixin:
 
         ``media_type`` is ``"anime"``/``"manga"``; ``status`` an already-parsed
         MediaListStatus. Returns the raw entry dicts (each with its media); the
-        view dedups/sorts them. The token is sent per-viewer and never logged.
+        view dedups/sorts them. Returns ``(error, entries)``: one is None.
+        The token is sent per-viewer and never logged.
         """
 
         data = await self._graphql(
@@ -809,14 +818,14 @@ class CollectionMixin:
             },
             token=token,
         )
-        collection = (
-            ((data or {}).get("data") or {}).get("MediaListCollection") or {}
-        )
+        if no_answer(data):
+            return no_answer_message(data), None
+        collection = (data.get("data") or {}).get("MediaListCollection") or {}
         entries = []
         for lst in collection.get("lists") or []:
             for entry in lst.get("entries") or []:
                 entries.append(entry)
-        return entries
+        return None, entries
 
     async def _collection_payload(
         self, user_id, media_type, status, allow_adult=False
@@ -838,12 +847,16 @@ class CollectionMixin:
         if not token:
             return _("Link your account first with `/anilist login`."), None
         viewer = await self._graphql(VIEWER_QUERY, {}, token=token)
+        if no_answer(viewer):
+            return no_answer_message(viewer), None
         user = ((viewer or {}).get("data") or {}).get("Viewer")
         if not user:
             return _("Could not reach your AniList account."), None
-        entries = await self._fetch_collection(
+        error, entries = await self._fetch_collection(
             token, user["id"], media_type, status
         )
+        if error:
+            return error, None
         score_format = await self._get_score_format(user_id)
         view = CollectionView(
             self,

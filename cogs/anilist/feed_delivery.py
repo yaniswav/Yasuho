@@ -18,7 +18,7 @@ import logging
 import discord
 
 from .edit_forms import EditEntryModal
-from .helpers import API_URL
+from .helpers import API_URL, _is_invalid_token
 from .queries import SAVE_ENTRY_QUERY
 from .throttle import note_response, recorder_for
 from tools import i18n, interactions
@@ -78,24 +78,6 @@ class _GoneError(Exception):
 
     # About one activity, not about the service.
     service_down = False
-
-
-def _is_invalid_token(data):
-    """True when an AniList error body rejects the bearer token itself.
-
-    AniList answers a revoked/garbage token with HTTP 400 and
-    ``{"errors": [{"message": "Invalid token", "status": 400}]}``, not a 401,
-    so the status code alone would misread it as a deleted activity.
-    """
-
-    errors = data.get("errors") if isinstance(data, dict) else None
-    if not isinstance(errors, list):
-        return False
-    return any(
-        isinstance(err, dict)
-        and (err.get("message") == "Invalid token" or err.get("status") == 401)
-        for err in errors
-    )
 
 
 def _parse_retry_after(value, default=60):

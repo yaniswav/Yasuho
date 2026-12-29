@@ -84,7 +84,12 @@ from .feed import (
     _resolve_token,
 )
 from .feed_policy import happened_before
-from .helpers import API_URL, filter_active_channel_subs, record_release_post
+from .helpers import (
+    API_URL,
+    filter_active_channel_subs,
+    open_channel,
+    record_release_post,
+)
 from .queries import SAVE_ENTRY_QUERY, VIEWER_QUERY
 from .replies import NoPingReplies
 from .throttle import note_response, recorder_for
@@ -1978,7 +1983,7 @@ class AniListChapters(NoPingReplies, commands.Cog):
         (:func:`~cogs.anilist.helpers.record_release_post`).
         """
 
-        channel = self.bot.get_channel(channel_id)
+        channel = await open_channel(self.bot, channel_id)
         if channel is None:
             log.warning(
                 "AniList chapters: feed channel %s is unresolvable", channel_id
