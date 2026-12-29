@@ -5,6 +5,7 @@ which is not UTC: a clock time read in the wrong zone fails here.
 """
 
 import asyncio
+import contextlib
 import datetime
 import re
 import time
@@ -15,7 +16,7 @@ import pytest
 from discord.ext import commands
 
 from tools import i18n, time_words
-from tools.time import FutureTime, UserFriendlyTime
+from tools.time import FutureTime, UserFriendlyTime, parse_timestamp_token
 
 UTC = datetime.timezone.utc
 PARIS = ZoneInfo("Europe/Paris")
@@ -573,3 +574,97 @@ async def test_20h_then_minutes_stays_unclear_outside_english(locale):
         for asked in ("", "rappelle-moi ", "me "):
             with pytest.raises(commands.BadArgument):
                 await remind(asked + "20h 10 min pause")
+
+
+@pytest.mark.parametrize("word", ["1-", "1-1 ", "5pm ", "10:10 ", "mon ", "1h ", "2026-", "this ", "a1-"])
+async def test_a_text_full_of_dates_does_not_freeze_the_bot(word):
+    text = (word * 6000)[:6000]
+    started = time.perf_counter()
+    for read in (lambda: remind(text), lambda: remind("x " + text), lambda: remind(text + " x")):
+        with contextlib.suppress(commands.BadArgument):
+            await read()
+    with pytest.raises(commands.BadArgument):
+        field(text)
+    assert time.perf_counter() - started < 2
+
+
+@pytest.mark.parametrize("size", [100, 380, 420, 3000])
+async def test_a_long_message_keeps_its_time_and_all_its_words(size):
+    story = ("the notes of our reading club " * 200)[:size].strip()
+    for text in (f"tomorrow at 6pm {story}", f"{story} tomorrow at 6pm"):
+        result = await remind(text)
+        assert (stamp(result.dt), result.arg) == ("2026-12-26 18:00", story)
+    with pytest.raises(commands.BadArgument):
+        await remind(f"{story} tomorrow at 6pm {story}")
+
+
+LINK = "https://cdn.example.com/" + "a1-_/" * 80
+
+
+@pytest.mark.parametrize("said, when", [
+    ("tomorrow at 6pm", "2026-12-26 18:00"),
+    ("may 5 at 6pm", "2027-05-05 18:00"),
+    ("in 3 days", "2026-12-28 12:00"),
+    ("this evening", "2026-12-25 18:00"),
+])
+@pytest.mark.parametrize("rest", [
+    LINK, f"{'some words ' * 20}\n{LINK}", f"{LINK}\n{'some words ' * 20}".strip(), "\n".join(["milk"] * 120), "本を読む" * 120,
+], ids=["link", "words, link", "link, words", "list", "japanese"])
+async def test_a_time_beside_a_long_link_is_read_whole(said, when, rest):
+    for text in (f"{said}\n{rest}", f"{rest}\n{said}"):
+        result = await remind(text)
+        assert (stamp(result.dt), result.arg.strip()) == (when, rest)
+
+
+@pytest.mark.parametrize("text", [
+    "5pm after " * 18, "5pm after " * 18 + "word " * 1000, "word " * 1000 + "5pm after " * 18,
+    "ago " * 24, "5 ago " * 16, "/\u0130from now " * 16, ("this evening " + "1-1 " * 100)[:400],
+])
+async def test_a_short_text_that_parsedatetime_reads_again_and_again_is_refused(text):
+    started = time.perf_counter()
+    for read in (remind, lambda text: asyncio.to_thread(field, text)):
+        with pytest.raises(commands.BadArgument):
+            await read(text)
+    assert time.perf_counter() - started < 1
+
+
+async def test_a_message_may_use_several_of_the_words_that_are_counted():
+    said = "tomorrow at 6pm tell them this: after lunch or before the next class, not last week nor from this one"
+    result = await remind(said)
+    assert (stamp(result.dt), result.arg) == ("2026-12-26 18:00", said[16:])
+
+
+@pytest.mark.parametrize("text", ["999999999999999999 months", "12/31/9999 tomorrow", "9999-1-3 1.1", "tomorrow 12/31/9999", "after jan 9999", "12/31/9999 11pm"])
+async def test_a_year_at_the_end_of_the_calendar_is_refused(text):
+    west = ZoneInfo("America/New_York")
+    with pytest.raises(commands.BadArgument):
+        await remind(text)
+    with pytest.raises(commands.BadArgument):
+        FutureTime(text, now=NOW.astimezone(west), tzinfo=west)
+
+
+def test_a_pasted_time_at_the_start_of_the_calendar_is_refused():
+    assert parse_timestamp_token("<t:-62135596800>") is None
+
+
+def test_a_time_field_is_no_longer_than_what_the_forms_accept():
+    started = time.perf_counter()
+    with pytest.raises(commands.BadArgument):
+        field("next week, " * 18 + "n")
+    assert time.perf_counter() - started < 1
+
+
+@pytest.mark.parametrize("said, when", [
+    ("tomorrow at 6pm", "2026-12-26 18:00"),
+    ("december 31 at 11pm", "2026-12-31 23:00"),
+    ("jan 3 2027 at 7:15pm", "2027-01-03 19:15"),
+    ("2027-01-15 18:00", "2027-01-15 18:00"),
+    ("in 3 days", "2026-12-28 12:00"),
+])
+async def test_no_length_cuts_the_time_in_two(said, when):
+    words = "call mum about the birthday cake she wants chocolate and ask the club if the room is ready " * 6
+    for size in (*range(170, 235), *range(380, 425)):
+        story = words[:size].strip()
+        for text in (f"{said} {story}", f"{story} {said}"):
+            result = await remind(text)
+            assert (stamp(result.dt), result.arg) == (when, story), text

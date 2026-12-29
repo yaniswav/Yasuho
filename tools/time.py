@@ -25,12 +25,17 @@ units['minutes'].append('mins')
 units['seconds'].append('secs')
 
 
+def in_calendar(dt: datetime.datetime) -> bool:
+    """Whether ``dt`` is far enough from both ends of the calendar to change its zone."""
+    return 1 < dt.year <= 9000
+
+
 def from_timestamp(seconds: str) -> datetime.datetime:
     try:
         dt = datetime.datetime.fromtimestamp(int(seconds), tz=datetime.timezone.utc)
     except (OverflowError, ValueError, OSError):
         dt = None
-    if dt is None or dt.year > 9000:
+    if dt is None or not in_calendar(dt):
         raise commands.BadArgument(bad_duration())
     return dt
 
@@ -101,6 +106,44 @@ def tidy(argument: str) -> str:
     """One character per letter, and no endless blank: parsedatetime takes
     seconds on a message with thousands of spaces."""
     return re.sub(r'\s{20,}+', ' ', unicodedata.normalize('NFC', argument))
+
+
+# parsedatetime holds the whole bot for seconds on a text full of dates: four times
+# longer when it is twice as long, and twice longer for each "from", "after", "ago"...
+_EDGE = 200
+_LONGEST_FIELD = 100  # what the forms accept
+_MODIFIERS = 10
+_calendar_words = pdt.Constants()
+
+
+def _ask(read, text: str, now: datetime.datetime, **options):
+    """``read(text)``, one of parsedatetime's methods, or BadArgument when it cannot take it."""
+    if len(_calendar_words.CRE_MODIFIER.findall(text.lower())) > _MODIFIERS:
+        raise commands.BadArgument(unsure_time())
+    try:
+        return read(text, sourceTime=now, **options)
+    except (OverflowError, ValueError, TypeError):  # a year that does not exist
+        raise commands.BadArgument(unsure_time()) from None
+
+
+def times_in(calendar, text: str, now: datetime.datetime):
+    """What ``calendar.nlp`` finds in ``text``. In a long one, only near its start or its end.
+
+    The cut falls on a blank close to the edge if there is one, never far from it: after
+    "tomorrow at 6pm" and a long link, the nearest blank is inside the time.
+    """
+    if len(text) <= _EDGE:
+        return _ask(calendar.nlp, text, now)
+    blank = re.search(r'\s\S{0,40}$', text[:_EDGE])
+    found = _ask(calendar.nlp, text[: blank.start() if blank else _EDGE], now)
+    if found and found[0][2] in (0, 1):  # otherwise it may be half of the time at the end
+        return found
+    blank = re.match(r'\S{0,40}\s', text[-_EDGE:])
+    start = len(text) - _EDGE + (blank.end() if blank else 0)
+    found = _ask(calendar.nlp, text[start:], now)
+    return found and tuple(
+        (dt, status, start + begin, start + end, said) for dt, status, begin, end, said in found
+    )
 
 
 def check_outside_english(argument: str) -> None:
@@ -197,6 +240,8 @@ class HumanTime:
         tzinfo: datetime.tzinfo = datetime.timezone.utc,
     ):
         argument = tidy(argument)
+        if len(argument) > _LONGEST_FIELD:
+            raise commands.BadArgument(unsure_time())
         now = now or datetime.datetime.now(tzinfo)
         local = now if now.tzinfo is not None else now.replace(tzinfo=datetime.timezone.utc)
         try:
@@ -221,8 +266,8 @@ class HumanTime:
         this_part = _THIS_PART.match(argument)
         if this_part is not None:
             argument = argument[this_part.end() :]
-        dt, status = self.calendar.parseDT(argument, sourceTime=now, tzinfo=None)
-        if not status.hasDateOrTime:
+        dt, status = _ask(self.calendar.parseDT, argument, now, tzinfo=None)
+        if not status.hasDateOrTime or not in_calendar(dt):
             raise commands.BadArgument(unsure_time())
 
         if not status.hasTime:
@@ -428,13 +473,13 @@ class UserFriendlyTime(commands.Converter):
 
         # Have to adjust the timezone so pdt knows how to handle things like "tomorrow at 6pm" in an aware way
         now = local
-        elements = calendar.nlp(argument, sourceTime=now)
+        elements = times_in(calendar, argument, now)
         if elements and _HOUR_THEN_PART.search(argument[: elements[0][3]]):
             raise commands.BadArgument(unsure_time())
         this_part = elements and _THIS_PART.match(argument, elements[0][2])
         if this_part:
             argument = argument[: this_part.start()] + argument[this_part.end() :]
-            elements = calendar.nlp(argument, sourceTime=now)
+            elements = times_in(calendar, argument, now)
             if not elements or _NOT_THE_PART.match(argument, elements[0][3]):
                 raise commands.BadArgument(unsure_time())
         english = bool(elements) and time_words.is_english(
@@ -461,7 +506,7 @@ class UserFriendlyTime(commands.Converter):
         # first the first two cases:
         dt, status, begin, end, dt_string = elements[0]
 
-        if not status.hasDateOrTime:
+        if not status.hasDateOrTime or not in_calendar(dt):
             raise commands.BadArgument(unsure_time())
 
         if begin not in (0, 1) and end != len(argument):
