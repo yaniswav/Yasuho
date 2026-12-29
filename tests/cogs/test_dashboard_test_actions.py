@@ -55,6 +55,8 @@ class _Guild:
         self.preferred_locale = "en-US"
         self.me = object()
         self.channel = channel
+        if channel is not None and not hasattr(channel, "guild"):
+            channel.guild = self
 
     def get_channel(self, channel_id):
         return self.channel if channel_id == CID else None
@@ -107,6 +109,15 @@ class _Bot:
 
     def get_guild(self, guild_id):
         return self.guild if self.guild and guild_id == self.guild.id else None
+
+    def get_channel(self, _channel_id):
+        return None  # the cache forgets an archived thread
+
+    async def fetch_channel(self, channel_id):
+        channel = self.guild.get_channel(channel_id)
+        if channel is None:
+            raise _http(status=404)
+        return channel
 
     def get_cog(self, name):
         return {"Welcome": self.cog, "Goodbye": self.goodbye}.get(name)
@@ -356,6 +367,10 @@ async def test_feed_test_refusals():
     assert (await _feed(_Channel(), feeds=((1, CID),)))["error"] == "feed_not_found"
     assert (await _feed(None))["error"] == "channel_missing"
     assert (await _feed(_Forum()))["error"] == "wrong_type"
+    elsewhere = _Channel()
+    elsewhere.guild = _Guild()  # a row that names another server's channel
+    assert (await _feed(elsewhere))["error"] == "channel_missing"
+    assert elsewhere.sent == []
     channel = _Channel(denied={"view_channel"})
     assert await _feed(channel) == {
         "ok": False, "error": "forbidden", "missing": ["view_channel"],
@@ -367,9 +382,21 @@ async def test_feed_test_refusals():
 async def test_feed_test_in_a_thread_needs_the_thread_permission():
     class _Thread(_Channel, discord.Thread):
         __slots__ = ("__dict__",)
+        archived, locked = True, False
+        name = "episodes"
+
+        async def edit(self, *, archived):
+            self.archived = archived
 
     thread = _Thread(denied={"send_messages"})
     assert await _feed(thread) == _OK
+    assert thread.archived is False  # reopened, as for a real post
+    thread = _Thread()
+    assert (await _feed(thread))["error"] == "cooldown"
+    assert thread.archived is True
+    thread = _Thread(denied={"manage_threads"})
+    thread.locked = True
+    assert (await _feed(thread))["missing"] == ["manage_threads"]
     ta._cooldown._seen.clear()
     thread = _Thread(denied={"send_messages_in_threads"})
     assert (await _feed(thread))["missing"] == ["send_messages_in_threads"]

@@ -54,8 +54,66 @@ async def test_a_gift_waiting_for_the_bot_is_not_leftover_data(pool):
     await _grant(pool, 5)
     await pool.execute("INSERT INTO prefixes (guild_id, prefix) VALUES (5, '!')")
 
+    # Given again after a first gift that ended.
+    await _grant(pool, 6, expires_at=now - DAY)
+    await _grant(pool, 6)
+
     rows = await pool.fetch(retention.STORED_GUILD_IDS_QUERY)
     assert {row["guild_id"] for row in rows} == {3, 4, 5}
+
+
+async def test_a_gift_made_after_the_server_left_outlives_its_purge(pool):
+    now = discord.utils.utcnow()
+    left = now - 31 * DAY
+
+    async def gift(guild_id, granted_at, **kwargs):
+        grant = await _grant(pool, guild_id, **kwargs)
+        await pool.execute(
+            "UPDATE premium_grants SET granted_at = $2 WHERE id = $1", grant, granted_at
+        )
+        return grant
+
+    await gift(1, left - DAY)  # before it left
+    await gift(1, left + DAY, expires_at=now - DAY)  # ended since
+    revoked = await gift(1, left + DAY)
+    await pool.execute("UPDATE premium_grants SET revoked_at = now() WHERE id = $1", revoked)
+    kept = {await gift(1, left + DAY), await gift(1, left + DAY, expires_at=now + DAY)}
+    other = await gift(2, left - DAY)
+    await pool.execute("INSERT INTO prefixes (guild_id, prefix) VALUES (1, '!')")
+    await retention.schedule_guild_purge(pool, 1, left_at=left)
+    assert (await retention.claim_due_guild(pool))["guild_id"] == 1
+
+    counts = await retention.purge_claimed_guild(pool, 1)
+
+    assert (counts["premium_grants"], counts["prefixes"]) == (3, 1)
+    rows = await pool.fetch("SELECT id FROM premium_grants")
+    assert {row["id"] for row in rows} == kept | {other}
+    # Nothing left to purge, and the reminder the purge keeps plans no other one.
+    await pool.execute(
+        "INSERT INTO timers (event, expires, extra) VALUES ('reminder', $1, $2)",
+        now + DAY, '{"guild_id": 1}',
+    )
+    assert await retention.reconcile_guild_jobs(pool, [2]) == 0
+
+
+@pytest.mark.parametrize("found_by", ["discord", "the daily pass"])
+async def test_a_gift_survives_a_purge_whose_departure_nobody_saw(pool, found_by):
+    # The server left long ago. Discord names it again, or the daily pass finds
+    # leftover data, after the gift was made.
+    await _grant(pool, 1)
+    await pool.execute("INSERT INTO prefixes (guild_id, prefix) VALUES (1, '!')")
+    if found_by == "discord":
+        await retention.schedule_guild_purge(pool, 1, keep_existing=True)
+    else:
+        assert await retention.reconcile_guild_jobs(pool, [2]) == 1
+    left = await pool.fetchval("SELECT purge_after - now() FROM guild_retention_jobs")
+    assert 29 * DAY < left <= 30 * DAY
+    await pool.execute("UPDATE guild_retention_jobs SET purge_after = now()")
+    await retention.claim_due_guild(pool)
+
+    counts = await retention.purge_claimed_guild(pool, 1)
+
+    assert (counts["premium_grants"], counts["prefixes"]) == (0, 1)
 
 
 async def test_a_server_that_comes_back_has_its_yasuho_plus_at_once(pool, monkeypatch):

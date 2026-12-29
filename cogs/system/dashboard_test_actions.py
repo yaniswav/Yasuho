@@ -17,7 +17,7 @@ Payloads (snowflakes as strings):
   nobody.
 * ``anilist_feed_test``: ``{"channel_id"}``, the channel or thread of one of this
   server's feeds. Posts a static sample card that says it is a test: no AniList
-  request, no ping, no button.
+  request, no ping, no button. An archived thread is reopened, as for a real post.
 
 Success: ``{"ok": true, "channel_id", "message_id", "warnings": [...]}``.
 ``warnings`` is empty or ``["card_failed"]`` (``welcome_test`` only): the card could
@@ -30,8 +30,7 @@ Error codes (under ``error``):
   ``goodbye_test``);
 * ``no_channel``: no channel is configured for it (``welcome_test``, ``goodbye_test``);
 * ``bad_channel_id``, ``feed_not_found`` (``anilist_feed_test``);
-* ``channel_missing``: Yasuho does not see the channel (deleted, hidden from her, or
-  an archived thread);
+* ``channel_missing``: Yasuho does not see the channel (deleted or hidden from her);
 * ``wrong_type``: nobody can post directly in it (a forum, a category);
 * ``forbidden``, always with ``missing``: the permission names Yasuho lacks there,
   empty when Discord refused without one of them being missing;
@@ -54,6 +53,7 @@ import logging
 import discord
 
 from cogs.anilist.airing import sample_airing_card
+from cogs.anilist.helpers import find_channel, reopen
 from cogs.config import arrivals, welcome
 from tools import i18n, settings
 from tools.cooldowns import Cooldowns
@@ -203,17 +203,20 @@ async def _exec_anilist_feed_test(bot, guild_id, payload, actor):
     ):
         return _error("feed_not_found")
 
-    channel = guild.get_channel_or_thread(channel_id)
-    send = (
-        "send_messages_in_threads"
-        if isinstance(channel, discord.Thread)
-        else "send_messages"
-    )
-    refusal = _channel_refusal(channel, guild.me, ("view_channel", send))
+    channel = await find_channel(bot, channel_id)
+    if channel is not None and getattr(channel, "guild", None) != guild:
+        return _error("channel_missing")
+    needed = ["view_channel", "send_messages"]
+    if isinstance(channel, discord.Thread):
+        needed[1] = "send_messages_in_threads"
+        if channel.archived and channel.locked:
+            needed.append("manage_threads")
+    refusal = _channel_refusal(channel, guild.me, needed)
     if refusal is not None:
         return refusal
     if not _claim_cooldown(("anilist", guild_id, channel_id)):
         return _error("cooldown")
+    await reopen(channel)
 
     with i18n.locale(await i18n.resolve_guild_locale(bot, guild)):
         view = sample_airing_card()

@@ -243,8 +243,12 @@ GUILD_DELETE_QUERIES = (
         # other guild record: guild_id is NULLABLE (a user-scoped Pack Confort
         # grant carries it NULL), so this can never collaterally delete a
         # member's own grant, same carve-out as premium_entitlements above.
+        # An active gift made after the server left stays: it waits for the
+        # server to come back.
         "premium_grants",
-        "DELETE FROM premium_grants WHERE guild_id = $1",
+        "DELETE FROM premium_grants WHERE guild_id = $1 "
+        "AND (revoked_at IS NOT NULL OR expires_at <= now() OR granted_at <= "
+        "(SELECT left_at FROM guild_retention_jobs WHERE guild_id = $1))",
     ),
 )
 
@@ -305,20 +309,29 @@ UNION SELECT guild_id FROM serverstats_daily_state
 UNION SELECT guild_id FROM milestone_state
 UNION SELECT guild_id FROM premium_entitlements WHERE guild_id IS NOT NULL
 UNION SELECT guild_id FROM premium_grants WHERE guild_id IS NOT NULL
-    AND (revoked_at IS NOT NULL OR expires_at <= now()) -- a gift may precede the bot
+    GROUP BY guild_id -- an active gift may be waiting for the bot
+    HAVING bool_and(revoked_at IS NOT NULL OR coalesce(expires_at <= now(), FALSE))
 UNION
 SELECT (extra->>'guild_id')::bigint FROM timers
-WHERE extra->>'guild_id' ~ '^[0-9]+$'
+WHERE extra->>'guild_id' ~ '^[0-9]+$' AND event <> 'reminder' -- the purge keeps those
 """
+
+
+# ``left_at`` when nobody saw the server leave: every active gift is then taken as
+# made after the departure, and kept.
+UNKNOWN_DEPARTURE = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
 
 
 async def schedule_guild_purge(pool, guild_id, *, left_at=None, keep_existing=False):
     """Create or reset a guild's 30-day grace-period purge job.
 
-    With ``keep_existing`` a job that is already there keeps its deadline.
+    With ``keep_existing`` a job that is already there keeps its deadline, and a
+    new one has no known departure date.
     """
     left_at = left_at or datetime.datetime.now(datetime.timezone.utc)
     purge_after = left_at + datetime.timedelta(days=GUILD_GRACE_DAYS)
+    if keep_existing:
+        left_at = UNKNOWN_DEPARTURE
     on_conflict = (
         "DO NOTHING"
         if keep_existing
@@ -380,11 +393,12 @@ async def reconcile_guild_jobs(pool, active_guild_ids):
         return 0
     status = await pool.execute(
         "INSERT INTO guild_retention_jobs (guild_id, left_at, purge_after) "
-        "SELECT guild_id, now(), now() + make_interval(days => $2) "
+        "SELECT guild_id, $3::timestamptz, now() + make_interval(days => $2) "
         "FROM unnest($1::bigint[]) AS guild_id "
         "ON CONFLICT (guild_id) DO NOTHING",
         orphaned,
         GUILD_GRACE_DAYS,
+        UNKNOWN_DEPARTURE,
     )
     return affected_rows(status)
 
@@ -747,9 +761,9 @@ def invalidate_guild_caches(bot, guild_id):
     bot.muteroles.pop(guild_id, None)
     settings.invalidate_guild(guild_id)
 
-    # The premium resolver's GUILD-scoped halves (tools/premium.py). Both
-    # premium_entitlements and premium_grants just had this guild's rows
-    # deleted above, so the cache entry is exactly as stale. The USER-scoped
+    # The premium resolver's GUILD-scoped halves (tools/premium.py). A purge
+    # deletes this guild's rows, except a gift that waits for it: on_guild_join
+    # reads both again. The USER-scoped
     # halves (_user_skus/_user_grants) are deliberately absent here, same call
     # as bot.blacklist: they are keyed by member id, and a server leaving the
     # bot is not a reason to take away a MEMBER's own Pack Confort.

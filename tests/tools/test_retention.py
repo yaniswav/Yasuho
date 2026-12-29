@@ -239,7 +239,7 @@ async def test_reconcile_schedules_only_orphaned_guilds():
 
     assert scheduled == 2
     assert pool.calls[0][1] == ([2],)
-    assert pool.calls[1][1] == ([1, 3], 30)
+    assert pool.calls[1][1] == ([1, 3], 30, retention.UNKNOWN_DEPARTURE)
     assert "ON CONFLICT (guild_id) DO NOTHING" in pool.calls[1][0]
 
 
@@ -361,7 +361,7 @@ def test_the_guild_purge_leaves_user_scoped_grants_alone():
     DELETE can never match it; only a GUILD-scoped Yasuho+ grant dies here.
     """
     query = dict(retention.GUILD_DELETE_QUERIES)["premium_grants"]
-    assert query == "DELETE FROM premium_grants WHERE guild_id = $1"
+    assert query.startswith("DELETE FROM premium_grants WHERE guild_id = $1 AND (")
     assert (
         "SELECT guild_id FROM premium_grants WHERE guild_id IS NOT NULL"
         in retention.STORED_GUILD_IDS_QUERY

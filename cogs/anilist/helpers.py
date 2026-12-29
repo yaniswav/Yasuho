@@ -103,12 +103,18 @@ async def open_channel(bot, channel_id):
     """
 
     channel = await find_channel(bot, channel_id)
+    await reopen(channel)
+    return channel
+
+
+async def reopen(channel):
+    """Reopen ``channel`` if it is an archived thread; never raises."""
+
     if isinstance(channel, discord.Thread):
         try:
             await wake_thread(channel)
         except Exception:
-            log.warning("AniList: thread %s not reopened", channel_id, exc_info=True)
-    return channel
+            log.warning("AniList: thread %s not reopened", channel.id, exc_info=True)
 
 
 def resolve_guild_limits(bot, guild_id):

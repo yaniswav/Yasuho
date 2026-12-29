@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 06:42+0000\n"
+"POT-Creation-Date: 2026-12-29 10:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: cogs/anilist/account.py:135
+#: cogs/anilist/account.py:137
 #, python-brace-format
 msgid ""
 "### 📺 Anime\n"
@@ -28,7 +28,7 @@ msgstr ""
 "### 📺 Anime\n"
 "**{count}** titres - **{days:.1f}** jours regardés - ★ **{score}**/100"
 
-#: cogs/anilist/account.py:148
+#: cogs/anilist/account.py:150
 #, python-brace-format
 msgid ""
 "### 📚 Manga\n"
@@ -37,7 +37,7 @@ msgstr ""
 "### 📚 Manga\n"
 "**{count}** titres - **{chapters}** chapitres - ★ **{score}**/100"
 
-#: cogs/anilist/account.py:165
+#: cogs/anilist/account.py:167
 #, python-brace-format
 msgid ""
 "### 🎭 Top genres\n"
@@ -46,7 +46,7 @@ msgstr ""
 "### 🎭 Genres favoris\n"
 "{genres}"
 
-#: cogs/anilist/account.py:197
+#: cogs/anilist/account.py:199
 #, python-brace-format
 msgid ""
 "### ⭐ Favourites\n"
@@ -55,11 +55,11 @@ msgstr ""
 "### ⭐ Favoris\n"
 "{lines}"
 
-#: cogs/anilist/account.py:210
+#: cogs/anilist/account.py:212
 msgid "-# AniList"
 msgstr "-# AniList"
 
-#: cogs/anilist/account.py:237
+#: cogs/anilist/account.py:239
 #, python-brace-format
 msgid ""
 "Authorize the bot here:\n"
@@ -72,158 +72,159 @@ msgstr ""
 "\n"
 "Autorise, copie le code qu'AniList t'affiche, puis appuie sur **Enter code** ci-dessous (ou lance `/anilist code <code>`)."
 
-#: cogs/anilist/account.py:255
+#: cogs/anilist/account.py:259
 msgid "No AniList user found."
 msgstr "Aucun utilisateur AniList trouvé."
 
-#: cogs/anilist/account.py:270 cogs/anilist/base.py:461
-#: cogs/anilist/base.py:515 cogs/anilist/base.py:583
-#: cogs/anilist/collection.py:593 cogs/anilist/collection.py:636
-#: cogs/anilist/collection.py:670 cogs/anilist/collection.py:729
-#: cogs/anilist/collection.py:839 cogs/anilist/edit_forms.py:265
-#: cogs/anilist/media_view.py:843
+#: cogs/anilist/account.py:274 cogs/anilist/base.py:468
+#: cogs/anilist/base.py:522 cogs/anilist/base.py:592
+#: cogs/anilist/collection.py:599 cogs/anilist/collection.py:644
+#: cogs/anilist/collection.py:678 cogs/anilist/collection.py:737
+#: cogs/anilist/collection.py:848 cogs/anilist/edit_forms.py:265
+#: cogs/anilist/media_view.py:849
 msgid "Link your account first with `/anilist login`."
 msgstr "Lie d'abord ton compte avec `/anilist login`."
 
-#: cogs/anilist/account.py:276 cogs/anilist/account.py:663
-#: cogs/anilist/feed.py:2930
+#: cogs/anilist/account.py:280 cogs/anilist/account.py:667
+#: cogs/anilist/feed.py:2938
 msgid "Could not resolve your AniList account."
 msgstr "Impossible de récupérer ton compte AniList."
 
-#: cogs/anilist/account.py:296 cogs/anilist/account.py:344
+#: cogs/anilist/account.py:300 cogs/anilist/account.py:348
 #: cogs/anilist/hub.py:256
 msgid "AniList account linking is not configured."
 msgstr "La liaison de compte AniList n'est pas configurée."
 
-#: cogs/anilist/account.py:335
+#: cogs/anilist/account.py:339
 msgid "Check your DMs."
 msgstr "Regarde tes messages privés."
 
-#: cogs/anilist/account.py:376 cogs/anilist/login.py:54
+#: cogs/anilist/account.py:380 cogs/anilist/login.py:54
 msgid "That code did not work, try `/anilist login` again."
 msgstr "Ce code n'a pas fonctionné, réessaie `/anilist login`."
 
-#: cogs/anilist/account.py:381 cogs/anilist/login.py:58
+#: cogs/anilist/account.py:385 cogs/anilist/login.py:58
 #, python-brace-format
 msgid "Connected as {name}!"
 msgstr "Connectée en tant que {name} !"
 
-#: cogs/anilist/account.py:395
+#: cogs/anilist/account.py:399
 msgid "Your AniList account has been unlinked."
 msgstr "Ton compte AniList a été dissocié."
 
-#: cogs/anilist/account.py:432
+#: cogs/anilist/account.py:436
 msgid "Score must be zero or a positive number."
 msgstr "La note doit être zéro ou un nombre positif."
 
-#: cogs/anilist/account.py:633
+#: cogs/anilist/account.py:637
 msgid "Link your AniList account first: /anilist login"
 msgstr "Lie d'abord ton compte AniList : /anilist login"
 
-#: cogs/anilist/account.py:653
+#: cogs/anilist/account.py:657
 msgid "Provide a name or link your account with `/anilist login`."
 msgstr "Indique un nom ou lie ton compte avec `/anilist login`."
 
-#: cogs/anilist/account.py:688
+#: cogs/anilist/account.py:692
 msgid "Media type must be `anime` or `manga`."
 msgstr "Le type de média doit être `anime` ou `manga`."
 
-#: cogs/anilist/airing.py:334 cogs/anilist/airing.py:380
-#: cogs/anilist/chapters.py:552 cogs/anilist/chapters.py:598
-#: cogs/anilist/feed_delivery.py:441 cogs/anilist/feed_delivery.py:563
-#: cogs/anilist/feed_delivery.py:607 cogs/anilist/feed_delivery.py:713
+#: cogs/anilist/airing.py:339 cogs/anilist/airing.py:385
+#: cogs/anilist/chapters.py:557 cogs/anilist/chapters.py:603
+#: cogs/anilist/feed_delivery.py:423 cogs/anilist/feed_delivery.py:545
+#: cogs/anilist/feed_delivery.py:589 cogs/anilist/feed_delivery.py:695
 msgid "AniList is rate limiting me right now - try again shortly."
 msgstr "AniList me limite en ce moment - réessaie dans un instant."
 
-#: cogs/anilist/airing.py:340 cogs/anilist/airing.py:386
-#: cogs/anilist/chapters.py:558 cogs/anilist/chapters.py:604
-#: cogs/anilist/feed_delivery.py:447 cogs/anilist/feed_delivery.py:569
-#: cogs/anilist/feed_delivery.py:613 cogs/anilist/feed_delivery.py:719
+#: cogs/anilist/airing.py:345 cogs/anilist/airing.py:391
+#: cogs/anilist/chapters.py:563 cogs/anilist/chapters.py:609
+#: cogs/anilist/feed_delivery.py:429 cogs/anilist/feed_delivery.py:551
+#: cogs/anilist/feed_delivery.py:595 cogs/anilist/feed_delivery.py:701
+#: cogs/anilist/helpers.py:65
 msgid "Your AniList link seems invalid now - re-link it with `/anilist login`."
 msgstr "Ton lien AniList semble invalide maintenant - relie-le avec `/anilist login`."
 
-#: cogs/anilist/airing.py:346 cogs/anilist/airing.py:356
-#: cogs/anilist/airing.py:392 cogs/anilist/chapters.py:564
-#: cogs/anilist/chapters.py:574 cogs/anilist/chapters.py:610
-#: cogs/anilist/feed_delivery.py:575 cogs/anilist/feed_delivery.py:585
-#: cogs/anilist/feed_delivery.py:619
+#: cogs/anilist/airing.py:351 cogs/anilist/airing.py:361
+#: cogs/anilist/airing.py:397 cogs/anilist/chapters.py:569
+#: cogs/anilist/chapters.py:579 cogs/anilist/chapters.py:615
+#: cogs/anilist/feed_delivery.py:557 cogs/anilist/feed_delivery.py:567
+#: cogs/anilist/feed_delivery.py:601
 msgid "I couldn't find that title on AniList anymore."
 msgstr "Je n'ai pas pu retrouver ce titre sur AniList."
 
-#: cogs/anilist/airing.py:350 cogs/anilist/airing.py:396
-#: cogs/anilist/airing.py:401 cogs/anilist/chapters.py:568
-#: cogs/anilist/chapters.py:614 cogs/anilist/chapters.py:619
-#: cogs/anilist/feed.py:2166 cogs/anilist/feed_delivery.py:457
-#: cogs/anilist/feed_delivery.py:579 cogs/anilist/feed_delivery.py:623
-#: cogs/anilist/feed_delivery.py:628 cogs/anilist/feed_delivery.py:729
+#: cogs/anilist/airing.py:355 cogs/anilist/airing.py:401
+#: cogs/anilist/airing.py:406 cogs/anilist/chapters.py:573
+#: cogs/anilist/chapters.py:619 cogs/anilist/chapters.py:624
+#: cogs/anilist/feed.py:2174 cogs/anilist/feed_delivery.py:439
+#: cogs/anilist/feed_delivery.py:561 cogs/anilist/feed_delivery.py:605
+#: cogs/anilist/feed_delivery.py:610 cogs/anilist/feed_delivery.py:711
 msgid "I could not reach AniList - try again shortly."
 msgstr "Je n'ai pas pu joindre AniList - réessaie dans un instant."
 
-#: cogs/anilist/airing.py:364
+#: cogs/anilist/airing.py:369
 #, python-brace-format
 msgid "You are already at episode {progress} of **{title}**."
 msgstr "Tu es déjà à l'épisode {progress} de **{title}**."
 
-#: cogs/anilist/airing.py:405
+#: cogs/anilist/airing.py:410
 #, python-brace-format
 msgid "Marked **{title}** as watched up to episode {episode}."
 msgstr "**{title}** marqué comme vu jusqu'à l'épisode {episode}."
 
-#: cogs/anilist/airing.py:429
+#: cogs/anilist/airing.py:434
 msgid "Seen"
 msgstr "Vu"
 
-#: cogs/anilist/airing.py:476
+#: cogs/anilist/airing.py:481
 msgid "A new episode just aired."
 msgstr "Un nouvel épisode vient de sortir."
 
-#: cogs/anilist/airing.py:487
+#: cogs/anilist/airing.py:492
 #, python-brace-format
 msgid "Episode {episode} of **{title}** just aired."
 msgstr "L'épisode {episode} de **{title}** vient de sortir."
 
-#: cogs/anilist/airing.py:491
+#: cogs/anilist/airing.py:496
 msgid "New episode"
 msgstr "Nouvel épisode"
 
-#: cogs/anilist/airing.py:518 cogs/anilist/feed_render.py:275
-#: cogs/anilist/hub.py:337 cogs/anilist/lookup.py:70 cogs/anilist/lookup.py:122
+#: cogs/anilist/airing.py:523 cogs/anilist/feed_render.py:275
+#: cogs/anilist/hub.py:337 cogs/anilist/lookup.py:72 cogs/anilist/lookup.py:124
 #: cogs/community/profile/registry.py:256
 msgid "AniList"
 msgstr "AniList"
 
-#: cogs/anilist/airing.py:533
+#: cogs/anilist/airing.py:538
 msgid "Sample anime"
 msgstr "Anime d'exemple"
 
-#: cogs/anilist/airing.py:537
+#: cogs/anilist/airing.py:542
 msgid "This is a test sent from the dashboard. No episode has just aired."
 msgstr "Ceci est un test envoyé depuis le tableau de bord. Aucun épisode ne vient de sortir."
 
-#: cogs/anilist/airing.py:576
+#: cogs/anilist/airing.py:581
 msgid "Airing alerts are now **off**. I will not DM you about new episodes anymore - run this again to turn them back on."
 msgstr "Les alertes de diffusion sont maintenant **désactivées**. Je ne t'enverrai plus de MP pour les nouveaux épisodes - relance cette commande pour les réactiver."
 
-#: cogs/anilist/airing.py:587
+#: cogs/anilist/airing.py:592
 msgid "Link your AniList account first with `/anilist login`, then run this again to turn on airing alerts."
 msgstr "Lie d'abord ton compte AniList avec `/anilist login`, puis relance cette commande pour activer les alertes de diffusion."
 
-#: cogs/anilist/airing.py:595 cogs/anilist/chapters.py:813
-#: cogs/anilist/feed.py:2921 cogs/anilist/feed_delivery.py:402
+#: cogs/anilist/airing.py:600 cogs/anilist/chapters.py:818
+#: cogs/anilist/feed.py:2929 cogs/anilist/feed_delivery.py:384
 #: cogs/anilist/schedule.py:642
 msgid "Your AniList link is no longer valid - re-link it with `/anilist login`."
 msgstr "Ton lien AniList n'est plus valide - relie-le avec `/anilist login`."
 
-#: cogs/anilist/airing.py:606 cogs/anilist/chapters.py:824
+#: cogs/anilist/airing.py:611 cogs/anilist/chapters.py:829
 #: cogs/anilist/schedule.py:651
 msgid "Could not resolve your AniList account - try again shortly."
 msgstr "Impossible de récupérer ton compte AniList - réessaie dans un instant."
 
-#: cogs/anilist/airing.py:636
+#: cogs/anilist/airing.py:641
 msgid "-# Heads up: I could not see any titles on your Watching list. Make sure your AniList anime list is set to public."
 msgstr "-# Attention : je n'ai vu aucun titre sur ta liste En cours de visionnage. Assure-toi que ta liste d'anime AniList est publique."
 
-#: cogs/anilist/airing.py:642
+#: cogs/anilist/airing.py:647
 msgid ""
 "Airing alerts are now **on**. I will DM you when a new episode of a title on your **Watching** anime list airs, with a one-click Seen button.\n"
 "-# Your AniList anime list must be public for this to work."
@@ -231,11 +232,11 @@ msgstr ""
 "Les alertes de diffusion sont maintenant **activées**. Je t'enverrai un MP quand un nouvel épisode d'un titre de ta liste anime **En cours de visionnage** sortira, avec un bouton Vu en un clic.\n"
 "-# Ta liste d'anime AniList doit être publique pour que cela fonctionne."
 
-#: cogs/anilist/airing_roles.py:241 cogs/anilist/watchalong.py:293
+#: cogs/anilist/airing_roles.py:241 cogs/anilist/watchalong.py:292
 msgid "This server does not track that anime. Track it in the feed first (`/anilistfeed panel`), then try again."
 msgstr "Ce serveur ne suit pas cet anime. Ajoute-le d'abord au flux (`/anilistfeed panel`), puis réessaie."
 
-#: cogs/anilist/airing_roles.py:252 cogs/anilist/watchalong.py:309
+#: cogs/anilist/airing_roles.py:252 cogs/anilist/watchalong.py:308
 #: cogs/config/announcements.py:135 cogs/config/announcements.py:401
 #: cogs/config/event_reminders.py:322 cogs/config/youtube.py:459
 msgid "You can't ping that role."
@@ -265,10 +266,10 @@ msgstr "Rôle de notification retiré."
 msgid "No ping role is set. Use `/anilist pingrole set`."
 msgstr "Aucun rôle de notification n'est défini. Utilise `/anilist pingrole set`."
 
-#: cogs/anilist/airing_roles.py:353 cogs/anilist/feed.py:3076
+#: cogs/anilist/airing_roles.py:353 cogs/anilist/feed.py:3084
 #: cogs/anilist/feed_views.py:678 cogs/anilist/feed_views.py:973
 #: cogs/anilist/feed_views.py:1369 cogs/anilist/feed_views.py:1426
-#: cogs/anilist/watchalong.py:501 cogs/community/reminders.py:764
+#: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
 #: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
 #: cogs/music/playlists_shared.py:392 cogs/music/views.py:2545
 msgid "(archived)"
@@ -389,7 +390,7 @@ msgstr "Il me manque des permissions dans {channel} : {permissions}. Accorde-les
 msgid "You need the Manage Server permission to set up anime alerts."
 msgstr "Il te faut la permission Gérer le serveur pour configurer les alertes anime."
 
-#: cogs/anilist/alerts_wizard.py:537
+#: cogs/anilist/alerts_wizard.py:537 cogs/anilist/helpers.py:68
 msgid "AniList isn't answering right now. Try again in a few minutes."
 msgstr "AniList ne répond pas pour le moment. Réessaie dans quelques minutes."
 
@@ -397,158 +398,158 @@ msgstr "AniList ne répond pas pour le moment. Réessaie dans quelques minutes."
 msgid "Anime alerts are unavailable here right now."
 msgstr "Les alertes anime sont indisponibles ici pour le moment."
 
-#: cogs/anilist/base.py:323
+#: cogs/anilist/base.py:325
 msgid "AniList user"
 msgstr "Utilisateur AniList"
 
-#: cogs/anilist/base.py:466 cogs/anilist/collection.py:640
-#: cogs/anilist/collection.py:681 cogs/anilist/collection.py:738
+#: cogs/anilist/base.py:473 cogs/anilist/collection.py:648
+#: cogs/anilist/collection.py:689 cogs/anilist/collection.py:746
 #: cogs/anilist/edit_forms.py:276
 msgid "Could not update that entry."
 msgstr "Impossible de mettre à jour cette entrée."
 
-#: cogs/anilist/base.py:474
+#: cogs/anilist/base.py:481
 #, python-brace-format
 msgid "Set **{name}** to {unit} {progress} ({status})."
 msgstr "**{name}** défini sur {unit} {progress} ({status})."
 
-#: cogs/anilist/base.py:481
+#: cogs/anilist/base.py:488
 #, python-brace-format
 msgid "Set **{name}** to {status}."
 msgstr "**{name}** défini sur {status}."
 
-#: cogs/anilist/base.py:488
+#: cogs/anilist/base.py:495
 #, python-brace-format
 msgid "Completed **{name}** ({progress} {unit})."
 msgstr "**{name}** terminé ({progress} {unit})."
 
-#: cogs/anilist/base.py:492
+#: cogs/anilist/base.py:499
 #, python-brace-format
 msgid "Marked **{name}** as completed."
 msgstr "**{name}** marqué comme terminé."
 
-#: cogs/anilist/base.py:498
+#: cogs/anilist/base.py:505
 #, python-brace-format
 msgid "Scored **{name}** {score}."
 msgstr "**{name}** noté {score}."
 
-#: cogs/anilist/base.py:524 cogs/anilist/base.py:560
+#: cogs/anilist/base.py:531 cogs/anilist/base.py:569
 #: cogs/anilist/edit_forms.py:107 cogs/anilist/edit_forms.py:395
-#: cogs/anilist/edit_forms.py:483 cogs/anilist/media_view.py:111
+#: cogs/anilist/edit_forms.py:483 cogs/anilist/media_view.py:113
 msgid "Could not load that title."
 msgstr "Impossible de charger ce titre."
 
-#: cogs/anilist/base.py:532 cogs/anilist/base.py:597
+#: cogs/anilist/base.py:541 cogs/anilist/base.py:608
 #, python-brace-format
 msgid "No result for **{title}**."
 msgstr "Aucun résultat pour **{title}**."
 
-#: cogs/anilist/base.py:543
+#: cogs/anilist/base.py:552
 #, python-brace-format
 msgid "Multiple matches for **{title}** - pick the right one:"
 msgstr "Plusieurs correspondances pour **{title}** - choisis la bonne :"
 
-#: cogs/anilist/base.py:614
+#: cogs/anilist/base.py:625
 #, python-brace-format
 msgid "You track several titles matching **{title}** - which one?"
 msgstr "Tu suis plusieurs titres correspondant à **{title}** - lequel ?"
 
-#: cogs/anilist/base.py:636
+#: cogs/anilist/base.py:647
 #, python-brace-format
 msgid "**{title}** - is it an anime or a manga?"
 msgstr "**{title}** - est-ce un anime ou un manga ?"
 
-#: cogs/anilist/base.py:646 cogs/anilist/edit_forms.py:342
+#: cogs/anilist/base.py:657 cogs/anilist/edit_forms.py:342
 msgid "Pick the exact title to update:"
 msgstr "Choisis le titre exact à mettre à jour :"
 
-#: cogs/anilist/base.py:683 cogs/anilist/base.py:692 cogs/anilist/base.py:738
+#: cogs/anilist/base.py:696 cogs/anilist/base.py:707 cogs/anilist/base.py:755
 #: cogs/anilist/hub.py:78
 msgid "No result."
 msgstr "Aucun résultat."
 
-#: cogs/anilist/base.py:704
+#: cogs/anilist/base.py:719
 #, python-brace-format
 msgid "Found {count} results for **{search}** - pick one:"
 msgstr "{count} résultats trouvés pour **{search}** - choisis-en un :"
 
-#: cogs/anilist/base.py:742
+#: cogs/anilist/base.py:759
 #, python-brace-format
 msgid "**{label}** - pick one for details:"
 msgstr "**{label}** - choisis-en un pour les détails :"
 
-#: cogs/anilist/base.py:784 cogs/anilist/media_view.py:203
+#: cogs/anilist/base.py:803 cogs/anilist/media_view.py:209
 #, python-brace-format
 msgid "No anime found for {season} {year}."
 msgstr "Aucun anime trouvé pour {season} {year}."
 
-#: cogs/anilist/base.py:792 cogs/anilist/media_view.py:212
+#: cogs/anilist/base.py:811 cogs/anilist/media_view.py:218
 #, python-brace-format
 msgid "**{season} {year} anime** - pick one for details:"
 msgstr "**Animes {season} {year}** - choisis-en un pour les détails :"
 
-#: cogs/anilist/chapters.py:537
+#: cogs/anilist/chapters.py:542
 msgid "I couldn't read that chapter number."
 msgstr "Je n'ai pas réussi à lire ce numéro de chapitre."
 
-#: cogs/anilist/chapters.py:582
+#: cogs/anilist/chapters.py:587
 #, python-brace-format
 msgid "You are already at chapter {progress} of **{title}**."
 msgstr "Tu es déjà au chapitre {progress} de **{title}**."
 
-#: cogs/anilist/chapters.py:623
+#: cogs/anilist/chapters.py:628
 #, python-brace-format
 msgid "Marked **{title}** as read up to chapter {chapter}."
 msgstr "**{title}** marqué comme lu jusqu'au chapitre {chapter}."
 
-#: cogs/anilist/chapters.py:649
+#: cogs/anilist/chapters.py:654
 msgid "Read"
 msgstr "Lire"
 
-#: cogs/anilist/chapters.py:695
+#: cogs/anilist/chapters.py:700
 msgid "A new chapter is out."
 msgstr "Un nouveau chapitre est sorti."
 
-#: cogs/anilist/chapters.py:707
+#: cogs/anilist/chapters.py:712
 #, python-brace-format
 msgid "Chapter {chapter} of **{title}** is out."
 msgstr "Le chapitre {chapter} de **{title}** est sorti."
 
-#: cogs/anilist/chapters.py:711
+#: cogs/anilist/chapters.py:716
 #, python-brace-format
 msgid "A new chapter of **{title}** is out."
 msgstr "Un nouveau chapitre de **{title}** est sorti."
 
-#: cogs/anilist/chapters.py:715
+#: cogs/anilist/chapters.py:720
 msgid "New chapter"
 msgstr "Nouveau chapitre"
 
-#: cogs/anilist/chapters.py:720
+#: cogs/anilist/chapters.py:725
 #, python-brace-format
 msgid "Vol. {volume}"
 msgstr "Vol. {volume}"
 
-#: cogs/anilist/chapters.py:746
+#: cogs/anilist/chapters.py:751
 msgid "Official site"
 msgstr "Site officiel"
 
-#: cogs/anilist/chapters.py:746 tools/botstats_health.py:597
+#: cogs/anilist/chapters.py:751 tools/botstats_health.py:597
 msgid "MangaDex"
 msgstr "MangaDex"
 
-#: cogs/anilist/chapters.py:794
+#: cogs/anilist/chapters.py:799
 msgid "Chapter alerts are now **off**. I will not DM you about new chapters anymore - run this again to turn them back on."
 msgstr "Les alertes de chapitres sont maintenant **désactivées**. Je ne t'enverrai plus de MP pour les nouveaux chapitres - relance cette commande pour les réactiver."
 
-#: cogs/anilist/chapters.py:805
+#: cogs/anilist/chapters.py:810
 msgid "Link your AniList account first with `/anilist login`, then run this again to turn on chapter alerts."
 msgstr "Lie d'abord ton compte AniList avec `/anilist login`, puis relance cette commande pour activer les alertes de chapitres."
 
-#: cogs/anilist/chapters.py:851
+#: cogs/anilist/chapters.py:856
 msgid "-# Heads up: I could not see any titles on your Reading list. Make sure your AniList manga list is set to public."
 msgstr "-# Attention : je n'ai trouvé aucun titre dans ta liste Reading. Vérifie que ta liste manga AniList est bien publique."
 
-#: cogs/anilist/chapters.py:857
+#: cogs/anilist/chapters.py:862
 msgid ""
 "Chapter alerts are now **on**. I will DM you when a new chapter of a title on your **Reading** manga list drops, with a one-click Read button.\n"
 "-# Your AniList manga list must be public for this to work."
@@ -556,158 +557,158 @@ msgstr ""
 "Les alertes de chapitres sont maintenant **activées**. Je t'enverrai un MP dès qu'un nouveau chapitre d'un titre de ta liste manga **Reading** sort, avec un bouton Lire en un clic.\n"
 "-# Ta liste manga AniList doit être publique pour que ça fonctionne."
 
-#: cogs/anilist/collection.py:57 cogs/anilist/collection.py:367
-#: cogs/anilist/edit_forms.py:158 cogs/anilist/helpers.py:209
-#: cogs/anilist/media_view.py:247
+#: cogs/anilist/collection.py:59 cogs/anilist/collection.py:370
+#: cogs/anilist/edit_forms.py:158 cogs/anilist/helpers.py:306
+#: cogs/anilist/media_view.py:253
 msgid "Reading"
 msgstr "En cours de lecture"
 
-#: cogs/anilist/collection.py:57 cogs/anilist/collection.py:367
-#: cogs/anilist/edit_forms.py:158 cogs/anilist/feed_delivery.py:181
-#: cogs/anilist/helpers.py:164 cogs/anilist/media_view.py:247
-#: cogs/anilist/media_view.py:633
+#: cogs/anilist/collection.py:59 cogs/anilist/collection.py:370
+#: cogs/anilist/edit_forms.py:158 cogs/anilist/feed_delivery.py:163
+#: cogs/anilist/helpers.py:261 cogs/anilist/media_view.py:253
+#: cogs/anilist/media_view.py:639
 msgid "Watching"
 msgstr "En cours de visionnage"
 
-#: cogs/anilist/collection.py:65 cogs/anilist/collection.py:369
-#: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:182
-#: cogs/anilist/helpers.py:165 cogs/anilist/media_view.py:251
-#: cogs/anilist/media_view.py:634 locales/command_strings.py:245
+#: cogs/anilist/collection.py:67 cogs/anilist/collection.py:372
+#: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:164
+#: cogs/anilist/helpers.py:262 cogs/anilist/media_view.py:257
+#: cogs/anilist/media_view.py:640 locales/command_strings.py:245
 msgid "Planning"
 msgstr "Prévu"
 
-#: cogs/anilist/collection.py:69 cogs/anilist/collection.py:370
-#: cogs/anilist/edit_forms.py:163 cogs/anilist/feed_delivery.py:183
-#: cogs/anilist/helpers.py:166 cogs/anilist/media_view.py:250
-#: cogs/anilist/media_view.py:635 locales/command_strings.py:78
+#: cogs/anilist/collection.py:71 cogs/anilist/collection.py:373
+#: cogs/anilist/edit_forms.py:163 cogs/anilist/feed_delivery.py:165
+#: cogs/anilist/helpers.py:263 cogs/anilist/media_view.py:256
+#: cogs/anilist/media_view.py:641 locales/command_strings.py:78
 msgid "Completed"
 msgstr "Terminé"
 
-#: cogs/anilist/collection.py:73 cogs/anilist/collection.py:371
-#: cogs/anilist/edit_forms.py:165 cogs/anilist/feed_delivery.py:185
-#: cogs/anilist/helpers.py:168 cogs/anilist/media_view.py:252
-#: cogs/anilist/media_view.py:637 locales/command_strings.py:237
+#: cogs/anilist/collection.py:75 cogs/anilist/collection.py:374
+#: cogs/anilist/edit_forms.py:165 cogs/anilist/feed_delivery.py:167
+#: cogs/anilist/helpers.py:265 cogs/anilist/media_view.py:258
+#: cogs/anilist/media_view.py:643 locales/command_strings.py:237
 msgid "Paused"
 msgstr "En pause"
 
-#: cogs/anilist/collection.py:77 cogs/anilist/collection.py:372
-#: cogs/anilist/edit_forms.py:166 cogs/anilist/feed_delivery.py:184
-#: cogs/anilist/helpers.py:167 cogs/anilist/media_view.py:253
-#: cogs/anilist/media_view.py:636 locales/command_strings.py:104
+#: cogs/anilist/collection.py:79 cogs/anilist/collection.py:375
+#: cogs/anilist/edit_forms.py:166 cogs/anilist/feed_delivery.py:166
+#: cogs/anilist/helpers.py:264 cogs/anilist/media_view.py:259
+#: cogs/anilist/media_view.py:642 locales/command_strings.py:104
 msgid "Dropped"
 msgstr "Abandonné"
 
-#: cogs/anilist/collection.py:81 cogs/anilist/collection.py:373
-#: cogs/anilist/edit_forms.py:164 cogs/anilist/feed_delivery.py:186
-#: cogs/anilist/helpers.py:169 cogs/anilist/media_view.py:254
-#: cogs/anilist/media_view.py:638 locales/command_strings.py:271
+#: cogs/anilist/collection.py:83 cogs/anilist/collection.py:376
+#: cogs/anilist/edit_forms.py:164 cogs/anilist/feed_delivery.py:168
+#: cogs/anilist/helpers.py:266 cogs/anilist/media_view.py:260
+#: cogs/anilist/media_view.py:644 locales/command_strings.py:271
 msgid "Repeating"
 msgstr "En reprise"
 
-#: cogs/anilist/collection.py:86
+#: cogs/anilist/collection.py:88
 msgid "Filter by status..."
 msgstr "Filtrer par statut..."
 
-#: cogs/anilist/collection.py:112 cogs/anilist/collection.py:361
+#: cogs/anilist/collection.py:114 cogs/anilist/collection.py:364
 #: cogs/anilist/feed_views.py:142 cogs/anilist/feed_views.py:356
 #: cogs/anilist/feed_views.py:538 cogs/anilist/feed_views.py:671
 #: cogs/anilist/hub.py:61 locales/command_strings.py:46
 msgid "Anime"
 msgstr "Anime"
 
-#: cogs/anilist/collection.py:112 cogs/anilist/collection.py:361
+#: cogs/anilist/collection.py:114 cogs/anilist/collection.py:364
 #: cogs/anilist/feed_views.py:143 cogs/anilist/feed_views.py:356
 #: cogs/anilist/feed_views.py:538 cogs/anilist/feed_views.py:671
 #: cogs/anilist/hub.py:62 locales/command_strings.py:194
 msgid "Manga"
 msgstr "Manga"
 
-#: cogs/anilist/collection.py:155
+#: cogs/anilist/collection.py:157
 msgid "Pick an entry..."
 msgstr "Choisis une entrée..."
 
-#: cogs/anilist/collection.py:224
+#: cogs/anilist/collection.py:226
 msgid "Complete"
 msgstr "Terminer"
 
-#: cogs/anilist/collection.py:238
+#: cogs/anilist/collection.py:240
 msgid "Drop"
 msgstr "Abandonner"
 
-#: cogs/anilist/collection.py:252 cogs/config/rooms_config.py:427
+#: cogs/anilist/collection.py:254 cogs/config/rooms_config.py:427
 msgid "Edit"
 msgstr "Modifier"
 
-#: cogs/anilist/collection.py:383 cogs/anilist/feed_views.py:1328
+#: cogs/anilist/collection.py:386 cogs/anilist/feed_views.py:1328
 #: cogs/anilist/hub.py:305 cogs/community/usersettings.py:472
 #: cogs/config/rooms_config.py:492 tools/views.py:80
 msgid "This panel isn't for you."
 msgstr "Ce panneau n'est pas pour toi."
 
-#: cogs/anilist/collection.py:406
+#: cogs/anilist/collection.py:409
 #, python-brace-format
 msgid "{count} entry"
 msgid_plural "{count} entries"
 msgstr[0] "{count} entrée"
 msgstr[1] "{count} entrées"
 
-#: cogs/anilist/collection.py:411
+#: cogs/anilist/collection.py:414
 #, python-brace-format
 msgid "Your {type} list"
 msgstr "Ta liste {type}"
 
-#: cogs/anilist/collection.py:419
+#: cogs/anilist/collection.py:422
 #, python-brace-format
 msgid "{count} adult title is hidden here - open this list in an age-restricted (NSFW) channel to see it."
 msgid_plural "{count} adult titles are hidden here - open this list in an age-restricted (NSFW) channel to see them."
 msgstr[0] "{count} titre adulte est masqué ici - ouvre cette liste dans un salon réservé aux adultes (NSFW) pour le voir."
 msgstr[1] "{count} titres adultes sont masqués ici - ouvre cette liste dans un salon réservé aux adultes (NSFW) pour les voir."
 
-#: cogs/anilist/collection.py:441
+#: cogs/anilist/collection.py:444
 #, python-brace-format
 msgid "Chapter {progress}/{total}"
 msgstr "Chapitre {progress}/{total}"
 
-#: cogs/anilist/collection.py:445
+#: cogs/anilist/collection.py:448
 #, python-brace-format
 msgid "Episode {progress}/{total}"
 msgstr "Épisode {progress}/{total}"
 
-#: cogs/anilist/collection.py:457
+#: cogs/anilist/collection.py:460
 #, python-brace-format
 msgid "Score: {score}"
 msgstr "Note : {score}"
 
-#: cogs/anilist/collection.py:497
+#: cogs/anilist/collection.py:500
 #, python-brace-format
 msgid "Nothing on your {status} {media_type} list."
 msgstr "Aucun élément dans ta liste {status} {media_type}."
 
-#: cogs/anilist/collection.py:516 cogs/anilist/schedule.py:501
+#: cogs/anilist/collection.py:519 cogs/anilist/schedule.py:501
 #: tools/paginator.py:61
 #, python-brace-format
 msgid "Page {current}/{total}"
 msgstr "Page {current}/{total}"
 
-#: cogs/anilist/collection.py:647 cogs/anilist/media_view.py:850
+#: cogs/anilist/collection.py:655 cogs/anilist/media_view.py:856
 #, python-brace-format
 msgid "Nothing to change: your progress on **{name}** is already {progress}."
 msgstr "Rien à changer : ta progression sur **{name}** est déjà à {progress}."
 
-#: cogs/anilist/collection.py:708 cogs/anilist/media_view.py:890
+#: cogs/anilist/collection.py:716 cogs/anilist/media_view.py:896
 msgid "Mark completed"
 msgstr "Marquer terminé"
 
-#: cogs/anilist/collection.py:711 cogs/anilist/media_view.py:893
+#: cogs/anilist/collection.py:719 cogs/anilist/media_view.py:899
 #, python-brace-format
 msgid "That was the last {unit} - mark **{title}** as completed?"
 msgstr "C'était le dernier {unit} - marquer **{title}** comme terminé ?"
 
-#: cogs/anilist/collection.py:843 cogs/anilist/media_view.py:507
+#: cogs/anilist/collection.py:854 cogs/anilist/media_view.py:513
 msgid "Could not reach your AniList account."
 msgstr "Impossible de joindre ton compte AniList."
 
-#: cogs/anilist/edit_forms.py:65 cogs/anilist/feed_delivery.py:365
+#: cogs/anilist/edit_forms.py:65 cogs/anilist/feed_delivery.py:347
 msgid "Slow down a little - too many AniList requests right now. Give it a few seconds and try again."
 msgstr "Doucement - trop de requêtes AniList en ce moment. Attends quelques secondes et réessaie."
 
@@ -721,8 +722,8 @@ msgid "Updating **{title}**..."
 msgstr "Mise à jour de **{title}**..."
 
 #: cogs/anilist/edit_forms.py:125 cogs/anilist/edit_forms.py:299
-#: cogs/anilist/media_view.py:281 cogs/anilist/media_view.py:322
-#: cogs/anilist/media_view.py:798
+#: cogs/anilist/media_view.py:287 cogs/anilist/media_view.py:328
+#: cogs/anilist/media_view.py:804
 msgid "Something went wrong updating that entry."
 msgstr "Une erreur est survenue lors de la mise à jour de cette entrée."
 
@@ -736,11 +737,11 @@ msgid "Keep current status"
 msgstr "Conserver le statut actuel"
 
 #: cogs/anilist/edit_forms.py:183 cogs/anilist/feed_views.py:1436
-#: cogs/anilist/media_view.py:415 cogs/community/birthdays/panel.py:170
+#: cogs/anilist/media_view.py:421 cogs/community/birthdays/panel.py:170
 #: cogs/community/suggestions/panel.py:195
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:246
-#: cogs/config/twitch.py:450 cogs/config/welcome.py:705
+#: cogs/config/twitch.py:451 cogs/config/welcome.py:705
 #: cogs/config/welcome.py:844 cogs/config/welcome.py:1321
 #: cogs/config/welcome.py:1354
 msgid "Status"
@@ -751,7 +752,7 @@ msgstr "Statut"
 msgid "Progress ({unit})"
 msgstr "Progression ({unit})"
 
-#: cogs/anilist/edit_forms.py:211 cogs/anilist/media_view.py:412
+#: cogs/anilist/edit_forms.py:211 cogs/anilist/media_view.py:418
 msgid "Score"
 msgstr "Note"
 
@@ -813,199 +814,199 @@ msgstr "Une erreur est survenue à l'ouverture de l'éditeur."
 msgid "Pick which one to update..."
 msgstr "Choisis celui à mettre à jour..."
 
-#: cogs/anilist/feed.py:1542
+#: cogs/anilist/feed.py:1550
 msgid "This feed is archived - this server is over its current feed limit. It can be deleted, but not edited. See /premium for options."
 msgstr "Ce flux est archivé - ce serveur dépasse sa limite actuelle de flux. Tu peux le supprimer, mais pas le modifier. Vois /premium pour les options."
 
-#: cogs/anilist/feed.py:1621 cogs/anilist/feed.py:1709
-#: cogs/anilist/feed.py:2620
+#: cogs/anilist/feed.py:1629 cogs/anilist/feed.py:1717
+#: cogs/anilist/feed.py:2628
 #, python-brace-format
 msgid "{channel} is already an AniList feed."
 msgstr "{channel} est déjà un flux AniList."
 
-#: cogs/anilist/feed.py:1639
+#: cogs/anilist/feed.py:1647
 #, python-brace-format
 msgid "This server already has the maximum of {max} feeds. Delete one first."
 msgstr "Ce serveur a déjà le maximum de {max} flux. Supprimes-en un d'abord."
 
-#: cogs/anilist/feed.py:1722
+#: cogs/anilist/feed.py:1730
 msgid "That feed no longer exists."
 msgstr "Ce flux n'existe plus."
 
-#: cogs/anilist/feed.py:1869 tests/cogs/test_anilist_feed_subs.py:14
+#: cogs/anilist/feed.py:1877 tests/cogs/test_anilist_feed_subs.py:14
 #: tests/cogs/test_anilist_premium_archival.py:1017
 msgid "I couldn't read that title - try searching again."
 msgstr "Je n'ai pas réussi à lire ce titre - relance une recherche."
 
-#: cogs/anilist/feed.py:1919 cogs/anilist/feed_views.py:502
+#: cogs/anilist/feed.py:1927 cogs/anilist/feed_views.py:502
 #, python-brace-format
 msgid "This feed already tracks the maximum of {max} titles. Remove one first."
 msgstr "Ce flux suit déjà le maximum de {max} titres. Retires-en un d'abord."
 
-#: cogs/anilist/feed.py:2127
+#: cogs/anilist/feed.py:2135
 msgid "Give me an AniList username to follow."
 msgstr "Donne-moi un nom d'utilisateur AniList à suivre."
 
-#: cogs/anilist/feed.py:2144 cogs/anilist/feed.py:2157
+#: cogs/anilist/feed.py:2152 cogs/anilist/feed.py:2165
 msgid "AniList is rate limiting me right now - try again in a minute."
 msgstr "AniList me limite en ce moment - réessaie dans une minute."
 
-#: cogs/anilist/feed.py:2175
+#: cogs/anilist/feed.py:2183
 #, python-brace-format
 msgid "I found no AniList user named **{name}**."
 msgstr "Je n'ai trouvé aucun utilisateur AniList nommé **{name}**."
 
-#: cogs/anilist/feed.py:2245 cogs/anilist/feed_views.py:1195
+#: cogs/anilist/feed.py:2253 cogs/anilist/feed_views.py:1195
 #, python-brace-format
 msgid "This feed already follows the maximum of {max} users."
 msgstr "Ce flux suit déjà le maximum de {max} utilisateurs."
 
-#: cogs/anilist/feed.py:2411
+#: cogs/anilist/feed.py:2419
 #, python-brace-format
 msgid "This feed already mutes the maximum of {max} users."
 msgstr "Ce flux masque déjà le maximum de {max} utilisateurs."
 
-#: cogs/anilist/feed.py:2506
+#: cogs/anilist/feed.py:2514
 msgid "This server has no active AniList feed. Create or re-enable one with `/anilistfeed set` first."
 msgstr "Ce serveur n'a pas de flux AniList actif. Crée ou réactives-en un avec `/anilistfeed set` d'abord."
 
-#: cogs/anilist/feed.py:2517
+#: cogs/anilist/feed.py:2525
 #, python-brace-format
 msgid "This server has several feeds. Run this in a feed channel ({channels})."
 msgstr "Ce serveur a plusieurs flux. Lance cette commande dans un salon de flux ({channels})."
 
-#: cogs/anilist/feed.py:2573
+#: cogs/anilist/feed.py:2581
 #, python-brace-format
 msgid "This server already has the maximum of {max} feeds. Remove one with `/anilistfeed remove` first."
 msgstr "Ce serveur a déjà le maximum de {max} flux. Retires-en un avec `/anilistfeed remove` d'abord."
 
-#: cogs/anilist/feed.py:2586
+#: cogs/anilist/feed.py:2594
 #, python-brace-format
 msgid "AniList feed created in {channel}. Add users with `/anilistfeed follow`."
 msgstr "Flux AniList créé dans {channel}. Ajoute des utilisateurs avec `/anilistfeed follow`."
 
-#: cogs/anilist/feed.py:2591
+#: cogs/anilist/feed.py:2599
 msgid "Next: track the shows you want episode alerts for with `/anilistfeed quicksetup`."
 msgstr "Ensuite : suis les séries pour lesquelles tu veux des alertes d'épisodes avec `/anilistfeed quicksetup`."
 
-#: cogs/anilist/feed.py:2616
+#: cogs/anilist/feed.py:2624
 #, python-brace-format
 msgid "AniList feed re-enabled in {channel}."
 msgstr "Flux AniList réactivé dans {channel}."
 
-#: cogs/anilist/feed.py:2624
+#: cogs/anilist/feed.py:2632
 msgid "AniList feed"
 msgstr "Flux AniList"
 
-#: cogs/anilist/feed.py:2673 cogs/moderation/modactions.py:309
+#: cogs/anilist/feed.py:2681 cogs/moderation/modactions.py:309
 #: cogs/moderation/warns.py:301
 msgid "User"
 msgstr "Utilisateur"
 
-#: cogs/anilist/feed.py:2673
+#: cogs/anilist/feed.py:2681
 msgid "Feed"
 msgstr "Flux"
 
-#: cogs/anilist/feed.py:2675
+#: cogs/anilist/feed.py:2683
 msgid "Now following"
 msgstr "Suivis actuellement"
 
-#: cogs/anilist/feed.py:2695 cogs/anilist/feed.py:2705
+#: cogs/anilist/feed.py:2703 cogs/anilist/feed.py:2713
 #, python-brace-format
 msgid "This feed is not following **{name}**."
 msgstr "Ce flux ne suit pas **{name}**."
 
-#: cogs/anilist/feed.py:2708
+#: cogs/anilist/feed.py:2716
 #, python-brace-format
 msgid "Unfollowed **{name}**."
 msgstr "Ne suit plus **{name}**."
 
-#: cogs/anilist/feed.py:2729
+#: cogs/anilist/feed.py:2737
 #, python-brace-format
 msgid "This feed is not following **{name}**, so there is nothing to mute. Muting only hides someone the feed already follows - see `/anilistfeed list`."
 msgstr "Ce flux ne suit pas **{name}**, il n'y a donc rien à masquer. Masquer ne fait que cacher quelqu'un que le flux suit déjà - voir `/anilistfeed list`."
 
-#: cogs/anilist/feed.py:2748
+#: cogs/anilist/feed.py:2756
 #, python-brace-format
 msgid "**{name}** stays followed, but their activity is no longer posted in <#{channel}>. Other feeds following them are unaffected."
 msgstr "**{name}** reste suivi(e), mais son activité n'est plus publiée dans <#{channel}>. Les autres flux qui le/la suivent ne sont pas affectés."
 
-#: cogs/anilist/feed.py:2751
+#: cogs/anilist/feed.py:2759
 msgid "Muted here"
 msgstr "Masqué ici"
 
-#: cogs/anilist/feed.py:2777
+#: cogs/anilist/feed.py:2785
 #, python-brace-format
 msgid "**{name}** is not muted in this feed."
 msgstr "**{name}** n'est pas masqué(e) dans ce flux."
 
-#: cogs/anilist/feed.py:2781
+#: cogs/anilist/feed.py:2789
 #, python-brace-format
 msgid "Unmuted **{name}** - their activity is posted here again."
 msgstr "**{name}** n'est plus masqué(e) - son activité est de nouveau publiée ici."
 
-#: cogs/anilist/feed.py:2890 cogs/anilist/feed.py:2946
+#: cogs/anilist/feed.py:2898 cogs/anilist/feed.py:2954
 #, python-brace-format
 msgid "You have left the AniList feed in <#{channel}>."
 msgstr "Tu as quitté le flux AniList dans <#{channel}>."
 
-#: cogs/anilist/feed.py:2903
+#: cogs/anilist/feed.py:2911
 msgid "This feed does not let members join themselves. Ask a moderator to turn on **Members can join** in `/anilistfeed panel`."
 msgstr "Ce flux ne permet pas aux membres de le rejoindre eux-mêmes. Demande à un modérateur d'activer **Les membres peuvent rejoindre** dans `/anilistfeed panel`."
 
-#: cogs/anilist/feed.py:2911 cogs/anilist/feed_delivery.py:384
+#: cogs/anilist/feed.py:2919 cogs/anilist/feed_delivery.py:366
 msgid "AniList actions are unavailable right now."
 msgstr "Les actions AniList sont indisponibles pour le moment."
 
-#: cogs/anilist/feed.py:2916
+#: cogs/anilist/feed.py:2924
 msgid "Link your AniList account first with `/anilist login`."
 msgstr "Lie d'abord ton compte AniList avec `/anilist login`."
 
-#: cogs/anilist/feed.py:2975
+#: cogs/anilist/feed.py:2983
 msgid "This feed is full right now - ask a moderator to make room."
 msgstr "Ce flux est complet en ce moment - demande à un modérateur de faire de la place."
 
-#: cogs/anilist/feed.py:2980
+#: cogs/anilist/feed.py:2988
 #, python-brace-format
 msgid "You have joined the AniList feed in <#{channel}>."
 msgstr "Tu as rejoint le flux AniList dans <#{channel}>."
 
-#: cogs/anilist/feed.py:2988
+#: cogs/anilist/feed.py:2996
 msgid "A moderator has hidden your activity in that channel, so nothing of yours is posted there until they unhide it."
 msgstr "Un modérateur a masqué ton activité dans ce salon : rien de ce que tu publies n'y sera posté tant qu'il ne l'aura pas réactivée."
 
-#: cogs/anilist/feed.py:3036
+#: cogs/anilist/feed.py:3044
 msgid "This server has no AniList feed yet. Create one with `/anilistfeed set`."
 msgstr "Ce serveur n'a pas encore de flux AniList. Crées-en un avec `/anilistfeed set`."
 
-#: cogs/anilist/feed.py:3078
+#: cogs/anilist/feed.py:3086
 msgid "none"
 msgstr "aucun"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:300
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:300
 msgid "enabled"
 msgstr "activé"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:300
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:300
 msgid "disabled"
 msgstr "désactivé"
 
-#: cogs/anilist/feed.py:3086 cogs/anilist/feed_views.py:1480
+#: cogs/anilist/feed.py:3094 cogs/anilist/feed_views.py:1480
 msgid "no one yet"
 msgstr "personne pour l'instant"
 
-#: cogs/anilist/feed.py:3094
+#: cogs/anilist/feed.py:3102
 #, python-brace-format
 msgid "{names} ({count} user hidden here, still followed)"
 msgid_plural "{names} ({count} users hidden here, still followed)"
 msgstr[0] "{names} ({count} utilisateur masqué ici, toujours suivi)"
 msgstr[1] "{names} ({count} utilisateurs masqués ici, toujours suivis)"
 
-#: cogs/anilist/feed.py:3099
+#: cogs/anilist/feed.py:3107
 msgid "no one"
 msgstr "personne"
 
-#: cogs/anilist/feed.py:3106
+#: cogs/anilist/feed.py:3114
 #, python-brace-format
 msgid ""
 "Status: {status}\n"
@@ -1016,93 +1017,93 @@ msgstr ""
 "Types : {types}\n"
 "Suivis : {names}"
 
-#: cogs/anilist/feed.py:3108
+#: cogs/anilist/feed.py:3116
 #, python-brace-format
 msgid "Muted: {muted}"
 msgstr "Masqués : {muted}"
 
-#: cogs/anilist/feed.py:3111 tools/botstats_features.py:61
+#: cogs/anilist/feed.py:3119 tools/botstats_features.py:61
 msgid "AniList feeds"
 msgstr "Flux AniList"
 
-#: cogs/anilist/feed.py:3131
+#: cogs/anilist/feed.py:3139
 #, python-brace-format
 msgid "{channel} is not an AniList feed."
 msgstr "{channel} n'est pas un flux AniList."
 
-#: cogs/anilist/feed.py:3136
+#: cogs/anilist/feed.py:3144
 #, python-brace-format
 msgid "Removed the AniList feed in {channel}."
 msgstr "Flux AniList supprimé dans {channel}."
 
-#: cogs/anilist/feed_delivery.py:118 cogs/anilist/feed_views.py:359
+#: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:359
 #: cogs/music/music.py:6189 cogs/music/search.py:342 cogs/music/views.py:2336
 #: cogs/music/views.py:2519 cogs/music/views.py:2653 cogs/music/views.py:2794
 msgid "Unknown title"
 msgstr "Titre inconnu"
 
-#: cogs/anilist/feed_delivery.py:333
+#: cogs/anilist/feed_delivery.py:315
 #: cogs/community/leveling/level_config_ui.py:700
 msgid "You are clicking too fast - give it a moment."
 msgstr "Tu cliques trop vite - laisse-moi un instant."
 
-#: cogs/anilist/feed_delivery.py:393
+#: cogs/anilist/feed_delivery.py:375
 msgid "Link your AniList account first with `/anilist login`, then you can like and reply straight from the feed."
 msgstr "Lie d'abord ton compte AniList avec `/anilist login`, tu pourras ensuite aimer et répondre directement depuis le flux."
 
-#: cogs/anilist/feed_delivery.py:453 cogs/anilist/feed_delivery.py:725
+#: cogs/anilist/feed_delivery.py:435 cogs/anilist/feed_delivery.py:707
 msgid "This activity no longer exists on AniList."
 msgstr "Cette activité n'existe plus sur AniList."
 
-#: cogs/anilist/feed_delivery.py:465
+#: cogs/anilist/feed_delivery.py:447
 #, python-brace-format
 msgid "Liked - this activity now has {n} like."
 msgid_plural "Liked - this activity now has {n} likes."
 msgstr[0] "Aimé - cette activité a maintenant {n} mention j'aime."
 msgstr[1] "Aimé - cette activité a maintenant {n} mentions j'aime."
 
-#: cogs/anilist/feed_delivery.py:471
+#: cogs/anilist/feed_delivery.py:453
 #, python-brace-format
 msgid "Like removed - this activity now has {n} like."
 msgid_plural "Like removed - this activity now has {n} likes."
 msgstr[0] "Mention j'aime retirée - cette activité a maintenant {n} mention j'aime."
 msgstr[1] "Mention j'aime retirée - cette activité a maintenant {n} mentions j'aime."
 
-#: cogs/anilist/feed_delivery.py:495 cogs/anilist/feed_delivery.py:507
+#: cogs/anilist/feed_delivery.py:477 cogs/anilist/feed_delivery.py:489
 msgid "Set progress / score"
 msgstr "Progression / note"
 
-#: cogs/anilist/feed_delivery.py:592
+#: cogs/anilist/feed_delivery.py:574
 #, python-brace-format
 msgid "**{title}** is already on your list ({status})."
 msgstr "**{title}** est déjà sur ta liste ({status})."
 
-#: cogs/anilist/feed_delivery.py:640
+#: cogs/anilist/feed_delivery.py:622
 #, python-brace-format
 msgid "Added **{title}** to your planning."
 msgstr "**{title}** ajouté à ta liste Prévu."
 
-#: cogs/anilist/feed_delivery.py:673
+#: cogs/anilist/feed_delivery.py:655
 msgid "Reply on AniList"
 msgstr "Répondre sur AniList"
 
-#: cogs/anilist/feed_delivery.py:679
+#: cogs/anilist/feed_delivery.py:661
 msgid "Write your reply..."
 msgstr "Écris ta réponse..."
 
-#: cogs/anilist/feed_delivery.py:682
+#: cogs/anilist/feed_delivery.py:664
 msgid "Your reply"
 msgstr "Ta réponse"
 
-#: cogs/anilist/feed_delivery.py:700
+#: cogs/anilist/feed_delivery.py:682
 msgid "Your reply was empty - nothing was posted."
 msgstr "Ta réponse était vide - rien n'a été publié."
 
-#: cogs/anilist/feed_delivery.py:735
+#: cogs/anilist/feed_delivery.py:717
 msgid "AniList did not accept that reply - try again shortly."
 msgstr "AniList n'a pas accepté cette réponse - réessaie dans un instant."
 
-#: cogs/anilist/feed_delivery.py:739
+#: cogs/anilist/feed_delivery.py:721
 #, python-brace-format
 msgid "Your reply was posted. [See it on AniList]({url})"
 msgstr "Ta réponse a été publiée. [Voir sur AniList]({url})"
@@ -1445,14 +1446,14 @@ msgstr "Masqués ici ({count})"
 
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
-#: cogs/config/milestones.py:201 cogs/config/twitch.py:332
+#: cogs/config/milestones.py:201 cogs/config/twitch.py:333
 #: cogs/config/welcome.py:463
 msgid "Disable"
 msgstr "Désactiver"
 
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
-#: cogs/config/milestones.py:201 cogs/config/twitch.py:332
+#: cogs/config/milestones.py:201 cogs/config/twitch.py:333
 #: cogs/config/welcome.py:463
 msgid "Enable"
 msgstr "Activer"
@@ -1535,7 +1536,7 @@ msgstr "Un flux publie ce que font les utilisateurs AniList que tu suis, ainsi q
 #: cogs/community/suggestions/panel.py:195 cogs/config/event_reminders.py:260
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
-#: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:435
+#: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:436
 #: cogs/config/verification.py:111 cogs/config/welcome.py:693
 #: cogs/config/welcome.py:831 cogs/moderation/modlog.py:295
 msgid "Enabled"
@@ -1545,7 +1546,7 @@ msgstr "Activé"
 #: cogs/community/suggestions/panel.py:195 cogs/config/event_reminders.py:260
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
-#: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:437
+#: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:438
 #: cogs/config/verification.py:113 cogs/config/welcome.py:695
 #: cogs/config/welcome.py:833 cogs/config/welcome.py:1236
 #: cogs/moderation/modlog.py:297
@@ -1565,7 +1566,7 @@ msgstr "Configure la façon dont l'activité AniList est relayée dans ce serveu
 #: cogs/community/suggestions/panel.py:197 cogs/config/announcements.py:334
 #: cogs/config/event_reminders.py:264 cogs/config/goodbye.py:64
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:702
-#: cogs/config/starboard.py:385 cogs/config/twitch.py:452
+#: cogs/config/starboard.py:385 cogs/config/twitch.py:453
 #: cogs/config/welcome.py:707 cogs/config/welcome.py:846
 #: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:655
 #: cogs/moderation/modlog.py:773
@@ -1585,104 +1586,104 @@ msgstr "Types"
 msgid "Following ({count})"
 msgstr "Suivis ({count})"
 
-#: cogs/anilist/helpers.py:216 locales/command_strings.py:560
+#: cogs/anilist/helpers.py:313 locales/command_strings.py:560
 msgid "Winter"
 msgstr "Hiver"
 
-#: cogs/anilist/helpers.py:217 locales/command_strings.py:365
+#: cogs/anilist/helpers.py:314 locales/command_strings.py:365
 msgid "Spring"
 msgstr "Printemps"
 
-#: cogs/anilist/helpers.py:218 locales/command_strings.py:377
+#: cogs/anilist/helpers.py:315 locales/command_strings.py:377
 msgid "Summer"
 msgstr "Été"
 
-#: cogs/anilist/helpers.py:219 locales/command_strings.py:112
+#: cogs/anilist/helpers.py:316 locales/command_strings.py:112
 msgid "Fall"
 msgstr "Automne"
 
-#: cogs/anilist/helpers.py:220
+#: cogs/anilist/helpers.py:317
 msgid "Main"
 msgstr "Principal"
 
-#: cogs/anilist/helpers.py:221
+#: cogs/anilist/helpers.py:318
 msgid "Supporting"
 msgstr "Secondaire"
 
-#: cogs/anilist/helpers.py:222
+#: cogs/anilist/helpers.py:319
 msgid "Background role"
 msgstr "Figurant"
 
-#: cogs/anilist/helpers.py:223
+#: cogs/anilist/helpers.py:320
 msgid "Adaptation"
 msgstr "Adaptation"
 
-#: cogs/anilist/helpers.py:224
+#: cogs/anilist/helpers.py:321
 msgid "Prequel"
 msgstr "Préquelle"
 
-#: cogs/anilist/helpers.py:225
+#: cogs/anilist/helpers.py:322
 msgid "Sequel"
 msgstr "Suite"
 
-#: cogs/anilist/helpers.py:226
+#: cogs/anilist/helpers.py:323
 msgid "Parent story"
 msgstr "Histoire principale"
 
-#: cogs/anilist/helpers.py:227
+#: cogs/anilist/helpers.py:324
 msgid "Side story"
 msgstr "Histoire parallèle"
 
-#: cogs/anilist/helpers.py:228
+#: cogs/anilist/helpers.py:325
 msgid "Shared characters"
 msgstr "Personnages en commun"
 
-#: cogs/anilist/helpers.py:229
+#: cogs/anilist/helpers.py:326
 msgid "Recap"
 msgstr "Récapitulatif"
 
-#: cogs/anilist/helpers.py:230
+#: cogs/anilist/helpers.py:327
 msgid "Alternative"
 msgstr "Version alternative"
 
-#: cogs/anilist/helpers.py:231
+#: cogs/anilist/helpers.py:328
 msgid "Spin-off"
 msgstr "Spin-off"
 
-#: cogs/anilist/helpers.py:232 cogs/anilist/media_view.py:469
+#: cogs/anilist/helpers.py:329 cogs/anilist/media_view.py:475
 msgid "Related"
 msgstr "En lien"
 
-#: cogs/anilist/helpers.py:233
+#: cogs/anilist/helpers.py:330
 msgid "Original work"
 msgstr "Œuvre originale"
 
-#: cogs/anilist/helpers.py:234
+#: cogs/anilist/helpers.py:331
 msgid "Compilation"
 msgstr "Compilation"
 
-#: cogs/anilist/helpers.py:235
+#: cogs/anilist/helpers.py:332
 msgid "Contains"
 msgstr "Contient"
 
-#: cogs/anilist/helpers.py:267 cogs/system/error_text.py:67
+#: cogs/anilist/helpers.py:364 cogs/system/error_text.py:67
 #, python-brace-format
 msgid "Choose one of these: {choices}."
 msgstr "Choisis parmi : {choices}."
 
-#: cogs/anilist/helpers.py:347
+#: cogs/anilist/helpers.py:444
 msgid "chapters"
 msgstr "chapitres"
 
-#: cogs/anilist/helpers.py:347
+#: cogs/anilist/helpers.py:444
 msgid "chapter"
 msgstr "chapitre"
 
-#: cogs/anilist/helpers.py:348
+#: cogs/anilist/helpers.py:445
 msgid "episodes"
 msgstr "épisodes"
 
-#: cogs/anilist/helpers.py:348
+#: cogs/anilist/helpers.py:445
 msgid "episode"
 msgstr "épisode"
 
@@ -1714,11 +1715,11 @@ msgstr "Saison"
 msgid "Popular"
 msgstr "Populaires"
 
-#: cogs/anilist/hub.py:155 cogs/anilist/lookup.py:181
+#: cogs/anilist/hub.py:155 cogs/anilist/lookup.py:183
 msgid "Trending anime"
 msgstr "Animes tendance"
 
-#: cogs/anilist/hub.py:163 cogs/anilist/lookup.py:193
+#: cogs/anilist/hub.py:163 cogs/anilist/lookup.py:195
 msgid "Popular anime"
 msgstr "Animes populaires"
 
@@ -1788,7 +1789,7 @@ msgstr "Entrer le code"
 msgid "Could not open the code form."
 msgstr "Impossible d'ouvrir le formulaire de code."
 
-#: cogs/anilist/lookup.py:40 cogs/config/settings.py:60
+#: cogs/anilist/lookup.py:42 cogs/config/settings.py:60
 #: cogs/config/settings.py:192 cogs/config/settings.py:201
 #: cogs/config/settings.py:215 cogs/config/settings.py:223
 #: cogs/system/help.py:722 cogs/utility/info.py:36 cogs/utility/info.py:148
@@ -1796,248 +1797,248 @@ msgstr "Impossible d'ouvrir le formulaire de code."
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: cogs/anilist/lookup.py:94
+#: cogs/anilist/lookup.py:96
 msgid "Unknown studio"
 msgstr "Studio inconnu"
 
-#: cogs/anilist/lookup.py:111
+#: cogs/anilist/lookup.py:113
 msgid "Popular productions"
 msgstr "Productions populaires"
 
-#: cogs/anilist/lookup.py:211
+#: cogs/anilist/lookup.py:213
 msgid "Season must be one of: WINTER, SPRING, SUMMER, FALL."
 msgstr "La saison doit être l'une des suivantes : WINTER, SPRING, SUMMER, FALL."
 
-#: cogs/anilist/lookup.py:244
+#: cogs/anilist/lookup.py:248
 msgid "No character found."
 msgstr "Aucun personnage trouvé."
 
-#: cogs/anilist/lookup.py:258
+#: cogs/anilist/lookup.py:264
 msgid "No studio found."
 msgstr "Aucun studio trouvé."
 
-#: cogs/anilist/media_view.py:63
+#: cogs/anilist/media_view.py:65
 msgid "That title is marked adult on AniList, so I can only show it in an age-restricted (NSFW) channel."
 msgstr "Ce titre est classé adulte sur AniList : je ne peux l'afficher que dans un salon réservé aux adultes (NSFW)."
 
-#: cogs/anilist/media_view.py:92
+#: cogs/anilist/media_view.py:94
 msgid "Pick a title..."
 msgstr "Choisis un titre..."
 
-#: cogs/anilist/media_view.py:142
+#: cogs/anilist/media_view.py:144
 msgid "Something went wrong loading that title."
 msgstr "Une erreur est survenue lors du chargement de ce titre."
 
-#: cogs/anilist/media_view.py:221
+#: cogs/anilist/media_view.py:227
 msgid "Something went wrong loading that season."
 msgstr "Une erreur est survenue lors du chargement de cette saison."
 
-#: cogs/anilist/media_view.py:227
+#: cogs/anilist/media_view.py:233
 msgid "◀ Previous season"
 msgstr "◀ Saison précédente"
 
-#: cogs/anilist/media_view.py:233
+#: cogs/anilist/media_view.py:239
 msgid "Next season ▶"
 msgstr "Saison suivante ▶"
 
-#: cogs/anilist/media_view.py:257
+#: cogs/anilist/media_view.py:263
 msgid "Set status..."
 msgstr "Définir le statut..."
 
-#: cogs/anilist/media_view.py:387
+#: cogs/anilist/media_view.py:393
 #, python-brace-format
 msgid "{popularity} in lists"
 msgstr "{popularity} dans les listes"
 
-#: cogs/anilist/media_view.py:400
+#: cogs/anilist/media_view.py:406
 msgid "Format"
 msgstr "Format"
 
-#: cogs/anilist/media_view.py:403
+#: cogs/anilist/media_view.py:409
 msgid "Episodes"
 msgstr "Épisodes"
 
-#: cogs/anilist/media_view.py:407
+#: cogs/anilist/media_view.py:413
 msgid "Chapters"
 msgstr "Chapitres"
 
-#: cogs/anilist/media_view.py:421
+#: cogs/anilist/media_view.py:427
 msgid "Studio"
 msgstr "Studio"
 
-#: cogs/anilist/media_view.py:428
+#: cogs/anilist/media_view.py:434
 msgid "Season"
 msgstr "Saison"
 
-#: cogs/anilist/media_view.py:431
+#: cogs/anilist/media_view.py:437
 msgid "Year"
 msgstr "Année"
 
-#: cogs/anilist/media_view.py:437
+#: cogs/anilist/media_view.py:443
 #, python-brace-format
 msgid "{title} - Characters"
 msgstr "{title} - Personnages"
 
-#: cogs/anilist/media_view.py:453
+#: cogs/anilist/media_view.py:459
 msgid "No character data."
 msgstr "Aucune donnée de personnage."
 
-#: cogs/anilist/media_view.py:459
+#: cogs/anilist/media_view.py:465
 #, python-brace-format
 msgid "{title} - Relations"
 msgstr "{title} - Relations"
 
-#: cogs/anilist/media_view.py:474
+#: cogs/anilist/media_view.py:480
 msgid "No relations."
 msgstr "Aucune relation."
 
-#: cogs/anilist/media_view.py:479
+#: cogs/anilist/media_view.py:485
 #, python-brace-format
 msgid "{title} - Recommendations"
 msgstr "{title} - Recommandations"
 
-#: cogs/anilist/media_view.py:495
+#: cogs/anilist/media_view.py:501
 msgid "No recommendations."
 msgstr "Aucune recommandation."
 
-#: cogs/anilist/media_view.py:510
+#: cogs/anilist/media_view.py:516
 msgid "🔗 Link your AniList with `/anilist login` to see your personal stats."
 msgstr "🔗 Lie ton AniList avec `/anilist login` pour voir tes statistiques personnelles."
 
-#: cogs/anilist/media_view.py:514
+#: cogs/anilist/media_view.py:520
 msgid "Not on your list yet."
 msgstr "Pas encore dans ta liste."
 
-#: cogs/anilist/media_view.py:516
+#: cogs/anilist/media_view.py:522
 msgid "On your list ✓"
 msgstr "Dans ta liste ✓"
 
-#: cogs/anilist/media_view.py:520
+#: cogs/anilist/media_view.py:526
 #, python-brace-format
 msgid "Status: {status}"
 msgstr "Statut : {status}"
 
-#: cogs/anilist/media_view.py:527
+#: cogs/anilist/media_view.py:533
 #, python-brace-format
 msgid "Your score: {score}"
 msgstr "Ta note : {score}"
 
-#: cogs/anilist/media_view.py:536
+#: cogs/anilist/media_view.py:542
 #, python-brace-format
 msgid "Progress: {progress}/{total} {unit}"
 msgstr "Progression : {progress}/{total} {unit}"
 
-#: cogs/anilist/media_view.py:543
+#: cogs/anilist/media_view.py:549
 #, python-brace-format
 msgid "Repeats: {repeat}"
 msgstr "Reprises : {repeat}"
 
-#: cogs/anilist/media_view.py:547
+#: cogs/anilist/media_view.py:553
 #, python-brace-format
 msgid "Started: {started}"
 msgstr "Commencé : {started}"
 
-#: cogs/anilist/media_view.py:550
+#: cogs/anilist/media_view.py:556
 #, python-brace-format
 msgid "Completed: {completed}"
 msgstr "Terminé : {completed}"
 
-#: cogs/anilist/media_view.py:559
+#: cogs/anilist/media_view.py:565
 #, python-brace-format
 msgid "{title} - Stats"
 msgstr "{title} - Statistiques"
 
-#: cogs/anilist/media_view.py:585
+#: cogs/anilist/media_view.py:591
 msgid "No stats available."
 msgstr "Aucune statistique disponible."
 
-#: cogs/anilist/media_view.py:587 cogs/anilist/media_view.py:694
+#: cogs/anilist/media_view.py:593 cogs/anilist/media_view.py:700
 msgid "👤 Your stats"
 msgstr "👤 Tes statistiques"
 
-#: cogs/anilist/media_view.py:592
+#: cogs/anilist/media_view.py:598
 msgid "Mean score"
 msgstr "Note moyenne"
 
-#: cogs/anilist/media_view.py:595
+#: cogs/anilist/media_view.py:601
 msgid "Average score"
 msgstr "Note moyenne"
 
-#: cogs/anilist/media_view.py:599
+#: cogs/anilist/media_view.py:605
 msgid "Popularity"
 msgstr "Popularité"
 
-#: cogs/anilist/media_view.py:600
+#: cogs/anilist/media_view.py:606
 #, python-brace-format
 msgid "{popularity} followers"
 msgstr "{popularity} abonnés"
 
-#: cogs/anilist/media_view.py:607
+#: cogs/anilist/media_view.py:613
 msgid "Favourites"
 msgstr "Favoris"
 
-#: cogs/anilist/media_view.py:625
+#: cogs/anilist/media_view.py:631
 msgid "Score distribution"
 msgstr "Répartition des notes"
 
-#: cogs/anilist/media_view.py:655 cogs/anilist/media_view.py:663
+#: cogs/anilist/media_view.py:661 cogs/anilist/media_view.py:669
 #, python-brace-format
 msgid "{label}: {amount}"
 msgstr "{label} : {amount}"
 
-#: cogs/anilist/media_view.py:669
+#: cogs/anilist/media_view.py:675
 msgid "Status distribution"
 msgstr "Répartition des statuts"
 
-#: cogs/anilist/media_view.py:689
+#: cogs/anilist/media_view.py:695
 msgid "Rankings"
 msgstr "Classements"
 
-#: cogs/anilist/media_view.py:703 cogs/anilist/media_view.py:750
+#: cogs/anilist/media_view.py:709 cogs/anilist/media_view.py:756
 msgid "Could not render that section."
 msgstr "Impossible d'afficher cette section."
 
-#: cogs/anilist/media_view.py:708 cogs/system/botstats.py:1177
+#: cogs/anilist/media_view.py:714 cogs/system/botstats.py:1177
 msgid "Overview"
 msgstr "Vue d'ensemble"
 
-#: cogs/anilist/media_view.py:712
+#: cogs/anilist/media_view.py:718
 msgid "Characters"
 msgstr "Personnages"
 
-#: cogs/anilist/media_view.py:716
+#: cogs/anilist/media_view.py:722
 msgid "Relations"
 msgstr "Relations"
 
-#: cogs/anilist/media_view.py:721
+#: cogs/anilist/media_view.py:727
 msgid "Recommendations"
 msgstr "Recommandations"
 
-#: cogs/anilist/media_view.py:726
+#: cogs/anilist/media_view.py:732
 msgid "📊 Stats"
 msgstr "📊 Stats"
 
-#: cogs/anilist/media_view.py:755
+#: cogs/anilist/media_view.py:761
 msgid "◀ Back"
 msgstr "◀ Retour"
 
-#: cogs/anilist/media_view.py:771
+#: cogs/anilist/media_view.py:777
 msgid "Could not go back."
 msgstr "Impossible de revenir en arrière."
 
-#: cogs/anilist/media_view.py:785
+#: cogs/anilist/media_view.py:791
 msgid "✅ Complete"
 msgstr "✅ Terminé"
 
-#: cogs/anilist/media_view.py:803
+#: cogs/anilist/media_view.py:809
 msgid "✏️ Edit"
 msgstr "✏️ Modifier"
 
-#: cogs/anilist/media_view.py:826
+#: cogs/anilist/media_view.py:832
 msgid "Could not open the edit form."
 msgstr "Impossible d'ouvrir le formulaire de modification."
 
-#: cogs/anilist/media_view.py:863
+#: cogs/anilist/media_view.py:869
 msgid "Something went wrong updating progress."
 msgstr "Une erreur est survenue lors de la mise à jour de la progression."
 
@@ -2128,64 +2129,64 @@ msgstr "Je ne vois rien sur ta liste anime **En cours de visionnage** - ajoute d
 msgid "Scope must be `me` or `channel`."
 msgstr "La portée doit être `me` ou `channel`."
 
-#: cogs/anilist/watchalong.py:221
+#: cogs/anilist/watchalong.py:220
 #, python-brace-format
 msgid "Episode {episode} of **{title}** is out!"
 msgstr "L'épisode {episode} de **{title}** est sorti !"
 
-#: cogs/anilist/watchalong.py:225
+#: cogs/anilist/watchalong.py:224
 msgid "What did you think? Keep anything from later episodes or the source material behind spoiler tags (||like this||)."
 msgstr "Qu'en as-tu pensé ? Garde tout ce qui vient des épisodes suivants ou de l'œuvre originale derrière des balises de spoiler (||comme ceci||)."
 
-#: cogs/anilist/watchalong.py:285
+#: cogs/anilist/watchalong.py:284
 msgid "Watch-alongs are a Yasuho+ feature."
 msgstr "Les watch-alongs sont une fonctionnalité Yasuho+."
 
-#: cogs/anilist/watchalong.py:317
+#: cogs/anilist/watchalong.py:316
 msgid "Pick a regular text channel or a public thread, not an announcement channel or a private thread."
 msgstr "Choisis un salon textuel classique ou un fil public, pas un salon d'annonces ni un fil privé."
 
-#: cogs/anilist/watchalong.py:326
+#: cogs/anilist/watchalong.py:325
 #, python-brace-format
 msgid "You need View Channel, Create Public Threads and Send Messages in Threads in {channel} first."
 msgstr "Il te faut d'abord Voir le salon, Créer des fils publics et Envoyer des messages dans les fils dans {channel}."
 
-#: cogs/anilist/watchalong.py:333
+#: cogs/anilist/watchalong.py:332
 #, python-brace-format
 msgid "I need View Channel, Create Public Threads and Send Messages in Threads in {channel} first."
 msgstr "J'ai d'abord besoin de Voir le salon, Créer des fils publics et Envoyer des messages dans les fils dans {channel}."
 
-#: cogs/anilist/watchalong.py:355
+#: cogs/anilist/watchalong.py:354
 #, python-brace-format
 msgid "Watch-along: {title}"
 msgstr "Watch-along : {title}"
 
-#: cogs/anilist/watchalong.py:381
+#: cogs/anilist/watchalong.py:380
 #, python-brace-format
 msgid "Watch-along started for **{title}** in {thread}. I will post there when each new episode airs."
 msgstr "Watch-along lancé pour **{title}** dans {thread}. Je publierai là-bas à chaque nouvel épisode diffusé."
 
-#: cogs/anilist/watchalong.py:401
+#: cogs/anilist/watchalong.py:400
 #, python-brace-format
 msgid "A watch-along for **{title}** already exists: <#{thread}>."
 msgstr "Un watch-along pour **{title}** existe déjà : <#{thread}>."
 
-#: cogs/anilist/watchalong.py:412
+#: cogs/anilist/watchalong.py:411
 #, python-brace-format
 msgid "This server already has the maximum of {n} watch-along."
 msgid_plural "This server already has the maximum of {n} watch-alongs."
 msgstr[0] "Ce serveur a déjà le maximum de {n} watch-along."
 msgstr[1] "Ce serveur a déjà le maximum de {n} watch-alongs."
 
-#: cogs/anilist/watchalong.py:437
+#: cogs/anilist/watchalong.py:436
 msgid "There is no watch-along for that title."
 msgstr "Il n'y a pas de watch-along pour ce titre."
 
-#: cogs/anilist/watchalong.py:440
+#: cogs/anilist/watchalong.py:439
 msgid "Watch-along stopped. The thread stays as it is."
 msgstr "Watch-along arrêté. Le fil reste tel quel."
 
-#: cogs/anilist/watchalong.py:489
+#: cogs/anilist/watchalong.py:488
 msgid "No watch-along yet. Use `/anilist watchalong start`."
 msgstr "Pas encore de watch-along. Utilise `/anilist watchalong start`."
 
@@ -2402,8 +2403,8 @@ msgstr "ex. 10m, demain à 18h, ou une balise <t:...>"
 
 #: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:405
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:274
-#: cogs/config/reactionroles.py:401 cogs/config/twitch.py:37
-#: cogs/config/twitch.py:469 cogs/config/welcome.py:1211
+#: cogs/config/reactionroles.py:401 cogs/config/twitch.py:38
+#: cogs/config/twitch.py:470 cogs/config/welcome.py:1211
 #: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "Message"
@@ -2980,7 +2981,7 @@ msgstr "Les membres partagent leur anniversaire avec /birthday set et je le cél
 #: cogs/config/buttonroles.py:557 cogs/config/event_reminders.py:265
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:252
 #: cogs/config/rolemenus.py:695 cogs/config/tickets/panel.py:163
-#: cogs/config/twitch.py:431 cogs/config/verification.py:118
+#: cogs/config/twitch.py:432 cogs/config/verification.py:118
 #: cogs/config/welcome.py:691 cogs/config/welcome.py:829
 #: cogs/config/welcome.py:879 cogs/moderation/modlog.py:293
 msgid "*Not set.*"
@@ -5089,7 +5090,7 @@ msgstr "Mentionner un rôle (optionnel)..."
 
 #: cogs/config/announcements.py:147 cogs/config/buttonroles.py:414
 #: cogs/config/event_reminders.py:212 cogs/config/milestones.py:209
-#: cogs/config/twitch.py:314 cogs/config/welcome.py:405
+#: cogs/config/twitch.py:315 cogs/config/welcome.py:405
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -5098,7 +5099,7 @@ msgstr "Aperçu"
 msgid "Add some content to the embed first."
 msgstr "Ajoute d'abord du contenu à l'embed."
 
-#: cogs/config/announcements.py:160 cogs/config/twitch.py:323
+#: cogs/config/announcements.py:160 cogs/config/twitch.py:324
 #: cogs/config/welcome.py:414
 msgid "Could not render the preview."
 msgstr "Impossible d'afficher l'aperçu."
@@ -5179,8 +5180,8 @@ msgid "None"
 msgstr "Aucun"
 
 #: cogs/config/announcements.py:344 cogs/config/buttonroles.py:550
-#: cogs/config/goodbye.py:75 cogs/config/twitch.py:439
-#: cogs/config/twitch.py:482 cogs/config/welcome.py:123
+#: cogs/config/goodbye.py:75 cogs/config/twitch.py:440
+#: cogs/config/twitch.py:483 cogs/config/welcome.py:123
 #: cogs/config/welcome.py:735 cogs/config/welcome.py:873
 msgid "Embed"
 msgstr "Embed"
@@ -5369,7 +5370,7 @@ msgstr "Emoji (facultatif)"
 msgid "Paste an emoji, or leave blank"
 msgstr "Colle un emoji, ou laisse vide"
 
-#: cogs/config/buttonroles.py:265 cogs/config/twitch.py:454
+#: cogs/config/buttonroles.py:265 cogs/config/twitch.py:455
 msgid "Style"
 msgstr "Style"
 
@@ -6129,7 +6130,7 @@ msgstr "Modifier l'embed d'au revoir..."
 msgid "Skip kicks and bans"
 msgstr "Ignorer expulsions et bans"
 
-#: cogs/config/goodbye.py:115 cogs/config/twitch.py:509
+#: cogs/config/goodbye.py:115 cogs/config/twitch.py:510
 #: cogs/config/welcome.py:768
 #, python-brace-format
 msgid "Only you can use these controls. Placeholders: {placeholders}"
@@ -7295,50 +7296,50 @@ msgstr "Top du starboard | {guild}"
 msgid "No starred messages yet."
 msgstr "Aucun message étoilé pour l'instant."
 
-#: cogs/config/starboard.py:691 cogs/config/starboard.py:850
+#: cogs/config/starboard.py:691 cogs/config/starboard.py:851
 #: cogs/utility/extras.py:102
 #, python-brace-format
 msgid "[Jump]({url})"
 msgstr "[Aller au message]({url})"
 
-#: cogs/config/starboard.py:839
+#: cogs/config/starboard.py:840
 #, python-brace-format
 msgid "A message in {channel} got starred."
 msgstr "Un message dans {channel} a reçu des étoiles."
 
-#: cogs/config/starboard.py:849
+#: cogs/config/starboard.py:850
 msgid "Source"
 msgstr "Source"
 
-#: cogs/config/twitch.py:43
+#: cogs/config/twitch.py:44
 msgid "The streamer's display name."
 msgstr "Le nom affiché du streamer."
 
-#: cogs/config/twitch.py:44
+#: cogs/config/twitch.py:45
 msgid "Pings the streamer, e.g. @name."
 msgstr "Mentionne le streamer, par ex. @name."
 
-#: cogs/config/twitch.py:45
+#: cogs/config/twitch.py:46
 msgid "A clickable link to the Twitch stream."
 msgstr "Un lien cliquable vers le stream Twitch."
 
-#: cogs/config/twitch.py:46
+#: cogs/config/twitch.py:47
 msgid "What they are playing (may be blank)."
 msgstr "Ce à quoi il joue (peut être vide)."
 
-#: cogs/config/twitch.py:47
+#: cogs/config/twitch.py:48
 msgid "The stream's title."
 msgstr "Le titre du stream."
 
-#: cogs/config/twitch.py:48
+#: cogs/config/twitch.py:49
 msgid "Your server's name."
 msgstr "Le nom de ton serveur."
 
-#: cogs/config/twitch.py:51
+#: cogs/config/twitch.py:52
 msgid "The streamer's avatar URL. Perfect for the Thumbnail or Image field."
 msgstr "L'URL de l'avatar du streamer. Parfait pour le champ Miniature ou Image."
 
-#: cogs/config/twitch.py:58
+#: cogs/config/twitch.py:59
 #, python-brace-format
 msgid ""
 "Drop any of these into your message, or into the embed's title, description, fields, author, or footer. They are filled in automatically the moment a watched member goes live.\n"
@@ -7351,151 +7352,151 @@ msgstr ""
 "Exemple : `{mention} is now live playing {game}! Watch: {url}`\n"
 "Astuce : place {avatar} dans la Miniature pour un rendu épuré."
 
-#: cogs/config/twitch.py:129
+#: cogs/config/twitch.py:130
 msgid "Edit message"
 msgstr "Modifier le message"
 
-#: cogs/config/twitch.py:132
+#: cogs/config/twitch.py:133
 msgid "Alert message"
 msgstr "Message d'alerte"
 
-#: cogs/config/twitch.py:171
+#: cogs/config/twitch.py:172
 msgid "Select the alert channel..."
 msgstr "Sélectionne le salon d'alerte..."
 
-#: cogs/config/twitch.py:204
+#: cogs/config/twitch.py:205
 msgid "Select the Live role (optional)..."
 msgstr "Sélectionne le rôle En direct (facultatif)..."
 
-#: cogs/config/twitch.py:248
+#: cogs/config/twitch.py:249
 msgid "Edit the alert message..."
 msgstr "Modifier le message d'alerte..."
 
-#: cogs/config/twitch.py:269
+#: cogs/config/twitch.py:270
 msgid "Style: Embed"
 msgstr "Style : Embed"
 
-#: cogs/config/twitch.py:269
+#: cogs/config/twitch.py:270
 msgid "Style: Classic"
 msgstr "Style : Classique"
 
-#: cogs/config/twitch.py:289 tools/embed_creator.py:787
+#: cogs/config/twitch.py:290 tools/embed_creator.py:787
 #: tools/embed_creator.py:799
 msgid "Placeholders"
 msgstr "Variables"
 
-#: cogs/config/twitch.py:300
+#: cogs/config/twitch.py:301
 msgid "Twitch alert placeholders"
 msgstr "Variables d'alerte Twitch"
 
-#: cogs/config/twitch.py:433
+#: cogs/config/twitch.py:434
 msgid "*None (legacy lookup).*"
 msgstr "*Aucun (recherche héritée).*"
 
-#: cogs/config/twitch.py:439
+#: cogs/config/twitch.py:440
 msgid "Classic message"
 msgstr "Message classique"
 
-#: cogs/config/twitch.py:442
+#: cogs/config/twitch.py:443
 msgid "Twitch live alerts"
 msgstr "Alertes de direct Twitch"
 
-#: cogs/config/twitch.py:444
+#: cogs/config/twitch.py:445
 msgid "Design the alert that fires when a watched member goes live on Twitch. Every change saves instantly - hit **Preview** to see it, and add streamers with `/twitch watch`."
 msgstr "Conçois l'alerte qui se déclenche lorsqu'un membre surveillé passe en direct sur Twitch. Chaque modification est enregistrée instantanément - appuie sur **Aperçu** pour la voir, et ajoute des streamers avec `/twitch watch`."
 
-#: cogs/config/twitch.py:458
+#: cogs/config/twitch.py:459
 msgid "Live role"
 msgstr "Rôle En direct"
 
-#: cogs/config/twitch.py:465
+#: cogs/config/twitch.py:466
 msgid "*none*"
 msgstr "*aucun*"
 
-#: cogs/config/twitch.py:478
+#: cogs/config/twitch.py:479
 #, python-brace-format
 msgid "**Content line:** {preview}"
 msgstr "**Ligne de contenu :** {preview}"
 
-#: cogs/config/twitch.py:494
+#: cogs/config/twitch.py:495
 msgid "Edit the alert embed..."
 msgstr "Modifier l'embed d'alerte..."
 
-#: cogs/config/twitch.py:589
+#: cogs/config/twitch.py:590
 #, python-brace-format
 msgid "{mention} is now live! {url}"
 msgstr "{mention} est maintenant en direct ! {url}"
 
-#: cogs/config/twitch.py:611
+#: cogs/config/twitch.py:612
 msgid "Nothing to preview yet - add a message or some embed content."
 msgstr "Rien à prévisualiser pour l'instant - ajoute un message ou du contenu d'embed."
 
-#: cogs/config/twitch.py:865
+#: cogs/config/twitch.py:927
 msgid "Could not add that member to the watchlist."
 msgstr "Impossible d'ajouter ce membre à la liste de surveillance."
 
-#: cogs/config/twitch.py:869
+#: cogs/config/twitch.py:931
 msgid "the configured alert channel"
 msgstr "le salon d'alerte configuré"
 
-#: cogs/config/twitch.py:871 cogs/config/twitch.py:896
-#: cogs/config/twitch.py:923
+#: cogs/config/twitch.py:933 cogs/config/twitch.py:959
+#: cogs/config/twitch.py:986
 msgid "Twitch watchlist"
 msgstr "Liste de surveillance Twitch"
 
-#: cogs/config/twitch.py:872
+#: cogs/config/twitch.py:934
 msgid "Now watching"
 msgstr "Surveillé désormais"
 
-#: cogs/config/twitch.py:873
+#: cogs/config/twitch.py:935
 msgid "Alerts in"
 msgstr "Alertes dans"
 
-#: cogs/config/twitch.py:874
+#: cogs/config/twitch.py:936
 msgid "Use /twitch panel to open the builder."
 msgstr "Utilise /twitch panel pour ouvrir le créateur."
 
-#: cogs/config/twitch.py:894
+#: cogs/config/twitch.py:957
 msgid "Could not remove that member."
 msgstr "Impossible de retirer ce membre."
 
-#: cogs/config/twitch.py:897
+#: cogs/config/twitch.py:960
 msgid "Removed"
 msgstr "Retiré"
 
-#: cogs/config/twitch.py:914
+#: cogs/config/twitch.py:977
 msgid "Could not load the watchlist."
 msgstr "Impossible de charger la liste de surveillance."
 
-#: cogs/config/twitch.py:919
+#: cogs/config/twitch.py:982
 msgid "default alert channel"
 msgstr "salon d'alerte par défaut"
 
-#: cogs/config/twitch.py:942
+#: cogs/config/twitch.py:1005
 msgid "Your guild already has a Live streamer role - it is now linked."
 msgstr "Ton serveur possède déjà un rôle de streamer En direct - il est maintenant lié."
 
-#: cogs/config/twitch.py:953
+#: cogs/config/twitch.py:1016
 msgid "Could not create the Live streamer role."
 msgstr "Impossible de créer le rôle de streamer En direct."
 
-#: cogs/config/twitch.py:961
+#: cogs/config/twitch.py:1024
 msgid "Live streamer role created and linked. Move it to your preferred position in the role list."
 msgstr "Rôle de streamer En direct créé et lié. Déplace-le à la position de ton choix dans la liste des rôles."
 
-#: cogs/config/twitch.py:976
+#: cogs/config/twitch.py:1039
 msgid "No Live streamer role is set up."
 msgstr "Aucun rôle de streamer En direct n'est configuré."
 
-#: cogs/config/twitch.py:994
+#: cogs/config/twitch.py:1057
 msgid "To just unlink it without deleting it, open `/twitch panel` and clear the Live role select."
 msgstr "Pour simplement le dissocier sans le supprimer, ouvre `/twitch panel` et vide le sélecteur du rôle En direct."
 
-#: cogs/config/twitch.py:1003
+#: cogs/config/twitch.py:1066
 msgid "Could not delete the Live streamer role."
 msgstr "Impossible de supprimer le rôle de streamer En direct."
 
-#: cogs/config/twitch.py:1009
+#: cogs/config/twitch.py:1072
 msgid "Live streamer role removed."
 msgstr "Rôle de streamer En direct supprimé."
 
@@ -8918,7 +8919,7 @@ msgstr "Discord a refusé ce filtre. Le serveur a peut-être déjà sa propre r�
 msgid "Yasuho needs the **Manage Server** permission to change Discord's native filters."
 msgstr "Yasuho a besoin de la permission **Gérer le serveur** pour modifier les filtres natifs de Discord."
 
-#: cogs/moderation/blacklist.py:76 cogs/system/events.py:197
+#: cogs/moderation/blacklist.py:76 cogs/system/events.py:207
 msgid "You are blacklisted from bot. You can ask to be unblacklisted by send a message to <@228895251576782858>"
 msgstr "Tu es sur la liste noire du bot. Tu peux demander à en être retiré en envoyant un message à <@228895251576782858>"
 
@@ -9448,7 +9449,7 @@ msgid "Member Unbanned"
 msgstr "Membre débanni"
 
 #: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:668
-#: cogs/moderation/modlog.py:787 cogs/system/events.py:276
+#: cogs/moderation/modlog.py:787 cogs/system/events.py:286
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID : {id}"
@@ -12124,7 +12125,7 @@ msgstr "Données"
 msgid "Features"
 msgstr "Fonctionnalités"
 
-#: cogs/system/botstats.py:1182 cogs/system/premium.py:676
+#: cogs/system/botstats.py:1182 cogs/system/premium.py:682
 msgid "Premium"
 msgstr "Premium"
 
@@ -12366,11 +12367,11 @@ msgstr "**On dirait qu'il te manque des permissions :**"
 msgid "**Seems like I am missing permissions:**"
 msgstr "**Il semble qu'il me manque des permissions :**"
 
-#: cogs/system/events.py:269
+#: cogs/system/events.py:279
 msgid "Muted again on return"
 msgstr "Mute remis à son retour"
 
-#: cogs/system/events.py:271
+#: cogs/system/events.py:281
 #, python-brace-format
 msgid "{member} left while muted and came back. Use `unmute` to end it."
 msgstr "{member} est parti en étant mute, puis est revenu. Utilise `unmute` pour lever le mute."
@@ -12855,156 +12856,156 @@ msgstr "- **Plus** : niveaux, modération, tickets et bien plus."
 msgid "Use the buttons below to get started."
 msgstr "Utilise les boutons ci-dessous pour commencer."
 
-#: cogs/system/premium.py:357 cogs/system/premium.py:620
+#: cogs/system/premium.py:363 cogs/system/premium.py:626
 #, python-brace-format
 msgid "{count} more not shown."
 msgstr "{count} de plus non affichés."
 
-#: cogs/system/premium.py:442
+#: cogs/system/premium.py:448
 #, python-brace-format
 msgid "Server id must be a positive number, not `{value}`."
 msgstr "L'identifiant du serveur doit être un nombre positif, pas `{value}`."
 
-#: cogs/system/premium.py:469 cogs/system/premium.py:511
-#: cogs/system/premium.py:601 cogs/system/premium.py:682
-#: cogs/system/premium.py:698
+#: cogs/system/premium.py:475 cogs/system/premium.py:517
+#: cogs/system/premium.py:607 cogs/system/premium.py:688
+#: cogs/system/premium.py:704
 msgid "permanent"
 msgstr "permanent"
 
-#: cogs/system/premium.py:472
+#: cogs/system/premium.py:478
 #, python-brace-format
 msgid "Granted **Yasuho+** to server `{guild_id}` (grant #{grant_id}, {until})."
 msgstr "**Yasuho+** attribué au serveur `{guild_id}` (attribution n°{grant_id}, {until})."
 
-#: cogs/system/premium.py:484
+#: cogs/system/premium.py:490
 #, python-brace-format
 msgid "User id must be a positive number, not `{value}`."
 msgstr "L'identifiant de l'utilisateur doit être un nombre positif, pas `{value}`."
 
-#: cogs/system/premium.py:514
+#: cogs/system/premium.py:520
 #, python-brace-format
 msgid "Granted the **Pack Confort** to user `{user_id}` (grant #{grant_id}, {until})."
 msgstr "**Pack Confort** attribué à l'utilisateur `{user_id}` (attribution n°{grant_id}, {until})."
 
-#: cogs/system/premium.py:541
+#: cogs/system/premium.py:547
 #, python-brace-format
 msgid "No active grant #{grant_id} found (already revoked, expired, or it never existed)."
 msgstr "Aucune attribution active n°{grant_id} (déjà révoquée, expirée, ou inexistante)."
 
-#: cogs/system/premium.py:567
+#: cogs/system/premium.py:573
 #, python-brace-format
 msgid "Revoked grant #{grant_id}."
 msgstr "Attribution n°{grant_id} révoquée."
 
-#: cogs/system/premium.py:579 cogs/system/premium.py:632
+#: cogs/system/premium.py:585 cogs/system/premium.py:638
 #, python-brace-format
 msgid "Scope must be `server` or `user`, not `{scope}`."
 msgstr "La portée doit être `server` ou `user`, pas `{scope}`."
 
-#: cogs/system/premium.py:593
+#: cogs/system/premium.py:599
 msgid "Active premium grants"
 msgstr "Attributions premium actives"
 
-#: cogs/system/premium.py:595
+#: cogs/system/premium.py:601
 msgid "No active grant matches."
 msgstr "Aucune attribution active ne correspond."
 
-#: cogs/system/premium.py:603
+#: cogs/system/premium.py:609
 #, python-brace-format
 msgid "#{id} - {product} - {scope} `{scope_id}` - {until}"
 msgstr "n°{id} - {product} - {scope} `{scope_id}` - {until}"
 
-#: cogs/system/premium.py:639
+#: cogs/system/premium.py:645
 msgid "Premium status"
 msgstr "Statut premium"
 
-#: cogs/system/premium.py:675
+#: cogs/system/premium.py:681
 msgid "Effective"
 msgstr "Effectif"
 
-#: cogs/system/premium.py:676
+#: cogs/system/premium.py:682
 msgid "Free"
 msgstr "Gratuit"
 
-#: cogs/system/premium.py:683
+#: cogs/system/premium.py:689
 #, python-brace-format
 msgid "Discord entitlement #{id}, {until}"
 msgstr "Entitlement Discord #{id}, {until}"
 
-#: cogs/system/premium.py:691
+#: cogs/system/premium.py:697
 msgid "Entitlement"
 msgstr "Droit d'achat"
 
-#: cogs/system/premium.py:699
+#: cogs/system/premium.py:705
 msgid "(no reason given)"
 msgstr "(aucune raison donnée)"
 
-#: cogs/system/premium.py:701
+#: cogs/system/premium.py:707
 #, python-brace-format
 msgid "#{id} - {until} - {reason}"
 msgstr "n°{id} - {until} - {reason}"
 
-#: cogs/system/premium.py:706
+#: cogs/system/premium.py:712
 msgid "Owner grant(s)"
 msgstr "Attribution(s) du propriétaire"
 
-#: cogs/system/premium.py:711
+#: cogs/system/premium.py:717
 msgid "Why"
 msgstr "Pourquoi"
 
-#: cogs/system/premium.py:711
+#: cogs/system/premium.py:717
 msgid "Nothing active."
 msgstr "Rien d'actif."
 
-#: cogs/system/premium.py:793
+#: cogs/system/premium.py:799
 msgid "No `yasuho_plus_sku` is configured in `[Premium]` yet - there is nothing to test-buy."
 msgstr "Aucun `yasuho_plus_sku` n'est configuré dans `[Premium]` - rien à acheter en test."
 
-#: cogs/system/premium.py:811 cogs/system/premium.py:872
+#: cogs/system/premium.py:817 cogs/system/premium.py:878
 #, python-brace-format
 msgid "Discord says this {scope} already has this product (error 40074). Clear the TEST entitlement first: `?premiumadmin testclear {entitlement_id}`."
 msgstr "Discord indique que ce {scope} a déjà ce produit (erreur 40074). Supprime d'abord l'entitlement de TEST : `?premiumadmin testclear {entitlement_id}`."
 
-#: cogs/system/premium.py:830
+#: cogs/system/premium.py:836
 #, python-brace-format
 msgid "Created a TEST **Yasuho+** entitlement for server `{guild_id}`. Its id was not visible yet when I checked - use `?premiumadmin check server {guild_id}` in a moment."
 msgstr "Droit de TEST **Yasuho+** créé pour le serveur `{guild_id}`. Son identifiant n'était pas encore visible - utilise `?premiumadmin check server {guild_id}` dans un instant."
 
-#: cogs/system/premium.py:839
+#: cogs/system/premium.py:845
 #, python-brace-format
 msgid "Created TEST entitlement #{entitlement_id} (**Yasuho+**) for server `{guild_id}`. Clear it later with `?premiumadmin testclear {entitlement_id}`."
 msgstr "Droit de TEST n°{entitlement_id} (**Yasuho+**) créé pour le serveur `{guild_id}`. Supprime-le plus tard avec `?premiumadmin testclear {entitlement_id}`."
 
-#: cogs/system/premium.py:854
+#: cogs/system/premium.py:860
 msgid "No `comfort_pack_sku` is configured in `[Premium]` yet - there is nothing to test-buy."
 msgstr "Aucun `comfort_pack_sku` n'est configuré dans `[Premium]` - rien à acheter en test."
 
-#: cogs/system/premium.py:891
+#: cogs/system/premium.py:897
 #, python-brace-format
 msgid "Created a TEST **Pack Confort** entitlement for user `{user_id}`. Its id was not visible yet when I checked - use `?premiumadmin check user {user_id}` in a moment."
 msgstr "Droit de TEST **Pack Confort** créé pour l'utilisateur `{user_id}`. Son identifiant n'était pas encore visible - utilise `?premiumadmin check user {user_id}` dans un instant."
 
-#: cogs/system/premium.py:900
+#: cogs/system/premium.py:906
 #, python-brace-format
 msgid "Created TEST entitlement #{entitlement_id} (**Pack Confort**) for user `{user_id}`. Clear it later with `?premiumadmin testclear {entitlement_id}`."
 msgstr "Droit de TEST n°{entitlement_id} (**Pack Confort**) créé pour l'utilisateur `{user_id}`. Supprime-le plus tard avec `?premiumadmin testclear {entitlement_id}`."
 
-#: cogs/system/premium.py:915
+#: cogs/system/premium.py:921
 #, python-brace-format
 msgid "No entitlement #{entitlement_id} exists."
 msgstr "Aucun droit n°{entitlement_id} n'existe."
 
-#: cogs/system/premium.py:924
+#: cogs/system/premium.py:930
 #, python-brace-format
 msgid "Could not fetch entitlement #{entitlement_id} from Discord."
 msgstr "Impossible de récupérer le droit n°{entitlement_id} auprès de Discord."
 
-#: cogs/system/premium.py:933
+#: cogs/system/premium.py:939
 #, python-brace-format
 msgid "Entitlement #{entitlement_id} is not a TEST entitlement (type `{type}`) - refusing to delete a real purchase."
 msgstr "Le droit n°{entitlement_id} n'est pas un droit de TEST (type `{type}`) - je refuse de supprimer un vrai achat."
 
-#: cogs/system/premium.py:949
+#: cogs/system/premium.py:955
 #, python-brace-format
 msgid "Deleted TEST entitlement #{entitlement_id}. The matching ENTITLEMENT_DELETE event will clear it from the cache."
 msgstr "Droit de TEST n°{entitlement_id} supprimé. L'événement ENTITLEMENT_DELETE correspondant le retirera du cache."

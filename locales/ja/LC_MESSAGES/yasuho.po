@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 06:42+0000\n"
+"POT-Creation-Date: 2026-12-29 10:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: cogs/anilist/account.py:135
+#: cogs/anilist/account.py:137
 #, python-brace-format
 msgid ""
 "### 📺 Anime\n"
@@ -28,7 +28,7 @@ msgstr ""
 "### 📺 アニメ\n"
 "**{count}** 作品 - **{days:.1f}** 日視聴 - ★ **{score}**/100"
 
-#: cogs/anilist/account.py:148
+#: cogs/anilist/account.py:150
 #, python-brace-format
 msgid ""
 "### 📚 Manga\n"
@@ -37,7 +37,7 @@ msgstr ""
 "### 📚 マンガ\n"
 "**{count}** 作品 - **{chapters}** 話 - ★ **{score}**/100"
 
-#: cogs/anilist/account.py:165
+#: cogs/anilist/account.py:167
 #, python-brace-format
 msgid ""
 "### 🎭 Top genres\n"
@@ -46,7 +46,7 @@ msgstr ""
 "### 🎭 トップジャンル\n"
 "{genres}"
 
-#: cogs/anilist/account.py:197
+#: cogs/anilist/account.py:199
 #, python-brace-format
 msgid ""
 "### ⭐ Favourites\n"
@@ -55,11 +55,11 @@ msgstr ""
 "### ⭐ お気に入り\n"
 "{lines}"
 
-#: cogs/anilist/account.py:210
+#: cogs/anilist/account.py:212
 msgid "-# AniList"
 msgstr "-# AniList"
 
-#: cogs/anilist/account.py:237
+#: cogs/anilist/account.py:239
 #, python-brace-format
 msgid ""
 "Authorize the bot here:\n"
@@ -72,158 +72,159 @@ msgstr ""
 "\n"
 "認可したら、AniListに表示されるコードをコピーして、下の **Enter code** を押してください (または `/anilist code <code>` を実行してください)。"
 
-#: cogs/anilist/account.py:255
+#: cogs/anilist/account.py:259
 msgid "No AniList user found."
 msgstr "AniListユーザーが見つかりませんでした。"
 
-#: cogs/anilist/account.py:270 cogs/anilist/base.py:461
-#: cogs/anilist/base.py:515 cogs/anilist/base.py:583
-#: cogs/anilist/collection.py:593 cogs/anilist/collection.py:636
-#: cogs/anilist/collection.py:670 cogs/anilist/collection.py:729
-#: cogs/anilist/collection.py:839 cogs/anilist/edit_forms.py:265
-#: cogs/anilist/media_view.py:843
+#: cogs/anilist/account.py:274 cogs/anilist/base.py:468
+#: cogs/anilist/base.py:522 cogs/anilist/base.py:592
+#: cogs/anilist/collection.py:599 cogs/anilist/collection.py:644
+#: cogs/anilist/collection.py:678 cogs/anilist/collection.py:737
+#: cogs/anilist/collection.py:848 cogs/anilist/edit_forms.py:265
+#: cogs/anilist/media_view.py:849
 msgid "Link your account first with `/anilist login`."
 msgstr "まず `/anilist login` でアカウントを連携してください。"
 
-#: cogs/anilist/account.py:276 cogs/anilist/account.py:663
-#: cogs/anilist/feed.py:2930
+#: cogs/anilist/account.py:280 cogs/anilist/account.py:667
+#: cogs/anilist/feed.py:2938
 msgid "Could not resolve your AniList account."
 msgstr "あなたのAniListアカウントを特定できませんでした。"
 
-#: cogs/anilist/account.py:296 cogs/anilist/account.py:344
+#: cogs/anilist/account.py:300 cogs/anilist/account.py:348
 #: cogs/anilist/hub.py:256
 msgid "AniList account linking is not configured."
 msgstr "AniListアカウントの連携が設定されていません。"
 
-#: cogs/anilist/account.py:335
+#: cogs/anilist/account.py:339
 msgid "Check your DMs."
 msgstr "DMを確認してください。"
 
-#: cogs/anilist/account.py:376 cogs/anilist/login.py:54
+#: cogs/anilist/account.py:380 cogs/anilist/login.py:54
 msgid "That code did not work, try `/anilist login` again."
 msgstr "そのコードは無効でした。もう一度 `/anilist login` を試してください。"
 
-#: cogs/anilist/account.py:381 cogs/anilist/login.py:58
+#: cogs/anilist/account.py:385 cogs/anilist/login.py:58
 #, python-brace-format
 msgid "Connected as {name}!"
 msgstr "{name} として接続しました!"
 
-#: cogs/anilist/account.py:395
+#: cogs/anilist/account.py:399
 msgid "Your AniList account has been unlinked."
 msgstr "AniListアカウントの連携を解除しました。"
 
-#: cogs/anilist/account.py:432
+#: cogs/anilist/account.py:436
 msgid "Score must be zero or a positive number."
 msgstr "スコアは0または正の数にしてください。"
 
-#: cogs/anilist/account.py:633
+#: cogs/anilist/account.py:637
 msgid "Link your AniList account first: /anilist login"
 msgstr "先にAniListアカウントを連携してください: /anilist login"
 
-#: cogs/anilist/account.py:653
+#: cogs/anilist/account.py:657
 msgid "Provide a name or link your account with `/anilist login`."
 msgstr "名前を指定するか、`/anilist login` でアカウントを連携してください。"
 
-#: cogs/anilist/account.py:688
+#: cogs/anilist/account.py:692
 msgid "Media type must be `anime` or `manga`."
 msgstr "メディアタイプは `anime` または `manga` にしてください。"
 
-#: cogs/anilist/airing.py:334 cogs/anilist/airing.py:380
-#: cogs/anilist/chapters.py:552 cogs/anilist/chapters.py:598
-#: cogs/anilist/feed_delivery.py:441 cogs/anilist/feed_delivery.py:563
-#: cogs/anilist/feed_delivery.py:607 cogs/anilist/feed_delivery.py:713
+#: cogs/anilist/airing.py:339 cogs/anilist/airing.py:385
+#: cogs/anilist/chapters.py:557 cogs/anilist/chapters.py:603
+#: cogs/anilist/feed_delivery.py:423 cogs/anilist/feed_delivery.py:545
+#: cogs/anilist/feed_delivery.py:589 cogs/anilist/feed_delivery.py:695
 msgid "AniList is rate limiting me right now - try again shortly."
 msgstr "現在AniListのレート制限が発生しています - しばらくしてからもう一度お試しください。"
 
-#: cogs/anilist/airing.py:340 cogs/anilist/airing.py:386
-#: cogs/anilist/chapters.py:558 cogs/anilist/chapters.py:604
-#: cogs/anilist/feed_delivery.py:447 cogs/anilist/feed_delivery.py:569
-#: cogs/anilist/feed_delivery.py:613 cogs/anilist/feed_delivery.py:719
+#: cogs/anilist/airing.py:345 cogs/anilist/airing.py:391
+#: cogs/anilist/chapters.py:563 cogs/anilist/chapters.py:609
+#: cogs/anilist/feed_delivery.py:429 cogs/anilist/feed_delivery.py:551
+#: cogs/anilist/feed_delivery.py:595 cogs/anilist/feed_delivery.py:701
+#: cogs/anilist/helpers.py:65
 msgid "Your AniList link seems invalid now - re-link it with `/anilist login`."
 msgstr "AniListとの連携が無効なようです - `/anilist login` で再連携してください。"
 
-#: cogs/anilist/airing.py:346 cogs/anilist/airing.py:356
-#: cogs/anilist/airing.py:392 cogs/anilist/chapters.py:564
-#: cogs/anilist/chapters.py:574 cogs/anilist/chapters.py:610
-#: cogs/anilist/feed_delivery.py:575 cogs/anilist/feed_delivery.py:585
-#: cogs/anilist/feed_delivery.py:619
+#: cogs/anilist/airing.py:351 cogs/anilist/airing.py:361
+#: cogs/anilist/airing.py:397 cogs/anilist/chapters.py:569
+#: cogs/anilist/chapters.py:579 cogs/anilist/chapters.py:615
+#: cogs/anilist/feed_delivery.py:557 cogs/anilist/feed_delivery.py:567
+#: cogs/anilist/feed_delivery.py:601
 msgid "I couldn't find that title on AniList anymore."
 msgstr "その作品はもうAniListで見つかりませんでした。"
 
-#: cogs/anilist/airing.py:350 cogs/anilist/airing.py:396
-#: cogs/anilist/airing.py:401 cogs/anilist/chapters.py:568
-#: cogs/anilist/chapters.py:614 cogs/anilist/chapters.py:619
-#: cogs/anilist/feed.py:2166 cogs/anilist/feed_delivery.py:457
-#: cogs/anilist/feed_delivery.py:579 cogs/anilist/feed_delivery.py:623
-#: cogs/anilist/feed_delivery.py:628 cogs/anilist/feed_delivery.py:729
+#: cogs/anilist/airing.py:355 cogs/anilist/airing.py:401
+#: cogs/anilist/airing.py:406 cogs/anilist/chapters.py:573
+#: cogs/anilist/chapters.py:619 cogs/anilist/chapters.py:624
+#: cogs/anilist/feed.py:2174 cogs/anilist/feed_delivery.py:439
+#: cogs/anilist/feed_delivery.py:561 cogs/anilist/feed_delivery.py:605
+#: cogs/anilist/feed_delivery.py:610 cogs/anilist/feed_delivery.py:711
 msgid "I could not reach AniList - try again shortly."
 msgstr "AniListに接続できませんでした - しばらくしてからもう一度お試しください。"
 
-#: cogs/anilist/airing.py:364
+#: cogs/anilist/airing.py:369
 #, python-brace-format
 msgid "You are already at episode {progress} of **{title}**."
 msgstr "**{title}** はすでにエピソード{progress}まで視聴済みです。"
 
-#: cogs/anilist/airing.py:405
+#: cogs/anilist/airing.py:410
 #, python-brace-format
 msgid "Marked **{title}** as watched up to episode {episode}."
 msgstr "**{title}** をエピソード{episode}まで視聴済みとしてマークしました。"
 
-#: cogs/anilist/airing.py:429
+#: cogs/anilist/airing.py:434
 msgid "Seen"
 msgstr "視聴済み"
 
-#: cogs/anilist/airing.py:476
+#: cogs/anilist/airing.py:481
 msgid "A new episode just aired."
 msgstr "新しいエピソードが配信されました。"
 
-#: cogs/anilist/airing.py:487
+#: cogs/anilist/airing.py:492
 #, python-brace-format
 msgid "Episode {episode} of **{title}** just aired."
 msgstr "**{title}** のエピソード{episode}が配信されました。"
 
-#: cogs/anilist/airing.py:491
+#: cogs/anilist/airing.py:496
 msgid "New episode"
 msgstr "新エピソード"
 
-#: cogs/anilist/airing.py:518 cogs/anilist/feed_render.py:275
-#: cogs/anilist/hub.py:337 cogs/anilist/lookup.py:70 cogs/anilist/lookup.py:122
+#: cogs/anilist/airing.py:523 cogs/anilist/feed_render.py:275
+#: cogs/anilist/hub.py:337 cogs/anilist/lookup.py:72 cogs/anilist/lookup.py:124
 #: cogs/community/profile/registry.py:256
 msgid "AniList"
 msgstr "AniList"
 
-#: cogs/anilist/airing.py:533
+#: cogs/anilist/airing.py:538
 msgid "Sample anime"
 msgstr "サンプルアニメ"
 
-#: cogs/anilist/airing.py:537
+#: cogs/anilist/airing.py:542
 msgid "This is a test sent from the dashboard. No episode has just aired."
 msgstr "これはダッシュボードから送信されたテストです。新しいエピソードが配信されたわけではありません。"
 
-#: cogs/anilist/airing.py:576
+#: cogs/anilist/airing.py:581
 msgid "Airing alerts are now **off**. I will not DM you about new episodes anymore - run this again to turn them back on."
 msgstr "放送アラートを**オフ**にしました。新しいエピソードのDMは送信されなくなります - もう一度実行するとオンに戻せます。"
 
-#: cogs/anilist/airing.py:587
+#: cogs/anilist/airing.py:592
 msgid "Link your AniList account first with `/anilist login`, then run this again to turn on airing alerts."
 msgstr "まず `/anilist login` でAniListアカウントを連携してから、もう一度実行して放送アラートをオンにしてください。"
 
-#: cogs/anilist/airing.py:595 cogs/anilist/chapters.py:813
-#: cogs/anilist/feed.py:2921 cogs/anilist/feed_delivery.py:402
+#: cogs/anilist/airing.py:600 cogs/anilist/chapters.py:818
+#: cogs/anilist/feed.py:2929 cogs/anilist/feed_delivery.py:384
 #: cogs/anilist/schedule.py:642
 msgid "Your AniList link is no longer valid - re-link it with `/anilist login`."
 msgstr "AniListとの連携が無効になっています - `/anilist login` で再連携してください。"
 
-#: cogs/anilist/airing.py:606 cogs/anilist/chapters.py:824
+#: cogs/anilist/airing.py:611 cogs/anilist/chapters.py:829
 #: cogs/anilist/schedule.py:651
 msgid "Could not resolve your AniList account - try again shortly."
 msgstr "あなたのAniListアカウントを特定できませんでした - しばらくしてからもう一度お試しください。"
 
-#: cogs/anilist/airing.py:636
+#: cogs/anilist/airing.py:641
 msgid "-# Heads up: I could not see any titles on your Watching list. Make sure your AniList anime list is set to public."
 msgstr "-# ご注意: 視聴中リストにタイトルが見つかりませんでした。AniListのアニメリストが公開設定になっているか確認してください。"
 
-#: cogs/anilist/airing.py:642
+#: cogs/anilist/airing.py:647
 msgid ""
 "Airing alerts are now **on**. I will DM you when a new episode of a title on your **Watching** anime list airs, with a one-click Seen button.\n"
 "-# Your AniList anime list must be public for this to work."
@@ -231,11 +232,11 @@ msgstr ""
 "放送アラートを**オン**にしました。あなたの**視聴中**アニメリストのタイトルの新しいエピソードが配信されると、ワンクリックの視聴済みボタン付きでDMをお送りします。\n"
 "-# この機能を使うには、AniListのアニメリストを公開設定にする必要があります。"
 
-#: cogs/anilist/airing_roles.py:241 cogs/anilist/watchalong.py:293
+#: cogs/anilist/airing_roles.py:241 cogs/anilist/watchalong.py:292
 msgid "This server does not track that anime. Track it in the feed first (`/anilistfeed panel`), then try again."
 msgstr "このサーバーではその anime を追跡していません。まずフィードに追加してから（`/anilistfeed panel`）、もう一度お試しください。"
 
-#: cogs/anilist/airing_roles.py:252 cogs/anilist/watchalong.py:309
+#: cogs/anilist/airing_roles.py:252 cogs/anilist/watchalong.py:308
 #: cogs/config/announcements.py:135 cogs/config/announcements.py:401
 #: cogs/config/event_reminders.py:322 cogs/config/youtube.py:459
 msgid "You can't ping that role."
@@ -264,10 +265,10 @@ msgstr "通知ロールを削除しました。"
 msgid "No ping role is set. Use `/anilist pingrole set`."
 msgstr "通知ロールが設定されていません。`/anilist pingrole set` を使ってください。"
 
-#: cogs/anilist/airing_roles.py:353 cogs/anilist/feed.py:3076
+#: cogs/anilist/airing_roles.py:353 cogs/anilist/feed.py:3084
 #: cogs/anilist/feed_views.py:678 cogs/anilist/feed_views.py:973
 #: cogs/anilist/feed_views.py:1369 cogs/anilist/feed_views.py:1426
-#: cogs/anilist/watchalong.py:501 cogs/community/reminders.py:764
+#: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
 #: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
 #: cogs/music/playlists_shared.py:392 cogs/music/views.py:2545
 msgid "(archived)"
@@ -384,7 +385,7 @@ msgstr "{channel} で権限が不足しています: {permissions}。権限を�
 msgid "You need the Manage Server permission to set up anime alerts."
 msgstr "アニメ通知を設定するには「サーバーの管理」権限が必要です。"
 
-#: cogs/anilist/alerts_wizard.py:537
+#: cogs/anilist/alerts_wizard.py:537 cogs/anilist/helpers.py:68
 msgid "AniList isn't answering right now. Try again in a few minutes."
 msgstr "AniList が応答していません。数分後にもう一度お試しください。"
 
@@ -392,158 +393,158 @@ msgstr "AniList が応答していません。数分後にもう一度お試し�
 msgid "Anime alerts are unavailable here right now."
 msgstr "ここではアニメ通知を現在利用できません。"
 
-#: cogs/anilist/base.py:323
+#: cogs/anilist/base.py:325
 msgid "AniList user"
 msgstr "AniListユーザー"
 
-#: cogs/anilist/base.py:466 cogs/anilist/collection.py:640
-#: cogs/anilist/collection.py:681 cogs/anilist/collection.py:738
+#: cogs/anilist/base.py:473 cogs/anilist/collection.py:648
+#: cogs/anilist/collection.py:689 cogs/anilist/collection.py:746
 #: cogs/anilist/edit_forms.py:276
 msgid "Could not update that entry."
 msgstr "そのエントリを更新できませんでした。"
 
-#: cogs/anilist/base.py:474
+#: cogs/anilist/base.py:481
 #, python-brace-format
 msgid "Set **{name}** to {unit} {progress} ({status})."
 msgstr "**{name}** を {unit} {progress} ({status}) に設定しました。"
 
-#: cogs/anilist/base.py:481
+#: cogs/anilist/base.py:488
 #, python-brace-format
 msgid "Set **{name}** to {status}."
 msgstr "**{name}** を {status} に設定しました。"
 
-#: cogs/anilist/base.py:488
+#: cogs/anilist/base.py:495
 #, python-brace-format
 msgid "Completed **{name}** ({progress} {unit})."
 msgstr "**{name}** を完了しました ({progress} {unit})。"
 
-#: cogs/anilist/base.py:492
+#: cogs/anilist/base.py:499
 #, python-brace-format
 msgid "Marked **{name}** as completed."
 msgstr "**{name}** を完了としてマークしました。"
 
-#: cogs/anilist/base.py:498
+#: cogs/anilist/base.py:505
 #, python-brace-format
 msgid "Scored **{name}** {score}."
 msgstr "**{name}** に {score} のスコアを付けました。"
 
-#: cogs/anilist/base.py:524 cogs/anilist/base.py:560
+#: cogs/anilist/base.py:531 cogs/anilist/base.py:569
 #: cogs/anilist/edit_forms.py:107 cogs/anilist/edit_forms.py:395
-#: cogs/anilist/edit_forms.py:483 cogs/anilist/media_view.py:111
+#: cogs/anilist/edit_forms.py:483 cogs/anilist/media_view.py:113
 msgid "Could not load that title."
 msgstr "そのタイトルを読み込めませんでした。"
 
-#: cogs/anilist/base.py:532 cogs/anilist/base.py:597
+#: cogs/anilist/base.py:541 cogs/anilist/base.py:608
 #, python-brace-format
 msgid "No result for **{title}**."
 msgstr "**{title}** の結果が見つかりませんでした。"
 
-#: cogs/anilist/base.py:543
+#: cogs/anilist/base.py:552
 #, python-brace-format
 msgid "Multiple matches for **{title}** - pick the right one:"
 msgstr "**{title}** に複数の一致があります - 正しいものを選んでください:"
 
-#: cogs/anilist/base.py:614
+#: cogs/anilist/base.py:625
 #, python-brace-format
 msgid "You track several titles matching **{title}** - which one?"
 msgstr "**{title}** に一致する複数のタイトルを追跡しています - どれですか?"
 
-#: cogs/anilist/base.py:636
+#: cogs/anilist/base.py:647
 #, python-brace-format
 msgid "**{title}** - is it an anime or a manga?"
 msgstr "**{title}** - アニメですか、それともマンガですか?"
 
-#: cogs/anilist/base.py:646 cogs/anilist/edit_forms.py:342
+#: cogs/anilist/base.py:657 cogs/anilist/edit_forms.py:342
 msgid "Pick the exact title to update:"
 msgstr "更新する正確なタイトルを選んでください:"
 
-#: cogs/anilist/base.py:683 cogs/anilist/base.py:692 cogs/anilist/base.py:738
+#: cogs/anilist/base.py:696 cogs/anilist/base.py:707 cogs/anilist/base.py:755
 #: cogs/anilist/hub.py:78
 msgid "No result."
 msgstr "結果がありません。"
 
-#: cogs/anilist/base.py:704
+#: cogs/anilist/base.py:719
 #, python-brace-format
 msgid "Found {count} results for **{search}** - pick one:"
 msgstr "**{search}** に {count} 件の結果が見つかりました - 1つ選んでください:"
 
-#: cogs/anilist/base.py:742
+#: cogs/anilist/base.py:759
 #, python-brace-format
 msgid "**{label}** - pick one for details:"
 msgstr "**{label}** - 詳細を見るには1つ選んでください:"
 
-#: cogs/anilist/base.py:784 cogs/anilist/media_view.py:203
+#: cogs/anilist/base.py:803 cogs/anilist/media_view.py:209
 #, python-brace-format
 msgid "No anime found for {season} {year}."
 msgstr "{season} {year} のアニメが見つかりませんでした。"
 
-#: cogs/anilist/base.py:792 cogs/anilist/media_view.py:212
+#: cogs/anilist/base.py:811 cogs/anilist/media_view.py:218
 #, python-brace-format
 msgid "**{season} {year} anime** - pick one for details:"
 msgstr "**{season} {year} のアニメ** - 詳細を見るには1つ選んでください:"
 
-#: cogs/anilist/chapters.py:537
+#: cogs/anilist/chapters.py:542
 msgid "I couldn't read that chapter number."
 msgstr "そのチャプター番号を読み取れませんでした。"
 
-#: cogs/anilist/chapters.py:582
+#: cogs/anilist/chapters.py:587
 #, python-brace-format
 msgid "You are already at chapter {progress} of **{title}**."
 msgstr "**{title}** はすでに第{progress}話まで読んでいます。"
 
-#: cogs/anilist/chapters.py:623
+#: cogs/anilist/chapters.py:628
 #, python-brace-format
 msgid "Marked **{title}** as read up to chapter {chapter}."
 msgstr "**{title}** を第{chapter}話まで既読にしました。"
 
-#: cogs/anilist/chapters.py:649
+#: cogs/anilist/chapters.py:654
 msgid "Read"
 msgstr "読む"
 
-#: cogs/anilist/chapters.py:695
+#: cogs/anilist/chapters.py:700
 msgid "A new chapter is out."
 msgstr "新しいチャプターが公開されました。"
 
-#: cogs/anilist/chapters.py:707
+#: cogs/anilist/chapters.py:712
 #, python-brace-format
 msgid "Chapter {chapter} of **{title}** is out."
 msgstr "**{title}** の第{chapter}話が公開されました。"
 
-#: cogs/anilist/chapters.py:711
+#: cogs/anilist/chapters.py:716
 #, python-brace-format
 msgid "A new chapter of **{title}** is out."
 msgstr "**{title}** の新しい章が公開されました。"
 
-#: cogs/anilist/chapters.py:715
+#: cogs/anilist/chapters.py:720
 msgid "New chapter"
 msgstr "新しいチャプター"
 
-#: cogs/anilist/chapters.py:720
+#: cogs/anilist/chapters.py:725
 #, python-brace-format
 msgid "Vol. {volume}"
 msgstr "第{volume}巻"
 
-#: cogs/anilist/chapters.py:746
+#: cogs/anilist/chapters.py:751
 msgid "Official site"
 msgstr "公式サイト"
 
-#: cogs/anilist/chapters.py:746 tools/botstats_health.py:597
+#: cogs/anilist/chapters.py:751 tools/botstats_health.py:597
 msgid "MangaDex"
 msgstr "MangaDex"
 
-#: cogs/anilist/chapters.py:794
+#: cogs/anilist/chapters.py:799
 msgid "Chapter alerts are now **off**. I will not DM you about new chapters anymore - run this again to turn them back on."
 msgstr "チャプター通知は今**オフ**です。新しいチャプターについてDMは送らなくなります。もう一度実行すると、再びオンに戻せます。"
 
-#: cogs/anilist/chapters.py:805
+#: cogs/anilist/chapters.py:810
 msgid "Link your AniList account first with `/anilist login`, then run this again to turn on chapter alerts."
 msgstr "まず `/anilist login` で AniList アカウントを連携してから、もう一度実行してチャプター通知をオンにしてくださいね。"
 
-#: cogs/anilist/chapters.py:851
+#: cogs/anilist/chapters.py:856
 msgid "-# Heads up: I could not see any titles on your Reading list. Make sure your AniList manga list is set to public."
 msgstr "-# ご注意：あなたの Reading リストにタイトルが見つかりませんでした。AniList のマンガリストが公開設定になっているか確認してくださいね。"
 
-#: cogs/anilist/chapters.py:857
+#: cogs/anilist/chapters.py:862
 msgid ""
 "Chapter alerts are now **on**. I will DM you when a new chapter of a title on your **Reading** manga list drops, with a one-click Read button.\n"
 "-# Your AniList manga list must be public for this to work."
@@ -551,156 +552,156 @@ msgstr ""
 "チャプター通知は今**オン**です。あなたの **Reading** マンガリストにあるタイトルの新しいチャプターが出たら、ワンクリックの「読む」ボタン付きでDMしますね。\n"
 "-# これを機能させるには、AniList のマンガリストを公開設定にしておいてください。"
 
-#: cogs/anilist/collection.py:57 cogs/anilist/collection.py:367
-#: cogs/anilist/edit_forms.py:158 cogs/anilist/helpers.py:209
-#: cogs/anilist/media_view.py:247
+#: cogs/anilist/collection.py:59 cogs/anilist/collection.py:370
+#: cogs/anilist/edit_forms.py:158 cogs/anilist/helpers.py:306
+#: cogs/anilist/media_view.py:253
 msgid "Reading"
 msgstr "読書中"
 
-#: cogs/anilist/collection.py:57 cogs/anilist/collection.py:367
-#: cogs/anilist/edit_forms.py:158 cogs/anilist/feed_delivery.py:181
-#: cogs/anilist/helpers.py:164 cogs/anilist/media_view.py:247
-#: cogs/anilist/media_view.py:633
+#: cogs/anilist/collection.py:59 cogs/anilist/collection.py:370
+#: cogs/anilist/edit_forms.py:158 cogs/anilist/feed_delivery.py:163
+#: cogs/anilist/helpers.py:261 cogs/anilist/media_view.py:253
+#: cogs/anilist/media_view.py:639
 msgid "Watching"
 msgstr "視聴中"
 
-#: cogs/anilist/collection.py:65 cogs/anilist/collection.py:369
-#: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:182
-#: cogs/anilist/helpers.py:165 cogs/anilist/media_view.py:251
-#: cogs/anilist/media_view.py:634 locales/command_strings.py:245
+#: cogs/anilist/collection.py:67 cogs/anilist/collection.py:372
+#: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:164
+#: cogs/anilist/helpers.py:262 cogs/anilist/media_view.py:257
+#: cogs/anilist/media_view.py:640 locales/command_strings.py:245
 msgid "Planning"
 msgstr "計画中"
 
-#: cogs/anilist/collection.py:69 cogs/anilist/collection.py:370
-#: cogs/anilist/edit_forms.py:163 cogs/anilist/feed_delivery.py:183
-#: cogs/anilist/helpers.py:166 cogs/anilist/media_view.py:250
-#: cogs/anilist/media_view.py:635 locales/command_strings.py:78
+#: cogs/anilist/collection.py:71 cogs/anilist/collection.py:373
+#: cogs/anilist/edit_forms.py:163 cogs/anilist/feed_delivery.py:165
+#: cogs/anilist/helpers.py:263 cogs/anilist/media_view.py:256
+#: cogs/anilist/media_view.py:641 locales/command_strings.py:78
 msgid "Completed"
 msgstr "完了"
 
-#: cogs/anilist/collection.py:73 cogs/anilist/collection.py:371
-#: cogs/anilist/edit_forms.py:165 cogs/anilist/feed_delivery.py:185
-#: cogs/anilist/helpers.py:168 cogs/anilist/media_view.py:252
-#: cogs/anilist/media_view.py:637 locales/command_strings.py:237
+#: cogs/anilist/collection.py:75 cogs/anilist/collection.py:374
+#: cogs/anilist/edit_forms.py:165 cogs/anilist/feed_delivery.py:167
+#: cogs/anilist/helpers.py:265 cogs/anilist/media_view.py:258
+#: cogs/anilist/media_view.py:643 locales/command_strings.py:237
 msgid "Paused"
 msgstr "中断"
 
-#: cogs/anilist/collection.py:77 cogs/anilist/collection.py:372
-#: cogs/anilist/edit_forms.py:166 cogs/anilist/feed_delivery.py:184
-#: cogs/anilist/helpers.py:167 cogs/anilist/media_view.py:253
-#: cogs/anilist/media_view.py:636 locales/command_strings.py:104
+#: cogs/anilist/collection.py:79 cogs/anilist/collection.py:375
+#: cogs/anilist/edit_forms.py:166 cogs/anilist/feed_delivery.py:166
+#: cogs/anilist/helpers.py:264 cogs/anilist/media_view.py:259
+#: cogs/anilist/media_view.py:642 locales/command_strings.py:104
 msgid "Dropped"
 msgstr "中止"
 
-#: cogs/anilist/collection.py:81 cogs/anilist/collection.py:373
-#: cogs/anilist/edit_forms.py:164 cogs/anilist/feed_delivery.py:186
-#: cogs/anilist/helpers.py:169 cogs/anilist/media_view.py:254
-#: cogs/anilist/media_view.py:638 locales/command_strings.py:271
+#: cogs/anilist/collection.py:83 cogs/anilist/collection.py:376
+#: cogs/anilist/edit_forms.py:164 cogs/anilist/feed_delivery.py:168
+#: cogs/anilist/helpers.py:266 cogs/anilist/media_view.py:260
+#: cogs/anilist/media_view.py:644 locales/command_strings.py:271
 msgid "Repeating"
 msgstr "リピート中"
 
-#: cogs/anilist/collection.py:86
+#: cogs/anilist/collection.py:88
 msgid "Filter by status..."
 msgstr "ステータスで絞り込み..."
 
-#: cogs/anilist/collection.py:112 cogs/anilist/collection.py:361
+#: cogs/anilist/collection.py:114 cogs/anilist/collection.py:364
 #: cogs/anilist/feed_views.py:142 cogs/anilist/feed_views.py:356
 #: cogs/anilist/feed_views.py:538 cogs/anilist/feed_views.py:671
 #: cogs/anilist/hub.py:61 locales/command_strings.py:46
 msgid "Anime"
 msgstr "アニメ"
 
-#: cogs/anilist/collection.py:112 cogs/anilist/collection.py:361
+#: cogs/anilist/collection.py:114 cogs/anilist/collection.py:364
 #: cogs/anilist/feed_views.py:143 cogs/anilist/feed_views.py:356
 #: cogs/anilist/feed_views.py:538 cogs/anilist/feed_views.py:671
 #: cogs/anilist/hub.py:62 locales/command_strings.py:194
 msgid "Manga"
 msgstr "マンガ"
 
-#: cogs/anilist/collection.py:155
+#: cogs/anilist/collection.py:157
 msgid "Pick an entry..."
 msgstr "エントリを選んでください..."
 
-#: cogs/anilist/collection.py:224
+#: cogs/anilist/collection.py:226
 msgid "Complete"
 msgstr "完了"
 
-#: cogs/anilist/collection.py:238
+#: cogs/anilist/collection.py:240
 msgid "Drop"
 msgstr "中止"
 
-#: cogs/anilist/collection.py:252 cogs/config/rooms_config.py:427
+#: cogs/anilist/collection.py:254 cogs/config/rooms_config.py:427
 msgid "Edit"
 msgstr "編集"
 
-#: cogs/anilist/collection.py:383 cogs/anilist/feed_views.py:1328
+#: cogs/anilist/collection.py:386 cogs/anilist/feed_views.py:1328
 #: cogs/anilist/hub.py:305 cogs/community/usersettings.py:472
 #: cogs/config/rooms_config.py:492 tools/views.py:80
 msgid "This panel isn't for you."
 msgstr "このパネルはあなた用ではありません。"
 
-#: cogs/anilist/collection.py:406
+#: cogs/anilist/collection.py:409
 #, python-brace-format
 msgid "{count} entry"
 msgid_plural "{count} entries"
 msgstr[0] "{count}件のエントリ"
 
-#: cogs/anilist/collection.py:411
+#: cogs/anilist/collection.py:414
 #, python-brace-format
 msgid "Your {type} list"
 msgstr "あなたの{type}リスト"
 
-#: cogs/anilist/collection.py:419
+#: cogs/anilist/collection.py:422
 #, python-brace-format
 msgid "{count} adult title is hidden here - open this list in an age-restricted (NSFW) channel to see it."
 msgid_plural "{count} adult titles are hidden here - open this list in an age-restricted (NSFW) channel to see them."
 msgstr[0] "成人向けの作品が {count} 件非表示になっています。年齢制限付き (NSFW) チャンネルでこのリストを開くと表示されます。"
 
-#: cogs/anilist/collection.py:441
+#: cogs/anilist/collection.py:444
 #, python-brace-format
 msgid "Chapter {progress}/{total}"
 msgstr "話 {progress}/{total}"
 
-#: cogs/anilist/collection.py:445
+#: cogs/anilist/collection.py:448
 #, python-brace-format
 msgid "Episode {progress}/{total}"
 msgstr "エピソード {progress}/{total}"
 
-#: cogs/anilist/collection.py:457
+#: cogs/anilist/collection.py:460
 #, python-brace-format
 msgid "Score: {score}"
 msgstr "スコア: {score}"
 
-#: cogs/anilist/collection.py:497
+#: cogs/anilist/collection.py:500
 #, python-brace-format
 msgid "Nothing on your {status} {media_type} list."
 msgstr "{status} の {media_type} リストには何もありません。"
 
-#: cogs/anilist/collection.py:516 cogs/anilist/schedule.py:501
+#: cogs/anilist/collection.py:519 cogs/anilist/schedule.py:501
 #: tools/paginator.py:61
 #, python-brace-format
 msgid "Page {current}/{total}"
 msgstr "ページ {current}/{total}"
 
-#: cogs/anilist/collection.py:647 cogs/anilist/media_view.py:850
+#: cogs/anilist/collection.py:655 cogs/anilist/media_view.py:856
 #, python-brace-format
 msgid "Nothing to change: your progress on **{name}** is already {progress}."
 msgstr "変更はありません。**{name}** の進み具合はすでに {progress} です。"
 
-#: cogs/anilist/collection.py:708 cogs/anilist/media_view.py:890
+#: cogs/anilist/collection.py:716 cogs/anilist/media_view.py:896
 msgid "Mark completed"
 msgstr "完了にする"
 
-#: cogs/anilist/collection.py:711 cogs/anilist/media_view.py:893
+#: cogs/anilist/collection.py:719 cogs/anilist/media_view.py:899
 #, python-brace-format
 msgid "That was the last {unit} - mark **{title}** as completed?"
 msgstr "これが最後の{unit}でした - **{title}** を完了としてマークしますか?"
 
-#: cogs/anilist/collection.py:843 cogs/anilist/media_view.py:507
+#: cogs/anilist/collection.py:854 cogs/anilist/media_view.py:513
 msgid "Could not reach your AniList account."
 msgstr "あなたのAniListアカウントにアクセスできませんでした。"
 
-#: cogs/anilist/edit_forms.py:65 cogs/anilist/feed_delivery.py:365
+#: cogs/anilist/edit_forms.py:65 cogs/anilist/feed_delivery.py:347
 msgid "Slow down a little - too many AniList requests right now. Give it a few seconds and try again."
 msgstr "落ち着いて - 現在AniListへのリクエストが多すぎます。数秒待ってからもう一度お試しください。"
 
@@ -714,8 +715,8 @@ msgid "Updating **{title}**..."
 msgstr "**{title}** を更新中..."
 
 #: cogs/anilist/edit_forms.py:125 cogs/anilist/edit_forms.py:299
-#: cogs/anilist/media_view.py:281 cogs/anilist/media_view.py:322
-#: cogs/anilist/media_view.py:798
+#: cogs/anilist/media_view.py:287 cogs/anilist/media_view.py:328
+#: cogs/anilist/media_view.py:804
 msgid "Something went wrong updating that entry."
 msgstr "そのエントリの更新中に問題が発生しました。"
 
@@ -729,11 +730,11 @@ msgid "Keep current status"
 msgstr "現在のステータスを維持"
 
 #: cogs/anilist/edit_forms.py:183 cogs/anilist/feed_views.py:1436
-#: cogs/anilist/media_view.py:415 cogs/community/birthdays/panel.py:170
+#: cogs/anilist/media_view.py:421 cogs/community/birthdays/panel.py:170
 #: cogs/community/suggestions/panel.py:195
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:246
-#: cogs/config/twitch.py:450 cogs/config/welcome.py:705
+#: cogs/config/twitch.py:451 cogs/config/welcome.py:705
 #: cogs/config/welcome.py:844 cogs/config/welcome.py:1321
 #: cogs/config/welcome.py:1354
 msgid "Status"
@@ -744,7 +745,7 @@ msgstr "ステータス"
 msgid "Progress ({unit})"
 msgstr "進捗 ({unit})"
 
-#: cogs/anilist/edit_forms.py:211 cogs/anilist/media_view.py:412
+#: cogs/anilist/edit_forms.py:211 cogs/anilist/media_view.py:418
 msgid "Score"
 msgstr "スコア"
 
@@ -806,198 +807,198 @@ msgstr "エディタを開く際に問題が発生しました。"
 msgid "Pick which one to update..."
 msgstr "更新するものを選んでください..."
 
-#: cogs/anilist/feed.py:1542
+#: cogs/anilist/feed.py:1550
 msgid "This feed is archived - this server is over its current feed limit. It can be deleted, but not edited. See /premium for options."
 msgstr "このフィードはアーカイブされています - このサーバーは現在のフィード上限を超えています。削除はできますが、編集はできません。詳しくは /premium をご覧ください。"
 
-#: cogs/anilist/feed.py:1621 cogs/anilist/feed.py:1709
-#: cogs/anilist/feed.py:2620
+#: cogs/anilist/feed.py:1629 cogs/anilist/feed.py:1717
+#: cogs/anilist/feed.py:2628
 #, python-brace-format
 msgid "{channel} is already an AniList feed."
 msgstr "{channel} はすでにAniListフィードです。"
 
-#: cogs/anilist/feed.py:1639
+#: cogs/anilist/feed.py:1647
 #, python-brace-format
 msgid "This server already has the maximum of {max} feeds. Delete one first."
 msgstr "このサーバーはすでに最大数の{max}件のフィードがあります。先に1件削除してください。"
 
-#: cogs/anilist/feed.py:1722
+#: cogs/anilist/feed.py:1730
 msgid "That feed no longer exists."
 msgstr "そのフィードはもう存在しません。"
 
-#: cogs/anilist/feed.py:1869 tests/cogs/test_anilist_feed_subs.py:14
+#: cogs/anilist/feed.py:1877 tests/cogs/test_anilist_feed_subs.py:14
 #: tests/cogs/test_anilist_premium_archival.py:1017
 msgid "I couldn't read that title - try searching again."
 msgstr "そのタイトルを読み取れませんでした。もう一度検索してみてください。"
 
-#: cogs/anilist/feed.py:1919 cogs/anilist/feed_views.py:502
+#: cogs/anilist/feed.py:1927 cogs/anilist/feed_views.py:502
 #, python-brace-format
 msgid "This feed already tracks the maximum of {max} titles. Remove one first."
 msgstr "このフィードはすでに上限の{max}件のタイトルを追跡しています。先に1件削除してください。"
 
-#: cogs/anilist/feed.py:2127
+#: cogs/anilist/feed.py:2135
 msgid "Give me an AniList username to follow."
 msgstr "フォローするAniListのユーザー名を指定してください。"
 
-#: cogs/anilist/feed.py:2144 cogs/anilist/feed.py:2157
+#: cogs/anilist/feed.py:2152 cogs/anilist/feed.py:2165
 msgid "AniList is rate limiting me right now - try again in a minute."
 msgstr "現在AniListのレート制限が発生しています - 1分ほどしてからもう一度お試しください。"
 
-#: cogs/anilist/feed.py:2175
+#: cogs/anilist/feed.py:2183
 #, python-brace-format
 msgid "I found no AniList user named **{name}**."
 msgstr "**{name}** という名前のAniListユーザーが見つかりませんでした。"
 
-#: cogs/anilist/feed.py:2245 cogs/anilist/feed_views.py:1195
+#: cogs/anilist/feed.py:2253 cogs/anilist/feed_views.py:1195
 #, python-brace-format
 msgid "This feed already follows the maximum of {max} users."
 msgstr "このフィードはすでに最大数の{max}人をフォローしています。"
 
-#: cogs/anilist/feed.py:2411
+#: cogs/anilist/feed.py:2419
 #, python-brace-format
 msgid "This feed already mutes the maximum of {max} users."
 msgstr "このフィードはすでに最大数の{max}人をミュートしています。"
 
-#: cogs/anilist/feed.py:2506
+#: cogs/anilist/feed.py:2514
 msgid "This server has no active AniList feed. Create or re-enable one with `/anilistfeed set` first."
 msgstr "このサーバーには有効なAniListフィードがありません。まず `/anilistfeed set` で作成するか再度有効にしてください。"
 
-#: cogs/anilist/feed.py:2517
+#: cogs/anilist/feed.py:2525
 #, python-brace-format
 msgid "This server has several feeds. Run this in a feed channel ({channels})."
 msgstr "このサーバーには複数のフィードがあります。フィードチャンネル ({channels}) 内で実行してください。"
 
-#: cogs/anilist/feed.py:2573
+#: cogs/anilist/feed.py:2581
 #, python-brace-format
 msgid "This server already has the maximum of {max} feeds. Remove one with `/anilistfeed remove` first."
 msgstr "このサーバーはすでに最大数の{max}件のフィードがあります。先に `/anilistfeed remove` で1件削除してください。"
 
-#: cogs/anilist/feed.py:2586
+#: cogs/anilist/feed.py:2594
 #, python-brace-format
 msgid "AniList feed created in {channel}. Add users with `/anilistfeed follow`."
 msgstr "{channel} にAniListフィードを作成しました。`/anilistfeed follow` でユーザーを追加してください。"
 
-#: cogs/anilist/feed.py:2591
+#: cogs/anilist/feed.py:2599
 msgid "Next: track the shows you want episode alerts for with `/anilistfeed quicksetup`."
 msgstr "次に: `/anilistfeed quicksetup` で、エピソード通知を受け取りたい番組を追跡してください。"
 
-#: cogs/anilist/feed.py:2616
+#: cogs/anilist/feed.py:2624
 #, python-brace-format
 msgid "AniList feed re-enabled in {channel}."
 msgstr "{channel} のAniListフィードを再度有効にしました。"
 
-#: cogs/anilist/feed.py:2624
+#: cogs/anilist/feed.py:2632
 msgid "AniList feed"
 msgstr "AniListフィード"
 
-#: cogs/anilist/feed.py:2673 cogs/moderation/modactions.py:309
+#: cogs/anilist/feed.py:2681 cogs/moderation/modactions.py:309
 #: cogs/moderation/warns.py:301
 msgid "User"
 msgstr "ユーザー"
 
-#: cogs/anilist/feed.py:2673
+#: cogs/anilist/feed.py:2681
 msgid "Feed"
 msgstr "フィード"
 
-#: cogs/anilist/feed.py:2675
+#: cogs/anilist/feed.py:2683
 msgid "Now following"
 msgstr "フォロー中"
 
-#: cogs/anilist/feed.py:2695 cogs/anilist/feed.py:2705
+#: cogs/anilist/feed.py:2703 cogs/anilist/feed.py:2713
 #, python-brace-format
 msgid "This feed is not following **{name}**."
 msgstr "このフィードは **{name}** をフォローしていません。"
 
-#: cogs/anilist/feed.py:2708
+#: cogs/anilist/feed.py:2716
 #, python-brace-format
 msgid "Unfollowed **{name}**."
 msgstr "**{name}** のフォローを解除しました。"
 
-#: cogs/anilist/feed.py:2729
+#: cogs/anilist/feed.py:2737
 #, python-brace-format
 msgid "This feed is not following **{name}**, so there is nothing to mute. Muting only hides someone the feed already follows - see `/anilistfeed list`."
 msgstr "このフィードは **{name}** をフォローしていないため、ミュートするものがありません。ミュートはフィードがすでにフォローしている相手を非表示にするだけです - `/anilistfeed list` を参照してください。"
 
-#: cogs/anilist/feed.py:2748
+#: cogs/anilist/feed.py:2756
 #, python-brace-format
 msgid "**{name}** stays followed, but their activity is no longer posted in <#{channel}>. Other feeds following them are unaffected."
 msgstr "**{name}** はフォローされたままですが、<#{channel}> にはアクティビティが投稿されなくなります。フォローしている他のフィードには影響しません。"
 
-#: cogs/anilist/feed.py:2751
+#: cogs/anilist/feed.py:2759
 msgid "Muted here"
 msgstr "ここでミュート中"
 
-#: cogs/anilist/feed.py:2777
+#: cogs/anilist/feed.py:2785
 #, python-brace-format
 msgid "**{name}** is not muted in this feed."
 msgstr "**{name}** はこのフィードでミュートされていません。"
 
-#: cogs/anilist/feed.py:2781
+#: cogs/anilist/feed.py:2789
 #, python-brace-format
 msgid "Unmuted **{name}** - their activity is posted here again."
 msgstr "**{name}** のミュートを解除しました - ここでのアクティビティが再び投稿されます。"
 
-#: cogs/anilist/feed.py:2890 cogs/anilist/feed.py:2946
+#: cogs/anilist/feed.py:2898 cogs/anilist/feed.py:2954
 #, python-brace-format
 msgid "You have left the AniList feed in <#{channel}>."
 msgstr "<#{channel}> のAniListフィードから退出しました。"
 
-#: cogs/anilist/feed.py:2903
+#: cogs/anilist/feed.py:2911
 msgid "This feed does not let members join themselves. Ask a moderator to turn on **Members can join** in `/anilistfeed panel`."
 msgstr "このフィードはメンバーが自分で参加することを許可していません。モデレーターに `/anilistfeed panel` で **メンバーの参加** を有効にしてもらってください。"
 
-#: cogs/anilist/feed.py:2911 cogs/anilist/feed_delivery.py:384
+#: cogs/anilist/feed.py:2919 cogs/anilist/feed_delivery.py:366
 msgid "AniList actions are unavailable right now."
 msgstr "現在、AniListの操作は利用できません。"
 
-#: cogs/anilist/feed.py:2916
+#: cogs/anilist/feed.py:2924
 msgid "Link your AniList account first with `/anilist login`."
 msgstr "まず `/anilist login` でAniListアカウントを連携してください。"
 
-#: cogs/anilist/feed.py:2975
+#: cogs/anilist/feed.py:2983
 msgid "This feed is full right now - ask a moderator to make room."
 msgstr "このフィードは現在満員です - モデレーターに空きを作ってもらってください。"
 
-#: cogs/anilist/feed.py:2980
+#: cogs/anilist/feed.py:2988
 #, python-brace-format
 msgid "You have joined the AniList feed in <#{channel}>."
 msgstr "<#{channel}> のAniListフィードに参加しました。"
 
-#: cogs/anilist/feed.py:2988
+#: cogs/anilist/feed.py:2996
 msgid "A moderator has hidden your activity in that channel, so nothing of yours is posted there until they unhide it."
 msgstr "モデレーターがそのチャンネルであなたのアクティビティを非表示にしました。解除されるまで、あなたの投稿はそこには表示されません。"
 
-#: cogs/anilist/feed.py:3036
+#: cogs/anilist/feed.py:3044
 msgid "This server has no AniList feed yet. Create one with `/anilistfeed set`."
 msgstr "このサーバーにはまだAniListフィードがありません。`/anilistfeed set` で作成してください。"
 
-#: cogs/anilist/feed.py:3078
+#: cogs/anilist/feed.py:3086
 msgid "none"
 msgstr "なし"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:300
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:300
 msgid "enabled"
 msgstr "有効"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:300
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:300
 msgid "disabled"
 msgstr "無効"
 
-#: cogs/anilist/feed.py:3086 cogs/anilist/feed_views.py:1480
+#: cogs/anilist/feed.py:3094 cogs/anilist/feed_views.py:1480
 msgid "no one yet"
 msgstr "まだいません"
 
-#: cogs/anilist/feed.py:3094
+#: cogs/anilist/feed.py:3102
 #, python-brace-format
 msgid "{names} ({count} user hidden here, still followed)"
 msgid_plural "{names} ({count} users hidden here, still followed)"
 msgstr[0] "{names} ({count}人をここで非表示、フォローは継続中)"
 
-#: cogs/anilist/feed.py:3099
+#: cogs/anilist/feed.py:3107
 msgid "no one"
 msgstr "なし"
 
-#: cogs/anilist/feed.py:3106
+#: cogs/anilist/feed.py:3114
 #, python-brace-format
 msgid ""
 "Status: {status}\n"
@@ -1008,91 +1009,91 @@ msgstr ""
 "タイプ: {types}\n"
 "フォロー中: {names}"
 
-#: cogs/anilist/feed.py:3108
+#: cogs/anilist/feed.py:3116
 #, python-brace-format
 msgid "Muted: {muted}"
 msgstr "ミュート: {muted}"
 
-#: cogs/anilist/feed.py:3111 tools/botstats_features.py:61
+#: cogs/anilist/feed.py:3119 tools/botstats_features.py:61
 msgid "AniList feeds"
 msgstr "AniListフィード"
 
-#: cogs/anilist/feed.py:3131
+#: cogs/anilist/feed.py:3139
 #, python-brace-format
 msgid "{channel} is not an AniList feed."
 msgstr "{channel} はAniListフィードではありません。"
 
-#: cogs/anilist/feed.py:3136
+#: cogs/anilist/feed.py:3144
 #, python-brace-format
 msgid "Removed the AniList feed in {channel}."
 msgstr "{channel} のAniListフィードを削除しました。"
 
-#: cogs/anilist/feed_delivery.py:118 cogs/anilist/feed_views.py:359
+#: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:359
 #: cogs/music/music.py:6189 cogs/music/search.py:342 cogs/music/views.py:2336
 #: cogs/music/views.py:2519 cogs/music/views.py:2653 cogs/music/views.py:2794
 msgid "Unknown title"
 msgstr "不明なタイトル"
 
-#: cogs/anilist/feed_delivery.py:333
+#: cogs/anilist/feed_delivery.py:315
 #: cogs/community/leveling/level_config_ui.py:700
 msgid "You are clicking too fast - give it a moment."
 msgstr "クリックが速すぎます - 少し待ってください。"
 
-#: cogs/anilist/feed_delivery.py:393
+#: cogs/anilist/feed_delivery.py:375
 msgid "Link your AniList account first with `/anilist login`, then you can like and reply straight from the feed."
 msgstr "まず `/anilist login` でAniListアカウントを連携してください。連携後はフィードから直接いいねや返信ができるようになります。"
 
-#: cogs/anilist/feed_delivery.py:453 cogs/anilist/feed_delivery.py:725
+#: cogs/anilist/feed_delivery.py:435 cogs/anilist/feed_delivery.py:707
 msgid "This activity no longer exists on AniList."
 msgstr "このアクティビティはAniList上に存在しません。"
 
-#: cogs/anilist/feed_delivery.py:465
+#: cogs/anilist/feed_delivery.py:447
 #, python-brace-format
 msgid "Liked - this activity now has {n} like."
 msgid_plural "Liked - this activity now has {n} likes."
 msgstr[0] "いいねしました - このアクティビティのいいね数は{n}件になりました。"
 
-#: cogs/anilist/feed_delivery.py:471
+#: cogs/anilist/feed_delivery.py:453
 #, python-brace-format
 msgid "Like removed - this activity now has {n} like."
 msgid_plural "Like removed - this activity now has {n} likes."
 msgstr[0] "いいねを取り消しました - このアクティビティのいいね数は{n}件になりました。"
 
-#: cogs/anilist/feed_delivery.py:495 cogs/anilist/feed_delivery.py:507
+#: cogs/anilist/feed_delivery.py:477 cogs/anilist/feed_delivery.py:489
 msgid "Set progress / score"
 msgstr "進捗 / スコア"
 
-#: cogs/anilist/feed_delivery.py:592
+#: cogs/anilist/feed_delivery.py:574
 #, python-brace-format
 msgid "**{title}** is already on your list ({status})."
 msgstr "**{title}** はすでにリストに登録されています({status})。"
 
-#: cogs/anilist/feed_delivery.py:640
+#: cogs/anilist/feed_delivery.py:622
 #, python-brace-format
 msgid "Added **{title}** to your planning."
 msgstr "**{title}** を「計画中」リストに追加しました。"
 
-#: cogs/anilist/feed_delivery.py:673
+#: cogs/anilist/feed_delivery.py:655
 msgid "Reply on AniList"
 msgstr "AniListで返信"
 
-#: cogs/anilist/feed_delivery.py:679
+#: cogs/anilist/feed_delivery.py:661
 msgid "Write your reply..."
 msgstr "返信を入力してください..."
 
-#: cogs/anilist/feed_delivery.py:682
+#: cogs/anilist/feed_delivery.py:664
 msgid "Your reply"
 msgstr "あなたの返信"
 
-#: cogs/anilist/feed_delivery.py:700
+#: cogs/anilist/feed_delivery.py:682
 msgid "Your reply was empty - nothing was posted."
 msgstr "返信が空のため、投稿されませんでした。"
 
-#: cogs/anilist/feed_delivery.py:735
+#: cogs/anilist/feed_delivery.py:717
 msgid "AniList did not accept that reply - try again shortly."
 msgstr "AniListがその返信を受け付けませんでした - しばらくしてからもう一度お試しください。"
 
-#: cogs/anilist/feed_delivery.py:739
+#: cogs/anilist/feed_delivery.py:721
 #, python-brace-format
 msgid "Your reply was posted. [See it on AniList]({url})"
 msgstr "返信を投稿しました。[AniListで見る]({url})"
@@ -1426,14 +1427,14 @@ msgstr "ここでミュート中 ({count})"
 
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
-#: cogs/config/milestones.py:201 cogs/config/twitch.py:332
+#: cogs/config/milestones.py:201 cogs/config/twitch.py:333
 #: cogs/config/welcome.py:463
 msgid "Disable"
 msgstr "無効化"
 
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
-#: cogs/config/milestones.py:201 cogs/config/twitch.py:332
+#: cogs/config/milestones.py:201 cogs/config/twitch.py:333
 #: cogs/config/welcome.py:463
 msgid "Enable"
 msgstr "有効化"
@@ -1516,7 +1517,7 @@ msgstr "フィードには、フォローしている AniList ユーザーの近
 #: cogs/community/suggestions/panel.py:195 cogs/config/event_reminders.py:260
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
-#: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:435
+#: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:436
 #: cogs/config/verification.py:111 cogs/config/welcome.py:693
 #: cogs/config/welcome.py:831 cogs/moderation/modlog.py:295
 msgid "Enabled"
@@ -1526,7 +1527,7 @@ msgstr "有効"
 #: cogs/community/suggestions/panel.py:195 cogs/config/event_reminders.py:260
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
-#: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:437
+#: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:438
 #: cogs/config/verification.py:113 cogs/config/welcome.py:695
 #: cogs/config/welcome.py:833 cogs/config/welcome.py:1236
 #: cogs/moderation/modlog.py:297
@@ -1546,7 +1547,7 @@ msgstr "このサーバーへのAniListアクティビティの反映方法を�
 #: cogs/community/suggestions/panel.py:197 cogs/config/announcements.py:334
 #: cogs/config/event_reminders.py:264 cogs/config/goodbye.py:64
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:702
-#: cogs/config/starboard.py:385 cogs/config/twitch.py:452
+#: cogs/config/starboard.py:385 cogs/config/twitch.py:453
 #: cogs/config/welcome.py:707 cogs/config/welcome.py:846
 #: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:655
 #: cogs/moderation/modlog.py:773
@@ -1566,104 +1567,104 @@ msgstr "タイプ"
 msgid "Following ({count})"
 msgstr "フォロー中 ({count})"
 
-#: cogs/anilist/helpers.py:216 locales/command_strings.py:560
+#: cogs/anilist/helpers.py:313 locales/command_strings.py:560
 msgid "Winter"
 msgstr "冬"
 
-#: cogs/anilist/helpers.py:217 locales/command_strings.py:365
+#: cogs/anilist/helpers.py:314 locales/command_strings.py:365
 msgid "Spring"
 msgstr "春"
 
-#: cogs/anilist/helpers.py:218 locales/command_strings.py:377
+#: cogs/anilist/helpers.py:315 locales/command_strings.py:377
 msgid "Summer"
 msgstr "夏"
 
-#: cogs/anilist/helpers.py:219 locales/command_strings.py:112
+#: cogs/anilist/helpers.py:316 locales/command_strings.py:112
 msgid "Fall"
 msgstr "秋"
 
-#: cogs/anilist/helpers.py:220
+#: cogs/anilist/helpers.py:317
 msgid "Main"
 msgstr "メイン"
 
-#: cogs/anilist/helpers.py:221
+#: cogs/anilist/helpers.py:318
 msgid "Supporting"
 msgstr "サブ"
 
-#: cogs/anilist/helpers.py:222
+#: cogs/anilist/helpers.py:319
 msgid "Background role"
 msgstr "モブ"
 
-#: cogs/anilist/helpers.py:223
+#: cogs/anilist/helpers.py:320
 msgid "Adaptation"
 msgstr "翻案"
 
-#: cogs/anilist/helpers.py:224
+#: cogs/anilist/helpers.py:321
 msgid "Prequel"
 msgstr "前日譚"
 
-#: cogs/anilist/helpers.py:225
+#: cogs/anilist/helpers.py:322
 msgid "Sequel"
 msgstr "続編"
 
-#: cogs/anilist/helpers.py:226
+#: cogs/anilist/helpers.py:323
 msgid "Parent story"
 msgstr "本編"
 
-#: cogs/anilist/helpers.py:227
+#: cogs/anilist/helpers.py:324
 msgid "Side story"
 msgstr "外伝"
 
-#: cogs/anilist/helpers.py:228
+#: cogs/anilist/helpers.py:325
 msgid "Shared characters"
 msgstr "共通キャラクター"
 
-#: cogs/anilist/helpers.py:229
+#: cogs/anilist/helpers.py:326
 msgid "Recap"
 msgstr "総集編"
 
-#: cogs/anilist/helpers.py:230
+#: cogs/anilist/helpers.py:327
 msgid "Alternative"
 msgstr "別バージョン"
 
-#: cogs/anilist/helpers.py:231
+#: cogs/anilist/helpers.py:328
 msgid "Spin-off"
 msgstr "スピンオフ"
 
-#: cogs/anilist/helpers.py:232 cogs/anilist/media_view.py:469
+#: cogs/anilist/helpers.py:329 cogs/anilist/media_view.py:475
 msgid "Related"
 msgstr "関連"
 
-#: cogs/anilist/helpers.py:233
+#: cogs/anilist/helpers.py:330
 msgid "Original work"
 msgstr "原作"
 
-#: cogs/anilist/helpers.py:234
+#: cogs/anilist/helpers.py:331
 msgid "Compilation"
 msgstr "総集編"
 
-#: cogs/anilist/helpers.py:235
+#: cogs/anilist/helpers.py:332
 msgid "Contains"
 msgstr "収録作品"
 
-#: cogs/anilist/helpers.py:267 cogs/system/error_text.py:67
+#: cogs/anilist/helpers.py:364 cogs/system/error_text.py:67
 #, python-brace-format
 msgid "Choose one of these: {choices}."
 msgstr "次の中から選んでください: {choices}"
 
-#: cogs/anilist/helpers.py:347
+#: cogs/anilist/helpers.py:444
 msgid "chapters"
 msgstr "章"
 
-#: cogs/anilist/helpers.py:347
+#: cogs/anilist/helpers.py:444
 msgid "chapter"
 msgstr "章"
 
-#: cogs/anilist/helpers.py:348
+#: cogs/anilist/helpers.py:445
 msgid "episodes"
 msgstr "話"
 
-#: cogs/anilist/helpers.py:348
+#: cogs/anilist/helpers.py:445
 msgid "episode"
 msgstr "話"
 
@@ -1695,11 +1696,11 @@ msgstr "シーズン"
 msgid "Popular"
 msgstr "人気"
 
-#: cogs/anilist/hub.py:155 cogs/anilist/lookup.py:181
+#: cogs/anilist/hub.py:155 cogs/anilist/lookup.py:183
 msgid "Trending anime"
 msgstr "トレンドのアニメ"
 
-#: cogs/anilist/hub.py:163 cogs/anilist/lookup.py:193
+#: cogs/anilist/hub.py:163 cogs/anilist/lookup.py:195
 msgid "Popular anime"
 msgstr "人気のアニメ"
 
@@ -1769,7 +1770,7 @@ msgstr "コードを入力"
 msgid "Could not open the code form."
 msgstr "コードフォームを開けませんでした。"
 
-#: cogs/anilist/lookup.py:40 cogs/config/settings.py:60
+#: cogs/anilist/lookup.py:42 cogs/config/settings.py:60
 #: cogs/config/settings.py:192 cogs/config/settings.py:201
 #: cogs/config/settings.py:215 cogs/config/settings.py:223
 #: cogs/system/help.py:722 cogs/utility/info.py:36 cogs/utility/info.py:148
@@ -1777,248 +1778,248 @@ msgstr "コードフォームを開けませんでした。"
 msgid "Unknown"
 msgstr "不明"
 
-#: cogs/anilist/lookup.py:94
+#: cogs/anilist/lookup.py:96
 msgid "Unknown studio"
 msgstr "不明なスタジオ"
 
-#: cogs/anilist/lookup.py:111
+#: cogs/anilist/lookup.py:113
 msgid "Popular productions"
 msgstr "人気の作品"
 
-#: cogs/anilist/lookup.py:211
+#: cogs/anilist/lookup.py:213
 msgid "Season must be one of: WINTER, SPRING, SUMMER, FALL."
 msgstr "シーズンは次のいずれかにしてください: WINTER, SPRING, SUMMER, FALL。"
 
-#: cogs/anilist/lookup.py:244
+#: cogs/anilist/lookup.py:248
 msgid "No character found."
 msgstr "キャラクターが見つかりませんでした。"
 
-#: cogs/anilist/lookup.py:258
+#: cogs/anilist/lookup.py:264
 msgid "No studio found."
 msgstr "スタジオが見つかりませんでした。"
 
-#: cogs/anilist/media_view.py:63
+#: cogs/anilist/media_view.py:65
 msgid "That title is marked adult on AniList, so I can only show it in an age-restricted (NSFW) channel."
 msgstr "この作品は AniList で成人向けに指定されています。年齢制限付き (NSFW) チャンネルでのみ表示できます。"
 
-#: cogs/anilist/media_view.py:92
+#: cogs/anilist/media_view.py:94
 msgid "Pick a title..."
 msgstr "タイトルを選んでください..."
 
-#: cogs/anilist/media_view.py:142
+#: cogs/anilist/media_view.py:144
 msgid "Something went wrong loading that title."
 msgstr "そのタイトルの読み込み中に問題が発生しました。"
 
-#: cogs/anilist/media_view.py:221
+#: cogs/anilist/media_view.py:227
 msgid "Something went wrong loading that season."
 msgstr "そのシーズンの読み込み中に問題が発生しました。"
 
-#: cogs/anilist/media_view.py:227
+#: cogs/anilist/media_view.py:233
 msgid "◀ Previous season"
 msgstr "◀ 前のシーズン"
 
-#: cogs/anilist/media_view.py:233
+#: cogs/anilist/media_view.py:239
 msgid "Next season ▶"
 msgstr "次のシーズン ▶"
 
-#: cogs/anilist/media_view.py:257
+#: cogs/anilist/media_view.py:263
 msgid "Set status..."
 msgstr "ステータスを設定..."
 
-#: cogs/anilist/media_view.py:387
+#: cogs/anilist/media_view.py:393
 #, python-brace-format
 msgid "{popularity} in lists"
 msgstr "{popularity} 件のリストに登録"
 
-#: cogs/anilist/media_view.py:400
+#: cogs/anilist/media_view.py:406
 msgid "Format"
 msgstr "形式"
 
-#: cogs/anilist/media_view.py:403
+#: cogs/anilist/media_view.py:409
 msgid "Episodes"
 msgstr "エピソード数"
 
-#: cogs/anilist/media_view.py:407
+#: cogs/anilist/media_view.py:413
 msgid "Chapters"
 msgstr "話数"
 
-#: cogs/anilist/media_view.py:421
+#: cogs/anilist/media_view.py:427
 msgid "Studio"
 msgstr "スタジオ"
 
-#: cogs/anilist/media_view.py:428
+#: cogs/anilist/media_view.py:434
 msgid "Season"
 msgstr "シーズン"
 
-#: cogs/anilist/media_view.py:431
+#: cogs/anilist/media_view.py:437
 msgid "Year"
 msgstr "年"
 
-#: cogs/anilist/media_view.py:437
+#: cogs/anilist/media_view.py:443
 #, python-brace-format
 msgid "{title} - Characters"
 msgstr "{title} - キャラクター"
 
-#: cogs/anilist/media_view.py:453
+#: cogs/anilist/media_view.py:459
 msgid "No character data."
 msgstr "キャラクターのデータがありません。"
 
-#: cogs/anilist/media_view.py:459
+#: cogs/anilist/media_view.py:465
 #, python-brace-format
 msgid "{title} - Relations"
 msgstr "{title} - 関連作品"
 
-#: cogs/anilist/media_view.py:474
+#: cogs/anilist/media_view.py:480
 msgid "No relations."
 msgstr "関連作品がありません。"
 
-#: cogs/anilist/media_view.py:479
+#: cogs/anilist/media_view.py:485
 #, python-brace-format
 msgid "{title} - Recommendations"
 msgstr "{title} - おすすめ"
 
-#: cogs/anilist/media_view.py:495
+#: cogs/anilist/media_view.py:501
 msgid "No recommendations."
 msgstr "おすすめがありません。"
 
-#: cogs/anilist/media_view.py:510
+#: cogs/anilist/media_view.py:516
 msgid "🔗 Link your AniList with `/anilist login` to see your personal stats."
 msgstr "🔗 `/anilist login` でAniListを連携すると、あなたの個人統計を見ることができます。"
 
-#: cogs/anilist/media_view.py:514
+#: cogs/anilist/media_view.py:520
 msgid "Not on your list yet."
 msgstr "まだリストに登録されていません。"
 
-#: cogs/anilist/media_view.py:516
+#: cogs/anilist/media_view.py:522
 msgid "On your list ✓"
 msgstr "リストに登録済み ✓"
 
-#: cogs/anilist/media_view.py:520
+#: cogs/anilist/media_view.py:526
 #, python-brace-format
 msgid "Status: {status}"
 msgstr "ステータス: {status}"
 
-#: cogs/anilist/media_view.py:527
+#: cogs/anilist/media_view.py:533
 #, python-brace-format
 msgid "Your score: {score}"
 msgstr "あなたのスコア: {score}"
 
-#: cogs/anilist/media_view.py:536
+#: cogs/anilist/media_view.py:542
 #, python-brace-format
 msgid "Progress: {progress}/{total} {unit}"
 msgstr "進捗: {progress}/{total} {unit}"
 
-#: cogs/anilist/media_view.py:543
+#: cogs/anilist/media_view.py:549
 #, python-brace-format
 msgid "Repeats: {repeat}"
 msgstr "リピート回数: {repeat}"
 
-#: cogs/anilist/media_view.py:547
+#: cogs/anilist/media_view.py:553
 #, python-brace-format
 msgid "Started: {started}"
 msgstr "開始日: {started}"
 
-#: cogs/anilist/media_view.py:550
+#: cogs/anilist/media_view.py:556
 #, python-brace-format
 msgid "Completed: {completed}"
 msgstr "完了日: {completed}"
 
-#: cogs/anilist/media_view.py:559
+#: cogs/anilist/media_view.py:565
 #, python-brace-format
 msgid "{title} - Stats"
 msgstr "{title} - 統計"
 
-#: cogs/anilist/media_view.py:585
+#: cogs/anilist/media_view.py:591
 msgid "No stats available."
 msgstr "利用可能な統計がありません。"
 
-#: cogs/anilist/media_view.py:587 cogs/anilist/media_view.py:694
+#: cogs/anilist/media_view.py:593 cogs/anilist/media_view.py:700
 msgid "👤 Your stats"
 msgstr "👤 あなたの統計"
 
-#: cogs/anilist/media_view.py:592
+#: cogs/anilist/media_view.py:598
 msgid "Mean score"
 msgstr "平均スコア"
 
-#: cogs/anilist/media_view.py:595
+#: cogs/anilist/media_view.py:601
 msgid "Average score"
 msgstr "平均得点"
 
-#: cogs/anilist/media_view.py:599
+#: cogs/anilist/media_view.py:605
 msgid "Popularity"
 msgstr "人気"
 
-#: cogs/anilist/media_view.py:600
+#: cogs/anilist/media_view.py:606
 #, python-brace-format
 msgid "{popularity} followers"
 msgstr "{popularity} 人のフォロワー"
 
-#: cogs/anilist/media_view.py:607
+#: cogs/anilist/media_view.py:613
 msgid "Favourites"
 msgstr "お気に入り"
 
-#: cogs/anilist/media_view.py:625
+#: cogs/anilist/media_view.py:631
 msgid "Score distribution"
 msgstr "スコア分布"
 
-#: cogs/anilist/media_view.py:655 cogs/anilist/media_view.py:663
+#: cogs/anilist/media_view.py:661 cogs/anilist/media_view.py:669
 #, python-brace-format
 msgid "{label}: {amount}"
 msgstr "{label}: {amount}"
 
-#: cogs/anilist/media_view.py:669
+#: cogs/anilist/media_view.py:675
 msgid "Status distribution"
 msgstr "ステータス分布"
 
-#: cogs/anilist/media_view.py:689
+#: cogs/anilist/media_view.py:695
 msgid "Rankings"
 msgstr "ランキング"
 
-#: cogs/anilist/media_view.py:703 cogs/anilist/media_view.py:750
+#: cogs/anilist/media_view.py:709 cogs/anilist/media_view.py:756
 msgid "Could not render that section."
 msgstr "そのセクションを表示できませんでした。"
 
-#: cogs/anilist/media_view.py:708 cogs/system/botstats.py:1177
+#: cogs/anilist/media_view.py:714 cogs/system/botstats.py:1177
 msgid "Overview"
 msgstr "概要"
 
-#: cogs/anilist/media_view.py:712
+#: cogs/anilist/media_view.py:718
 msgid "Characters"
 msgstr "キャラクター"
 
-#: cogs/anilist/media_view.py:716
+#: cogs/anilist/media_view.py:722
 msgid "Relations"
 msgstr "関連作品"
 
-#: cogs/anilist/media_view.py:721
+#: cogs/anilist/media_view.py:727
 msgid "Recommendations"
 msgstr "おすすめ"
 
-#: cogs/anilist/media_view.py:726
+#: cogs/anilist/media_view.py:732
 msgid "📊 Stats"
 msgstr "📊 統計"
 
-#: cogs/anilist/media_view.py:755
+#: cogs/anilist/media_view.py:761
 msgid "◀ Back"
 msgstr "◀ 戻る"
 
-#: cogs/anilist/media_view.py:771
+#: cogs/anilist/media_view.py:777
 msgid "Could not go back."
 msgstr "戻ることができませんでした。"
 
-#: cogs/anilist/media_view.py:785
+#: cogs/anilist/media_view.py:791
 msgid "✅ Complete"
 msgstr "✅ 完了"
 
-#: cogs/anilist/media_view.py:803
+#: cogs/anilist/media_view.py:809
 msgid "✏️ Edit"
 msgstr "✏️ 編集"
 
-#: cogs/anilist/media_view.py:826
+#: cogs/anilist/media_view.py:832
 msgid "Could not open the edit form."
 msgstr "編集フォームを開けませんでした。"
 
-#: cogs/anilist/media_view.py:863
+#: cogs/anilist/media_view.py:869
 msgid "Something went wrong updating progress."
 msgstr "進捗の更新中に問題が発生しました。"
 
@@ -2108,63 +2109,63 @@ msgstr "あなたの**視聴中**アニメリストに何も見つかりませ�
 msgid "Scope must be `me` or `channel`."
 msgstr "スコープは `me` または `channel` である必要があります。"
 
-#: cogs/anilist/watchalong.py:221
+#: cogs/anilist/watchalong.py:220
 #, python-brace-format
 msgid "Episode {episode} of **{title}** is out!"
 msgstr "**{title}** の第{episode}話が配信されました！"
 
-#: cogs/anilist/watchalong.py:225
+#: cogs/anilist/watchalong.py:224
 msgid "What did you think? Keep anything from later episodes or the source material behind spoiler tags (||like this||)."
 msgstr "感想はいかがでしたか？後のエピソードや原作の内容は、ネタバレタグ（||こんな感じ||）で隠しておいてください。"
 
-#: cogs/anilist/watchalong.py:285
+#: cogs/anilist/watchalong.py:284
 msgid "Watch-alongs are a Yasuho+ feature."
 msgstr "watch-along は Yasuho+ の機能です。"
 
-#: cogs/anilist/watchalong.py:317
+#: cogs/anilist/watchalong.py:316
 msgid "Pick a regular text channel or a public thread, not an announcement channel or a private thread."
 msgstr "通常のテキストチャンネルか公開スレッドを選んでください。アナウンスチャンネルや非公開スレッドは使えません。"
 
-#: cogs/anilist/watchalong.py:326
+#: cogs/anilist/watchalong.py:325
 #, python-brace-format
 msgid "You need View Channel, Create Public Threads and Send Messages in Threads in {channel} first."
 msgstr "まず {channel} で、チャンネルを見る、公開スレッドの作成、スレッドでメッセージを送信 の権限が必要です。"
 
-#: cogs/anilist/watchalong.py:333
+#: cogs/anilist/watchalong.py:332
 #, python-brace-format
 msgid "I need View Channel, Create Public Threads and Send Messages in Threads in {channel} first."
 msgstr "まず {channel} で、チャンネルを見る、公開スレッドの作成、スレッドでメッセージを送信 の権限が必要です。"
 
-#: cogs/anilist/watchalong.py:355
+#: cogs/anilist/watchalong.py:354
 #, python-brace-format
 msgid "Watch-along: {title}"
 msgstr "Watch-along: {title}"
 
-#: cogs/anilist/watchalong.py:381
+#: cogs/anilist/watchalong.py:380
 #, python-brace-format
 msgid "Watch-along started for **{title}** in {thread}. I will post there when each new episode airs."
 msgstr "**{title}** の watch-along を {thread} で開始しました。新しいエピソードが配信されるたびに、そこに投稿します。"
 
-#: cogs/anilist/watchalong.py:401
+#: cogs/anilist/watchalong.py:400
 #, python-brace-format
 msgid "A watch-along for **{title}** already exists: <#{thread}>."
 msgstr "**{title}** の watch-along は既に存在します: <#{thread}>。"
 
-#: cogs/anilist/watchalong.py:412
+#: cogs/anilist/watchalong.py:411
 #, python-brace-format
 msgid "This server already has the maximum of {n} watch-along."
 msgid_plural "This server already has the maximum of {n} watch-alongs."
 msgstr[0] "このサーバーは watch-along の上限数 {n} に既に達しています。"
 
-#: cogs/anilist/watchalong.py:437
+#: cogs/anilist/watchalong.py:436
 msgid "There is no watch-along for that title."
 msgstr "その作品の watch-along はありません。"
 
-#: cogs/anilist/watchalong.py:440
+#: cogs/anilist/watchalong.py:439
 msgid "Watch-along stopped. The thread stays as it is."
 msgstr "watch-along を停止しました。スレッドはそのまま残ります。"
 
-#: cogs/anilist/watchalong.py:489
+#: cogs/anilist/watchalong.py:488
 msgid "No watch-along yet. Use `/anilist watchalong start`."
 msgstr "まだ watch-along がありません。`/anilist watchalong start` を使ってください。"
 
@@ -2376,8 +2377,8 @@ msgstr "例: 10m、明日18時、または <t:...> タグ"
 
 #: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:405
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:274
-#: cogs/config/reactionroles.py:401 cogs/config/twitch.py:37
-#: cogs/config/twitch.py:469 cogs/config/welcome.py:1211
+#: cogs/config/reactionroles.py:401 cogs/config/twitch.py:38
+#: cogs/config/twitch.py:470 cogs/config/welcome.py:1211
 #: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "メッセージ"
@@ -2953,7 +2954,7 @@ msgstr "メンバーは /birthday set で誕生日を共有すると、ここで
 #: cogs/config/buttonroles.py:557 cogs/config/event_reminders.py:265
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:252
 #: cogs/config/rolemenus.py:695 cogs/config/tickets/panel.py:163
-#: cogs/config/twitch.py:431 cogs/config/verification.py:118
+#: cogs/config/twitch.py:432 cogs/config/verification.py:118
 #: cogs/config/welcome.py:691 cogs/config/welcome.py:829
 #: cogs/config/welcome.py:879 cogs/moderation/modlog.py:293
 msgid "*Not set.*"
@@ -5057,7 +5058,7 @@ msgstr "ロールにメンション (任意)..."
 
 #: cogs/config/announcements.py:147 cogs/config/buttonroles.py:414
 #: cogs/config/event_reminders.py:212 cogs/config/milestones.py:209
-#: cogs/config/twitch.py:314 cogs/config/welcome.py:405
+#: cogs/config/twitch.py:315 cogs/config/welcome.py:405
 msgid "Preview"
 msgstr "プレビュー"
 
@@ -5066,7 +5067,7 @@ msgstr "プレビュー"
 msgid "Add some content to the embed first."
 msgstr "まず埋め込みにコンテンツを追加してください。"
 
-#: cogs/config/announcements.py:160 cogs/config/twitch.py:323
+#: cogs/config/announcements.py:160 cogs/config/twitch.py:324
 #: cogs/config/welcome.py:414
 msgid "Could not render the preview."
 msgstr "プレビューを表示できませんでした。"
@@ -5147,8 +5148,8 @@ msgid "None"
 msgstr "なし"
 
 #: cogs/config/announcements.py:344 cogs/config/buttonroles.py:550
-#: cogs/config/goodbye.py:75 cogs/config/twitch.py:439
-#: cogs/config/twitch.py:482 cogs/config/welcome.py:123
+#: cogs/config/goodbye.py:75 cogs/config/twitch.py:440
+#: cogs/config/twitch.py:483 cogs/config/welcome.py:123
 #: cogs/config/welcome.py:735 cogs/config/welcome.py:873
 msgid "Embed"
 msgstr "埋め込み"
@@ -5337,7 +5338,7 @@ msgstr "絵文字 (任意)"
 msgid "Paste an emoji, or leave blank"
 msgstr "絵文字を貼り付けるか、空欄のままにしてください"
 
-#: cogs/config/buttonroles.py:265 cogs/config/twitch.py:454
+#: cogs/config/buttonroles.py:265 cogs/config/twitch.py:455
 msgid "Style"
 msgstr "スタイル"
 
@@ -6095,7 +6096,7 @@ msgstr "お別れの埋め込みを編集..."
 msgid "Skip kicks and bans"
 msgstr "キックとBANを除外"
 
-#: cogs/config/goodbye.py:115 cogs/config/twitch.py:509
+#: cogs/config/goodbye.py:115 cogs/config/twitch.py:510
 #: cogs/config/welcome.py:768
 #, python-brace-format
 msgid "Only you can use these controls. Placeholders: {placeholders}"
@@ -7256,50 +7257,50 @@ msgstr "スターボードトップ | {guild}"
 msgid "No starred messages yet."
 msgstr "まだスターが付いたメッセージはありません。"
 
-#: cogs/config/starboard.py:691 cogs/config/starboard.py:850
+#: cogs/config/starboard.py:691 cogs/config/starboard.py:851
 #: cogs/utility/extras.py:102
 #, python-brace-format
 msgid "[Jump]({url})"
 msgstr "[ジャンプ]({url})"
 
-#: cogs/config/starboard.py:839
+#: cogs/config/starboard.py:840
 #, python-brace-format
 msgid "A message in {channel} got starred."
 msgstr "{channel} のメッセージにスターが付きました。"
 
-#: cogs/config/starboard.py:849
+#: cogs/config/starboard.py:850
 msgid "Source"
 msgstr "ソース"
 
-#: cogs/config/twitch.py:43
+#: cogs/config/twitch.py:44
 msgid "The streamer's display name."
 msgstr "配信者の表示名。"
 
-#: cogs/config/twitch.py:44
+#: cogs/config/twitch.py:45
 msgid "Pings the streamer, e.g. @name."
 msgstr "配信者にメンションします (例: @name)。"
 
-#: cogs/config/twitch.py:45
+#: cogs/config/twitch.py:46
 msgid "A clickable link to the Twitch stream."
 msgstr "Twitch配信へのクリック可能なリンク。"
 
-#: cogs/config/twitch.py:46
+#: cogs/config/twitch.py:47
 msgid "What they are playing (may be blank)."
 msgstr "プレイしているゲーム (空欄の場合あり)。"
 
-#: cogs/config/twitch.py:47
+#: cogs/config/twitch.py:48
 msgid "The stream's title."
 msgstr "配信のタイトル。"
 
-#: cogs/config/twitch.py:48
+#: cogs/config/twitch.py:49
 msgid "Your server's name."
 msgstr "あなたのサーバーの名前。"
 
-#: cogs/config/twitch.py:51
+#: cogs/config/twitch.py:52
 msgid "The streamer's avatar URL. Perfect for the Thumbnail or Image field."
 msgstr "配信者のアバターURL。サムネイルや画像フィールドに最適です。"
 
-#: cogs/config/twitch.py:58
+#: cogs/config/twitch.py:59
 #, python-brace-format
 msgid ""
 "Drop any of these into your message, or into the embed's title, description, fields, author, or footer. They are filled in automatically the moment a watched member goes live.\n"
@@ -7312,151 +7313,151 @@ msgstr ""
 "例: `{mention} is now live playing {game}! Watch: {url}`\n"
 "ヒント: {avatar} をサムネイルに入れるとすっきりした見た目になります。"
 
-#: cogs/config/twitch.py:129
+#: cogs/config/twitch.py:130
 msgid "Edit message"
 msgstr "メッセージを編集"
 
-#: cogs/config/twitch.py:132
+#: cogs/config/twitch.py:133
 msgid "Alert message"
 msgstr "アラートメッセージ"
 
-#: cogs/config/twitch.py:171
+#: cogs/config/twitch.py:172
 msgid "Select the alert channel..."
 msgstr "アラートチャンネルを選択..."
 
-#: cogs/config/twitch.py:204
+#: cogs/config/twitch.py:205
 msgid "Select the Live role (optional)..."
 msgstr "Liveロールを選択 (任意)..."
 
-#: cogs/config/twitch.py:248
+#: cogs/config/twitch.py:249
 msgid "Edit the alert message..."
 msgstr "アラートメッセージを編集..."
 
-#: cogs/config/twitch.py:269
+#: cogs/config/twitch.py:270
 msgid "Style: Embed"
 msgstr "スタイル: 埋め込み"
 
-#: cogs/config/twitch.py:269
+#: cogs/config/twitch.py:270
 msgid "Style: Classic"
 msgstr "スタイル: クラシック"
 
-#: cogs/config/twitch.py:289 tools/embed_creator.py:787
+#: cogs/config/twitch.py:290 tools/embed_creator.py:787
 #: tools/embed_creator.py:799
 msgid "Placeholders"
 msgstr "プレースホルダー"
 
-#: cogs/config/twitch.py:300
+#: cogs/config/twitch.py:301
 msgid "Twitch alert placeholders"
 msgstr "Twitchアラートのプレースホルダー"
 
-#: cogs/config/twitch.py:433
+#: cogs/config/twitch.py:434
 msgid "*None (legacy lookup).*"
 msgstr "*なし (レガシー検索)。*"
 
-#: cogs/config/twitch.py:439
+#: cogs/config/twitch.py:440
 msgid "Classic message"
 msgstr "クラシックメッセージ"
 
-#: cogs/config/twitch.py:442
+#: cogs/config/twitch.py:443
 msgid "Twitch live alerts"
 msgstr "Twitchライブアラート"
 
-#: cogs/config/twitch.py:444
+#: cogs/config/twitch.py:445
 msgid "Design the alert that fires when a watched member goes live on Twitch. Every change saves instantly - hit **Preview** to see it, and add streamers with `/twitch watch`."
 msgstr "監視中のメンバーがTwitchで配信を開始したときに発動するアラートをデザインしてください。すべての変更は即座に保存されます - **Preview** を押して確認し、`/twitch watch` で配信者を追加してください。"
 
-#: cogs/config/twitch.py:458
+#: cogs/config/twitch.py:459
 msgid "Live role"
 msgstr "Liveロール"
 
-#: cogs/config/twitch.py:465
+#: cogs/config/twitch.py:466
 msgid "*none*"
 msgstr "*なし*"
 
-#: cogs/config/twitch.py:478
+#: cogs/config/twitch.py:479
 #, python-brace-format
 msgid "**Content line:** {preview}"
 msgstr "**コンテンツ行:** {preview}"
 
-#: cogs/config/twitch.py:494
+#: cogs/config/twitch.py:495
 msgid "Edit the alert embed..."
 msgstr "アラートの埋め込みを編集..."
 
-#: cogs/config/twitch.py:589
+#: cogs/config/twitch.py:590
 #, python-brace-format
 msgid "{mention} is now live! {url}"
 msgstr "{mention} が配信中です! {url}"
 
-#: cogs/config/twitch.py:611
+#: cogs/config/twitch.py:612
 msgid "Nothing to preview yet - add a message or some embed content."
 msgstr "まだプレビューする内容がありません - メッセージまたは埋め込みのコンテンツを追加してください。"
 
-#: cogs/config/twitch.py:865
+#: cogs/config/twitch.py:927
 msgid "Could not add that member to the watchlist."
 msgstr "そのメンバーを監視リストに追加できませんでした。"
 
-#: cogs/config/twitch.py:869
+#: cogs/config/twitch.py:931
 msgid "the configured alert channel"
 msgstr "設定されたアラートチャンネル"
 
-#: cogs/config/twitch.py:871 cogs/config/twitch.py:896
-#: cogs/config/twitch.py:923
+#: cogs/config/twitch.py:933 cogs/config/twitch.py:959
+#: cogs/config/twitch.py:986
 msgid "Twitch watchlist"
 msgstr "Twitch監視リスト"
 
-#: cogs/config/twitch.py:872
+#: cogs/config/twitch.py:934
 msgid "Now watching"
 msgstr "現在監視中"
 
-#: cogs/config/twitch.py:873
+#: cogs/config/twitch.py:935
 msgid "Alerts in"
 msgstr "アラート送信先"
 
-#: cogs/config/twitch.py:874
+#: cogs/config/twitch.py:936
 msgid "Use /twitch panel to open the builder."
 msgstr "/twitch panel でビルダーを開けます。"
 
-#: cogs/config/twitch.py:894
+#: cogs/config/twitch.py:957
 msgid "Could not remove that member."
 msgstr "そのメンバーを削除できませんでした。"
 
-#: cogs/config/twitch.py:897
+#: cogs/config/twitch.py:960
 msgid "Removed"
 msgstr "削除しました"
 
-#: cogs/config/twitch.py:914
+#: cogs/config/twitch.py:977
 msgid "Could not load the watchlist."
 msgstr "監視リストを読み込めませんでした。"
 
-#: cogs/config/twitch.py:919
+#: cogs/config/twitch.py:982
 msgid "default alert channel"
 msgstr "デフォルトのアラートチャンネル"
 
-#: cogs/config/twitch.py:942
+#: cogs/config/twitch.py:1005
 msgid "Your guild already has a Live streamer role - it is now linked."
 msgstr "あなたのサーバーにはすでにLive配信者ロールがあります - 連携しました。"
 
-#: cogs/config/twitch.py:953
+#: cogs/config/twitch.py:1016
 msgid "Could not create the Live streamer role."
 msgstr "Live配信者ロールを作成できませんでした。"
 
-#: cogs/config/twitch.py:961
+#: cogs/config/twitch.py:1024
 msgid "Live streamer role created and linked. Move it to your preferred position in the role list."
 msgstr "Live配信者ロールを作成して連携しました。ロールリストでお好みの位置に移動してください。"
 
-#: cogs/config/twitch.py:976
+#: cogs/config/twitch.py:1039
 msgid "No Live streamer role is set up."
 msgstr "Live配信者ロールが設定されていません。"
 
-#: cogs/config/twitch.py:994
+#: cogs/config/twitch.py:1057
 msgid "To just unlink it without deleting it, open `/twitch panel` and clear the Live role select."
 msgstr "削除せずに解除だけしたい場合は、`/twitch panel` を開いてLiveロールの選択を空にしてください。"
 
-#: cogs/config/twitch.py:1003
+#: cogs/config/twitch.py:1066
 msgid "Could not delete the Live streamer role."
 msgstr "Live配信者ロールを削除できませんでした。"
 
-#: cogs/config/twitch.py:1009
+#: cogs/config/twitch.py:1072
 msgid "Live streamer role removed."
 msgstr "Live配信者ロールを削除しました。"
 
@@ -8876,7 +8877,7 @@ msgstr "Discord がこのフィルターを拒否しました。サーバーに�
 msgid "Yasuho needs the **Manage Server** permission to change Discord's native filters."
 msgstr "Discordのネイティブフィルターを変更するには、Yasuhoに**サーバー管理**権限が必要です。"
 
-#: cogs/moderation/blacklist.py:76 cogs/system/events.py:197
+#: cogs/moderation/blacklist.py:76 cogs/system/events.py:207
 msgid "You are blacklisted from bot. You can ask to be unblacklisted by send a message to <@228895251576782858>"
 msgstr "あなたはボットのブラックリストに登録されています。<@228895251576782858> にメッセージを送って解除を依頼できます"
 
@@ -9404,7 +9405,7 @@ msgid "Member Unbanned"
 msgstr "メンバーBAN解除"
 
 #: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:668
-#: cogs/moderation/modlog.py:787 cogs/system/events.py:276
+#: cogs/moderation/modlog.py:787 cogs/system/events.py:286
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID: {id}"
@@ -12061,7 +12062,7 @@ msgstr "データ"
 msgid "Features"
 msgstr "機能"
 
-#: cogs/system/botstats.py:1182 cogs/system/premium.py:676
+#: cogs/system/botstats.py:1182 cogs/system/premium.py:682
 msgid "Premium"
 msgstr "プレミアム"
 
@@ -12301,11 +12302,11 @@ msgstr "**権限が不足しているようです:**"
 msgid "**Seems like I am missing permissions:**"
 msgstr "**私の権限が不足しているようです:**"
 
-#: cogs/system/events.py:269
+#: cogs/system/events.py:279
 msgid "Muted again on return"
 msgstr "復帰時に再度ミュート"
 
-#: cogs/system/events.py:271
+#: cogs/system/events.py:281
 #, python-brace-format
 msgid "{member} left while muted and came back. Use `unmute` to end it."
 msgstr "{member} はミュート中に退出し、戻ってきました。解除するには `unmute` を使ってください。"
@@ -12786,156 +12787,156 @@ msgstr "- **Plus** のレベル、モデレーション、チケットなど。"
 msgid "Use the buttons below to get started."
 msgstr "下のボタンを使って始めてください。"
 
-#: cogs/system/premium.py:357 cogs/system/premium.py:620
+#: cogs/system/premium.py:363 cogs/system/premium.py:626
 #, python-brace-format
 msgid "{count} more not shown."
 msgstr "ほか {count} 件は表示されていません。"
 
-#: cogs/system/premium.py:442
+#: cogs/system/premium.py:448
 #, python-brace-format
 msgid "Server id must be a positive number, not `{value}`."
 msgstr "サーバー ID は正の数である必要があります（`{value}` は無効です）。"
 
-#: cogs/system/premium.py:469 cogs/system/premium.py:511
-#: cogs/system/premium.py:601 cogs/system/premium.py:682
-#: cogs/system/premium.py:698
+#: cogs/system/premium.py:475 cogs/system/premium.py:517
+#: cogs/system/premium.py:607 cogs/system/premium.py:688
+#: cogs/system/premium.py:704
 msgid "permanent"
 msgstr "無期限"
 
-#: cogs/system/premium.py:472
+#: cogs/system/premium.py:478
 #, python-brace-format
 msgid "Granted **Yasuho+** to server `{guild_id}` (grant #{grant_id}, {until})."
 msgstr "サーバー `{guild_id}` に **Yasuho+** を付与しました（付与 #{grant_id}、{until}）。"
 
-#: cogs/system/premium.py:484
+#: cogs/system/premium.py:490
 #, python-brace-format
 msgid "User id must be a positive number, not `{value}`."
 msgstr "ユーザー ID は正の数である必要があります（`{value}` は無効です）。"
 
-#: cogs/system/premium.py:514
+#: cogs/system/premium.py:520
 #, python-brace-format
 msgid "Granted the **Pack Confort** to user `{user_id}` (grant #{grant_id}, {until})."
 msgstr "ユーザー `{user_id}` に **Pack Confort** を付与しました（付与 #{grant_id}、{until}）。"
 
-#: cogs/system/premium.py:541
+#: cogs/system/premium.py:547
 #, python-brace-format
 msgid "No active grant #{grant_id} found (already revoked, expired, or it never existed)."
 msgstr "有効な付与 #{grant_id} は見つかりません（取り消し済み、期限切れ、または存在しません）。"
 
-#: cogs/system/premium.py:567
+#: cogs/system/premium.py:573
 #, python-brace-format
 msgid "Revoked grant #{grant_id}."
 msgstr "付与 #{grant_id} を取り消しました。"
 
-#: cogs/system/premium.py:579 cogs/system/premium.py:632
+#: cogs/system/premium.py:585 cogs/system/premium.py:638
 #, python-brace-format
 msgid "Scope must be `server` or `user`, not `{scope}`."
 msgstr "範囲は `server` または `user` で指定してください（`{scope}` は無効です）。"
 
-#: cogs/system/premium.py:593
+#: cogs/system/premium.py:599
 msgid "Active premium grants"
 msgstr "有効なプレミアム付与"
 
-#: cogs/system/premium.py:595
+#: cogs/system/premium.py:601
 msgid "No active grant matches."
 msgstr "該当する有効な付与はありません。"
 
-#: cogs/system/premium.py:603
+#: cogs/system/premium.py:609
 #, python-brace-format
 msgid "#{id} - {product} - {scope} `{scope_id}` - {until}"
 msgstr "#{id} - {product} - {scope} `{scope_id}` - {until}"
 
-#: cogs/system/premium.py:639
+#: cogs/system/premium.py:645
 msgid "Premium status"
 msgstr "プレミアムの状態"
 
-#: cogs/system/premium.py:675
+#: cogs/system/premium.py:681
 msgid "Effective"
 msgstr "適用中"
 
-#: cogs/system/premium.py:676
+#: cogs/system/premium.py:682
 msgid "Free"
 msgstr "無料"
 
-#: cogs/system/premium.py:683
+#: cogs/system/premium.py:689
 #, python-brace-format
 msgid "Discord entitlement #{id}, {until}"
 msgstr "Discordエンタイトルメント #{id}、{until}"
 
-#: cogs/system/premium.py:691
+#: cogs/system/premium.py:697
 msgid "Entitlement"
 msgstr "購入権利"
 
-#: cogs/system/premium.py:699
+#: cogs/system/premium.py:705
 msgid "(no reason given)"
 msgstr "（理由なし）"
 
-#: cogs/system/premium.py:701
+#: cogs/system/premium.py:707
 #, python-brace-format
 msgid "#{id} - {until} - {reason}"
 msgstr "#{id} - {until} - {reason}"
 
-#: cogs/system/premium.py:706
+#: cogs/system/premium.py:712
 msgid "Owner grant(s)"
 msgstr "オーナーによる付与"
 
-#: cogs/system/premium.py:711
+#: cogs/system/premium.py:717
 msgid "Why"
 msgstr "理由"
 
-#: cogs/system/premium.py:711
+#: cogs/system/premium.py:717
 msgid "Nothing active."
 msgstr "有効なものはありません。"
 
-#: cogs/system/premium.py:793
+#: cogs/system/premium.py:799
 msgid "No `yasuho_plus_sku` is configured in `[Premium]` yet - there is nothing to test-buy."
 msgstr "`[Premium]` に `yasuho_plus_sku` がまだ設定されていないため、テスト購入できるものはありません。"
 
-#: cogs/system/premium.py:811 cogs/system/premium.py:872
+#: cogs/system/premium.py:817 cogs/system/premium.py:878
 #, python-brace-format
 msgid "Discord says this {scope} already has this product (error 40074). Clear the TEST entitlement first: `?premiumadmin testclear {entitlement_id}`."
 msgstr "Discordによると、この{scope}はすでにこの商品を持っています(エラー40074)。先にTESTエンタイトルメントを削除してください: `?premiumadmin testclear {entitlement_id}`。"
 
-#: cogs/system/premium.py:830
+#: cogs/system/premium.py:836
 #, python-brace-format
 msgid "Created a TEST **Yasuho+** entitlement for server `{guild_id}`. Its id was not visible yet when I checked - use `?premiumadmin check server {guild_id}` in a moment."
 msgstr "サーバー `{guild_id}` にテスト用の **Yasuho+** 権利を作成しました。ID はまだ確認できません。少し後に `?premiumadmin check server {guild_id}` を使ってください。"
 
-#: cogs/system/premium.py:839
+#: cogs/system/premium.py:845
 #, python-brace-format
 msgid "Created TEST entitlement #{entitlement_id} (**Yasuho+**) for server `{guild_id}`. Clear it later with `?premiumadmin testclear {entitlement_id}`."
 msgstr "サーバー `{guild_id}` にテスト権利 #{entitlement_id}（**Yasuho+**）を作成しました。後で `?premiumadmin testclear {entitlement_id}` で削除してください。"
 
-#: cogs/system/premium.py:854
+#: cogs/system/premium.py:860
 msgid "No `comfort_pack_sku` is configured in `[Premium]` yet - there is nothing to test-buy."
 msgstr "`[Premium]` に `comfort_pack_sku` がまだ設定されていないため、テスト購入できるものはありません。"
 
-#: cogs/system/premium.py:891
+#: cogs/system/premium.py:897
 #, python-brace-format
 msgid "Created a TEST **Pack Confort** entitlement for user `{user_id}`. Its id was not visible yet when I checked - use `?premiumadmin check user {user_id}` in a moment."
 msgstr "ユーザー `{user_id}` にテスト用の **Pack Confort** 権利を作成しました。ID はまだ確認できません。少し後に `?premiumadmin check user {user_id}` を使ってください。"
 
-#: cogs/system/premium.py:900
+#: cogs/system/premium.py:906
 #, python-brace-format
 msgid "Created TEST entitlement #{entitlement_id} (**Pack Confort**) for user `{user_id}`. Clear it later with `?premiumadmin testclear {entitlement_id}`."
 msgstr "ユーザー `{user_id}` にテスト権利 #{entitlement_id}（**Pack Confort**）を作成しました。後で `?premiumadmin testclear {entitlement_id}` で削除してください。"
 
-#: cogs/system/premium.py:915
+#: cogs/system/premium.py:921
 #, python-brace-format
 msgid "No entitlement #{entitlement_id} exists."
 msgstr "権利 #{entitlement_id} は存在しません。"
 
-#: cogs/system/premium.py:924
+#: cogs/system/premium.py:930
 #, python-brace-format
 msgid "Could not fetch entitlement #{entitlement_id} from Discord."
 msgstr "Discord から権利 #{entitlement_id} を取得できませんでした。"
 
-#: cogs/system/premium.py:933
+#: cogs/system/premium.py:939
 #, python-brace-format
 msgid "Entitlement #{entitlement_id} is not a TEST entitlement (type `{type}`) - refusing to delete a real purchase."
 msgstr "権利 #{entitlement_id} はテスト権利ではありません（種類 `{type}`）。実際の購入は削除しません。"
 
-#: cogs/system/premium.py:949
+#: cogs/system/premium.py:955
 #, python-brace-format
 msgid "Deleted TEST entitlement #{entitlement_id}. The matching ENTITLEMENT_DELETE event will clear it from the cache."
 msgstr "テスト権利 #{entitlement_id} を削除しました。対応する ENTITLEMENT_DELETE イベントでキャッシュから消えます。"
