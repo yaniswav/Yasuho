@@ -15,6 +15,7 @@ ellipsis anywhere in this file.
 
 import asyncio
 import datetime
+import functools
 import logging
 import re
 import time
@@ -26,17 +27,43 @@ from discord.ext import commands
 from . import modactions
 from cogs.moderation.automod_panel import (
     DEFAULT_ACTION,
+    NATIVE_REFUSED,
     VALID_ACTIONS,
     AutoModPanel,
+)
+from cogs.moderation.warn_config import (
+    escalation_failure_notice,
+    escalation_summary,
 )
 from tools import db, i18n, settings, warn_escalation
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
-from tools.i18n import _
+from tools.i18n import N_, _
 from tools.lru_cache import BoundedLRU
 from tools.snowflake import coerce_ids
 
 log = logging.getLogger(__name__)
+
+_MUTE_REFUSED = N_(
+    "I couldn't time this member out: check my Timeout Members permission and my "
+    "role position."
+)
+_KICK_REFUSED = N_(
+    "I couldn't kick this member: check my Kick Members permission and my role "
+    "position."
+)
+_DISCORD_FAILED = N_("Discord didn't answer: only the message was removed.")
+
+
+def _refusal_note(exc, text):
+    """The mod-log line for a refused timeout or kick; None when the member left."""
+    if isinstance(exc, discord.NotFound):
+        return None
+    if not isinstance(exc, discord.Forbidden):
+        log.warning("AutoMod could not punish a member: %r", exc)
+        text = _DISCORD_FAILED
+    return functools.partial(_, text)
+
 
 # THE HOT-PATH PEEK INTO tools.settings.
 #
@@ -345,17 +372,6 @@ class AutoMod(commands.Cog):
         row = await self.bot.db_pool.fetchrow(query, guild_id)
         return self._settings.seat(guild_id, row, generation)
 
-    def _update_cache(self, guild_id, **changes):
-        current = self._settings.get(guild_id)
-        data = {
-            "antilink": bool(current["antilink"]) if current else False,
-            "antispam": bool(current["antispam"]) if current else False,
-        }
-        data.update(changes)
-        # Plain assignment, so the generation bumps: this IS a write, and a cold
-        # read still in flight must not re-seat the pre-write row over it.
-        self._settings[guild_id] = data
-
     async def set_custom_rule(self, guild_id, key, value):
         """Persist a custom-rule toggle (link / invite / spam filtering).
 
@@ -374,7 +390,9 @@ class AutoMod(commands.Cog):
             await db.upsert_guild_value(
                 self.bot.db_pool, "automod", column, guild_id, value
             )
-            self._update_cache(guild_id, **{column: value})
+            # Dropped, not patched: a cold or racing entry would lose the OTHER
+            # filter until the next restart.
+            self._settings.pop(guild_id, None)
 
         if key in self.FILTER_PATTERNS:
             guild = self.bot.get_guild(guild_id)
@@ -452,7 +470,11 @@ class AutoMod(commands.Cog):
         }
 
     async def set_native_rule(self, guild, key, enabled):
-        """Create or edit a managed native rule. Returns (ok, new_state)."""
+        """Create or edit a managed native rule. Returns (ok, new_state).
+
+        On failure ``new_state`` is None when a permission is missing, or
+        :data:`NATIVE_REFUSED` when Discord said no for another reason.
+        """
 
         name = self.NATIVE_RULE_NAMES.get(key)
         if name is None:
@@ -460,8 +482,11 @@ class AutoMod(commands.Cog):
 
         try:
             rules = await guild.fetch_automod_rules()
-        except (discord.Forbidden, discord.HTTPException):
+        except discord.Forbidden:
             return False, None
+        except discord.HTTPException:
+            log.exception("AutoMod native rules could not be read")
+            return False, NATIVE_REFUSED
 
         existing = discord.utils.get(rules, name=name)
         try:
@@ -487,9 +512,11 @@ class AutoMod(commands.Cog):
 
             await existing.edit(enabled=enabled, reason="Yasuho AutoMod panel")
             return True, enabled
-        except (discord.Forbidden, discord.HTTPException):
-            log.exception("AutoMod native rule update failed")
+        except discord.Forbidden:
             return False, None
+        except discord.HTTPException:
+            log.exception("AutoMod native rule update failed")
+            return False, NATIVE_REFUSED
 
     async def _exemptions(self, guild):
         """Native exemptions: the saved lists, plus every role that grants
@@ -789,9 +816,12 @@ class AutoMod(commands.Cog):
         return False
 
     async def _log_case(
-        self, guild, target, action, reason, *, case_number=None
+        self, guild, target, action, reason, *, case_number=None, note=None
     ):
-        """Open a moderation case and funnel the embed to the mod-log."""
+        """Open a moderation case and funnel the embed to the mod-log.
+
+        ``note()``, called in the server's language, writes the "Auto-action" line.
+        """
 
         if case_number is None:
             try:
@@ -811,6 +841,8 @@ class AutoMod(commands.Cog):
             embed = modactions.case_embed(
                 case_number, action, target, guild.me, reason
             )
+            if note is not None:
+                embed.add_field(name=_("Auto-action"), value=note(), inline=False)
         await modactions.funnel_action(self.bot, guild, embed)
 
     async def _handle_violation(self, message, *, kind, notice, reason):
@@ -846,6 +878,8 @@ class AutoMod(commands.Cog):
         always feeds the escalation counter (that row is the punishment, not the
         paperwork). 200 invites therefore still cost the spammer 200 warns; they
         just stop costing the server 200 permanent rows and 200 mod-log embeds.
+        A warn that fires one of the server's rules is always posted: it is the only
+        trace of that kick, ban or timeout.
         """
 
         # Checked and armed with no await in between, so two violations racing
@@ -860,23 +894,30 @@ class AutoMod(commands.Cog):
         if action not in VALID_ACTIONS:
             action = DEFAULT_ACTION
         warn_case_number = None
+        fired = False
+        note = None
 
         if action == "mute":
             try:
                 await member.timeout(
                     datetime.timedelta(minutes=10), reason=f"AutoMod: {reason}"
                 )
-            except discord.Forbidden:
-                pass
-            except discord.HTTPException:
-                log.exception("AutoMod failed to time out member")
+            except discord.HTTPException as exc:
+                # Only the message went: the case must not say more than that.
+                action = "delete"
+                note = _refusal_note(exc, _MUTE_REFUSED)
         elif action == "kick":
+            if announce:  # otherwise the listener's card is the only trace
+                modactions.funnel_suppress(self.bot, guild.id, member.id, "remove")
             try:
                 await guild.kick(member, reason=f"AutoMod: {reason}")
-            except discord.Forbidden:
-                pass
-            except discord.HTTPException:
-                log.exception("AutoMod failed to kick member")
+            except discord.HTTPException as exc:
+                if announce:
+                    modactions.funnel_unsuppress(
+                        self.bot, guild.id, member.id, "remove"
+                    )
+                action = "delete"
+                note = _refusal_note(exc, _KICK_REFUSED)
         elif action == "warn":
             # Persist the case and counter as one atomic operation, then apply
             # the same configurable escalation policy as the manual command.
@@ -892,14 +933,22 @@ class AutoMod(commands.Cog):
             )
             rule = warn_escalation.action_for_count(policy, new_count)
             if rule is not None:
-                await modactions.apply_escalation_action(
+                fired = True
+                applied = await modactions.apply_escalation_action(
                     self.bot, guild, member, rule
                 )
+                note = (
+                    functools.partial(escalation_summary, new_count, rule)
+                    if applied
+                    else functools.partial(
+                        escalation_failure_notice, member.mention, new_count, rule
+                    )
+                )
 
-        if not announce:
+        if not announce and not fired:
             return
 
-        if channel is not None:
+        if announce and channel is not None:
             try:
                 await channel.send(notice, delete_after=5)
             except discord.HTTPException:
@@ -911,6 +960,7 @@ class AutoMod(commands.Cog):
             action,
             reason,
             case_number=warn_case_number,
+            note=note,
         )
 
     def _prune_spam(self, now):

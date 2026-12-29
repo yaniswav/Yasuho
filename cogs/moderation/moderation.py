@@ -475,6 +475,7 @@ class Moderation(commands.Cog):
         except Exception as exc:
             if not isinstance(exc, (discord.NotFound, discord.Forbidden)):
                 log.exception("Failed to kick member")
+            modactions.funnel_unsuppress(self.bot, ctx.guild.id, target.id, "remove")
             return await self._action_failed(
                 ctx, exc, _("That user isn't in this server.")
             )
@@ -642,6 +643,7 @@ class Moderation(commands.Cog):
         except Exception as exc:
             if not isinstance(exc, (discord.NotFound, discord.Forbidden)):
                 log.exception("Failed to ban member")
+            modactions.funnel_unsuppress(self.bot, ctx.guild.id, target.id, "ban")
             return await self._action_failed(
                 ctx, exc, _("That user doesn't exist anymore.")
             )
@@ -690,6 +692,7 @@ class Moderation(commands.Cog):
         except Exception as exc:
             if not isinstance(exc, (discord.NotFound, discord.Forbidden)):
                 log.exception("Failed to unban member")
+            modactions.funnel_unsuppress(self.bot, ctx.guild.id, target.id, "unban")
             return await self._action_failed(
                 ctx, exc, _("That user isn't banned here.")
             )
@@ -744,14 +747,25 @@ class Moderation(commands.Cog):
         if reminder is None:
             return await ctx.send(_("Scheduling is unavailable right now."))
 
+        # A past date or 0d would throw the member out and lift the ban at once. The
+        # completion form may be sent minutes after the message the duration counts
+        # from, so the end also has to be ahead of now.
+        typed = (duration.dt - ctx.message.created_at).total_seconds()
+        left = (duration.dt - discord.utils.utcnow()).total_seconds()
+        if typed < 60 or left < 30:
+            return await ctx.send(_("The duration must be at least one minute."))
+
+        # Logged once, by the case embed below.
+        modactions.funnel_suppress(self.bot, ctx.guild.id, member.id, "ban")
         try:
             await ctx.guild.ban(member, reason=reason)
-        except discord.Forbidden:
+        except discord.HTTPException as exc:
+            modactions.funnel_unsuppress(self.bot, ctx.guild.id, member.id, "ban")
             return await ctx.send(
                 _("I don't have permission to ban that member.")
+                if isinstance(exc, discord.Forbidden)
+                else _("Sorry, I couldn't ban that member.")
             )
-        except discord.HTTPException:
-            return await ctx.send(_("Sorry, I couldn't ban that member."))
 
         # A new tempban replaces any earlier one: drop the old expiry first.
         await modactions.cancel_tempban_timers(self.bot.db_pool, ctx.guild.id, member.id)
@@ -914,6 +928,10 @@ class Moderation(commands.Cog):
                 )
             except Exception:
                 log.exception("Failed to bulk ban")
+                for obj in eligible:
+                    modactions.funnel_unsuppress(
+                        self.bot, ctx.guild.id, obj.id, "ban"
+                    )
                 return await ctx.send(
                     _("**:x: Sorry, I could not ban those users (missing permissions?).**"),
                     delete_after=modchecks.REFUSAL_SECONDS,
@@ -921,6 +939,8 @@ class Moderation(commands.Cog):
 
             banned = result.banned
             failed = result.failed
+            for obj in failed:
+                modactions.funnel_unsuppress(self.bot, ctx.guild.id, obj.id, "ban")
             # Discord lists users who were ALREADY banned (a running tempban)
             # under failed_users, yet the moderator asked for a permanent ban:
             # cancel for every eligible id, harmless for one never banned.

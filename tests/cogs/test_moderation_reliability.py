@@ -49,6 +49,7 @@ class _Context:
     def __init__(self, guild):
         self.guild = guild
         self.author = types.SimpleNamespace(id=99, mention="<@99>")
+        self.message = types.SimpleNamespace(created_at=discord.utils.utcnow())
         self.sent = []
 
     async def send(self, *args, **kwargs):
@@ -406,3 +407,83 @@ async def test_newusers_replies_when_member_fetch_fails(fake_pool):
     await moderation.Moderation.newusers.callback(cog, ctx, count=5)
 
     assert "couldn't load the newest members" in ctx.sent[-1][0][0]
+
+
+# (when the message was sent, the end counted from it): the completion form may be
+# answered two minutes after the message.
+@pytest.mark.parametrize("sent,ahead", [(0, -86400), (0, 0), (0, 30), (-120, 60)])
+async def test_tempban_refuses_an_end_that_is_not_ahead(
+    fake_pool, monkeypatch, sent, ahead
+):
+    """A past date used to throw the member out and lift the ban at once."""
+    monkeypatch.setattr(
+        moderation.modchecks, "hierarchy_error_resolved", _hierarchy_ok
+    )
+    ctx = _Context(_Guild())
+    ctx.message.created_at += datetime.timedelta(seconds=sent)
+    reminder = _Reminder()
+    end = types.SimpleNamespace(
+        dt=ctx.message.created_at + datetime.timedelta(seconds=ahead)
+    )
+
+    await moderation.Moderation.tempban.callback(
+        moderation.Moderation(_Bot(fake_pool, reminder)), ctx, _member(), end
+    )
+
+    assert ctx.guild.bans == [] and reminder.calls == []
+    assert "at least one minute" in ctx.sent[0][0][0]
+
+
+async def test_tempban_is_logged_once(fake_pool, monkeypatch):
+    """The ban listener is silenced: the case card already reports it."""
+    monkeypatch.setattr(
+        moderation.modchecks, "hierarchy_error_resolved", _hierarchy_ok
+    )
+    ctx = _Context(_Guild())
+    silenced = []
+    monkeypatch.setattr(
+        moderation.modactions,
+        "funnel_suppress",
+        lambda _bot, *what: silenced.append((what, list(ctx.guild.bans))),
+    )
+
+    with contextlib.suppress(AttributeError):  # the card needs more than these stand-ins
+        await moderation.Moderation.tempban.callback(
+            moderation.Moderation(_Bot(fake_pool, _Reminder())),
+            ctx,
+            _member(),
+            _duration(),
+        )
+
+    assert silenced == [((10, 20, "ban"), [])]  # before the ban, not after
+    assert len(ctx.guild.bans) == 1
+
+
+async def test_a_refused_tempban_lets_the_ban_by_hand_be_logged(
+    fake_pool, monkeypatch
+):
+    monkeypatch.setattr(
+        moderation.modchecks, "hierarchy_error_resolved", _hierarchy_ok
+    )
+    ctx = _Context(_Guild())
+    silenced = set()
+
+    class _ModLog:
+        def suppress(self, *what):
+            silenced.add(what)
+
+        def unsuppress(self, *what):
+            silenced.discard(what)
+
+    async def _refuse(*_args, **_kwargs):
+        assert silenced
+        raise discord.Forbidden(types.SimpleNamespace(status=403, reason=""), "no")
+
+    ctx.guild.ban = _refuse
+    bot = _Bot(fake_pool, None)
+    bot.get_cog = {"Reminder": _Reminder(), "ModLog": _ModLog()}.get
+    await moderation.Moderation.tempban.callback(
+        moderation.Moderation(bot), ctx, _member(), _duration()
+    )
+    assert silenced == set()
+    assert "permission to ban" in ctx.sent[0][0][0]

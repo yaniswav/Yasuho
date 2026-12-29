@@ -13,6 +13,7 @@ bot so ``set_custom_rule`` / ``set_native_rule`` run for real against the pool.
 import types
 
 import discord
+import pytest
 
 from cogs.moderation.automod import AutoMod
 from cogs.moderation.automod_panel import (
@@ -368,3 +369,30 @@ def test_exempt_selects_construct(fake_pool):
     panel = AutoModPanel(cog, _FakeGuild(), 1, _default_state())
     assert _ExemptRoleSelect(panel, defaults=[]).max_values == 20  # Discord's native cap
     assert _ExemptChannelSelect(panel, defaults=[]).max_values == 25
+
+
+@pytest.mark.parametrize(
+    ("error", "status", "says"),
+    [
+        (discord.HTTPException, 400, "its own rule of this type"),
+        (discord.Forbidden, 403, "Manage Server"),
+    ],
+)
+async def test_a_refused_native_filter_gives_the_real_reason(
+    fake_pool, make_interaction, error, status, says
+):
+    cog = _make_cog(fake_pool)
+    guild = _FakeGuild(guild_id=3)
+
+    async def _refuse(**_kwargs):
+        raise error(types.SimpleNamespace(status=status, reason="no"), "no")
+
+    guild.create_automod_rule = _refuse
+    panel = AutoModPanel(cog, guild, 1, _default_state())
+    panel.message = types.SimpleNamespace()
+    interaction = make_interaction()
+
+    await panel.toggle(interaction, "nspam", native=True)
+
+    assert says in interaction.sent[0][0][0]
+    assert not panel.state["nspam"]

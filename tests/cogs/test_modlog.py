@@ -598,3 +598,53 @@ async def test_suppressed_bot_unban_still_cancels_pending_tempban_timer(fake_poo
 
     assert _timer_deletes(fake_pool) == [("10", "20")]
     assert (10, 20, "unban") not in cog._suppressed
+
+
+async def test_a_departure_is_logged_for_a_member_the_bot_never_cached(
+    fake_pool, monkeypatch
+):
+    """discord.py only sends the raw event for them, with a plain User."""
+    names = {name for name, _method in ModLog.__cog_listeners__}
+    assert "on_raw_member_remove" in names and "on_member_remove" not in names
+
+    cog = _make_cog(fake_pool)
+    guild = _FakeGuild(guild_id=10)
+    cog.bot.get_guild = {10: guild}.get
+    posts = []
+
+    async def _yes(*_args):
+        return True
+
+    async def _post(where, embed):
+        posts.append((where, embed))
+
+    async def _locale(*_args):
+        return "en"
+
+    monkeypatch.setattr(cog, "_enabled", _yes)
+    monkeypatch.setattr(cog, "post_action", _post)
+    monkeypatch.setattr(modlog.i18n, "resolve_guild_locale", _locale)
+    monkeypatch.setattr(modlog, "_member_event_embed", lambda user, kind: (user.id, kind))
+
+    def _left(guild_id):
+        return types.SimpleNamespace(
+            guild_id=guild_id, user=types.SimpleNamespace(id=20)
+        )
+
+    await cog.on_raw_member_remove(_left(10))
+    assert posts == [(guild, (20, "leave"))]
+
+    # Yasuho's own kick already has its card; another server is not ours.
+    cog._suppressed.add((10, 20, "remove"))
+    await cog.on_raw_member_remove(_left(10))
+    await cog.on_raw_member_remove(_left(11))
+    # Its own ban, whose leave comes first.
+    cog._suppressed.add((10, 20, "ban"))
+    await cog.on_raw_member_remove(_left(10))
+    assert len(posts) == 1 and (10, 20, "ban") in cog._suppressed
+
+    # A prune does not fill the channel.
+    cog._suppressed.clear()
+    for _i in range(50):
+        await cog.on_raw_member_remove(_left(10))
+    assert len(posts) < 12

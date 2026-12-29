@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 00:12+0000\n"
+"POT-Creation-Date: 2026-12-29 00:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -315,7 +315,7 @@ msgstr[1] "{count} τίτλοι παρακολουθούνται ήδη σε α�
 #: cogs/anilist/feed_views.py:710 cogs/anilist/feed_views.py:1009
 #: cogs/anilist/feed_views.py:1407 cogs/anilist/feed_views.py:1501
 #: cogs/anilist/hub.py:353 cogs/config/buttonroles.py:579
-#: cogs/moderation/modlog.py:260
+#: cogs/moderation/modlog.py:261
 msgid "Only you can use these controls."
 msgstr "Μόνο εσύ μπορείς να χρησιμοποιήσεις αυτά τα στοιχεία ελέγχου."
 
@@ -891,7 +891,7 @@ msgstr "Η ροή AniList ενεργοποιήθηκε ξανά στο {channel}
 msgid "AniList feed"
 msgstr "Ροή AniList"
 
-#: cogs/anilist/feed.py:2673 cogs/moderation/modactions.py:306
+#: cogs/anilist/feed.py:2673 cogs/moderation/modactions.py:308
 #: cogs/moderation/warns.py:301
 msgid "User"
 msgstr "Χρήστης"
@@ -976,11 +976,11 @@ msgstr "Αυτός ο διακομιστής δεν έχει ακόμα ροή A
 msgid "none"
 msgstr "κανένα"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:270
+#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:297
 msgid "enabled"
 msgstr "ενεργοποιημένο"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:270
+#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:297
 msgid "disabled"
 msgstr "απενεργοποιημένο"
 
@@ -1482,8 +1482,8 @@ msgstr "Αυτό διαγράφει οριστικά τη ροή AniList στο 
 msgid "Feed deleted."
 msgstr "Η ροή διαγράφηκε."
 
-#: cogs/anilist/feed_views.py:1119 cogs/moderation/moderation.py:1486
-#: cogs/moderation/moderation.py:1559 cogs/system/arg_completion.py:1026
+#: cogs/anilist/feed_views.py:1119 cogs/moderation/moderation.py:1499
+#: cogs/moderation/moderation.py:1572 cogs/system/arg_completion.py:1026
 msgid "Cancelled."
 msgstr "Ακυρώθηκε."
 
@@ -1531,7 +1531,7 @@ msgstr "Ένα feed δημοσιεύει τι κάνουν οι χρήστες �
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:434
 #: cogs/config/verification.py:111 cogs/config/welcome.py:693
-#: cogs/config/welcome.py:831 cogs/moderation/modlog.py:294
+#: cogs/config/welcome.py:831 cogs/moderation/modlog.py:295
 msgid "Enabled"
 msgstr "Ενεργοποιημένο"
 
@@ -1542,7 +1542,7 @@ msgstr "Ενεργοποιημένο"
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:436
 #: cogs/config/verification.py:113 cogs/config/welcome.py:695
 #: cogs/config/welcome.py:833 cogs/config/welcome.py:1236
-#: cogs/moderation/modlog.py:296
+#: cogs/moderation/modlog.py:297
 msgid "Disabled"
 msgstr "Απενεργοποιημένο"
 
@@ -1561,8 +1561,8 @@ msgstr "Ρύθμισε πώς η δραστηριότητα AniList αντικα
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:690
 #: cogs/config/starboard.py:385 cogs/config/twitch.py:451
 #: cogs/config/welcome.py:707 cogs/config/welcome.py:846
-#: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:638
-#: cogs/moderation/modlog.py:756
+#: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:655
+#: cogs/moderation/modlog.py:773
 msgid "Channel"
 msgstr "Κανάλι"
 
@@ -2976,7 +2976,7 @@ msgstr "Τα μέλη μοιράζονται τα γενέθλιά τους με
 #: cogs/config/rolemenus.py:683 cogs/config/tickets/panel.py:163
 #: cogs/config/twitch.py:430 cogs/config/verification.py:118
 #: cogs/config/welcome.py:691 cogs/config/welcome.py:829
-#: cogs/config/welcome.py:879 cogs/moderation/modlog.py:292
+#: cogs/config/welcome.py:879 cogs/moderation/modlog.py:293
 msgid "*Not set.*"
 msgstr "*Δεν έχει οριστεί.*"
 
@@ -3359,7 +3359,7 @@ msgstr "Στιλ κάρτας μελών"
 #: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:769
 #: cogs/config/settings.py:287 cogs/config/tickets/panel.py:609
-#: cogs/moderation/automod_panel.py:401 cogs/moderation/warn_config.py:471
+#: cogs/moderation/automod_panel.py:402 cogs/moderation/warn_config.py:471
 msgid "Only you can use these controls"
 msgstr "Μόνο εσύ μπορείς να χρησιμοποιήσεις αυτά τα στοιχεία ελέγχου"
 
@@ -3368,7 +3368,7 @@ msgstr "Μόνο εσύ μπορείς να χρησιμοποιήσεις αυ�
 #: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:771
 #: cogs/config/settings.py:289 cogs/config/tickets/panel.py:611
-#: cogs/moderation/automod_panel.py:403 cogs/moderation/warn_config.py:473
+#: cogs/moderation/automod_panel.py:404 cogs/moderation/warn_config.py:473
 msgid "times out after 3 min"
 msgstr "λήγει μετά από 3 λεπτά"
 
@@ -4078,7 +4078,7 @@ msgstr "Ανακοίνωση σεζόν"
 #: cogs/community/leveling/seasons_views.py:462
 #: cogs/community/leveling/seasons_views.py:474
 #: cogs/community/leveling/seasons_views.py:499
-#: cogs/moderation/automod_panel.py:431 cogs/moderation/warn_config.py:490
+#: cogs/moderation/automod_panel.py:432 cogs/moderation/warn_config.py:490
 msgid "Something went wrong updating the panel."
 msgstr "Κάτι πήγε στραβά κατά την ενημέρωση του πάνελ."
 
@@ -5025,9 +5025,9 @@ msgstr "Ανοιχτή"
 msgid "Votes"
 msgstr "Ψήφοι"
 
-#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:314
-#: cogs/moderation/moderation.py:619 cogs/moderation/moderation.py:868
-#: cogs/moderation/moderation.py:954 tests/cogs/test_server_language.py:328
+#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:316
+#: cogs/moderation/moderation.py:620 cogs/moderation/moderation.py:881
+#: cogs/moderation/moderation.py:967 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "Λόγος"
 
@@ -5167,8 +5167,8 @@ msgid "Ping"
 msgstr "Ping"
 
 #: cogs/config/announcements.py:338 cogs/config/customcommands.py:34
-#: cogs/config/youtube.py:473 cogs/moderation/automod_panel.py:322
-#: cogs/moderation/automod_panel.py:324 tools/forumsolved.py:188
+#: cogs/config/youtube.py:473 cogs/moderation/automod_panel.py:323
+#: cogs/moderation/automod_panel.py:325 tools/forumsolved.py:188
 msgid "None"
 msgstr "Κανένα"
 
@@ -5209,7 +5209,7 @@ msgid "Announcement sent to {channel}."
 msgstr "Η ανακοίνωση στάλθηκε στο {channel}."
 
 #: cogs/config/announcements.py:444 cogs/config/announcements.py:714
-#: cogs/moderation/moderation.py:745
+#: cogs/moderation/moderation.py:747
 msgid "Scheduling is unavailable right now."
 msgstr "Ο προγραμματισμός δεν είναι διαθέσιμος αυτή τη στιγμή."
 
@@ -5448,7 +5448,7 @@ msgid "Your button-role panel is live in {channel}."
 msgstr "Το πάνελ ρόλων-κουμπιών σου είναι ενεργό στο {channel}."
 
 #: cogs/config/buttonroles.py:704 cogs/config/youtube.py:477
-#: cogs/moderation/moderation.py:952
+#: cogs/moderation/moderation.py:965
 msgid "Skipped"
 msgstr "Παραλείφθηκε"
 
@@ -7001,7 +7001,7 @@ msgid "Roles granted to new members"
 msgstr "Ρόλοι που δίνονται στα νέα μέλη"
 
 #: cogs/config/settings.py:121 cogs/config/settings.py:243
-#: cogs/moderation/automod.py:279
+#: cogs/moderation/automod.py:306
 msgid "AutoMod"
 msgstr "AutoMod"
 
@@ -7505,7 +7505,7 @@ msgstr "Δεν μπορώ να σου δώσω αυτόν τον ρόλο: έχ�
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:320 cogs/moderation/moderation.py:993
+#: cogs/moderation/moderation.py:320 cogs/moderation/moderation.py:1006
 #: cogs/system/arg_completion.py:970
 msgid "Something went wrong, please try again."
 msgstr "Κάτι πήγε στραβά, δοκίμασε ξανά."
@@ -8686,38 +8686,54 @@ msgstr "Έχεις 60 δευτερόλεπτα. Πάτα το κουμπί κα�
 msgid "Time's up! Nobody managed to finish the sentence in time."
 msgstr "Τελείωσε ο χρόνος! Κανείς δεν κατάφερε να ολοκληρώσει την πρόταση εγκαίρως."
 
-#: cogs/moderation/automod.py:269
+#: cogs/moderation/automod.py:48
+msgid "I couldn't time this member out: check my Timeout Members permission and my role position."
+msgstr "Δεν μπόρεσα να αποκλείσω προσωρινά αυτό το μέλος: έλεγξε το δικαίωμά μου Προσωρινός αποκλεισμός μελών και τη θέση του ρόλου μου."
+
+#: cogs/moderation/automod.py:52
+msgid "I couldn't kick this member: check my Kick Members permission and my role position."
+msgstr "Δεν μπόρεσα να αποβάλω αυτό το μέλος: έλεγξε το δικαίωμά μου Αποβολή Μελών και τη θέση του ρόλου μου."
+
+#: cogs/moderation/automod.py:55
+msgid "Discord didn't answer: only the message was removed."
+msgstr "Το Discord δεν απάντησε: διαγράφηκε μόνο το μήνυμα."
+
+#: cogs/moderation/automod.py:296
 #, python-brace-format
 msgid "{feature} is now {state}."
 msgstr "Το {feature} είναι τώρα {state}."
 
-#: cogs/moderation/automod.py:274 cogs/moderation/automod_panel.py:420
+#: cogs/moderation/automod.py:301 cogs/moderation/automod_panel.py:421
 msgid "Saved, but Discord's rule could not be updated: Yasuho needs the **Manage Server** permission, and the server can have at most 6 keyword rules (or 20 exempt roles)."
 msgstr "Αποθηκεύτηκε, αλλά ο κανόνας του Discord δεν ενημερώθηκε: το Yasuho χρειάζεται την άδεια **Διαχείριση διακομιστή**, και ο διακομιστής μπορεί να έχει το πολύ 6 κανόνες λέξεων-κλειδιών (ή 20 εξαιρούμενους ρόλους)."
 
-#: cogs/moderation/automod.py:293
+#: cogs/moderation/automod.py:320
 msgid "Link filtering"
 msgstr "Φιλτράρισμα συνδέσμων"
 
-#: cogs/moderation/automod.py:306
+#: cogs/moderation/automod.py:333
 msgid "Invite filtering"
 msgstr "Φιλτράρισμα προσκλήσεων"
 
-#: cogs/moderation/automod.py:319
+#: cogs/moderation/automod.py:346
 msgid "Spam filtering"
 msgstr "Φιλτράρισμα spam"
 
-#: cogs/moderation/automod.py:751
+#: cogs/moderation/automod.py:778
 #, python-brace-format
 msgid "{user} Discord invite links aren't allowed here."
 msgstr "{user} οι σύνδεσμοι πρόσκλησης Discord δεν επιτρέπονται εδώ."
 
-#: cogs/moderation/automod.py:753
+#: cogs/moderation/automod.py:780
 #, python-brace-format
 msgid "{user} links aren't allowed here."
 msgstr "{user} οι σύνδεσμοι δεν επιτρέπονται εδώ."
 
-#: cogs/moderation/automod.py:1028
+#: cogs/moderation/automod.py:845 cogs/moderation/warns.py:390
+msgid "Auto-action"
+msgstr "Αυτόματη ενέργεια"
+
+#: cogs/moderation/automod.py:1075
 #, python-brace-format
 msgid "{user} slow down - you're sending messages too fast."
 msgstr "{user} πιο αργά - στέλνεις μηνύματα πολύ γρήγορα."
@@ -8798,85 +8814,89 @@ msgstr "Kick"
 msgid "Remove it and kick the member."
 msgstr "Αφαίρεσέ το και κάνε kick το μέλος."
 
-#: cogs/moderation/automod_panel.py:110
+#: cogs/moderation/automod_panel.py:111
 msgid "⚪ Unavailable"
 msgstr "⚪ Μη διαθέσιμο"
 
-#: cogs/moderation/automod_panel.py:111
+#: cogs/moderation/automod_panel.py:112
 msgid "🟢 Enabled"
 msgstr "🟢 Ενεργοποιημένο"
 
-#: cogs/moderation/automod_panel.py:111
+#: cogs/moderation/automod_panel.py:112
 msgid "🔴 Disabled"
 msgstr "🔴 Απενεργοποιημένο"
 
-#: cogs/moderation/automod_panel.py:150
+#: cogs/moderation/automod_panel.py:151
 #, python-brace-format
 msgid "{label} (N/A)"
 msgstr "{label} (Μ/Δ)"
 
-#: cogs/moderation/automod_panel.py:171
+#: cogs/moderation/automod_panel.py:172
 msgid "Action when a filter trips..."
 msgstr "Ενέργεια όταν ενεργοποιηθεί ένα φίλτρο..."
 
-#: cogs/moderation/automod_panel.py:187
+#: cogs/moderation/automod_panel.py:188
 msgid "Exempt roles (select to replace)..."
 msgstr "Εξαιρούμενοι ρόλοι (επίλεξε για αντικατάσταση)..."
 
-#: cogs/moderation/automod_panel.py:208
+#: cogs/moderation/automod_panel.py:209
 msgid "Exempt channels (select to replace)..."
 msgstr "Εξαιρούμενα κανάλια (επίλεξε για αντικατάσταση)..."
 
-#: cogs/moderation/automod_panel.py:288
+#: cogs/moderation/automod_panel.py:289
 #, python-brace-format
 msgid "AutoMod - {guild}"
 msgstr "AutoMod - {guild}"
 
-#: cogs/moderation/automod_panel.py:291
+#: cogs/moderation/automod_panel.py:292
 msgid "Keeping the server tidy: Yasuho scans each message for the content filters, while Discord's native filters block matches before they are ever posted."
 msgstr "Για να μένει ο διακομιστής τακτοποιημένος: η Yasuho σαρώνει κάθε μήνυμα για τα φίλτρα περιεχομένου, ενώ τα εγγενή φίλτρα του Discord μπλοκάρουν τα ευρήματα πριν καν δημοσιευτούν."
 
-#: cogs/moderation/automod_panel.py:302
+#: cogs/moderation/automod_panel.py:303
 msgid "Content filters"
 msgstr "Φίλτρα περιεχομένου"
 
-#: cogs/moderation/automod_panel.py:303
+#: cogs/moderation/automod_panel.py:304
 msgid "Checked by Yasuho on every message."
 msgstr "Ελέγχονται από τη Yasuho σε κάθε μήνυμα."
 
-#: cogs/moderation/automod_panel.py:312
+#: cogs/moderation/automod_panel.py:313
 msgid "Native filters (Discord)"
 msgstr "Εγγενή φίλτρα (Discord)"
 
-#: cogs/moderation/automod_panel.py:313
+#: cogs/moderation/automod_panel.py:314
 msgid "Enforced by Discord before a message is posted."
 msgstr "Επιβάλλονται από το Discord πριν καν δημοσιευτεί το μήνυμα."
 
-#: cogs/moderation/automod_panel.py:332
+#: cogs/moderation/automod_panel.py:333
 msgid "When a content filter trips"
 msgstr "Όταν ενεργοποιηθεί ένα φίλτρο περιεχομένου"
 
-#: cogs/moderation/automod_panel.py:334
+#: cogs/moderation/automod_panel.py:335
 msgid "Action"
 msgstr "Ενέργεια"
 
-#: cogs/moderation/automod_panel.py:336
+#: cogs/moderation/automod_panel.py:337
 msgid "Exempt roles"
 msgstr "Εξαιρούμενοι ρόλοι"
 
-#: cogs/moderation/automod_panel.py:338
+#: cogs/moderation/automod_panel.py:339
 msgid "Exempt channels"
 msgstr "Εξαιρούμενα κανάλια"
 
-#: cogs/moderation/automod_panel.py:342
+#: cogs/moderation/automod_panel.py:343
 msgid "Members with an exempt role, and messages in an exempt channel, skip the content filters entirely."
 msgstr "Τα μέλη με εξαιρούμενο ρόλο, και τα μηνύματα σε εξαιρούμενο κανάλι, παρακάμπτουν εντελώς τα φίλτρα περιεχομένου."
 
-#: cogs/moderation/automod_panel.py:392
+#: cogs/moderation/automod_panel.py:393
 msgid "Native filters need Yasuho to have the Manage Server permission."
 msgstr "Τα εγγενή φίλτρα απαιτούν η Yasuho να έχει το δικαίωμα Διαχείρισης διακομιστή."
 
-#: cogs/moderation/automod_panel.py:445
+#: cogs/moderation/automod_panel.py:446
+msgid "Discord refused this filter. The server may already have its own rule of this type: look in Server Settings > AutoMod."
+msgstr "Το Discord απέρριψε αυτό το φίλτρο. Ίσως ο διακομιστής έχει ήδη δικό του κανόνα αυτού του τύπου: κοίτα στις Ρυθμίσεις διακομιστή > AutoMod."
+
+#: cogs/moderation/automod_panel.py:452
 msgid "Yasuho needs the **Manage Server** permission to change Discord's native filters."
 msgstr "Η Yasuho χρειάζεται το δικαίωμα **Διαχείριση διακομιστή** για να αλλάξει τα εγγενή φίλτρα του Discord."
 
@@ -8962,20 +8982,20 @@ msgstr "Δημοσίευσε μη επιτρεπτό σύνδεσμο"
 msgid "Spamming messages"
 msgstr "Μαζική αποστολή μηνυμάτων"
 
-#: cogs/moderation/modactions.py:297
+#: cogs/moderation/modactions.py:299
 #, python-brace-format
 msgid "Case #{number} - {action}"
 msgstr "Υπόθεση #{number} - {action}"
 
-#: cogs/moderation/modactions.py:307 cogs/moderation/warns.py:302
+#: cogs/moderation/modactions.py:309 cogs/moderation/warns.py:302
 msgid "Moderator"
 msgstr "Συντονιστής"
 
-#: cogs/moderation/modactions.py:316
+#: cogs/moderation/modactions.py:318
 msgid "Expires"
 msgstr "Λήγει"
 
-#: cogs/moderation/modactions.py:317
+#: cogs/moderation/modactions.py:319
 #, python-brace-format
 msgid "User ID: {id}"
 msgstr "ID χρήστη: {id}"
@@ -8997,8 +9017,8 @@ msgstr "Νέος λόγος"
 msgid "The reason can't be empty."
 msgstr "Ο λόγος δεν μπορεί να είναι κενός."
 
-#: cogs/moderation/moderation.py:214 cogs/moderation/moderation.py:1652
-#: cogs/moderation/moderation.py:1723 cogs/moderation/moderation.py:1749
+#: cogs/moderation/moderation.py:214 cogs/moderation/moderation.py:1665
+#: cogs/moderation/moderation.py:1736 cogs/moderation/moderation.py:1762
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "Δεν βρέθηκε υπόθεση #{number} σε αυτόν τον διακομιστή."
@@ -9043,20 +9063,20 @@ msgstr "Ενημερώθηκε από"
 msgid "Sorry, I couldn't load the newest members."
 msgstr "Συγγνώμη, δεν μπόρεσα να φορτώσω τα νεότερα μέλη."
 
-#: cogs/moderation/moderation.py:479
+#: cogs/moderation/moderation.py:480
 msgid "That user isn't in this server."
 msgstr "Αυτός ο χρήστης δεν είναι σε αυτόν τον διακομιστή."
 
-#: cogs/moderation/moderation.py:521
+#: cogs/moderation/moderation.py:522
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "Kick | Ο/Η {mod} έδιωξε τον/την {target}"
 
-#: cogs/moderation/moderation.py:527
+#: cogs/moderation/moderation.py:528
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 Πληροφορίες Voice Kick**"
 
-#: cogs/moderation/moderation.py:529
+#: cogs/moderation/moderation.py:530
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -9067,63 +9087,67 @@ msgstr ""
 "Λόγος: **{reason}**\n"
 "Ώρα: **{time}**"
 
-#: cogs/moderation/moderation.py:575
+#: cogs/moderation/moderation.py:576
 msgid "You can't move someone into a channel you can't join."
 msgstr "Δεν μπορείς να μετακινήσεις κάποιον σε κανάλι στο οποίο δεν μπορείς να συνδεθείς."
 
-#: cogs/moderation/moderation.py:582
+#: cogs/moderation/moderation.py:583
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "Ο/Η {user} μετακινήθηκε στο {channel}"
 
-#: cogs/moderation/moderation.py:613
+#: cogs/moderation/moderation.py:614
 msgid "Confirm ban"
 msgstr "Επιβεβαίωση ban"
 
-#: cogs/moderation/moderation.py:614
+#: cogs/moderation/moderation.py:615
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "Είσαι σίγουρος ότι θέλεις να κάνεις ban τον/την {target} (`{id}`);"
 
-#: cogs/moderation/moderation.py:624
+#: cogs/moderation/moderation.py:625
 msgid "Ban cancelled"
 msgstr "Το ban ακυρώθηκε"
 
-#: cogs/moderation/moderation.py:625
+#: cogs/moderation/moderation.py:626
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "Δεν έγινε καμία ενέργεια κατά του/της {target}."
 
-#: cogs/moderation/moderation.py:646
+#: cogs/moderation/moderation.py:648
 msgid "That user doesn't exist anymore."
 msgstr "Αυτός ο λογαριασμός δεν υπάρχει πια."
 
-#: cogs/moderation/moderation.py:694
+#: cogs/moderation/moderation.py:696
 msgid "That user isn't banned here."
 msgstr "Αυτός ο χρήστης δεν είναι αποκλεισμένος εδώ."
 
-#: cogs/moderation/moderation.py:751
+#: cogs/moderation/moderation.py:755 cogs/moderation/temprole.py:159
+msgid "The duration must be at least one minute."
+msgstr "Η διάρκεια πρέπει να είναι τουλάχιστον ένα λεπτό."
+
+#: cogs/moderation/moderation.py:764
 msgid "I don't have permission to ban that member."
 msgstr "Δεν έχω δικαίωμα να κάνω ban αυτό το μέλος."
 
-#: cogs/moderation/moderation.py:754
+#: cogs/moderation/moderation.py:766
 msgid "Sorry, I couldn't ban that member."
 msgstr "Συγγνώμη, δεν μπόρεσα να κάνω ban αυτό το μέλος."
 
-#: cogs/moderation/moderation.py:787
+#: cogs/moderation/moderation.py:800
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "Δεν ήταν δυνατός ο προγραμματισμός του προσωρινού ban και η επαναφορά απέτυχε. Κάνε unban αυτόν τον χρήστη χειροκίνητα, σε παρακαλώ."
 
-#: cogs/moderation/moderation.py:792
+#: cogs/moderation/moderation.py:805
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "Δεν ήταν δυνατός ο προγραμματισμός του προσωρινού ban, οπότε το ανέστρεψα."
 
-#: cogs/moderation/moderation.py:820
+#: cogs/moderation/moderation.py:833
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "Ο/Η {member} αποκλείστηκε μέχρι {time}."
 
-#: cogs/moderation/moderation.py:847
+#: cogs/moderation/moderation.py:860
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -9131,328 +9155,328 @@ msgstr ""
 "Δώσε μου τουλάχιστον ένα id χρήστη για ban.\n"
 "Χρήση: `massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:852
+#: cogs/moderation/moderation.py:865
 msgid "I can ban at most 200 users in one go."
 msgstr "Μπορώ να κάνω ban το πολύ 200 χρήστες με τη μία."
 
-#: cogs/moderation/moderation.py:862
+#: cogs/moderation/moderation.py:875
 msgid "Confirm mass ban"
 msgstr "Επιβεβαίωση μαζικού ban"
 
-#: cogs/moderation/moderation.py:864
+#: cogs/moderation/moderation.py:877
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "Είσαι σίγουρος ότι θέλεις να κάνεις ban **{count}** χρήστη/ες με id;"
 
-#: cogs/moderation/moderation.py:871
+#: cogs/moderation/moderation.py:884
 msgid "Mass ban cancelled"
 msgstr "Το μαζικό ban ακυρώθηκε"
 
-#: cogs/moderation/moderation.py:872
+#: cogs/moderation/moderation.py:885
 msgid "No action taken."
 msgstr "Δεν έγινε καμία ενέργεια."
 
-#: cogs/moderation/moderation.py:918
+#: cogs/moderation/moderation.py:931
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: Συγγνώμη, δεν μπόρεσα να κάνω ban αυτούς τους χρήστες (λείπουν δικαιώματα;).**"
 
-#: cogs/moderation/moderation.py:946
+#: cogs/moderation/moderation.py:959
 msgid "Mass ban complete"
 msgstr "Το μαζικό ban ολοκληρώθηκε"
 
-#: cogs/moderation/moderation.py:950
+#: cogs/moderation/moderation.py:963
 msgid "Members banned"
 msgstr "Μέλη με ban"
 
-#: cogs/moderation/moderation.py:951
+#: cogs/moderation/moderation.py:964
 msgid "Failed"
 msgstr "Απέτυχε"
 
-#: cogs/moderation/moderation.py:959
+#: cogs/moderation/moderation.py:972
 #, python-brace-format
 msgid "By {author}"
 msgstr "Από {author}"
 
-#: cogs/moderation/moderation.py:983
+#: cogs/moderation/moderation.py:996
 msgid "Give me a number from 1 to 999."
 msgstr "Δώσε μου έναν αριθμό από 1 έως 999."
 
-#: cogs/moderation/moderation.py:997
+#: cogs/moderation/moderation.py:1010
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **Διαγράφηκε με επιτυχία!**"
 
-#: cogs/moderation/moderation.py:1013
+#: cogs/moderation/moderation.py:1026
 msgid "Invalid amount. Maximum is 500."
 msgstr "Μη έγκυρη ποσότητα. Το μέγιστο είναι 500."
 
-#: cogs/moderation/moderation.py:1025
+#: cogs/moderation/moderation.py:1038
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} Διαγράφηκαν **{deleted}/{num}** πιθανά μηνύματα για εσένα."
 
-#: cogs/moderation/moderation.py:1087
+#: cogs/moderation/moderation.py:1100
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "Αυτός ο διακομιστής δεν έχει ακόμη ρόλο σίγασης - τον δημιουργώ την πρώτη φορά που θα χρησιμοποιήσεις το `mute`."
 
-#: cogs/moderation/moderation.py:1098
+#: cogs/moderation/moderation.py:1111
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "Ο ρόλος σίγασης εφαρμόστηκε ξανά σε {count} κανάλι."
 msgstr[1] "Ο ρόλος σίγασης εφαρμόστηκε ξανά σε {count} κανάλια."
 
-#: cogs/moderation/moderation.py:1198
+#: cogs/moderation/moderation.py:1211
 #, python-brace-format
 msgid "I created the role `{role}` for this server."
 msgstr "Δημιούργησα τον ρόλο `{role}` για αυτόν τον διακομιστή."
 
-#: cogs/moderation/moderation.py:1209
+#: cogs/moderation/moderation.py:1222
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "Ο ρόλος σίγασης που έχει οριστεί έχει επικίνδυνα δικαιώματα, οπότε δεν θα τον εφαρμόσω. Όρισε αντί γι' αυτό έναν ρόλο χωρίς κανένα δικαίωμα ως ρόλο σίγασης."
 
-#: cogs/moderation/moderation.py:1221
+#: cogs/moderation/moderation.py:1234
 msgid "Already Muted"
 msgstr "Ήδη σε σίγαση"
 
-#: cogs/moderation/moderation.py:1223
+#: cogs/moderation/moderation.py:1236
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: Ο/Η {user} είναι ήδη σε σίγαση!"
 
-#: cogs/moderation/moderation.py:1230
+#: cogs/moderation/moderation.py:1243
 msgid "That mute has no end. To give it one, use `unmute` first."
 msgstr "Αυτή η σίγαση δεν έχει λήξη. Για να βάλεις λήξη, χρησιμοποίησε πρώτα `unmute`."
 
-#: cogs/moderation/moderation.py:1237
+#: cogs/moderation/moderation.py:1250
 #, python-brace-format
 msgid "I can't give the role `{role}`: it is above mine. Move my role above it in Server Settings > Roles, then try again."
 msgstr "Δεν μπορώ να δώσω τον ρόλο `{role}`: είναι πάνω από τον δικό μου. Βάλε τον ρόλο μου πιο πάνω στις Ρυθμίσεις διακομιστή > Ρόλοι και δοκίμασε ξανά."
 
-#: cogs/moderation/moderation.py:1265
+#: cogs/moderation/moderation.py:1278
 msgid "This mute has no end"
 msgstr "Αυτή η σίγαση δεν έχει λήξη"
 
-#: cogs/moderation/moderation.py:1267
+#: cogs/moderation/moderation.py:1280
 msgid "If you meant a duration, use `unmute`, then type it right after the member, like `10m`."
 msgstr "Αν ήθελες διάρκεια, χρησιμοποίησε `unmute` και μετά γράψ' την αμέσως μετά το μέλος, όπως `10m`."
 
-#: cogs/moderation/moderation.py:1278
+#: cogs/moderation/moderation.py:1291
 msgid "Mute failed"
 msgstr "Η σίγαση απέτυχε"
 
-#: cogs/moderation/moderation.py:1281
+#: cogs/moderation/moderation.py:1294
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: Δεν ήταν δυνατή η σίγαση του/της {user}, δοκίμασε ξανά."
 
-#: cogs/moderation/moderation.py:1312
+#: cogs/moderation/moderation.py:1325
 msgid "A mute with an end lasts from 1 minute to 28 days. Leave the duration out to mute until you use `unmute`."
 msgstr "Μια σίγαση με λήξη διαρκεί από 1 λεπτό έως 28 ημέρες. Χωρίς διάρκεια, μένει μέχρι να χρησιμοποιήσεις `unmute`."
 
-#: cogs/moderation/moderation.py:1316
+#: cogs/moderation/moderation.py:1329
 msgid "Discord does not let anyone mute an admin for a while."
 msgstr "Το Discord δεν επιτρέπει σε κανέναν την προσωρινή σίγαση ενός διαχειριστή."
 
-#: cogs/moderation/moderation.py:1335 cogs/moderation/moderation.py:1421
+#: cogs/moderation/moderation.py:1348 cogs/moderation/moderation.py:1434
 msgid "This member is not in this server any more."
 msgstr "Αυτό το μέλος δεν είναι πλέον σε αυτόν τον διακομιστή."
 
-#: cogs/moderation/moderation.py:1352
+#: cogs/moderation/moderation.py:1365
 #, python-brace-format
 msgid "{user} is muted until {time}, but I could not file the case."
 msgstr "Το μέλος {user} είναι σε σίγαση μέχρι {time}, αλλά δεν μπόρεσα να καταχωρίσω την υπόθεση."
 
-#: cogs/moderation/moderation.py:1362
+#: cogs/moderation/moderation.py:1375
 msgid "Replaces the mute until"
 msgstr "Αντικαθιστά τη σίγαση μέχρι"
 
-#: cogs/moderation/moderation.py:1417
+#: cogs/moderation/moderation.py:1430
 msgid "This member is not muted."
 msgstr "Αυτό το μέλος δεν είναι σε σίγαση."
 
-#: cogs/moderation/moderation.py:1439
+#: cogs/moderation/moderation.py:1452
 msgid "I removed the mute role, but Discord did not let me end the timeout: this member still can't talk."
 msgstr "Αφαίρεσα τον ρόλο σίγασης, αλλά το Discord δεν με άφησε να τερματίσω τον προσωρινό αποκλεισμό: αυτό το μέλος ακόμα δεν μπορεί να μιλήσει."
 
-#: cogs/moderation/moderation.py:1444
+#: cogs/moderation/moderation.py:1457
 msgid "I ended the timeout, but Discord did not let me remove the mute role: this member still can't talk."
 msgstr "Τερμάτισα τον προσωρινό αποκλεισμό, αλλά το Discord δεν με άφησε να αφαιρέσω τον ρόλο σίγασης: αυτό το μέλος ακόμα δεν μπορεί να μιλήσει."
 
-#: cogs/moderation/moderation.py:1452
+#: cogs/moderation/moderation.py:1465
 msgid "Unmute failed"
 msgstr "Η κατάργηση σίγασης απέτυχε"
 
-#: cogs/moderation/moderation.py:1455
+#: cogs/moderation/moderation.py:1468
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: Δεν ήταν δυνατή η κατάργηση σίγασης του/της {user}, δοκίμασε ξανά."
 
-#: cogs/moderation/moderation.py:1477
+#: cogs/moderation/moderation.py:1490
 msgid "Confirm mass role add"
 msgstr "Επιβεβαίωση μαζικής προσθήκης ρόλου"
 
-#: cogs/moderation/moderation.py:1479
+#: cogs/moderation/moderation.py:1492
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "Προσθήκη του ρόλου **{role}** σε **όλα** τα μέλη αυτού του διακομιστή; Αυτό μπορεί να πάρει λίγη ώρα."
 
-#: cogs/moderation/moderation.py:1508
+#: cogs/moderation/moderation.py:1521
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "Προστέθηκε το **{role}** σε {done} μέλος/η ({failed} απέτυχαν)."
 
-#: cogs/moderation/moderation.py:1529
+#: cogs/moderation/moderation.py:1542
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} Ο ρόλος **`{role}`** προστέθηκε στον/στην **{member}**"
 
-#: cogs/moderation/moderation.py:1550
+#: cogs/moderation/moderation.py:1563
 msgid "Confirm mass role remove"
 msgstr "Επιβεβαίωση μαζικής αφαίρεσης ρόλου"
 
-#: cogs/moderation/moderation.py:1552
+#: cogs/moderation/moderation.py:1565
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "Αφαίρεση του ρόλου **{role}** από **όλα** τα μέλη αυτού του διακομιστή; Αυτό μπορεί να πάρει λίγη ώρα."
 
-#: cogs/moderation/moderation.py:1581
+#: cogs/moderation/moderation.py:1594
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "Αφαιρέθηκε το **{role}** από {done} μέλος/η ({failed} απέτυχαν)."
 
-#: cogs/moderation/moderation.py:1594
+#: cogs/moderation/moderation.py:1607
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} Ο ρόλος **`{role}`** αφαιρέθηκε από τον/την **{member}**"
 
-#: cogs/moderation/moderation.py:1619
+#: cogs/moderation/moderation.py:1632
 msgid "You can't move a role to or above your highest role."
 msgstr "Δεν μπορείς να μετακινήσεις έναν ρόλο στο ίδιο επίπεδο ή πάνω από τον υψηλότερο ρόλο σου."
 
-#: cogs/moderation/moderation.py:1624
+#: cogs/moderation/moderation.py:1637
 msgid "You can't move a role to or above my highest role."
 msgstr "Δεν μπορείς να μετακινήσεις έναν ρόλο στο ίδιο ή πάνω από τον υψηλότερο ρόλο μου."
 
-#: cogs/moderation/moderation.py:1630
+#: cogs/moderation/moderation.py:1643
 #, python-brace-format
 msgid "{role} moved."
 msgstr "Ο ρόλος {role} μετακινήθηκε."
 
-#: cogs/moderation/moderation.py:1632 cogs/system/errors.py:794
+#: cogs/moderation/moderation.py:1645 cogs/system/errors.py:794
 msgid "You do not have permission to do that"
 msgstr "Δεν έχεις δικαίωμα να το κάνεις αυτό"
 
-#: cogs/moderation/moderation.py:1634
+#: cogs/moderation/moderation.py:1647
 msgid "Failed to move role"
 msgstr "Αποτυχία μετακίνησης ρόλου"
 
-#: cogs/moderation/moderation.py:1636
+#: cogs/moderation/moderation.py:1649
 msgid "Invalid argument"
 msgstr "Μη έγκυρο όρισμα"
 
-#: cogs/moderation/moderation.py:1671
+#: cogs/moderation/moderation.py:1684
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "Ιστορικό υποθέσεων - {guild}"
 
-#: cogs/moderation/moderation.py:1681
+#: cogs/moderation/moderation.py:1694
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "Ιστορικό υποθέσεων - {member}"
 
-#: cogs/moderation/moderation.py:1684
+#: cogs/moderation/moderation.py:1697
 msgid "No cases on record."
 msgstr "Δεν υπάρχουν καταγεγραμμένες υποθέσεις."
 
-#: cogs/moderation/modlog.py:51
+#: cogs/moderation/modlog.py:52
 msgid "Member joins"
 msgstr "Είσοδοι μελών"
 
-#: cogs/moderation/modlog.py:52
+#: cogs/moderation/modlog.py:53
 msgid "Member leaves / kicks"
 msgstr "Αποχωρήσεις και αποβολές"
 
-#: cogs/moderation/modlog.py:53
+#: cogs/moderation/modlog.py:54
 msgid "Member bans"
 msgstr "Ban μελών"
 
-#: cogs/moderation/modlog.py:54
+#: cogs/moderation/modlog.py:55
 msgid "Member unbans"
 msgstr "Άρσεις ban"
 
-#: cogs/moderation/modlog.py:55
+#: cogs/moderation/modlog.py:56
 msgid "Message deletions"
 msgstr "Διαγραφές μηνυμάτων"
 
-#: cogs/moderation/modlog.py:56
+#: cogs/moderation/modlog.py:57
 msgid "Message edits"
 msgstr "Επεξεργασίες μηνυμάτων"
 
-#: cogs/moderation/modlog.py:73
+#: cogs/moderation/modlog.py:74
 msgid "Member Joined"
 msgstr "Νέο μέλος"
 
-#: cogs/moderation/modlog.py:74
+#: cogs/moderation/modlog.py:75
 msgid "Member Left / Kicked"
 msgstr "Μέλος που έφυγε ή αποβλήθηκε"
 
-#: cogs/moderation/modlog.py:75
+#: cogs/moderation/modlog.py:76
 msgid "Member Banned"
 msgstr "Ban μέλους"
 
-#: cogs/moderation/modlog.py:76
+#: cogs/moderation/modlog.py:77
 msgid "Member Unbanned"
 msgstr "Άρση ban μέλους"
 
-#: cogs/moderation/modlog.py:95 cogs/moderation/modlog.py:651
-#: cogs/moderation/modlog.py:770
+#: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:668
+#: cogs/moderation/modlog.py:787
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID: {id}"
 
-#: cogs/moderation/modlog.py:109
+#: cogs/moderation/modlog.py:110
 msgid "Select the log channel..."
 msgstr "Επίλεξε το κανάλι καταγραφής..."
 
-#: cogs/moderation/modlog.py:145
+#: cogs/moderation/modlog.py:146
 msgid "Choose which events to log..."
 msgstr "Διάλεξε ποια συμβάντα θα καταγράφονται..."
 
-#: cogs/moderation/modlog.py:165
+#: cogs/moderation/modlog.py:166
 msgid "Disable logging"
 msgstr "Απενεργοποίηση καταγραφής"
 
-#: cogs/moderation/modlog.py:230
+#: cogs/moderation/modlog.py:231
 msgid "*Not set - logging is off.*"
 msgstr "*Δεν έχει οριστεί - η καταγραφή είναι ανενεργή.*"
 
-#: cogs/moderation/modlog.py:236
+#: cogs/moderation/modlog.py:237
 msgid "Mod-log settings"
 msgstr "Ρυθμίσεις mod-log"
 
-#: cogs/moderation/modlog.py:238
+#: cogs/moderation/modlog.py:239
 msgid "Choose where server events are logged and which events to record. Changes apply instantly."
 msgstr "Διάλεξε πού καταγράφονται τα συμβάντα του διακομιστή και ποια συμβάντα θα καταγράφονται. Οι αλλαγές εφαρμόζονται αμέσως."
 
-#: cogs/moderation/modlog.py:246
+#: cogs/moderation/modlog.py:247
 msgid "Log channel"
 msgstr "Κανάλι καταγραφής"
 
-#: cogs/moderation/modlog.py:251 cogs/moderation/modlog.py:324
+#: cogs/moderation/modlog.py:252 cogs/moderation/modlog.py:325
 msgid "Events"
 msgstr "Συμβάντα"
 
-#: cogs/moderation/modlog.py:302
+#: cogs/moderation/modlog.py:303
 msgid "Nothing is logged right now."
 msgstr "Αυτή τη στιγμή δεν καταγράφεται τίποτα."
 
-#: cogs/moderation/modlog.py:308
+#: cogs/moderation/modlog.py:309
 #, python-brace-format
 msgid "Mod-log | {guild}"
 msgstr "Αρχείο συντονισμού | {guild}"
 
-#: cogs/moderation/modlog.py:314
+#: cogs/moderation/modlog.py:315
 #, python-brace-format
 msgid ""
 "**Status:** {status}\n"
@@ -9461,86 +9485,82 @@ msgstr ""
 "**Κατάσταση:** {status}\n"
 "**Κανάλι καταγραφής:** {channel}"
 
-#: cogs/moderation/modlog.py:331
+#: cogs/moderation/modlog.py:332
 msgid "Use `/modlog set` to choose a log channel."
 msgstr "Χρησιμοποίησε το `/modlog set` για να επιλέξεις κανάλι καταγραφής."
 
-#: cogs/moderation/modlog.py:346
+#: cogs/moderation/modlog.py:347
 msgid "*Hidden: everyone can read this log channel. Make it staff-only to see message text here.*"
 msgstr "*Κρυφό: όλοι μπορούν να διαβάσουν αυτό το κανάλι καταγραφής. Κάν' το μόνο για το staff για να βλέπεις εδώ το κείμενο των μηνυμάτων.*"
 
-#: cogs/moderation/modlog.py:454
+#: cogs/moderation/modlog.py:460
 #, python-brace-format
 msgid "Mod-log channel set to {channel}."
 msgstr "Το κανάλι mod-log ορίστηκε σε {channel}."
 
-#: cogs/moderation/modlog.py:459
+#: cogs/moderation/modlog.py:465
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so edited and deleted message text is hidden there. Make it staff-only to see it."
 msgstr "Προσοχή: όλοι μπορούν να διαβάσουν το {channel}, οπότε το κείμενο των επεξεργασμένων και διαγραμμένων μηνυμάτων κρύβεται εκεί. Κάν' το μόνο για το staff για να το βλέπεις."
 
-#: cogs/moderation/modlog.py:463 cogs/moderation/modlog.py:477
+#: cogs/moderation/modlog.py:469 cogs/moderation/modlog.py:483
 #: tools/botstats_features.py:107
 msgid "Mod log"
 msgstr "Mod log"
 
-#: cogs/moderation/modlog.py:478
+#: cogs/moderation/modlog.py:484
 msgid "Mod-log has been disabled for this guild."
 msgstr "Το mod-log απενεργοποιήθηκε για αυτόν τον διακομιστή."
 
-#: cogs/moderation/modlog.py:596
+#: cogs/moderation/modlog.py:613
 msgid "Account created"
 msgstr "Ο λογαριασμός δημιουργήθηκε"
 
-#: cogs/moderation/modlog.py:630
+#: cogs/moderation/modlog.py:647
 msgid "Message Deleted"
 msgstr "Το μήνυμα διαγράφηκε"
 
-#: cogs/moderation/modlog.py:636 cogs/moderation/modlog.py:754
+#: cogs/moderation/modlog.py:653 cogs/moderation/modlog.py:771
 #: tools/embed_creator.py:85
 msgid "Author"
 msgstr "Συγγραφέας"
 
-#: cogs/moderation/modlog.py:640
+#: cogs/moderation/modlog.py:657
 msgid "Content"
 msgstr "Περιεχόμενο"
 
-#: cogs/moderation/modlog.py:647 cogs/moderation/modlog.py:766
+#: cogs/moderation/modlog.py:664 cogs/moderation/modlog.py:783
 #: cogs/utility/extras.py:101
 msgid "Jump"
 msgstr "Μετάβαση"
 
-#: cogs/moderation/modlog.py:648
+#: cogs/moderation/modlog.py:665
 #, python-brace-format
 msgid "[Go to location]({url})"
 msgstr "[Μετάβαση στην τοποθεσία]({url})"
 
-#: cogs/moderation/modlog.py:744
+#: cogs/moderation/modlog.py:761
 msgid "*Not in the bot's cache - previous content unknown.*"
 msgstr "*Δεν βρίσκεται στην προσωρινή μνήμη του bot - το προηγούμενο περιεχόμενο είναι άγνωστο.*"
 
-#: cogs/moderation/modlog.py:748
+#: cogs/moderation/modlog.py:765
 msgid "Message Edited"
 msgstr "Το μήνυμα επεξεργάστηκε"
 
-#: cogs/moderation/modlog.py:757 tests/cogs/test_modlog.py:260
+#: cogs/moderation/modlog.py:774 tests/cogs/test_modlog.py:260
 #: tests/cogs/test_modlog.py:302
 msgid "Before"
 msgstr "Πριν"
 
-#: cogs/moderation/modlog.py:759 tests/cogs/test_modlog.py:261
+#: cogs/moderation/modlog.py:776 tests/cogs/test_modlog.py:261
 #: tests/cogs/test_modlog.py:562
 msgid "After"
 msgstr "Μετά"
 
-#: cogs/moderation/modlog.py:767
+#: cogs/moderation/modlog.py:784
 #, python-brace-format
 msgid "[Go to message]({url})"
 msgstr "[Μετάβαση στο μήνυμα]({url})"
-
-#: cogs/moderation/temprole.py:159
-msgid "The duration must be at least one minute."
-msgstr "Η διάρκεια πρέπει να είναι τουλάχιστον ένα λεπτό."
 
 #: cogs/moderation/temprole.py:161
 #, python-brace-format
@@ -9887,10 +9907,6 @@ msgstr "Ο/Η {member} έχει {count} προειδοποίηση/εις"
 #: cogs/moderation/warns.py:387
 msgid "Warns"
 msgstr "Προειδοποιήσεις"
-
-#: cogs/moderation/warns.py:390
-msgid "Auto-action"
-msgstr "Αυτόματη ενέργεια"
 
 #: cogs/moderation/warns.py:396
 msgid "Next step"

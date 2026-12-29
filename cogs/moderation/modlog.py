@@ -5,6 +5,7 @@ import logging
 import discord
 from discord.ext import commands
 
+from cogs.config.arrivals import Burst
 from cogs.moderation import modactions
 from tools import channel_access, db, embed_creator, i18n, interactions, settings
 from tools.i18n import N_, _
@@ -362,6 +363,7 @@ class ModLog(commands.Cog):
         # guild_id -> channel_id | None (negative-cached: None means "looked up,
         # not configured", so unconfigured guilds never re-query).
         self._channels = {}
+        self._unseen = Burst()  # departures of members who were not cached
         self._logged_edits = BoundedLRU(EDIT_DEDUP_CAPACITY)
 
     def suppress(self, guild_id, user_id, kind):
@@ -377,6 +379,10 @@ class ModLog(commands.Cog):
         asyncio.get_running_loop().call_later(
             10, self._suppressed.discard, key
         )
+
+    def unsuppress(self, guild_id, user_id, kind):
+        """The action was refused: its next event is somebody else's."""
+        self._suppressed.discard((guild_id, user_id, kind))
 
     # -- settings helpers (shared by panel + fallback subcommands) ------
     async def _set_channel(self, guild_id, channel_id):
@@ -526,7 +532,7 @@ class ModLog(commands.Cog):
     # -- event listeners ------------------------------------------------
     @commands.Cog.listener()
     async def on_member_ban(self, guild, user):
-        # Always record the ban so on_member_remove can dedup the resulting
+        # Always record the ban so on_raw_member_remove can dedup the resulting
         # leave, regardless of which events are enabled.
         key = (guild.id, user.id)
         self._recent_bans.add(key)
@@ -568,22 +574,33 @@ class ModLog(commands.Cog):
         await self.post_action(guild, embed)
 
     @commands.Cog.listener()
-    async def on_member_remove(self, member):
-        if (member.guild.id, member.id) in self._recent_bans:
+    async def on_raw_member_remove(self, payload):
+        # The raw event: on_member_remove only fires for a cached member, and most of
+        # a large server is not (see cogs/config/goodbye.py).
+        guild, member = self.bot.get_guild(payload.guild_id), payload.user
+        if guild is None or (guild.id, member.id) in self._recent_bans:
+            return
+        # Yasuho's own ban, whose leave came before the ban event.
+        if (guild.id, member.id, "ban") in self._suppressed:
             return
 
         # A bot kick already posted its own case embed; skip the duplicate.
-        skey = (member.guild.id, member.id, "remove")
+        skey = (guild.id, member.id, "remove")
         if skey in self._suppressed:
             self._suppressed.discard(skey)
             return
 
-        if not await self._enabled(member.guild.id, "leave"):
+        if not await self._enabled(guild.id, "leave"):
             return
 
-        with i18n.locale(await i18n.resolve_guild_locale(self.bot, member.guild)):
+        # Pruning a server removes hundreds of members nobody has seen lately: their
+        # cards stop while it lasts.
+        if not isinstance(member, discord.Member) and self._unseen.record(guild.id):
+            return
+
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
             embed = _member_event_embed(member, "leave")
-        await self.post_action(member.guild, embed)
+        await self.post_action(guild, embed)
 
     @commands.Cog.listener()
     async def on_member_join(self, member):

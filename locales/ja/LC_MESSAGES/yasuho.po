@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 00:12+0000\n"
+"POT-Creation-Date: 2026-12-29 00:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -313,7 +313,7 @@ msgstr[0] "このチャンネルでは {count} 件の作品が既に追跡され
 #: cogs/anilist/feed_views.py:710 cogs/anilist/feed_views.py:1009
 #: cogs/anilist/feed_views.py:1407 cogs/anilist/feed_views.py:1501
 #: cogs/anilist/hub.py:353 cogs/config/buttonroles.py:579
-#: cogs/moderation/modlog.py:260
+#: cogs/moderation/modlog.py:261
 msgid "Only you can use these controls."
 msgstr "これらの操作はあなただけが使用できます。"
 
@@ -884,7 +884,7 @@ msgstr "{channel} のAniListフィードを再度有効にしました。"
 msgid "AniList feed"
 msgstr "AniListフィード"
 
-#: cogs/anilist/feed.py:2673 cogs/moderation/modactions.py:306
+#: cogs/anilist/feed.py:2673 cogs/moderation/modactions.py:308
 #: cogs/moderation/warns.py:301
 msgid "User"
 msgstr "ユーザー"
@@ -969,11 +969,11 @@ msgstr "このサーバーにはまだAniListフィードがありません。`/
 msgid "none"
 msgstr "なし"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:270
+#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:297
 msgid "enabled"
 msgstr "有効"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:270
+#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:297
 msgid "disabled"
 msgstr "無効"
 
@@ -1463,8 +1463,8 @@ msgstr "{channel} のAniListフィードとフォロー中のユーザーがす�
 msgid "Feed deleted."
 msgstr "フィードを削除しました。"
 
-#: cogs/anilist/feed_views.py:1119 cogs/moderation/moderation.py:1486
-#: cogs/moderation/moderation.py:1559 cogs/system/arg_completion.py:1026
+#: cogs/anilist/feed_views.py:1119 cogs/moderation/moderation.py:1499
+#: cogs/moderation/moderation.py:1572 cogs/system/arg_completion.py:1026
 msgid "Cancelled."
 msgstr "キャンセルしました。"
 
@@ -1512,7 +1512,7 @@ msgstr "フィードには、フォローしている AniList ユーザーの近
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:434
 #: cogs/config/verification.py:111 cogs/config/welcome.py:693
-#: cogs/config/welcome.py:831 cogs/moderation/modlog.py:294
+#: cogs/config/welcome.py:831 cogs/moderation/modlog.py:295
 msgid "Enabled"
 msgstr "有効"
 
@@ -1523,7 +1523,7 @@ msgstr "有効"
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:436
 #: cogs/config/verification.py:113 cogs/config/welcome.py:695
 #: cogs/config/welcome.py:833 cogs/config/welcome.py:1236
-#: cogs/moderation/modlog.py:296
+#: cogs/moderation/modlog.py:297
 msgid "Disabled"
 msgstr "無効"
 
@@ -1542,8 +1542,8 @@ msgstr "このサーバーへのAniListアクティビティの反映方法を�
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:690
 #: cogs/config/starboard.py:385 cogs/config/twitch.py:451
 #: cogs/config/welcome.py:707 cogs/config/welcome.py:846
-#: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:638
-#: cogs/moderation/modlog.py:756
+#: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:655
+#: cogs/moderation/modlog.py:773
 msgid "Channel"
 msgstr "チャンネル"
 
@@ -2949,7 +2949,7 @@ msgstr "メンバーは /birthday set で誕生日を共有すると、ここで
 #: cogs/config/rolemenus.py:683 cogs/config/tickets/panel.py:163
 #: cogs/config/twitch.py:430 cogs/config/verification.py:118
 #: cogs/config/welcome.py:691 cogs/config/welcome.py:829
-#: cogs/config/welcome.py:879 cogs/moderation/modlog.py:292
+#: cogs/config/welcome.py:879 cogs/moderation/modlog.py:293
 msgid "*Not set.*"
 msgstr "*未設定。*"
 
@@ -3331,7 +3331,7 @@ msgstr "メンバーのカードスタイル"
 #: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:769
 #: cogs/config/settings.py:287 cogs/config/tickets/panel.py:609
-#: cogs/moderation/automod_panel.py:401 cogs/moderation/warn_config.py:471
+#: cogs/moderation/automod_panel.py:402 cogs/moderation/warn_config.py:471
 msgid "Only you can use these controls"
 msgstr "これらの操作はあなただけが使用できます"
 
@@ -3340,7 +3340,7 @@ msgstr "これらの操作はあなただけが使用できます"
 #: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:771
 #: cogs/config/settings.py:289 cogs/config/tickets/panel.py:611
-#: cogs/moderation/automod_panel.py:403 cogs/moderation/warn_config.py:473
+#: cogs/moderation/automod_panel.py:404 cogs/moderation/warn_config.py:473
 msgid "times out after 3 min"
 msgstr "3分後にタイムアウトします"
 
@@ -4049,7 +4049,7 @@ msgstr "シーズン告知"
 #: cogs/community/leveling/seasons_views.py:462
 #: cogs/community/leveling/seasons_views.py:474
 #: cogs/community/leveling/seasons_views.py:499
-#: cogs/moderation/automod_panel.py:431 cogs/moderation/warn_config.py:490
+#: cogs/moderation/automod_panel.py:432 cogs/moderation/warn_config.py:490
 msgid "Something went wrong updating the panel."
 msgstr "パネルの更新中に問題が発生しました。"
 
@@ -4993,9 +4993,9 @@ msgstr "受付中"
 msgid "Votes"
 msgstr "投票"
 
-#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:314
-#: cogs/moderation/moderation.py:619 cogs/moderation/moderation.py:868
-#: cogs/moderation/moderation.py:954 tests/cogs/test_server_language.py:328
+#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:316
+#: cogs/moderation/moderation.py:620 cogs/moderation/moderation.py:881
+#: cogs/moderation/moderation.py:967 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "理由"
 
@@ -5135,8 +5135,8 @@ msgid "Ping"
 msgstr "メンション"
 
 #: cogs/config/announcements.py:338 cogs/config/customcommands.py:34
-#: cogs/config/youtube.py:473 cogs/moderation/automod_panel.py:322
-#: cogs/moderation/automod_panel.py:324 tools/forumsolved.py:188
+#: cogs/config/youtube.py:473 cogs/moderation/automod_panel.py:323
+#: cogs/moderation/automod_panel.py:325 tools/forumsolved.py:188
 msgid "None"
 msgstr "なし"
 
@@ -5177,7 +5177,7 @@ msgid "Announcement sent to {channel}."
 msgstr "{channel} にアナウンスを送信しました。"
 
 #: cogs/config/announcements.py:444 cogs/config/announcements.py:714
-#: cogs/moderation/moderation.py:745
+#: cogs/moderation/moderation.py:747
 msgid "Scheduling is unavailable right now."
 msgstr "予約機能は現在利用できません。"
 
@@ -5416,7 +5416,7 @@ msgid "Your button-role panel is live in {channel}."
 msgstr "あなたのボタンロールパネルが {channel} で公開されました。"
 
 #: cogs/config/buttonroles.py:704 cogs/config/youtube.py:477
-#: cogs/moderation/moderation.py:952
+#: cogs/moderation/moderation.py:965
 msgid "Skipped"
 msgstr "スキップしました"
 
@@ -6965,7 +6965,7 @@ msgid "Roles granted to new members"
 msgstr "新しいメンバーに付与されるロール"
 
 #: cogs/config/settings.py:121 cogs/config/settings.py:243
-#: cogs/moderation/automod.py:279
+#: cogs/moderation/automod.py:306
 msgid "AutoMod"
 msgstr "AutoMod"
 
@@ -7466,7 +7466,7 @@ msgstr "そのロールは付与できません。自動では付与しない権
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:320 cogs/moderation/moderation.py:993
+#: cogs/moderation/moderation.py:320 cogs/moderation/moderation.py:1006
 #: cogs/system/arg_completion.py:970
 msgid "Something went wrong, please try again."
 msgstr "問題が発生しました。もう一度お試しください。"
@@ -8644,38 +8644,54 @@ msgstr "制限時間は60秒。ボタンを押して入力しよう！"
 msgid "Time's up! Nobody managed to finish the sentence in time."
 msgstr "時間切れ! 誰も時間内に文章を完成させられませんでした。"
 
-#: cogs/moderation/automod.py:269
+#: cogs/moderation/automod.py:48
+msgid "I couldn't time this member out: check my Timeout Members permission and my role position."
+msgstr "このメンバーをタイムアウトできませんでした。「メンバーをタイムアウト」権限と私のロールの位置を確認してください。"
+
+#: cogs/moderation/automod.py:52
+msgid "I couldn't kick this member: check my Kick Members permission and my role position."
+msgstr "このメンバーをキックできませんでした。「メンバーをキック」権限と私のロールの位置を確認してください。"
+
+#: cogs/moderation/automod.py:55
+msgid "Discord didn't answer: only the message was removed."
+msgstr "Discord から応答がなかったため、メッセージの削除のみ行いました。"
+
+#: cogs/moderation/automod.py:296
 #, python-brace-format
 msgid "{feature} is now {state}."
 msgstr "{feature}は{state}になりました。"
 
-#: cogs/moderation/automod.py:274 cogs/moderation/automod_panel.py:420
+#: cogs/moderation/automod.py:301 cogs/moderation/automod_panel.py:421
 msgid "Saved, but Discord's rule could not be updated: Yasuho needs the **Manage Server** permission, and the server can have at most 6 keyword rules (or 20 exempt roles)."
 msgstr "保存しましたが、Discord のルールを更新できませんでした: Yasuho には **サーバー管理** 権限が必要で、サーバーに設定できるキーワードルールは最大 6 個（除外ロールは最大 20 個）です。"
 
-#: cogs/moderation/automod.py:293
+#: cogs/moderation/automod.py:320
 msgid "Link filtering"
 msgstr "リンクのフィルタリング"
 
-#: cogs/moderation/automod.py:306
+#: cogs/moderation/automod.py:333
 msgid "Invite filtering"
 msgstr "招待リンクのフィルタリング"
 
-#: cogs/moderation/automod.py:319
+#: cogs/moderation/automod.py:346
 msgid "Spam filtering"
 msgstr "スパムのフィルタリング"
 
-#: cogs/moderation/automod.py:751
+#: cogs/moderation/automod.py:778
 #, python-brace-format
 msgid "{user} Discord invite links aren't allowed here."
 msgstr "{user} ここではDiscordの招待リンクは許可されていません。"
 
-#: cogs/moderation/automod.py:753
+#: cogs/moderation/automod.py:780
 #, python-brace-format
 msgid "{user} links aren't allowed here."
 msgstr "{user} ここではリンクは許可されていません。"
 
-#: cogs/moderation/automod.py:1028
+#: cogs/moderation/automod.py:845 cogs/moderation/warns.py:390
+msgid "Auto-action"
+msgstr "自動アクション"
+
+#: cogs/moderation/automod.py:1075
 #, python-brace-format
 msgid "{user} slow down - you're sending messages too fast."
 msgstr "{user} 落ち着いて - メッセージの送信が速すぎます。"
@@ -8756,85 +8772,89 @@ msgstr "キック"
 msgid "Remove it and kick the member."
 msgstr "削除してメンバーをキックします。"
 
-#: cogs/moderation/automod_panel.py:110
+#: cogs/moderation/automod_panel.py:111
 msgid "⚪ Unavailable"
 msgstr "⚪ 利用不可"
 
-#: cogs/moderation/automod_panel.py:111
+#: cogs/moderation/automod_panel.py:112
 msgid "🟢 Enabled"
 msgstr "🟢 有効"
 
-#: cogs/moderation/automod_panel.py:111
+#: cogs/moderation/automod_panel.py:112
 msgid "🔴 Disabled"
 msgstr "🔴 無効"
 
-#: cogs/moderation/automod_panel.py:150
+#: cogs/moderation/automod_panel.py:151
 #, python-brace-format
 msgid "{label} (N/A)"
 msgstr "{label} (該当なし)"
 
-#: cogs/moderation/automod_panel.py:171
+#: cogs/moderation/automod_panel.py:172
 msgid "Action when a filter trips..."
 msgstr "フィルター発動時のアクション..."
 
-#: cogs/moderation/automod_panel.py:187
+#: cogs/moderation/automod_panel.py:188
 msgid "Exempt roles (select to replace)..."
 msgstr "除外ロール (選択して置き換え)..."
 
-#: cogs/moderation/automod_panel.py:208
+#: cogs/moderation/automod_panel.py:209
 msgid "Exempt channels (select to replace)..."
 msgstr "除外チャンネル (選択して置き換え)..."
 
-#: cogs/moderation/automod_panel.py:288
+#: cogs/moderation/automod_panel.py:289
 #, python-brace-format
 msgid "AutoMod - {guild}"
 msgstr "AutoMod - {guild}"
 
-#: cogs/moderation/automod_panel.py:291
+#: cogs/moderation/automod_panel.py:292
 msgid "Keeping the server tidy: Yasuho scans each message for the content filters, while Discord's native filters block matches before they are ever posted."
 msgstr "サーバーを綺麗に保つために、Yasuhoがコンテンツフィルターで各メッセージをスキャンし、Discordのネイティブフィルターは投稿前にブロックします。"
 
-#: cogs/moderation/automod_panel.py:302
+#: cogs/moderation/automod_panel.py:303
 msgid "Content filters"
 msgstr "コンテンツフィルター"
 
-#: cogs/moderation/automod_panel.py:303
+#: cogs/moderation/automod_panel.py:304
 msgid "Checked by Yasuho on every message."
 msgstr "Yasuhoがすべてのメッセージをチェックします。"
 
-#: cogs/moderation/automod_panel.py:312
+#: cogs/moderation/automod_panel.py:313
 msgid "Native filters (Discord)"
 msgstr "ネイティブフィルター (Discord)"
 
-#: cogs/moderation/automod_panel.py:313
+#: cogs/moderation/automod_panel.py:314
 msgid "Enforced by Discord before a message is posted."
 msgstr "メッセージが投稿される前にDiscordが適用します。"
 
-#: cogs/moderation/automod_panel.py:332
+#: cogs/moderation/automod_panel.py:333
 msgid "When a content filter trips"
 msgstr "コンテンツフィルター発動時"
 
-#: cogs/moderation/automod_panel.py:334
+#: cogs/moderation/automod_panel.py:335
 msgid "Action"
 msgstr "アクション"
 
-#: cogs/moderation/automod_panel.py:336
+#: cogs/moderation/automod_panel.py:337
 msgid "Exempt roles"
 msgstr "除外ロール"
 
-#: cogs/moderation/automod_panel.py:338
+#: cogs/moderation/automod_panel.py:339
 msgid "Exempt channels"
 msgstr "除外チャンネル"
 
-#: cogs/moderation/automod_panel.py:342
+#: cogs/moderation/automod_panel.py:343
 msgid "Members with an exempt role, and messages in an exempt channel, skip the content filters entirely."
 msgstr "除外ロールを持つメンバーと除外チャンネルのメッセージは、コンテンツフィルターの対象外です。"
 
-#: cogs/moderation/automod_panel.py:392
+#: cogs/moderation/automod_panel.py:393
 msgid "Native filters need Yasuho to have the Manage Server permission."
 msgstr "ネイティブフィルターにはYasuhoにサーバー管理権限が必要です。"
 
-#: cogs/moderation/automod_panel.py:445
+#: cogs/moderation/automod_panel.py:446
+msgid "Discord refused this filter. The server may already have its own rule of this type: look in Server Settings > AutoMod."
+msgstr "Discord がこのフィルターを拒否しました。サーバーに同じ種類のルールがすでにあるかもしれません。サーバー設定 > AutoMod を確認してください。"
+
+#: cogs/moderation/automod_panel.py:452
 msgid "Yasuho needs the **Manage Server** permission to change Discord's native filters."
 msgstr "Discordのネイティブフィルターを変更するには、Yasuhoに**サーバー管理**権限が必要です。"
 
@@ -8920,20 +8940,20 @@ msgstr "許可されていないリンクを投稿"
 msgid "Spamming messages"
 msgstr "メッセージの連投"
 
-#: cogs/moderation/modactions.py:297
+#: cogs/moderation/modactions.py:299
 #, python-brace-format
 msgid "Case #{number} - {action}"
 msgstr "ケース #{number} - {action}"
 
-#: cogs/moderation/modactions.py:307 cogs/moderation/warns.py:302
+#: cogs/moderation/modactions.py:309 cogs/moderation/warns.py:302
 msgid "Moderator"
 msgstr "モデレーター"
 
-#: cogs/moderation/modactions.py:316
+#: cogs/moderation/modactions.py:318
 msgid "Expires"
 msgstr "期限"
 
-#: cogs/moderation/modactions.py:317
+#: cogs/moderation/modactions.py:319
 #, python-brace-format
 msgid "User ID: {id}"
 msgstr "ユーザーID: {id}"
@@ -8955,8 +8975,8 @@ msgstr "新しい理由"
 msgid "The reason can't be empty."
 msgstr "理由を空にすることはできません。"
 
-#: cogs/moderation/moderation.py:214 cogs/moderation/moderation.py:1652
-#: cogs/moderation/moderation.py:1723 cogs/moderation/moderation.py:1749
+#: cogs/moderation/moderation.py:214 cogs/moderation/moderation.py:1665
+#: cogs/moderation/moderation.py:1736 cogs/moderation/moderation.py:1762
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "このサーバーでケース #{number} が見つかりませんでした。"
@@ -9000,20 +9020,20 @@ msgstr "更新者"
 msgid "Sorry, I couldn't load the newest members."
 msgstr "すみません、新規メンバーを読み込めませんでした。"
 
-#: cogs/moderation/moderation.py:479
+#: cogs/moderation/moderation.py:480
 msgid "That user isn't in this server."
 msgstr "そのユーザーはこのサーバーにいません。"
 
-#: cogs/moderation/moderation.py:521
+#: cogs/moderation/moderation.py:522
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "キック | {mod} が {target} をキックしました"
 
-#: cogs/moderation/moderation.py:527
+#: cogs/moderation/moderation.py:528
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 ボイスキック情報**"
 
-#: cogs/moderation/moderation.py:529
+#: cogs/moderation/moderation.py:530
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -9024,63 +9044,67 @@ msgstr ""
 "理由: **{reason}**\n"
 "時刻: **{time}**"
 
-#: cogs/moderation/moderation.py:575
+#: cogs/moderation/moderation.py:576
 msgid "You can't move someone into a channel you can't join."
 msgstr "自分が参加できないチャンネルに他の人を移動することはできません。"
 
-#: cogs/moderation/moderation.py:582
+#: cogs/moderation/moderation.py:583
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "{user} を {channel} に移動しました"
 
-#: cogs/moderation/moderation.py:613
+#: cogs/moderation/moderation.py:614
 msgid "Confirm ban"
 msgstr "BANの確認"
 
-#: cogs/moderation/moderation.py:614
+#: cogs/moderation/moderation.py:615
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "{target} (`{id}`) をBANしてもよろしいですか?"
 
-#: cogs/moderation/moderation.py:624
+#: cogs/moderation/moderation.py:625
 msgid "Ban cancelled"
 msgstr "BANをキャンセルしました"
 
-#: cogs/moderation/moderation.py:625
+#: cogs/moderation/moderation.py:626
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "{target} に対して何も実行しませんでした。"
 
-#: cogs/moderation/moderation.py:646
+#: cogs/moderation/moderation.py:648
 msgid "That user doesn't exist anymore."
 msgstr "そのアカウントはもう存在しません。"
 
-#: cogs/moderation/moderation.py:694
+#: cogs/moderation/moderation.py:696
 msgid "That user isn't banned here."
 msgstr "そのユーザーはここではBANされていません。"
 
-#: cogs/moderation/moderation.py:751
+#: cogs/moderation/moderation.py:755 cogs/moderation/temprole.py:159
+msgid "The duration must be at least one minute."
+msgstr "期間は少なくとも1分である必要があります。"
+
+#: cogs/moderation/moderation.py:764
 msgid "I don't have permission to ban that member."
 msgstr "そのメンバーをBANする権限がありません。"
 
-#: cogs/moderation/moderation.py:754
+#: cogs/moderation/moderation.py:766
 msgid "Sorry, I couldn't ban that member."
 msgstr "申し訳ありませんが、そのメンバーをBANできませんでした。"
 
-#: cogs/moderation/moderation.py:787
+#: cogs/moderation/moderation.py:800
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "一時BANのスケジュールに失敗し、ロールバックも失敗しました。そのユーザーを手動でBAN解除してください。"
 
-#: cogs/moderation/moderation.py:792
+#: cogs/moderation/moderation.py:805
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "一時BANのスケジュールに失敗したため、ロールバックしました。"
 
-#: cogs/moderation/moderation.py:820
+#: cogs/moderation/moderation.py:833
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "{member} を {time} まで禁止しました。"
 
-#: cogs/moderation/moderation.py:847
+#: cogs/moderation/moderation.py:860
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -9088,327 +9112,327 @@ msgstr ""
 "BANするユーザーIDを少なくとも1つ指定してください。\n"
 "使い方: `massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:852
+#: cogs/moderation/moderation.py:865
 msgid "I can ban at most 200 users in one go."
 msgstr "一度にBANできるのは最大200人までです。"
 
-#: cogs/moderation/moderation.py:862
+#: cogs/moderation/moderation.py:875
 msgid "Confirm mass ban"
 msgstr "一括BANの確認"
 
-#: cogs/moderation/moderation.py:864
+#: cogs/moderation/moderation.py:877
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "IDで **{count}** 人のユーザーをBANしてもよろしいですか?"
 
-#: cogs/moderation/moderation.py:871
+#: cogs/moderation/moderation.py:884
 msgid "Mass ban cancelled"
 msgstr "一括BANをキャンセルしました"
 
-#: cogs/moderation/moderation.py:872
+#: cogs/moderation/moderation.py:885
 msgid "No action taken."
 msgstr "何も実行しませんでした。"
 
-#: cogs/moderation/moderation.py:918
+#: cogs/moderation/moderation.py:931
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: 申し訳ありませんが、それらのユーザーをBANできませんでした (権限不足?)。**"
 
-#: cogs/moderation/moderation.py:946
+#: cogs/moderation/moderation.py:959
 msgid "Mass ban complete"
 msgstr "一括BANが完了しました"
 
-#: cogs/moderation/moderation.py:950
+#: cogs/moderation/moderation.py:963
 msgid "Members banned"
 msgstr "BANしたメンバー"
 
-#: cogs/moderation/moderation.py:951
+#: cogs/moderation/moderation.py:964
 msgid "Failed"
 msgstr "失敗"
 
-#: cogs/moderation/moderation.py:959
+#: cogs/moderation/moderation.py:972
 #, python-brace-format
 msgid "By {author}"
 msgstr "実行者: {author}"
 
-#: cogs/moderation/moderation.py:983
+#: cogs/moderation/moderation.py:996
 msgid "Give me a number from 1 to 999."
 msgstr "1から999までの数字を入力してください。"
 
-#: cogs/moderation/moderation.py:997
+#: cogs/moderation/moderation.py:1010
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **正常に削除しました!**"
 
-#: cogs/moderation/moderation.py:1013
+#: cogs/moderation/moderation.py:1026
 msgid "Invalid amount. Maximum is 500."
 msgstr "無効な数です。最大は500です。"
 
-#: cogs/moderation/moderation.py:1025
+#: cogs/moderation/moderation.py:1038
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} **{deleted}/{num}** 件のメッセージを削除しました。"
 
-#: cogs/moderation/moderation.py:1087
+#: cogs/moderation/moderation.py:1100
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "このサーバーにはまだミュートロールがありません。`mute` を初めて使ったときに作成します。"
 
-#: cogs/moderation/moderation.py:1098
+#: cogs/moderation/moderation.py:1111
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "{count} 件のチャンネルにミュートロールを再適用しました。"
 
-#: cogs/moderation/moderation.py:1198
+#: cogs/moderation/moderation.py:1211
 #, python-brace-format
 msgid "I created the role `{role}` for this server."
 msgstr "このサーバー用にロール `{role}` を作成しました。"
 
-#: cogs/moderation/moderation.py:1209
+#: cogs/moderation/moderation.py:1222
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "設定されたミュートロールには危険な権限が含まれているため、適用しません。代わりに、権限のないロールをミュートロールに設定してください。"
 
-#: cogs/moderation/moderation.py:1221
+#: cogs/moderation/moderation.py:1234
 msgid "Already Muted"
 msgstr "すでにミュート済み"
 
-#: cogs/moderation/moderation.py:1223
+#: cogs/moderation/moderation.py:1236
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: {user} はすでにミュートされています!"
 
-#: cogs/moderation/moderation.py:1230
+#: cogs/moderation/moderation.py:1243
 msgid "That mute has no end. To give it one, use `unmute` first."
 msgstr "そのミュートは無期限です。期限を付けるには、先に `unmute` を使ってください。"
 
-#: cogs/moderation/moderation.py:1237
+#: cogs/moderation/moderation.py:1250
 #, python-brace-format
 msgid "I can't give the role `{role}`: it is above mine. Move my role above it in Server Settings > Roles, then try again."
 msgstr "ロール `{role}` は私のロールより上にあるため付けられません。サーバー設定 > ロールで私のロールを上に移動してから、もう一度試してください。"
 
-#: cogs/moderation/moderation.py:1265
+#: cogs/moderation/moderation.py:1278
 msgid "This mute has no end"
 msgstr "このミュートに期限はありません"
 
-#: cogs/moderation/moderation.py:1267
+#: cogs/moderation/moderation.py:1280
 msgid "If you meant a duration, use `unmute`, then type it right after the member, like `10m`."
 msgstr "期間を指定したい場合は、`unmute` を使ってから、メンバーのすぐ後に `10m` のように書いてください。"
 
-#: cogs/moderation/moderation.py:1278
+#: cogs/moderation/moderation.py:1291
 msgid "Mute failed"
 msgstr "ミュートに失敗しました"
 
-#: cogs/moderation/moderation.py:1281
+#: cogs/moderation/moderation.py:1294
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: {user} をミュートできませんでした。もう一度お試しください。"
 
-#: cogs/moderation/moderation.py:1312
+#: cogs/moderation/moderation.py:1325
 msgid "A mute with an end lasts from 1 minute to 28 days. Leave the duration out to mute until you use `unmute`."
 msgstr "期限付きのミュートは1分から28日までです。期間を省くと `unmute` を使うまで続きます。"
 
-#: cogs/moderation/moderation.py:1316
+#: cogs/moderation/moderation.py:1329
 msgid "Discord does not let anyone mute an admin for a while."
 msgstr "Discordでは管理者を期限付きでミュートできません。"
 
-#: cogs/moderation/moderation.py:1335 cogs/moderation/moderation.py:1421
+#: cogs/moderation/moderation.py:1348 cogs/moderation/moderation.py:1434
 msgid "This member is not in this server any more."
 msgstr "このメンバーはもうこのサーバーにいません。"
 
-#: cogs/moderation/moderation.py:1352
+#: cogs/moderation/moderation.py:1365
 #, python-brace-format
 msgid "{user} is muted until {time}, but I could not file the case."
 msgstr "{user} は {time} までミュートされましたが、ケースを記録できませんでした。"
 
-#: cogs/moderation/moderation.py:1362
+#: cogs/moderation/moderation.py:1375
 msgid "Replaces the mute until"
 msgstr "置き換えた前のミュートの期限"
 
-#: cogs/moderation/moderation.py:1417
+#: cogs/moderation/moderation.py:1430
 msgid "This member is not muted."
 msgstr "このメンバーはミュートされていません。"
 
-#: cogs/moderation/moderation.py:1439
+#: cogs/moderation/moderation.py:1452
 msgid "I removed the mute role, but Discord did not let me end the timeout: this member still can't talk."
 msgstr "ミュートロールは外しましたが、Discordがタイムアウトの解除を許可しませんでした。このメンバーはまだ発言できません。"
 
-#: cogs/moderation/moderation.py:1444
+#: cogs/moderation/moderation.py:1457
 msgid "I ended the timeout, but Discord did not let me remove the mute role: this member still can't talk."
 msgstr "タイムアウトは解除しましたが、Discordがミュートロールの削除を許可しませんでした。このメンバーはまだ発言できません。"
 
-#: cogs/moderation/moderation.py:1452
+#: cogs/moderation/moderation.py:1465
 msgid "Unmute failed"
 msgstr "ミュート解除に失敗しました"
 
-#: cogs/moderation/moderation.py:1455
+#: cogs/moderation/moderation.py:1468
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: {user} のミュートを解除できませんでした。もう一度お試しください。"
 
-#: cogs/moderation/moderation.py:1477
+#: cogs/moderation/moderation.py:1490
 msgid "Confirm mass role add"
 msgstr "一括ロール付与の確認"
 
-#: cogs/moderation/moderation.py:1479
+#: cogs/moderation/moderation.py:1492
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "このサーバーの **すべて** のメンバーに **{role}** ロールを付与しますか? 時間がかかる場合があります。"
 
-#: cogs/moderation/moderation.py:1508
+#: cogs/moderation/moderation.py:1521
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "**{role}** を {done} 人のメンバーに付与しました ({failed} 件失敗)。"
 
-#: cogs/moderation/moderation.py:1529
+#: cogs/moderation/moderation.py:1542
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} **`{role}`** ロールを **{member}** に付与しました"
 
-#: cogs/moderation/moderation.py:1550
+#: cogs/moderation/moderation.py:1563
 msgid "Confirm mass role remove"
 msgstr "一括ロール削除の確認"
 
-#: cogs/moderation/moderation.py:1552
+#: cogs/moderation/moderation.py:1565
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "このサーバーの **すべて** のメンバーから **{role}** ロールを削除しますか? 時間がかかる場合があります。"
 
-#: cogs/moderation/moderation.py:1581
+#: cogs/moderation/moderation.py:1594
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "**{role}** を {done} 人のメンバーから削除しました ({failed} 件失敗)。"
 
-#: cogs/moderation/moderation.py:1594
+#: cogs/moderation/moderation.py:1607
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} **`{role}`** ロールを **{member}** から削除しました"
 
-#: cogs/moderation/moderation.py:1619
+#: cogs/moderation/moderation.py:1632
 msgid "You can't move a role to or above your highest role."
 msgstr "あなたの最上位ロール以上の位置にロールを移動することはできません。"
 
-#: cogs/moderation/moderation.py:1624
+#: cogs/moderation/moderation.py:1637
 msgid "You can't move a role to or above my highest role."
 msgstr "私の最上位ロール以上の位置にロールを移動することはできません。"
 
-#: cogs/moderation/moderation.py:1630
+#: cogs/moderation/moderation.py:1643
 #, python-brace-format
 msgid "{role} moved."
 msgstr "{role} を移動しました。"
 
-#: cogs/moderation/moderation.py:1632 cogs/system/errors.py:794
+#: cogs/moderation/moderation.py:1645 cogs/system/errors.py:794
 msgid "You do not have permission to do that"
 msgstr "それを行う権限がありません"
 
-#: cogs/moderation/moderation.py:1634
+#: cogs/moderation/moderation.py:1647
 msgid "Failed to move role"
 msgstr "ロールの移動に失敗しました"
 
-#: cogs/moderation/moderation.py:1636
+#: cogs/moderation/moderation.py:1649
 msgid "Invalid argument"
 msgstr "無効な引数"
 
-#: cogs/moderation/moderation.py:1671
+#: cogs/moderation/moderation.py:1684
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "ケース履歴 - {guild}"
 
-#: cogs/moderation/moderation.py:1681
+#: cogs/moderation/moderation.py:1694
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "ケース履歴 - {member}"
 
-#: cogs/moderation/moderation.py:1684
+#: cogs/moderation/moderation.py:1697
 msgid "No cases on record."
 msgstr "記録されているケースはありません。"
 
-#: cogs/moderation/modlog.py:51
+#: cogs/moderation/modlog.py:52
 msgid "Member joins"
 msgstr "メンバーの参加"
 
-#: cogs/moderation/modlog.py:52
+#: cogs/moderation/modlog.py:53
 msgid "Member leaves / kicks"
 msgstr "メンバーの退出・キック"
 
-#: cogs/moderation/modlog.py:53
+#: cogs/moderation/modlog.py:54
 msgid "Member bans"
 msgstr "メンバーのBAN"
 
-#: cogs/moderation/modlog.py:54
+#: cogs/moderation/modlog.py:55
 msgid "Member unbans"
 msgstr "メンバーのBAN解除"
 
-#: cogs/moderation/modlog.py:55
+#: cogs/moderation/modlog.py:56
 msgid "Message deletions"
 msgstr "メッセージの削除"
 
-#: cogs/moderation/modlog.py:56
+#: cogs/moderation/modlog.py:57
 msgid "Message edits"
 msgstr "メッセージの編集"
 
-#: cogs/moderation/modlog.py:73
+#: cogs/moderation/modlog.py:74
 msgid "Member Joined"
 msgstr "メンバー参加"
 
-#: cogs/moderation/modlog.py:74
+#: cogs/moderation/modlog.py:75
 msgid "Member Left / Kicked"
 msgstr "メンバー退出・キック"
 
-#: cogs/moderation/modlog.py:75
+#: cogs/moderation/modlog.py:76
 msgid "Member Banned"
 msgstr "メンバーBAN"
 
-#: cogs/moderation/modlog.py:76
+#: cogs/moderation/modlog.py:77
 msgid "Member Unbanned"
 msgstr "メンバーBAN解除"
 
-#: cogs/moderation/modlog.py:95 cogs/moderation/modlog.py:651
-#: cogs/moderation/modlog.py:770
+#: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:668
+#: cogs/moderation/modlog.py:787
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID: {id}"
 
-#: cogs/moderation/modlog.py:109
+#: cogs/moderation/modlog.py:110
 msgid "Select the log channel..."
 msgstr "ログチャンネルを選択..."
 
-#: cogs/moderation/modlog.py:145
+#: cogs/moderation/modlog.py:146
 msgid "Choose which events to log..."
 msgstr "ログに記録するイベントを選択..."
 
-#: cogs/moderation/modlog.py:165
+#: cogs/moderation/modlog.py:166
 msgid "Disable logging"
 msgstr "ログを無効化"
 
-#: cogs/moderation/modlog.py:230
+#: cogs/moderation/modlog.py:231
 msgid "*Not set - logging is off.*"
 msgstr "*未設定 - ログは無効です。*"
 
-#: cogs/moderation/modlog.py:236
+#: cogs/moderation/modlog.py:237
 msgid "Mod-log settings"
 msgstr "モッドログ設定"
 
-#: cogs/moderation/modlog.py:238
+#: cogs/moderation/modlog.py:239
 msgid "Choose where server events are logged and which events to record. Changes apply instantly."
 msgstr "サーバーイベントをどこに記録するか、どのイベントを記録するかを選んでください。変更は即座に適用されます。"
 
-#: cogs/moderation/modlog.py:246
+#: cogs/moderation/modlog.py:247
 msgid "Log channel"
 msgstr "ログチャンネル"
 
-#: cogs/moderation/modlog.py:251 cogs/moderation/modlog.py:324
+#: cogs/moderation/modlog.py:252 cogs/moderation/modlog.py:325
 msgid "Events"
 msgstr "イベント"
 
-#: cogs/moderation/modlog.py:302
+#: cogs/moderation/modlog.py:303
 msgid "Nothing is logged right now."
 msgstr "現在は何も記録されていません。"
 
-#: cogs/moderation/modlog.py:308
+#: cogs/moderation/modlog.py:309
 #, python-brace-format
 msgid "Mod-log | {guild}"
 msgstr "モデレーションログ | {guild}"
 
-#: cogs/moderation/modlog.py:314
+#: cogs/moderation/modlog.py:315
 #, python-brace-format
 msgid ""
 "**Status:** {status}\n"
@@ -9417,86 +9441,82 @@ msgstr ""
 "**状態:** {status}\n"
 "**ログチャンネル:** {channel}"
 
-#: cogs/moderation/modlog.py:331
+#: cogs/moderation/modlog.py:332
 msgid "Use `/modlog set` to choose a log channel."
 msgstr "`/modlog set` でログチャンネルを選択できます。"
 
-#: cogs/moderation/modlog.py:346
+#: cogs/moderation/modlog.py:347
 msgid "*Hidden: everyone can read this log channel. Make it staff-only to see message text here.*"
 msgstr "*非表示: このログチャンネルは全員が閲覧できます。メッセージの本文をここで見るには、スタッフ専用にしてください。*"
 
-#: cogs/moderation/modlog.py:454
+#: cogs/moderation/modlog.py:460
 #, python-brace-format
 msgid "Mod-log channel set to {channel}."
 msgstr "モッドログチャンネルを {channel} に設定しました。"
 
-#: cogs/moderation/modlog.py:459
+#: cogs/moderation/modlog.py:465
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so edited and deleted message text is hidden there. Make it staff-only to see it."
 msgstr "注意: {channel} は全員が閲覧できるため、編集・削除されたメッセージの本文はそこでは非表示になります。見るにはスタッフ専用にしてください。"
 
-#: cogs/moderation/modlog.py:463 cogs/moderation/modlog.py:477
+#: cogs/moderation/modlog.py:469 cogs/moderation/modlog.py:483
 #: tools/botstats_features.py:107
 msgid "Mod log"
 msgstr "モッドログ"
 
-#: cogs/moderation/modlog.py:478
+#: cogs/moderation/modlog.py:484
 msgid "Mod-log has been disabled for this guild."
 msgstr "このサーバーのモッドログを無効にしました。"
 
-#: cogs/moderation/modlog.py:596
+#: cogs/moderation/modlog.py:613
 msgid "Account created"
 msgstr "アカウント作成日"
 
-#: cogs/moderation/modlog.py:630
+#: cogs/moderation/modlog.py:647
 msgid "Message Deleted"
 msgstr "メッセージ削除"
 
-#: cogs/moderation/modlog.py:636 cogs/moderation/modlog.py:754
+#: cogs/moderation/modlog.py:653 cogs/moderation/modlog.py:771
 #: tools/embed_creator.py:85
 msgid "Author"
 msgstr "投稿者"
 
-#: cogs/moderation/modlog.py:640
+#: cogs/moderation/modlog.py:657
 msgid "Content"
 msgstr "内容"
 
-#: cogs/moderation/modlog.py:647 cogs/moderation/modlog.py:766
+#: cogs/moderation/modlog.py:664 cogs/moderation/modlog.py:783
 #: cogs/utility/extras.py:101
 msgid "Jump"
 msgstr "ジャンプ"
 
-#: cogs/moderation/modlog.py:648
+#: cogs/moderation/modlog.py:665
 #, python-brace-format
 msgid "[Go to location]({url})"
 msgstr "[場所へ移動]({url})"
 
-#: cogs/moderation/modlog.py:744
+#: cogs/moderation/modlog.py:761
 msgid "*Not in the bot's cache - previous content unknown.*"
 msgstr "*ボットのキャッシュにありません - 以前の内容は不明です。*"
 
-#: cogs/moderation/modlog.py:748
+#: cogs/moderation/modlog.py:765
 msgid "Message Edited"
 msgstr "メッセージ編集"
 
-#: cogs/moderation/modlog.py:757 tests/cogs/test_modlog.py:260
+#: cogs/moderation/modlog.py:774 tests/cogs/test_modlog.py:260
 #: tests/cogs/test_modlog.py:302
 msgid "Before"
 msgstr "編集前"
 
-#: cogs/moderation/modlog.py:759 tests/cogs/test_modlog.py:261
+#: cogs/moderation/modlog.py:776 tests/cogs/test_modlog.py:261
 #: tests/cogs/test_modlog.py:562
 msgid "After"
 msgstr "編集後"
 
-#: cogs/moderation/modlog.py:767
+#: cogs/moderation/modlog.py:784
 #, python-brace-format
 msgid "[Go to message]({url})"
 msgstr "[メッセージへ移動]({url})"
-
-#: cogs/moderation/temprole.py:159
-msgid "The duration must be at least one minute."
-msgstr "期間は少なくとも1分である必要があります。"
 
 #: cogs/moderation/temprole.py:161
 #, python-brace-format
@@ -9843,10 +9863,6 @@ msgstr "{member} には {count} 件の警告があります"
 #: cogs/moderation/warns.py:387
 msgid "Warns"
 msgstr "警告"
-
-#: cogs/moderation/warns.py:390
-msgid "Auto-action"
-msgstr "自動アクション"
 
 #: cogs/moderation/warns.py:396
 msgid "Next step"

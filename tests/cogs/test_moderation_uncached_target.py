@@ -24,6 +24,7 @@ gateway batches, not N REST calls, for massban) is asserted, not assumed.
 import types
 
 import discord
+import pytest
 
 from cogs.moderation import moderation
 from tools import modchecks
@@ -344,6 +345,30 @@ async def test_massban_fails_closed_on_an_unresolvable_lot(fake_pool):
 
     assert guild.bulk_ban_lots == [], "an unverified lot is never banned"
     assert _summary(ctx)["Skipped"] == "3"
+
+
+@pytest.mark.parametrize("whole,left", [(True, set()), (False, {(1, 42, "ban")})])
+async def test_massban_only_silences_the_bans_that_happened(fake_pool, whole, left):
+    """What Discord refused may be done by hand right after, and is logged then."""
+    fake_pool.fetchrow_return = {"case_number": 1}
+    guild = _Guild(cached=(), server_side=())
+    guild.id = 1
+    ctx = _Ctx(_author(top_pos=10), guild)
+    cog = _cog(fake_pool)
+    silenced = set()
+    cog.bot.get_cog = lambda _name: types.SimpleNamespace(
+        suppress=lambda *what: silenced.add(what),
+        unsuppress=lambda *what: silenced.discard(what),
+    )
+
+    async def refuse(users, **_kwargs):
+        if whole:
+            raise RuntimeError("missing permissions")
+        return types.SimpleNamespace(banned=users[1:], failed=users[:1])
+
+    guild.bulk_ban = refuse
+    await _run_massban(cog, ctx, [3, 42])
+    assert silenced == left
 
 
 async def test_massban_resolves_in_gateway_batches_not_per_target(fake_pool):

@@ -274,6 +274,9 @@ async def apply_escalation_action(bot, guild, member, rule):
             return False
         return True
     except Exception:
+        if action != warn_escalation.TIMEOUT:  # nothing to undo for that one
+            kind = "ban" if action == warn_escalation.BAN else "remove"
+            funnel_unsuppress(bot, guild.id, member.id, kind)
         log.exception(
             "Warn escalation action %s failed for %s in guild %s",
             action,
@@ -346,3 +349,13 @@ def funnel_suppress(bot, guild_id, user_id, kind):
         cog.suppress(guild_id, user_id, kind)
     except Exception:
         log.exception("Failed to funnel mod-log suppress")
+
+
+def funnel_unsuppress(bot, guild_id, user_id, kind):
+    """Undo :func:`funnel_suppress` after Discord refused the action.
+
+    The moderator may well do it by hand right away, and that must be logged."""
+
+    cog = bot.get_cog("ModLog")
+    if cog is not None:
+        cog.unsuppress(guild_id, user_id, kind)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 00:12+0000\n"
+"POT-Creation-Date: 2026-12-29 00:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -315,7 +315,7 @@ msgstr[1] "{count} titres sont déjà suivis dans ce salon."
 #: cogs/anilist/feed_views.py:710 cogs/anilist/feed_views.py:1009
 #: cogs/anilist/feed_views.py:1407 cogs/anilist/feed_views.py:1501
 #: cogs/anilist/hub.py:353 cogs/config/buttonroles.py:579
-#: cogs/moderation/modlog.py:260
+#: cogs/moderation/modlog.py:261
 msgid "Only you can use these controls."
 msgstr "Toi seul peux utiliser ces commandes."
 
@@ -891,7 +891,7 @@ msgstr "Flux AniList réactivé dans {channel}."
 msgid "AniList feed"
 msgstr "Flux AniList"
 
-#: cogs/anilist/feed.py:2673 cogs/moderation/modactions.py:306
+#: cogs/anilist/feed.py:2673 cogs/moderation/modactions.py:308
 #: cogs/moderation/warns.py:301
 msgid "User"
 msgstr "Utilisateur"
@@ -976,11 +976,11 @@ msgstr "Ce serveur n'a pas encore de flux AniList. Crées-en un avec `/anilistfe
 msgid "none"
 msgstr "aucun"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:270
+#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:297
 msgid "enabled"
 msgstr "activé"
 
-#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:270
+#: cogs/anilist/feed.py:3079 cogs/moderation/automod.py:297
 msgid "disabled"
 msgstr "désactivé"
 
@@ -1482,8 +1482,8 @@ msgstr "Cela supprime définitivement le flux AniList dans {channel} ainsi que t
 msgid "Feed deleted."
 msgstr "Flux supprimé."
 
-#: cogs/anilist/feed_views.py:1119 cogs/moderation/moderation.py:1486
-#: cogs/moderation/moderation.py:1559 cogs/system/arg_completion.py:1026
+#: cogs/anilist/feed_views.py:1119 cogs/moderation/moderation.py:1499
+#: cogs/moderation/moderation.py:1572 cogs/system/arg_completion.py:1026
 msgid "Cancelled."
 msgstr "Annulé."
 
@@ -1531,7 +1531,7 @@ msgstr "Un flux publie ce que font les utilisateurs AniList que tu suis, ainsi q
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:434
 #: cogs/config/verification.py:111 cogs/config/welcome.py:693
-#: cogs/config/welcome.py:831 cogs/moderation/modlog.py:294
+#: cogs/config/welcome.py:831 cogs/moderation/modlog.py:295
 msgid "Enabled"
 msgstr "Activé"
 
@@ -1542,7 +1542,7 @@ msgstr "Activé"
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:436
 #: cogs/config/verification.py:113 cogs/config/welcome.py:695
 #: cogs/config/welcome.py:833 cogs/config/welcome.py:1236
-#: cogs/moderation/modlog.py:296
+#: cogs/moderation/modlog.py:297
 msgid "Disabled"
 msgstr "Désactivé"
 
@@ -1561,8 +1561,8 @@ msgstr "Configure la façon dont l'activité AniList est relayée dans ce serveu
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:690
 #: cogs/config/starboard.py:385 cogs/config/twitch.py:451
 #: cogs/config/welcome.py:707 cogs/config/welcome.py:846
-#: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:638
-#: cogs/moderation/modlog.py:756
+#: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:655
+#: cogs/moderation/modlog.py:773
 msgid "Channel"
 msgstr "Salon"
 
@@ -2976,7 +2976,7 @@ msgstr "Les membres partagent leur anniversaire avec /birthday set et je le cél
 #: cogs/config/rolemenus.py:683 cogs/config/tickets/panel.py:163
 #: cogs/config/twitch.py:430 cogs/config/verification.py:118
 #: cogs/config/welcome.py:691 cogs/config/welcome.py:829
-#: cogs/config/welcome.py:879 cogs/moderation/modlog.py:292
+#: cogs/config/welcome.py:879 cogs/moderation/modlog.py:293
 msgid "*Not set.*"
 msgstr "*Non défini.*"
 
@@ -3359,7 +3359,7 @@ msgstr "Styles de carte des membres"
 #: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:769
 #: cogs/config/settings.py:287 cogs/config/tickets/panel.py:609
-#: cogs/moderation/automod_panel.py:401 cogs/moderation/warn_config.py:471
+#: cogs/moderation/automod_panel.py:402 cogs/moderation/warn_config.py:471
 msgid "Only you can use these controls"
 msgstr "Toi seul peux utiliser ces commandes"
 
@@ -3368,7 +3368,7 @@ msgstr "Toi seul peux utiliser ces commandes"
 #: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:771
 #: cogs/config/settings.py:289 cogs/config/tickets/panel.py:611
-#: cogs/moderation/automod_panel.py:403 cogs/moderation/warn_config.py:473
+#: cogs/moderation/automod_panel.py:404 cogs/moderation/warn_config.py:473
 msgid "times out after 3 min"
 msgstr "expire après 3 min"
 
@@ -4078,7 +4078,7 @@ msgstr "Annonce de saison"
 #: cogs/community/leveling/seasons_views.py:462
 #: cogs/community/leveling/seasons_views.py:474
 #: cogs/community/leveling/seasons_views.py:499
-#: cogs/moderation/automod_panel.py:431 cogs/moderation/warn_config.py:490
+#: cogs/moderation/automod_panel.py:432 cogs/moderation/warn_config.py:490
 msgid "Something went wrong updating the panel."
 msgstr "Une erreur est survenue lors de la mise à jour du panneau."
 
@@ -5025,9 +5025,9 @@ msgstr "Ouverte"
 msgid "Votes"
 msgstr "Votes"
 
-#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:314
-#: cogs/moderation/moderation.py:619 cogs/moderation/moderation.py:868
-#: cogs/moderation/moderation.py:954 tests/cogs/test_server_language.py:328
+#: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:316
+#: cogs/moderation/moderation.py:620 cogs/moderation/moderation.py:881
+#: cogs/moderation/moderation.py:967 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "Raison"
 
@@ -5167,8 +5167,8 @@ msgid "Ping"
 msgstr "Mention"
 
 #: cogs/config/announcements.py:338 cogs/config/customcommands.py:34
-#: cogs/config/youtube.py:473 cogs/moderation/automod_panel.py:322
-#: cogs/moderation/automod_panel.py:324 tools/forumsolved.py:188
+#: cogs/config/youtube.py:473 cogs/moderation/automod_panel.py:323
+#: cogs/moderation/automod_panel.py:325 tools/forumsolved.py:188
 msgid "None"
 msgstr "Aucun"
 
@@ -5209,7 +5209,7 @@ msgid "Announcement sent to {channel}."
 msgstr "Annonce envoyée dans {channel}."
 
 #: cogs/config/announcements.py:444 cogs/config/announcements.py:714
-#: cogs/moderation/moderation.py:745
+#: cogs/moderation/moderation.py:747
 msgid "Scheduling is unavailable right now."
 msgstr "La programmation est indisponible pour le moment."
 
@@ -5448,7 +5448,7 @@ msgid "Your button-role panel is live in {channel}."
 msgstr "Ton panneau de rôles à boutons est en ligne dans {channel}."
 
 #: cogs/config/buttonroles.py:704 cogs/config/youtube.py:477
-#: cogs/moderation/moderation.py:952
+#: cogs/moderation/moderation.py:965
 msgid "Skipped"
 msgstr "Ignoré"
 
@@ -7001,7 +7001,7 @@ msgid "Roles granted to new members"
 msgstr "Rôles attribués aux nouveaux membres"
 
 #: cogs/config/settings.py:121 cogs/config/settings.py:243
-#: cogs/moderation/automod.py:279
+#: cogs/moderation/automod.py:306
 msgid "AutoMod"
 msgstr "AutoMod"
 
@@ -7505,7 +7505,7 @@ msgstr "Je ne peux pas te donner ce rôle : il comporte des permissions que je n
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:320 cogs/moderation/moderation.py:993
+#: cogs/moderation/moderation.py:320 cogs/moderation/moderation.py:1006
 #: cogs/system/arg_completion.py:970
 msgid "Something went wrong, please try again."
 msgstr "Une erreur est survenue, réessaie."
@@ -8686,38 +8686,54 @@ msgstr "Tu as 60 secondes. Appuie sur le bouton et tape-la !"
 msgid "Time's up! Nobody managed to finish the sentence in time."
 msgstr "Temps écoulé ! Personne n'a réussi à terminer la phrase à temps."
 
-#: cogs/moderation/automod.py:269
+#: cogs/moderation/automod.py:48
+msgid "I couldn't time this member out: check my Timeout Members permission and my role position."
+msgstr "Je n'ai pas pu exclure ce membre temporairement : vérifie ma permission Exclure temporairement des membres et la position de mon rôle."
+
+#: cogs/moderation/automod.py:52
+msgid "I couldn't kick this member: check my Kick Members permission and my role position."
+msgstr "Je n'ai pas pu expulser ce membre : vérifie ma permission Expulser des membres et la position de mon rôle."
+
+#: cogs/moderation/automod.py:55
+msgid "Discord didn't answer: only the message was removed."
+msgstr "Discord n'a pas répondu : seul le message a été supprimé."
+
+#: cogs/moderation/automod.py:296
 #, python-brace-format
 msgid "{feature} is now {state}."
 msgstr "{feature} est maintenant {state}."
 
-#: cogs/moderation/automod.py:274 cogs/moderation/automod_panel.py:420
+#: cogs/moderation/automod.py:301 cogs/moderation/automod_panel.py:421
 msgid "Saved, but Discord's rule could not be updated: Yasuho needs the **Manage Server** permission, and the server can have at most 6 keyword rules (or 20 exempt roles)."
 msgstr "Enregistré, mais la règle Discord n'a pas pu être mise à jour : Yasuho a besoin de la permission **Gérer le serveur**, et le serveur peut avoir au plus 6 règles de mots-clés (ou 20 rôles exemptés)."
 
-#: cogs/moderation/automod.py:293
+#: cogs/moderation/automod.py:320
 msgid "Link filtering"
 msgstr "Filtrage des liens"
 
-#: cogs/moderation/automod.py:306
+#: cogs/moderation/automod.py:333
 msgid "Invite filtering"
 msgstr "Filtrage des invitations"
 
-#: cogs/moderation/automod.py:319
+#: cogs/moderation/automod.py:346
 msgid "Spam filtering"
 msgstr "Filtrage du spam"
 
-#: cogs/moderation/automod.py:751
+#: cogs/moderation/automod.py:778
 #, python-brace-format
 msgid "{user} Discord invite links aren't allowed here."
 msgstr "{user} les liens d'invitation Discord ne sont pas autorisés ici."
 
-#: cogs/moderation/automod.py:753
+#: cogs/moderation/automod.py:780
 #, python-brace-format
 msgid "{user} links aren't allowed here."
 msgstr "{user} les liens ne sont pas autorisés ici."
 
-#: cogs/moderation/automod.py:1028
+#: cogs/moderation/automod.py:845 cogs/moderation/warns.py:390
+msgid "Auto-action"
+msgstr "Action automatique"
+
+#: cogs/moderation/automod.py:1075
 #, python-brace-format
 msgid "{user} slow down - you're sending messages too fast."
 msgstr "{user} doucement - tu envoies des messages trop vite."
@@ -8798,85 +8814,89 @@ msgstr "Expulsion"
 msgid "Remove it and kick the member."
 msgstr "Le supprimer et expulser le membre."
 
-#: cogs/moderation/automod_panel.py:110
+#: cogs/moderation/automod_panel.py:111
 msgid "⚪ Unavailable"
 msgstr "⚪ Indisponible"
 
-#: cogs/moderation/automod_panel.py:111
+#: cogs/moderation/automod_panel.py:112
 msgid "🟢 Enabled"
 msgstr "🟢 Activé"
 
-#: cogs/moderation/automod_panel.py:111
+#: cogs/moderation/automod_panel.py:112
 msgid "🔴 Disabled"
 msgstr "🔴 Désactivé"
 
-#: cogs/moderation/automod_panel.py:150
+#: cogs/moderation/automod_panel.py:151
 #, python-brace-format
 msgid "{label} (N/A)"
 msgstr "{label} (N/D)"
 
-#: cogs/moderation/automod_panel.py:171
+#: cogs/moderation/automod_panel.py:172
 msgid "Action when a filter trips..."
 msgstr "Action quand un filtre se déclenche..."
 
-#: cogs/moderation/automod_panel.py:187
+#: cogs/moderation/automod_panel.py:188
 msgid "Exempt roles (select to replace)..."
 msgstr "Rôles exemptés (sélectionne pour remplacer)..."
 
-#: cogs/moderation/automod_panel.py:208
+#: cogs/moderation/automod_panel.py:209
 msgid "Exempt channels (select to replace)..."
 msgstr "Salons exemptés (sélectionne pour remplacer)..."
 
-#: cogs/moderation/automod_panel.py:288
+#: cogs/moderation/automod_panel.py:289
 #, python-brace-format
 msgid "AutoMod - {guild}"
 msgstr "AutoMod - {guild}"
 
-#: cogs/moderation/automod_panel.py:291
+#: cogs/moderation/automod_panel.py:292
 msgid "Keeping the server tidy: Yasuho scans each message for the content filters, while Discord's native filters block matches before they are ever posted."
 msgstr "Pour garder le serveur propre : Yasuho analyse chaque message pour les filtres de contenu, tandis que les filtres natifs de Discord bloquent les correspondances avant même leur publication."
 
-#: cogs/moderation/automod_panel.py:302
+#: cogs/moderation/automod_panel.py:303
 msgid "Content filters"
 msgstr "Filtres de contenu"
 
-#: cogs/moderation/automod_panel.py:303
+#: cogs/moderation/automod_panel.py:304
 msgid "Checked by Yasuho on every message."
 msgstr "Vérifiés par Yasuho sur chaque message."
 
-#: cogs/moderation/automod_panel.py:312
+#: cogs/moderation/automod_panel.py:313
 msgid "Native filters (Discord)"
 msgstr "Filtres natifs (Discord)"
 
-#: cogs/moderation/automod_panel.py:313
+#: cogs/moderation/automod_panel.py:314
 msgid "Enforced by Discord before a message is posted."
 msgstr "Appliqués par Discord avant même que le message soit posté."
 
-#: cogs/moderation/automod_panel.py:332
+#: cogs/moderation/automod_panel.py:333
 msgid "When a content filter trips"
 msgstr "Quand un filtre de contenu se déclenche"
 
-#: cogs/moderation/automod_panel.py:334
+#: cogs/moderation/automod_panel.py:335
 msgid "Action"
 msgstr "Action"
 
-#: cogs/moderation/automod_panel.py:336
+#: cogs/moderation/automod_panel.py:337
 msgid "Exempt roles"
 msgstr "Rôles exemptés"
 
-#: cogs/moderation/automod_panel.py:338
+#: cogs/moderation/automod_panel.py:339
 msgid "Exempt channels"
 msgstr "Salons exemptés"
 
-#: cogs/moderation/automod_panel.py:342
+#: cogs/moderation/automod_panel.py:343
 msgid "Members with an exempt role, and messages in an exempt channel, skip the content filters entirely."
 msgstr "Les membres ayant un rôle exempté, et les messages dans un salon exempté, échappent totalement aux filtres de contenu."
 
-#: cogs/moderation/automod_panel.py:392
+#: cogs/moderation/automod_panel.py:393
 msgid "Native filters need Yasuho to have the Manage Server permission."
 msgstr "Les filtres natifs exigent que Yasuho ait la permission Gérer le serveur."
 
-#: cogs/moderation/automod_panel.py:445
+#: cogs/moderation/automod_panel.py:446
+msgid "Discord refused this filter. The server may already have its own rule of this type: look in Server Settings > AutoMod."
+msgstr "Discord a refusé ce filtre. Le serveur a peut-être déjà sa propre règle de ce type : regarde dans Paramètres du serveur > AutoMod."
+
+#: cogs/moderation/automod_panel.py:452
 msgid "Yasuho needs the **Manage Server** permission to change Discord's native filters."
 msgstr "Yasuho a besoin de la permission **Gérer le serveur** pour modifier les filtres natifs de Discord."
 
@@ -8962,20 +8982,20 @@ msgstr "A posté un lien interdit"
 msgid "Spamming messages"
 msgstr "Envoi de messages en rafale"
 
-#: cogs/moderation/modactions.py:297
+#: cogs/moderation/modactions.py:299
 #, python-brace-format
 msgid "Case #{number} - {action}"
 msgstr "Cas n°{number} - {action}"
 
-#: cogs/moderation/modactions.py:307 cogs/moderation/warns.py:302
+#: cogs/moderation/modactions.py:309 cogs/moderation/warns.py:302
 msgid "Moderator"
 msgstr "Modérateur"
 
-#: cogs/moderation/modactions.py:316
+#: cogs/moderation/modactions.py:318
 msgid "Expires"
 msgstr "Expire"
 
-#: cogs/moderation/modactions.py:317
+#: cogs/moderation/modactions.py:319
 #, python-brace-format
 msgid "User ID: {id}"
 msgstr "ID utilisateur : {id}"
@@ -8997,8 +9017,8 @@ msgstr "Nouveau motif"
 msgid "The reason can't be empty."
 msgstr "Le motif ne peut pas être vide."
 
-#: cogs/moderation/moderation.py:214 cogs/moderation/moderation.py:1652
-#: cogs/moderation/moderation.py:1723 cogs/moderation/moderation.py:1749
+#: cogs/moderation/moderation.py:214 cogs/moderation/moderation.py:1665
+#: cogs/moderation/moderation.py:1736 cogs/moderation/moderation.py:1762
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "Aucun cas n°{number} trouvé sur ce serveur."
@@ -9043,20 +9063,20 @@ msgstr "Mis à jour par"
 msgid "Sorry, I couldn't load the newest members."
 msgstr "Désolée, je n'ai pas pu charger les membres les plus récents."
 
-#: cogs/moderation/moderation.py:479
+#: cogs/moderation/moderation.py:480
 msgid "That user isn't in this server."
 msgstr "Cette personne n'est pas sur ce serveur."
 
-#: cogs/moderation/moderation.py:521
+#: cogs/moderation/moderation.py:522
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "Expulsion | {mod} a expulsé {target}"
 
-#: cogs/moderation/moderation.py:527
+#: cogs/moderation/moderation.py:528
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 Infos d'expulsion vocale**"
 
-#: cogs/moderation/moderation.py:529
+#: cogs/moderation/moderation.py:530
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -9067,63 +9087,67 @@ msgstr ""
 "Raison : **{reason}**\n"
 "Heure : **{time}**"
 
-#: cogs/moderation/moderation.py:575
+#: cogs/moderation/moderation.py:576
 msgid "You can't move someone into a channel you can't join."
 msgstr "Tu ne peux pas déplacer quelqu'un dans un salon que tu ne peux pas rejoindre."
 
-#: cogs/moderation/moderation.py:582
+#: cogs/moderation/moderation.py:583
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "{user} a été déplacé vers {channel}"
 
-#: cogs/moderation/moderation.py:613
+#: cogs/moderation/moderation.py:614
 msgid "Confirm ban"
 msgstr "Confirmer le bannissement"
 
-#: cogs/moderation/moderation.py:614
+#: cogs/moderation/moderation.py:615
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "Veux-tu vraiment bannir {target} (`{id}`) ?"
 
-#: cogs/moderation/moderation.py:624
+#: cogs/moderation/moderation.py:625
 msgid "Ban cancelled"
 msgstr "Bannissement annulé"
 
-#: cogs/moderation/moderation.py:625
+#: cogs/moderation/moderation.py:626
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "Aucune action prise contre {target}."
 
-#: cogs/moderation/moderation.py:646
+#: cogs/moderation/moderation.py:648
 msgid "That user doesn't exist anymore."
 msgstr "Ce compte n'existe plus."
 
-#: cogs/moderation/moderation.py:694
+#: cogs/moderation/moderation.py:696
 msgid "That user isn't banned here."
 msgstr "Cette personne n'est pas bannie ici."
 
-#: cogs/moderation/moderation.py:751
+#: cogs/moderation/moderation.py:755 cogs/moderation/temprole.py:159
+msgid "The duration must be at least one minute."
+msgstr "La durée doit être d'une minute au minimum."
+
+#: cogs/moderation/moderation.py:764
 msgid "I don't have permission to ban that member."
 msgstr "Je n'ai pas la permission de bannir ce membre."
 
-#: cogs/moderation/moderation.py:754
+#: cogs/moderation/moderation.py:766
 msgid "Sorry, I couldn't ban that member."
 msgstr "Désolée, je n'ai pas pu bannir ce membre."
 
-#: cogs/moderation/moderation.py:787
+#: cogs/moderation/moderation.py:800
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "Le bannissement temporaire n'a pas pu être planifié et l'annulation a échoué. Débannis cet utilisateur manuellement."
 
-#: cogs/moderation/moderation.py:792
+#: cogs/moderation/moderation.py:805
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "Le bannissement temporaire n'a pas pu être planifié, donc je l'ai annulé."
 
-#: cogs/moderation/moderation.py:820
+#: cogs/moderation/moderation.py:833
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "{member} banni jusqu'à {time}."
 
-#: cogs/moderation/moderation.py:847
+#: cogs/moderation/moderation.py:860
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -9131,328 +9155,328 @@ msgstr ""
 "Donne-moi au moins un identifiant d'utilisateur à bannir.\n"
 "Utilisation : `massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:852
+#: cogs/moderation/moderation.py:865
 msgid "I can ban at most 200 users in one go."
 msgstr "Je peux bannir au maximum 200 utilisateurs en une seule fois."
 
-#: cogs/moderation/moderation.py:862
+#: cogs/moderation/moderation.py:875
 msgid "Confirm mass ban"
 msgstr "Confirmer le bannissement de masse"
 
-#: cogs/moderation/moderation.py:864
+#: cogs/moderation/moderation.py:877
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "Veux-tu vraiment bannir **{count}** utilisateur(s) par identifiant ?"
 
-#: cogs/moderation/moderation.py:871
+#: cogs/moderation/moderation.py:884
 msgid "Mass ban cancelled"
 msgstr "Bannissement de masse annulé"
 
-#: cogs/moderation/moderation.py:872
+#: cogs/moderation/moderation.py:885
 msgid "No action taken."
 msgstr "Aucune action prise."
 
-#: cogs/moderation/moderation.py:918
+#: cogs/moderation/moderation.py:931
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: Désolée, je n'ai pas pu bannir ces utilisateurs (permissions manquantes ?).**"
 
-#: cogs/moderation/moderation.py:946
+#: cogs/moderation/moderation.py:959
 msgid "Mass ban complete"
 msgstr "Bannissement de masse terminé"
 
-#: cogs/moderation/moderation.py:950
+#: cogs/moderation/moderation.py:963
 msgid "Members banned"
 msgstr "Membres bannis"
 
-#: cogs/moderation/moderation.py:951
+#: cogs/moderation/moderation.py:964
 msgid "Failed"
 msgstr "Échoué"
 
-#: cogs/moderation/moderation.py:959
+#: cogs/moderation/moderation.py:972
 #, python-brace-format
 msgid "By {author}"
 msgstr "Par {author}"
 
-#: cogs/moderation/moderation.py:983
+#: cogs/moderation/moderation.py:996
 msgid "Give me a number from 1 to 999."
 msgstr "Donne-moi un nombre entre 1 et 999."
 
-#: cogs/moderation/moderation.py:997
+#: cogs/moderation/moderation.py:1010
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **Supprimé avec succès !**"
 
-#: cogs/moderation/moderation.py:1013
+#: cogs/moderation/moderation.py:1026
 msgid "Invalid amount. Maximum is 500."
 msgstr "Quantité invalide. Le maximum est 500."
 
-#: cogs/moderation/moderation.py:1025
+#: cogs/moderation/moderation.py:1038
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} **{deleted}/{num}** messages possibles supprimés pour toi."
 
-#: cogs/moderation/moderation.py:1087
+#: cogs/moderation/moderation.py:1100
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "Ce serveur n'a pas encore de rôle de mise en sourdine - je le crée à ta première utilisation de `mute`."
 
-#: cogs/moderation/moderation.py:1098
+#: cogs/moderation/moderation.py:1111
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "Rôle de sourdine réappliqué dans {count} salon."
 msgstr[1] "Rôle de sourdine réappliqué dans {count} salons."
 
-#: cogs/moderation/moderation.py:1198
+#: cogs/moderation/moderation.py:1211
 #, python-brace-format
 msgid "I created the role `{role}` for this server."
 msgstr "J'ai créé le rôle `{role}` pour ce serveur."
 
-#: cogs/moderation/moderation.py:1209
+#: cogs/moderation/moderation.py:1222
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "Le rôle de mise en sourdine configuré a des permissions dangereuses, je ne l'appliquerai donc pas. Choisis plutôt un rôle sans aucune permission comme rôle de mise en sourdine."
 
-#: cogs/moderation/moderation.py:1221
+#: cogs/moderation/moderation.py:1234
 msgid "Already Muted"
 msgstr "Déjà mute"
 
-#: cogs/moderation/moderation.py:1223
+#: cogs/moderation/moderation.py:1236
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: {user} est déjà mute !"
 
-#: cogs/moderation/moderation.py:1230
+#: cogs/moderation/moderation.py:1243
 msgid "That mute has no end. To give it one, use `unmute` first."
 msgstr "Ce mute n'a pas de fin. Pour lui en donner une, utilise d'abord `unmute`."
 
-#: cogs/moderation/moderation.py:1237
+#: cogs/moderation/moderation.py:1250
 #, python-brace-format
 msgid "I can't give the role `{role}`: it is above mine. Move my role above it in Server Settings > Roles, then try again."
 msgstr "Je ne peux pas donner le rôle `{role}` : il est au-dessus du mien. Place mon rôle au-dessus dans Paramètres du serveur > Rôles, puis réessaie."
 
-#: cogs/moderation/moderation.py:1265
+#: cogs/moderation/moderation.py:1278
 msgid "This mute has no end"
 msgstr "Ce mute n'a pas de fin"
 
-#: cogs/moderation/moderation.py:1267
+#: cogs/moderation/moderation.py:1280
 msgid "If you meant a duration, use `unmute`, then type it right after the member, like `10m`."
 msgstr "Si tu voulais une durée, utilise `unmute`, puis écris-la juste après le membre, comme `10m`."
 
-#: cogs/moderation/moderation.py:1278
+#: cogs/moderation/moderation.py:1291
 msgid "Mute failed"
 msgstr "Échec du mute"
 
-#: cogs/moderation/moderation.py:1281
+#: cogs/moderation/moderation.py:1294
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: Impossible de mute {user}, réessaie."
 
-#: cogs/moderation/moderation.py:1312
+#: cogs/moderation/moderation.py:1325
 msgid "A mute with an end lasts from 1 minute to 28 days. Leave the duration out to mute until you use `unmute`."
 msgstr "Un mute avec une fin dure de 1 minute à 28 jours. Sans durée, il reste jusqu'à ce que tu utilises `unmute`."
 
-#: cogs/moderation/moderation.py:1316
+#: cogs/moderation/moderation.py:1329
 msgid "Discord does not let anyone mute an admin for a while."
 msgstr "Discord ne permet à personne de mute un admin pour un temps."
 
-#: cogs/moderation/moderation.py:1335 cogs/moderation/moderation.py:1421
+#: cogs/moderation/moderation.py:1348 cogs/moderation/moderation.py:1434
 msgid "This member is not in this server any more."
 msgstr "Ce membre n'est plus sur ce serveur."
 
-#: cogs/moderation/moderation.py:1352
+#: cogs/moderation/moderation.py:1365
 #, python-brace-format
 msgid "{user} is muted until {time}, but I could not file the case."
 msgstr "{user} est mute jusqu'au {time}, mais je n'ai pas pu enregistrer le dossier."
 
-#: cogs/moderation/moderation.py:1362
+#: cogs/moderation/moderation.py:1375
 msgid "Replaces the mute until"
 msgstr "Remplace le mute jusqu'au"
 
-#: cogs/moderation/moderation.py:1417
+#: cogs/moderation/moderation.py:1430
 msgid "This member is not muted."
 msgstr "Ce membre n'est pas mute."
 
-#: cogs/moderation/moderation.py:1439
+#: cogs/moderation/moderation.py:1452
 msgid "I removed the mute role, but Discord did not let me end the timeout: this member still can't talk."
 msgstr "J'ai enlevé le rôle de sourdine, mais Discord ne m'a pas laissée arrêter l'exclusion : ce membre ne peut toujours pas parler."
 
-#: cogs/moderation/moderation.py:1444
+#: cogs/moderation/moderation.py:1457
 msgid "I ended the timeout, but Discord did not let me remove the mute role: this member still can't talk."
 msgstr "J'ai arrêté l'exclusion, mais Discord ne m'a pas laissée enlever le rôle de sourdine : ce membre ne peut toujours pas parler."
 
-#: cogs/moderation/moderation.py:1452
+#: cogs/moderation/moderation.py:1465
 msgid "Unmute failed"
 msgstr "Échec du unmute"
 
-#: cogs/moderation/moderation.py:1455
+#: cogs/moderation/moderation.py:1468
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: Impossible de unmute {user}, réessaie."
 
-#: cogs/moderation/moderation.py:1477
+#: cogs/moderation/moderation.py:1490
 msgid "Confirm mass role add"
 msgstr "Confirmer l'ajout de rôle en masse"
 
-#: cogs/moderation/moderation.py:1479
+#: cogs/moderation/moderation.py:1492
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "Ajouter le rôle **{role}** à **tous** les membres de ce serveur ? Cela peut prendre un certain temps."
 
-#: cogs/moderation/moderation.py:1508
+#: cogs/moderation/moderation.py:1521
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "**{role}** ajouté à {done} membre(s) ({failed} échec(s))."
 
-#: cogs/moderation/moderation.py:1529
+#: cogs/moderation/moderation.py:1542
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} le rôle **`{role}`** a été ajouté à **{member}**"
 
-#: cogs/moderation/moderation.py:1550
+#: cogs/moderation/moderation.py:1563
 msgid "Confirm mass role remove"
 msgstr "Confirmer le retrait de rôle en masse"
 
-#: cogs/moderation/moderation.py:1552
+#: cogs/moderation/moderation.py:1565
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "Retirer le rôle **{role}** à **tous** les membres de ce serveur ? Cela peut prendre un certain temps."
 
-#: cogs/moderation/moderation.py:1581
+#: cogs/moderation/moderation.py:1594
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "**{role}** retiré de {done} membre(s) ({failed} échec(s))."
 
-#: cogs/moderation/moderation.py:1594
+#: cogs/moderation/moderation.py:1607
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} le rôle **`{role}`** a été retiré à **{member}**"
 
-#: cogs/moderation/moderation.py:1619
+#: cogs/moderation/moderation.py:1632
 msgid "You can't move a role to or above your highest role."
 msgstr "Tu ne peux pas déplacer un rôle au niveau ou au-dessus de ton rôle le plus haut."
 
-#: cogs/moderation/moderation.py:1624
+#: cogs/moderation/moderation.py:1637
 msgid "You can't move a role to or above my highest role."
 msgstr "Tu ne peux pas déplacer un rôle au niveau ou au-dessus de mon rôle le plus haut."
 
-#: cogs/moderation/moderation.py:1630
+#: cogs/moderation/moderation.py:1643
 #, python-brace-format
 msgid "{role} moved."
 msgstr "{role} déplacé."
 
-#: cogs/moderation/moderation.py:1632 cogs/system/errors.py:794
+#: cogs/moderation/moderation.py:1645 cogs/system/errors.py:794
 msgid "You do not have permission to do that"
 msgstr "Tu n'as pas la permission de faire ça"
 
-#: cogs/moderation/moderation.py:1634
+#: cogs/moderation/moderation.py:1647
 msgid "Failed to move role"
 msgstr "Échec du déplacement du rôle"
 
-#: cogs/moderation/moderation.py:1636
+#: cogs/moderation/moderation.py:1649
 msgid "Invalid argument"
 msgstr "Argument invalide"
 
-#: cogs/moderation/moderation.py:1671
+#: cogs/moderation/moderation.py:1684
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "Historique des cas - {guild}"
 
-#: cogs/moderation/moderation.py:1681
+#: cogs/moderation/moderation.py:1694
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "Historique des cas - {member}"
 
-#: cogs/moderation/moderation.py:1684
+#: cogs/moderation/moderation.py:1697
 msgid "No cases on record."
 msgstr "Aucun cas enregistré."
 
-#: cogs/moderation/modlog.py:51
+#: cogs/moderation/modlog.py:52
 msgid "Member joins"
 msgstr "Arrivées de membres"
 
-#: cogs/moderation/modlog.py:52
+#: cogs/moderation/modlog.py:53
 msgid "Member leaves / kicks"
 msgstr "Départs et expulsions"
 
-#: cogs/moderation/modlog.py:53
+#: cogs/moderation/modlog.py:54
 msgid "Member bans"
 msgstr "Bannissements"
 
-#: cogs/moderation/modlog.py:54
+#: cogs/moderation/modlog.py:55
 msgid "Member unbans"
 msgstr "Débannissements"
 
-#: cogs/moderation/modlog.py:55
+#: cogs/moderation/modlog.py:56
 msgid "Message deletions"
 msgstr "Messages supprimés"
 
-#: cogs/moderation/modlog.py:56
+#: cogs/moderation/modlog.py:57
 msgid "Message edits"
 msgstr "Messages modifiés"
 
-#: cogs/moderation/modlog.py:73
+#: cogs/moderation/modlog.py:74
 msgid "Member Joined"
 msgstr "Membre arrivé"
 
-#: cogs/moderation/modlog.py:74
+#: cogs/moderation/modlog.py:75
 msgid "Member Left / Kicked"
 msgstr "Membre parti ou expulsé"
 
-#: cogs/moderation/modlog.py:75
+#: cogs/moderation/modlog.py:76
 msgid "Member Banned"
 msgstr "Membre banni"
 
-#: cogs/moderation/modlog.py:76
+#: cogs/moderation/modlog.py:77
 msgid "Member Unbanned"
 msgstr "Membre débanni"
 
-#: cogs/moderation/modlog.py:95 cogs/moderation/modlog.py:651
-#: cogs/moderation/modlog.py:770
+#: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:668
+#: cogs/moderation/modlog.py:787
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID : {id}"
 
-#: cogs/moderation/modlog.py:109
+#: cogs/moderation/modlog.py:110
 msgid "Select the log channel..."
 msgstr "Sélectionne le salon de journalisation..."
 
-#: cogs/moderation/modlog.py:145
+#: cogs/moderation/modlog.py:146
 msgid "Choose which events to log..."
 msgstr "Choisis les événements à journaliser..."
 
-#: cogs/moderation/modlog.py:165
+#: cogs/moderation/modlog.py:166
 msgid "Disable logging"
 msgstr "Désactiver le journal"
 
-#: cogs/moderation/modlog.py:230
+#: cogs/moderation/modlog.py:231
 msgid "*Not set - logging is off.*"
 msgstr "*Non défini - la journalisation est désactivée.*"
 
-#: cogs/moderation/modlog.py:236
+#: cogs/moderation/modlog.py:237
 msgid "Mod-log settings"
 msgstr "Paramètres du mod-log"
 
-#: cogs/moderation/modlog.py:238
+#: cogs/moderation/modlog.py:239
 msgid "Choose where server events are logged and which events to record. Changes apply instantly."
 msgstr "Choisis où les événements du serveur sont journalisés et lesquels enregistrer. Les modifications s'appliquent instantanément."
 
-#: cogs/moderation/modlog.py:246
+#: cogs/moderation/modlog.py:247
 msgid "Log channel"
 msgstr "Salon de journalisation"
 
-#: cogs/moderation/modlog.py:251 cogs/moderation/modlog.py:324
+#: cogs/moderation/modlog.py:252 cogs/moderation/modlog.py:325
 msgid "Events"
 msgstr "Événements"
 
-#: cogs/moderation/modlog.py:302
+#: cogs/moderation/modlog.py:303
 msgid "Nothing is logged right now."
 msgstr "Rien n'est enregistré pour l'instant."
 
-#: cogs/moderation/modlog.py:308
+#: cogs/moderation/modlog.py:309
 #, python-brace-format
 msgid "Mod-log | {guild}"
 msgstr "Logs de modération | {guild}"
 
-#: cogs/moderation/modlog.py:314
+#: cogs/moderation/modlog.py:315
 #, python-brace-format
 msgid ""
 "**Status:** {status}\n"
@@ -9461,86 +9485,82 @@ msgstr ""
 "**Statut :** {status}\n"
 "**Salon de logs :** {channel}"
 
-#: cogs/moderation/modlog.py:331
+#: cogs/moderation/modlog.py:332
 msgid "Use `/modlog set` to choose a log channel."
 msgstr "Utilise `/modlog set` pour choisir un salon de logs."
 
-#: cogs/moderation/modlog.py:346
+#: cogs/moderation/modlog.py:347
 msgid "*Hidden: everyone can read this log channel. Make it staff-only to see message text here.*"
 msgstr "*Masqué : tout le monde peut lire ce salon de logs. Réserve-le au staff pour voir le texte des messages ici.*"
 
-#: cogs/moderation/modlog.py:454
+#: cogs/moderation/modlog.py:460
 #, python-brace-format
 msgid "Mod-log channel set to {channel}."
 msgstr "Salon du mod-log défini sur {channel}."
 
-#: cogs/moderation/modlog.py:459
+#: cogs/moderation/modlog.py:465
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so edited and deleted message text is hidden there. Make it staff-only to see it."
 msgstr "Attention : tout le monde peut lire {channel}, donc le texte des messages modifiés et supprimés y est masqué. Réserve-le au staff pour le voir."
 
-#: cogs/moderation/modlog.py:463 cogs/moderation/modlog.py:477
+#: cogs/moderation/modlog.py:469 cogs/moderation/modlog.py:483
 #: tools/botstats_features.py:107
 msgid "Mod log"
 msgstr "Mod-log"
 
-#: cogs/moderation/modlog.py:478
+#: cogs/moderation/modlog.py:484
 msgid "Mod-log has been disabled for this guild."
 msgstr "Le mod-log a été désactivé pour ce serveur."
 
-#: cogs/moderation/modlog.py:596
+#: cogs/moderation/modlog.py:613
 msgid "Account created"
 msgstr "Compte créé"
 
-#: cogs/moderation/modlog.py:630
+#: cogs/moderation/modlog.py:647
 msgid "Message Deleted"
 msgstr "Message supprimé"
 
-#: cogs/moderation/modlog.py:636 cogs/moderation/modlog.py:754
+#: cogs/moderation/modlog.py:653 cogs/moderation/modlog.py:771
 #: tools/embed_creator.py:85
 msgid "Author"
 msgstr "Auteur"
 
-#: cogs/moderation/modlog.py:640
+#: cogs/moderation/modlog.py:657
 msgid "Content"
 msgstr "Contenu"
 
-#: cogs/moderation/modlog.py:647 cogs/moderation/modlog.py:766
+#: cogs/moderation/modlog.py:664 cogs/moderation/modlog.py:783
 #: cogs/utility/extras.py:101
 msgid "Jump"
 msgstr "Aller"
 
-#: cogs/moderation/modlog.py:648
+#: cogs/moderation/modlog.py:665
 #, python-brace-format
 msgid "[Go to location]({url})"
 msgstr "[Aller à l'emplacement]({url})"
 
-#: cogs/moderation/modlog.py:744
+#: cogs/moderation/modlog.py:761
 msgid "*Not in the bot's cache - previous content unknown.*"
 msgstr "*Absent du cache du bot - contenu précédent inconnu.*"
 
-#: cogs/moderation/modlog.py:748
+#: cogs/moderation/modlog.py:765
 msgid "Message Edited"
 msgstr "Message modifié"
 
-#: cogs/moderation/modlog.py:757 tests/cogs/test_modlog.py:260
+#: cogs/moderation/modlog.py:774 tests/cogs/test_modlog.py:260
 #: tests/cogs/test_modlog.py:302
 msgid "Before"
 msgstr "Avant"
 
-#: cogs/moderation/modlog.py:759 tests/cogs/test_modlog.py:261
+#: cogs/moderation/modlog.py:776 tests/cogs/test_modlog.py:261
 #: tests/cogs/test_modlog.py:562
 msgid "After"
 msgstr "Après"
 
-#: cogs/moderation/modlog.py:767
+#: cogs/moderation/modlog.py:784
 #, python-brace-format
 msgid "[Go to message]({url})"
 msgstr "[Aller au message]({url})"
-
-#: cogs/moderation/temprole.py:159
-msgid "The duration must be at least one minute."
-msgstr "La durée doit être d'une minute au minimum."
 
 #: cogs/moderation/temprole.py:161
 #, python-brace-format
@@ -9887,10 +9907,6 @@ msgstr "{member} a {count} avertissement(s)"
 #: cogs/moderation/warns.py:387
 msgid "Warns"
 msgstr "Avertissements"
-
-#: cogs/moderation/warns.py:390
-msgid "Auto-action"
-msgstr "Action automatique"
 
 #: cogs/moderation/warns.py:396
 msgid "Next step"

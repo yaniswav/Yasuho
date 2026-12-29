@@ -826,6 +826,10 @@ async def test_a_refusal_reports_the_real_reason(
         return None
 
     monkeypatch.setattr(moderation.modactions, "funnel_suppress", lambda *_a: None)
+    undone = []
+    monkeypatch.setattr(
+        moderation.modactions, "funnel_unsuppress", lambda *what: undone.append(what[2:])
+    )
     monkeypatch.setattr(moderation.modchecks, "hierarchy_error_resolved", no_error)
     guild = _guild(owner_id=100, bot_top_pos=50)
     guild.id = 7
@@ -840,6 +844,8 @@ async def test_a_refusal_reports_the_real_reason(
     await getattr(moderation.Moderation, f"_{action}").callback(cog, ctx, target)
 
     assert (expected or absent) in _last_text(ctx)
+    # What a moderator then does by hand is logged.
+    assert undone == [(2, "remove" if action == "kick" else action)]
 
 
 def test_warn_commands_insist_on_a_member():

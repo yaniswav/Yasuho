@@ -22,6 +22,7 @@ Typography rule: ASCII '-' and '...' only.
 
 import types
 
+import discord
 import pytest
 
 from cogs.moderation import automod
@@ -91,6 +92,9 @@ class _Message:
         self.deleted += 1
 
 
+_KICK_AT_THREE = {"threshold": 3, "action": "kick", "duration": None}
+
+
 class _Recorder:
     """Counts every write and every post AutoMod would make."""
 
@@ -99,11 +103,21 @@ class _Recorder:
         self.warns = []
         self.posts = []
         self.escalations = []
+        self.applies = True
+        self.silenced = []
+
+    def suppress(self, *what):  # the mod-log's side of the funnel
+        self.silenced.append(what)
+
+    def unsuppress(self, *what):
+        self.silenced.remove(what)
 
 
 def _cog(monkeypatch, *, action="mute"):
     rec = _Recorder()
-    bot = types.SimpleNamespace(db_pool=object(), user=types.SimpleNamespace(id=1))
+    bot = types.SimpleNamespace(
+        db_pool=object(), user=types.SimpleNamespace(id=1), get_cog=lambda _name: rec
+    )
     cog = automod.AutoMod(bot)
 
     async def _get_guild(_pool, _guild_id, key, default=None):
@@ -124,6 +138,7 @@ def _cog(monkeypatch, *, action="mute"):
 
     async def _apply_escalation(_bot, _guild, member, rule):
         rec.escalations.append(member.id)
+        return rec.applies
 
     async def _funnel(_bot, guild, embed):
         rec.posts.append((guild.id, embed))
@@ -141,11 +156,14 @@ def _cog(monkeypatch, *, action="mute"):
     monkeypatch.setattr(
         automod.modactions,
         "case_embed",
-        lambda number, act, target, me, reason: ("case", number, act),
+        lambda number, act, target, me, reason: discord.Embed(
+            title=f"Case #{number} - {act}"
+        ),
     )
-    # Every count in this file is > 0, so the escalation rule always fires.
     monkeypatch.setattr(
-        automod.warn_escalation, "action_for_count", lambda policy, count: "mute"
+        automod.warn_escalation,
+        "action_for_count",
+        lambda policy, count: _KICK_AT_THREE if count == 3 else None,
     )
     return cog, rec
 
@@ -188,6 +206,8 @@ async def test_the_deletion_and_the_kick_are_never_throttled(monkeypatch, clock)
     messages = await _violate(cog, guild, channel, member, times=10)
 
     assert guild.kicks == [member.id] * 10
+    # One card for the first kick; the listener's is the only trace of the others.
+    assert rec.silenced == [(guild.id, member.id, "remove")]
     assert all(message.deleted == 1 for message in messages)
     assert len(rec.cases) == 1
     assert len(rec.posts) == 1
@@ -197,16 +217,76 @@ async def test_a_warn_is_recorded_every_time_because_it_is_the_punishment(
     monkeypatch, clock
 ):
     """The warn row feeds the escalation counter, so throttling it would throttle
-    the punishment. Only its mod-log POST is coalesced."""
+    the punishment. Only its mod-log POST is coalesced, except for the warn that
+    fires a rule: that post is the only trace of the kick."""
     cog, rec = _cog(monkeypatch, action="warn")
     guild, channel, member = _Guild(), _Channel(), _Member()
 
     await _violate(cog, guild, channel, member, times=8)
 
     assert len(rec.warns) == 8
-    assert rec.escalations == [member.id] * 8
-    assert len(rec.posts) == 1
+    assert rec.escalations == [member.id]
+    assert [post.title for _guild, post in rec.posts] == [
+        "Case #1 - warn",
+        "Case #3 - warn",
+    ]
     assert rec.cases == []  # a warn opens its case through record_warn
+    assert channel.notices == ["no invites here"]
+
+
+def _auto_action(embed):
+    return next((f.value for f in embed.fields if f.name == "Auto-action"), None)
+
+
+async def test_the_mod_log_says_what_the_warn_rule_did(monkeypatch, clock):
+    cog, rec = _cog(monkeypatch, action="warn")
+    guild, channel, member = _Guild(), _Channel(), _Member()
+
+    await _violate(cog, guild, channel, member, times=3)
+
+    first, third = (post for _guild, post in rec.posts)
+    assert _auto_action(first) is None
+    assert _auto_action(third) == "Reached 3 warns - kicked"
+
+
+async def test_the_mod_log_says_when_the_warn_rule_failed(monkeypatch, clock):
+    cog, rec = _cog(monkeypatch, action="warn")
+    rec.applies = False
+
+    await _violate(cog, _Guild(), _Channel(), _Member(), times=3)
+
+    assert "couldn't kick them" in _auto_action(rec.posts[-1][1])
+
+
+def _refusal(kind, status):
+    return kind(types.SimpleNamespace(status=status, reason="no"), "no")
+
+
+@pytest.mark.parametrize("action", ["mute", "kick"])
+@pytest.mark.parametrize(
+    ("error", "told"),
+    [
+        (_refusal(discord.Forbidden, 403), "permission"),
+        (_refusal(discord.HTTPException, 500), "Discord didn't answer"),
+        (_refusal(discord.NotFound, 404), None),  # already gone: nothing to check
+    ],
+)
+async def test_a_refused_punishment_is_not_recorded_as_done(
+    monkeypatch, clock, action, error, told
+):
+    cog, rec = _cog(monkeypatch, action=action)
+    guild, channel, member = _Guild(), _Channel(), _Member()
+
+    async def _refuse(*_args, **_kwargs):
+        raise error
+
+    member.timeout = guild.kick = _refuse
+    await _violate(cog, guild, channel, member)
+
+    assert rec.cases == [(guild.id, member.id, "delete")]
+    note = _auto_action(rec.posts[0][1])
+    assert (told in note) if told else note is None
+    assert rec.silenced == []  # a kick by hand right after is logged
 
 
 # ---------------------------------------------------------------------------

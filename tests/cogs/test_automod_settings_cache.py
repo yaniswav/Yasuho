@@ -113,23 +113,26 @@ async def test_a_resync_clear_during_a_cold_read_is_not_undone():
     assert row == _OFF
 
 
-async def test_a_local_write_during_a_cold_read_is_not_re_seated_stale():
-    """Same shape from inside the cog: ``_update_cache`` (behind
-    ``set_custom_rule``) writes the new toggles, and a cold read that started
-    before it must not revert them.
-    """
+async def test_a_local_write_during_a_cold_read_is_not_re_seated_stale(monkeypatch):
+    """Same shape from inside the cog: a toggle is saved while a cold read that
+    started before it is still in flight."""
     started, release = asyncio.Event(), asyncio.Event()
     cog = _cog(_GatedPool(_OFF, started, release))
+    cog.bot.get_guild = lambda _gid: None
 
+    async def _saved(*_args):
+        return None
+
+    monkeypatch.setattr(automod.db, "upsert_guild_value", _saved)
     task = asyncio.create_task(cog.get_settings(100))
     await started.wait()
 
-    cog._update_cache(100, antilink=True)
+    await cog.set_custom_rule(100, "link", True)
 
     release.set()
     await task
 
-    assert cog._settings[100]["antilink"] is True
+    assert 100 not in cog._settings  # the next message reads the saved row
 
 
 async def test_the_negative_entry_is_invalidatable_too():
@@ -238,3 +241,26 @@ def test_the_cache_is_still_a_dict():
     stopped being a dict would make every dashboard AutoMod write a no-op.
     """
     assert isinstance(automod._SettingsCache(), dict)
+
+
+# ---------------------------------------------------------------------------
+# A toggle right after a restart.
+# ---------------------------------------------------------------------------
+
+
+async def test_a_toggle_on_a_cold_cache_keeps_the_other_filter(monkeypatch):
+    """`/automod links off` before anyone spoke used to switch anti-spam off."""
+    stored = {"antilink": True, "antispam": True}
+    cog = _cog(_Pool(stored))
+    cog.bot.get_guild = lambda _gid: None
+
+    async def _saved(_pool, _table, column, _guild_id, value):
+        stored[column] = value
+        await cog.get_settings(2)  # another server, meanwhile
+        cog._settings[2] = dict(stored)
+
+    monkeypatch.setattr(automod.db, "upsert_guild_value", _saved)
+
+    await cog.set_custom_rule(1, "link", False)
+
+    assert await cog.get_settings(1) == {"antilink": False, "antispam": True}

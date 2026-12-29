@@ -100,6 +100,7 @@ ACTION_CHOICES = [
 
 VALID_ACTIONS = {value for value, *_rest in ACTION_CHOICES}
 DEFAULT_ACTION = "delete"
+NATIVE_REFUSED = "refused"  # AutoMod.set_native_rule: Discord said no, not a permission
 _ACTION_LABELS = {value: label for value, label, _emoji, _desc in ACTION_CHOICES}
 
 
@@ -442,6 +443,12 @@ class AutoModPanel(AuthorLayoutView):
                 if not ok:
                     return await interaction.response.send_message(
                         _(
+                            "Discord refused this filter. The server may already "
+                            "have its own rule of this type: look in Server "
+                            "Settings > AutoMod."
+                        )
+                        if new_state == NATIVE_REFUSED
+                        else _(
                             "Yasuho needs the **Manage Server** permission to "
                             "change Discord's native filters."
                         ),
