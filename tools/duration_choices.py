@@ -82,13 +82,19 @@ _ALSO = {
     for word in words.split()
 }
 _LARGEST_FIRST = ("y", "mo", "w", "d", "h", "m", "s")
-# Japanese writes the next word right after the unit; the longest unit goes first.
+# Japanese and Chinese write the next word right after the unit; the longest unit
+# goes first.
 _UNSPACED = {
+    "个小时": "h", "個小時": "h", "小时": "h", "小時": "h", "分钟": "m", "分鐘": "m", "秒钟": "s", "秒鐘": "s",
+    "个钟头": "h", "個鐘頭": "h", "钟头": "h", "鐘頭": "h",
+    "个星期": "w", "個星期": "w", "星期": "w", "周": "w", "天": "d",
     "週間": "w", "時間": "h", "日間": "d", "分間": "m", "秒間": "s",
     "週": "w", "日": "d", "分": "m", "秒": "s",
 }  # fmt: skip
 # "3 days ago", "all day", "on the 12th"...: a moment, not a duration.
-_A_MOMENT = tuple("中前後のに目")
+_A_MOMENT = (*"中前後后内內之以のに目年的到连連", "不停", "不断", "不斷", "两头", "兩頭", "满分", "滿分", "打鱼", "打魚")
+# "1小时半", "1時間半", "1天半".
+_HALF = {"w": (84, "h"), "d": (12, "h"), "h": (30, "m"), "m": (30, "s")}
 _CLOSING = ".,:;!)、。，！：）"
 _PART = re.compile(r"(\d{1,4})\s*([^\W\d_]+)")
 _NEXT = re.compile(r"\s*,?\s*(?:(?:and|et|y|και)\s+)?(?=\d)")
@@ -139,6 +145,10 @@ def leading_duration(text):
         ):
             parts.append((int(part[1]), unit[0]))
             end = part.start(2) + unit[1]
+            if unit[0] in _HALF and text.startswith("半", end) and not text.startswith("半夜", end):
+                parts.append(_HALF[unit[0]])
+                end += 1
+                break
             continue
         minutes = parts and parts[-1][1] == "h" and _BARE_MINUTES.match(text, start)
         if minutes:

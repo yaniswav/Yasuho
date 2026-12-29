@@ -380,7 +380,7 @@ class FriendlyTimeResult:
 
 # "me tomorrow...", "rappelle-moi demain... de": the request, not the reminder.
 _ASKED = re.compile(
-    r"(?:(?:rappelle[\s-])?moi|me|recu[eé]rdame|(?:υπεν)?θ[υύ]μισ[εέ]\s+μου)\s+(?:de\s+)?", re.IGNORECASE
+    r"(?:(?:rappelle[\s-])?moi|me|recu[eé]rdame|(?:υπεν)?θ[υύ]μισ[εέ]\s+μου)\s+(?:de\s+)?|[请請]?提醒我\s*", re.IGNORECASE
 )
 _TO = re.compile(r"(?:de\s+|d['’]|que\s+|να\s+)", re.IGNORECASE)
 
@@ -422,7 +422,7 @@ class UserFriendlyTime(commands.Converter):
             raise commands.BadArgument(unsure_time()) from None
         if found is not None:
             result = FriendlyTimeResult(found.dt, clock=found.clock)
-            remaining = spoken[found.end :].lstrip(' ,.\u3001')
+            remaining = spoken[found.end :].lstrip(' ,.\u3001\u3002\uff0c')
             if asked:
                 remaining = _TO.sub('', remaining)
             await result.ensure_constraints(ctx, self, now, remaining)
@@ -435,7 +435,7 @@ class UserFriendlyTime(commands.Converter):
         # "1d12h" whole is the short form's, read as everywhere else.
         if long is not None and (asked or match is None or match.end() < long[1]):
             result = FriendlyTimeResult(long[0])
-            remaining = spoken[long[1] :].lstrip(' ,.\u3001')
+            remaining = spoken[long[1] :].lstrip(' ,.\u3001\u3002\uff0c')
             if asked:
                 remaining = _TO.sub('', remaining, count=1)
             await result.ensure_constraints(ctx, self, now, remaining)
@@ -492,7 +492,7 @@ class UserFriendlyTime(commands.Converter):
                 raise commands.BadArgument(unsure_time()) from None
             if found is not None:
                 result = FriendlyTimeResult(found.dt, clock=found.clock)
-                await result.ensure_constraints(ctx, self, now, argument[: found.begin].rstrip(' ,\u3001'))
+                await result.ensure_constraints(ctx, self, now, argument[: found.begin].rstrip(' ,\u3001\uff0c'))
                 return result
         check_outside_english(argument)
         if not english:

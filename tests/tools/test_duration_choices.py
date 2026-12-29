@@ -112,3 +112,22 @@ def test_a_duration_in_front_of_a_reason_is_read(text, seconds, rest):
 )  # fmt: skip
 def test_a_reason_that_only_starts_with_a_number_is_left_alone(text):
     assert duration_choices.leading_duration(text) is None
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("10分钟刷屏", (600, "刷屏")),
+    ("10分鐘 洗版", (600, "洗版")),
+    ("2个小时，刷屏", (7200, "刷屏")),
+    ("3天广告", (259200, "广告")),
+    ("1小时30分钟刷屏", (5400, "刷屏")),
+    ("1个钟头 刷屏", (3600, "刷屏")),
+    ("1小时半 刷屏", (5400, "刷屏")),
+    ("1時間半 スパム", (5400, "スパム")),
+    ("1天半刷屏", (129600, "刷屏")),
+    ("5天連續洗版", None),
+    ("24小时不停刷屏", None),
+    ("10分钟内刷屏", None),  # spam within ten minutes: the reason
+    ("3天前的消息", None),
+])
+def test_a_chinese_reason_can_start_with_a_duration(text, expected):
+    assert duration_choices.leading_duration(text) == expected

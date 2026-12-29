@@ -1,13 +1,13 @@
-"""Read the times members write in French, Spanish, Greek and Japanese.
+"""Read the times members write in French, Spanish, Greek, Japanese and Chinese.
 
 ``parsedatetime`` only knows English, and it skips the words it does not know:
 "demain à 18h" came out as "18h", so a reminder was set in 18 hours. This module
-reads the usual forms of the four languages the bot is translated into, and says
+reads the usual forms of the languages the bot is translated into, and says
 so (:class:`Unsure`) when a text is only half understood. English and the short
 form (``2h``, ``1d12h``) stay with ``tools/time.py``.
 
-The words of the four languages do not overlap, so nothing here needs to know
-which one the member speaks. No I/O and no clock: ``now`` is always passed in,
+The words of these languages hardly overlap (Japanese and Chinese share a few, with
+the same meaning), so nothing here needs to know which one the member speaks. No I/O and no clock: ``now`` is always passed in,
 in the member's own time zone.
 """
 
@@ -194,7 +194,7 @@ _DATE = _re(
     r"(?P<month>" + _any(_MONTHS) + r")(?:\s+(?:del?\s+|του\s+)?(?P<y>[0-9]{4}))?(?!\w)"
 )
 _NUMERIC_DATE = _re(
-    r"(?P<art>(?:le|el|στις)\s+)?(?P<d>[0-9]{1,2})/(?P<mo>[0-9]{1,2})(?:/(?P<y>[0-9]{4}|[0-9]{2}))?(?![\w/])"
+    r"(?P<art>(?:le|el|στις)\s+)?(?P<d>[0-9]{1,2})/(?P<mo>[0-9]{1,2})(?:/(?P<y>[0-9]{4}|[0-9]{2}))?(?![^\W\u4e00-\u9fff]|/)"
 )
 _MONTH_DAY = _re(r"(?:le|el|στις)\s+(?P<d>[0-9]{1,2})(?:er)?(?=\s*,?\s*(?:a|vers|στις)\s)")
 
@@ -215,7 +215,50 @@ _JA_CLOCK = _re(
 )
 _JA_NOON = _re(r"正午に?")
 _JAPANESE = re.compile("[\u3040-\u30ff\u4e00-\u9fff]")
-_JA_SEP = _re(r"[\sの、,]*")
+_JA_SEP = _re(r"[\sの的、,]*")
+
+# Chinese, in both ways of writing it.
+_ZH_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "兩": 2, "三": 3, "四": 4, "五": 5,
+              "六": 6, "七": 7, "八": 8, "九": 9}
+_ZH_PARTS = _table(
+    ("dawn", "凌晨"), ("morning", "清晨 早上 早晨 上午 早"), ("noon", "中午"),
+    ("afternoon", "下午"), ("dusk", "傍晚"), ("night", "晚上 晚间 晚間 晚"),
+)
+_ZH_PART = (
+    r"(?:凌晨|清晨|早上(?!が)|早晨|上午|中午|下午|傍晚|晚上|晚[间間]"
+    r"|[早晚](?!\s*[一两兩]\s*[点點])(?=\s*(?:$|,|(?:[0-9]{1,2}|[一二两兩三四五六七八九十]{1,3})\s*[点點时時:]))|[早晚](?=\s))"
+)
+_ZH_NUMBER = r"(?:[0-9]{1,4}|[零〇一二两兩三四五六七八九十]{1,3})"
+_ZH_MINUTE = r"(?:[0-9]{2}|[零〇][一二三四五六七八九]|[二三四五]?十[一二三四五六七八九]?)"
+_ZH_WEEK = r"(?:周|週|星期|礼拜|禮拜)"
+_ZH_HOURS = r"(?:小时|小時|钟头|鐘頭)"
+_ZH_DELAY = _re(
+    r"(?P<in>再?[过過]\s*)?(?:(?P<half_hour>半)\s*[个個]?" + _ZH_HOURS + r"|(?=" + _ZH_NUMBER + r")"
+    r"(?:(?P<years>N)\s*年\s*)?(?:(?P<months>N)\s*[个個]月\s*)?"
+    r"(?:(?P<weeks>N)\s*[个個]?W\s*)?(?:(?P<days>N)\s*天\s*)?"
+    r"(?:(?P<hours>N)\s*[个個]?(?P<half>半)?H(?P<half_after>半)?\s*)?(?:(?P<minutes>N)\s*分[钟鐘]?)?"
+    .replace("N", _ZH_NUMBER).replace("W", _ZH_WEEK).replace("H", _ZH_HOURS)
+    + r")\s*(?P<out>[之以]?[后後](?!天)(?:的(?=\S))?)?"
+)
+_ZH_DAY = _re(
+    r"(?:(?P<near>大?[后後]天|[今明]天)|(?P<brief>[今明后後])(?P<brief_part>[早晚])上?(?![饭飯餐])"
+    r"|(?P<which>下下|[下这這本])?[个個]?" + _ZH_WEEK + r"(?P<weekday>[一二三四五六日天])"
+    r"(?![二三四五六日]|回(?![家来來国國去到公学學])|[\u3040-\u30ff]|\s*[到至~—–/、和或及与與跟-]\s*" + _ZH_WEEK + r"?[一二三四五六日天](?!个|個|起|些|下)"
+    r"|(?:[\s,]+[一二三四五六日天](?![一-鿿]|$)))"
+    r"|(?:(?P<y>[0-9]{4})\s*年\s*)?(?P<mo>" + _ZH_NUMBER + r")\s*月\s*(?P<d>" + _ZH_NUMBER + r")\s*[日号號])"
+    r"(?:\s*的?(?P<part>" + _ZH_PART + r"))?"
+)
+_ZH_CLOCK = _re(
+    r"(?:(?P<part>" + _ZH_PART + r")的?\s*)?(?P<h>[0-9]{1,2}|[零〇一二两兩三四五六七八九十]{1,3})"
+    r"(?:\s*(?:[点點](?!心|名(?![额額单單])|[数數]|建[议議]|意[见見]|[\u3040-\u30ff])|时(?!间|候)|(?(part)時(?![間候に])|(?!)))[钟鐘整]?"
+    r"(?:(?P<half>半)(?!\s*[个個小钟鐘天])|(?P<quarter>[一三13])刻(?![钟鐘])|\s*(?P<m1>" + _ZH_NUMBER + r")\s*分(?![钟鐘之])"
+    r"|\s*(?P<m0>" + _ZH_MINUTE + r")(?=$)|(?P<m2>" + _ZH_MINUTE + r")(?=[\s,、。.!?])(?!\s+[个個人位名分块塊元号號楼樓度天]))?"
+    r"|:(?P<m3>[0-9]{2})(?![0-9:]))(?:左右)?(?:的(?=\S))?"
+)
+# Right after an hour: minutes that were not read, or a count.
+_ZH_MORE = _re(
+    r"[0-9零〇]|[二三四五]?十|[一二两兩三四五六七八九](?:$|[\s,、。.!?])|\s*(?:[一二两兩三1-3]\s*刻|[过過差欠]\s*[0-9一二两兩三五十])"
+)
 
 # Words only a time in one of the four languages uses (the units and months
 # English shares are left out). A text that holds one and was not read in full
@@ -227,7 +270,17 @@ _HINT_WORDS = r"(?<!\w)(?:" + "|".join(map(_any, (
     _table((None, "dans dentro vers minuto minutos matin soir midi minuit tarde noche "
                   "mediodía medianoche prochain próximo ans")),
 ))) + r")(?!\w)"
-_HINT = _re(_HINT_WORDS + r"|(?<!\w)" + _HINT_MONTHS + r"(?!\w)|(?<!\w)a\s+(?:las?\s+[0-9]|[0-9]{1,2}\s*h(?![a-z]))")
+_ZH_HOUR_LIKE = (
+    r"(?:(?<![0-9:.,])(?:[01]?[0-9]|2[0-4])\s*[点點](?!心|[\u3040-\u30ff])"
+    r"|(?<![早晚快慢多少大小好一二两兩三四五六七八九十])[一二两兩三四五六七八九十]{1,3}[点點](?!心|[\u3040-\u30ff])"
+    r"|[0-9]\s*时(?!间|候)|" + _ZH_PART + r"|夜里|夜裡|夜晚|半夜|午夜|深夜)"
+)
+_ZH_DAY_LIKE = (
+    r"(?:[今明昨前后後]天|[今明昨后後][早晚](?![饭飯餐])|" + _ZH_WEEK + r"[一二三四五六日天末](?!回)"
+    r"|每|天天|隔[天日]|工作日|平日|" + _ZH_WEEK + r"[1-7](?![0-9])|[聽听][日晚]|[后後次]日|第二天|前一天|改天|[下上这這本][个個]?(?:" + _ZH_WEEK + r"|月)|[明后後]年|天[之以]?[后後]"
+    r"|(?:[0-9]|[一二三四五六七八九十])\s*[号號](?![室楼樓线線机機]))"
+)
+_HINT = _re(_ZH_DAY_LIKE + "|" + _ZH_HOUR_LIKE + "|" + _ZH_HOURS + r"|分[钟鐘][之以]?[后後]|" + _HINT_WORDS + r"|(?<!\w)" + _HINT_MONTHS + r"(?!\w)|(?<!\w)a\s+(?:las?\s+[0-9]|[0-9]{1,2}\s*h(?![a-z]))")
 _HINT_NEXT = _re(r"[\s,]*(?:(?:du|de|del|de\s+la|por\s+la|avant|le|el|το)\s+|de\s+l')?" + _HINT_WORDS + r"(?!')")
 
 # --- What looks like a time, read or not ---------------------------------
@@ -251,7 +304,7 @@ _KANJI = r"[0-9〇一二三四五六七八九十]"
 _PART_LIKE = (
     r"(?:(?<!\w)(?:mat|matin|aprem|apres[\s-]?midi|soir|nuit|midi|minuit|manana|madrugada|mediodia|tarde"
     r"|noche|medianoche|πρωι|μεσημερι|απογευμα|βραδυ|νυχτα|μεσανυχτα|morning|afternoon|evening"
-    r"|night|noon|midnight)(?!\w)|朝(?![食ご])|昼(?![食ご休])|夕方|夜(?![食ご勤])|午前|午後|正午)"
+    r"|night|noon|midnight)(?!\w)|朝(?![食ご])|昼(?![食ご休])|夕方|夜(?![食ご勤])|午前|午後|正午|" + _ZH_HOUR_LIKE + r")"
 )
 _CLOCK_LIKE = (
     r"(?:(?<![\w.,])(?:[0-9]{1,2}\s*(?:hs?(?:[0-9]{2})?|heures?|horas?|" + _AM_PM + r")(?!\w)"
@@ -278,9 +331,9 @@ _DAY_LIKE = (
     r"|(?:dans|en|dentro\s+de|σε|in)\s+(?:[0-9]+|" + _NUMBER + r")\s+(?:" + _any(_UNITS)
     + r"|days?|weeks?|months?|hours?))(?!\w)"
     r"|" + _KANJI + r"\s*日(?!本)|[0-9]\s*月|曜|[今明昨]日|今[夜晩朝]|明後日|あした|あさって"
-    r"|毎[日週月年朝晩]|[先今来]週|[来今]月|来年|[月週]末|日後|週間後|" + _PART_LIKE + r")"
+    r"|毎[日週月年朝晩]|[先今来]週|[来今]月|来年|[月週]末|日後|週間後|" + _ZH_DAY_LIKE + "|" + _PART_LIKE + r")"
 )
-_ANY_DAY, _ANY_CLOCK = _re(_DAY_LIKE), _re(_CLOCK_LIKE)
+_ANY_DAY, _ANY_CLOCK, _ZH_ANY_DAY = _re(_DAY_LIKE), _re(_CLOCK_LIKE), _re(_ZH_DAY_LIKE)
 # Asked of a message whose time names no day: whatever may be its day.
 _SOME_DAY = _re(
     r"(?<!\w)(?:" + _any(_MONTHS) + r"|(?:le|el)\s+" + _NUMBER + r"|week|month|we|finde|σαββατοκυριακο"
@@ -296,14 +349,26 @@ _SOME_DAY = _re(
     r"|χριστουγεννα|παραμονη|πρωτοχρονια|πασχα|christmas|easter)(?!\w)"
     r"|明[々明]後日|翌|あす(?!か)|(?<!\w)[月火水木金土日]\s?[0-9]|[(（][月火水木金土日][)）]"
     r"|クリスマス|大晦日|元[日旦]|正月"
+    r"|除夕|春[节節]|圣诞|聖誕|平安夜|中秋|端午|国庆|國慶|[年月]底|月初|初[一二三四五六七八九十]"
+    r"|元旦|五一|十一(?![月点點时個个])|双十[一二]|雙十[一二]"
 )
+_ZH_SOLAR = r"(?<![0-9.-])(?:[0-9]{4}[.-])?(?:0?[1-9]|1[0-2])[.-](?:0?[1-9]|[12][0-9]|3[01])(?=\s|$)"
+_ZH_REST = _re(_ZH_DAY_LIKE + "|" + _ZH_HOUR_LIKE + r"|除夕|春[节節]|圣诞|聖誕|平安夜|中秋|端午|国庆|國慶|[年月]底|月初|初[一二三四五六七八九十]|元旦|双十|五一")
+_ZH_DATE = _re(_ZH_SOLAR + r"|[0-9]{1,2}/[0-9]{1,2}(?![0-9/])|(?<!\w)[一二三四五六日]{2,}(?!\w)")
+_HAN = re.compile("[\u4e00-\u9fff]")
+_TWO_DATES = _re(r"[0-9]/[0-9]{1,2}(?![0-9/]).{0,200}?(?<![0-9/])[0-9]{1,2}/[0-9]|[0-9]:[0-9]{2}.{0,200}?[0-9]:[0-9]{2}")
+_CUT = _re(r"\s*(?:[(（]\s*[一二三四五六日天周週星禮礼]|[之以]?前|[~〜—–、-]\s*[0-9])")
+_KANA = re.compile("[\u3040-\u30ff]")
+_ZH_ONLY = _re(r"[今明后後]天|[周点點们這这个個每晚]|[上中下]午|凌晨|星期|[礼禮]拜")
+_ZH_JA = _re(r"[今明后後]天|[这這个個们每晚周]|[上中下]午|凌晨|星期|[礼禮]拜")
 _SMALL = (
     r"(?:(?:l[ea]s?|el|los|d[ue]|del|des|au|a|al|en|dans|por|ce|cette|esta|este|το|του|τησ|την|τη|στις"
     r"|στη|μετα|vers|avant|apres|antes|despues|entre|pour|para|για|the|on|at|in|next|qui|que)\s+|de\s+l')"
 )
 # The rest of a time, cut off right after what was read.
 _CONTINUES = _re(
-    r"の|\s*(?:分?前|[〜~])|[.,:/-][0-9]|\s*(?:[0-9]{2}(?!\w)|[0-9]+\s?m(?!\w)|[½¼¾⅓⅔])|\s*[(（]\s*[0-9月火水木金土日]|[\s、]*半"
+    r"の|\s*[之以]前|\s*[之以]?[内內]|[\s,、]*(?:和|跟|[与與及]|或者?|[还還]是|[到至]|[—–]+)\s*(?:[0-9]{1,2}\s*[点點:]|" + _DAY_LIKE + "|" + _CLOCK_LIKE + r")|、\s*" + _ZH_HOUR_LIKE + r"|\s*[到至]\s*(?:[0-9]|" + _ZH_NUMBER + r"\s*[点點月]|" + _ZH_DAY_LIKE + "|" + _ZH_PART + r")"
+    r"|\s*(?:分?前|[〜~])|[.,:/-][0-9]|\s*(?:[0-9]{2}(?!\w)|[0-9]+\s?m(?!\w)|[½¼¾⅓⅔])|\s*[(（]\s*[0-9月火水木金土日]|[\s、]*半"
     r"|[\s、]*(?:" + _KANJI + r"+[分時日])"
     r"|[\s,]*(?:et|y|και|moins|menos|παρα|and|ou|o|or|-|jusqu'a|hasta|μεχρι|εως|to|until)\s+"
     r"(?:[0-9]|" + _MINUTES + r"|demie?|quart|media|cuarto|μιση?|τεταρτο)"
@@ -315,6 +380,9 @@ _CONTINUES = _re(
 _CONTINUES_JA = _re(r"[\s、]*(?:" + _KANJI + r"+[時日]|.?曜)")
 # "demain EN SOIRÉE", "mañana TEMPRANO": a day with an hour of its own.
 _LOOSE = _re(
+    r"\s*(?:[早晚](?![点點上])|一早|一大早|大?清早|大早|午[后後间間]|黄昏|黃昏"
+    r"|(?:[早午晚]?[饭飯餐]|睡|[上下]班|放[学學]|[上下][课課])[以之]?[前后後]|[以之][后後])"
+    r"|\s*[0-9]{1,2}(?:\s*[ap]\.?m|\s?h|[.:][0-9]{2}|,\s*[0-9]{1,2}\s*[点點])|\s*[0-9]{4}(?![0-9年])|(?<=[午上晚晨])\s*[0-9]|"
     r"\s+[0-9]|[\s,]*(?:" + _any(_COUNTS) + r"(?!\w)|a\s+l'aube|al\s+(?:amanecer|anochecer)"
     r"|(?:a|de)\s+la\s+premiere|(?:a\s+eso|hacia|desde|tipo|sobre|cerca)(?!\w)"
     r"|(?:το\s+)?(?:ξημερωμα|χαραμα|βραδακι|μεσημερακι|απογευματακι)(?:τα)?(?!\w)"
@@ -328,6 +396,7 @@ _GOVERNS = _re(
     r"|antes(?:\s+de)?|despues(?:\s+de)?|desde|hasta|para|sin|no|o|y|πριν|μετα|μεχρι|απο|για|και|η|του|τησ"
     r"|before|after|until|by|for|from|of|and|or|not"
     r"|chaque|les|los|las|cada|tou(?:s|tes)|tod[oa]s|καθε|every|each|の|まで|前|毎週)\s*,?$|[0-9]\s*[/-]\s*$"
+    r"|(?:每|[到至从從和或零]|[農农阴陰旧舊][历曆]|[0-9一二两兩三四五六七八九十]\s*[、,~])\s*$"
 )
 
 
@@ -384,8 +453,46 @@ def _hour(hour, part):
     raise Unsure
 
 
+def _unlike_chinese(plain):
+    """In a Japanese text, "10点" is a score and "3号車" a coach."""
+    if _KANA.search(plain) and not _ZH_JA.search(plain):
+        return plain.replace("点", "_").replace("号", "_")
+    return plain
+
+
 def _is_vague(digits):
     return digits[0] != "0" and 1 <= int(digits) <= 11
+
+
+def _zh_number(text):
+    """12 for "12", "十二"; a LookupError for what is no number."""
+    if text.isascii():
+        return int(text)
+    tens, ten, ones = text.partition("十")
+    if ten:
+        return 10 * (_ZH_DIGITS[tens] if tens else 1) + (_ZH_DIGITS[ones] if ones else 0)
+    return _ZH_DIGITS[text[1:] if len(text) == 2 and text[0] in "零〇" else text]
+
+
+def _read_zh_clock(text, pos, part):
+    match = _ZH_CLOCK.match(text, pos)
+    if not match or (match["m3"] and not match["part"]):
+        return None  # "18:30": read with the Japanese ones
+    if match["m3"] is None and _ZH_MORE.match(text, match.end()):
+        raise Unsure  # "6点10个人": ten past six, or ten people?
+    if match["part"] == "凌晨" and part not in (None, "dawn"):
+        raise Unsure  # "明晚凌晨1点": the night before that day, or after?
+    if match["half"]:
+        minute = 30
+    elif match["quarter"]:
+        minute = 15 if match["quarter"] in "一1" else 45
+    else:
+        minute = _zh_number(match["m1"] or match["m0"] or match["m2"] or match["m3"] or "0")
+    said = _ZH_PARTS.get(match["part"], part)
+    hour = _zh_number(match["h"])
+    # 12 too: "12点睡觉" said in the evening is midnight.
+    vague = said is None and match["h"][0] != "0" and 1 <= hour <= 12
+    return _clock(_hour(hour, said), minute, match.end(), True, True, False, vague)
 
 
 def _read_clock(text, pos, part=None, after_day=False):
@@ -393,6 +500,9 @@ def _read_clock(text, pos, part=None, after_day=False):
         match = pattern.match(text, pos)
         if match:
             return _Clock(hour, 0, match.end(), True, True, False)
+    clock = _read_zh_clock(text, pos, part)
+    if clock:
+        return clock
     match = _JA_CLOCK.match(text, pos)
     if match and (
         "時" in match[0] or match["part"]
@@ -462,11 +572,38 @@ def _read_ja_day(text, pos, today):
     return _Day(today + datetime.timedelta(days=ahead), match.end(), part, False, False)
 
 
+def _read_zh_day(text, pos, today):
+    match = _ZH_DAY.match(text, pos)
+    if not match:
+        return None
+    part = _ZH_PARTS.get(match["part"] or match["brief_part"])
+    if match["brief_part"] and part != _ZH_PARTS[match["brief_part"]]:
+        raise Unsure  # "明晚凌晨1点"
+    if match["mo"]:
+        date = _date(int(match["y"] or today.year), _zh_number(match["mo"]), _zh_number(match["d"]))
+        return _Day(date, match.end(), part, not match["y"], False)
+    if match["weekday"]:
+        ahead = "一二三四五六日".index(match["weekday"].replace("天", "日")) - today.weekday()
+        if match["which"] in ("下", "下下"):
+            ahead += 7 * len(match["which"])
+        elif match["which"] is None:
+            if not ahead:
+                raise Unsure  # "周五", said on a Friday: today, or in 7 days?
+            ahead %= 7
+        elif ahead < 0:
+            raise Unsure  # "this Monday", said on a Friday
+    else:
+        near = match["near"] or match["brief"]
+        ahead = 3 if near[0] == "大" else {"今": 0, "明": 1}.get(near[0], 2)
+    return _Day(today + datetime.timedelta(days=ahead), match.end(), part, False, False)
+
+
 def _read_day(text, pos, now):
     today = now.date()
-    day = _read_ja_day(text, pos, today)
-    if day:
-        return day
+    # "1月5日" is both; the longer one also read the part of the day.
+    days = [day for day in (_read_ja_day(text, pos, today), _read_zh_day(text, pos, today)) if day]
+    if days:
+        return max(days, key=lambda day: day.end)
     match = _THIS.match(text, pos)
     if match:
         part = "night" if match["now"] else _value(_PARTS, match["part"])
@@ -539,6 +676,19 @@ _FRENCH_UNITS = {"heure", "heures", "minutes", "jour", "jours", "semaine", "sema
 _ENGLISH_UNITS = {"h", "min", "mins", "minute", "minutes"}
 
 
+def _read_zh_delay(text, pos):
+    match = _ZH_DELAY.match(text, pos)
+    if not match or not (match["in"] or match["out"]):
+        return None
+    units = ("years", "months", "weeks", "days", "hours", "minutes")
+    if not match["out"] and any(match[u] in ("两", "兩") for u in units[:4]):
+        raise Unsure  # "过两天": in a few days
+    values = {unit: _zh_number(match[unit]) for unit in units if match[unit]}
+    if match["half_hour"] or match["half"] or match["half_after"]:
+        values["minutes"] = values.get("minutes", 0) + 30
+    return (values, match.end()) if values else None
+
+
 def _read_delay(text, pos, strict):
     """``({unit: count}, end)`` for "dans 3 jours", or None.
 
@@ -551,6 +701,9 @@ def _read_delay(text, pos, strict):
         if match["half"]:
             values["minutes"] = values.get("minutes", 0) + 30
         return values, match.end()
+    delay = _read_zh_delay(text, pos)
+    if delay:
+        return delay
     start = _DURATION_IN.match(text, pos)
     if strict and not start:
         return None
@@ -776,11 +929,11 @@ _A_THING = re.compile(r"[aA] (?!(?:1[3-9]|2[0-4])\s?h|[0-9]{1,2}\s?h[0-9]{2})[0-
 
 def read_start(text, now):
     """The time a message starts with, or None. ``text`` must be NFC."""
-    plain = _plain(text)
+    plain = _unlike_chinese(_plain(text))
     found = _read_at(plain, 0, now)
     if found is None:
         return None
-    japanese = plain[found.end - 1] in "にらろ頃の"
+    japanese = plain[found.end - 1] in "にらろ頃の的"
     if (_CONTINUES_JA if japanese else _CONTINUES).match(plain, found.end):
         raise Unsure
     if found.kind != FULL and _ANY_DAY.search(plain, found.end):
@@ -791,6 +944,7 @@ def read_start(text, now):
         raise Unsure
     if found.kind == CLOCK and (
         _SOME_DAY.search(plain, found.end) or _A_THING.match(text)
+        or (_ZH_ONLY.search(plain) and _ZH_DATE.search(plain, found.end))
     ):
         raise Unsure
     return found
@@ -802,19 +956,25 @@ def read_end(text, now):
     The first position that reads up to the end wins, so "demain à 18h" is
     found before its own "à 18h".
     """
-    plain = _plain(text.rstrip(" .!?"))
-    for word in re.finditer(r"(?<!\S)\S", plain[-_TAIL:]):
+    text = text.rstrip(" .!?。！？")
+    plain = _unlike_chinese(_plain(text))
+    for word in re.finditer(r"(?:(?<!\S)|(?<=[，。；]))\S", text[-_TAIL:]):
         pos = max(0, len(plain) - _TAIL) + word.start()
         found = _read_at(plain, pos, now, strict=True)
         if found and found.end == len(plain):
             before = plain[:pos]
-            if found.kind == CLOCK and (_SOME_DAY.search(plain) or _A_THING.match(text, pos)):
+            if found.kind == CLOCK and (
+                _SOME_DAY.search(plain) or _A_THING.match(text, pos)
+                or (_ZH_ONLY.search(plain) and _ZH_DATE.search(before))
+            ):
                 raise Unsure
             if _ANY_DAY.search(before) or _GOVERNS.search(before) or (
                 found.kind != FULL and _ANY_CLOCK.search(before)
             ):
                 raise Unsure
             return found
+    if _ZH_ANY_DAY.search(plain):
+        raise Unsure  # "吃药 每天 18:00": the hour alone would be read as English
     return None
 
 
@@ -867,6 +1027,11 @@ def is_english(text, begin, end, english_member=True):
     plain = _plain(text)
     if _BARE_HOUR.match(plain, end):
         return False  # "5 nov. 9h dentiste"
+    rest = plain[:begin] + " " + plain[end:]
+    if _ZH_REST.search(rest) or (
+        _HAN.search(plain) and (_TWO_DATES.search(plain) or _CUT.match(plain, end))
+    ):
+        return False  # "18:00 开会 明天", "tomorrow 下午3点 开会"
     if not english_member and (
         _FALSE_FRIEND.match(plain, begin) or _DATED_HOUR.search(plain, begin, end)
     ):
@@ -883,7 +1048,7 @@ def read_all(text, now):
     text = unicodedata.normalize("NFC", text).strip()
     plain = _plain(text)
     found = read_start(text, now)
-    if found and not plain[found.end:].strip(" .!?"):
+    if found and not plain[found.end:].strip(" .!?。"):
         return found
     if found or _HINT.search(plain) or _A_HOUR.search(text) or any(c.isalpha() and ord(c) > 0x24F for c in plain):
         raise Unsure
