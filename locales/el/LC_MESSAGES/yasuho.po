@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 10:18+0000\n"
+"POT-Creation-Date: 2026-12-29 10:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -222,7 +222,7 @@ msgstr "Δεν ήταν δυνατός ο εντοπισμός του λογαρ
 
 #: cogs/anilist/airing.py:641
 msgid "-# Heads up: I could not see any titles on your Watching list. Make sure your AniList anime list is set to public."
-msgstr "-# Προσοχή: δεν είδα κανέναν τίτλο στη λίστα Παρακολούθηση σου. Βεβαιώσου ότι η λίστα anime σου στο AniList είναι δημόσια."
+msgstr "-# Προσοχή: δεν είδα κανέναν τίτλο στη λίστα Παρακολούθησή σου. Βεβαιώσου ότι η λίστα anime σου στο AniList είναι δημόσια."
 
 #: cogs/anilist/airing.py:647
 msgid ""
@@ -371,7 +371,7 @@ msgstr "Θες να ακολουθείς και χρήστες του AniList; �
 
 #: cogs/anilist/alerts_wizard.py:475 cogs/config/config_transfer.py:944
 msgid "You need the Manage Server permission to do that."
-msgstr "Χρειάζεστε την άδεια Διαχείριση διακομιστή για να το κάνετε αυτό."
+msgstr "Χρειάζεσαι την άδεια Διαχείριση διακομιστή για να το κάνεις αυτό."
 
 #: cogs/anilist/alerts_wizard.py:479 tools/channel_access.py:49
 msgid "I can't see that channel any more - pick another one."
@@ -2056,7 +2056,7 @@ msgstr "Τίτλοι που παρακολουθούνται σε αυτό το 
 
 #: cogs/anilist/schedule.py:448
 msgid "Your Watching list"
-msgstr "Η λίστα Παρακολούθηση σου"
+msgstr "Η λίστα Παρακολούθησή σου"
 
 #: cogs/anilist/schedule.py:455
 msgid "What airs next"
@@ -2583,7 +2583,7 @@ msgstr "Η μετάφραση στην οποία συνδέονται τα DM �
 
 #: cogs/community/usersettings.py:189
 msgid "Pick a chapter language..."
-msgstr "Επιλέξτε γλώσσα κεφαλαίου..."
+msgstr "Επίλεξε γλώσσα κεφαλαίου..."
 
 #: cogs/community/usersettings.py:236 cogs/community/usersettings.py:239
 msgid "Delete my profile"
@@ -2607,11 +2607,11 @@ msgstr "Τα κοινοποιημένα γενέθλιά σου διαγράφη
 
 #: cogs/community/usersettings.py:293
 msgid "Your temporary-role records are gone."
-msgstr "Τα αρχεία των προσωρινών ρόλων σας έχουν διαγραφεί."
+msgstr "Τα αρχεία των προσωρινών ρόλων σου έχουν διαγραφεί."
 
 #: cogs/community/usersettings.py:295
 msgid "Your remembered voice room settings are gone."
-msgstr "Οι αποθηκευμένες ρυθμίσεις των δωματίων φωνής σας διαγράφηκαν."
+msgstr "Οι αποθηκευμένες ρυθμίσεις των δωματίων φωνής σου διαγράφηκαν."
 
 #: cogs/community/usersettings.py:297
 msgid "Your ticket ratings and comments are gone."
@@ -2763,7 +2763,7 @@ msgstr "Ξεχνά επίσης τους προσωρινούς ρόλους σ�
 
 #: cogs/community/usersettings.py:805
 msgid "It also forgets your remembered voice room settings, in every server."
-msgstr "Ξεχνάω επίσης τις αποθηκευμένες ρυθμίσεις των δωματίων φωνής σας, σε όλους τους διακομιστές."
+msgstr "Ξεχνά επίσης τις αποθηκευμένες ρυθμίσεις των δωματίων φωνής σου, σε όλους τους διακομιστές."
 
 #: cogs/community/usersettings.py:807
 msgid "It also erases the ratings and comments you left on support tickets, in every server."
@@ -3316,7 +3316,7 @@ msgstr "Κάρτα rank - {guild}"
 
 #: cogs/community/leveling/level_config_ui.py:504
 msgid "Customise the background and accent colour used on this server's /rank cards."
-msgstr "Προσαρμόστε το φόντο και το χρώμα έμφασης που χρησιμοποιούνται στις κάρτες /rank αυτού του διακομιστή."
+msgstr "Προσάρμοσε το φόντο και το χρώμα έμφασης που χρησιμοποιούνται στις κάρτες /rank αυτού του διακομιστή."
 
 #: cogs/community/leveling/level_config_ui.py:513
 #, python-brace-format
@@ -3690,7 +3690,7 @@ msgstr "Η εκδήλωση XP σταμάτησε."
 #: cogs/community/leveling/level_config_ui.py:1895
 #: cogs/community/leveling/rank_card_user.py:569
 msgid "I couldn't download that attachment - try again."
-msgstr "Δεν μπόρεσα να κατεβάσω αυτό το συνημμένο - δοκιμάστε ξανά."
+msgstr "Δεν μπόρεσα να κατεβάσω αυτό το συνημμένο - δοκίμασε ξανά."
 
 #: cogs/community/leveling/level_config_ui.py:1908
 #: cogs/community/leveling/rank_card_user.py:584
@@ -3699,7 +3699,7 @@ msgstr "Το φόντο της κάρτας rank ενημερώθηκε"
 
 #: cogs/community/leveling/level_config_ui.py:1910
 msgid "This server's /rank cards now use the uploaded image as their background."
-msgstr "Οι κάρτες /rank αυτού του διακομιστή χρησιμοποιούν πλέον την εικόνα που ανεβάσατε ως φόντο."
+msgstr "Οι κάρτες /rank αυτού του διακομιστή χρησιμοποιούν πλέον την εικόνα που ανέβασες ως φόντο."
 
 #: cogs/community/leveling/level_config_ui.py:1939
 msgid "Members can use their own /rankcard background and accent on this server."
@@ -3922,7 +3922,7 @@ msgstr "Αυτή η εικόνα είναι πολύ μεγάλη - το όρι�
 
 #: cogs/community/leveling/rank_card_user.py:207
 msgid "That image has too many pixels to process safely - try a smaller picture."
-msgstr "Αυτή η εικόνα έχει πάρα πολλά pixel για ασφαλή επεξεργασία - δοκιμάστε μια μικρότερη εικόνα."
+msgstr "Αυτή η εικόνα έχει πάρα πολλά pixel για ασφαλή επεξεργασία - δοκίμασε μια μικρότερη εικόνα."
 
 #: cogs/community/leveling/rank_card_user.py:211
 msgid "Only PNG, JPEG, and WebP images are supported."
@@ -3930,15 +3930,15 @@ msgstr "Υποστηρίζονται μόνο εικόνες PNG, JPEG και We
 
 #: cogs/community/leveling/rank_card_user.py:214
 msgid "That image is too complex to fit under the storage limit - try a simpler or smaller picture."
-msgstr "Αυτή η εικόνα είναι πολύ σύνθετη για να χωρέσει στο όριο αποθήκευσης - δοκιμάστε μια πιο απλή ή μικρότερη εικόνα."
+msgstr "Αυτή η εικόνα είναι πολύ σύνθετη για να χωρέσει στο όριο αποθήκευσης - δοκίμασε μια πιο απλή ή μικρότερη εικόνα."
 
 #: cogs/community/leveling/rank_card_user.py:219
 msgid "I couldn't read that as an image - make sure it's a valid PNG, JPEG, or WebP file."
-msgstr "Δεν μπόρεσα να το διαβάσω ως εικόνα - βεβαιωθείτε ότι είναι έγκυρο αρχείο PNG, JPEG ή WebP."
+msgstr "Δεν μπόρεσα να το διαβάσω ως εικόνα - βεβαιώσου ότι είναι έγκυρο αρχείο PNG, JPEG ή WebP."
 
 #: cogs/community/leveling/rank_card_user.py:224
 msgid "That's not a valid hex colour - try something like #5865F2 or #58F."
-msgstr "Αυτό δεν είναι έγκυρο χρώμα hex - δοκιμάστε κάτι σαν #5865F2 ή #58F."
+msgstr "Αυτό δεν είναι έγκυρο χρώμα hex - δοκίμασε κάτι σαν #5865F2 ή #58F."
 
 #: cogs/community/leveling/rank_card_user.py:228
 msgid "That image couldn't be used for the rank card."
@@ -4019,7 +4019,7 @@ msgstr "{user} κατέκτησε την κορυφή της σεζόν και �
 
 #: cogs/community/leveling/seasons.py:778
 msgid "No leveling season has closed here yet - check back next month."
-msgstr "Καμία σεζόν επιπέδων δεν έχει κλείσει ακόμη εδώ - επιστρέψτε τον επόμενο μήνα."
+msgstr "Καμία σεζόν επιπέδων δεν έχει κλείσει ακόμη εδώ - έλα ξανά τον επόμενο μήνα."
 
 #: cogs/community/leveling/seasons_views.py:117
 #, python-brace-format
@@ -4055,11 +4055,11 @@ msgstr "Ενεργό - δημοσιεύεται στο <#{channel_id}> όταν 
 
 #: cogs/community/leveling/seasons_views.py:285
 msgid "On, but no fixed announce channel is configured, so nothing will actually be posted. Set one with `/levelconfig announce mode`."
-msgstr "Ενεργό, αλλά δεν έχει ρυθμιστεί σταθερό κανάλι ανακοινώσεων, οπότε τελικά δεν θα δημοσιευτεί τίποτα. Ορίστε ένα με `/levelconfig announce mode`."
+msgstr "Ενεργό, αλλά δεν έχει ρυθμιστεί σταθερό κανάλι ανακοινώσεων, οπότε τελικά δεν θα δημοσιευτεί τίποτα. Όρισε ένα με `/levelconfig announce mode`."
 
 #: cogs/community/leveling/seasons_views.py:297
 msgid "Pick the season champion role..."
-msgstr "Επιλέξτε τον ρόλο πρωταθλητή σεζόν..."
+msgstr "Επίλεξε τον ρόλο πρωταθλητή σεζόν..."
 
 #: cogs/community/leveling/seasons_views.py:310
 msgid "Clear role"
@@ -4072,7 +4072,7 @@ msgstr "Σεζόν - {guild}"
 
 #: cogs/community/leveling/seasons_views.py:381
 msgid "Configure the role handed to each season's champion and whether the podium is announced when a season closes."
-msgstr "Ρυθμίστε τον ρόλο που αποδίδεται στον πρωταθλητή κάθε σεζόν και αν το βάθρο ανακοινώνεται όταν κλείνει μια σεζόν."
+msgstr "Ρύθμισε τον ρόλο που δίνεται στον πρωταθλητή κάθε σεζόν και αν το βάθρο ανακοινώνεται όταν κλείνει μια σεζόν."
 
 #: cogs/community/leveling/seasons_views.py:391
 msgid "Season champion role"
@@ -4091,7 +4091,7 @@ msgstr "Κάτι πήγε στραβά κατά την ενημέρωση του
 
 #: cogs/community/leveling/seasons_views.py:487
 msgid "Set a fixed announce channel first with `/levelconfig announce mode` before turning the season announce on."
-msgstr "Ορίστε πρώτα ένα σταθερό κανάλι ανακοινώσεων με `/levelconfig announce mode` πριν ενεργοποιήσετε την ανακοίνωση σεζόν."
+msgstr "Όρισε πρώτα ένα σταθερό κανάλι ανακοινώσεων με `/levelconfig announce mode` πριν ενεργοποιήσεις την ανακοίνωση σεζόν."
 
 #: cogs/community/profile/cog.py:252 cogs/community/profile/cog.py:255
 msgid "Clear my profile"
@@ -5637,7 +5637,7 @@ msgstr "**{section}**: παραλείφθηκε, χρειάζομαι {permissio
 #: cogs/config/config_transfer.py:799
 #, python-brace-format
 msgid "**{section}**: skipped, you need {permissions} in {channel}"
-msgstr "**{section}**: παραλείφθηκε, χρειάζεστε {permissions} στο {channel}"
+msgstr "**{section}**: παραλείφθηκε, χρειάζεσαι {permissions} στο {channel}"
 
 #: cogs/config/config_transfer.py:804
 #, python-brace-format
@@ -5652,7 +5652,7 @@ msgstr "**{section}**: εφαρμόστηκε"
 #: cogs/config/config_transfer.py:874
 #, python-brace-format
 msgid "**{section}**: failed, try again later"
-msgstr "**{section}**: απέτυχε, δοκιμάστε ξανά αργότερα"
+msgstr "**{section}**: απέτυχε, δοκίμασε ξανά αργότερα"
 
 #: cogs/config/config_transfer.py:883
 #, python-brace-format
@@ -5693,19 +5693,19 @@ msgstr "Προεπισκόπηση εισαγωγής"
 
 #: cogs/config/config_transfer.py:999
 msgid "Nothing is saved until you press Apply."
-msgstr "Τίποτα δεν αποθηκεύεται μέχρι να πατήσετε Εφαρμογή."
+msgstr "Τίποτα δεν αποθηκεύεται μέχρι να πατήσεις Εφαρμογή."
 
 #: cogs/config/config_transfer.py:1011
 msgid "Please use the slash command for this, so the answer stays private."
-msgstr "Χρησιμοποιήστε την εντολή slash για αυτό, ώστε η απάντηση να παραμείνει ιδιωτική."
+msgstr "Χρησιμοποίησε την εντολή slash για αυτό, ώστε η απάντηση να παραμείνει ιδιωτική."
 
 #: cogs/config/config_transfer.py:1021
 msgid "Here is this server's configuration. Load it with `/config import`."
-msgstr "Αυτές είναι οι ρυθμίσεις αυτού του διακομιστή. Φορτώστε τις με `/config import`."
+msgstr "Αυτές είναι οι ρυθμίσεις αυτού του διακομιστή. Φόρτωσέ τις με `/config import`."
 
 #: cogs/config/config_transfer.py:1034 cogs/config/config_transfer.py:1139
 msgid "Please wait a moment before importing a configuration again."
-msgstr "Περιμένετε λίγο πριν εισαγάγετε ξανά μια ρύθμιση."
+msgstr "Περίμενε λίγο πριν εισαγάγεις ξανά μια ρύθμιση."
 
 #: cogs/config/config_transfer.py:1108
 #, python-brace-format
@@ -5716,8 +5716,8 @@ msgstr "Το όνομα ενός προτύπου έχει από 1 έως {n} �
 #, python-brace-format
 msgid "This server already has {n} template. Delete one first."
 msgid_plural "This server already has {n} templates. Delete one first."
-msgstr[0] "Αυτός ο διακομιστής έχει ήδη {n} πρότυπο. Διαγράψτε πρώτα ένα."
-msgstr[1] "Αυτός ο διακομιστής έχει ήδη {n} πρότυπα. Διαγράψτε πρώτα ένα."
+msgstr[0] "Αυτός ο διακομιστής έχει ήδη {n} πρότυπο. Διάγραψε πρώτα ένα."
+msgstr[1] "Αυτός ο διακομιστής έχει ήδη {n} πρότυπα. Διάγραψε πρώτα ένα."
 
 #: cogs/config/config_transfer.py:1125
 #, python-brace-format
@@ -5736,11 +5736,11 @@ msgstr "Δεν υπάρχει πρότυπο με το όνομα **{name}**."
 
 #: cogs/config/config_transfer.py:1156
 msgid "That template can no longer be read. Delete it and save it again."
-msgstr "Αυτό το πρότυπο δεν μπορεί πλέον να διαβαστεί. Διαγράψτε το και αποθηκεύστε το ξανά."
+msgstr "Αυτό το πρότυπο δεν μπορεί πλέον να διαβαστεί. Διάγραψέ το και αποθήκευσέ το ξανά."
 
 #: cogs/config/config_transfer.py:1167
 msgid "This server has no configuration templates yet. Save one with `/config template save`."
-msgstr "Αυτός ο διακομιστής δεν έχει ακόμη πρότυπα ρυθμίσεων. Αποθηκεύστε ένα με `/config template save`."
+msgstr "Αυτός ο διακομιστής δεν έχει ακόμη πρότυπα ρυθμίσεων. Αποθήκευσε ένα με `/config template save`."
 
 #: cogs/config/config_transfer.py:1174
 msgid "Configuration templates"
@@ -5919,7 +5919,7 @@ msgstr "Το πολύ {n} κουμπιά."
 
 #: cogs/config/customcommands.py:522
 msgid "Write each button as: label | https://link"
-msgstr "Γράψτε κάθε κουμπί ως εξής: ετικέτα | https://σύνδεσμος"
+msgstr "Γράψε κάθε κουμπί ως εξής: ετικέτα | https://σύνδεσμος"
 
 #: cogs/config/customcommands.py:523
 #, python-brace-format
@@ -6590,7 +6590,7 @@ msgstr ""
 
 #: cogs/config/rooms.py:1400
 msgid "Saving is turned off for your rooms in this server."
-msgstr "Η αποθήκευση είναι απενεργοποιημένη για τα δωμάτιά σας σε αυτόν τον διακομιστή."
+msgstr "Η αποθήκευση είναι απενεργοποιημένη για τα δωμάτιά σου σε αυτόν τον διακομιστή."
 
 #: cogs/config/rooms.py:1404
 #, python-brace-format
@@ -6622,19 +6622,19 @@ msgstr "Κρυφό: {state}"
 
 #: cogs/config/rooms.py:1414
 msgid "Nothing is remembered for your rooms in this server."
-msgstr "Δεν υπάρχει αποθηκευμένη ρύθμιση για τα δωμάτιά σας σε αυτόν τον διακομιστή."
+msgstr "Δεν υπάρχει αποθηκευμένη ρύθμιση για τα δωμάτιά σου σε αυτόν τον διακομιστή."
 
 #: cogs/config/rooms.py:1426
 msgid "Forgotten. Your next room starts from the defaults."
-msgstr "Ξεχάστηκε. Το επόμενο δωμάτιό σας θα ξεκινήσει με τις προεπιλογές."
+msgstr "Ξεχάστηκε. Το επόμενο δωμάτιό σου θα ξεκινήσει με τις προεπιλογές."
 
 #: cogs/config/rooms.py:1436
 msgid "Your room settings will be remembered."
-msgstr "Οι ρυθμίσεις των δωματίων σας θα αποθηκευτούν."
+msgstr "Οι ρυθμίσεις των δωματίων σου θα αποθηκεύονται."
 
 #: cogs/config/rooms.py:1438
 msgid "Your room settings are forgotten and will not be saved."
-msgstr "Οι ρυθμίσεις των δωματίων σας ξεχνιούνται και δεν θα αποθηκευτούν."
+msgstr "Οι ρυθμίσεις των δωματίων σου ξεχάστηκαν και δεν θα αποθηκεύονται."
 
 #: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:121
 msgid "User limit..."
@@ -7217,7 +7217,7 @@ msgstr "Μόνο εσύ μπορείς να χρησιμοποιήσεις αυ�
 
 #: cogs/config/starboard.py:462 cogs/config/starboard.py:536
 msgid "Set up the main starboard first with `/starboard set`."
-msgstr "Ρυθμίστε πρώτα τον κύριο starboard με την εντολή `/starboard set`."
+msgstr "Ρύθμισε πρώτα το κύριο starboard με την εντολή `/starboard set`."
 
 #: cogs/config/starboard.py:471
 msgid "Threshold has been set to:"
@@ -7230,7 +7230,7 @@ msgstr "Το starboard απενεργοποιήθηκε για αυτόν τον
 #: cogs/config/starboard.py:529
 #, python-brace-format
 msgid "Pick a different emoji: a real emoji that is not {star}."
-msgstr "Επιλέξτε διαφορετικό emoji: ένα πραγματικό emoji που δεν είναι το {star}."
+msgstr "Επίλεξε διαφορετικό emoji: ένα πραγματικό emoji που δεν είναι το {star}."
 
 #: cogs/config/starboard.py:540
 msgid "Another board already uses that emoji."
@@ -7245,7 +7245,7 @@ msgstr[1] "Αυτός ο διακομιστής έχει ήδη το μέγισ�
 
 #: cogs/config/starboard.py:563
 msgid "Something changed meanwhile, please try again."
-msgstr "Κάτι άλλαξε στο μεταξύ, δοκιμάστε ξανά."
+msgstr "Κάτι άλλαξε στο μεταξύ, δοκίμασε ξανά."
 
 #: cogs/config/starboard.py:567
 #, python-brace-format
@@ -7612,7 +7612,7 @@ msgstr "Χρώμα κειμένου (κενό = προεπιλογή)"
 
 #: cogs/config/welcome.py:272
 msgid "Your lines were saved, but that is not a valid hex colour (like #5865F2), so the colour was kept."
-msgstr "Τα κείμενά σας αποθηκεύτηκαν, αλλά αυτή η τιμή δεν είναι έγκυρο δεκαεξαδικό χρώμα (όπως το #5865F2), οπότε διατηρήθηκε το προηγούμενο χρώμα."
+msgstr "Τα κείμενά σου αποθηκεύτηκαν, αλλά αυτή η τιμή δεν είναι έγκυρο δεκαεξαδικό χρώμα (όπως το #5865F2), οπότε διατηρήθηκε το προηγούμενο χρώμα."
 
 #: cogs/config/welcome.py:299
 msgid "Select the welcome channel..."
@@ -7784,11 +7784,11 @@ msgstr "Χρειάζομαι σύνδεσμο καναλιού YouTube, ένα @
 
 #: cogs/config/youtube.py:329
 msgid "Slow down a little, then try again in a few seconds."
-msgstr "Κάντε λίγο πιο αργά και δοκιμάστε ξανά σε μερικά δευτερόλεπτα."
+msgstr "Πήγαινε λίγο πιο αργά και δοκίμασε ξανά σε μερικά δευτερόλεπτα."
 
 #: cogs/config/youtube.py:333
 msgid "I could not reach YouTube right now. Try again in a moment."
-msgstr "Δεν μπόρεσα να συνδεθώ με το YouTube αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο."
+msgstr "Δεν μπόρεσα να συνδεθώ με το YouTube αυτή τη στιγμή. Δοκίμασε ξανά σε λίγο."
 
 #: cogs/config/youtube.py:337
 msgid "I could not find that YouTube channel."
@@ -9606,7 +9606,7 @@ msgstr "Προσωρινός ρόλος από {mod}"
 
 #: cogs/moderation/temprole.py:270
 msgid "I couldn't give that role. Check my permissions and role order."
-msgstr "Δεν μπόρεσα να δώσω αυτόν τον ρόλο. Ελέγξτε τα δικαιώματά μου και τη σειρά των ρόλων."
+msgstr "Δεν μπόρεσα να δώσω αυτόν τον ρόλο. Έλεγξε τα δικαιώματά μου και τη σειρά των ρόλων."
 
 #: cogs/moderation/temprole.py:274
 #, python-brace-format
@@ -9624,7 +9624,7 @@ msgstr "Ο προσωρινός ρόλος τερματίστηκε από {mod}
 
 #: cogs/moderation/temprole.py:312
 msgid "I forgot the grant but couldn't remove the role. Check my permissions."
-msgstr "Ξέχασα την ανάθεση, αλλά δεν μπόρεσα να αφαιρέσω τον ρόλο. Ελέγξτε τα δικαιώματά μου."
+msgstr "Ξέχασα την ανάθεση, αλλά δεν μπόρεσα να αφαιρέσω τον ρόλο. Έλεγξε τα δικαιώματά μου."
 
 #: cogs/moderation/temprole.py:316
 #, python-brace-format
@@ -13749,7 +13749,7 @@ msgstr "Περιήγηση στα πιο δημοφιλή anime στο AniList."
 
 #: locales/command_strings.py:64
 msgid "Browse this server's leveling season podiums, most recent first."
-msgstr "Περιηγηθείτε στα βάθρα εποχών βαθμίδων αυτού του διακομιστή, με τα πιο πρόσφατα πρώτα."
+msgstr "Δες τα βάθρα των σεζόν επιπέδων αυτού του διακομιστή, με τα πιο πρόσφατα πρώτα."
 
 #: locales/command_strings.py:65
 msgid "Browse tracks, albums, artists and playlists, and queue any of them."
@@ -13781,15 +13781,15 @@ msgstr "Επιλογή ρόλου για ειδοποίηση όταν βγαί�
 
 #: locales/command_strings.py:72
 msgid "Choose whether your profile shares your Discord presence."
-msgstr "Επιλέξτε αν το προφίλ σας μοιράζεται την παρουσία σας στο Discord."
+msgstr "Επίλεξε αν το προφίλ σου μοιράζεται την παρουσία σου στο Discord."
 
 #: locales/command_strings.py:73
 msgid "Choose who can see one of your linked accounts."
-msgstr "Επιλέξτε ποιος μπορεί να δει έναν από τους συνδεδεμένους λογαριασμούς σας."
+msgstr "Επίλεξε ποιος μπορεί να δει έναν από τους συνδεδεμένους λογαριασμούς σου."
 
 #: locales/command_strings.py:74
 msgid "Choose who can see one section of your profile."
-msgstr "Επιλέξτε ποιος μπορεί να δει μία ενότητα του προφίλ σας."
+msgstr "Επίλεξε ποιος μπορεί να δει μία ενότητα του προφίλ σου."
 
 #: locales/command_strings.py:75
 msgid "Clear the role and the custom text."
@@ -13801,7 +13801,7 @@ msgstr "Άδειασε την επερχόμενη ουρά ενώ το τρέχ
 
 #: locales/command_strings.py:77
 msgid "Clear your entire profile, including who could see what."
-msgstr "Διαγράψτε ολόκληρο το προφίλ σας, συμπεριλαμβανομένου του ποιος μπορούσε να δει τι."
+msgstr "Διάγραψε ολόκληρο το προφίλ σου, μαζί με τις επιλογές για το ποιος μπορούσε να δει τι."
 
 #: locales/command_strings.py:79
 msgid "Configure 24/7 music (Yasuho+): enable, disable, status."
@@ -13813,7 +13813,7 @@ msgstr "Ρύθμιση της ημερήσιας σύνοψης του διακ�
 
 #: locales/command_strings.py:81
 msgid "Configure the season champion role and the season-rollover announce."
-msgstr "Ρυθμίστε τον ρόλο πρωταθλητή εποχής και την ανακοίνωση εναλλαγής εποχής."
+msgstr "Ρύθμισε τον ρόλο πρωταθλητή σεζόν και την ανακοίνωση αλλαγής σεζόν."
 
 #: locales/command_strings.py:82
 msgid "Configure the weekly server digest (post last week's stats)."
@@ -13850,7 +13850,7 @@ msgstr "Προσαρμοσμένο κείμενο: {channel} {title} {url}."
 
 #: locales/command_strings.py:91
 msgid "Customise this server's rank-card background and accent colour."
-msgstr "Προσαρμόστε το φόντο και το χρώμα έμφασης της κάρτας βαθμίδας αυτού του διακομιστή."
+msgstr "Προσάρμοσε το φόντο και το χρώμα έμφασης της κάρτας βαθμίδας αυτού του διακομιστή."
 
 #: locales/command_strings.py:92
 msgid "Customise your own /rank card: your background and accent colour."
@@ -13914,11 +13914,11 @@ msgstr "Εξαγωγή των ημερήσιων στατιστικών αυτο
 
 #: locales/command_strings.py:110
 msgid "Export your Yasuho personal data without OAuth secrets."
-msgstr "Εξαγάγετε τα προσωπικά σας δεδομένα Yasuho χωρίς μυστικά OAuth."
+msgstr "Κατέβασε τα προσωπικά σου δεδομένα από τη Yasuho, χωρίς τα μυστικά OAuth."
 
 #: locales/command_strings.py:111
 msgid "Export your personal data, or delete your profile or avatar history."
-msgstr "Εξαγάγετε τα προσωπικά σας δεδομένα ή διαγράψτε το προφίλ σας ή το ιστορικό avatar."
+msgstr "Κατέβασε τα προσωπικά σου δεδομένα ή διάγραψε το προφίλ ή το ιστορικό avatar σου."
 
 #: locales/command_strings.py:114
 msgid "Fill in your profile: bio, pronouns, colour or a gaming ID."
@@ -14078,7 +14078,7 @@ msgstr "Άφησέ το κενό για να καθαρίσεις και τα δ
 
 #: locales/command_strings.py:157
 msgid "Link one of your external accounts to your profile."
-msgstr "Συνδέστε έναν από τους εξωτερικούς λογαριασμούς σας με το προφίλ σας."
+msgstr "Σύνδεσε έναν από τους εξωτερικούς λογαριασμούς σου με το προφίλ σου."
 
 #: locales/command_strings.py:158
 msgid "List every blacklisted user."
@@ -14094,7 +14094,7 @@ msgstr "Παρέθεσε τα ρυθμισμένα hub αυτόματων δωμ
 
 #: locales/command_strings.py:161
 msgid "List the external accounts linked to your profile."
-msgstr "Παραθέστε τους εξωτερικούς λογαριασμούς που είναι συνδεδεμένοι με το προφίλ σας."
+msgstr "Δες τη λίστα των εξωτερικών λογαριασμών που είναι συνδεδεμένοι με το προφίλ σου."
 
 #: locales/command_strings.py:162
 msgid "List the reaction roles of this server."
@@ -14222,7 +14222,7 @@ msgstr "Διαχειρίσου πού και πώς ανακοινώνονται
 
 #: locales/command_strings.py:193
 msgid "Manage your profile: view, set, edit, or clear."
-msgstr "Διαχειριστείτε το προφίλ σας: προβολή, ορισμός, επεξεργασία ή διαγραφή."
+msgstr "Διαχειρίσου το προφίλ σου: προβολή, ορισμός, επεξεργασία ή διαγραφή."
 
 #: locales/command_strings.py:195
 msgid "Map an emoji on a message to a role."
@@ -14270,7 +14270,7 @@ msgstr "Μόνο αυτή την εβδομάδα ή αυτόν τον μήνα 
 
 #: locales/command_strings.py:213
 msgid "Open a graphical panel to manage your profile's visibility."
-msgstr "Ανοίξτε ένα γραφικό πάνελ για να διαχειριστείτε την ορατότητα του προφίλ σας."
+msgstr "Άνοιξε ένα γραφικό πάνελ για να διαχειριστείς την ορατότητα του προφίλ σου."
 
 #: locales/command_strings.py:214
 msgid "Open the AutoMod control panel, or manage a single filter."
@@ -14306,7 +14306,7 @@ msgstr "Άνοιξε τον διαδραστικό δημιουργό button-rol
 
 #: locales/command_strings.py:222
 msgid "Open the interactive rank-card panel for this server."
-msgstr "Ανοίξτε το διαδραστικό πάνελ κάρτας βαθμίδας για αυτόν τον διακομιστή."
+msgstr "Άνοιξε το διαδραστικό πάνελ κάρτας βαθμίδας για αυτόν τον διακομιστή."
 
 #: locales/command_strings.py:223
 msgid "Open the interactive server settings panel."
@@ -14366,11 +14366,11 @@ msgstr "Παύση των μηνυμάτων καλωσορίσματος ότα
 
 #: locales/command_strings.py:238
 msgid "Permanently delete your profile, gaming IDs and visibility choices."
-msgstr "Διαγράψτε οριστικά το προφίλ σας, τα gaming ID και τις επιλογές ορατότητας."
+msgstr "Διάγραψε οριστικά το προφίλ σου, τα gaming ID και τις επιλογές ορατότητας."
 
 #: locales/command_strings.py:239
 msgid "Permanently delete your saved avatars and disable future tracking."
-msgstr "Διαγράψτε οριστικά τα αποθηκευμένα avatar σας και απενεργοποιήστε τη μελλοντική παρακολούθηση."
+msgstr "Διάγραψε οριστικά τα αποθηκευμένα avatar σου και απενεργοποίησε τη μελλοντική παρακολούθηση."
 
 #: locales/command_strings.py:240
 msgid "Pick a level reward to remove from a list of every rule set up."
@@ -14550,7 +14550,7 @@ msgstr "Δευτερεύοντα χειριστήρια μουσικής: ανα
 
 #: locales/command_strings.py:288
 msgid "See and manage the external accounts linked to your profile."
-msgstr "Δείτε και διαχειριστείτε τους εξωτερικούς λογαριασμούς που είναι συνδεδεμένοι με το προφίλ σας."
+msgstr "Δες και διαχειρίσου τους εξωτερικούς λογαριασμούς που είναι συνδεδεμένοι με το προφίλ σου."
 
 #: locales/command_strings.py:289
 msgid "See the birthdays coming up in this server."
@@ -14618,7 +14618,7 @@ msgstr "Ορίζει το κανάλι και το μήνυμα καλωσορί
 
 #: locales/command_strings.py:306
 msgid "Set this server's rank-card background from an attached image."
-msgstr "Ορίστε το φόντο της κάρτας βαθμίδας αυτού του διακομιστή από μια επισυναπτόμενη εικόνα."
+msgstr "Όρισε το φόντο της κάρτας βαθμίδας αυτού του διακομιστή από μια συνημμένη εικόνα."
 
 #: locales/command_strings.py:307
 msgid "Set up anime episode alerts in a few clicks."
@@ -14774,7 +14774,7 @@ msgstr "Δείξε τη ρύθμιση 24/7 αυτού του διακομιστ
 
 #: locales/command_strings.py:345
 msgid "Show this server's activity and growth statistics."
-msgstr "Εμφανίστε τα στατιστικά δραστηριότητας και ανάπτυξης αυτού του διακομιστή."
+msgstr "Εμφάνισε τα στατιστικά δραστηριότητας και ανάπτυξης αυτού του διακομιστή."
 
 #: locales/command_strings.py:346
 msgid "Show this server's leveling settings."
@@ -15215,7 +15215,7 @@ msgstr "Η σεζόν που θέλεις (η τρέχουσα αν μείνει
 
 #: locales/command_strings.py:460
 msgid "The server playlist to loop 24/7. Leave empty to turn it off."
-msgstr "Η playlist διακομιστή για επανάληψη 24/7. Αφήστε κενό για απενεργοποίηση."
+msgstr "Η playlist διακομιστή για επανάληψη 24/7. Άφησέ το κενό για απενεργοποίηση."
 
 #: locales/command_strings.py:461
 msgid "The studio name to look up."
@@ -15403,7 +15403,7 @@ msgstr "Κάνε unban σε έναν χρήστη από τον διακομισ
 
 #: locales/command_strings.py:507
 msgid "Unlink one of your external accounts and hide its section."
-msgstr "Αποσυνδέστε έναν από τους εξωτερικούς λογαριασμούς σας και αποκρύψτε την ενότητά του."
+msgstr "Αποσύνδεσε έναν από τους εξωτερικούς λογαριασμούς σου και απόκρυψε την ενότητά του."
 
 #: locales/command_strings.py:508
 msgid "Unlink your AniList account."
@@ -15431,7 +15431,7 @@ msgstr "Χρησιμοποίησε μια δική σου εικόνα ως φό
 
 #: locales/command_strings.py:514
 msgid "View a member's profile."
-msgstr "Δείτε το προφίλ ενός μέλους."
+msgstr "Δες το προφίλ ενός μέλους."
 
 #: locales/command_strings.py:515
 msgid "Volume level between 0 and 200 (100 is default)."
@@ -15515,7 +15515,7 @@ msgstr "Ποιο μέρος της λίστας σου να ανοίξει (όσ
 
 #: locales/command_strings.py:535
 msgid "Which part of your profile to publish."
-msgstr "Ποιο μέρος του προφίλ σας να δημοσιευτεί."
+msgstr "Ποιο μέρος του προφίλ σου να δημοσιευτεί."
 
 #: locales/command_strings.py:536
 msgid "Which server playlist to delete."
@@ -15632,7 +15632,7 @@ msgstr "Το μήνυμά σου. Μπορείς να βάλεις {user}, {leve
 
 #: locales/command_strings.py:565
 msgid "Your username or id on that service."
-msgstr "Το όνομα χρήστη ή το id σας σε αυτή την υπηρεσία."
+msgstr "Το όνομα χρήστη ή το id σου σε αυτή την υπηρεσία."
 
 #: locales/command_strings.py:566
 msgid "accent"
@@ -15684,7 +15684,7 @@ msgstr "on: το προφίλ σου δείχνει τα παιχνίδια πο
 
 #: locales/command_strings.py:580
 msgid "on to let your profile show what you are listening to, off to stop."
-msgstr "on για να επιτρέψετε στο προφίλ σας να εμφανίζει τι ακούτε, off για να σταματήσετε."
+msgstr "on για να εμφανίζει το προφίλ σου τι ακούς, off για να σταματήσει."
 
 #: locales/command_strings.py:581
 msgid "osu"
@@ -15855,7 +15855,7 @@ msgstr "Ανταμοιβές ρόλων ανά επίπεδο"
 
 #: tools/botstats_features.py:76
 msgid "XP seasons"
-msgstr "Εποχές XP"
+msgstr "Σεζόν XP"
 
 #: tools/botstats_features.py:81
 msgid "Welcome messages"
@@ -16729,7 +16729,7 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του οδηγού."
 
 #: tools/forumsolved.py:107
 msgid "Use this inside a forum post."
-msgstr "Χρησιμοποιήστε αυτό μέσα σε μια ανάρτηση φόρουμ."
+msgstr "Χρησιμοποίησέ το μέσα σε μια ανάρτηση φόρουμ."
 
 #: tools/forumsolved.py:111
 msgid "Only the post's author or someone who can manage threads can do that."
