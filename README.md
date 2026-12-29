@@ -15,7 +15,8 @@ needed) | [Website](https://yasuho.xyz) | [Dashboard (beta)](https://dashboard.y
 3. Everything else (moderation, levels, tickets, welcome messages...) is there when
    you need it: `y!help` lists it, `/config panel` shows the server settings.
 
-Free and open source, in English, French, Japanese, Greek and Spanish. Built on
+Free and open source, in English, French, Japanese, Greek, Spanish and
+Chinese (Simplified and Traditional). Built on
 discord.py 2.7 with menus, buttons and forms.
 
 ## Features
@@ -58,7 +59,8 @@ set with `/language timezone`, or guessed from the language. Translations use GN
 catalog compiled per locale), with English as the source and automatic fallback for
 anything not yet translated.
 
-Shipped languages: **English, French, Japanese, Greek, Spanish**. Adding another is
+Shipped languages: **English, French, Japanese, Greek, Spanish, Chinese
+(Simplified and Traditional)**. Adding another is
 zero-code - translate a catalog and compile it (see the i18n notes in
 `tools/i18n.py` and `locales/build.py`). Slash command descriptions are localized
 too via an `app_commands.Translator` (`tools/translator.py`).

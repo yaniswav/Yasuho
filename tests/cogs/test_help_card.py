@@ -21,7 +21,7 @@ _LOCALES = pathlib.Path(__file__).resolve().parents[2] / "locales"
 # -- the texts -----------------------------------------------------------------
 
 
-@pytest.mark.parametrize("code", ["fr", "es", "el", "ja"])
+@pytest.mark.parametrize("code", ["fr", "es", "el", "ja", "zh_CN", "zh_TW"])
 def test_every_line_of_the_help_is_translated(code):
     """A new command must have its sentence translated: text-only commands are listed
     in cogs/system/help_card.py, the others come from the slash tree."""

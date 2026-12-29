@@ -594,6 +594,8 @@ _COMMAND_STRINGS = [
     N_("⚡ Nightcore"),
     N_("⭕ Off"),
     N_("日本語"),
+    N_("简体中文"),
+    N_("繁體中文"),
     N_("🌀 8D"),
     N_("🍃 Soft"),
     N_("🎤 Karaoke"),

@@ -24,7 +24,7 @@ import cogs
 from cogs.system import arg_completion as ac
 from tools import i18n
 
-LOCALES = ("en", "fr", "es", "el", "ja")
+LOCALES = ("en", "fr", "es", "el", "ja", "zh_CN", "zh_TW")
 TITLE_MAX = 45
 LABEL_MAX = 45
 DESCRIPTION_MAX = 100

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 12:07+0000\n"
+"POT-Creation-Date: 2026-12-29 12:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -15747,30 +15747,38 @@ msgid "日本語"
 msgstr "日本語"
 
 #: locales/command_strings.py:597
+msgid "简体中文"
+msgstr "简体中文"
+
+#: locales/command_strings.py:598
+msgid "繁體中文"
+msgstr "繁體中文"
+
+#: locales/command_strings.py:599
 msgid "🌀 8D"
 msgstr "🌀 8D"
 
-#: locales/command_strings.py:598
+#: locales/command_strings.py:600
 msgid "🍃 Soft"
 msgstr "🍃 Suave"
 
-#: locales/command_strings.py:599
+#: locales/command_strings.py:601
 msgid "🎤 Karaoke"
 msgstr "🎤 Karaoke"
 
-#: locales/command_strings.py:600
+#: locales/command_strings.py:602
 msgid "🐢 Slowed"
 msgstr "🐢 Slowed"
 
-#: locales/command_strings.py:601
+#: locales/command_strings.py:603
 msgid "📢 Echo"
 msgstr "📢 Eco"
 
-#: locales/command_strings.py:602
+#: locales/command_strings.py:604
 msgid "📼 Vaporwave"
 msgstr "📼 Vaporwave"
 
-#: locales/command_strings.py:603
+#: locales/command_strings.py:605
 msgid "🥁 Bass Boost"
 msgstr "🥁 Bass Boost"
 

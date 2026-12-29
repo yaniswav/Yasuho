@@ -25,7 +25,7 @@ _DISCORD_LIMIT = 100
 
 
 def test_the_languages_are_found():
-    assert _CODES == ["el", "es", "fr", "ja"]
+    assert _CODES == ["el", "es", "fr", "ja", "zh_CN", "zh_TW"]
 
 
 def test_command_strings_match_the_real_tree():

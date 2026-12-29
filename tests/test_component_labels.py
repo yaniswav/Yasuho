@@ -107,7 +107,7 @@ def _marked(node):
             yield call.args[0].value
 
 
-@pytest.mark.parametrize("code", ["fr", "es", "el", "ja"])
+@pytest.mark.parametrize("code", ["fr", "es", "el", "ja", "zh_CN", "zh_TW"])
 def test_no_translation_is_too_long_for_its_component(code):
     seen, found = 0, []
     with i18n.locale(code):
@@ -127,7 +127,7 @@ def test_no_translation_is_too_long_for_its_component(code):
     assert not found
 
 
-@pytest.mark.parametrize("code", ["fr", "es", "el", "ja"])
+@pytest.mark.parametrize("code", ["fr", "es", "el", "ja", "zh_CN", "zh_TW"])
 def test_no_translation_holds_html(code):
     catalog = ROOT / "locales" / code / "LC_MESSAGES" / "yasuho.po"
     assert not re.findall(r"&(?:lt|gt|amp|quot);", catalog.read_text(encoding="utf-8"))

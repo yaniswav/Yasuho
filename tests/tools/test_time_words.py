@@ -705,7 +705,7 @@ async def test_a_clock_time_after_a_long_delay_is_kept(text, expected):
     assert (stamp(result.dt), result.arg) == (expected, "call mom")
 
 
-@pytest.mark.parametrize("locale", ["fr", "es", "el", "ja"])
+@pytest.mark.parametrize("locale", ["fr", "es", "el", "ja", "zh_CN", "zh_TW"])
 async def test_20h_then_minutes_stays_unclear_outside_english(locale):
     with i18n.locale(locale):
         for asked in ("", "rappelle-moi ", "me "):

@@ -58,7 +58,7 @@ def test_choices_and_unions():
     assert error_text.refused_value(union) == "I can't find the user `bob`."
 
 
-@pytest.mark.parametrize("locale", ["en", "fr", "es", "el", "ja"])
+@pytest.mark.parametrize("locale", ["en", "fr", "es", "el", "ja", "zh_CN", "zh_TW"])
 def test_a_bad_duration_fits_in_the_form(locale):
     with i18n.locale(locale):
         flag = i18n._("Not accepted: {error}").format(error=bad_duration())

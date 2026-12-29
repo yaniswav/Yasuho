@@ -58,7 +58,7 @@ def test_the_limits_of_the_command_are_respected():
 
 
 @pytest.mark.parametrize("typed", ["30s", "15d", "30d", "1y", "1mo"])
-@pytest.mark.parametrize("locale", ["en", "fr", "es", "el", "ja"])
+@pytest.mark.parametrize("locale", ["en", "fr", "es", "el", "ja", "zh_CN", "zh_TW"])
 def test_nothing_the_command_refuses_is_offered(typed, locale):
     with i18n.locale(locale):
         assert _offered(typed, low=60, high=14 * 86400) == []

@@ -72,7 +72,7 @@ def test_normalize_unknown_returns_none():
     assert i18n.normalize("xx") is None
     # Region code with no shared base among the real catalogs.
     assert i18n.normalize("pt-BR") is None
-    assert i18n.normalize("zh-CN") is None
+    assert i18n.normalize("ko") is None
 
 
 def test_normalize_empty_returns_none():
