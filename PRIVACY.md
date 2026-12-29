@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: December 28, 2026_
+_Last updated: December 29, 2026_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -250,9 +250,14 @@ discarded), and keeps your session only in a signed cookie in your browser.
 After you log in, a second small cookie remembers for 30 days that this browser
 has already logged in, so that Discord does not ask you to authorize the
 dashboard again. It holds no information about you, and logging out deletes it.
-If you choose to read the dashboard in another language, another cookie
-remembers that choice for one year. It holds only the language, and choosing English again
-deletes it. The database itself is not encrypted at rest (the server's disk is not encrypted);
+If you pick a language in the dashboard's language menu, another cookie
+remembers that choice, English included, for one year. It holds only the
+language. Until you pick one there is no such cookie, and the dashboard uses
+the languages your browser asks for. If the dashboard has none of those
+languages, it guesses one from the country of your IP address. The country is
+looked up in a file on our own server: your address is sent to nobody for this,
+and the country is not kept.
+The database itself is not encrypted at rest (the server's disk is not encrypted);
 database backups are encrypted (GPG), and OAuth tokens are additionally
 encrypted at the application level. An encrypted copy of the backups is also kept
 on a second server run by the operator, hosted by Hostup AB in Sweden. Backups
@@ -273,6 +278,9 @@ restore.
 - **Security and abuse prevention** (rate limits, anti-abuse checks, technical
   logs without message text): our legitimate interest in keeping the service
   safe and available.
+- **Choosing the dashboard's language** from the country of your IP address:
+  our legitimate interest in showing you a page you can read. The language menu
+  at the top of every page overrides it.
 
 ## Who receives data
 
