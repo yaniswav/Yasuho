@@ -8745,7 +8745,7 @@ msgstr "关键词"
 
 #: cogs/moderation/automod_panel.py:63
 msgid "Discord's built-in profanity and slur presets."
-msgstr "Discord 内置的脏话和侮辱性词汇预设。"
+msgstr "Discord 内置的脏话和侮辱性词语列表。"
 
 #: cogs/moderation/automod_panel.py:69
 msgid "Discord's own detection of repeated, spammy content."
