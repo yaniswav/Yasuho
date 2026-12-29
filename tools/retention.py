@@ -305,6 +305,7 @@ UNION SELECT guild_id FROM serverstats_daily_state
 UNION SELECT guild_id FROM milestone_state
 UNION SELECT guild_id FROM premium_entitlements WHERE guild_id IS NOT NULL
 UNION SELECT guild_id FROM premium_grants WHERE guild_id IS NOT NULL
+    AND (revoked_at IS NOT NULL OR expires_at <= now()) -- a gift may precede the bot
 UNION
 SELECT (extra->>'guild_id')::bigint FROM timers
 WHERE extra->>'guild_id' ~ '^[0-9]+$'

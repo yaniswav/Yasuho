@@ -782,10 +782,11 @@ async def test_reconcile_once_complete_pass_reloads_the_cache(fake_pool, monkeyp
             }
             return "INSERT 0 1"
 
+        async def fetchrow(self, query, *args):
+            return self.rows.get(args[0])
+
         async def fetch(self, query, *args):
             self.calls.append(("fetch", query, args))
-            if "SELECT entitlement_id FROM premium_entitlements" in query:
-                return [{"entitlement_id": rid} for rid in self.rows]
             if "FROM premium_entitlements WHERE deleted = FALSE" in query:
                 return list(self.rows.values())
             if "FROM premium_grants" in query:
@@ -818,14 +819,11 @@ async def test_reconcile_once_aborted_pass_never_reloads_the_cache(monkeypatch):
             self.calls.append(("execute", query, args))
             return "INSERT 0 1"
 
+        async def fetchrow(self, query, *args):
+            return None
+
         async def fetch(self, query, *args, **kwargs):
             self.calls.append(("fetch", query, args))
-            # M5's "has this id ever been recorded" read happens BEFORE the
-            # listing loop even starts - harmless regardless of how the pass
-            # later goes, unlike the "missing" diff query below, which really
-            # must never run after an abort.
-            if query == "SELECT entitlement_id FROM premium_entitlements":
-                return []
             raise AssertionError("must not be reached after an aborted pass")
 
     cog, bot = _m3b_cog(_Table(), stream_factory=_stream)
@@ -991,6 +989,40 @@ async def test_refund_sends_one_ended_dm_then_a_replayed_delete_sends_none(fake_
     assert len(owner.sent) == 1  # unchanged - no second DM
 
 
+async def test_a_subscription_that_ends_sends_one_dm_with_its_date(fake_pool, monkeypatch):
+    monkeypatch.setattr(premium_cog.premium, "YASUHO_PLUS_SKU", 111)
+    fake_pool.fetch_return = []
+    cog, bot, owner = _dm_cog(fake_pool)
+    end = datetime.datetime(2026, 11, 1, tzinfo=datetime.timezone.utc)
+
+    fake_pool.fetchrow_return = {"deleted": False, "ends_at": None}
+    await cog.on_entitlement_update(_remote_entitlement(ends_at=end))
+    await _flush_owner_dms(cog)
+    assert len(owner.sent) == 1
+    assert owner.sent[0].startswith("Subscription not renewed: Yasuho+")
+    assert premium_cog.format_dt(end) in owner.sent[0]
+
+    fake_pool.fetchrow_return = {"deleted": False, "ends_at": end}
+    await cog.on_entitlement_update(_remote_entitlement(ends_at=end))
+    await cog.on_entitlement_delete(_remote_entitlement(ends_at=end))
+    await _flush_owner_dms(cog)
+    assert len(owner.sent) == 1
+
+
+async def test_an_update_of_an_erased_old_purchase_is_not_a_new_sale(fake_pool):
+    fake_pool.fetchrow_return, fake_pool.fetch_return = None, []
+    cog, bot, owner = _dm_cog(fake_pool)
+    old = discord.utils.time_snowflake(
+        discord.utils.utcnow() - datetime.timedelta(days=30)
+    )
+    await cog.on_entitlement_update(_remote_entitlement(id=old))
+    await _flush_owner_dms(cog)
+    assert owner.sent == []
+    await cog.on_entitlement_update(_remote_entitlement(id=_now_id()))
+    await _flush_owner_dms(cog)
+    assert len(owner.sent) == 1
+
+
 async def test_out_of_order_delete_before_its_create_sends_no_dm(fake_pool):
     """classify_entitlement_transition's own "never granted" case: the
     DELETE lands first (no row yet), then the late CREATE still carries
@@ -1115,10 +1147,11 @@ class _ReconcileTable:
         }
         return "INSERT 0 1"
 
+    async def fetchrow(self, query, *args):
+        return self.rows.get(args[0])
+
     async def fetch(self, query, *args):
         self.calls.append(("fetch", query, args))
-        if query == "SELECT entitlement_id FROM premium_entitlements":
-            return [{"entitlement_id": rid} for rid in self.rows]
         if "FROM premium_grants" in query:
             return []
         if "FROM premium_entitlements" in query and "WHERE deleted = FALSE" in query:
@@ -1157,6 +1190,10 @@ async def test_reconciliation_rereading_an_existing_row_sends_no_dm():
     assert owner.sent == []
 
 
+def _now_id():
+    return discord.utils.time_snowflake(discord.utils.utcnow())
+
+
 async def test_reconciliation_finds_a_missed_purchase_and_sends_one_labelled_dm():
     """A row this pass has NEVER recorded before - the "missed gateway
     event" scenario - is one DM, clearly labelled so the owner knows it
@@ -1164,7 +1201,7 @@ async def test_reconciliation_finds_a_missed_purchase_and_sends_one_labelled_dm(
     table = _ReconcileTable()  # empty - this id was never recorded
 
     async def _stream(**kwargs):
-        yield _remote_entitlement(id=1, guild_id=10)
+        yield _remote_entitlement(id=_now_id(), guild_id=10)
 
     cog, bot, owner = _dm_cog(table, stream_factory=_stream)
 
@@ -1183,7 +1220,7 @@ async def test_reconciliation_storm_collapses_to_one_summary_dm():
 
     async def _stream(**kwargs):
         for index in range(many):
-            yield _remote_entitlement(id=index + 1, guild_id=(index + 1) * 10)
+            yield _remote_entitlement(id=_now_id() + index, guild_id=(index + 1) * 10)
 
     cog, bot, owner = _dm_cog(table, stream_factory=_stream)
 
@@ -1292,7 +1329,7 @@ async def test_the_same_event_delivered_twice_at_once_sends_one_dm(fake_pool, mo
         stored[entitlement.id] = row["deleted"]
         return row
 
-    monkeypatch.setattr(cog, "_read_prior_deleted_flag", _read_prior)
+    monkeypatch.setattr(cog, "_read_prior_state", _read_prior)
     monkeypatch.setattr(premium_cog.premium, "upsert_entitlement_event", _upsert)
     monkeypatch.setattr(cog, "_refresh_cache_for", lambda *a, **k: asyncio.sleep(0), raising=False)
 

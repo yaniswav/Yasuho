@@ -158,7 +158,7 @@ log = logging.getLogger(__name__)
 NO_MENTIONS = discord.AllowedMentions.none()
 
 # Sentinel for "the pre-write read of an entitlement's prior state failed" -
-# see _read_prior_deleted_flag below. Deliberately distinct from both `None`
+# see _read_prior_state below. Deliberately distinct from both `None`
 # (confirmed: no row existed yet) and a real row (confirmed: it existed),
 # since a caller that cannot tell which of those two is true must skip the
 # sale notification for this one event rather than guess - a false "new
@@ -265,6 +265,12 @@ def _build_sale_dm(bot, kind, row, *, found_by_reconciliation=False):
             f"{head}: {product} for {scope_desc}",
             f"Type: {_entitlement_type_label(entitlement_type)}",
             f"Ends: {ends_str}",
+        ]
+    elif row["ends_at"] and row.get("deleted") is False:
+        lines = [
+            f"Subscription not renewed: {product} for {scope_desc}",
+            f"Type: {_entitlement_type_label(entitlement_type)}",
+            f"Ends: {format_dt(row['ends_at'])}",
         ]
     else:
         lines = [
@@ -961,18 +967,17 @@ class Premium(commands.Cog):
     # - a DM must never slow down or break the gateway listener or the
     # reconciliation loop that found the transition.
 
-    async def _read_prior_deleted_flag(self, entitlement_id):
-        """The stored ``deleted`` flag for ``entitlement_id`` BEFORE this
-        event's own write - ``None`` if no row exists yet (a genuinely new
+    async def _read_prior_state(self, entitlement_id):
+        """The stored ``deleted`` flag and end date of ``entitlement_id`` BEFORE
+        this event's own write - ``None`` if no row exists yet (a genuinely new
         id), a row if one does, or :data:`_UNKNOWN_PRIOR_STATE` if the read
         itself failed. The caller skips any sale notification for this one
         event on that last case rather than guess - see the sentinel's own
         comment for why that is the safe direction.
         """
         try:
-            return await self.bot.db_pool.fetchrow(
-                "SELECT deleted FROM premium_entitlements WHERE entitlement_id = $1",
-                entitlement_id,
+            return await premium.load_entitlement_state(
+                self.bot.db_pool, entitlement_id
             )
         except Exception:
             log.exception(
@@ -1116,7 +1121,7 @@ class Premium(commands.Cog):
         # exact same before/after pair and converges to the same verdict
         # (None, every time after the first). A read failure here never
         # blocks the write - it only means this one event skips the sale
-        # notification (see _read_prior_deleted_flag's own docstring).
+        # notification (see _read_prior_state's own docstring).
         try:
             entitlement_id_int = int(entitlement_id)
         except (TypeError, ValueError):
@@ -1141,7 +1146,7 @@ class Premium(commands.Cog):
         """The read-before / write / classify sequence, run under the
         per-entitlement lock taken by :meth:`_handle_entitlement_event`."""
         previous = (
-            await self._read_prior_deleted_flag(entitlement_id_int)
+            await self._read_prior_state(entitlement_id_int)
             if entitlement_id_int is not None
             else _UNKNOWN_PRIOR_STATE
         )
@@ -1169,12 +1174,14 @@ class Premium(commands.Cog):
             row["guild_id"] if row["scope_type"] == "guild" else row["user_id"],
         )
         if previous is not _UNKNOWN_PRIOR_STATE:
-            transition = premium.classify_entitlement_transition(
-                is_new=previous is None,
-                prev_deleted=bool(previous["deleted"]) if previous is not None else False,
-                now_deleted=row["deleted"],
+            transition = premium.transition_of(previous, row)
+            # An update for a purchase whose record was erased is not a sale.
+            erased = (
+                transition == "new"
+                and kind != "create"
+                and not premium.is_recent_sale(row["entitlement_id"])
             )
-            if transition is not None:
+            if transition is not None and not erased:
                 self._dispatch_sale_dm(transition, row)
         try:
             if row["scope_type"] == "guild":

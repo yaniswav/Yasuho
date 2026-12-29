@@ -153,6 +153,16 @@ class Events(commands.Cog):
                 "Failed to cancel/restore retention state for guild %s",
                 guild.id,
             )
+        # The departure dropped these two maps too, and nothing reads them again
+        # before the next complete reconciliation (up to 6 hours).
+        try:
+            for refresh in (
+                self.bot.premium.refresh_entitlement_scope,
+                self.bot.premium.refresh_grant_scope,
+            ):
+                await refresh(self.bot.db_pool, "guild", guild_id=guild.id)
+        except Exception:
+            log.exception("Yasuho+ of guild %s not read again on join", guild.id)
         # Last, so the statistic can never delay or break the restore above;
         # record_guild_event swallows and logs its own failures.
         await botstats_growth.record_guild_event(self.bot.db_pool, guild, "join")

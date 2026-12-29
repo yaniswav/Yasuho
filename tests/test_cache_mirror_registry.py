@@ -67,7 +67,7 @@ from cogs.config.twitch import Twitch
 from cogs.moderation.automod import AutoMod
 from cogs.moderation.modlog import ModLog
 from cogs.system import dashboard_sync, events
-from tools import retention, settings
+from tools import premium, retention, settings
 from tools.lru_cache import BoundedLRU
 
 # ---------------------------------------------------------------------------
@@ -392,16 +392,16 @@ REGISTRY = (
         GUILD_MAP,
         DROP,
         KEEP,
-        HEALS,
+        REBUILD,
         "GUILD-scoped active Discord SKU ids. A guild purge deletes this "
         "guild's premium_entitlements rows (retention.GUILD_DELETE_QUERIES), "
         "so the cache entry is just as stale and is dropped with them. A "
         "dashboard reconnect has no reason to touch it - the dashboard cannot "
         "write a Discord entitlement or sync one (that is Discord's own "
         "ledger, M3b's resync) - so resync_all never calls into this cache at "
-        "all. A rejoin needs no refill either: is_guild_premium/for_guild "
-        "read this map with no read-through, and an absent entry correctly "
-        "means FREE for a guild whose entitlements were just deleted.",
+        "all. A rejoin reads it again: is_guild_premium/for_guild have no "
+        "read-through, and a guild back within the grace period still has its "
+        "rows.",
     ),
     _mirror(
         BOT,
@@ -423,15 +423,14 @@ REGISTRY = (
         GUILD_MAP,
         DROP,
         KEEP,
-        HEALS,
+        REBUILD,
         "GUILD-scoped active OWNER GRANTS (tools/premium.py: ?premiumadmin grant "
         "server). A guild purge deletes this guild's premium_grants rows "
         "(retention.GUILD_DELETE_QUERIES) alongside its entitlements, so this "
         "entry is dropped with them for the identical reason as "
         "premium._guild_skus above. The dashboard cannot write a grant either "
         "- only the owner's ?premiumadmin commands can - so resync has nothing to "
-        "do here, and a rejoin needs no refill (no read-through, no miss to "
-        "heal: FREE is correct once the row is gone).",
+        "do here. A rejoin reads it again, like premium._guild_skus.",
     ),
     _mirror(
         BOT,
@@ -707,6 +706,8 @@ class MirrorPool:
             return list(self.muteroles.items())
         if "FROM level_config" in query:
             return []  # every enabled guild here rides the legacy JSONB flag
+        if "FROM premium_" in query:
+            return []
         if "FROM guild_settings" in query and "leveling_enabled" in query:
             return [
                 {"guild_id": gid}
@@ -754,13 +755,8 @@ class MirrorBot:
         self.muteroles = {}
         self.eager_cache_lock = asyncio.Lock()
         # Not one of the four eager maps (no load_eager_caches entry needed):
-        # the premium resolver's own four maps, stood in here as a plain
-        # namespace so retention.invalidate_guild_caches's direct attribute
-        # access (bot.premium._guild_skus.pop(...)) has something real to
-        # reach into, exactly like the four dicts above.
-        self.premium = types.SimpleNamespace(
-            _guild_skus={}, _user_skus={}, _guild_grants={}, _user_grants={}
-        )
+        # the premium resolver's own four maps live in the real cache object.
+        self.premium = premium.EntitlementCache()
         self._cogs = cogs
 
     def get_cog(self, name):

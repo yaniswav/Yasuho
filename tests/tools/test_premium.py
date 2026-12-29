@@ -14,6 +14,7 @@ import datetime
 import logging
 import types
 
+import discord
 import pytest
 
 from tools import premium
@@ -1338,6 +1339,7 @@ class _FakeEntitlementTable:
                 )
                 if guarded:
                     row["deleted"] = existing["deleted"]
+                    row["ends_at"] = existing["ends_at"]
                     row["ended_at"] = existing.get("ended_at")
                 elif not row["deleted"]:
                     row["ended_at"] = None
@@ -1359,6 +1361,12 @@ class _FakeEntitlementTable:
             )
             return "UPDATE 1"
         raise AssertionError(f"unexpected query: {query}")
+
+    async def fetchrow(self, query, *args):
+        self.calls.append(("fetchrow", query, args))
+        assert "SELECT deleted, ends_at FROM premium_entitlements" in query
+        row = self.rows.get(args[0])
+        return None if row is None else dict(row)
 
     async def fetch(self, query, *args):
         self.calls.append(("fetch", query, args))
@@ -1383,12 +1391,6 @@ class _FakeEntitlementTable:
                 for rid, row in self.rows.items()
                 if not row["deleted"] and row["sku_id"] in sku_ids
             ]
-        # M5: load_all_entitlement_ids - EVERY id ever recorded, deleted or
-        # not. Checked before the (longer, WHERE-qualified) ids-only branch
-        # below so the two never collide: this one is the bare query with no
-        # WHERE clause at all.
-        if query == "SELECT entitlement_id FROM premium_entitlements":
-            return [{"entitlement_id": rid} for rid in self.rows]
         if "SELECT entitlement_id FROM premium_entitlements WHERE deleted = FALSE" in query:
             return [
                 {"entitlement_id": rid}
@@ -1704,9 +1706,16 @@ def _remote(**overrides):
     return types.SimpleNamespace(**row)
 
 
+def _fresh(n=0, *, age=datetime.timedelta(0)):
+    """A realistic entitlement id: Discord writes the creation time in it."""
+    created = datetime.datetime.now(UTC) - age
+    return discord.utils.time_snowflake(created) + n
+
+
 async def test_reconcile_upserts_every_row_the_listing_returns():
     table = _FakeEntitlementTable()
-    items = [_remote(id=1), _remote(id=2, guild_id=43)]
+    one, two = _fresh(1), _fresh(2)
+    items = [_remote(id=one), _remote(id=two, guild_id=43)]
 
     result = await premium.reconcile(table, _stream(items), application_id=APP_ID)
 
@@ -1714,16 +1723,16 @@ async def test_reconcile_upserts_every_row_the_listing_returns():
     assert result["upserted"] == 2
     assert result["missing"] == 0
     # M5: both ids are brand new - never recorded before this pass.
-    assert {row["entitlement_id"] for row in result["new_rows"]} == {1, 2}
+    assert {row["entitlement_id"] for row in result["new_rows"]} == {one, two}
     assert result["ended_rows"] == []
-    assert set(table.rows) == {1, 2}
+    assert set(table.rows) == {one, two}
 
 
 async def test_reconcile_marks_a_row_missing_from_a_complete_listing_as_deleted():
     table = _FakeEntitlementTable()
     # Pre-existing state: two active rows, as if a previous pass had seen them.
     await premium.upsert_entitlement(table, _remote(id=1))
-    await premium.upsert_entitlement(table, _remote(id=2, guild_id=43))
+    await premium.upsert_entitlement(table, _remote(id=2, guild_id=43, ends_at=None))
 
     # This COMPLETE listing only reports id=1 - id=2 is gone from Discord.
     result = await premium.reconcile(table, _stream([_remote(id=1)]), application_id=APP_ID)
@@ -1741,16 +1750,17 @@ async def test_reconcile_marks_a_row_missing_from_a_complete_listing_as_deleted(
 
 async def test_reconcile_ignores_rows_of_a_different_application():
     table = _FakeEntitlementTable()
-    items = [_remote(id=1, application_id=APP_ID), _remote(id=2, application_id=APP_ID + 1)]
+    one = _fresh(1)
+    items = [_remote(id=one, application_id=APP_ID), _remote(id=_fresh(2), application_id=APP_ID + 1)]
 
     result = await premium.reconcile(table, _stream(items), application_id=APP_ID)
 
     assert result["seen"] == 1
     assert result["upserted"] == 1
     assert result["missing"] == 0
-    assert {row["entitlement_id"] for row in result["new_rows"]} == {1}
+    assert {row["entitlement_id"] for row in result["new_rows"]} == {one}
     assert result["ended_rows"] == []
-    assert set(table.rows) == {1}  # the foreign row was never written
+    assert set(table.rows) == {one}  # the foreign row was never written
 
 
 async def test_reconcile_handles_a_large_multi_page_stream_without_truncation():
@@ -1758,7 +1768,8 @@ async def test_reconcile_handles_a_large_multi_page_stream_without_truncation():
     internally): a stream far bigger than one page's worth of rows must be
     consumed to its end with no row lost or double counted."""
     table = _FakeEntitlementTable()
-    items = [_remote(id=i, guild_id=1000 + i) for i in range(1, 251)]  # 250 "rows"
+    first = _fresh()
+    items = [_remote(id=first + i, guild_id=1000 + i) for i in range(250)]  # 250 "rows"
 
     result = await premium.reconcile(table, _stream(items), application_id=APP_ID)
 
@@ -1831,7 +1842,7 @@ async def test_negative_control_reconcile_without_sku_filter_marks_the_other_sku
     no longer reports this" and wrongly marked deleted, demonstrating the
     fix above is what prevents it, not an artefact of the fixture."""
     table = _FakeEntitlementTable()
-    await premium.upsert_entitlement(table, _remote(id=1, sku_id=111))
+    await premium.upsert_entitlement(table, _remote(id=1, sku_id=111, ends_at=None))
     await premium.upsert_entitlement(table, _remote(id=2, sku_id=222, guild_id=43))
 
     result = await premium.reconcile(
@@ -2226,3 +2237,50 @@ def test_a_real_discord_entitlement_type_enum_is_coerced_to_its_int():
     row = premium._coerce_entitlement(entitlement)
     assert row["entitlement_type"] == discord.EntitlementType.test_mode_purchase.value
     assert isinstance(row["entitlement_type"], int)
+
+
+def test_classify_an_end_date_that_appears_is_ended_once():
+    past, later = NOW - datetime.timedelta(days=1), NOW + datetime.timedelta(days=9)
+
+    def verdict(prev, now_ends, *, deleted=False):
+        return premium.classify_entitlement_transition(
+            is_new=False, prev_deleted=False, now_deleted=deleted,
+            prev_ends_at=prev, now_ends_at=now_ends, now=NOW,
+        )
+
+    assert verdict(None, past) == "ended"
+    assert verdict(past, past) is None  # the same event again
+    assert verdict(past, past, deleted=True) is None  # its end was announced
+    assert verdict(later, later, deleted=True) == "ended"  # refunded before its end
+    assert verdict(None, None, deleted=True) == "ended"
+    assert premium.classify_entitlement_transition(
+        is_new=True, prev_deleted=False, now_deleted=False, now_ends_at=later
+    ) == "new"
+
+
+async def test_reconcile_does_not_call_an_old_purchase_a_new_sale():
+    """/mydata erased the row, Discord still lists the purchase: copied back, silently."""
+    table = _FakeEntitlementTable()
+    old = _fresh(age=datetime.timedelta(days=8))
+    recent = _fresh(age=datetime.timedelta(days=6))
+    result = await premium.reconcile(
+        table, _stream([_remote(id=old), _remote(id=recent, guild_id=43)]),
+        application_id=APP_ID,
+    )
+    assert set(table.rows) == {old, recent}
+    assert [row["entitlement_id"] for row in result["new_rows"]] == [recent]
+
+
+async def test_reconcile_finds_a_missed_end_once():
+    table = _FakeEntitlementTable()
+    await premium.upsert_entitlement(table, _remote(id=1, ends_at=None))
+    over = _remote(id=1, ends_at=datetime.datetime.now(UTC) - datetime.timedelta(hours=1))
+
+    async def ended(items):
+        result = await premium.reconcile(table, _stream(items), application_id=APP_ID)
+        return [row["entitlement_id"] for row in result["ended_rows"]]
+
+    assert await ended([over]) == [1]
+    assert await ended([over]) == []
+    assert await ended([]) == []  # gone from the listing after its known end
+    assert table.rows[1]["deleted"] is True

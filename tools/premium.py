@@ -732,7 +732,10 @@ ON CONFLICT (entitlement_id) DO UPDATE SET
     END,
     consumed = EXCLUDED.consumed,
     starts_at = EXCLUDED.starts_at,
-    ends_at = EXCLUDED.ends_at,
+    ends_at = CASE
+        WHEN premium_entitlements.last_synced_at > $11 THEN premium_entitlements.ends_at
+        ELSE EXCLUDED.ends_at
+    END,
     last_synced_at = now(),
     ended_at = CASE
         WHEN premium_entitlements.last_synced_at > $11 THEN premium_entitlements.ended_at
@@ -968,28 +971,35 @@ async def load_active_entitlement_ids(pool, *, sku_ids=None):
     return {int(_get(row, "entitlement_id")) for row in rows}
 
 
-async def load_all_entitlement_ids(pool):
-    """Every ``entitlement_id`` EVER recorded, deleted or not, as a ``set[int]``.
+async def load_entitlement_state(pool, entitlement_id):
+    """The stored ``deleted`` flag and ``ends_at`` of one entitlement, or None when
+    it was never recorded. Read just before a write, to know what that write changes."""
+    return await pool.fetchrow(
+        "SELECT deleted, ends_at FROM premium_entitlements WHERE entitlement_id = $1",
+        entitlement_id,
+    )
 
-    The "have we truly never seen this id before, at all" base
-    :func:`reconcile` reads BEFORE its listing loop starts, so a sale-
-    notification caller (cogs/system/premium.py) can tell a genuinely NEW
-    entitlement apart from a RESURRECTION (the already-deleted row coming
-    back alive - :func:`upsert_entitlement`'s own "clobbering" paragraph: an
-    exceedingly rare dispute reversal, not a sale). Unlike
-    :func:`load_active_entitlement_ids`, deliberately UNFILTERED by
-    ``deleted`` - that is the entire point of this function existing
-    alongside it rather than being the same query.
-    """
-    rows = await pool.fetch("SELECT entitlement_id FROM premium_entitlements")
-    return {int(_get(row, "entitlement_id")) for row in rows}
+
+# Longer than any gap between two passes. An older purchase that is missing was
+# erased (/mydata, a purge), not just sold.
+NEW_SALE_WINDOW = datetime.timedelta(days=7)
+_DISCORD_EPOCH_MS = 1420070400000
+
+
+def is_recent_sale(entitlement_id, *, now=None):
+    """Whether Discord created this entitlement within :data:`NEW_SALE_WINDOW`."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    created = datetime.datetime.fromtimestamp(
+        ((int(entitlement_id) >> 22) + _DISCORD_EPOCH_MS) / 1000, datetime.timezone.utc
+    )
+    return now - created < NEW_SALE_WINDOW
 
 
 # Column list :func:`load_active_entitlement_rows` selects - shared so the
 # SELECT and the (optional) sku-filtered variant below can never drift apart.
 _ACTIVE_ENTITLEMENT_ROW_COLUMNS = (
     "entitlement_id, sku_id, scope_type, guild_id, user_id, "
-    "entitlement_type, ends_at"
+    "entitlement_type, ends_at, starts_at, last_synced_at"
 )
 
 
@@ -1100,10 +1110,10 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
 
     ``new_rows``/``ended_rows`` (M5: the owner-DM-on-sale lot) are the
     sale-relevant transitions THIS pass itself discovered - a row whose
-    ``entitlement_id`` :func:`load_all_entitlement_ids` had never recorded
-    before this pass started (a missed CREATE event, now "found by
-    reconciliation"), and a row a complete listing no longer reports (a
-    refund/cancellation this pass is the one to notice). Both are plain
+    ``entitlement_id`` was never recorded before this pass started and which
+    is less than :data:`NEW_SALE_WINDOW` old (a missed CREATE event, now
+    "found by reconciliation"), and a row that ended: a complete listing no
+    longer reports it, or it now carries an end date (a missed UPDATE). Both are plain
     lists of row dicts, never DMed from here - this function stays Discord-
     notification-free, same as every other store helper in this module; the
     caller (cogs/system/premium.py's ``_reconcile_once``) decides whether
@@ -1116,15 +1126,12 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
     # upsert_entitlement's own "not_before" paragraph for the race this
     # closes (a refund/delete landing on a row between when this pass's
     # listing fetched that row's page and when this loop gets around to
-    # writing it). The SAME "before this pass" snapshot also answers "has
-    # this entitlement_id EVER been recorded" for new_rows below - read once,
-    # here, rather than per-row, since reconciliation is a periodic bulk
-    # pass, not a hot path.
+    # writing it).
     started_at = datetime.datetime.now(datetime.timezone.utc)
-    known_ids_before = await load_all_entitlement_ids(pool)
     seen_ids = set()
     upserted = 0
     new_rows = []
+    ended_rows = []
     try:
         async for entitlement in entitlements:
             entitlement_application_id = _get(entitlement, "application_id")
@@ -1133,17 +1140,17 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
                 and int(entitlement_application_id) != int(application_id)
             ):
                 continue
+            # Per row and not once per pass: an event may have just announced it.
+            previous = await load_entitlement_state(pool, int(_get(entitlement, "id")))
             row = await upsert_entitlement(pool, entitlement, not_before=started_at)
             seen_ids.add(row["entitlement_id"])
             upserted += 1
-            # exclude_deleted=True on every production listing means `row`
-            # arrives non-deleted in practice (see this function's own
-            # production caller) - the `not row["deleted"]` guard is still
-            # checked explicitly, never assumed, mirroring
-            # classify_entitlement_transition's own symmetric rule that an
-            # entitlement first seen already deleted was never actually
-            # granted and is not a sale to announce.
-            if row["entitlement_id"] not in known_ids_before and not row["deleted"]:
+            transition = transition_of(previous, row, now=started_at)
+            if transition == "ended":
+                ended_rows.append(row)
+            elif transition == "new" and is_recent_sale(
+                row["entitlement_id"], now=started_at
+            ):
                 new_rows.append(row)
     except asyncio.CancelledError:
         raise
@@ -1154,11 +1161,25 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
         )
         return None
 
-    stored_rows = await load_active_entitlement_rows(pool, sku_ids=sku_ids)
+    # A purchase an event wrote during the pass may be too new for the listing.
+    stored_rows = [
+        row
+        for row in await load_active_entitlement_rows(pool, sku_ids=sku_ids)
+        if _get(row, "last_synced_at") is None or _get(row, "last_synced_at") <= started_at
+    ]
     stored_ids = {int(_get(row, "entitlement_id")) for row in stored_rows}
     missing_ids = stored_ids - seen_ids
-    ended_rows = [
-        row for row in stored_rows if int(_get(row, "entitlement_id")) in missing_ids
+    ended_rows += [
+        row
+        for row in stored_rows
+        if int(_get(row, "entitlement_id")) in missing_ids
+        and classify_entitlement_transition(
+            is_new=False,
+            prev_deleted=False,
+            now_deleted=True,
+            prev_ends_at=_get(row, "ends_at"),
+            now=started_at,
+        )
     ]
     for entitlement_id in missing_ids:
         await mark_deleted(pool, entitlement_id)
@@ -1179,7 +1200,22 @@ async def reconcile(pool, entitlements, *, application_id, sku_ids=None):
 # ---------------------------------------------------------------------------
 
 
-def classify_entitlement_transition(*, is_new, prev_deleted, now_deleted):
+def transition_of(previous, row, *, now=None):
+    """:func:`classify_entitlement_transition` of a stored row (None: no row) and
+    the one just written over it."""
+    return classify_entitlement_transition(
+        is_new=previous is None,
+        prev_deleted=bool(previous is not None and _get(previous, "deleted")),
+        now_deleted=row["deleted"],
+        prev_ends_at=None if previous is None else _get(previous, "ends_at"),
+        now_ends_at=row["ends_at"],
+        now=now,
+    )
+
+
+def classify_entitlement_transition(
+    *, is_new, prev_deleted, now_deleted, prev_ends_at=None, now_ends_at=None, now=None
+):
     """One sale-relevant label - ``"new"``, ``"ended"``, or ``None`` - from a
     before/after snapshot of ONE entitlement_id.
 
@@ -1204,7 +1240,9 @@ def classify_entitlement_transition(*, is_new, prev_deleted, now_deleted):
       * not ``is_new``, ``prev_deleted`` is False, ``now_deleted`` is True ->
         ``"ended"``: a refund, a cancellation, or - via :func:`reconcile`'s
         "missing" diff - a subscription a complete listing no longer
-        reports.
+        reports. Unless its end date had already passed: that end was known.
+      * not ``is_new``, still not deleted, no end date before and one now ->
+        ``"ended"``: a subscription that is not renewed.
       * every other combination (a plain field update, a duplicate
         create/update, an already-deleted row touched again, a resurrection)
         -> ``None``: not one of the two sale-relevant transitions worth a DM.
@@ -1218,7 +1256,12 @@ def classify_entitlement_transition(*, is_new, prev_deleted, now_deleted):
     """
     if is_new:
         return None if now_deleted else "new"
-    if not prev_deleted and now_deleted:
+    if prev_deleted:
+        return None
+    if now_deleted:
+        now = now or datetime.datetime.now(datetime.timezone.utc)
+        return None if prev_ends_at is not None and prev_ends_at <= now else "ended"
+    if prev_ends_at is None and now_ends_at is not None:
         return "ended"
     return None
 
