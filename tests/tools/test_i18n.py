@@ -52,6 +52,13 @@ def test_normalize_hyphen_to_underscore_exact(monkeypatch):
     assert i18n.normalize("zh-CN") == "zh_CN"
 
 
+def test_the_two_chinese_catalogs_are_never_mixed_up(monkeypatch):
+    monkeypatch.setattr(i18n, "LOCALES", frozenset({"en", "zh_TW", "zh_CN"}))
+    assert i18n.normalize("zh-TW") == i18n.normalize("zh_tw") == "zh_TW"
+    assert i18n.normalize("zh-CN") == i18n.normalize("zh_cn") == "zh_CN"
+    assert i18n.normalize("zh") == "zh_CN"  # always the same one
+
+
 def test_normalize_shares_base_language(monkeypatch):
     # No exact and no bare-base catalog, but one shares the base language.
     monkeypatch.setattr(i18n, "LOCALES", frozenset({"en", "pt_BR", "fr_CA"}))

@@ -81,19 +81,20 @@ N_ = mark
 def normalize(code):
     """Map a locale code (Discord 'en-US', 'pt-BR', ...) to a catalog we have.
 
-    Tries the exact code, then the base language, then any catalog sharing the
-    base language. Returns None when nothing matches.
+    Tries the exact code, then the base language, then the first catalog (in
+    alphabetical order) sharing the base language, whatever the case. Returns
+    None when nothing matches.
     """
     if not code:
         return None
-    code = str(code).replace("-", "_")
-    if code in LOCALES:
-        return code
+    code = str(code).replace("-", "_").lower()
+    known = {loc.lower(): loc for loc in sorted(LOCALES)}
     base = code.split("_", 1)[0]
-    if base in LOCALES:
-        return base
-    for loc in LOCALES:
-        if loc.split("_", 1)[0] == base:
+    for wanted in (code, base):
+        if wanted in known:
+            return known[wanted]
+    for name, loc in known.items():
+        if name.split("_", 1)[0] == base:
             return loc
     return None
 

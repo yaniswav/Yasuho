@@ -12,9 +12,13 @@ def _family(text, path):
     return card_fonts.font_for(text, path, 40).getname()[0]
 
 
-@pytest.mark.parametrize("name", ["Γιώργος", "Жук", "さくら", "山田太郎", "Ada さくら"])
-def test_a_name_in_another_alphabet_gets_letters(name):
-    wide = card_fonts.ImageFont.truetype(card_fonts.WIDE_FONT_PATH, 40)
+@pytest.mark.parametrize("name, path", [
+    *((name, card_fonts.WIDE_FONT_PATH) for name in (
+        "Γιώργος", "Жук", "さくら", "山田太郎", "Ada さくら")),
+    *((name, card_fonts.CHINESE_FONT_PATH) for name in ("张伟", "Ada 刘芳", "傅丟丟")),
+])
+def test_a_name_in_another_alphabet_gets_letters(name, path):
+    wide = card_fonts.ImageFont.truetype(path, 40)
     assert _family(name, IMPACT) == wide.getname()[0]
     drawn = {bytes(wide.getmask(letter)) for letter in set(name) - {" "}}
     assert len(drawn) == len(set(name) - {" "})  # each letter has its own shape

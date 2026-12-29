@@ -55,7 +55,7 @@ def test_suggest_puts_the_city_first_and_fits_discord():
 
 @pytest.mark.parametrize("locale, expected", [
     ("fr", "Europe/Paris"), ("es", "Europe/Madrid"), ("el", "Europe/Athens"),
-    ("ja", "Asia/Tokyo"), ("en", "UTC"), ("de", "UTC"),
+    ("ja", "Asia/Tokyo"), ("zh_CN", "Asia/Shanghai"), ("zh_TW", "Asia/Taipei"), ("en", "UTC"), ("de", "UTC"),
 ])
 async def test_without_a_choice_the_language_decides(locale, expected):
     with i18n.locale(locale):

@@ -23,6 +23,8 @@ ZONE_BY_LANGUAGE = {
     "es": "Europe/Madrid",
     "el": "Europe/Athens",
     "ja": "Asia/Tokyo",
+    "zh_CN": "Asia/Shanghai",
+    "zh_TW": "Asia/Taipei",
 }
 
 
@@ -106,7 +108,7 @@ async def resolve(pool, user_id, client_locale=None):
     ) or i18n.normalize(client) or i18n.current_locale.get()
     if client == "es-419" and language == "es":
         return ZoneInfo(DEFAULT_ZONE)  # Latin America: anywhere but Madrid
-    return ZoneInfo(ZONE_BY_LANGUAGE.get(language.split("_", 1)[0], DEFAULT_ZONE))
+    return ZoneInfo(ZONE_BY_LANGUAGE.get(language, DEFAULT_ZONE))
 
 
 def offset(dt):

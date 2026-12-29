@@ -149,7 +149,7 @@ def times_in(calendar, text: str, now: datetime.datetime):
 def check_outside_english(argument: str) -> None:
     """Refuse "5/1" and "20h" from a member who does not use the bot in English."""
     locale = current_locale.get()
-    if locale != 'en' and time_words.is_unsure_outside_english(argument, month_first=locale == 'ja'):
+    if locale != 'en' and time_words.is_unsure_outside_english(argument, month_first=locale in ('ja', 'zh_CN', 'zh_TW')):
         raise commands.BadArgument(unsure_time())
 
 
