@@ -23,6 +23,7 @@ fails the test outright.
 Typography rule: ASCII '-' and '...' only.
 """
 
+import asyncio
 import datetime
 import types
 
@@ -411,3 +412,98 @@ async def test_a_post_whose_old_channel_is_gone_is_reposted_on_the_current_board
 
     assert len(star_ch.sent) == 1 and star_ch.deletes == star_ch.edits == []
     assert pool.row["star_message_id"] == star_ch.sent[0]
+
+
+# -- the message is gone, or lost its reactions -------------------------------
+def _posted(pool, rows):
+    asked = []
+
+    async def fetch(_query, message_ids, guild_id, slot):
+        asked.append((message_ids, guild_id, slot))
+        return [r for r in rows if slot is None or r["slot"] == slot]
+
+    pool.fetch = fetch
+    return asked
+
+
+def _entry(slot=1, channel_id=9, post=501):
+    return {
+        "message_id": 100, "slot": slot, "star_message_id": post, "channel_id": channel_id,
+    }
+
+
+async def test_a_deleted_message_takes_its_posts_down_on_every_board():
+    cog, _src, star_ch, pool, _msg = _setup(stars=3)
+    other = star_ch.guild.add_channel(_StarChannel(cid=10))
+    rows = [_entry(), _entry(slot=2, channel_id=10, post=502)]
+    asked = _posted(pool, rows)
+
+    await cog.on_raw_message_delete(types.SimpleNamespace(guild_id=42, message_id=100))
+
+    assert asked == [([100], 42, None)]
+    assert star_ch.deletes == [501] and other.deletes == [502]
+    assert sum("DELETE" in q for q in pool.executed) == 2
+
+
+async def test_a_purge_reads_the_table_once():
+    cog, _src, star_ch, pool, _msg = _setup(stars=3)
+    asked = _posted(pool, [_entry(channel_id=None)])
+    ids = set(range(100, 200))
+    await cog.on_raw_bulk_message_delete(
+        types.SimpleNamespace(guild_id=42, message_ids=ids)
+    )
+    assert len(asked) == 1 and set(asked[0][0]) == ids
+    assert star_ch.deletes == [501]
+
+
+async def test_clearing_one_emoji_only_touches_its_board():
+    cog, _src, star_ch, pool, _msg = _setup(stars=3)
+    asked = _posted(pool, [_entry(), _entry(slot=2, post=502)])
+    cog._extra = {42: {"x": types.SimpleNamespace(slot=2)}}
+
+    def clear(emoji):
+        return cog.on_raw_reaction_clear_emoji(
+            types.SimpleNamespace(guild_id=42, message_id=100, emoji=emoji)
+        )
+
+    await clear("y")
+    assert asked == []
+    await clear("x")
+    assert star_ch.deletes == [502]
+    await clear(STAR)
+    assert star_ch.deletes == [502, 501]
+    await cog.on_raw_reaction_clear(types.SimpleNamespace(guild_id=42, message_id=100))
+    assert asked[-1] == ([100], 42, None)
+
+
+async def test_a_server_without_a_starboard_costs_nothing():
+    cog, _src, _star_ch, pool, _msg = _setup(stars=3)
+    asked = _posted(pool, [_entry()])
+    cog._config = {42: None}
+    await cog.on_raw_message_delete(types.SimpleNamespace(guild_id=42, message_id=100))
+    await cog.on_raw_message_delete(types.SimpleNamespace(guild_id=None, message_id=100))
+    assert asked == []
+
+
+async def test_a_message_deleted_while_it_is_fetched_leaves_no_post():
+    cog, src, star_ch, pool, msg = _setup(stars=3, cached=False)
+    answered, gate = asyncio.Event(), asyncio.Event()
+
+    async def fetch_message(_message_id):
+        answered.set()
+        await gate.wait()
+        return msg
+
+    async def fetch(_query, _ids, _guild_id, _slot):
+        return [_entry(post=pool.row["star_message_id"])] if pool.row else []
+
+    src.fetch_message, pool.fetch = fetch_message, fetch
+    star = asyncio.create_task(cog.on_raw_reaction_add(_payload()))
+    await answered.wait()
+    gone = asyncio.create_task(
+        cog.on_raw_message_delete(types.SimpleNamespace(guild_id=42, message_id=100))
+    )
+    await asyncio.sleep(0)
+    gate.set()
+    await asyncio.gather(star, gone)
+    assert star_ch.sent == star_ch.deletes and pool.row is None

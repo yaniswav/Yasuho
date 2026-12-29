@@ -811,20 +811,21 @@ class Starboard(commands.Cog):
                 await self._retract(payload.message_id, star_ch, board.slot)
             return
 
-        msg = self._cached_message(payload.message_id)
-        if msg is None:
-            try:
-                msg = await src.fetch_message(payload.message_id)
-            except Exception:
-                log.exception("Failed to fetch message %s", payload.message_id)
-                return
-
         # Serialize per source message so two near-simultaneous star reactions
         # cannot both see "no entry yet" and each post a duplicate starboard
-        # message (which the ON CONFLICT below would then orphan). The count is
-        # read INSIDE the lock: on a cached message it is live, so the waiter
-        # writes the count as of its turn rather than as of its arrival.
-        async with self._message_lock(msg.id):
+        # message (which the ON CONFLICT below would then orphan). The message and
+        # its count are read INSIDE the lock: the waiter writes the count as of its
+        # turn, and a deletion that lands during the fetch waits for the post.
+        async with self._message_lock(payload.message_id):
+            msg = self._cached_message(payload.message_id)
+            if msg is None:
+                try:
+                    msg = await src.fetch_message(payload.message_id)
+                except discord.NotFound:
+                    return  # deleted since
+                except Exception:
+                    log.exception("Failed to fetch message %s", payload.message_id)
+                    return
             await self._sync_star(
                 msg, guild, star_ch, channel_id,
                 _star_count(msg, board.emoji), threshold, board.slot, board.emoji,
@@ -977,6 +978,72 @@ class Starboard(commands.Cog):
     @commands.Cog.listener()
     async def on_raw_reaction_remove(self, payload):
         await self.handle(payload)
+
+    async def _forget_messages(self, guild_id, message_ids, emoji=None):
+        """Take down the posts of messages that are gone or lost their stars.
+
+        ``emoji``: only the board of this one. A server without a starboard costs
+        one dict lookup, the others one indexed read.
+        """
+        if guild_id is None:
+            return
+        try:
+            cfg = await self.get_config(guild_id)
+            guild = self.bot.get_guild(guild_id)
+            if not cfg or guild is None:
+                return
+            slot = None
+            if emoji is not None and (key := emoji_key(emoji)) != STAR:
+                board = (self._extra.get(guild_id) or {}).get(key)
+                if board is None:
+                    return
+                slot = board.slot
+            elif emoji is not None:
+                slot = 1
+            message_ids = list(message_ids)
+            if len(message_ids) == 1:
+                async with self._message_lock(message_ids[0]):
+                    return await self._drop_posts(guild, cfg[0], message_ids, slot)
+            for message_id in message_ids:
+                if message_id in self._locks:  # a post may be on its way
+                    async with self._message_lock(message_id):
+                        pass
+            await self._drop_posts(guild, cfg[0], message_ids, slot)
+        except Exception:
+            log.exception("Starboard clean-up failed in guild %s", guild_id)
+
+    async def _drop_posts(self, guild, board_id, message_ids, slot):
+        rows = await self.bot.db_pool.fetch(
+            "SELECT message_id, slot, star_message_id, channel_id FROM starboard_entries "
+            "WHERE message_id = ANY($1::bigint[]) AND guild_id = $2 "
+            "AND star_message_id IS NOT NULL "
+            "AND ($3::int IS NULL OR slot = $3);",
+            message_ids,
+            guild.id,
+            slot,
+        )
+        for row in rows:
+            # Rows from before channel_id was recorded are on the main board.
+            await self._drop_entry(
+                guild.get_channel(row["channel_id"] or board_id),
+                row["message_id"], row["star_message_id"], row["slot"],
+            )
+
+    @commands.Cog.listener()
+    async def on_raw_message_delete(self, payload):
+        await self._forget_messages(payload.guild_id, [payload.message_id])
+
+    @commands.Cog.listener()
+    async def on_raw_bulk_message_delete(self, payload):
+        await self._forget_messages(payload.guild_id, payload.message_ids)
+
+    @commands.Cog.listener()
+    async def on_raw_reaction_clear(self, payload):
+        await self._forget_messages(payload.guild_id, [payload.message_id])
+
+    @commands.Cog.listener()
+    async def on_raw_reaction_clear_emoji(self, payload):
+        await self._forget_messages(payload.guild_id, [payload.message_id], payload.emoji)
 
 
 async def setup(bot):

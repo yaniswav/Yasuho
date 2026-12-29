@@ -1,6 +1,7 @@
 """Live PostgreSQL check of the multi-starboard migration (skipped without a DSN)."""
 
 import os
+import types
 import uuid
 from pathlib import Path
 
@@ -81,3 +82,27 @@ async def test_boards_need_board_one_and_unique_emoji_and_cascade(pool):
         )
     await pool.execute("DELETE FROM starboard WHERE guild_id = 1")  # dashboard disable
     assert await pool.fetchval("SELECT count(*) FROM starboard_boards") == 0
+
+
+async def test_a_deleted_message_leaves_every_board_of_its_server_only(pool):
+    from cogs.config.starboard import STAR, Starboard
+
+    await pool.execute("INSERT INTO starboard (guild_id, channel_id) VALUES (8, 80)")
+    await pool.execute(
+        "INSERT INTO starboard_entries (message_id, guild_id, slot, star_message_id) "
+        "VALUES (700, 1, 1, 71), (700, 1, 2, 72), (701, 1, 1, 73), (702, 8, 1, 74)"
+    )
+    guild = types.SimpleNamespace(id=1, get_channel=lambda _cid: None)
+    cog = Starboard(types.SimpleNamespace(db_pool=pool, get_guild=lambda _gid: guild))
+    cog._config = {1: (10, 3)}
+
+    async def left():
+        rows = await pool.fetch(
+            "SELECT message_id * 10 + slot AS k FROM starboard_entries WHERE message_id >= 700"
+        )
+        return sorted(r["k"] for r in rows)
+
+    await cog._forget_messages(1, {700}, STAR)
+    assert await left() == [7002, 7011, 7021]
+    await cog._forget_messages(1, {700, 702})
+    assert await left() == [7011, 7021]

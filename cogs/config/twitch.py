@@ -3,12 +3,13 @@ import types
 import typing
 
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from tools import channel_access, embed_creator, i18n, interactions, modchecks, role_audit, settings
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
 from tools.i18n import N_, _
+from tools.members import load_presences
 from tools.paginator import Paginator, paginate_lines
 from tools.snowflake import coerce_id
 from tools.views import AuthorLayoutView, LocaleModal
@@ -710,6 +711,67 @@ class Twitch(commands.Cog):
         if before.name != after.name:
             self._forget_acts_in(after.guild.id)
 
+    # -- watched members ------------------------------------------------
+    async def _load_watched(self, guild, user_ids):
+        """Cache the watched members, then set right their Live role.
+
+        discord.py drops the presence updates of a member it has not cached, so
+        without this a streamer offline at start-up was never announced. A stream
+        that ended while the bot was away left the role on. Never posts an alert.
+        """
+        members = await load_presences(guild, user_ids)
+        config = await self.get_config(guild.id)
+        if not config.get("enabled"):
+            return
+        for member in members:
+            if any(isinstance(a, discord.Streaming) for a in member.activities):
+                await self._assign_role(member, config)
+            else:
+                await self._remove_role(member, config)
+
+    async def _load_all(self, *, start_up):
+        try:
+            rows = await self.bot.db_pool.fetch(
+                "SELECT guild_id, array_agg(DISTINCT user_id) AS user_ids "
+                "FROM twitch_alert GROUP BY guild_id;"
+            )
+        except Exception:
+            log.exception("Twitch watchlists could not be read")
+            return
+        for row in rows:
+            guild = self.bot.get_guild(row["guild_id"])
+            if guild is None or guild.unavailable:
+                continue
+            try:
+                if start_up:
+                    await self._load_watched(guild, row["user_ids"])
+                else:
+                    await load_presences(
+                        guild, [i for i in row["user_ids"] if guild.get_member(i) is None]
+                    )
+            except Exception:
+                log.exception("Twitch watched members of guild %s not loaded", guild.id)
+
+    @commands.Cog.listener()
+    async def on_ready(self):
+        """Every READY: a new session starts with an empty member cache."""
+        await self._load_all(start_up=True)
+
+    @tasks.loop(minutes=10)
+    async def _load_new(self):
+        """Those added on the website, or of a server that has just come back.
+
+        Only cached: no role is changed outside of start-up.
+        """
+        if self.bot.is_ready():
+            await self._load_all(start_up=False)
+
+    async def cog_load(self):
+        self._load_new.start()
+
+    async def cog_unload(self):
+        self._load_new.cancel()
+
     # -- streaming listener ---------------------------------------------
     @commands.Cog.listener()
     async def on_presence_update(
@@ -873,6 +935,7 @@ class Twitch(commands.Cog):
         embed.add_field(name=_("Alerts in"), value=where, inline=True)
         embed.set_footer(text=_("Use /twitch panel to open the builder."))
         await ctx.send(embed=embed)
+        await load_presences(ctx.guild, [member.id])
 
     @twitch.command(name="unwatch", aliases=["remove", "del"])
     @commands.guild_only()
