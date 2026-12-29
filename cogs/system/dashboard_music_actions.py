@@ -450,8 +450,7 @@ async def _exec_music_stop(bot, guild_id, payload, actor):
     default one (the ``_exec_autoroom_hub_create`` discipline, resolved before the
     lock is taken).
 
-    No controller refresh: with nothing playing the panel's own ``_rerender``
-    stands down anyway, exactly as after a ``/stop``.
+    The panel then says that nothing is playing, exactly as after a ``/stop``.
     """
     if not _is_manager(actor):
         return dict(_NOT_A_MANAGER)
@@ -467,6 +466,7 @@ async def _exec_music_stop(bot, guild_id, payload, actor):
         await player.stop(clear_queue=True)
         with i18n.locale(loc):
             await cog._clear(guild_id)
+    await cog._show_ended(player)
     return {"ok": True}
 
 

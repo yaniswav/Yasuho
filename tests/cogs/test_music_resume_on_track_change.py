@@ -393,7 +393,7 @@ async def test_controller_skip_resumes_a_paused_player(make_interaction):
     assert ("skip",) in player.calls
     assert player.paused is False
     assert ("resume",) in player.calls
-    assert "Skipped" in interaction.sent[0][0][0]
+    assert "Skipped" in interaction.followups[0][0][0]
 
 
 @pytest.mark.asyncio

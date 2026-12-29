@@ -679,6 +679,7 @@ class StaticLyricsCard(LocaleLayoutView):
         cog: "Music",
         player: "Player",
         result: LyricsResult,
+        track: typing.Any,
         *,
         timeout: float = 300,
     ) -> None:
@@ -686,6 +687,7 @@ class StaticLyricsCard(LocaleLayoutView):
         self.cog = cog
         self.player = player
         self.result = result
+        self.track = track  # the song these words belong to, not the one playing now
         self.pages = paginate_text(result_as_text(result))
         self.index = 0
         # A one-shot notice shown after the Follow button is used (started, or a
@@ -700,7 +702,7 @@ class StaticLyricsCard(LocaleLayoutView):
         container = discord.ui.Container(accent_colour=random_colour())
         container.add_item(discord.ui.TextDisplay(_("### 🎤 Lyrics")))
 
-        header = _track_header(getattr(self.player, "current", None))
+        header = _track_header(self.track)
         if header:
             container.add_item(discord.ui.TextDisplay(header))
         container.add_item(discord.ui.Separator())
@@ -779,7 +781,19 @@ class StaticLyricsCard(LocaleLayoutView):
                 ephemeral=True,
             )
             return
-        code = await self.cog._start_lyrics_follow(self.player, self.result)
+        playing = getattr(getattr(self.player, "current", None), "identifier", None)
+        if playing != getattr(self.track, "identifier", None):
+            self._followed = True  # no second try from this card
+            self._notice = (
+                _("There's nothing playing right now.")
+                if playing is None
+                else _("That song is over. Open the lyrics again for this one.")
+            )
+            await self._rerender(interaction)
+            return
+        code = await self.cog._start_lyrics_follow(
+            self.player, self.result, self.track
+        )
         if code == START_OK:
             self._followed = True
             channel = getattr(self.player, "home", None)

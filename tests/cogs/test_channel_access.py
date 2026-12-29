@@ -373,6 +373,6 @@ async def test_follow_along_does_not_blame_other_servers_for_a_refused_post(monk
     player = types.SimpleNamespace(
         home=MUTE, channel=types.SimpleNamespace(guild=guild()), current=None
     )
-    code = await Music._start_lyrics_follow(cog, player, _timed_result())
+    code = await Music._start_lyrics_follow(cog, player, _timed_result(), None)
     assert code == lyrics.START_UNAVAILABLE
     assert released and cog.lyrics_sessions.count() == 0

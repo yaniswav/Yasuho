@@ -53,6 +53,7 @@ from cogs.music.music import (
     history_entries,
     history_entry_at,
     is_autoplay_track,
+    next_requested,
     purge_queue_lanes,
     queue_full_message,
     queue_page,
@@ -174,12 +175,15 @@ async def _ensure_in_voice(
     surfaces (anyone in the voice channel may drive them), not author-gated
     panels. Sends the refusal ephemerally and returns ``False`` when the player
     is gone or the clicker is not in its channel.
+
+    A surface left over from an ended session is bound to a dead Player, which keeps
+    its channel, and Lavalink addresses players by guild: it would drive (or destroy)
+    whatever session the guild runs NOW. Only the live voice client's surfaces act.
     """
     channel = getattr(player, "channel", None)
-    if channel is None:
-        await interaction.response.send_message(
-            _("The player is no longer active."), ephemeral=True
-        )
+    guild = getattr(interaction, "guild", None)
+    if channel is None or getattr(guild, "voice_client", None) is not player:
+        await interactions.reply(interaction, _("The player is no longer active."))
         return False
 
     user = interaction.user
@@ -188,9 +192,8 @@ async def _ensure_in_voice(
         or user.voice is None
         or user.voice.channel != channel
     ):
-        await interaction.response.send_message(
-            _("You must be in my voice channel to use these controls."),
-            ephemeral=True,
+        await interactions.reply(
+            interaction, _("You must be in my voice channel to use these controls.")
         )
         return False
 
@@ -257,50 +260,48 @@ class AddSongModal(LocaleModal):
     async def on_submit(self, interaction: discord.Interaction) -> None:
         try:
             player = self.owner.player
-            if not isinstance(player, sonolink.Player) or player.channel is None:
-                await interaction.response.send_message(
-                    _("The player is no longer active."), ephemeral=True
-                )
+            # The form can stay open while the session ends, or its opener leaves.
+            if not await _ensure_in_voice(player, interaction):
                 return
 
             query = self.song.value.strip()
             if not query:
-                await interaction.response.send_message(
-                    _("Give me a song name or URL to add."), ephemeral=True
+                await interactions.reply(
+                    interaction, _("Give me a song name or URL to add.")
                 )
                 return
 
             # Refuse BEFORE the search: a full queue has no slot for whatever
             # comes back, and the round trip would be spent for nothing.
             if queue_room_left(player.queue) <= 0:
-                await interaction.response.send_message(
-                    queue_full_message(), ephemeral=True
-                )
+                await interactions.reply(interaction, queue_full_message())
                 return
 
+            # A long playlist link takes more than the 3 seconds Discord allows.
+            await interactions.defer(
+                interaction, ephemeral=True, thinking=True, surface="add a song"
+            )
             track = _first_track(await self.cog._search(query))
             if track is None:
-                await interaction.response.send_message(
+                await interactions.reply(
+                    interaction,
                     _("Could not find anything for `{query}`.").format(query=query),
-                    ephemeral=True,
                 )
                 return
 
-            # Re-checked at the put itself: the search above is an await, so a
-            # bulk load can have filled the queue in that window. Cheap enough to
-            # do twice (a len over two lanes), and it keeps the cap a property of
-            # the enqueue seam rather than of one lucky ordering.
+            # Both re-checked at the put itself: the search above is an await, so the
+            # session can have ended and a bulk load can have filled the queue.
+            if not await _ensure_in_voice(player, interaction):
+                return
             if queue_room_left(player.queue) <= 0:
-                await interaction.response.send_message(
-                    queue_full_message(), ephemeral=True
-                )
+                await interactions.reply(interaction, queue_full_message())
                 return
 
             placed = await self.cog._put_requested(player, [track], interaction.user)
             if not placed.accepted:
-                await interaction.response.send_message(
+                await interactions.reply(
+                    interaction,
                     placed.refusal() if placed.capped else queue_full_message(),
-                    ephemeral=True,
                 )
                 return
             # An explicit add turns a radio session into a normal one: the station
@@ -309,11 +310,11 @@ class AddSongModal(LocaleModal):
             if should_start_now(player):
                 # Owner decision: starting playback from idle (a user action) must
                 # never inherit a stale paused flag. See resume_after_track_change.
-                await player.play(player.queue.get(), paused=False)
+                await player.play(next_requested(player), paused=False)
             await self.cog._snapshot(player)
 
-            await interaction.response.send_message(
-                _("Queued **{title}**.").format(title=track.title), ephemeral=True
+            await interactions.reply(
+                interaction, _("Queued **{title}**.").format(title=track.title)
             )
             await self.owner._rerender()
         except Exception:
@@ -419,6 +420,15 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
     ) -> _ControllerButton:
         return _ControllerButton(handler, **kwargs)
 
+    def _add_button(self) -> _ControllerButton:
+        """The one button that also makes sense with nothing playing."""
+        return self._make_button(
+            self._add_song,
+            label=_("Add"),
+            emoji="➕",
+            style=discord.ButtonStyle.success,
+        )
+
     def _accent_for(self, track_id: typing.Optional[str]) -> int:
         """The container's accent colour, stable for as long as the track is.
 
@@ -462,7 +472,13 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             self._rendered_id = getattr(track, "identifier", None)
         if track is None:
             self._progress_key = None
-            self.add_item(discord.ui.TextDisplay(_("Nothing is playing right now.")))
+            self.add_item(
+                discord.ui.Container(
+                    discord.ui.TextDisplay(_("Nothing is playing right now.")),
+                    discord.ui.ActionRow(self._add_button()),
+                    accent_colour=self._accent_for(None),
+                )
+            )
             return
 
         container = discord.ui.Container(
@@ -646,12 +662,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                     emoji="\U0001f4dc",
                     style=discord.ButtonStyle.secondary,
                 ),
-                self._make_button(
-                    self._add_song,
-                    label=_("Add"),
-                    emoji="➕",
-                    style=discord.ButtonStyle.success,
-                ),
+                self._add_button(),
                 self._make_button(
                     self._favorite,
                     label=_("Favorite"),
@@ -804,16 +815,6 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         """
         if not await super().interaction_check(interaction):
             return False
-        # A panel left over from an ended session is bound to a dead Player,
-        # yet Lavalink addresses players by guild: its buttons would drive (or
-        # destroy) whatever session the guild runs NOW. Only the panel of the
-        # guild's live voice client may act.
-        guild = getattr(interaction, "guild", None)
-        if getattr(guild, "voice_client", None) is not self.player:
-            await interaction.response.send_message(
-                _("The player is no longer active."), ephemeral=True
-            )
-            return False
         return await _ensure_in_voice(self.player, interaction)
 
     async def on_timeout(self) -> None:
@@ -911,6 +912,30 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         self.created_at = time.monotonic()
         return True
 
+    async def show_ended(
+        self, ended: typing.Optional[sonolink.models.Playable] = None
+    ) -> None:
+        """Say that nothing plays any more, in place of the song that just ended.
+
+        ``ended`` leaves alone a panel that already shows another song: the start of
+        the next one can reach the bot first.
+        """
+        if self.message is None or self.player.current is not None:
+            return
+        shown = self._rendered_id
+        if shown is None or (
+            ended is not None and shown != getattr(ended, "identifier", None)
+        ):
+            return
+        self._track = None
+        self._build()
+        try:
+            await self.message.edit(
+                view=self, allowed_mentions=discord.AllowedMentions.none()
+            )
+        except discord.HTTPException:
+            log.debug("Could not redraw an ended controller", exc_info=True)
+
     async def _pause_resume(self, interaction: discord.Interaction) -> None:
         try:
             if not await _ensure_can_control(self.cog, self.player, interaction):
@@ -955,15 +980,20 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             # Captured BEFORE skip(): see resume_after_track_change's docstring
             # for why reading player.paused AFTER the call is a lost race.
             was_paused = self.player.paused
+            # With nothing queued, autoplay searches for the next song first.
+            await interactions.defer(
+                interaction, ephemeral=True, surface="controller skip"
+            )
             await self.player.skip()
             # Owner decision: a skip (user action) must leave playback going,
             # even if the player was paused.
             await resume_after_track_change(self.player, was_paused)
-            await interaction.response.send_message(_("Skipped."), ephemeral=True)
+            await interactions.reply(interaction, _("Skipped."))
         except sonolink.QueueEmpty:
-            await interaction.response.send_message(
-                _("There is nothing left to skip to."), ephemeral=True
+            await interactions.reply(
+                interaction, _("There is nothing left to skip to.")
             )
+            await self.cog._show_ended(self.player)
         except Exception:
             log.exception("Controller skip failed")
             await self._report_failure(interaction)
@@ -2270,7 +2300,7 @@ class HistoryCard(PinnedRenderLocale, LocaleLayoutView):
             if should_start_now(self.player):
                 # Owner decision: starting playback from idle (a user action) must
                 # never inherit a stale paused flag. See resume_after_track_change.
-                await self.player.play(self.player.queue.get(), paused=False)
+                await self.player.play(next_requested(self.player), paused=False)
             await self.cog._snapshot(self.player)
             # The history lane itself did not change, so the listing above is
             # still accurate - no re-render, no edit spent on a click that only
@@ -2733,7 +2763,7 @@ class FavouritesCard(AuthorLayoutView):
                 with music_usage.lavalink_errors(
                     music_usage.ended, self.cog.bot, player if opened else None
                 ):
-                    await player.play(player.queue.get(), paused=False)
+                    await player.play(next_requested(player), paused=False)
             await self.cog._snapshot(player)
 
             await interaction.edit_original_response(

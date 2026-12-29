@@ -150,6 +150,7 @@ class _Result:
 def _cog(sl_client=None, player=None):
     """A Music cog with no ``__init__`` side effects (it starts a task loop)."""
     cog = music.Music.__new__(music.Music)
+    cog._controller_locks = {}
     cog.bot = types.SimpleNamespace(sl_client=sl_client or _SLClient(), db_pool=None)
     cog.snapshots = 0
     cog.cleared = []

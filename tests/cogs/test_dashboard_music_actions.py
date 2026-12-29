@@ -129,6 +129,9 @@ class FakeMusicCog:
     async def _snapshot(self, player, track=None):
         self.snapshots.append(player)
 
+    async def _show_ended(self, player):
+        self.ended = player
+
     async def _clear(self, guild_id):
         self.cleared.append(guild_id)
         self.clear_locales.append(i18n.current_locale.get())

@@ -1185,6 +1185,7 @@ class ServerPlaylistMixin:
         # that fits and state the tail in the message below.
         from cogs.music.music import (
             fit_queue_additions,
+            next_requested,
             queue_full_message,
             queue_full_suffix,
             should_start_now,
@@ -1209,7 +1210,7 @@ class ServerPlaylistMixin:
             with music_usage.lavalink_errors(
                 music_usage.ended, self.bot, player if opened else None
             ):
-                await player.play(player.queue.get(), paused=False)
+                await player.play(next_requested(player), paused=False)
         await self._snapshot(player)
 
         count = len(usable)

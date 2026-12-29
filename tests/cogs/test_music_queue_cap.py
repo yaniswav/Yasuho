@@ -676,6 +676,16 @@ class _Owner:
         self.rerenders += 1
 
 
+@pytest.fixture
+def in_the_room(monkeypatch):
+    """The room gate has its own tests (test_music_panels.py)."""
+
+    async def allowed(_player, _interaction):
+        return True
+
+    monkeypatch.setattr(views, "_ensure_in_voice", allowed)
+
+
 def _modal(cog, owner, query="a song"):
     modal = views.AddSongModal(cog, owner)
     modal.song = types.SimpleNamespace(value=query)
@@ -683,7 +693,7 @@ def _modal(cog, owner, query="a song"):
 
 
 async def test_add_song_modal_refuses_a_full_queue_without_searching(
-    make_interaction,
+    make_interaction, in_the_room
 ):
     player = _Player(queued=CAP, current=_Track("Now"))
     cog = _cog()
@@ -707,7 +717,7 @@ async def test_add_song_modal_refuses_a_full_queue_without_searching(
 
 
 async def test_add_song_modal_refuses_when_the_queue_filled_during_the_search(
-    make_interaction,
+    make_interaction, in_the_room
 ):
     """The seam re-checks at the put, so one lucky ordering is not the guard."""
     player = _Player(queued=CAP - 1, current=_Track("Now"))
@@ -724,10 +734,12 @@ async def test_add_song_modal_refuses_when_the_queue_filled_during_the_search(
 
     assert len(player.queue.tracks) == CAP
     assert player.queue.tracks[-1].title == "Late"
-    assert str(CAP) in interaction.sent[0][0][0]
+    assert str(CAP) in interaction.followups[0][0][0]
 
 
-async def test_add_song_modal_still_queues_with_one_slot_left(make_interaction):
+async def test_add_song_modal_still_queues_with_one_slot_left(
+    make_interaction, in_the_room
+):
     player = _Player(queued=CAP - 1, current=_Track("Now"))
     cog = _cog()
 

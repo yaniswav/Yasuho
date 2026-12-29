@@ -446,6 +446,20 @@ def should_start_now(player):
     return current is None or is_radio247_track(current)
 
 
+def next_requested(player):
+    """The song a user add starts right away (see :func:`should_start_now`).
+
+    Single-track loop on a 24/7 playlist song would serve that song again instead of
+    the request: interrupting it ends the loop.
+    """
+    if (
+        is_radio247_track(player.current)
+        and player.queue.mode == sonolink.QueueMode.LOOP
+    ):
+        player.queue.mode = sonolink.QueueMode.NORMAL
+    return player.queue.get()
+
+
 def is_autoplay_track(track):
     """True when ``track`` was sourced by sonolink autoplay (a recommendation).
 
@@ -1234,6 +1248,36 @@ def is_bot_channel_move(
         and after_channel_id is not None
         and before_channel_id != after_channel_id
     )
+
+
+def _queue_to_save(queue):
+    """What a restart puts back after the current song.
+
+    Under "loop all" the songs already played come round again, so they follow the
+    upcoming ones (the 24/7 playlist refills itself)."""
+    tracks = list(queue.tracks)
+    if queue.mode == sonolink.QueueMode.LOOP_ALL:
+        tracks += [t for t in queue.history or () if not is_radio247_track(t)]
+    return [t.encoded for t in tracks if getattr(t, "encoded", None)][:MAX_QUEUE_TRACKS]
+
+
+def _had_ended(row, current, now):
+    """Whether a saved session was over: its last song done and nothing to follow."""
+    length = getattr(current, "length", None)
+    if (
+        row["paused"]
+        or row["queue"]
+        or row["loop_mode"]
+        or row.get("autoplay", True)
+        or row.get("radio_genre")
+        or not length
+        or getattr(current, "is_stream", False)
+    ):
+        return False
+    position = music_state.extrapolate_position(
+        row["position_ms"], row["updated_at"], now, paused=False, length_ms=length
+    )
+    return position >= length
 
 
 class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.Cog):
@@ -2057,11 +2101,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 position_ms=int(getattr(player, "position", 0) or 0),
                 paused=bool(getattr(player, "paused", False)),
                 current_track=current.encoded,
-                queue=[
-                    t.encoded
-                    for t in player.queue.tracks
-                    if getattr(t, "encoded", None)
-                ],
+                queue=_queue_to_save(player.queue),
                 controller_message_id=controller_message_id,
                 autoplay=_autoplay_on(player),
                 radio_genre=getattr(player, "radio_genre", None),
@@ -2223,8 +2263,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 await player.skip()
             except (sonolink.QueueEmpty, sonolink.AutoPlaySeedMissing):
                 # Nothing to skip to (empty lane, autoplay off or no seed): the
-                # player has stopped itself, so just stand down.
-                pass
+                # player has stopped itself.
+                await self._show_ended(player)
             return
 
         # Remember what actually played so a radio refill never re-seeds it.
@@ -2268,6 +2308,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # the dead session back after a restart.
         if getattr(track, "encoded", None) not in dead_tracks:
             await self._snapshot(player, track)
+        else:  # over before its panel was drawn
+            await self._show_ended(player, track)
 
         # Radio refill: top the station's user lane back up while it is winding
         # down (a track start with the lane nearly empty), so playback stays
@@ -2326,6 +2368,27 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
     @commands.Cog.listener()
     async def on_sonolink_track_end(
+        self, player: Player, event: sonolink.gateway.TrackEndEvent
+    ) -> None:
+        await self._count_failures(player, event)
+        # sonolink has already started the next song if there is one.
+        if player.current is None:
+            await self._show_ended(player, queued_track(event))
+
+    async def _show_ended(
+        self, player: Player, ended: typing.Optional[sonolink.models.Playable] = None
+    ) -> None:
+        """The panel stops showing a song that is over (best-effort)."""
+        guild_id = playerinfo.guild_id_of(player)
+        if guild_id is None:
+            return
+        # Same lock as _send_controller: never drawn over the next song's panel.
+        async with self._controller_locks.setdefault(guild_id, asyncio.Lock()):
+            controller = getattr(player, "controller", None)
+            if controller is not None:
+                await controller.show_ended(ended)
+
+    async def _count_failures(
         self, player: Player, event: sonolink.gateway.TrackEndEvent
     ) -> None:
         """Count the songs that fail in a row; one that really played starts over.
@@ -2425,6 +2488,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             player.failures_stopping = False
         self._note_dead(player, current)
         await self._clear(playerinfo.guild_id_of(player))
+        await self._show_ended(player)
         return True
 
     async def _summarise_track_failures(self, key, home) -> None:
@@ -3078,6 +3142,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await self._clear(guild_id)
             return
         current = decoded[0]
+        # The queue had ended by itself: nothing to resume, only its last seconds. A
+        # 24/7 session goes on: its playlist is not in the saved queue.
+        if _had_ended(row, current, now) and not self._is_247_active(guild_id):
+            await self._clear(guild_id)
+            return
         queue_tracks = [track for track in decoded[1:] if track is not None]
 
         # Read the guild's SponsorBlock choice BEFORE connecting: the categories
@@ -3984,7 +4053,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
             with music_usage.lavalink_errors(music_usage.ended, self.bot, start):
-                await player.play(player.queue.get(), paused=False)
+                await player.play(next_requested(player), paused=False)
         await self._snapshot(player)
 
     async def _search_genre_tracks(self, genre, seen_ids):
@@ -4082,7 +4151,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if replace or should_start_now(player):
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
-            await player.play(player.queue.get(), paused=False)
+            await player.play(next_requested(player), paused=False)
         await self._snapshot(player)
         return tier, tracks
 
@@ -4786,6 +4855,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         try:
             track = await player.skip()
         except sonolink.QueueEmpty:
+            await self._show_ended(player)
             return voteskip.SKIP_RESULT_NONE, None
         if track is not None:
             # Owner decision: a skip (user action) must leave playback going,
@@ -4795,6 +4865,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         guild_id = playerinfo.guild_id_of(player)
         if guild_id is not None:
             await self._clear(guild_id)
+        await self._show_ended(player)
         return voteskip.SKIP_RESULT_ENDED, None
 
     @commands.hybrid_command(name="skip", aliases=["next"])
@@ -5010,6 +5081,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         await player.stop(clear_queue=True)
         await self._clear(ctx.guild.id)
         await ctx.send(_("Stopped playback and cleared the queue."))
+        await self._show_ended(player)
 
     @commands.hybrid_command(name="volume", aliases=["vol"])
     @commands.guild_only()
@@ -5661,7 +5733,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
     # ------------------------------------------------------------------
 
     async def _start_lyrics_follow(
-        self, player: Player, result: lyrics.LyricsResult
+        self, player: Player, result: lyrics.LyricsResult, track: typing.Any
     ) -> str:
         """Start (or replace) this guild's synced-lyrics session; return a code.
 
@@ -5680,7 +5752,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 player=player,
                 channel=channel,
                 result=result,
-                track=getattr(player, "current", None),
+                track=track,
             )
         except lyrics.LyricsPostFailed:
             return lyrics.START_UNAVAILABLE
@@ -5733,6 +5805,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # regardless of whether any lyrics come back.
         self.quotas.lyrics_user.hit(user_id)
         self.quotas.lyrics_guild.hit(guild_id)
+        track = player.current  # the next song may start during the search
         result = await lyrics.fetch_lyrics(player)
         if not result.has_lyrics:
             await ctx.send(
@@ -5740,7 +5813,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             )
             return
         await ctx.send(
-            view=lyrics.StaticLyricsCard(self, player, result), ephemeral=True
+            view=lyrics.StaticLyricsCard(self, player, result, track), ephemeral=True
         )
 
     # ------------------------------------------------------------------
@@ -5977,7 +6050,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             with music_usage.lavalink_errors(
                 music_usage.ended, self.bot, player if opened else None
             ):
-                await player.play(player.queue.get(), paused=False)
+                await player.play(next_requested(player), paused=False)
         await self._snapshot(player)
 
         count = len(tracks)
