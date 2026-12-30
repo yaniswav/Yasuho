@@ -27,6 +27,8 @@ from __future__ import annotations
 import discord
 from discord.ext import commands
 
+from tests.tools.test_tree_sync import LAUNCH, FakeHTTP
+
 from cogs.system import admin as admin_cog
 from tools import tree_sync
 
@@ -37,6 +39,11 @@ class FakeTree:
         self.guild_syncs = []
         self.copied = []
         self.cleared = []
+
+    translator = None
+
+    def _get_all_commands(self, *, guild=None):
+        return []
 
     async def sync(self, *, guild=None):
         if guild is None:
@@ -56,6 +63,7 @@ class FakeBot:
     def __init__(self):
         self.tree = FakeTree()
         self.application_id = 4242
+        self.http = FakeHTTP([])
         self.db_pool = object()
 
 
@@ -86,9 +94,10 @@ def _install_recorder(monkeypatch):
     return calls
 
 
-async def _run_sync(monkeypatch, *, spec=None, guilds=()):
+async def _run_sync(monkeypatch, *, spec=None, guilds=(), live=()):
     calls = _install_recorder(monkeypatch)
     bot = FakeBot()
+    bot.http.live = list(live)
     cog = admin_cog.Admin(bot)
     ctx = FakeCtx(_Guild(999))
     await cog.sync.callback(cog, ctx, list(guilds), spec)
@@ -106,6 +115,13 @@ async def test_a_global_sync_records_the_hash(monkeypatch):
     assert bot.tree.global_syncs == 1
     assert calls == [2], "the recorded count must be what Discord returned"
     assert ctx.sends, "the owner is still told what happened"
+
+
+async def test_a_global_sync_keeps_the_launch_command(monkeypatch):
+    bot, _, calls = await _run_sync(monkeypatch, live=[LAUNCH])
+    assert bot.tree.global_syncs == 0, "discord.py's own sync would erase it"
+    assert [[c["type"] for c in payload] for payload in bot.http.pushed] == [[4]]
+    assert calls == [0], "only our own commands are counted"
 
 
 async def test_a_guild_sync_does_not_record_the_global_hash(monkeypatch):

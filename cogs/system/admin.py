@@ -233,24 +233,22 @@ class Admin(commands.Cog):
         """
         if not guilds:
             if spec == "~":
-                synced = await self.bot.tree.sync(guild=ctx.guild)
+                count = len(await self.bot.tree.sync(guild=ctx.guild))
             elif spec == "*":
                 self.bot.tree.copy_global_to(guild=ctx.guild)
-                synced = await self.bot.tree.sync(guild=ctx.guild)
+                count = len(await self.bot.tree.sync(guild=ctx.guild))
             elif spec == "^":
                 self.bot.tree.clear_commands(guild=ctx.guild)
                 await self.bot.tree.sync(guild=ctx.guild)
-                synced = []
+                count = 0
             else:
-                synced = await self.bot.tree.sync()
-                await tree_sync.record_global_sync(
-                    self.bot, synced_count=len(synced)
-                )
+                count = await tree_sync.sync_global(self.bot)
+                await tree_sync.record_global_sync(self.bot, synced_count=count)
 
             scope = _("globally") if spec is None else _("to the current guild.")
             await ctx.send(
                 _("Synced {count} commands {scope}").format(
-                    count=len(synced), scope=scope
+                    count=count, scope=scope
                 )
             )
             return

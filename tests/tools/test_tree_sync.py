@@ -41,6 +41,7 @@ import asyncio
 import copy
 import json
 import logging
+import types
 
 import discord
 import pytest
@@ -132,9 +133,31 @@ class HashStore:
         return "INSERT 0 1"
 
 
+class FakeHTTP:
+    """Discord's side of a global sync: the live list, and what was pushed."""
+
+    def __init__(self, live, application_id=4242):
+        self.live = live
+        self.application_id = application_id
+        self.pushed = []
+
+    async def request(self, route, *, params):
+        assert (route.method, params) == ("GET", {"with_localizations": "true"})
+        assert route.url.endswith(f"/applications/{self.application_id}/commands")
+        if isinstance(self.live, Exception):
+            raise self.live
+        return copy.deepcopy(self.live)
+
+    async def bulk_upsert_global_commands(self, application_id, *, payload):
+        assert application_id == self.application_id
+        self.pushed.append(payload)
+        return payload
+
+
 class FakeBot:
-    def __init__(self, tree, pool, application_id=4242):
+    def __init__(self, tree, pool, application_id=4242, live=()):
         self.tree = tree
+        self.http = FakeHTTP(live, application_id)
         self.db_pool = pool
         self.application_id = application_id
 
@@ -620,3 +643,88 @@ async def test_recording_never_raises_when_the_write_fails():
 async def test_recording_needs_an_application_id():
     bot = FakeBot(FakeTree([_entry("config", "Configure.")]), HashStore(), None)
     assert await tree_sync.record_global_sync(bot, synced_count=1) is False
+
+
+# ---------------------------------------------------------------------------
+# "Launch", the command Discord adds once Activities are enabled.
+# ---------------------------------------------------------------------------
+
+LAUNCH = {
+    "id": "77",
+    "application_id": "4242",
+    "version": "5",
+    "type": 4,
+    "name": "launch",
+    "name_localizations": {"fr": "lancer"},
+    "description": "",
+    "description_localizations": None,
+    "handler": 2,
+    "contexts": [0],
+    "integration_types": [0, 1],
+    "default_member_permissions": None,
+    "nsfw": False,
+}
+
+
+async def test_the_launch_command_goes_back_with_ours():
+    ours = [_entry("config", "Configure."), _entry("play", "Play.")]
+    tree, store = FakeTree(ours), HashStore()
+    bot = FakeBot(tree, store, live=[{**ours[0], "id": "1"}, LAUNCH])
+
+    assert await tree_sync.sync_if_changed(bot) == tree_sync.SYNC
+
+    assert tree.syncs == [], "discord.py's own sync would erase it"
+    [pushed] = bot.http.pushed
+    assert pushed[:-1] == ours
+    assert pushed[-1] == {
+        "type": 4,
+        "name": "launch",
+        "name_localizations": {"fr": "lancer"},
+        "description": "",
+        "handler": 2,
+        "contexts": [0],
+        "integration_types": [0, 1],
+    }
+    # Not ours: neither counted nor hashed, so it can come and go without a sync.
+    assert store.rows[4242] == (tree_sync.payload_hash(ours), 2)
+    bot.http.live = []
+    assert await tree_sync.sync_if_changed(bot) == tree_sync.SKIP_UNCHANGED
+
+
+async def test_the_translated_commands_are_the_ones_sent_with_launch():
+    french = _entry("config", "Configure.") | {
+        "description_localizations": {"fr": "Configurer."}
+    }
+    tree = FakeTree(
+        [_entry("config", "Configure.")],
+        translator=object(),
+        translated={"config": french},
+    )
+    bot = FakeBot(tree, HashStore(), live=[LAUNCH])
+    assert await tree_sync.sync_global(bot) == 1
+    assert bot.http.pushed[0][0] == french
+
+
+async def test_an_unreadable_live_list_pushes_nothing():
+    """Guessing that there is no "Launch" would get the whole update refused."""
+    tree, store = FakeTree([_entry("config", "Configure.")]), HashStore()
+    bot = FakeBot(tree, store, live=RuntimeError("discord is down"))
+    assert await tree_sync.sync_if_changed(bot) == tree_sync.FAILED
+    assert tree.syncs == [] and bot.http.pushed == [] and store.writes == 0
+
+
+@pytest.mark.parametrize(
+    "code, expected",
+    [(50035, discord.app_commands.CommandSyncFailure), (50240, discord.HTTPException)],
+)
+async def test_a_refused_update_says_what_discord_py_would_say(code, expected):
+    bot = FakeBot(FakeTree([_entry("a", "A.")]), HashStore(), live=[LAUNCH])
+
+    async def refuse(_application_id, *, payload):
+        response = types.SimpleNamespace(status=400, reason="Bad Request")
+        raise discord.HTTPException(response, {"code": code, "message": "no"})
+
+    bot.http.bulk_upsert_global_commands = refuse
+    with pytest.raises(discord.HTTPException) as caught:
+        await tree_sync.sync_global(bot)
+    assert type(caught.value) is expected

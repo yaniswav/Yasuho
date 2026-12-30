@@ -67,6 +67,15 @@ None/list/dict; verified against the live 78-command tree), so no unordered
 container can leak in through the back door. ``allow_nan=False`` makes a stray
 NaN an error rather than the non-standard ``NaN`` token.
 
+THE COMMAND THAT IS NOT OURS
+----------------------------
+Once Activities are enabled for an application, Discord adds a command of its
+own, "Launch" (an Entry Point, type 4), which discord.py knows nothing about. A
+bulk overwrite deletes what it does not hold, and Discord refuses to lose that
+one: the WHOLE update fails with error 50240 (tried on a test application,
+2026-12-30). :func:`sync_global` therefore reads the live list first and sends
+"Launch" back with ours. It stays out of the hash: it is not part of this tree.
+
 SCOPING
 -------
 The row is keyed by APPLICATION ID. A development bot and the production bot
@@ -79,14 +88,32 @@ import hashlib
 import json
 import logging
 
+from discord import HTTPException
+from discord.app_commands import CommandSyncFailure
+from discord.http import Route
+
 log = logging.getLogger(__name__)
 
-# Ceiling on the one HTTP call this module makes. setup_hook runs BEFORE the
+# Ceiling on the HTTP calls of one sync. setup_hook runs BEFORE the
 # gateway connection, so a sync that hangs would hold the bot offline; at the
 # timeout we log and carry on. The bulk overwrite is idempotent, and the hash is
 # only stored on a clean return, so an abandoned attempt simply retries next
 # boot.
 SYNC_TIMEOUT = 60.0
+
+# "Launch", the command Discord adds with Activities, and what an update may say of it.
+ENTRY_POINT = 4
+ENTRY_POINT_FIELDS = (
+    "name",
+    "name_localizations",
+    "description",
+    "description_localizations",
+    "type",
+    "handler",
+    "contexts",
+    "integration_types",
+    "default_member_permissions",
+)
 
 # Decision codes returned by :func:`decide` / :func:`sync_if_changed`. Strings
 # rather than an enum so a log line and a test assertion read the same.
@@ -112,6 +139,42 @@ async def build_payload(tree):
             for command in commands
         ]
     return [command.to_dict(tree) for command in commands]
+
+
+async def sync_global(bot):
+    """Push the global tree without losing "Launch"; how many commands are ours.
+
+    Every global sync goes through here, at startup and by hand. If the live list
+    cannot be read, nothing is pushed: the error goes up to the caller.
+    """
+    live = await bot.http.request(
+        Route(
+            "GET",
+            "/applications/{application_id}/commands",
+            application_id=bot.application_id,
+        ),
+        # Left out by default, and what is not sent back is erased.
+        params={"with_localizations": "true"},
+    )
+    kept = [
+        {key: entry[key] for key in ENTRY_POINT_FIELDS if entry.get(key) is not None}
+        for entry in live
+        if entry.get("type") == ENTRY_POINT
+    ]
+    if not kept:
+        return len(await bot.tree.sync())
+    payload = await build_payload(bot.tree)
+    try:
+        await bot.http.bulk_upsert_global_commands(
+            bot.application_id, payload=payload + kept
+        )
+    except HTTPException as error:
+        # As discord.py does: this error names the command, the other only its number.
+        if error.status == 400 and error.code == 50035:
+            commands = bot.tree._get_all_commands(guild=None)
+            raise CommandSyncFailure(error, commands) from None
+        raise
+    return len(payload)
 
 
 def _entry_text(entry):
@@ -255,14 +318,14 @@ async def sync_if_changed(bot, *, failed_extensions=()):
             )
             return decision
 
-        synced = await asyncio.wait_for(bot.tree.sync(), timeout=SYNC_TIMEOUT)
+        synced = await asyncio.wait_for(sync_global(bot), timeout=SYNC_TIMEOUT)
         # Only now - a stored hash means "Discord has accepted exactly this".
-        await store_hash(bot.db_pool, application_id, digest, len(synced))
+        await store_hash(bot.db_pool, application_id, digest, synced)
         log.info(
             "Slash tree changed (%s -> %s); synced %d commands.",
             (stored or "none")[:12],
             digest[:12],
-            len(synced),
+            synced,
         )
         return SYNC
     except Exception:
