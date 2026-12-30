@@ -27,7 +27,7 @@ from tools.autoroom import (
     summarise_hub,
 )
 from tools.i18n import _
-from tools.views import LocaleLayoutView, LocaleModal, LocaleView
+from tools.views import LocaleLayoutView, LocaleModal, PrivateView
 
 log = logging.getLogger(__name__)
 
@@ -305,7 +305,7 @@ class _RenameChannelsModal(LocaleModal):
         await self.panel._rerender()
 
 
-class _HubManageView(LocaleView):
+class _HubManageView(PrivateView):
     """Ephemeral chooser: edit a hub's settings or rename its channels.
 
     The panel's per-hub accessory opens this so both affordances stay tidy
@@ -562,12 +562,11 @@ class AutoroomPanel(LocaleLayoutView):
                     _("That hub no longer exists."), ephemeral=True
                 )
                 return
-            await interaction.response.send_message(
+            await _HubManageView(self.cog, self, hub).send(
+                interaction,
                 _("Manage the **{label}** hub:").format(
                     label=hub.get("label") or DEFAULT_LABEL
                 ),
-                view=_HubManageView(self.cog, self, hub),
-                ephemeral=True,
             )
         except Exception:
             log.exception("Autoroom edit-hub failed")

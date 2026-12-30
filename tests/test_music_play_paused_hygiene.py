@@ -10,8 +10,9 @@ if paused is not None else self._player._paused``, identical in sonolink
 (``/play``, a genre zap, a favourites/playlist bulk load, re-queueing a
 history/favourite entry, the add-song modal) and the queue manager's
 jump-to-track - must start the new track PLAYING regardless of whatever the
-player was doing before, so every one of those sites passes ``paused=False``
-explicitly. The one site allowed to pass through the OLD paused state is the
+player was doing before, so every one of those sites goes through
+``music.start_now``, which passes ``paused=False`` and corrects the panel (a
+second guard below refuses a direct ``play(paused=False)``). The one site allowed to pass through the OLD paused state is the
 cold-restore ``play()`` in ``Music._restore_one`` - and it already does that
 by passing ``paused=bool(row["paused"])`` (the persisted session state), which
 means it ALREADY satisfies "has a paused= keyword" and needs no exemption at
@@ -220,3 +221,28 @@ def test_the_real_cogs_music_tree_has_no_exempt_entries_left_unused():
     """_EXEMPT is empty today (see module docstring) - this pins that fact so
     a stale, no-longer-needed exemption cannot linger unnoticed."""
     assert _EXEMPT == {}
+
+
+def _direct_starts(path):
+    """Functions that call ``player.play(..., paused=False)`` themselves."""
+    return [
+        function.name
+        for function in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+        for node in ast.walk(function)
+        if isinstance(node, ast.Call)
+        and _is_player_play_call(node)
+        and any(
+            kw.arg == "paused" and getattr(kw.value, "value", None) is False
+            for kw in node.keywords
+        )
+    ]
+
+
+def test_what_a_user_starts_goes_through_start_now():
+    """Otherwise the panel can keep saying "Paused" over the song that plays.
+
+    The 24/7 refill is no user's action, and only runs when nothing is paused.
+    """
+    found = {name for path in SCAN_FILES for name in _direct_starts(path)}
+    assert found == {"start_now", "_radio247_refill"}, found

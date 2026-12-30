@@ -506,7 +506,7 @@ async def test_jump_refuses_a_stale_pick_without_playing(make_interaction):
     assert moved is False
     assert player.played == []
     assert cog.snapshots == []
-    assert "no longer in the queue" in interaction.sent[0][0][0]
+    assert "no longer in the queue" in interaction.followups[0][0][0]
 
 
 # ---------------------------------------------------------------------------

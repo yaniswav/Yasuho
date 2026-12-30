@@ -1190,6 +1190,7 @@ class ServerPlaylistMixin:
             queue_full_suffix,
             refresh_panel,
             should_start_now,
+            start_now,
         )
 
         usable, over_cap = fit_queue_additions(player.queue, usable)
@@ -1207,12 +1208,10 @@ class ServerPlaylistMixin:
         player.radio_genre = None
         starting = should_start_now(player)
         if starting:
-            # Owner decision: starting playback from idle (a user action) must
-            # never inherit a stale paused flag. See resume_after_track_change.
             with music_usage.lavalink_errors(
                 music_usage.ended, self.bot, player if opened else None
             ):
-                await player.play(next_requested(player), paused=False)
+                await start_now(player, next_requested(player))
         await self._snapshot(player)
         if not starting:
             await refresh_panel(player)

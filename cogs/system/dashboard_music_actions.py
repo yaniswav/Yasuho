@@ -464,6 +464,8 @@ async def _exec_music_stop(bot, guild_id, payload, actor):
     """
     if not _is_manager(actor):
         return dict(_NOT_A_MANAGER)
+    from cogs.music import actions
+
     loc = await i18n.resolve_guild_locale(bot, bot.get_guild(guild_id))
 
     async with _MUSIC_LOCKS[guild_id]:
@@ -473,7 +475,8 @@ async def _exec_music_stop(bot, guild_id, payload, actor):
         player, cog = session
         # Same 24/7 playlist hold as /stop (set before the await, see there).
         player.radio247_hold = True
-        await player.stop(clear_queue=True)
+        with actions.noting(player, actor, "stop"):
+            await player.stop(clear_queue=True)
         with i18n.locale(loc):
             await cog._clear(guild_id)
     await cog._show_ended(player)

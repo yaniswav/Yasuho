@@ -923,8 +923,13 @@ async def test_stop_holds_the_playlist(premium):
 
     cog._require_player = require
     cog._clear = _noop
-    ctx = types.SimpleNamespace(guild=types.SimpleNamespace(id=GID), send=send)
+    ctx = types.SimpleNamespace(
+        guild=types.SimpleNamespace(id=GID),
+        send=send,
+        author=types.SimpleNamespace(id=5),
+    )
     await music_mod.Music.stop.callback(cog, ctx)
+    assert player.last_action[:2] == ("stop", 5)
     assert player.radio247_hold is True
     assert player.stops == [True]
     # The idle room then stays silent until a human starts something.

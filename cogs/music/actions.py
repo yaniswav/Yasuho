@@ -30,9 +30,15 @@ TEXTS = {
     "shuffle": N_("{user} shuffled the queue"),
     "autoplay_on": N_("{user} turned on Autoplay"),
     "autoplay_off": N_("{user} turned off Autoplay"),
-    "effect": N_("{user} changed the effect"),
+    "effect": N_("{user} set the effect to {effect}"),
+    "effect_off": N_("{user} turned off the effects"),
     "station": N_("{user} changed the station"),
+    "stop": N_("{user} stopped the music"),
+    "leave": N_("{user} disconnected me"),
 }
+
+# What ends the music: shown only while nothing plays, the others only while it does.
+ENDINGS = ("stop", "leave")
 
 
 def note(player: typing.Any, actor: typing.Any, what: str, **values: typing.Any) -> None:
@@ -67,12 +73,21 @@ def noting(player: typing.Any, actor: typing.Any, what: str, **values: typing.An
         raise
 
 
+def forget_ending(player: typing.Any) -> None:
+    """A song starts: who stopped the one before is over, even once this one ends."""
+    action = getattr(player, "last_action", None)
+    if action is not None and action[0] in ENDINGS:
+        player.last_action = None
+
+
 def last_line(player: typing.Any) -> typing.Optional[str]:
     """The panel's line for the last action, with its age, or None."""
     action = getattr(player, "last_action", None)
     if action is None:
         return None
     what, actor_id, values, when = action
+    if (what in ENDINGS) == (player.current is not None):
+        return None
     # A position only means something in the song it was chosen in.
     if what == "seek" and values["song"] != getattr(player.current, "identifier", None):
         return None

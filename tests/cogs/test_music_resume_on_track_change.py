@@ -20,8 +20,8 @@ and every path that must call it (or pass ``paused=False`` to a direct
   the controller's Back button.
 * ``MusicController._skip`` - the controller's Skip button, which calls
   ``player.skip()`` directly (NOT through ``_execute_skip``).
-* ``QueueView._jump`` - the queue manager's "Play now", which calls
-  ``player.play()`` directly (pinned in ``test_music_queue_view.py``, where its
+* ``QueueView._jump`` - the queue manager's "Play now", which goes through
+  ``music.start_now`` (pinned in ``test_music_queue_view.py``, where its
   fakes already live).
 
 A non-paused player must see NO spurious pause/resume call on any of these

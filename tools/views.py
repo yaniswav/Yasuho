@@ -64,12 +64,15 @@ is the component-dispatch twin of ``cogs/system/errors.py``'s command-side
 
 from __future__ import annotations
 
+import logging
 import typing
 
 import discord
 
 from tools import i18n, interactions
 from tools.i18n import N_, _
+
+log = logging.getLogger(__name__)
 
 # Deny wordings used as AuthorView.deny_message across the cogs. They are stored
 # on the view at construction time (outside the clicker's task) and translated
@@ -156,6 +159,40 @@ class LocaleView(_ReportsComponentErrors, discord.ui.View):
     async def interaction_check(self, interaction):
         await i18n.apply_interaction_locale(interaction)
         return True
+
+
+class PrivateView(LocaleView):
+    """A menu only the clicker sees, greyed out once it stops answering.
+
+    Such a message can only be edited through the interaction that sent it, so it
+    has to be opened with :meth:`send`. Left clickable after its timeout, Discord
+    says that the bot "didn't respond in time".
+    """
+
+    origin = None
+
+    async def send(self, interaction, content=None):
+        """Answer ``interaction`` with this menu."""
+        await interaction.response.send_message(
+            content,
+            view=self,
+            ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+        self.origin = interaction
+
+    async def on_timeout(self):
+        for child in self.children:
+            child.disabled = True
+        if self.origin is None:
+            return
+        try:
+            await self.origin.edit_original_response(
+                view=self, allowed_mentions=discord.AllowedMentions.none()
+            )
+        except discord.HTTPException:
+            # Closed by its reader, or older than the 15 minutes Discord allows.
+            log.debug("Could not grey out an expired private menu", exc_info=True)
 
 
 class AuthorView(LocaleView):

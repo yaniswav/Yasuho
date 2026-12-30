@@ -65,6 +65,7 @@ from cogs.music.music import (
     remove_queue_index,
     resume_after_track_change,
     should_start_now,
+    start_now,
     station_select_options,
 )
 from cogs.music.search import truncate
@@ -77,8 +78,8 @@ from tools.views import (
     AuthorLayoutView,
     LocaleLayoutView,
     LocaleModal,
-    LocaleView,
     PinnedRenderLocale,
+    PrivateView,
 )
 
 if typing.TYPE_CHECKING:  # the cog type is used only in string annotations here
@@ -318,9 +319,7 @@ class AddSongModal(LocaleModal):
             # select disappears on the rerender below.
             player.radio_genre = None
             if should_start_now(player):
-                # Owner decision: starting playback from idle (a user action) must
-                # never inherit a stale paused flag. See resume_after_track_change.
-                await player.play(next_requested(player), paused=False)
+                await start_now(player, next_requested(player))
             await self.cog._snapshot(player)
 
             await interactions.reply(
@@ -522,13 +521,15 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             self._rendered_id = getattr(track, "identifier", None)
         if track is None:
             self._progress_key = None
-            self.add_item(
-                discord.ui.Container(
-                    discord.ui.TextDisplay(_("Nothing is playing right now.")),
-                    discord.ui.ActionRow(self._add_button()),
-                    accent_colour=self._accent_for(None),
-                )
+            ended = discord.ui.Container(
+                discord.ui.TextDisplay(_("Nothing is playing right now.")),
+                accent_colour=self._accent_for(None),
             )
+            last = actions.last_line(self.player)
+            if last is not None:
+                ended.add_item(discord.ui.TextDisplay(last))
+            ended.add_item(discord.ui.ActionRow(self._add_button()))
+            self.add_item(ended)
             return
 
         container = discord.ui.Container(
@@ -1309,10 +1310,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         try:
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
-            self._disable_all()
-            await interaction.response.edit_message(
-                view=self, allowed_mentions=discord.AllowedMentions.none()
-            )
+            await interactions.defer(interaction, surface="controller disconnect")
             guild = getattr(self.player.channel, "guild", None)
             await self.player.disconnect()
             if guild is not None:
@@ -1324,6 +1322,20 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                 if always_on is not None:
                     always_on.suspend(guild.id)
             self.stop()
+            # This session is over: the panel says so, and by whom.
+            actions.note(self.player, interaction.user, "leave")
+            self._track = None
+            self._build()
+            self._disable_all()
+            none = discord.AllowedMentions.none()
+            try:
+                await interaction.edit_original_response(view=self, allowed_mentions=none)
+            except discord.HTTPException:
+                # The click was not acknowledged in time: these buttons are dead,
+                # and nothing else will ever draw this message again.
+                if self.message is None:
+                    raise
+                await self.message.edit(view=self, allowed_mentions=none)
         except Exception:
             log.exception("Controller disconnect failed")
             await self._report_failure(interaction)
@@ -1339,10 +1351,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         try:
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
-            await interaction.response.send_message(
-                view=EffectsView(self.cog, self.player),
-                ephemeral=True,
-            )
+            await EffectsView(self.cog, self.player).send(interaction)
         except Exception:
             log.exception("Controller effects launch failed")
             await self._report_failure(interaction)
@@ -1434,22 +1443,27 @@ class _EffectsSelect(discord.ui.Select):
                 return
             if not await _ensure_can_control(self._cog, self._player, interaction):
                 return
+            # The effect and the panel take a few round trips.
+            await interactions.defer(interaction, surface="effect picker")
+            if self.view is not None:
+                # Each click opens 15 more minutes in which the menu can be greyed out.
+                self.view.origin = interaction
             guild = getattr(self._player.channel, "guild", None)
             if guild is None:
-                await interaction.response.send_message(
-                    _("The player is no longer active."), ephemeral=True
+                await interactions.reply(
+                    interaction, _("The player is no longer active.")
                 )
                 return
             message = await self._cog._run_effect_change(
                 self._player, guild.id, interaction.user, self.values[0]
             )
-            await interaction.response.send_message(message, ephemeral=True)
+            await interactions.reply(interaction, message)
         except Exception:
             log.exception("Effect select failed")
             await interactions.notify_failure(interaction)
 
 
-class EffectsView(LocaleView):
+class EffectsView(PrivateView):
     """Ephemeral one-select card for choosing an audio effect.
 
     Sent privately from the controller's Effects button, so it needs no author
@@ -1457,7 +1471,7 @@ class EffectsView(LocaleView):
     interaction). The select re-checks same-voice before applying.
     """
 
-    def __init__(self, cog: "Music", player: Player, *, timeout: float = 120) -> None:
+    def __init__(self, cog: "Music", player: Player, *, timeout: float = 600) -> None:
         super().__init__(timeout=timeout)
         self.add_item(_EffectsSelect(cog, player))
         self.add_item(_SaveDefaultEffectButton(cog, player))
@@ -1651,7 +1665,7 @@ class _QueueTrackSelect(discord.ui.Select):
             await interactions.notify_failure(interaction)
 
 
-class _QueueTrackActions(LocaleView):
+class _QueueTrackActions(PrivateView):
     """The ephemeral Jump / Remove panel for one picked queue entry.
 
     Deliberately a two-button panel instead of a yes/no confirm per action: the
@@ -1677,9 +1691,6 @@ class _QueueTrackActions(LocaleView):
         self._owner = owner
         self.track_index = index
         self.track = track
-        # The interaction that sent this ephemeral panel; the only handle an
-        # ephemeral message can be edited through on timeout.
-        self.origin: typing.Optional[discord.Interaction] = None
         self.add_item(
             _ControllerButton(
                 self._jump,
@@ -1716,18 +1727,6 @@ class _QueueTrackActions(LocaleView):
     async def _remove(self, interaction: discord.Interaction) -> None:
         if await self._owner._remove(interaction, self.track_index, self.track):
             self.stop()
-
-    async def on_timeout(self) -> None:
-        for child in self.children:
-            child.disabled = True
-        if self.origin is None:
-            return
-        try:
-            await self.origin.edit_original_response(
-                view=self, allowed_mentions=discord.AllowedMentions.none()
-            )
-        except discord.HTTPException:
-            log.exception("Failed to disable the queue track panel on timeout")
 
 
 class QueueView(PinnedRenderLocale, LocaleLayoutView):
@@ -1974,8 +1973,8 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
         ephemeral (only the clicker was looking at the stale line) and the public
         listing is re-rendered off the live queue so the next click is accurate.
         """
-        await interaction.response.send_message(
-            _("That track is no longer in the queue."), ephemeral=True
+        await interactions.reply(
+            interaction, _("That track is no longer in the queue.")
         )
         await self._rerender()
 
@@ -1998,16 +1997,13 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
             # Opening the panel mutates nothing, so the public listing is NOT
             # re-rendered here: browsing must not cost one message edit per pick
             # across a thousand guilds.
-            await interaction.response.send_message(
+            await panel.send(
+                interaction,
                 _(
                     "**{title}**\n"
                     "Jump straight to this track, or drop it from the queue."
                 ).format(title=current.title[:120]),
-                view=panel,
-                ephemeral=True,
-                allowed_mentions=discord.AllowedMentions.none(),
             )
-            panel.origin = interaction
         except Exception:
             log.exception("Queue view manage failed")
             await self._report_failure(interaction)
@@ -2023,6 +2019,7 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
         try:
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return False
+            await interactions.defer(interaction, surface="queue jump")
             # The index AND the track that sat there must both still be live, so a
             # shifted queue can never play a song the member did not pick.
             chosen = await play_queued(
@@ -2031,7 +2028,7 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
             if chosen is None:
                 await self._notify_stale(interaction)
                 return False
-            await interaction.response.edit_message(
+            await interaction.edit_original_response(
                 content=_("Jumped to **{title}**.").format(title=chosen.title[:120]),
                 view=None,
                 allowed_mentions=discord.AllowedMentions.none(),
@@ -2389,13 +2386,16 @@ class HistoryCard(PinnedRenderLocale, LocaleLayoutView):
                     queue_full_message(), ephemeral=True
                 )
                 return
+            await interactions.defer(
+                interaction, ephemeral=True, thinking=True, surface="history re-queue"
+            )
             placed = await self.cog._put_requested(
                 self.player, [entry], interaction.user
             )
             if not placed.accepted:
-                await interaction.response.send_message(
+                await interactions.reply(
+                    interaction,
                     placed.refusal() if placed.capped else queue_full_message(),
-                    ephemeral=True,
                 )
                 return
             # An explicit add turns a radio session into a normal one, exactly as
@@ -2403,15 +2403,13 @@ class HistoryCard(PinnedRenderLocale, LocaleLayoutView):
             self.player.radio_genre = None
             starting = should_start_now(self.player)
             if starting:
-                # Owner decision: starting playback from idle (a user action) must
-                # never inherit a stale paused flag. See resume_after_track_change.
-                await self.player.play(next_requested(self.player), paused=False)
+                await start_now(self.player, next_requested(self.player))
             await self.cog._snapshot(self.player)
             # The history lane itself did not change, so the listing above is
             # still accurate - no re-render, no edit spent on a click that only
             # added to the queue.
-            await interaction.response.send_message(
-                _("Queued **{title}**.").format(title=entry.title), ephemeral=True
+            await interactions.reply(
+                interaction, _("Queued **{title}**.").format(title=entry.title)
             )
             if not starting:
                 await refresh_panel(self.player)
@@ -2473,7 +2471,7 @@ class _FavouriteSelect(discord.ui.Select):
             await interactions.notify_failure(interaction)
 
 
-class _FavouriteActions(LocaleView):
+class _FavouriteActions(PrivateView):
     """The ephemeral Play / Remove panel for one picked favourite.
 
     The queue browser's two-offer shape (:class:`_QueueTrackActions`), for the
@@ -2490,7 +2488,6 @@ class _FavouriteActions(LocaleView):
         super().__init__(timeout=timeout)
         self._owner = owner
         self.row = row
-        self.origin: typing.Optional[discord.Interaction] = None
         self.add_item(
             _ControllerButton(
                 self._play,
@@ -2515,18 +2512,6 @@ class _FavouriteActions(LocaleView):
     async def _remove(self, interaction: discord.Interaction) -> None:
         if await self._owner._remove(interaction, self.row):
             self.stop()
-
-    async def on_timeout(self) -> None:
-        for child in self.children:
-            child.disabled = True
-        if self.origin is None:
-            return
-        try:
-            await self.origin.edit_original_response(
-                view=self, allowed_mentions=discord.AllowedMentions.none()
-            )
-        except discord.HTTPException:
-            log.exception("Failed to disable the favourite panel on timeout")
 
 
 class FavouritesCard(AuthorLayoutView):
@@ -2755,14 +2740,11 @@ class FavouritesCard(AuthorLayoutView):
             panel = _FavouriteActions(self, row)
             # Opening the panel mutates nothing, so the public card is NOT
             # re-rendered here: browsing must not cost an edit per pick.
-            await interaction.response.send_message(
+            await panel.send(
+                interaction,
                 _("**{title}**\nQueue this track, or drop it from your favourites.")
                 .format(title=(row["title"] or _("Unknown title"))[:120]),
-                view=panel,
-                ephemeral=True,
-                allowed_mentions=discord.AllowedMentions.none(),
             )
-            panel.origin = interaction
         except Exception:
             log.exception("Favourites card manage failed")
             await self._report_failure(interaction)
@@ -2866,12 +2848,10 @@ class FavouritesCard(AuthorLayoutView):
             player.radio_genre = None
             starting = should_start_now(player)
             if starting:
-                # Owner decision: starting playback from idle (a user action) must
-                # never inherit a stale paused flag. See resume_after_track_change.
                 with music_usage.lavalink_errors(
                     music_usage.ended, self.cog.bot, player if opened else None
                 ):
-                    await player.play(next_requested(player), paused=False)
+                    await start_now(player, next_requested(player))
             await self.cog._snapshot(player)
 
             await interaction.edit_original_response(

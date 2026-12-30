@@ -271,7 +271,8 @@ class FakeInteraction:
     """A fake ``discord.Interaction`` recording every async call for assertions.
 
     Recorded lists: ``.sent`` (response.send_message), ``.edits``
-    (response.edit_message), ``.defers`` (response.defer), ``.followups``
+    (response.edit_message, or edit_original_response once deferred),
+    ``.defers`` (response.defer), ``.followups``
     (followup.send), ``.message_edits`` (message.edit).
 
     ``.extras`` is a plain dict, like the real ``discord.Interaction.extras``,
@@ -294,6 +295,9 @@ class FakeInteraction:
         self.guild_id = guild_id
         self.locale = locale
         self.client = None
+
+    async def edit_original_response(self, *args, **kwargs):
+        self.edits.append((args, kwargs))
 
 
 @pytest.fixture

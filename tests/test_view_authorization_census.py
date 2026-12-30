@@ -1247,6 +1247,11 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
         "Base class; its own interaction_check only resolves the locale "
         "(tools/views.py) and it carries no component of its own to act on.",
     ),
+    "tools.views.PrivateView": (
+        "DISPLAY_ONLY",
+        "Base class of the ephemeral menus: LocaleView plus the grey-out at the "
+        "timeout. No component of its own; each subclass is classified above.",
+    ),
     "tools.views.LocaleLayoutView": (
         "DISPLAY_ONLY",
         "Base class; same shape as LocaleView for the LayoutView family.",

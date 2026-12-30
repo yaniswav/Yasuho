@@ -24,8 +24,8 @@ from tools.i18n import _
 from tools.views import (
     LocaleLayoutView,
     LocaleModal,
-    LocaleView,
     PinnedRenderLocale,
+    PrivateView,
 )
 
 log = logging.getLogger(__name__)
@@ -108,6 +108,12 @@ def _ownership_refused():
     )
 
 
+def _close(menu):
+    """One choice, whose answer takes the menu away: nothing left to grey out."""
+    if menu is not None:
+        menu.stop()
+
+
 class _SlotSelect(discord.ui.Select):
     """Ephemeral picker of sensible user-limit values for a room."""
 
@@ -126,6 +132,7 @@ class _SlotSelect(discord.ui.Select):
 
     async def callback(self, interaction):
         await i18n.apply_interaction_locale(interaction)
+        _close(self.view)
         # Re-check ownership at ACTION time, not just when the picker was
         # opened: this ephemeral view outlives the click that opened it (up to
         # 60s), long enough for a claim/transfer to hand the room to someone
@@ -187,12 +194,13 @@ class _MemberActionSelect(discord.ui.Select):
 
     async def callback(self, interaction):
         await i18n.apply_interaction_locale(interaction)
+        _close(self.view)
         await self._owner._handle_member_action(
             interaction, self.action, int(self.values[0])
         )
 
 
-class _RoomSubView(LocaleView):
+class _RoomSubView(PrivateView):
     """A short-lived ephemeral view hosting one sub-picker of a room action."""
 
     def __init__(self, item):
@@ -477,10 +485,8 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
         if self._channel() is None:
             await self._gone(interaction)
             return
-        await interaction.response.send_message(
-            _("Choose a user limit for the room:"),
-            view=_RoomSubView(_SlotSelect(self)),
-            ephemeral=True,
+        await _RoomSubView(_SlotSelect(self)).send(
+            interaction, _("Choose a user limit for the room:")
         )
 
     async def _do_rename(self, interaction):
@@ -567,10 +573,8 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
                 interaction, _("There's no one else in the room to remove.")
             )
             return
-        await interaction.response.send_message(
-            _("Pick who to kick and blacklist:"),
-            view=_RoomSubView(_MemberActionSelect(self, members, _ACTION_KICK)),
-            ephemeral=True,
+        await _RoomSubView(_MemberActionSelect(self, members, _ACTION_KICK)).send(
+            interaction, _("Pick who to kick and blacklist:")
         )
 
     async def _do_unblacklist(self, interaction):
@@ -587,12 +591,10 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
         if not blocked:
             await interactions.reply(interaction, _("No one is blacklisted here."))
             return
-        await interaction.response.send_message(
-            _("Pick who to remove from the blacklist:"),
-            view=_RoomSubView(
-                _MemberActionSelect(self, blocked, _ACTION_UNBLACKLIST)
-            ),
-            ephemeral=True,
+        await _RoomSubView(
+            _MemberActionSelect(self, blocked, _ACTION_UNBLACKLIST)
+        ).send(
+            interaction, _("Pick who to remove from the blacklist:")
         )
 
     async def _do_transfer(self, interaction):
@@ -610,10 +612,8 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
                 interaction, _("There's no one else here to hand the room to.")
             )
             return
-        await interaction.response.send_message(
-            _("Pick the new room owner:"),
-            view=_RoomSubView(_MemberActionSelect(self, members, _ACTION_TRANSFER)),
-            ephemeral=True,
+        await _RoomSubView(_MemberActionSelect(self, members, _ACTION_TRANSFER)).send(
+            interaction, _("Pick the new room owner:")
         )
 
     async def _do_bump(self, interaction):

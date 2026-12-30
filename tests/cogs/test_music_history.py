@@ -304,8 +304,9 @@ async def test_requeue_appends_to_the_END_of_the_queue(make_interaction):
     assert player.queue.tracks[-1].extras.requester == 1
     assert player.radio_genre is None
     assert cog.snapshots == [player]
-    assert "Queued" in interaction.sent[0][0][0]
-    assert interaction.sent[0][1]["ephemeral"] is True
+    assert interaction.defers[0][1]["ephemeral"] is True
+    assert "Queued" in interaction.followups[0][0][0]
+    assert interaction.followups[0][1]["ephemeral"] is True
 
 
 async def test_requeue_starts_playback_on_an_idle_player(make_interaction):

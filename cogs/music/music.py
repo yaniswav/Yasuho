@@ -585,9 +585,8 @@ async def resume_after_track_change(player: Player, was_paused: bool) -> None:
     harmless no-op-on-Lavalink's-side when the player is already playing (it
     only ever sends ``paused=False``). A no-op when ``was_paused`` is False, so
     nothing changes for a player that was already playing. Callers that invoke
-    ``player.play()`` directly (the queue manager's jump-to-track) instead pass
-    ``paused=False`` to that call, which is simpler and achieves the same thing
-    in one request.
+    ``player.play()`` themselves go through :func:`start_now` instead, which is
+    simpler and achieves the same thing in one request.
 
     Never raises: a disconnect race between the skip/previous above and the
     ``resume()`` here (the voice session tearing down mid-command) is logged
@@ -922,16 +921,30 @@ def queue_page(
     return clamped, total_pages, start, end
 
 
-async def refresh_panel(player: typing.Any) -> None:
+async def refresh_panel(player: typing.Any, **options: typing.Any) -> None:
     """Draw the live panel again: its song, its queue or its last action changed."""
     controller = getattr(player, "controller", None)
     if controller is None:
         return
     try:
-        await controller._rerender()
+        await controller._rerender(**options)
     except Exception:
         # The action itself worked: a panel that cannot be drawn must not say otherwise.
         log.exception("Failed to refresh the now-playing panel")
+
+
+async def start_now(player: typing.Any, track: typing.Any) -> None:
+    """Play ``track``, out of a pause if there was one.
+
+    Owner decision: what a user starts must never inherit a stale paused flag.
+    sonolink clears that flag once Lavalink has answered, and the start of the song
+    can draw the panel before: it is drawn again, or it would keep saying "Paused".
+    """
+    was_paused = getattr(player, "paused", False)
+    await player.play(track, paused=False)
+    if was_paused:
+        # The start may still be on its way, and has to find a song it can replace.
+        await refresh_panel(player, keep_rendered_id=True)
 
 
 def ready_to_skip(player: typing.Any) -> bool:
@@ -977,11 +990,8 @@ async def play_queued(
     # outgoing track with REPLACED, whose can_start_next is False, so nothing
     # auto-advances and autoplay never fires behind us.
     chosen = player.queue.pop_at(index)
-    # Owner decision: jumping to a track (user action) must leave playback going,
-    # even if the player was paused - pass paused=False directly since we are the
-    # ones calling play() here.
     with actions.noting(player, actor, "jump", title=chosen.title):
-        await player.play(chosen, paused=False)
+        await start_now(player, chosen)
     # The queue AND the current track changed: persist before the UI, the same
     # order _play_previous keeps.
     await cog._snapshot(player)
@@ -2336,6 +2346,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         dead_tracks.discard(getattr(track, "encoded", None))
         guild_id = player.channel.guild.id if player.channel else None
         log.debug("Track start: %s (guild=%s)", track.title, guild_id)
+        actions.forget_ending(player)
 
         # A new track is playing: end a synced-lyrics session and cancel any live
         # skip vote whose track this is not (a reconnect re-fire of the same track
@@ -4156,10 +4167,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         await self._claim_home(player, ctx.channel)
         starting = should_start_now(player)
         if starting:
-            # Owner decision: starting playback from idle (a user action) must
-            # never inherit a stale paused flag. See resume_after_track_change.
             with music_usage.lavalink_errors(music_usage.ended, self.bot, start):
-                await player.play(next_requested(player), paused=False)
+                await start_now(player, next_requested(player))
         await self._snapshot(player)
         if not starting:
             await refresh_panel(player)
@@ -4257,9 +4266,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             player.queue.put(track)
         player.radio_genre = genre.key
         if replace or should_start_now(player):
-            # Owner decision: starting playback from idle (a user action) must
-            # never inherit a stale paused flag. See resume_after_track_change.
-            await player.play(next_requested(player), paused=False)
+            await start_now(player, next_requested(player))
         await self._snapshot(player)
         return tier, tracks
 
@@ -5243,7 +5250,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Hold the 24/7 playlist until a human starts something (Q3); set
         # before the await so an in-flight refill re-checks it and stands down.
         player.radio247_hold = True
-        await player.stop(clear_queue=True)
+        # Noted first: the end of the song can draw the panel before the lines below.
+        with actions.noting(player, ctx.author, "stop"):
+            await player.stop(clear_queue=True)
         await self._clear(ctx.guild.id)
         await ctx.send(_("Stopped playback and cleared the queue."))
         await self._show_ended(player)
@@ -5767,7 +5776,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Success: charge the quota (non-off, non-exempt), refresh UI, persist.
         if not is_off and not exempt:
             self.quotas.effects_guild.hit(guild_id)
-        actions.note(player, actor, "effect")
+        if is_off:
+            actions.note(player, actor, "effect_off")
+        else:
+            actions.note(player, actor, "effect", effect=f"{preset.emoji} {preset.label}")
         await refresh_panel(player)
         await self._snapshot(player)
         if is_off:
@@ -5874,12 +5886,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         self, ctx: commands.Context, *, preset: str, save_as_default: bool = False
     ) -> None:
         """Apply an audio effect preset to the current playback (Off to clear)."""
-        if (
-            save_as_default
-            and ctx.interaction is not None
-            and not ctx.interaction.response.is_done()
-        ):
-            # The save adds a DB write: answer the 3 s clock first.
+        if ctx.interaction is not None and not ctx.interaction.response.is_done():
+            # The panel is drawn again before the reply: answer the 3 s clock first.
             await ctx.defer(ephemeral=True)
         player = await self._require_player(ctx, control=True)
         if player is None:
@@ -6214,12 +6222,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player.radio_genre = None
         starting = should_start_now(player)
         if starting:
-            # Owner decision: starting playback from idle (a user action) must
-            # never inherit a stale paused flag. See resume_after_track_change.
             with music_usage.lavalink_errors(
                 music_usage.ended, self.bot, player if opened else None
             ):
-                await player.play(next_requested(player), paused=False)
+                await start_now(player, next_requested(player))
         await self._snapshot(player)
         if not starting:
             await refresh_panel(player)

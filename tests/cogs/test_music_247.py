@@ -2293,11 +2293,20 @@ async def _press_controller_disconnect(c, guild, monkeypatch, make_interaction):
     view = types.SimpleNamespace(
         cog=c,
         player=player,
+        _build=lambda: None,
         _disable_all=lambda: None,
         stop=lambda: stopped.append(1),
         _report_failure=_fail,
     )
-    await views.MusicController._disconnect(view, make_interaction())
+    interaction = make_interaction()
+    edits = []
+
+    async def edit_original_response(**kwargs):
+        edits.append(kwargs["view"])
+
+    interaction.edit_original_response = edit_original_response
+    await views.MusicController._disconnect(view, interaction)
+    assert edits == [view]
     assert player.disconnect_calls == 1
     assert stopped == [1]
 

@@ -14,9 +14,11 @@ No network, no Discord, no DB: a recording fake message is all the timeout path
 needs.
 """
 
+import types
+
 import discord
 
-from tools.views import AuthorLayoutView, AuthorView
+from tools.views import AuthorLayoutView, AuthorView, PrivateView
 
 
 class _FakeMessage:
@@ -109,3 +111,47 @@ async def test_plain_authorview_timeout_still_edits_the_message():
     assert len(view.message.edits) == 1
     assert view.message.edits[0]["view"] is view
     assert all(child.disabled for child in view.children)
+
+
+# ---------------------------------------------------------------------------
+# PrivateView: a menu only its reader sees.
+# ---------------------------------------------------------------------------
+
+
+class _Response:
+    def __init__(self):
+        self.sent = []
+
+    async def send_message(self, content=None, **kwargs):
+        self.sent.append((content, kwargs))
+
+
+class _PrivateInteraction:
+    def __init__(self, failure=None):
+        self.response, self.edits, self.failure = _Response(), [], failure
+
+    async def edit_original_response(self, **kwargs):
+        if self.failure is not None:
+            raise self.failure
+        self.edits.append(kwargs)
+
+
+async def test_an_expired_private_menu_is_greyed_out():
+    view = PrivateView(timeout=60)
+    view.add_item(discord.ui.Button(label="x"))
+    interaction = _PrivateInteraction()
+    await view.send(interaction, "Pick one")
+    [(content, kwargs)] = interaction.response.sent
+    assert (content, kwargs["view"], kwargs["ephemeral"]) == ("Pick one", view, True)
+
+    await view.on_timeout()
+    assert [edit["view"] for edit in interaction.edits] == [view]
+    assert view.children[0].disabled
+
+
+async def test_a_private_menu_that_is_gone_expires_quietly():
+    view = PrivateView(timeout=60)
+    response = types.SimpleNamespace(status=404, reason="Not Found")
+    await view.send(_PrivateInteraction(discord.NotFound(response, "gone")))
+    await view.on_timeout()
+    await PrivateView(timeout=60).on_timeout()  # never opened

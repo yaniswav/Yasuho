@@ -68,7 +68,14 @@ def panel(room, make_interaction):  # noqa: F811
         await getattr(view, handler_name)(interaction, *args)
         return interaction
 
-    return types.SimpleNamespace(view=view, player=player, click=click, cog=view.cog)
+    return types.SimpleNamespace(
+        view=view,
+        player=player,
+        click=click,
+        cog=view.cog,
+        guild=guild,
+        make_interaction=make_interaction,
+    )
 
 
 def _buttons(view):
@@ -239,7 +246,7 @@ async def test_the_fullest_panel_still_fits_in_a_message(panel, monkeypatch):
 
 
 def test_the_last_action_follows_the_panels_language_and_keeps_titles_harmless():
-    player = types.SimpleNamespace()
+    player = types.SimpleNamespace(current=object())
     assert actions.last_line(player) is None
     actions.note(player, types.SimpleNamespace(id=5), "jump", title="**@everyone** [x](y)")
     line = actions.last_line(player)
@@ -252,8 +259,104 @@ def test_the_last_action_follows_the_panels_language_and_keeps_titles_harmless()
 
 
 def test_every_action_has_its_sentence():
-    player = types.SimpleNamespace(current=None)
-    values = {"title": "a", "position": "1:00", "volume": 50, "song": None}
+    playing = types.SimpleNamespace(identifier="x")
+    values = {
+        "title": "a", "position": "1:00", "volume": 50, "song": "x", "effect": "b",
+    }
     for what in actions.TEXTS:
+        player = types.SimpleNamespace(
+            current=None if what in actions.ENDINGS else playing
+        )
         actions.note(player, types.SimpleNamespace(id=5), what, **values)
         assert "{" not in actions.last_line(player)
+
+
+async def test_a_song_picked_during_a_pause_ends_with_a_panel_that_plays(panel):
+    """The song's start can draw the panel before the library drops its pause."""
+    songs = [_track("A")]
+    panel.player.queue.put(songs)
+    panel.player._paused = True
+    drawn = []
+    play = panel.player.play
+
+    async def slow_play(track, *, paused):
+        panel.player._paused = True
+        await panel.view._rerender()  # track_start, ahead of play()
+        drawn.append(set(_buttons(panel.view)) & {"_pause", "_resume"})
+        await play(track, paused=paused)
+        panel.player._paused = paused
+
+    panel.player.play = slow_play
+    await panel.click("_jump", 0, songs[0])
+    assert drawn == [{"_resume"}]
+    assert set(_buttons(panel.view)) & {"_pause", "_resume"} == {"_pause"}
+
+
+async def test_disconnecting_says_that_nothing_plays_and_who_did_it(panel):
+    edits = []
+
+    async def disconnect():
+        panel.player._queue._current_track = None
+
+    async def clear(_guild_id):
+        return None
+
+    panel.player.disconnect, panel.cog._clear = disconnect, clear
+    stopped = []
+    panel.view.stop = lambda: stopped.append(len(edits))
+    interaction = _inside(panel.make_interaction, panel.guild, panel.player)
+
+    async def edit_original_response(**kwargs):
+        edits.append(kwargs)
+
+    interaction.edit_original_response = edit_original_response
+    await panel.view._disconnect(interaction)
+
+    text = _text(panel.view)
+    assert "Nothing is playing right now." in text and "Now Playing" not in text
+    assert f"<@{interaction.user.id}> disconnected me <t:" in text
+    assert [kwargs["view"] for kwargs in edits] == [panel.view]
+    assert stopped == [0], "stopped before the edit, which would listen again"
+    assert all(b.disabled for b in _buttons(panel.view).values())
+
+
+def test_who_stopped_the_music_is_forgotten_when_a_song_starts():
+    player = types.SimpleNamespace(current=None)
+    actions.note(player, types.SimpleNamespace(id=5), "stop")
+    assert "<@5> stopped the music" in actions.last_line(player)
+    player.current = object()
+    assert actions.last_line(player) is None
+    actions.forget_ending(player)  # what the start of a song does
+    player.current = None
+    assert actions.last_line(player) is None
+    actions.note(player, types.SimpleNamespace(id=5), "pause")
+    actions.forget_ending(player)
+    assert player.last_action[0] == "pause"
+    assert actions.last_line(player) is None
+
+
+async def test_a_disconnect_whose_click_expired_still_corrects_the_panel(panel):
+    """Otherwise the message keeps the song and buttons that no longer answer."""
+    async def disconnect():
+        panel.player._queue._current_track = None
+
+    async def clear(_guild_id):
+        return None
+
+    panel.player.disconnect, panel.cog._clear = disconnect, clear
+    panel.view.stop = lambda: None
+    edits = []
+
+    async def edit(**kwargs):
+        edits.append(kwargs["view"])
+
+    panel.view.message = types.SimpleNamespace(edit=edit)
+    interaction = _inside(panel.make_interaction, panel.guild, panel.player)
+
+    async def expired(**_kwargs):
+        response = types.SimpleNamespace(status=404, reason="Not Found")
+        raise discord.NotFound(response, "Unknown interaction")
+
+    interaction.edit_original_response = expired
+    await panel.view._disconnect(interaction)
+    assert edits == [panel.view]

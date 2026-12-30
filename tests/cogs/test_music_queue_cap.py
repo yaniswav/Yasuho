@@ -109,6 +109,7 @@ class _Player(sonolink.Player):
             history,
         )
         self._current = current
+        self._paused = False
         self.channel = types.SimpleNamespace(
             name="General", guild=types.SimpleNamespace(id=99)
         )
