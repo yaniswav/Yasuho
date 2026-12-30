@@ -31,10 +31,7 @@ keeps returning complete rows; the filtering is a rendering decision, so it
 re-applies on every rebuild (the 7/30-day toggle included).
 
 Precedents followed: :class:`~cogs.community.leveling.seasons_views.HallOfFameCard`
-(``AuthorLayoutView``, the ``_handler``-bound button shape, the house footer)
-and the now-playing progress bar (``cogs/music/views.py``'s
-``PROGRESS_FILLED``/``PROGRESS_EMPTY`` two-tone bar with no partial-block
-gradation) for :func:`render_bar` below.
+(``AuthorLayoutView``, the ``_handler``-bound button shape, the house footer).
 
 Typography rule: ASCII '-' and '...' only.
 """
@@ -74,8 +71,8 @@ TOP_CHANNEL_BAR_WIDTH = 10
 # a richer glyph ramp this codebase has no other precedent for.
 DAY_BAR_WIDTH = 1
 
-BAR_FILLED = "\N{DARK SHADE}"  # "▓" - matches cogs/music/views.py PROGRESS_FILLED
-BAR_EMPTY = "\N{LIGHT SHADE}"  # "░" - matches cogs/music/views.py PROGRESS_EMPTY
+BAR_FILLED = "\N{DARK SHADE}"  # "▓"
+BAR_EMPTY = "\N{LIGHT SHADE}"  # "░"
 BAR_UNKNOWN = "-"  # an unknown value/day, never a bar level (see rule 2 above)
 
 # U3: the PNG chart the card attaches alongside its text sparklines. Filename

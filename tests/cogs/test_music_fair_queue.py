@@ -191,6 +191,7 @@ def test_keys_contract():
     assert guild_config.KEY_DJ_PRIORITY in guild_config.KEYS
     assert guild_config.KEY_MEMBER_CAP in guild_config.KEYS
     assert guild_config.KEY_FAIR_SHARE in guild_config.KEYS
+    assert guild_config.KEY_LARGE_COVER in guild_config.KEYS
     assert guild_config.KEY_REQUEST_PANELS not in guild_config.KEYS
 
 

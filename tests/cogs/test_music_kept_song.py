@@ -307,7 +307,7 @@ async def test_unloading_the_cog_cancels_the_start_and_says_so(world):
 
     quiet = types.SimpleNamespace(cancel=lambda: None, shutdown=lambda: None)
     world.cog.bot.remove_dynamic_items = lambda *_items: None
-    world.cog._idle_check = world.cog.lyrics_sessions = quiet
+    world.cog._idle_check = world.cog.lyrics_sessions = world.cog._bar_task = quiet
     world.cog.track_failures = quiet
     world.cog.cog_unload()
 

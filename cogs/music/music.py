@@ -18,6 +18,7 @@ from sonolink.rest.enums import TrackSourceType
 from cogs.music import (
     actions,
     always_on,
+    bar,
     blocks,
     effects,
     failures,
@@ -64,7 +65,16 @@ from cogs.music.playlists_shared import (
 # namespace so the test suite (which references them as cogs.music.music.<name>)
 # and every runtime consumer keep working with no edit.
 from cogs.music.requests import RequestButton, RequestPanelMixin
-from tools import i18n, music_health, music_state, music_usage, premium, premium_upsell, settings
+from tools import (
+    channel_access,
+    i18n,
+    music_health,
+    music_state,
+    music_usage,
+    premium,
+    premium_upsell,
+    settings,
+)
 from tools.i18n import N_, _, ngettext
 from tools.premium import resolve_guild_limits
 from tools.premium_archive import ArchivalResult
@@ -940,8 +950,12 @@ def brief_if_shown(player: typing.Any, channel: typing.Any) -> typing.Dict[str, 
     """``ctx.send`` options for "added to the queue": it goes away under a panel.
 
     The panel in this channel says who added what, and each answer left below pushes
-    it further up. Without one the answer stays: nothing else would tell.
+    it further up. A song about to start brings its panel here too. Without one the
+    answer stays: nothing else would tell.
     """
+    if should_start_now(player):
+        missing = channel_access.missing_permissions(channel, channel.guild.me)
+        return {} if missing else {"delete_after": ADDED_SECONDS}
     message = getattr(getattr(player, "controller", None), "message", None)
     if message is None or message.channel.id != channel.id:
         return {}
@@ -1448,6 +1462,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # now instead of leaving it shut until the next restart.
         self._restore_done = self.bot.is_ready()
         self.bot.add_dynamic_items(RequestButton)
+        # Its emojis may take a moment: the panels are plain until then.
+        self._bar_task = asyncio.create_task(bar.load(self.bot))
         # A reload while the bot is up: the sweep timer may have fired into the
         # unloaded cog, so re-arm it (idempotent; on_ready covers a fresh start).
         if self.bot.is_ready():
@@ -1456,6 +1472,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
     def cog_unload(self) -> None:
         self.bot.remove_dynamic_items(RequestButton)
         self._idle_check.cancel()
+        self._bar_task.cancel()
         self.lyrics_sessions.shutdown()
         self.track_failures.shutdown()
         for task in list(self._kept_song_tasks):
@@ -1886,6 +1903,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         guild_id = playerinfo.guild_id_of(player)
         if guild_id is None:
             return
+        player.large_cover = await guild_config.large_cover_enabled(
+            self._settings_pool(), guild_id
+        )
 
         # Serialise per guild: two concurrent posters (explicit restore post +
         # a track_start, or a reconnect re-fire) would otherwise both read "no
@@ -5223,6 +5243,32 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 " applies: {cap} per member."
             ).format(cap=cap)
         await ctx.send(text, ephemeral=True)
+
+    @music.command(name="cover")
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    @app_commands.describe(size="How large the cover is on the player panel.")
+    async def cover_cmd(
+        self, ctx: commands.Context, size: typing.Literal["large", "small"]
+    ) -> None:
+        """Choose a large or a small cover for the player panel."""
+        large = size == "large"
+        await settings.set_guild(
+            self.bot.db_pool, ctx.guild.id, guild_config.KEY_LARGE_COVER, large
+        )
+        player = ctx.voice_client
+        if player is not None:
+            player.large_cover = large
+            await refresh_panel(player)
+        await ctx.send(
+            _(
+                "The player now shows a large cover. Square ones, from Spotify for"
+                " example, stay small."
+            )
+            if large
+            else _("The player now shows a small cover."),
+            ephemeral=True,
+        )
 
     @music.command(name="block")
     @commands.guild_only()

@@ -97,6 +97,9 @@ KEY_MEMBER_CAP = "music_member_cap"
 # by how many people are in the room. A live KEY_MEMBER_CAP replaces it.
 KEY_FAIR_SHARE = "music_fair_share"
 
+# Large cover on the player panel (bool, default True, free); off = a small one.
+KEY_LARGE_COVER = "music_large_cover"
+
 # Request panels posted by /music requests post: list of {"c": channel_id,
 # "m": message_id}, creation order. Deliberately NOT in KEYS: a panel only exists
 # if the bot actually posted its message, so only the bot writes the list (the
@@ -116,6 +119,7 @@ KEYS = frozenset(
         KEY_DJ_PRIORITY,
         KEY_MEMBER_CAP,
         KEY_FAIR_SHARE,
+        KEY_LARGE_COVER,
     }
 )
 
@@ -347,6 +351,11 @@ async def fair_queue_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:
 async def fair_share_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:
     """Whether a listener's waiting tracks follow the size of the room (default: yes)."""
     return bool(coerce_bool(await _read(pool, guild_id, KEY_FAIR_SHARE), True))
+
+
+async def large_cover_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:
+    """Whether the player panel shows a large cover (default: yes)."""
+    return bool(coerce_bool(await _read(pool, guild_id, KEY_LARGE_COVER), True))
 
 
 async def dj_priority_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:

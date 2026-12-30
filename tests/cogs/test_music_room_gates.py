@@ -29,6 +29,7 @@ controller buttons use.
 import types
 from unittest.mock import AsyncMock
 
+import discord
 import sonolink
 
 from cogs.music import music
@@ -40,6 +41,11 @@ from cogs.music import music
 
 class _Channel:
     """A text channel that records what was sent to it."""
+
+    guild = types.SimpleNamespace(me=None)
+
+    def permissions_for(self, _member):
+        return discord.Permissions.all()
 
     def __init__(self, channel_id, mention=None):
         self.id = channel_id

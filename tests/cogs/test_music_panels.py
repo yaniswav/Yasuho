@@ -487,15 +487,19 @@ def _covered(name, url=COVER, source="youtube"):
 
 
 def _covers(view):
-    return [
-        item.media.url for item in view.walk_children()
-        if isinstance(item, discord.ui.Thumbnail)
+    items = list(view.walk_children())
+    small = [i.media for i in items if isinstance(i, discord.ui.Thumbnail)]
+    large = [
+        picture.media for i in items if isinstance(i, discord.ui.MediaGallery)
+        for picture in i.items
     ]
+    return [media.url for media in small + large]
 
 
 async def test_the_panel_shows_the_cover_and_the_same_texts(room):
     _guild, player = room
     without = _texts(_panel(player))
+    player.large_cover = False
     player.queue._current_track = _covered("Now")
     panel = _panel(player)
     assert _covers(panel) == [COVER]

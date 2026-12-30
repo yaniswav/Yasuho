@@ -24,6 +24,7 @@ from __future__ import annotations
 import types
 from unittest.mock import AsyncMock
 
+import discord
 import pytest
 import sonolink
 
@@ -97,7 +98,11 @@ class _Player(sonolink.Player):
         self.channel = types.SimpleNamespace(
             name="General", guild=types.SimpleNamespace(id=99)
         )
-        self.home = types.SimpleNamespace(id=77)
+        self.home = types.SimpleNamespace(
+            id=77,
+            guild=types.SimpleNamespace(me=None),
+            permissions_for=lambda _me: discord.Permissions.all(),
+        )
         self.stage = types.SimpleNamespace(member_started=AsyncMock())
         self.dj = None
         self.radio_genre = None
@@ -178,7 +183,7 @@ def _ctx(player, author_id=7):
             id=author_id, voice=types.SimpleNamespace(channel=voice_channel)
         ),
         voice_client=player,
-        channel=types.SimpleNamespace(id=77),
+        channel=getattr(player, "home", None),
         guild=types.SimpleNamespace(id=99),
         sends=[],
     )

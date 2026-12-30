@@ -25,8 +25,9 @@ import inspect
 import types
 
 import discord
+import pytest
 
-from cogs.music import music, views
+from cogs.music import bar, music, views
 
 
 def _result(*, is_error=False, is_empty=False, result=None):
@@ -409,60 +410,44 @@ def test_music_ui_classes_do_not_shadow_refresh():
 
 
 def _bar_of(line):
-    """Extract the segment glyphs from a rendered progress line."""
-    return "".join(
-        c for c in line if c in (views.PROGRESS_FILLED, views.PROGRESS_EMPTY)
-    )
+    """How far the knob of a rendered bar is, None without a bar."""
+    drawn = line.split("\n")[0]
+    if "🔘" not in drawn:
+        return None
+    assert len(drawn) == bar.SEGMENTS and set(drawn) <= {"▬", "🔘"}
+    return drawn.index("🔘")
 
 
-def test_progress_line_at_zero_is_empty_bar():
-    # Nothing played yet: twelve empty segments, elapsed 00:00, total intact.
-    line = views.render_progress_line(0, 240000)
-    assert _bar_of(line) == views.PROGRESS_EMPTY * views.PROGRESS_SEGMENTS
-    assert "00:00" in line and "04:00" in line
+END = bar.SEGMENTS - 1
 
 
-def test_progress_line_at_half_fills_half_the_segments():
-    # 120000 / 240000 -> exactly six of the twelve segments filled.
-    line = views.render_progress_line(120000, 240000)
-    assert _bar_of(line) == (
-        views.PROGRESS_FILLED * 6 + views.PROGRESS_EMPTY * 6
-    )
-    assert "02:00" in line
-
-
-def test_progress_line_at_end_fills_every_segment():
-    line = views.render_progress_line(240000, 240000)
-    assert _bar_of(line) == views.PROGRESS_FILLED * views.PROGRESS_SEGMENTS
-    assert views.PROGRESS_EMPTY not in line
-
-
-def test_progress_line_past_the_end_clamps_instead_of_overflowing():
-    # sonolink interpolates position from the last node update, so it can read a
-    # touch past the length between the final tick and track_end. The bar must
-    # stay twelve segments wide and the elapsed stamp must not exceed the total.
-    line = views.render_progress_line(999999, 240000)
-    assert _bar_of(line) == views.PROGRESS_FILLED * views.PROGRESS_SEGMENTS
-    assert "04:00" in line and "16:39" not in line
-
-
-def test_progress_line_negative_position_clamps_to_zero():
-    line = views.render_progress_line(-5000, 240000)
-    assert _bar_of(line) == views.PROGRESS_EMPTY * views.PROGRESS_SEGMENTS
-    assert "00:00" in line
+@pytest.mark.parametrize(
+    "position, at, elapsed",
+    [
+        (0, 0, "00:00"),
+        (120000, bar.SEGMENTS // 2, "02:00"),
+        (240000, END, "04:00"),
+        # Read a touch past the end, or below zero: never out of the bar.
+        (999999, END, "04:00"),
+        (-5000, 0, "00:00"),
+    ],
+)
+def test_progress_line_follows_the_song(position, at, elapsed):
+    line = views.render_progress_line(position, 240000)
+    assert _bar_of(line) == at and line.endswith(f"`{elapsed} / 04:00`")
 
 
 def test_progress_line_live_stream_shows_badge_not_a_bar():
     # duration 0 is how a stream reaches the renderer: no end to fill towards.
     line = views.render_progress_line(123456, 0)
     assert "LIVE" in line
-    assert _bar_of(line) == ""
+    assert _bar_of(line) is None
 
 
 def test_progress_line_duration_none_shows_badge_not_a_bar():
     line = views.render_progress_line(123456, None)
     assert "LIVE" in line
-    assert _bar_of(line) == ""
+    assert _bar_of(line) is None
 
 
 def test_progress_line_over_an_hour_rolls_into_h_mm_ss():
@@ -549,17 +534,13 @@ def _progress_text(view):
         if not isinstance(child, discord.ui.TextDisplay):
             continue
         content = child.content
-        if (
-            views.PROGRESS_FILLED in content
-            or views.PROGRESS_EMPTY in content
-            or "🔴" in content
-        ):
+        if "🔘" in content or "🔴" in content:
             return content
     return ""
 
 
 async def test_controller_tick_skips_the_edit_when_nothing_moved():
-    # 240 s track: a segment is 20 s wide. Advancing 5 s inside the same segment
+    # 240 s track: a segment is about 22 s wide. Advancing 5 s inside the same segment
     # AND the same displayed minute must post no edit at all.
     view, player = _progress_controller(position=5000)
     player.position = 10000
@@ -568,16 +549,14 @@ async def test_controller_tick_skips_the_edit_when_nothing_moved():
 
 
 async def test_controller_tick_edits_when_the_segment_advances():
-    # Crossing into the next 20 s segment is a visible change -> one edit, and
+    # Crossing into the next segment is a visible change -> one edit, and
     # the re-rendered bar actually shows the new fill.
     view, player = _progress_controller(position=5000)
-    assert _bar_of(_progress_text(view)) == views.PROGRESS_EMPTY * 12
+    assert _bar_of(_progress_text(view)) == 0
     player.position = 25000
     assert await view.refresh_progress() is True
     assert view.message.edits == 1
-    assert _bar_of(_progress_text(view)) == (
-        views.PROGRESS_FILLED * 1 + views.PROGRESS_EMPTY * 11
-    )
+    assert _bar_of(_progress_text(view)) == 1
 
 
 async def test_controller_tick_edits_when_only_the_minute_rolls_over():
@@ -633,12 +612,12 @@ def test_controller_renders_zero_while_player_current_lags_the_new_track():
     view = music.MusicController(None, player, track=new)
     # player.current (the old track) wins in _build, so this render is the old
     # track at its real position...
-    assert _bar_of(_progress_text(view)) != views.PROGRESS_EMPTY * 12
+    assert _bar_of(_progress_text(view)) != 0
     # ...and once current catches up to None mid-change, the new track renders
     # from zero rather than inheriting the previous track's position.
     player.current = None
     view._build()
-    assert _bar_of(_progress_text(view)) == views.PROGRESS_EMPTY * 12
+    assert _bar_of(_progress_text(view)) == 0
 
 
 # ---------------------------------------------------------------------------

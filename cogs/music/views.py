@@ -38,7 +38,17 @@ import discord
 import sonolink
 import sonolink.models
 
-from cogs.music import actions, blocks, controls, effects, playerinfo, safetext, vibes, voteskip
+from cogs.music import (
+    actions,
+    bar,
+    blocks,
+    controls,
+    effects,
+    playerinfo,
+    safetext,
+    vibes,
+    voteskip,
+)
 from cogs.music.music import (
     Player,
     _autoplay_on,
@@ -92,14 +102,6 @@ E_VOICE = config_loader.getstr("Emojis", "voice")
 _STATION_DEBOUNCE = Cooldowns(2.0)
 
 
-# Now-playing progress bar. Twelve segments is the widest bar that still fits a
-# phone-width line beside both timestamps, and it keeps each step at an eighth
-# of a typical track (a visible jump, not a shimmer).
-PROGRESS_SEGMENTS = 12
-PROGRESS_FILLED = "▓"  # dark shade block
-PROGRESS_EMPTY = "░"  # light shade block
-
-
 # How far the panel's two arrows move within a song.
 SEEK_STEP_MS = 15_000
 
@@ -130,19 +132,19 @@ def progress_state(
     if not duration_ms or duration_ms <= 0:
         return (-1, -1)
     position = min(max(position_ms or 0, 0), duration_ms)
-    filled = position * PROGRESS_SEGMENTS // duration_ms
+    filled = position * bar.SEGMENTS // duration_ms
     return (filled, position // 60000)
 
 
 def render_progress_line(
     position_ms: typing.Optional[int], duration_ms: typing.Optional[int]
 ) -> str:
-    """Render ``elapsed [####--------] total`` for the now-playing panel.
+    """The bar of the now-playing panel, with ``elapsed / total`` under it.
 
     A live stream (duration ``None`` or non-positive) has no end to fill towards,
     so it gets the LIVE badge instead of a bar. Timestamps use :func:`format_clock`,
-    so ``mm:ss`` rolls into ``h:mm:ss`` past an hour; the total on the right of the
-    bar is the ONLY place the panel states the track's length. Positions past the
+    so ``mm:ss`` rolls into ``h:mm:ss`` past an hour; the total under the bar is the
+    ONLY place the panel states the track's length. Positions past the
     end (or below zero) are clamped rather than overflowing the bar. Pure: the
     caller supplies the position, so the render never reaches into the player.
 
@@ -153,8 +155,9 @@ def render_progress_line(
         return "🔴 " + _("**LIVE**")
     position = min(max(position_ms or 0, 0), duration_ms)
     filled = progress_state(position, duration_ms)[0]
-    bar = PROGRESS_FILLED * filled + PROGRESS_EMPTY * (PROGRESS_SEGMENTS - filled)
-    return f"`{format_clock(position)} [{bar}] {format_clock(duration_ms)}`"
+    return (
+        f"{bar.draw(filled)}\n`{format_clock(position)} / {format_clock(duration_ms)}`"
+    )
 
 
 def track_duration_ms(
@@ -349,6 +352,11 @@ def _cover_url(player: "Player", track: typing.Any) -> typing.Optional[str]:
     ):
         return None
     return url
+
+
+def _is_wide(cover: str) -> bool:
+    """Whether a cover can be shown large: a square one would fill the screen."""
+    return cover.startswith("https://i.ytimg.com/")
 
 
 class _ControllerButton(discord.ui.Button):
@@ -550,7 +558,6 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         target = safetext.link_target(track.uri)
         header = f"## [{title}]({target})" if target else f"## {title}"
         texts = [
-            discord.ui.TextDisplay(_("### 🎵 Now Playing")),
             discord.ui.TextDisplay(header),
             discord.ui.TextDisplay(
                 _("by **{author}**").format(
@@ -559,10 +566,22 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             ),
         ]
         self.cover = _cover_url(self.player, track)
-        if self.cover is not None:
-            texts = [
-                discord.ui.Section(*texts, accessory=discord.ui.Thumbnail(self.cover))
-            ]
+        if (
+            self.cover is not None
+            and _is_wide(self.cover)
+            and getattr(self.player, "large_cover", True)
+        ):
+            texts.insert(
+                0, discord.ui.MediaGallery(discord.MediaGalleryItem(self.cover))
+            )
+        else:
+            texts.insert(0, discord.ui.TextDisplay(_("### 🎵 Now Playing")))
+            if self.cover is not None:
+                texts = [
+                    discord.ui.Section(
+                        *texts, accessory=discord.ui.Thumbnail(self.cover)
+                    )
+                ]
         for item in texts:
             container.add_item(item)
         # Recommendation notice: only when THIS track came from autoplay, so a
@@ -587,8 +606,6 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             discord.ui.TextDisplay(render_progress_line(position_ms, duration_ms))
         )
 
-        container.add_item(discord.ui.Separator())
-
         status = _("⏸ Paused") if self.player.paused else _("▶ Playing")
         mode = self.player.queue.mode
         if mode == sonolink.QueueMode.LOOP_ALL:
@@ -597,55 +614,46 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             loop_state = _("On (track)")
         else:
             loop_state = _("Off")
-        # No "Duration" row: the progress line above already states the total (and
-        # renders the LIVE badge for a stream), so repeating it here printed the
-        # same value twice on one panel.
-        container.add_item(
-            discord.ui.TextDisplay(
-                _(
-                    "**Status:** {status}\n"
-                    "**Volume:** `{volume}%`\n"
-                    "**Loop:** {loop}"
-                ).format(
-                    status=status,
-                    volume=self.player.volume,
-                    loop=loop_state,
-                )
+        # No duration here: the progress line above already states it (or LIVE).
+        state = " · ".join(
+            (
+                status,
+                f"🔊 `{self.player.volume}%`",
+                f"{'🔂' if mode == sonolink.QueueMode.LOOP else '🔁'} {loop_state}",
             )
         )
 
+        meta = []
+        requester_id = getattr(track.extras, "requester", None)
+        if requester_id:
+            meta.append(
+                _("**Requested by:** <@{requester_id}>").format(
+                    requester_id=requester_id
+                )
+            )
+        if self.player.dj is not None:
+            meta.append(_("**DJ:** {dj}").format(dj=self.player.dj.mention))
         channel_name = self.player.channel.name if self.player.channel else "voice"
-        meta_lines = [
+        meta.append(
             _("**Channel:** {emoji} {channel}").format(
                 emoji=E_VOICE, channel=channel_name
             )
-        ]
-        if self.player.dj is not None:
-            meta_lines.append(
-                _("**DJ:** {dj}").format(dj=self.player.dj.mention)
-            )
+        )
         station = self._station_genre()
         if station is not None:
-            meta_lines.append(
+            meta.append(
                 _("**Station:** {emoji} {label}").format(
                     emoji=station.emoji, label=station.label
                 )
             )
         preset = self._effect_preset()
         if preset is not None:
-            meta_lines.append(
+            meta.append(
                 _("**Effect:** {emoji} {label}").format(
                     emoji=preset.emoji, label=preset.label
                 )
             )
-        requester_id = getattr(track.extras, "requester", None)
-        if requester_id:
-            meta_lines.append(
-                _("**Requested by:** <@{requester_id}>").format(
-                    requester_id=requester_id
-                )
-            )
-        container.add_item(discord.ui.TextDisplay("\n".join(meta_lines)))
+        container.add_item(discord.ui.TextDisplay(f"{state}\n{' · '.join(meta)}"))
 
         container.add_item(discord.ui.Separator())
 

@@ -398,6 +398,14 @@ async def test_a_panel_deleted_by_hand_no_longer_counts_as_shown(panel):
     assert music.brief_if_shown(panel.player, channel)
     await panel.view._rerender()
     assert music.brief_if_shown(panel.player, channel) == {}
+    # Nothing plays yet: the song just added is about to bring its own panel.
+    panel.player.queue._current_track = None
+    allowed = discord.Permissions(view_channel=True, send_messages=True)
+    channel.guild = types.SimpleNamespace(me=None)
+    channel.permissions_for = lambda _me: allowed
+    assert music.brief_if_shown(panel.player, channel)
+    allowed.send_messages = False  # it will not: the answer is all there is
+    assert music.brief_if_shown(panel.player, channel) == {}
 
 
 async def test_removing_a_song_says_who_and_saves_the_queue(panel):
