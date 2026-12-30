@@ -8,6 +8,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import re
 import types
 
 import aiohttp
@@ -202,6 +203,29 @@ async def test_the_page_and_its_files(world):
         assert again.status == 304
     assert (await world.client.get("/../core.py")).status == 404
     assert (await world.client.get("/api/config/")).status == 404
+
+
+async def test_every_file_the_page_loads_exists_at_its_own_address(world):
+    for page, names in (("/", ("app.js", "style.css")), ("/app.js", ("sdk.js",))):
+        text = await (await world.client.get(page)).text()
+        for name in names:
+            (address,) = re.findall(re.escape(name) + r"[^'\"]*", text)
+            assert re.fullmatch(re.escape(name) + r"\?v=[0-9a-f]{32}", address)
+            answer = await world.client.get(f"/{address}")
+            assert answer.status == 200 and address.endswith(answer.headers["ETag"].strip('"'))
+
+
+@pytest.mark.parametrize("changed", ["app.js", "style.css", "sdk.js"])
+def test_a_changed_file_gets_a_new_address(tmp_path, monkeypatch, changed):
+    for name, _kind in activity.PAGES.values():
+        (tmp_path / name).write_bytes((activity.FILES / name).read_bytes())
+    monkeypatch.setattr(activity, "FILES", tmp_path)
+    before = activity.page_files()["index.html"]
+    assert activity.page_files()["index.html"] == before
+    with (tmp_path / changed).open("a") as file:
+        file.write("/* */")
+    # The SDK's address is in the script, so the script's own address changes too.
+    assert activity.page_files()["index.html"] != before
 
 
 async def test_the_texts_come_in_the_page_language(world):

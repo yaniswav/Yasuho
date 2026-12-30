@@ -103,6 +103,24 @@ CLOSE_FULL = 4003
 CLOSE_ELSEWHERE = 4004  # the member opened the page again somewhere else
 
 
+def _tag(body: bytes) -> str:
+    return hashlib.sha256(body).hexdigest()[:32]
+
+
+def page_files() -> dict[str, bytes]:
+    """The files of the page, each one asked for under an address that follows its content.
+
+    Discord's proxy lets browsers keep everything but the page itself for four hours,
+    whatever we say: a new page would run with the old script and the old style.
+    """
+    files = {name: (FILES / name).read_bytes() for name, _kind in PAGES.values()}
+    # In this order: the script's own address follows the one it loads the SDK from.
+    for name, user in (("sdk.js", "app.js"), ("app.js", "index.html"), ("style.css", "index.html")):
+        address = f"{name}?v={_tag(files[name])}".encode()
+        files[user] = files[user].replace(name.encode(), address)
+    return files
+
+
 @functools.lru_cache(maxsize=None)  # one entry per catalog
 def words(locale: str) -> dict[str, str]:
     """Every text of the page, in one language."""
@@ -192,8 +210,9 @@ class Activity(commands.Cog):
 
     def app(self) -> web.Application:
         app = web.Application(client_max_size=4096)
+        files = page_files()
         for path, (name, kind) in PAGES.items():
-            app.router.add_get(path, self._file((FILES / name).read_bytes(), kind))
+            app.router.add_get(path, self._file(files[name], kind))
         app.router.add_get("/api/config", self._config)
         app.router.add_post("/api/session", self._session)
         app.router.add_get("/api/ws", self._socket)
@@ -201,7 +220,7 @@ class Activity(commands.Cog):
         return app
 
     def _file(self, body, kind):
-        tag = hashlib.sha256(body).hexdigest()[:32]
+        tag = _tag(body)
 
         async def send(request):
             self._check_source(request)
