@@ -48,7 +48,7 @@ class _Ctx:
 
 
 def _make_cog(fake_pool):
-    bot = types.SimpleNamespace(db_pool=fake_pool)
+    bot = types.SimpleNamespace(db_pool=fake_pool, get_guild=lambda _guild_id: None)
     return Welcome(bot)
 
 

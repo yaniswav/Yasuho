@@ -57,7 +57,10 @@ class _Member:
 
 
 def _cog(pool=None, *, card=CARD):
-    cog = Welcome(types.SimpleNamespace(db_pool=pool, blacklist=set()))
+    bot = types.SimpleNamespace(
+        db_pool=pool, blacklist=set(), get_guild=lambda _guild_id: None
+    )
+    cog = Welcome(bot)
     cog.renders = 0
 
     async def _render(member, config=None):

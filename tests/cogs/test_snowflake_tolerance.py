@@ -128,7 +128,9 @@ async def test_welcome_greets_with_either_id_spelling(monkeypatch, stored):
         {"welcome": {"enabled": True, "channel_id": stored, "card": False}},
     )
     cog = welcome_module.Welcome(
-        types.SimpleNamespace(db_pool=None, blacklist=set())
+        types.SimpleNamespace(
+            db_pool=None, blacklist=set(), get_guild=lambda _guild_id: None
+        )
     )
 
     await cog.on_member_join(member)
@@ -140,7 +142,9 @@ async def test_welcome_greets_with_either_id_spelling(monkeypatch, stored):
 @pytest.mark.parametrize("stored", ID_SPELLINGS)
 async def test_welcome_config_exposes_an_int_channel_id(monkeypatch, stored):
     _stub_settings(monkeypatch, {"welcome": {"enabled": True, "channel_id": stored}})
-    cog = welcome_module.Welcome(types.SimpleNamespace(db_pool=None))
+    cog = welcome_module.Welcome(
+        types.SimpleNamespace(db_pool=None, get_guild=lambda _guild_id: None)
+    )
 
     config = await cog.get_config(1)
 

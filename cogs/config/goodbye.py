@@ -139,7 +139,7 @@ class Goodbye(welcome.PanelStore, commands.Cog):
         self._removed = Cooldowns(REMOVAL_WINDOW)  # (guild_id, user_id)
 
     async def get_config(self, guild_id):
-        return await arrivals.load_goodbye(self.bot.db_pool, guild_id)
+        return await arrivals.load_goodbye(self.bot, guild_id)
 
     async def save(self, guild_id, config):
         await settings.set_guild(

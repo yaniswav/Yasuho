@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 14:10+0000\n"
+"POT-Creation-Date: 2026-12-30 14:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -741,9 +741,9 @@ msgstr "Mantener el estado actual"
 #: cogs/community/suggestions/panel.py:195
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:246
-#: cogs/config/twitch.py:451 cogs/config/welcome.py:705
-#: cogs/config/welcome.py:844 cogs/config/welcome.py:1321
-#: cogs/config/welcome.py:1354
+#: cogs/config/twitch.py:451 cogs/config/welcome.py:712
+#: cogs/config/welcome.py:851 cogs/config/welcome.py:1330
+#: cogs/config/welcome.py:1363
 msgid "Status"
 msgstr "Estado"
 
@@ -786,9 +786,9 @@ msgstr "No hay títulos coincidentes de ese tipo."
 #: cogs/community/leveling/seasons_views.py:214
 #: cogs/community/leveling/seasons_views.py:236
 #: cogs/community/serverstats/views.py:678 cogs/config/announcements.py:364
-#: cogs/config/rolemenus.py:747 cogs/config/welcome.py:222
-#: cogs/config/welcome.py:280 cogs/config/welcome.py:519
-#: cogs/config/welcome.py:804 cogs/music/playlists_shared.py:452
+#: cogs/config/rolemenus.py:747 cogs/config/welcome.py:229
+#: cogs/config/welcome.py:287 cogs/config/welcome.py:526
+#: cogs/config/welcome.py:811 cogs/music/playlists_shared.py:452
 #: cogs/system/botstats.py:1648 tools/interactions.py:41
 msgid "Something went wrong."
 msgstr "Algo salió mal."
@@ -1295,23 +1295,23 @@ msgstr "Al menos un tipo de actividad debe permanecer activado."
 msgid "Members can join: {state}"
 msgstr "Los miembros pueden unirse: {state}"
 
-#: cogs/anilist/feed_views.py:304 cogs/config/welcome.py:367
-#: cogs/config/welcome.py:723 cogs/config/welcome.py:725
-#: cogs/config/welcome.py:727 cogs/config/welcome.py:852
-#: cogs/config/welcome.py:854 cogs/config/welcome.py:856
-#: cogs/config/welcome.py:888 cogs/config/welcome.py:890
-#: cogs/config/welcome.py:1321 cogs/config/welcome.py:1354
+#: cogs/anilist/feed_views.py:304 cogs/config/welcome.py:374
+#: cogs/config/welcome.py:730 cogs/config/welcome.py:732
+#: cogs/config/welcome.py:734 cogs/config/welcome.py:859
+#: cogs/config/welcome.py:861 cogs/config/welcome.py:863
+#: cogs/config/welcome.py:895 cogs/config/welcome.py:897
+#: cogs/config/welcome.py:1330 cogs/config/welcome.py:1363
 #: tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "On"
 msgstr "Activado"
 
 #: cogs/anilist/feed_views.py:304 cogs/community/suggestions/panel.py:214
-#: cogs/config/welcome.py:367 cogs/config/welcome.py:723
-#: cogs/config/welcome.py:725 cogs/config/welcome.py:727
-#: cogs/config/welcome.py:852 cogs/config/welcome.py:854
-#: cogs/config/welcome.py:856 cogs/config/welcome.py:876
-#: cogs/config/welcome.py:888 cogs/config/welcome.py:890
-#: cogs/config/welcome.py:1321 cogs/config/welcome.py:1354
+#: cogs/config/welcome.py:374 cogs/config/welcome.py:730
+#: cogs/config/welcome.py:732 cogs/config/welcome.py:734
+#: cogs/config/welcome.py:859 cogs/config/welcome.py:861
+#: cogs/config/welcome.py:863 cogs/config/welcome.py:883
+#: cogs/config/welcome.py:895 cogs/config/welcome.py:897
+#: cogs/config/welcome.py:1330 cogs/config/welcome.py:1363
 #: cogs/music/views.py:599 tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "Off"
 msgstr "Desactivado"
@@ -1447,14 +1447,14 @@ msgstr "Silenciado aquí ({count})"
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
 #: cogs/config/milestones.py:201 cogs/config/twitch.py:333
-#: cogs/config/welcome.py:463
+#: cogs/config/welcome.py:470
 msgid "Disable"
 msgstr "Desactivar"
 
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
 #: cogs/config/milestones.py:201 cogs/config/twitch.py:333
-#: cogs/config/welcome.py:463
+#: cogs/config/welcome.py:470
 msgid "Enable"
 msgstr "Activar"
 
@@ -1537,8 +1537,8 @@ msgstr "Un feed publica lo que hacen los usuarios de AniList que sigues, y los n
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:436
-#: cogs/config/verification.py:111 cogs/config/welcome.py:693
-#: cogs/config/welcome.py:831 cogs/moderation/modlog.py:295
+#: cogs/config/verification.py:111 cogs/config/welcome.py:700
+#: cogs/config/welcome.py:838 cogs/moderation/modlog.py:295
 msgid "Enabled"
 msgstr "Activado"
 
@@ -1547,8 +1547,8 @@ msgstr "Activado"
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:438
-#: cogs/config/verification.py:113 cogs/config/welcome.py:695
-#: cogs/config/welcome.py:833 cogs/config/welcome.py:1236
+#: cogs/config/verification.py:113 cogs/config/welcome.py:702
+#: cogs/config/welcome.py:840 cogs/config/welcome.py:1245
 #: cogs/moderation/modlog.py:297
 msgid "Disabled"
 msgstr "Desactivado"
@@ -1567,8 +1567,8 @@ msgstr "Configura cómo se refleja la actividad de AniList en este servidor. Cad
 #: cogs/config/event_reminders.py:264 cogs/config/goodbye.py:64
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:701
 #: cogs/config/starboard.py:405 cogs/config/twitch.py:453
-#: cogs/config/welcome.py:707 cogs/config/welcome.py:846
-#: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:655
+#: cogs/config/welcome.py:714 cogs/config/welcome.py:853
+#: cogs/config/welcome.py:1218 cogs/moderation/modlog.py:655
 #: cogs/moderation/modlog.py:773
 msgid "Channel"
 msgstr "Canal"
@@ -2404,7 +2404,7 @@ msgstr "p. ej. 10m, mañana a las 18:00, o una etiqueta <t:...>"
 #: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:405
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:274
 #: cogs/config/reactionroles.py:401 cogs/config/twitch.py:38
-#: cogs/config/twitch.py:470 cogs/config/welcome.py:1211
+#: cogs/config/twitch.py:470 cogs/config/welcome.py:1220
 #: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "Mensaje"
@@ -2982,8 +2982,8 @@ msgstr "Los miembros comparten su cumpleaños con /birthday set y yo lo celebro 
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:252
 #: cogs/config/rolemenus.py:694 cogs/config/tickets/panel.py:163
 #: cogs/config/twitch.py:432 cogs/config/verification.py:118
-#: cogs/config/welcome.py:691 cogs/config/welcome.py:829
-#: cogs/config/welcome.py:879 cogs/moderation/modlog.py:293
+#: cogs/config/welcome.py:698 cogs/config/welcome.py:836
+#: cogs/config/welcome.py:886 cogs/moderation/modlog.py:293
 msgid "*Not set.*"
 msgstr "*No establecido.*"
 
@@ -5090,7 +5090,7 @@ msgstr "Mencionar un rol (opcional)..."
 
 #: cogs/config/announcements.py:147 cogs/config/buttonroles.py:414
 #: cogs/config/event_reminders.py:212 cogs/config/milestones.py:209
-#: cogs/config/twitch.py:315 cogs/config/welcome.py:405
+#: cogs/config/twitch.py:315 cogs/config/welcome.py:412
 msgid "Preview"
 msgstr "Vista previa"
 
@@ -5100,7 +5100,7 @@ msgid "Add some content to the embed first."
 msgstr "Añade primero algo de contenido al embed."
 
 #: cogs/config/announcements.py:160 cogs/config/twitch.py:324
-#: cogs/config/welcome.py:414
+#: cogs/config/welcome.py:421
 msgid "Could not render the preview."
 msgstr "No se pudo mostrar la vista previa."
 
@@ -5168,8 +5168,8 @@ msgstr "Creador de anuncios"
 msgid "Compose the embed with the menu, pick a channel (and optionally a role to ping), then **Send**. Preview shows it only to you."
 msgstr "Compón el embed con el menú, elige un canal (y opcionalmente un rol a mencionar) y luego pulsa **Enviar**. La vista previa solo la ves tú."
 
-#: cogs/config/announcements.py:339 cogs/config/welcome.py:726
-#: cogs/config/welcome.py:755 cogs/config/welcome.py:855
+#: cogs/config/announcements.py:339 cogs/config/welcome.py:733
+#: cogs/config/welcome.py:762 cogs/config/welcome.py:862
 msgid "Ping"
 msgstr "Ping"
 
@@ -5181,8 +5181,8 @@ msgstr "Ninguno"
 
 #: cogs/config/announcements.py:344 cogs/config/buttonroles.py:550
 #: cogs/config/goodbye.py:75 cogs/config/twitch.py:440
-#: cogs/config/twitch.py:483 cogs/config/welcome.py:123
-#: cogs/config/welcome.py:735 cogs/config/welcome.py:873
+#: cogs/config/twitch.py:483 cogs/config/welcome.py:129
+#: cogs/config/welcome.py:742 cogs/config/welcome.py:880
 msgid "Embed"
 msgstr "Embed"
 
@@ -5311,7 +5311,7 @@ msgstr "¡Te damos la bienvenida a {server}, {user}!"
 msgid "Message from the server {server}"
 msgstr "Mensaje del servidor {server}"
 
-#: cogs/config/arrivals.py:202
+#: cogs/config/arrivals.py:153 cogs/config/arrivals.py:209
 #, python-brace-format
 msgid "{user} is no longer in {server}."
 msgstr "{user} ya no está en {server}."
@@ -5563,7 +5563,7 @@ msgid "Welcome"
 msgstr "Bienvenida"
 
 #: cogs/config/config_transfer.py:352 cogs/config/goodbye.py:56
-#: cogs/config/welcome.py:885
+#: cogs/config/welcome.py:892
 msgid "Goodbye message"
 msgstr "Mensaje de despedida"
 
@@ -5960,7 +5960,7 @@ msgstr "Comandos que los miembros ejecutan con `/custom` o mencionándome (`@yo 
 msgid "`{name}` - {kind}"
 msgstr "`{name}` - {kind}"
 
-#: cogs/config/customcommands.py:666 cogs/config/welcome.py:566
+#: cogs/config/customcommands.py:666 cogs/config/welcome.py:573
 #, python-brace-format
 msgid "...and {count} more"
 msgstr "...y {count} más"
@@ -6118,7 +6118,7 @@ msgstr "Selecciona el canal de despedida..."
 msgid "The embed"
 msgstr "El embed"
 
-#: cogs/config/goodbye.py:91 cogs/config/welcome.py:331
+#: cogs/config/goodbye.py:91 cogs/config/welcome.py:338
 msgid "The embed's description as a plain message, no image"
 msgstr "La descripción del embed como mensaje simple, sin imagen"
 
@@ -6131,7 +6131,7 @@ msgid "Skip kicks and bans"
 msgstr "Omitir expulsiones y baneos"
 
 #: cogs/config/goodbye.py:115 cogs/config/twitch.py:510
-#: cogs/config/welcome.py:768
+#: cogs/config/welcome.py:775
 #, python-brace-format
 msgid "Only you can use these controls. Placeholders: {placeholders}"
 msgstr "Solo tú puedes usar estos controles. Marcadores: {placeholders}"
@@ -7575,197 +7575,207 @@ msgstr "La verificación está configurada - al hacer clic se concede el rol {ro
 msgid "Verification disabled."
 msgstr "Verificación desactivada."
 
-#: cogs/config/welcome.py:121
+#: cogs/config/welcome.py:86
+#, python-brace-format
+msgid "Welcome {user}!"
+msgstr "¡Te damos la bienvenida, {user}!"
+
+#: cogs/config/welcome.py:88
+#, python-brace-format
+msgid "Welcome to {server}, {mention}! You are member #{count}."
+msgstr "¡Te damos la bienvenida a {server}, {mention}! Eres el miembro n.º {count}."
+
+#: cogs/config/welcome.py:127
 msgid "Text only"
 msgstr "Solo texto"
 
-#: cogs/config/welcome.py:122
+#: cogs/config/welcome.py:128
 msgid "Card only"
 msgstr "Solo tarjeta"
 
-#: cogs/config/welcome.py:199
+#: cogs/config/welcome.py:206
 msgid "Add a GIF"
 msgstr "Añadir un GIF"
 
-#: cogs/config/welcome.py:202
+#: cogs/config/welcome.py:209
 msgid "GIF or image URL"
 msgstr "URL de GIF o imagen"
 
-#: cogs/config/welcome.py:214
+#: cogs/config/welcome.py:221
 msgid "That doesn't look like a valid URL."
 msgstr "Eso no parece una URL válida."
 
-#: cogs/config/welcome.py:229 cogs/config/welcome.py:424
+#: cogs/config/welcome.py:236 cogs/config/welcome.py:431
 msgid "Customize card"
 msgstr "Personalizar tarjeta"
 
-#: cogs/config/welcome.py:234
+#: cogs/config/welcome.py:241
 msgid "Greeting (empty = default)"
 msgstr "Saludo (vacío = predeterminado)"
 
-#: cogs/config/welcome.py:241
+#: cogs/config/welcome.py:248
 msgid "Subtitle (empty = default)"
 msgstr "Subtítulo (vacío = predeterminado)"
 
-#: cogs/config/welcome.py:248
+#: cogs/config/welcome.py:255
 msgid "Text colour (empty = default)"
 msgstr "Color del texto (vacío = predeterminado)"
 
-#: cogs/config/welcome.py:272
+#: cogs/config/welcome.py:279
 msgid "Your lines were saved, but that is not a valid hex colour (like #5865F2), so the colour was kept."
 msgstr "Tus textos se guardaron, pero ese no es un color hexadecimal válido (como #5865F2), así que se mantuvo el color anterior."
 
-#: cogs/config/welcome.py:299
+#: cogs/config/welcome.py:306
 msgid "Select the welcome channel..."
 msgstr "Selecciona el canal de bienvenida..."
 
-#: cogs/config/welcome.py:328
+#: cogs/config/welcome.py:335
 msgid "Message style"
 msgstr "Estilo del mensaje"
 
-#: cogs/config/welcome.py:328 cogs/config/welcome.py:711
-#: cogs/config/welcome.py:859
+#: cogs/config/welcome.py:335 cogs/config/welcome.py:718
+#: cogs/config/welcome.py:866
 msgid "Greeting style"
 msgstr "Estilo del saludo"
 
-#: cogs/config/welcome.py:330
+#: cogs/config/welcome.py:337
 msgid "The embed, with the card image when Card is on"
 msgstr "El embed, con la imagen de la tarjeta si Tarjeta está activada"
 
-#: cogs/config/welcome.py:332
+#: cogs/config/welcome.py:339
 msgid "The card image on its own"
 msgstr "Solo la imagen de la tarjeta"
 
-#: cogs/config/welcome.py:391
+#: cogs/config/welcome.py:398
 msgid "Manage GIFs"
 msgstr "Gestionar GIFs"
 
-#: cogs/config/welcome.py:445
+#: cogs/config/welcome.py:452
 msgid "Card customisation is a Yasuho+ feature."
 msgstr "La personalización de la tarjeta es una función de Yasuho+."
 
-#: cogs/config/welcome.py:497
+#: cogs/config/welcome.py:504
 msgid "GIF"
 msgstr "GIF"
 
-#: cogs/config/welcome.py:503
+#: cogs/config/welcome.py:510
 msgid "Remove a GIF..."
 msgstr "Quitar un GIF..."
 
-#: cogs/config/welcome.py:525
+#: cogs/config/welcome.py:532
 msgid "Add GIF"
 msgstr "Añadir GIF"
 
-#: cogs/config/welcome.py:533
+#: cogs/config/welcome.py:540
 msgid "Could not open the form."
 msgstr "No pude abrir el formulario."
 
-#: cogs/config/welcome.py:554
+#: cogs/config/welcome.py:561
 msgid "Manage welcome GIFs"
 msgstr "Gestionar GIFs de bienvenida"
 
-#: cogs/config/welcome.py:557
+#: cogs/config/welcome.py:564
 msgid "Add image/GIF URLs to the random pool, or remove one below. Turn on **Random GIF** on the main panel to use the pool."
 msgstr "Añade URLs de imágenes/GIF al grupo aleatorio, o elimina una abajo. Activa **GIF aleatorio** en el panel principal para usar el grupo."
 
-#: cogs/config/welcome.py:571
+#: cogs/config/welcome.py:578
 #, python-brace-format
 msgid "Pool ({count})"
 msgstr "Grupo ({count})"
 
-#: cogs/config/welcome.py:580
+#: cogs/config/welcome.py:587
 msgid "Pool (0)"
 msgstr "Grupo (0)"
 
-#: cogs/config/welcome.py:582
+#: cogs/config/welcome.py:589
 msgid "No GIFs yet. Add one to build the random pool."
 msgstr "Todavía no hay GIFs. Añade uno para crear el fondo aleatorio."
 
-#: cogs/config/welcome.py:699
+#: cogs/config/welcome.py:706
 msgid "Welcome system"
 msgstr "Sistema de bienvenida"
 
-#: cogs/config/welcome.py:701
+#: cogs/config/welcome.py:708
 msgid "Design the greeting new members receive. Use the menus below; every change saves instantly. Hit **Preview** to see it live."
 msgstr "Diseña el mensaje de bienvenida que reciben los nuevos miembros. Usa los menús de abajo; cada cambio se guarda al instante. Pulsa **Vista previa** para verlo en directo."
 
-#: cogs/config/welcome.py:715 cogs/config/welcome.py:863
+#: cogs/config/welcome.py:722 cogs/config/welcome.py:870
 msgid "GIF pool"
 msgstr "Fondo de GIFs"
 
-#: cogs/config/welcome.py:716 cogs/config/welcome.py:864
+#: cogs/config/welcome.py:723 cogs/config/welcome.py:871
 #, python-brace-format
 msgid "{count} saved"
 msgstr "{count} guardado(s)"
 
-#: cogs/config/welcome.py:722 cogs/config/welcome.py:753
-#: cogs/config/welcome.py:851
+#: cogs/config/welcome.py:729 cogs/config/welcome.py:760
+#: cogs/config/welcome.py:858
 msgid "Card"
 msgstr "Tarjeta"
 
-#: cogs/config/welcome.py:724 cogs/config/welcome.py:754
-#: cogs/config/welcome.py:853
+#: cogs/config/welcome.py:731 cogs/config/welcome.py:761
+#: cogs/config/welcome.py:860
 msgid "Random GIF"
 msgstr "GIF aleatorio"
 
-#: cogs/config/welcome.py:745
+#: cogs/config/welcome.py:752
 msgid "Edit the welcome embed..."
 msgstr "Edita el embed de bienvenida..."
 
-#: cogs/config/welcome.py:771
+#: cogs/config/welcome.py:778
 #, python-brace-format
 msgid "See also: {commands}"
 msgstr "Ver también: {commands}"
 
-#: cogs/config/welcome.py:838
+#: cogs/config/welcome.py:845
 #, python-brace-format
 msgid "Welcome | {guild}"
 msgstr "Bienvenida | {guild}"
 
-#: cogs/config/welcome.py:887 cogs/config/welcome.py:1317
+#: cogs/config/welcome.py:894 cogs/config/welcome.py:1326
 msgid "Welcome DM"
 msgstr "MD de bienvenida"
 
-#: cogs/config/welcome.py:889 cogs/config/welcome.py:1346
+#: cogs/config/welcome.py:896 cogs/config/welcome.py:1355
 msgid "Pause during a burst of joins"
 msgstr "Pausa durante una ráfaga de entradas"
 
-#: cogs/config/welcome.py:898
+#: cogs/config/welcome.py:905
 msgid "Use `/welcome panel` to open the full builder."
 msgstr "Usa `/welcome panel` para abrir el creador completo."
 
-#: cogs/config/welcome.py:1042 cogs/config/welcome.py:1057
-#: cogs/config/welcome.py:1079
+#: cogs/config/welcome.py:1051 cogs/config/welcome.py:1066
+#: cogs/config/welcome.py:1088
 #, python-brace-format
 msgid "Welcome {mention}!"
 msgstr "¡Bienvenido, {mention}!"
 
-#: cogs/config/welcome.py:1208 cogs/config/welcome.py:1229
+#: cogs/config/welcome.py:1217 cogs/config/welcome.py:1238
 msgid "Welcome message"
 msgstr "Mensaje de bienvenida"
 
-#: cogs/config/welcome.py:1215
+#: cogs/config/welcome.py:1224
 msgid "Use /welcome panel to open the full builder."
 msgstr "Usa /welcome panel para abrir el creador completo."
 
-#: cogs/config/welcome.py:1230
+#: cogs/config/welcome.py:1239
 msgid "Welcome messages have been turned off."
 msgstr "Los mensajes de bienvenida se han desactivado."
 
-#: cogs/config/welcome.py:1233
+#: cogs/config/welcome.py:1242
 msgid "New members still get the welcome DM. To turn it off, use `/welcome dm` with `enabled` set to False."
 msgstr "Los nuevos miembros siguen recibiendo el MD de bienvenida. Para desactivarlo, usa `/welcome dm` con `enabled` en False."
 
-#: cogs/config/welcome.py:1324
+#: cogs/config/welcome.py:1333
 msgid "Shown with you as the new member. Members with closed DMs do not receive it, and none is sent during a burst of joins."
 msgstr "Se muestra como si fueras el nuevo miembro. Los miembros con los MD cerrados no lo reciben, y no se envía ninguno durante una ráfaga de entradas."
 
-#: cogs/config/welcome.py:1348
+#: cogs/config/welcome.py:1357
 #, python-brace-format
 msgid "When on, no welcome message is posted while {count} or more members join within {seconds} seconds. The auto-roles are not affected, and the welcome DM always stops during a burst."
 msgstr "Si está activado, no se publica ningún mensaje de bienvenida mientras {count} o más miembros entren en {seconds} segundos. Los auto-roles no se ven afectados, y el MD de bienvenida siempre se detiene durante una ráfaga."
 
-#: cogs/config/welcome.py:1388
+#: cogs/config/welcome.py:1397
 #, python-brace-format
 msgid "Welcome {member}!"
 msgstr "¡Bienvenido/a {member}!"

@@ -107,7 +107,13 @@ class _Member:
 
 
 def _cog(blob=None, *, blacklist=()):
-    return Welcome(types.SimpleNamespace(db_pool=_Pool(blob), blacklist=set(blacklist)))
+    return Welcome(
+        types.SimpleNamespace(
+            db_pool=_Pool(blob),
+            blacklist=set(blacklist),
+            get_guild=lambda _guild_id: None,
+        )
+    )
 
 
 async def _join(cog, *members):

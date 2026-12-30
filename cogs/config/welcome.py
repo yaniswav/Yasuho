@@ -64,7 +64,11 @@ DM_BACKOFF = 600
 
 
 def _default_config():
-    """A fresh, fully-populated welcome config blob (no shared references)."""
+    """A fresh, fully-populated welcome config blob (no shared references).
+
+    Its texts are in the active language: read it through ``Welcome.get_config``, which
+    sets the server's. The first save stores them, and they no longer change after that.
+    """
 
     return {
         "channel_id": None,
@@ -79,8 +83,10 @@ def _default_config():
         "card_subtitle": None,
         "card_color": None,
         "embed": {
-            "title": "Welcome {user}!",
-            "description": "Welcome to {server}, {mention}! You are member #{count}.",
+            "title": _("Welcome {user}!"),
+            "description": _(
+                "Welcome to {server}, {mention}! You are member #{count}."
+            ),
             "color": 0x5865F2,
             "author": {"name": "", "icon": ""},
             "footer": {"text": "", "icon": ""},
@@ -185,7 +191,8 @@ def _merge_defaults(blob):
     config["card_greeting"] = _clean_line(blob.get("card_greeting"))
     config["card_subtitle"] = _clean_line(blob.get("card_subtitle"))
     config["card_color"] = _clean_colour(blob.get("card_color"))
-    config["embed"] = embed_creator.merge_embed(blob.get("embed"))
+    if isinstance(blob.get("embed"), dict):
+        config["embed"] = embed_creator.merge_embed(blob["embed"])
     return arrivals.keep_unknown(blob, config)
 
 
@@ -962,12 +969,14 @@ class Welcome(PanelStore, commands.Cog):
 
         pool = self.bot.db_pool
         blob = await settings.get_guild(pool, guild_id, "welcome", None)
+        guild = self.bot.get_guild(guild_id)
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            config = _merge_defaults(blob)
         if blob is not None:
-            return _merge_defaults(blob)
+            return config
 
         # No blob yet: seed it from the legacy ``welcome`` table if present,
         # unless we already confirmed this guild has no legacy row.
-        config = _default_config()
         if guild_id in self._no_legacy_row:
             return config
 
@@ -1246,7 +1255,7 @@ class Welcome(PanelStore, commands.Cog):
         view = WelcomeStatusView(
             ctx.guild,
             config,
-            goodbye=await arrivals.load_goodbye(self.bot.db_pool, ctx.guild.id),
+            goodbye=await arrivals.load_goodbye(self.bot, ctx.guild.id),
             dm=await self._setting(ctx.guild.id, arrivals.KEY_DM),
             burst_pause=await self._setting(ctx.guild.id, arrivals.KEY_BURST_PAUSE),
         )

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 14:10+0000\n"
+"POT-Creation-Date: 2026-12-30 14:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_TW\n"
@@ -734,9 +734,9 @@ msgstr "保留目前狀態"
 #: cogs/community/suggestions/panel.py:195
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:246
-#: cogs/config/twitch.py:451 cogs/config/welcome.py:705
-#: cogs/config/welcome.py:844 cogs/config/welcome.py:1321
-#: cogs/config/welcome.py:1354
+#: cogs/config/twitch.py:451 cogs/config/welcome.py:712
+#: cogs/config/welcome.py:851 cogs/config/welcome.py:1330
+#: cogs/config/welcome.py:1363
 msgid "Status"
 msgstr "狀態"
 
@@ -779,9 +779,9 @@ msgstr "找不到這個類型的相關作品。"
 #: cogs/community/leveling/seasons_views.py:214
 #: cogs/community/leveling/seasons_views.py:236
 #: cogs/community/serverstats/views.py:678 cogs/config/announcements.py:364
-#: cogs/config/rolemenus.py:747 cogs/config/welcome.py:222
-#: cogs/config/welcome.py:280 cogs/config/welcome.py:519
-#: cogs/config/welcome.py:804 cogs/music/playlists_shared.py:452
+#: cogs/config/rolemenus.py:747 cogs/config/welcome.py:229
+#: cogs/config/welcome.py:287 cogs/config/welcome.py:526
+#: cogs/config/welcome.py:811 cogs/music/playlists_shared.py:452
 #: cogs/system/botstats.py:1648 tools/interactions.py:41
 msgid "Something went wrong."
 msgstr "發生問題了。"
@@ -1277,23 +1277,23 @@ msgstr "至少要保留一種開啟的動態類型。"
 msgid "Members can join: {state}"
 msgstr "允許成員加入：{state}"
 
-#: cogs/anilist/feed_views.py:304 cogs/config/welcome.py:367
-#: cogs/config/welcome.py:723 cogs/config/welcome.py:725
-#: cogs/config/welcome.py:727 cogs/config/welcome.py:852
-#: cogs/config/welcome.py:854 cogs/config/welcome.py:856
-#: cogs/config/welcome.py:888 cogs/config/welcome.py:890
-#: cogs/config/welcome.py:1321 cogs/config/welcome.py:1354
+#: cogs/anilist/feed_views.py:304 cogs/config/welcome.py:374
+#: cogs/config/welcome.py:730 cogs/config/welcome.py:732
+#: cogs/config/welcome.py:734 cogs/config/welcome.py:859
+#: cogs/config/welcome.py:861 cogs/config/welcome.py:863
+#: cogs/config/welcome.py:895 cogs/config/welcome.py:897
+#: cogs/config/welcome.py:1330 cogs/config/welcome.py:1363
 #: tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "On"
 msgstr "開啟"
 
 #: cogs/anilist/feed_views.py:304 cogs/community/suggestions/panel.py:214
-#: cogs/config/welcome.py:367 cogs/config/welcome.py:723
-#: cogs/config/welcome.py:725 cogs/config/welcome.py:727
-#: cogs/config/welcome.py:852 cogs/config/welcome.py:854
-#: cogs/config/welcome.py:856 cogs/config/welcome.py:876
-#: cogs/config/welcome.py:888 cogs/config/welcome.py:890
-#: cogs/config/welcome.py:1321 cogs/config/welcome.py:1354
+#: cogs/config/welcome.py:374 cogs/config/welcome.py:730
+#: cogs/config/welcome.py:732 cogs/config/welcome.py:734
+#: cogs/config/welcome.py:859 cogs/config/welcome.py:861
+#: cogs/config/welcome.py:863 cogs/config/welcome.py:883
+#: cogs/config/welcome.py:895 cogs/config/welcome.py:897
+#: cogs/config/welcome.py:1330 cogs/config/welcome.py:1363
 #: cogs/music/views.py:599 tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "Off"
 msgstr "關閉"
@@ -1428,14 +1428,14 @@ msgstr "已在此隱藏（{count}）"
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
 #: cogs/config/milestones.py:201 cogs/config/twitch.py:333
-#: cogs/config/welcome.py:463
+#: cogs/config/welcome.py:470
 msgid "Disable"
 msgstr "關閉"
 
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
 #: cogs/config/milestones.py:201 cogs/config/twitch.py:333
-#: cogs/config/welcome.py:463
+#: cogs/config/welcome.py:470
 msgid "Enable"
 msgstr "開啟"
 
@@ -1518,8 +1518,8 @@ msgstr "動態頻道會發布你追蹤的 AniList 使用者的近況，以及你
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:436
-#: cogs/config/verification.py:111 cogs/config/welcome.py:693
-#: cogs/config/welcome.py:831 cogs/moderation/modlog.py:295
+#: cogs/config/verification.py:111 cogs/config/welcome.py:700
+#: cogs/config/welcome.py:838 cogs/moderation/modlog.py:295
 msgid "Enabled"
 msgstr "已開啟"
 
@@ -1528,8 +1528,8 @@ msgstr "已開啟"
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:438
-#: cogs/config/verification.py:113 cogs/config/welcome.py:695
-#: cogs/config/welcome.py:833 cogs/config/welcome.py:1236
+#: cogs/config/verification.py:113 cogs/config/welcome.py:702
+#: cogs/config/welcome.py:840 cogs/config/welcome.py:1245
 #: cogs/moderation/modlog.py:297
 msgid "Disabled"
 msgstr "已關閉"
@@ -1548,8 +1548,8 @@ msgstr "設定如何將 AniList 動態同步到這個伺服器。每項變更都
 #: cogs/config/event_reminders.py:264 cogs/config/goodbye.py:64
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:701
 #: cogs/config/starboard.py:405 cogs/config/twitch.py:453
-#: cogs/config/welcome.py:707 cogs/config/welcome.py:846
-#: cogs/config/welcome.py:1209 cogs/moderation/modlog.py:655
+#: cogs/config/welcome.py:714 cogs/config/welcome.py:853
+#: cogs/config/welcome.py:1218 cogs/moderation/modlog.py:655
 #: cogs/moderation/modlog.py:773
 msgid "Channel"
 msgstr "頻道"
@@ -2378,7 +2378,7 @@ msgstr "例如 10m、明天下午6點，或 <t:...> 標籤"
 #: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:405
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:274
 #: cogs/config/reactionroles.py:401 cogs/config/twitch.py:38
-#: cogs/config/twitch.py:470 cogs/config/welcome.py:1211
+#: cogs/config/twitch.py:470 cogs/config/welcome.py:1220
 #: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "訊息"
@@ -2955,8 +2955,8 @@ msgstr "成員使用 /birthday set 分享生日，我會在這裡為大家慶祝
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:252
 #: cogs/config/rolemenus.py:694 cogs/config/tickets/panel.py:163
 #: cogs/config/twitch.py:432 cogs/config/verification.py:118
-#: cogs/config/welcome.py:691 cogs/config/welcome.py:829
-#: cogs/config/welcome.py:879 cogs/moderation/modlog.py:293
+#: cogs/config/welcome.py:698 cogs/config/welcome.py:836
+#: cogs/config/welcome.py:886 cogs/moderation/modlog.py:293
 msgid "*Not set.*"
 msgstr "*未設定。*"
 
@@ -5058,7 +5058,7 @@ msgstr "提及身分組（選填）..."
 
 #: cogs/config/announcements.py:147 cogs/config/buttonroles.py:414
 #: cogs/config/event_reminders.py:212 cogs/config/milestones.py:209
-#: cogs/config/twitch.py:315 cogs/config/welcome.py:405
+#: cogs/config/twitch.py:315 cogs/config/welcome.py:412
 msgid "Preview"
 msgstr "預覽"
 
@@ -5068,7 +5068,7 @@ msgid "Add some content to the embed first."
 msgstr "請先在嵌入內容中加入一些內容。"
 
 #: cogs/config/announcements.py:160 cogs/config/twitch.py:324
-#: cogs/config/welcome.py:414
+#: cogs/config/welcome.py:421
 msgid "Could not render the preview."
 msgstr "無法顯示預覽。"
 
@@ -5136,8 +5136,8 @@ msgstr "公告編輯器"
 msgid "Compose the embed with the menu, pick a channel (and optionally a role to ping), then **Send**. Preview shows it only to you."
 msgstr "用選單編寫嵌入內容，選擇頻道（也可以選擇要提及的身分組），然後點選**傳送**。預覽只有你看得到。"
 
-#: cogs/config/announcements.py:339 cogs/config/welcome.py:726
-#: cogs/config/welcome.py:755 cogs/config/welcome.py:855
+#: cogs/config/announcements.py:339 cogs/config/welcome.py:733
+#: cogs/config/welcome.py:762 cogs/config/welcome.py:862
 msgid "Ping"
 msgstr "提及"
 
@@ -5149,8 +5149,8 @@ msgstr "無"
 
 #: cogs/config/announcements.py:344 cogs/config/buttonroles.py:550
 #: cogs/config/goodbye.py:75 cogs/config/twitch.py:440
-#: cogs/config/twitch.py:483 cogs/config/welcome.py:123
-#: cogs/config/welcome.py:735 cogs/config/welcome.py:873
+#: cogs/config/twitch.py:483 cogs/config/welcome.py:129
+#: cogs/config/welcome.py:742 cogs/config/welcome.py:880
 msgid "Embed"
 msgstr "嵌入內容"
 
@@ -5279,7 +5279,7 @@ msgstr "{user}，歡迎來到 {server}！"
 msgid "Message from the server {server}"
 msgstr "來自伺服器 {server} 的訊息"
 
-#: cogs/config/arrivals.py:202
+#: cogs/config/arrivals.py:153 cogs/config/arrivals.py:209
 #, python-brace-format
 msgid "{user} is no longer in {server}."
 msgstr "{user} 已離開 {server}。"
@@ -5531,7 +5531,7 @@ msgid "Welcome"
 msgstr "歡迎"
 
 #: cogs/config/config_transfer.py:352 cogs/config/goodbye.py:56
-#: cogs/config/welcome.py:885
+#: cogs/config/welcome.py:892
 msgid "Goodbye message"
 msgstr "道別訊息"
 
@@ -5927,7 +5927,7 @@ msgstr "成員可以透過 `/custom` 或提及我（`@我 名稱`）來使用這
 msgid "`{name}` - {kind}"
 msgstr "`{name}` - {kind}"
 
-#: cogs/config/customcommands.py:666 cogs/config/welcome.py:566
+#: cogs/config/customcommands.py:666 cogs/config/welcome.py:573
 #, python-brace-format
 msgid "...and {count} more"
 msgstr "...還有 {count} 個"
@@ -6084,7 +6084,7 @@ msgstr "選擇道別頻道..."
 msgid "The embed"
 msgstr "嵌入內容"
 
-#: cogs/config/goodbye.py:91 cogs/config/welcome.py:331
+#: cogs/config/goodbye.py:91 cogs/config/welcome.py:338
 msgid "The embed's description as a plain message, no image"
 msgstr "以一般訊息傳送嵌入內容的描述，不含圖片"
 
@@ -6097,7 +6097,7 @@ msgid "Skip kicks and bans"
 msgstr "略過踢出和停權"
 
 #: cogs/config/goodbye.py:115 cogs/config/twitch.py:510
-#: cogs/config/welcome.py:768
+#: cogs/config/welcome.py:775
 #, python-brace-format
 msgid "Only you can use these controls. Placeholders: {placeholders}"
 msgstr "只有你可以使用這些控制項。可用變數：{placeholders}"
@@ -7536,197 +7536,207 @@ msgstr "驗證已設定好 - 在 {channel} 中點擊按鈕即可獲得 {role}。
 msgid "Verification disabled."
 msgstr "驗證已關閉。"
 
-#: cogs/config/welcome.py:121
+#: cogs/config/welcome.py:86
+#, python-brace-format
+msgid "Welcome {user}!"
+msgstr "歡迎 {user}！"
+
+#: cogs/config/welcome.py:88
+#, python-brace-format
+msgid "Welcome to {server}, {mention}! You are member #{count}."
+msgstr "{mention}，歡迎來到 {server}！你是第 {count} 位成員。"
+
+#: cogs/config/welcome.py:127
 msgid "Text only"
 msgstr "僅文字"
 
-#: cogs/config/welcome.py:122
+#: cogs/config/welcome.py:128
 msgid "Card only"
 msgstr "僅卡片"
 
-#: cogs/config/welcome.py:199
+#: cogs/config/welcome.py:206
 msgid "Add a GIF"
 msgstr "新增 GIF"
 
-#: cogs/config/welcome.py:202
+#: cogs/config/welcome.py:209
 msgid "GIF or image URL"
 msgstr "GIF 或圖片網址"
 
-#: cogs/config/welcome.py:214
+#: cogs/config/welcome.py:221
 msgid "That doesn't look like a valid URL."
 msgstr "這看起來不是有效的網址。"
 
-#: cogs/config/welcome.py:229 cogs/config/welcome.py:424
+#: cogs/config/welcome.py:236 cogs/config/welcome.py:431
 msgid "Customize card"
 msgstr "自訂卡片"
 
-#: cogs/config/welcome.py:234
+#: cogs/config/welcome.py:241
 msgid "Greeting (empty = default)"
 msgstr "歡迎語（留空 = 預設）"
 
-#: cogs/config/welcome.py:241
+#: cogs/config/welcome.py:248
 msgid "Subtitle (empty = default)"
 msgstr "副標題（留空 = 預設）"
 
-#: cogs/config/welcome.py:248
+#: cogs/config/welcome.py:255
 msgid "Text colour (empty = default)"
 msgstr "文字顏色（留空 = 預設）"
 
-#: cogs/config/welcome.py:272
+#: cogs/config/welcome.py:279
 msgid "Your lines were saved, but that is not a valid hex colour (like #5865F2), so the colour was kept."
 msgstr "文字已儲存，但這不是有效的十六進位色碼（例如 #5865F2），所以顏色維持不變。"
 
-#: cogs/config/welcome.py:299
+#: cogs/config/welcome.py:306
 msgid "Select the welcome channel..."
 msgstr "選擇歡迎頻道..."
 
-#: cogs/config/welcome.py:328
+#: cogs/config/welcome.py:335
 msgid "Message style"
 msgstr "訊息樣式"
 
-#: cogs/config/welcome.py:328 cogs/config/welcome.py:711
-#: cogs/config/welcome.py:859
+#: cogs/config/welcome.py:335 cogs/config/welcome.py:718
+#: cogs/config/welcome.py:866
 msgid "Greeting style"
 msgstr "歡迎樣式"
 
-#: cogs/config/welcome.py:330
+#: cogs/config/welcome.py:337
 msgid "The embed, with the card image when Card is on"
 msgstr "嵌入內容，開啟「卡片」時附上卡片圖片"
 
-#: cogs/config/welcome.py:332
+#: cogs/config/welcome.py:339
 msgid "The card image on its own"
 msgstr "僅傳送卡片圖片"
 
-#: cogs/config/welcome.py:391
+#: cogs/config/welcome.py:398
 msgid "Manage GIFs"
 msgstr "管理 GIF"
 
-#: cogs/config/welcome.py:445
+#: cogs/config/welcome.py:452
 msgid "Card customisation is a Yasuho+ feature."
 msgstr "自訂卡片是 Yasuho+ 的功能。"
 
-#: cogs/config/welcome.py:497
+#: cogs/config/welcome.py:504
 msgid "GIF"
 msgstr "GIF"
 
-#: cogs/config/welcome.py:503
+#: cogs/config/welcome.py:510
 msgid "Remove a GIF..."
 msgstr "移除 GIF..."
 
-#: cogs/config/welcome.py:525
+#: cogs/config/welcome.py:532
 msgid "Add GIF"
 msgstr "新增 GIF"
 
-#: cogs/config/welcome.py:533
+#: cogs/config/welcome.py:540
 msgid "Could not open the form."
 msgstr "無法開啟表單。"
 
-#: cogs/config/welcome.py:554
+#: cogs/config/welcome.py:561
 msgid "Manage welcome GIFs"
 msgstr "管理歡迎 GIF"
 
-#: cogs/config/welcome.py:557
+#: cogs/config/welcome.py:564
 msgid "Add image/GIF URLs to the random pool, or remove one below. Turn on **Random GIF** on the main panel to use the pool."
 msgstr "把圖片/GIF 的網址加入隨機圖庫，或在下方移除。在主面板開啟**隨機 GIF** 即可使用圖庫。"
 
-#: cogs/config/welcome.py:571
+#: cogs/config/welcome.py:578
 #, python-brace-format
 msgid "Pool ({count})"
 msgstr "圖庫（{count}）"
 
-#: cogs/config/welcome.py:580
+#: cogs/config/welcome.py:587
 msgid "Pool (0)"
 msgstr "圖庫（0）"
 
-#: cogs/config/welcome.py:582
+#: cogs/config/welcome.py:589
 msgid "No GIFs yet. Add one to build the random pool."
 msgstr "還沒有 GIF。新增一個來建立隨機圖庫吧。"
 
-#: cogs/config/welcome.py:699
+#: cogs/config/welcome.py:706
 msgid "Welcome system"
 msgstr "歡迎系統"
 
-#: cogs/config/welcome.py:701
+#: cogs/config/welcome.py:708
 msgid "Design the greeting new members receive. Use the menus below; every change saves instantly. Hit **Preview** to see it live."
 msgstr "設計新成員收到的歡迎訊息。使用下方選單，每項變更都會立即儲存。點選**預覽**查看實際效果。"
 
-#: cogs/config/welcome.py:715 cogs/config/welcome.py:863
+#: cogs/config/welcome.py:722 cogs/config/welcome.py:870
 msgid "GIF pool"
 msgstr "GIF 圖庫"
 
-#: cogs/config/welcome.py:716 cogs/config/welcome.py:864
+#: cogs/config/welcome.py:723 cogs/config/welcome.py:871
 #, python-brace-format
 msgid "{count} saved"
 msgstr "已儲存 {count} 個"
 
-#: cogs/config/welcome.py:722 cogs/config/welcome.py:753
-#: cogs/config/welcome.py:851
+#: cogs/config/welcome.py:729 cogs/config/welcome.py:760
+#: cogs/config/welcome.py:858
 msgid "Card"
 msgstr "卡片"
 
-#: cogs/config/welcome.py:724 cogs/config/welcome.py:754
-#: cogs/config/welcome.py:853
+#: cogs/config/welcome.py:731 cogs/config/welcome.py:761
+#: cogs/config/welcome.py:860
 msgid "Random GIF"
 msgstr "隨機 GIF"
 
-#: cogs/config/welcome.py:745
+#: cogs/config/welcome.py:752
 msgid "Edit the welcome embed..."
 msgstr "編輯歡迎嵌入內容..."
 
-#: cogs/config/welcome.py:771
+#: cogs/config/welcome.py:778
 #, python-brace-format
 msgid "See also: {commands}"
 msgstr "另請參閱：{commands}"
 
-#: cogs/config/welcome.py:838
+#: cogs/config/welcome.py:845
 #, python-brace-format
 msgid "Welcome | {guild}"
 msgstr "歡迎 | {guild}"
 
-#: cogs/config/welcome.py:887 cogs/config/welcome.py:1317
+#: cogs/config/welcome.py:894 cogs/config/welcome.py:1326
 msgid "Welcome DM"
 msgstr "歡迎私訊"
 
-#: cogs/config/welcome.py:889 cogs/config/welcome.py:1346
+#: cogs/config/welcome.py:896 cogs/config/welcome.py:1355
 msgid "Pause during a burst of joins"
 msgstr "大量加入時暫停"
 
-#: cogs/config/welcome.py:898
+#: cogs/config/welcome.py:905
 msgid "Use `/welcome panel` to open the full builder."
 msgstr "使用 `/welcome panel` 開啟完整編輯器。"
 
-#: cogs/config/welcome.py:1042 cogs/config/welcome.py:1057
-#: cogs/config/welcome.py:1079
+#: cogs/config/welcome.py:1051 cogs/config/welcome.py:1066
+#: cogs/config/welcome.py:1088
 #, python-brace-format
 msgid "Welcome {mention}!"
 msgstr "歡迎 {mention}！"
 
-#: cogs/config/welcome.py:1208 cogs/config/welcome.py:1229
+#: cogs/config/welcome.py:1217 cogs/config/welcome.py:1238
 msgid "Welcome message"
 msgstr "歡迎訊息"
 
-#: cogs/config/welcome.py:1215
+#: cogs/config/welcome.py:1224
 msgid "Use /welcome panel to open the full builder."
 msgstr "使用 /welcome panel 開啟完整編輯器。"
 
-#: cogs/config/welcome.py:1230
+#: cogs/config/welcome.py:1239
 msgid "Welcome messages have been turned off."
 msgstr "歡迎訊息已關閉。"
 
-#: cogs/config/welcome.py:1233
+#: cogs/config/welcome.py:1242
 msgid "New members still get the welcome DM. To turn it off, use `/welcome dm` with `enabled` set to False."
 msgstr "新成員仍會收到歡迎私訊。要關閉它，請使用 `/welcome dm` 並將 `enabled` 設為 False。"
 
-#: cogs/config/welcome.py:1324
+#: cogs/config/welcome.py:1333
 msgid "Shown with you as the new member. Members with closed DMs do not receive it, and none is sent during a burst of joins."
 msgstr "這裡以你作為新成員來展示。關閉私訊的成員不會收到，大量加入期間也不會傳送。"
 
-#: cogs/config/welcome.py:1348
+#: cogs/config/welcome.py:1357
 #, python-brace-format
 msgid "When on, no welcome message is posted while {count} or more members join within {seconds} seconds. The auto-roles are not affected, and the welcome DM always stops during a burst."
 msgstr "開啟後，如果 {seconds} 秒內有 {count} 位或更多成員加入，就不會發布歡迎訊息。自動身分組不受影響，而歡迎私訊在大量加入期間一律會停止。"
 
-#: cogs/config/welcome.py:1388
+#: cogs/config/welcome.py:1397
 #, python-brace-format
 msgid "Welcome {member}!"
 msgstr "歡迎 {member}！"

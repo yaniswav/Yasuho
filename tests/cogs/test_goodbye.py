@@ -5,6 +5,7 @@ members the bot has not cached.
 """
 
 import asyncio
+import copy
 import json
 import logging
 import types
@@ -16,7 +17,7 @@ from cogs.config import arrivals, config_transfer, goodbye
 from cogs.config.goodbye import Goodbye, GoodbyePanel
 from cogs.config.welcome import Welcome, WelcomeStatusView, _default_config
 from cogs.system import dashboard_sync
-from tools import retention, settings
+from tools import i18n, retention, settings
 
 GID = 6161
 CID = 877293049194057728  # past 2**53: must survive as a string
@@ -319,6 +320,64 @@ async def test_a_plain_leave_or_an_unrelated_entry_is_not_a_removal():
 # ---------------------------------------------------------------------------
 # The config
 # ---------------------------------------------------------------------------
+
+
+async def _first_texts(cog):
+    config = await Welcome(cog.bot).get_config(GID)
+    goodbye = await cog.get_config(GID)
+    return (
+        config["embed"]["title"],
+        config["embed"]["description"],
+        goodbye["embed"]["description"],
+    )
+
+
+FRENCH = (
+    "Bienvenue {user} !",
+    "Bienvenue sur {server}, {mention} ! Tu es le membre n°{count}.",
+    "{user} n'est plus dans {server}.",
+)
+
+
+async def test_the_first_messages_are_in_the_server_s_language():
+    """Whatever the language of the person looking at them."""
+    cog, guild = _cog(None)
+    with i18n.locale("ja"):
+        english = await _first_texts(cog)
+        guild.preferred_locale = "fr"
+        assert await _first_texts(cog) == FRENCH
+        cog.bot.db_pool.blob["locale"] = "en"
+        settings.invalidate_guild(GID)
+        assert await _first_texts(cog) == english
+        assert i18n.current_locale.get() == "ja"
+    default = _default_config()["embed"]
+    assert english[:2] == (default["title"], default["description"])
+
+
+async def test_a_stored_message_does_not_follow_the_language():
+    embed = {"title": "", "description": "Hey"}
+    cog, guild = _cog({"embed": embed})
+    cog.bot.db_pool.blob["welcome"] = {"embed": embed}
+    guild.preferred_locale = "fr"
+    assert await _first_texts(cog) == ("", "Hey", "Hey")
+    # Switched on without a text of its own: the first one, not an empty message.
+    for key in ("welcome", "goodbye"):
+        cog.bot.db_pool.blob[key] = {"enabled": True}
+    settings.invalidate_guild(GID)
+    assert await _first_texts(cog) == FRENCH
+
+
+async def test_a_first_save_keeps_the_language_it_was_shown_in():
+    cog, guild = _cog(None)
+    guild.preferred_locale = "fr"
+    welcome_cog = Welcome(cog.bot)
+    config = await welcome_cog.get_config(GID)
+    base = copy.deepcopy(config)
+    config["enabled"] = True
+    await welcome_cog.save_changes(GID, base, config)
+    guild.preferred_locale = "en-US"
+    settings.invalidate_guild(GID)
+    assert (await _first_texts(cog))[:2] == FRENCH[:2]
 
 
 def test_the_config_is_read_strictly_and_keeps_what_it_does_not_know():

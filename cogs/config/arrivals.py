@@ -24,7 +24,7 @@ from collections import deque
 
 import discord
 
-from tools import embed_creator, settings
+from tools import embed_creator, i18n, settings
 from tools.formats import one_line, public_echo
 from tools.i18n import _
 from tools.lru_cache import BoundedLRU
@@ -138,7 +138,10 @@ def keep_unknown(stored, config):
 
 
 def default_goodbye():
-    """A fresh goodbye config. Its text is as true of a kick or a ban as of a leave."""
+    """A fresh goodbye config, its text in the active language.
+
+    That text is as true of a kick or a ban as of a leave.
+    """
 
     return {
         "channel_id": None,
@@ -147,7 +150,7 @@ def default_goodbye():
         "skip_removed": False,
         "embed": {
             **embed_creator.default_embed(),
-            "description": "{user} is no longer in {server}.",
+            "description": _("{user} is no longer in {server}."),
             "color": 0x5865F2,
             "thumbnail": "{avatar}",
         },
@@ -170,8 +173,12 @@ def merge_goodbye(blob):
     return keep_unknown(blob, config)
 
 
-async def load_goodbye(pool, guild_id):
-    return merge_goodbye(await settings.get_guild(pool, guild_id, KEY_GOODBYE, None))
+async def load_goodbye(bot, guild_id):
+    """The goodbye config of a server; what it has not set is in its language."""
+
+    blob = await settings.get_guild(bot.db_pool, guild_id, KEY_GOODBYE, None)
+    with i18n.locale(await i18n.resolve_guild_locale(bot, bot.get_guild(guild_id))):
+        return merge_goodbye(blob)
 
 
 def _goodbye_substitution(user, guild, *, markdown=True):
