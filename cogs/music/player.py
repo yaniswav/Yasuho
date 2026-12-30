@@ -184,6 +184,9 @@ class Player(sonolink.Player):
         # cannot also carry this duration without losing the ability to
         # un-mask it the moment entitlement lapses mid-session.
         self.no_listener_since: typing.Optional[float] = None
+        # The wait before leaving an empty room that is running now, or None
+        # (Music.on_voice_state_update).
+        self.leaving: typing.Optional[object] = None
         # Radio-mode session state. ``radio_genre`` is the active station's genre
         # key (None outside radio mode); every genre pick sets it and playing an
         # explicit query clears it. ``played_ids`` is the bounded set the refill

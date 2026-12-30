@@ -22,6 +22,7 @@ negative control is unproven" rule).
 
 from __future__ import annotations
 
+import asyncio
 import time
 import types
 from datetime import datetime, timezone
@@ -120,6 +121,8 @@ class _FakePlayer(Player):
     skips ``Player.__init__``/sonolink's own (a real voice/node connection),
     since every test here only needs the attributes the code under test
     actually reads."""
+
+    leaving = None
 
     def __init__(self, *, channel, current=None, paused=False, queued=()):
         # ``paused``/``current``/``queue`` are READ-ONLY properties on the
@@ -725,8 +728,57 @@ async def test_empty_channel_autoleave_still_fires_for_a_non_247_guild(
     after = types.SimpleNamespace(channel=None)
     await c.on_voice_state_update(leaving, before, after)
 
-    assert slept == [15]
+    assert slept == [music_mod.EMPTY_ROOM_SECONDS]
     assert player.disconnect_calls == 1
+
+
+async def test_every_time_the_room_empties_the_wait_starts_again(
+    fake_pool, monkeypatch
+):
+    c, guild, channel, player = await _dj_role_session(fake_pool, always_on=False)
+    listener, passer_by = _FakeMember(5, guild=guild), _FakeMember(6, guild=guild)
+    elsewhere = _FakeChannel(id=11, guild=guild, members=[])
+    channel.members.append(listener)
+    waits = []
+
+    async def sleep(_seconds):
+        waits.append(asyncio.get_running_loop().create_future())
+        await waits[-1]
+
+    monkeypatch.setattr(music_mod.asyncio, "sleep", sleep)
+
+    async def walks(*args):
+        task = asyncio.create_task(_walks(c, *args))
+        for _turn in range(5):
+            await asyncio.wait([task], timeout=0)
+        return task
+
+    first = await walks(listener, channel, None)
+    await walks(passer_by, None, elsewhere)  # does not add a wait of its own
+    assert len(waits) == 1
+    await walks(listener, None, channel)
+    second = await walks(listener, channel, None)
+    waits[0].set_result(None)
+    await first
+    assert player.disconnect_calls == 0  # back in between: the first wait is void
+    waits[1].set_result(None)
+    await second
+    assert player.disconnect_calls == 1
+    settings.invalidate_guild(1)
+
+
+async def test_24_7_turned_on_during_the_wait_keeps_her_there(fake_pool, monkeypatch):
+    c, guild, channel, player = await _dj_role_session(fake_pool, always_on=False)
+    listener = _FakeMember(5, guild=guild)
+    channel.members.append(listener)
+
+    async def sleep(_seconds):
+        await c.always_on.enable(fake_pool, 1, 10)
+
+    monkeypatch.setattr(music_mod.asyncio, "sleep", sleep)
+    await _walks(c, listener, channel, None)
+    assert player.disconnect_calls == 0
+    settings.invalidate_guild(1)
 
 
 # ---------------------------------------------------------------------------

@@ -105,6 +105,9 @@ IDLE_TIMEOUT = 300
 # (the common 24/7 case: nobody turned it off before logging off) stops
 # costing real bandwidth well before morning.
 NO_LISTENER_STOP_SECONDS = 15 * 60
+# How long Yasuho waits, alone in a room, before she leaves it: the time to reload
+# Discord or to get a connection back.
+EMPTY_ROOM_SECONDS = 60
 # How long "added to the queue" stays under a panel that says it too.
 ADDED_SECONDS = 10.0
 
@@ -2853,6 +2856,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         humans = [m for m in channel.members if not m.bot]
         if humans:
+            player.leaving = None
             # A human walked into an idle 24/7 room: start its playlist.
             if after.channel == channel and before.channel != channel:
                 self._kick_radio247_if_idle(player, channel.guild.id)
@@ -2862,7 +2866,14 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # 24/7: stay put, silently, even with nobody left in the room.
             return
 
-        await asyncio.sleep(15)
+        # One wait at a time, and a full one each time the room empties again.
+        if player.leaving is not None:
+            return
+        player.leaving = waiting = object()
+        await asyncio.sleep(EMPTY_ROOM_SECONDS)
+        if player.leaving is not waiting:
+            return
+        player.leaving = None
 
         # The session may have ended (and a new one started) during the sleep:
         # disconnecting this stale Player would tear down the NEW one, since
@@ -2873,6 +2884,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if channel is None:
             return
         if any(not m.bot for m in channel.members):
+            return
+        if self._is_247_active(channel.guild.id):  # turned on during the wait
             return
 
         guild_id = channel.guild.id

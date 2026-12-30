@@ -20,8 +20,8 @@ PIECES = (
     "left_full", "middle_full", "middle_empty", "right_empty",
     "left_knob", "middle_knob", "right_knob",
 )
-# As many as fit on one line of a small phone.
-SEGMENTS = 11
+# As many as fit on one line of a small phone: 11 left under 4 px at 375 px wide.
+SEGMENTS = 10
 
 _emojis = {}  # piece -> its markup; empty until every piece is known
 

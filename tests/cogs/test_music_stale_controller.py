@@ -11,7 +11,7 @@ it, each pinned here:
 * the controller refuses any click once its player is no longer the guild's
   live voice client;
 * the empty-channel auto-leave stands down when its player was replaced during
-  the 15 s grace sleep, instead of disconnecting the guild's new session.
+  the grace sleep, instead of disconnecting the guild's new session.
 """
 
 import types
@@ -55,6 +55,8 @@ class _View:
 
 
 class _Player:
+    leaving = None
+
     def __init__(self, channel=None):
         self.channel = channel
         self.controller = None
@@ -147,7 +149,7 @@ async def test_music_disconnect_stops_and_deletes_the_controllers():
 
 
 def _departure(monkeypatch, cog, player, *, replace_with=None):
-    """A human leaving ``player``'s room, with a no-op 15 s grace sleep.
+    """A human leaving ``player``'s room, with a no-op grace sleep.
 
     ``replace_with`` becomes the guild's voice client DURING the sleep - a new
     session started while the auto-leave was waiting.
