@@ -1,0 +1,496 @@
+"""The player page: who signs in, what each page is sent, when it is cut off.
+
+Real HTTP and WebSocket through aiohttp's test client, over the real cog and the real
+``room_view``. Discord and the players are stand-ins.
+"""
+
+import asyncio
+import contextlib
+import json
+import logging
+import types
+
+import aiohttp
+import discord
+import pytest
+import sonolink
+from aiohttp import WSMsgType
+from aiohttp.test_utils import TestClient, TestServer
+
+from tests.cogs.test_music_radio247 import _track
+
+from cogs.music import room_view
+from cogs.music.player import Player
+from cogs.system import activity
+from tools import i18n
+
+CODE = "a-good-code-from-discord"
+SECRET = "the-client-secret"
+
+
+class _Player(Player):
+    """A real sonolink queue, without the node a real player wants."""
+
+    def __init__(self, channel):
+        self.channel = channel
+        self._queue = sonolink.Queue()
+        self._volume, self._paused = 60, False
+        self._last_position, self._last_update = 30_000, 0
+
+
+class _Guild:
+    def __init__(self, guild_id):
+        self.id = guild_id
+        self.members = {}
+        self.voice_client = None
+
+    def get_member(self, user_id):
+        return self.members.get(user_id)
+
+
+class _Channel:
+    def __init__(self, channel_id, guild):
+        self.id, self.guild = channel_id, guild
+        self.activities = True
+
+    def permissions_for(self, _member):
+        return discord.Permissions(use_embedded_activities=self.activities)
+
+
+class _Answer:
+    def __init__(self, status, data):
+        self.status, self._data = status, data
+
+    async def json(self):
+        return self._data
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_exc):
+        return False
+
+
+class _Discord:
+    """Discord's two sign-in addresses."""
+
+    def __init__(self):
+        self.token = 200
+        self.member = {"id": "3", "locale": "fr"}
+        self.asked = []
+
+    def post(self, url, data):
+        self.asked.append((url, data))
+        good = data["code"] == CODE and data["client_secret"] == SECRET
+        status = self.token if good or self.token != 200 else 400
+        return _Answer(status, {"access_token": "a-token"})
+
+    def get(self, url, headers):
+        self.asked.append((url, headers))
+        return _Answer(200, self.member)
+
+
+class _World:
+    def __init__(self, monkeypatch):
+        monkeypatch.setattr(activity, "TICK_SECONDS", 0.02)
+        self.guild = _Guild(9)
+        self.channel = _Channel(5, self.guild)
+        self.player = self.guild.voice_client = _Player(self.channel)
+        self.player._queue.current_track = _track("now", title="Now")
+        self.guild.members[3] = self.sit(3, self.channel)
+        self.discord = _Discord()
+        self.webstats = types.SimpleNamespace(gateway_connected=True)
+        self.bot = types.SimpleNamespace(
+            blacklist=set(),
+            voice_clients=[self.player],
+            get_guild={9: self.guild}.get,
+            get_cog={"Webstats": self.webstats}.get,
+            http_session=self.discord,
+            db_pool=None,
+        )
+        self.cog = activity.Activity(self.bot)
+        self.cog.client_id, self.cog._secret = "123", SECRET
+        self.client = None
+
+        async def no_choice(_bot, *, user_id, interaction):
+            return i18n.normalize(interaction.locale) or i18n.DEFAULT_LOCALE
+
+        monkeypatch.setattr(i18n, "resolve_locale", no_choice)
+
+    @staticmethod
+    def sit(user_id, channel):
+        return types.SimpleNamespace(
+            id=user_id, voice=types.SimpleNamespace(channel=channel)
+        )
+
+    async def sign_in(self, code=CODE):
+        return await self.client.post("/api/session", json={"code": code})
+
+    async def page(self, ticket=None):
+        if ticket is None:
+            ticket = (await (await self.sign_in()).json())["ticket"]
+        socket = await self.client.ws_connect("/api/ws")
+        await socket.send_json({"ticket": ticket})
+        return socket
+
+
+@pytest.fixture
+async def world(monkeypatch):
+    world = _World(monkeypatch)
+    server = TestServer(world.cog.app())
+    await server.start_server(logger=activity._server_logger)  # as cog_load does
+    async with TestClient(server) as world.client:
+        yield world
+
+
+async def _closed(socket):
+    """The code a connection is closed with, whatever it was sent before."""
+    async with asyncio.timeout(3):
+        while (await socket.receive()).type is WSMsgType.TEXT:
+            pass
+    return socket.close_code
+
+
+async def _quiet(socket, seconds=0.2):
+    # Not receive's own timeout: it starts again at each ping of the server.
+    with contextlib.suppress(TimeoutError):
+        async with asyncio.timeout(seconds):
+            return await socket.receive_json()
+
+
+# -- the server ---------------------------------------------------------------
+async def test_nothing_listens_without_its_settings(monkeypatch):
+    monkeypatch.setattr(activity.web, "AppRunner", None)  # would fail if it were used
+    cog = activity.Activity(types.SimpleNamespace())
+    assert cog.client_id is None
+    await cog.cog_load()
+    await cog.cog_unload()
+
+
+async def test_a_port_already_taken_does_not_stop_the_bot(world, monkeypatch, caplog):
+    async def taken(_site):
+        raise OSError("address in use")
+
+    monkeypatch.setattr(activity.web.TCPSite, "start", taken)
+    await world.cog.cog_load()
+    assert "could not start" in caplog.text and world.cog._runner is None
+    caplog.clear()
+    monkeypatch.setattr(activity, "FILES", activity.FILES / "missing")
+    await world.cog.cog_load()
+    assert "could not start" in caplog.text and world.cog._runner is None
+
+
+async def test_the_page_and_its_files(world):
+    for path in activity.PAGES:
+        answer = await world.client.get(path)
+        assert answer.status == 200 and await answer.read()
+        assert "script-src 'self'" in answer.headers["Content-Security-Policy"]
+        again = await world.client.get(
+            path, headers={"If-None-Match": answer.headers["ETag"]}
+        )
+        assert again.status == 304
+    assert (await world.client.get("/../core.py")).status == 404
+    assert (await world.client.get("/api/config/")).status == 404
+
+
+async def test_the_texts_come_in_the_page_language(world):
+    for asked, lang in (("fr", "fr"), ("zh-TW", "zh-TW"), ("xx", "en"), ("", "en")):
+        data = await (await world.client.get("/api/config", params={"lang": asked})).json()
+        assert data["words"]["lang"] == lang
+        assert SECRET not in json.dumps(data)
+    page = (activity.FILES / "app.js").read_text() + (
+        activity.FILES / "index.html"
+    ).read_text()
+    # Every text is used, and none is asked for that does not exist.
+    for name in activity.words("en"):
+        assert f"words.{name}" in page or f'="{name}"' in page, name
+
+
+# -- sign-in --------------------------------------------------------------------
+async def test_a_sign_in_gives_a_ticket_and_keeps_nothing_of_discord(world, caplog):
+    caplog.set_level(logging.DEBUG)
+    data = await (await world.sign_in()).json()
+    assert data["words"]["lang"] == "fr"
+    [(user_id, _end)] = world.cog._tickets.values()
+    assert user_id == 3
+    assert "a-token" not in json.dumps(data) + repr(vars(world.cog)) + caplog.text
+    for secret in (CODE, SECRET, data["ticket"]):
+        assert secret not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "body",
+    [b"", b"[]", b'"x"', b"{}", b'{"code": 5}', b'{"code": "a b"}', b'{"code": "short"}',
+     b'{"code": "' + b"a" * 201 + b'"}', b"[" * 4000, b"\xff\xfe"],
+)
+async def test_a_malformed_sign_in_never_reaches_discord(world, body):
+    answer = await world.client.post("/api/session", data=body)
+    assert answer.status == 400 and world.discord.asked == []
+
+
+async def test_a_made_up_code_is_refused_without_a_line(world, caplog):
+    assert (await world.sign_in("made-up-code-000")).status == 403
+    assert world.cog._tickets == {} and not caplog.records
+
+
+async def test_discord_saying_stop_pauses_every_sign_in(world):
+    world.discord.token = 429
+    assert (await world.sign_in()).status == 403
+    world.discord.token = 200
+    asked = len(world.discord.asked)
+    assert (await world.sign_in()).status == 503
+    assert len(world.discord.asked) == asked
+
+
+async def test_sign_ins_have_a_ceiling_for_everybody(world, monkeypatch):
+    world.cog._logins._limit = 2
+    assert [(await world.sign_in()).status for _ in range(3)] == [200, 200, 503]
+
+
+async def test_only_refused_sign_ins_count_closely(world, monkeypatch):
+    world.cog._failures._limit = 1
+    for _ in range(3):
+        assert (await world.sign_in()).status == 200
+    assert [(await world.sign_in("made-up-code-000")).status for _ in range(3)] == [
+        403, 403, 429,
+    ]
+    assert (await world.sign_in()).status == 429
+    monkeypatch.setattr(activity, "LOGIN_PAUSE_SECONDS", 0)
+    world.cog._refused.clear()
+    assert (await world.sign_in()).status == 200
+
+
+async def test_discord_being_down_is_nobody_s_fault(world):
+    world.cog._failures._limit = 1
+    world.discord.token = 500
+    assert [(await world.sign_in()).status for _ in range(3)] == [403] * 3
+    world.discord.token = 200
+    assert (await world.sign_in()).status == 200
+
+
+async def test_junk_sent_all_at_once_is_stopped_as_well(world):
+    world.cog._failures._limit = 2
+    answers = await asyncio.gather(*(world.sign_in("made-up-code-000") for _ in range(30)))
+    assert {answer.status for answer in answers} == {403, 429}
+    assert len(world.discord.asked) <= 2 + activity.LOGINS_AT_ONCE
+
+
+async def test_a_sign_in_already_waiting_stops_too(world):
+    """The pause is read once a slot is free: Discord may have said stop meanwhile."""
+    for _ in range(activity.LOGINS_AT_ONCE):
+        await world.cog._login_slots.acquire()
+    waiting = asyncio.create_task(world.sign_in())
+    await asyncio.sleep(0.05)
+    world.cog._login_after = float("inf")
+    world.cog._login_slots.release()
+    assert (await waiting).status == 503 and world.discord.asked == []
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"Content-Type": "application/json; charset=nothing"},
+        {"Content-Type": "application/json", "Content-Encoding": "gzip"},
+    ],
+)
+async def test_a_strange_request_leaves_no_traceback(world, headers, caplog):
+    async with aiohttp.ClientSession(auto_decompress=False) as stranger:
+        with contextlib.suppress(aiohttp.ServerDisconnectedError):
+            url = world.client.make_url("/api/session")
+            async with stranger.post(url, data=b'{"code": "x"}', headers=headers) as answer:
+                assert answer.status == 400
+    answer = await world.client.get("/api/ws", headers={"Sec-WebSocket-Protocol": "a line"})
+    assert answer.status == 400
+    assert not [line for line in caplog.records if line.levelno > logging.INFO]
+
+
+async def test_one_source_cannot_ask_forever(world):
+    world.cog._sources._limit = 1
+    assert (await world.sign_in()).status == 200
+    assert (await world.sign_in()).status == 429
+    for path in ("/", "/api/config", "/api/ws"):
+        assert (await world.client.get(path)).status == 429
+
+
+async def test_a_blacklisted_member_does_not_sign_in(world):
+    world.bot.blacklist.add(3)
+    assert (await world.sign_in()).status == 403
+
+
+# -- the live connection ----------------------------------------------------------
+async def test_the_page_gets_the_room_then_only_what_changes(world):
+    world.player._queue.put([_track(f"s{n}") for n in range(activity.room_view.MAX_SONGS + 4)])
+    socket = await world.page()
+    first = await socket.receive_json(timeout=2)
+    assert first["t"] == "state" and first["now"]["title"] == "Now"
+    assert (first["position"], first["volume"], first["paused"]) == (30.0, 60, False)
+    assert len(first["queue"]) == room_view.MAX_SONGS and first["more"] == 4
+    world.player._paused = True
+    assert (await socket.receive_json(timeout=2))["paused"] is True
+    assert await _quiet(socket) is None
+    world.player._last_position = 90_000  # somebody moved in the song
+    assert (await socket.receive_json(timeout=2))["position"] == 90.0
+    world.player._queue.current_track = None
+    assert await socket.receive_json(timeout=2) == {"t": "idle"}
+
+
+async def test_leaving_the_room_cuts_the_view(world):
+    socket = await world.page()
+    assert (await socket.receive_json(timeout=2))["t"] == "state"
+    world.guild.members[3].voice.channel = _Channel(6, world.guild)
+    assert await socket.receive_json(timeout=2) == {"t": "nowhere"}
+    world.guild.members[3].voice.channel = world.channel
+    assert (await socket.receive_json(timeout=2))["t"] == "state"
+
+
+async def test_nothing_is_shown_while_discord_is_unreachable(world):
+    """Whoever left or was banned meanwhile would still be in the caches."""
+    socket = await world.page()
+    assert (await socket.receive_json(timeout=2))["t"] == "state"
+    world.webstats.gateway_connected = False
+    assert await socket.receive_json(timeout=2) == {"t": "offline"}
+    world.player._paused = True
+    assert await _quiet(socket) is None
+
+
+async def test_a_page_that_talks_is_cut_off(world):
+    socket = await world.page()
+    await socket.send_json({"t": "do", "a": "skip"})
+    assert await _closed(socket) == 1008
+
+
+async def test_pings_are_not_answered(world):
+    """aiohttp would answer thousands in a row and hold the whole bot meanwhile."""
+    before = await world.client.ws_connect("/api/ws")
+    await before.ping()
+    assert await _closed(before) == activity.CLOSE_TICKET
+    after = await world.page()
+    await after.receive_json(timeout=2)
+    await after.ping()
+    assert await _closed(after) == 1008
+
+
+async def test_a_page_answering_the_heartbeat_stays(world, monkeypatch):
+    monkeypatch.setattr(activity, "HEARTBEAT_SECONDS", 0.2)
+    socket = await world.page()
+    await socket.receive_json(timeout=2)
+    for paused in (True, False, True):
+        assert await _quiet(socket, 0.4) is None  # the client answers meanwhile
+        world.player._paused = paused
+        assert (await socket.receive_json(timeout=2))["paused"] is paused
+
+
+@pytest.mark.parametrize(
+    "hello", ["{}", "[]", "5", "x", '{"ticket": "unknown"}', '{"ticket": []}', "[" * 1000]
+)
+async def test_a_connection_without_a_ticket_is_closed(world, hello):
+    socket = await world.client.ws_connect("/api/ws")
+    await socket.send_str(hello)
+    assert await _closed(socket) == activity.CLOSE_TICKET
+    assert not world.cog._waiting
+
+
+async def test_a_silent_connection_is_closed(world, monkeypatch):
+    monkeypatch.setattr(activity, "HELLO_SECONDS", 0.05)
+    socket = await world.client.ws_connect("/api/ws")
+    assert await _closed(socket) == activity.CLOSE_TICKET
+
+
+async def test_the_ticket_ends_an_open_page_too(world, monkeypatch):
+    monkeypatch.setattr(activity, "TICKET_SECONDS", 0.2)
+    assert await _closed(await world.page()) == activity.CLOSE_TICKET
+
+
+async def test_a_third_page_replaces_the_oldest(world):
+    first, second, third = [await world.page() for _ in range(3)]
+    assert await _closed(first) == activity.CLOSE_ELSEWHERE
+    for socket in (second, third):
+        assert (await socket.receive_json(timeout=2))["t"] == "state"
+    assert [len(mine) for mine in world.cog._open.values()] == [2]
+
+
+async def test_the_limits_on_connections(world, monkeypatch):
+    monkeypatch.setattr(activity, "MAX_PAGES", 0)
+    assert await _closed(await world.page()) == activity.CLOSE_FULL
+    # One source holds half of the places at most: the others can still come in.
+    monkeypatch.setattr(activity, "MAX_WAITING", 4)
+    silent = [await world.client.ws_connect("/api/ws") for _ in range(2)]
+    assert (await world.client.get("/api/ws")).status == 503
+    for socket in silent:
+        await socket.close()
+    async with asyncio.timeout(2):
+        while world.cog._waiting:
+            await asyncio.sleep(0.01)
+
+
+async def test_the_bot_stopping_says_goodbye(world, caplog):
+    caplog.set_level(logging.INFO)
+    socket = await world.page()
+    await socket.receive_json(timeout=2)
+    await world.cog._close_all(None)
+    assert await _closed(socket) == 1001
+    async with asyncio.timeout(2):
+        while world.cog._open:
+            await asyncio.sleep(0.01)
+    assert "closed with code" in caplog.text
+
+
+# -- who sees what ------------------------------------------------------------------
+def test_only_a_member_in_the_room_of_a_live_player_has_one(monkeypatch):
+    world = _World(monkeypatch)
+    find = lambda user_id=3: room_view.player_for(world.bot, user_id)  # noqa: E731
+    assert find() is world.player
+    assert find(4) is None  # not in this server, or not in the cache
+    world.bot.blacklist.add(3)
+    assert find() is None
+    world.bot.blacklist.clear()
+    world.channel.activities = False
+    assert find() is None
+    world.channel.activities = True
+    world.guild.voice_client = object()  # another session took over
+    assert find() is None
+    world.guild.voice_client = world.player
+    world.guild.members[3].voice = None
+    assert find() is None
+    world.bot.get_guild = lambda _guild_id: None
+    assert find() is None
+
+
+@pytest.mark.parametrize(
+    "url, shown",
+    [
+        ("https://i.ytimg.com/vi/ZRtdQ81jPUQ/hq720.jpg?sqp=abc", "/ytimg/vi/ZRtdQ81jPUQ/hq720.jpg"),
+        ("https://i.scdn.co/image/ab67616d", "/scdn/image/ab67616d"),
+        ("https://i1.sndcdn.com/artworks-x-t500x500.jpg", "/sndcdn/artworks-x-t500x500.jpg"),
+        ("https://i.ytimg.com/../api/config", None),
+        ("https://i.ytimg.com//evil.example/x.jpg", None),
+        ('https://i.ytimg.com/vi/x")/y.jpg', None),
+        ("https://i.ytimg.com.evil.example/x.jpg", None),
+        ("https://i.ytimg.com@evil.example/x.jpg", None),
+        ("http://i.ytimg.com/vi/x/y.jpg", None),
+        ("https://example.com/x.jpg", None),
+        (None, None),
+    ],
+)
+def test_a_cover_is_only_ever_a_declared_address(monkeypatch, url, shown):
+    monkeypatch.setattr(
+        room_view.views, "_cover_url",
+        lambda _p, track: track.url if str(track.url).startswith("https://") else None,
+    )
+    assert room_view._cover(None, types.SimpleNamespace(url=url)) == shown
+
+
+def test_a_live_stream_has_no_length(monkeypatch):
+    world = _World(monkeypatch)
+    track = world.player.current
+    track._data.info.is_stream = True
+    assert room_view.state(world.player)["now"]["length"] is None
+
+
+def test_time_passing_is_not_news():
+    shown = {"t": "state", "position": 10.0, "paused": False, "volume": 60}
+    assert not room_view.differs(shown, {**shown, "position": 15.0}, 5.0)
+    assert room_view.differs(shown, {**shown, "position": 40.0}, 5.0)
+    assert room_view.differs(shown, {**shown, "volume": 70}, 0.0)
+    assert room_view.differs(shown, {"t": "idle"}, 0.0)
+    assert not room_view.differs({"t": "idle"}, {"t": "idle"}, 60.0)

@@ -327,7 +327,8 @@ class ScannerNoiseFilter(logging.Filter):
     malformed body, still logs at ERROR). On a port that internet scanners
     probe with non-HTTP or truncated traffic, that means a steady trickle of
     ERROR-level tracebacks (BadHttpMessage and its HttpProcessingError
-    siblings) that carry no actionable signal - the connection is simply
+    siblings, RequestPayloadError for a body that does not decompress) that
+    carry no actionable signal - the connection is simply
     dropped either way.
 
     This filter only demotes records whose ``exc_info`` is one of those
@@ -341,9 +342,10 @@ class ScannerNoiseFilter(logging.Filter):
     def filter(self, record):
         if record.levelno >= logging.ERROR and record.exc_info:
             exc = record.exc_info[1]
-            if isinstance(exc, HttpProcessingError):
+            if isinstance(exc, (HttpProcessingError, web.RequestPayloadError)):
                 record.levelno = logging.INFO
                 record.levelname = logging.getLevelName(logging.INFO)
+                record.exc_info = None  # a stranger could fill the log file with these
         return True
 
 
@@ -652,6 +654,11 @@ class Webstats(commands.Cog):
             self.bot.is_ready(), self.bot.is_closed(), self._gw_disconnected_since,
             time.monotonic() if now is None else now,
         )
+
+    @property
+    def gateway_connected(self):
+        """Whether Discord's events reach the bot right now, without any grace."""
+        return self.bot.is_ready() and self._gw_disconnected_since is None
 
     # discord.py 2.7.1 (Client.connect, non-sharded): every dropped socket,
     # including each failed retry of the backoff loop, dispatches

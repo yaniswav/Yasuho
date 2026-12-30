@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yasuho</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="glow" aria-hidden="true"></div>
+
+<main id="notice" class="notice" aria-live="polite">
+  <h1 id="notice-title">Yasuho</h1>
+  <p id="notice-text"></p>
+  <div id="busy" aria-hidden="true"></div>
+  <button id="retry" hidden></button>
+</main>
+
+<main id="player" hidden>
+  <section class="now">
+    <div class="cover"><img id="cover" alt="" hidden></div>
+    <div class="info">
+      <p id="status"></p>
+      <h1 id="title"></h1>
+      <p id="author"></p>
+      <div id="bar" role="progressbar" aria-valuemin="0" data-label="position"></div>
+      <div class="times"><span id="elapsed"></span><span id="link" role="status"></span><span id="length"></span></div>
+      <p id="volume"></p>
+    </div>
+  </section>
+  <section class="queue" aria-labelledby="queue-title">
+    <h2 id="queue-title" data-word="next"></h2>
+    <ol id="queue"></ol>
+    <p id="more" hidden></p>
+    <p id="empty" data-word="empty" hidden></p>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

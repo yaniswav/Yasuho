@@ -1,0 +1,75 @@
+:root {
+  --bg: #171425; --bg-2: #241a3a; --text: #f7efe8; --dim: rgba(247,239,232,.74);
+  --coral: #ff9a8b; --peach: #ffc3a0; --line: rgba(255,255,255,.13); --soft: rgba(255,255,255,.08);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+html { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+body {
+  font-family: "gg sans", Roboto, system-ui, "Segoe UI", sans-serif;
+  color: var(--text); background: linear-gradient(160deg, var(--bg-2), var(--bg) 60%);
+  display: flex; flex-direction: column; overflow-x: hidden; line-height: 1.4;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+/* The same character is drawn differently in each of these: follow the page's language. */
+:lang(ja) body { font-family: "gg sans", system-ui, "Hiragino Sans", "Yu Gothic UI", Meiryo, "Noto Sans CJK JP", sans-serif; }
+:lang(zh-CN) body { font-family: "gg sans", system-ui, "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif; }
+:lang(zh-TW) body { font-family: "gg sans", system-ui, "PingFang TC", "Microsoft JhengHei UI", "Noto Sans CJK TC", sans-serif; }
+[hidden] { display: none !important; }
+::selection { background: var(--coral); color: #2a1420; }
+#glow { position: fixed; inset: -20%; z-index: -1; background-size: cover; background-position: center; filter: blur(70px) saturate(1.3) brightness(.75); opacity: .28; }
+
+.notice { margin: auto; max-width: 34rem; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.notice p { color: var(--dim); }
+#busy { width: 120px; height: 4px; margin-top: 10px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--coral), transparent) no-repeat 0 0 / 50% 100%, var(--line); animation: busy 1.2s ease-in-out infinite alternate; }
+@keyframes busy { to { background-position: 100% 0, 0 0; } }
+#retry { font: inherit; border: 0; cursor: pointer; min-height: 44px; padding: 10px 22px; border-radius: 24px; background: var(--coral); color: #2a1420; font-weight: 600; margin-top: 8px; }
+#retry:hover { background: var(--peach); }
+:focus-visible { outline: 3px solid var(--peach); outline-offset: 3px; }
+
+h1 { font-size: clamp(1.35rem, 3.6vw, 2.3rem); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: 1rem; font-weight: 600; }
+#player { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(15rem, 1fr); gap: clamp(20px, 4vw, 56px); align-content: center; align-items: center; width: 100%; max-width: 74rem; margin: 0 auto; }
+.now { display: grid; gap: 20px; min-width: 0; }
+.cover { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #a18cd1, var(--coral) 70%, var(--peach)); max-height: 46vh; width: 100%; }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.info { display: grid; gap: 6px; min-width: 0; }
+#status { color: var(--peach); font-weight: 600; font-size: .9rem; }
+#author, #volume { color: var(--dim); overflow-wrap: anywhere; }
+#volume { font-size: .9rem; }
+#bar { --at: 0; height: 6px; margin-top: 10px; border-radius: 3px; background: linear-gradient(90deg, var(--coral) calc(var(--at) * 100%), var(--line) calc(var(--at) * 100%)); }
+.times { display: flex; justify-content: space-between; font-size: .85rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+#link { color: var(--peach); }
+
+.queue { align-self: stretch; display: flex; flex-direction: column; gap: 12px; height: 0; min-height: 100%; transition: opacity .2s; }
+.offline .queue { opacity: .45; }
+#queue { list-style: none; padding: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+#queue li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 6px; }
+#queue li + li { border-top: 1px solid var(--line); }
+.thumb { width: 64px; height: 36px; border-radius: 5px; overflow: hidden; background: linear-gradient(135deg, #a18cd1, var(--coral)); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#queue b, #queue span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#queue b { font-weight: 600; }
+#queue span, #queue time, #more, #empty { color: var(--dim); font-size: .85rem; }
+
+@media (max-width: 760px) {
+  #player { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; }
+  .queue { height: auto; min-height: 0; }
+  #queue { overflow: visible; }
+}
+@media (max-height: 480px) { .cover { max-height: 38vh; } }
+/* Discord shrinks the page to a small tile: only the cover, the title and the bar. */
+@media (max-height: 300px) {
+  .queue, #elapsed, #length, #volume, .notice p, #status { display: none; }
+  #player { grid-template-columns: minmax(0, 1fr); align-content: end; }
+  .cover { position: fixed; inset: 0; z-index: -1; height: 100%; max-height: none; border-radius: 0; }
+  .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, rgba(15,12,26,.88) 62%); }
+  .info { gap: 2px; }
+  h1 { font-size: 1.05rem; }
+  .paused #status { display: block; font-size: .8rem; }
+  .info h1, #author { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #author { font-size: .85rem; }
+  #bar { height: 4px; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

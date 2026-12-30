@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 13:11+0000\n"
+"POT-Creation-Date: 2026-12-30 14:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -270,7 +270,7 @@ msgstr "尚未设置通知身份组。请使用 `/anilist pingrole set`。"
 #: cogs/anilist/feed_views.py:1369 cogs/anilist/feed_views.py:1426
 #: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
 #: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
-#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2583
+#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2590
 msgid "(archived)"
 msgstr "（已归档）"
 
@@ -1029,8 +1029,8 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "已移除 {channel} 的 AniList 动态推送。"
 
 #: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:359
-#: cogs/music/music.py:6421 cogs/music/search.py:342 cogs/music/views.py:2387
-#: cogs/music/views.py:2557 cogs/music/views.py:2692 cogs/music/views.py:2830
+#: cogs/music/music.py:6453 cogs/music/search.py:342 cogs/music/views.py:2394
+#: cogs/music/views.py:2564 cogs/music/views.py:2699 cogs/music/views.py:2837
 msgid "Unknown title"
 msgstr "未知标题"
 
@@ -1294,7 +1294,7 @@ msgstr "开启"
 #: cogs/config/welcome.py:856 cogs/config/welcome.py:876
 #: cogs/config/welcome.py:888 cogs/config/welcome.py:890
 #: cogs/config/welcome.py:1321 cogs/config/welcome.py:1354
-#: cogs/music/views.py:602 tools/forumsolved.py:185 tools/forumsolved.py:186
+#: cogs/music/views.py:599 tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "Off"
 msgstr "关闭"
 
@@ -1302,7 +1302,7 @@ msgstr "关闭"
 msgid "Pick the title to track..."
 msgstr "选择要追踪的作品..."
 
-#: cogs/anilist/feed_views.py:390 cogs/music/views.py:685
+#: cogs/anilist/feed_views.py:390 cogs/music/views.py:682
 msgid "Back"
 msgstr "返回"
 
@@ -1335,7 +1335,7 @@ msgstr "停止追踪作品..."
 #: cogs/anilist/feed_views.py:582 cogs/anilist/feed_views.py:861
 #: cogs/community/leveling/leveling.py:246
 #: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:864
-#: cogs/music/views.py:1817 cogs/music/views.py:2218 cogs/music/views.py:2614
+#: cogs/music/views.py:1824 cogs/music/views.py:2225 cogs/music/views.py:2621
 msgid "Next"
 msgstr "下一页"
 
@@ -2469,7 +2469,7 @@ msgstr "-# 第 {page}/{pages} 页 - {count} 个待发送"
 
 #: cogs/community/leveling/leveling.py:239
 #: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:857
-#: cogs/music/views.py:1810 cogs/music/views.py:2211 cogs/music/views.py:2607
+#: cogs/music/views.py:1817 cogs/music/views.py:2218 cogs/music/views.py:2614
 msgid "Prev"
 msgstr "上一页"
 
@@ -5244,11 +5244,11 @@ msgstr "选择一条定时公告..."
 msgid "active"
 msgstr "启用中"
 
-#: cogs/config/announcements.py:618 cogs/music/views.py:687
+#: cogs/config/announcements.py:618 cogs/music/views.py:684
 msgid "Resume"
 msgstr "继续"
 
-#: cogs/config/announcements.py:618 cogs/music/views.py:689
+#: cogs/config/announcements.py:618 cogs/music/views.py:686
 msgid "Pause"
 msgstr "暂停"
 
@@ -10025,7 +10025,7 @@ msgstr "{user} 停止了音乐"
 msgid "{user} disconnected me"
 msgstr "{user} 让我退出了语音频道"
 
-#: cogs/music/blocks.py:20
+#: cogs/music/blocks.py:26
 msgid "A DJ or a moderator blocked you from the music until this session ends."
 msgstr "DJ 或版主已禁止你使用音乐功能，直到本次播放结束。"
 
@@ -10083,98 +10083,97 @@ msgid " {dropped} track was not added - the limit is {cap} per member."
 msgid_plural " {dropped} tracks were not added - the limit is {cap} per member."
 msgstr[0] " 有 {dropped} 首歌曲未添加 - 每位成员的上限为 {cap} 首。"
 
-#: cogs/music/lyrics.py:653 cogs/music/views.py:559
+#: cogs/music/lyrics.py:620 cogs/music/views.py:202 cogs/music/voteskip.py:224
+msgid "You must be in my voice channel to use these controls."
+msgstr "你必须在我所在的语音频道中才能使用这些控件。"
+
+#: cogs/music/lyrics.py:665 cogs/music/views.py:556
 #, python-brace-format
 msgid "by **{author}**"
 msgstr "**{author}**"
 
-#: cogs/music/lyrics.py:703
+#: cogs/music/lyrics.py:715
 msgid "### 🎤 Lyrics"
 msgstr "### 🎤 歌词"
 
-#: cogs/music/lyrics.py:714 cogs/music/lyrics.py:861
+#: cogs/music/lyrics.py:726 cogs/music/lyrics.py:869
 #, python-brace-format
 msgid "-# Lyrics from {source}"
 msgstr "-# 歌词来自 {source}"
 
-#: cogs/music/lyrics.py:717
+#: cogs/music/lyrics.py:729
 #, python-brace-format
 msgid "-# Page {current} of {total}"
 msgstr "-# 第 {current} 页，共 {total} 页"
 
-#: cogs/music/lyrics.py:722
+#: cogs/music/lyrics.py:734
 msgid "-# Live sync isn't available for this track."
 msgstr "-# 这首歌曲无法使用实时同步。"
 
-#: cogs/music/lyrics.py:751
+#: cogs/music/lyrics.py:763
 msgid "Follow along"
 msgstr "同步歌词"
 
-#: cogs/music/lyrics.py:780 cogs/music/lyrics.py:1169 cogs/music/lyrics.py:1192
-#: cogs/music/views.py:207 cogs/music/voteskip.py:224
-msgid "You must be in my voice channel to use these controls."
-msgstr "你必须在我所在的语音频道中才能使用这些控件。"
-
-#: cogs/music/lyrics.py:788 cogs/music/music.py:5311 cogs/music/music.py:6002
-#: cogs/music/views.py:1098
+#: cogs/music/lyrics.py:796 cogs/music/music.py:5341 cogs/music/music.py:6032
+#: cogs/music/views.py:1105
 msgid "There's nothing playing right now."
 msgstr "当前没有正在播放的歌曲。"
 
-#: cogs/music/lyrics.py:790
+#: cogs/music/lyrics.py:798
 msgid "That song is over. Open the lyrics again for this one."
 msgstr "那首歌已经结束了。请重新打开歌词，查看现在这首的歌词。"
 
-#: cogs/music/lyrics.py:800
+#: cogs/music/lyrics.py:808
 msgid "the music channel"
 msgstr "音乐频道"
 
-#: cogs/music/lyrics.py:801
+#: cogs/music/lyrics.py:809
 #, python-brace-format
 msgid "Now following the lyrics in {channel}."
 msgstr "已开始在 {channel} 中同步显示歌词。"
 
-#: cogs/music/lyrics.py:806
+#: cogs/music/lyrics.py:814
 msgid "A lot of servers are following lyrics right now - try again in a moment."
 msgstr "现在有很多服务器在同步显示歌词 - 请稍后重试。"
 
-#: cogs/music/lyrics.py:809
+#: cogs/music/lyrics.py:817
 msgid "I can't follow the lyrics here right now."
 msgstr "我暂时无法在这里同步显示歌词。"
 
-#: cogs/music/lyrics.py:851
+#: cogs/music/lyrics.py:859
 msgid "### 🎤 Live Lyrics"
 msgstr "### 🎤 实时歌词"
 
-#: cogs/music/lyrics.py:867
+#: cogs/music/lyrics.py:875
 #, python-brace-format
 msgid "-# Lyrics offset: {offset}s"
 msgstr "-# 歌词偏移：{offset}s"
 
-#: cogs/music/lyrics.py:874
+#: cogs/music/lyrics.py:882
 msgid "-# Stopped following the lyrics."
 msgstr "-# 已停止同步显示歌词。"
 
-#: cogs/music/lyrics.py:879
+#: cogs/music/lyrics.py:887
 msgid "-# Following along - the lyrics update as the song plays."
 msgstr "-# 正在同步 - 歌词会随着歌曲播放更新。"
 
-#: cogs/music/lyrics.py:892
+#: cogs/music/lyrics.py:900
 msgid "-5s"
 msgstr "-5s"
 
-#: cogs/music/lyrics.py:900
+#: cogs/music/lyrics.py:908
 msgid "-1s"
 msgstr "-1s"
 
-#: cogs/music/lyrics.py:908
+#: cogs/music/lyrics.py:916
 msgid "+1s"
 msgstr "+1s"
 
-#: cogs/music/lyrics.py:916
+#: cogs/music/lyrics.py:924
 msgid "+5s"
 msgstr "+5s"
 
-#: cogs/music/lyrics.py:927
+#: cogs/music/lyrics.py:935
 msgid "Stop"
 msgstr "停止"
 
@@ -10191,39 +10190,39 @@ msgstr "顺序播放"
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr "播放队列已满（{cap} 首歌曲）。请先跳过或清除几首。"
 
-#: cogs/music/music.py:1504 cogs/music/music.py:5049 cogs/music/music.py:5446
+#: cogs/music/music.py:1504 cogs/music/music.py:5074 cogs/music/music.py:5476
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr "当前没有正在播放的歌曲。使用 `/play` 放点音乐吧。"
 
-#: cogs/music/music.py:1507 cogs/music/music.py:4110
+#: cogs/music/music.py:1507 cogs/music/music.py:4132
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr "你必须在我所在的语音频道中才能这样做。"
 
-#: cogs/music/music.py:1587 cogs/music/playlists_shared.py:1631
+#: cogs/music/music.py:1602 cogs/music/playlists_shared.py:1633
 msgid "I can only play public links - I can't reach that one."
 msgstr "我只能播放公开链接 - 这个链接我无法访问。"
 
-#: cogs/music/music.py:2512
+#: cogs/music/music.py:2527
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr "播放 **{title}** 时出错了，已跳过。"
 
-#: cogs/music/music.py:2609
+#: cogs/music/music.py:2624
 msgid "I turned the loop off: these songs can't be played right now."
 msgstr "我关闭了循环：这些歌曲暂时无法播放。"
 
-#: cogs/music/music.py:2612
+#: cogs/music/music.py:2627
 msgid "I stopped the music: several songs in a row could not be played. Try again in a few minutes."
 msgstr "我停止了音乐：连续几首歌曲都无法播放。请过几分钟再试。"
 
-#: cogs/music/music.py:2658
+#: cogs/music/music.py:2673
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] "还有 {count} 首歌曲无法播放，已跳过。"
 
-#: cogs/music/music.py:3827
+#: cogs/music/music.py:3843
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, resume, stop, volume, nowplaying - stay on their own):\n"
@@ -10250,471 +10249,471 @@ msgstr ""
 "- `{p}music filter <preset>` - 应用音效\n"
 "- `{p}music disconnect` - 离开语音频道"
 
-#: cogs/music/music.py:3950
+#: cogs/music/music.py:3972
 msgid "Here is the player."
 msgstr "播放器在这里。"
 
-#: cogs/music/music.py:3953 cogs/music/music.py:4120
+#: cogs/music/music.py:3975 cogs/music/music.py:4142
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "播放器已经在 {channel} 中使用了。"
 
-#: cogs/music/music.py:4058 cogs/music/music.py:4142 cogs/music/music.py:4674
-#: cogs/music/music.py:6193 cogs/music/music.py:6336
-#: cogs/music/playlists_shared.py:1105 cogs/music/playlists_shared.py:1162
-#: cogs/music/playlists_shared.py:1563 cogs/music/playlists_shared.py:1636
-#: cogs/music/search.py:516 cogs/music/views.py:2748
+#: cogs/music/music.py:4080 cogs/music/music.py:4164 cogs/music/music.py:4700
+#: cogs/music/music.py:6225 cogs/music/music.py:6368
+#: cogs/music/playlists_shared.py:1107 cogs/music/playlists_shared.py:1164
+#: cogs/music/playlists_shared.py:1565 cogs/music/playlists_shared.py:1638
+#: cogs/music/search.py:516 cogs/music/views.py:2755
 #: cogs/system/onboarding.py:191
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr "音乐功能暂时不可用。请过几分钟再试。"
 
-#: cogs/music/music.py:4077 cogs/music/music.py:4666 cogs/music/music.py:6221
+#: cogs/music/music.py:4099 cogs/music/music.py:4692 cogs/music/music.py:6253
 #: cogs/music/playlists_shared.py:948
 msgid "You must be in a voice channel first."
 msgstr "你必须先加入一个语音频道。"
 
-#: cogs/music/music.py:4148 cogs/music/music.py:6342
+#: cogs/music/music.py:4170 cogs/music/music.py:6374
 msgid "Could not find any tracks for that query."
 msgstr "没有找到符合搜索条件的歌曲。"
 
-#: cogs/music/music.py:4178
+#: cogs/music/music.py:4204
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] "已将歌单 **{name}**（{count} 首歌曲）加入播放队列。"
 
-#: cogs/music/music.py:4200
+#: cogs/music/music.py:4226
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr "已将 `{author}` 的 **{title}** 加入播放队列。"
 
-#: cogs/music/music.py:4715 cogs/music/views.py:1337
+#: cogs/music/music.py:4741 cogs/music/views.py:1344
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr "只有 DJ（{dj}）可以更换电台。"
 
-#: cogs/music/music.py:4739 cogs/music/views.py:1360
+#: cogs/music/music.py:4765 cogs/music/views.py:1367
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr "我暂时找不到任何 {genre} 歌曲。"
 
-#: cogs/music/music.py:4748 cogs/music/views.py:1367
+#: cogs/music/music.py:4774 cogs/music/views.py:1374
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr "已切换到 {genre} 电台（{count} 首歌曲）。"
 
-#: cogs/music/music.py:4755
+#: cogs/music/music.py:4781
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr "{genre} 电台开播，共 {count} 首歌曲。尽情享受吧！"
 
-#: cogs/music/music.py:4805
+#: cogs/music/music.py:4831
 msgid "Something went wrong starting that song. Please try again."
 msgstr "播放这首歌曲时出错了。请重试。"
 
-#: cogs/music/music.py:4808
+#: cogs/music/music.py:4834
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr "即将播放 **{song}**..."
 
-#: cogs/music/music.py:4833
+#: cogs/music/music.py:4859
 msgid "The player is already paused."
 msgstr "播放器已经暂停了。"
 
-#: cogs/music/music.py:4836
+#: cogs/music/music.py:4862
 msgid "Paused the player."
 msgstr "已暂停播放。"
 
-#: cogs/music/music.py:4847
+#: cogs/music/music.py:4873
 msgid "The player is not paused."
 msgstr "播放器没有暂停。"
 
-#: cogs/music/music.py:4849
+#: cogs/music/music.py:4875
 msgid "Resumed the player."
 msgstr "已继续播放。"
 
-#: cogs/music/music.py:5051
+#: cogs/music/music.py:5076
 msgid "This is the last track. Use `/stop` to stop the music."
 msgstr "这是最后一首歌曲。使用 `/stop` 停止音乐。"
 
-#: cogs/music/music.py:5053 cogs/music/voteskip.py:168
+#: cogs/music/music.py:5078 cogs/music/voteskip.py:168
 msgid "This is the last track."
 msgstr "这是最后一首歌曲。"
 
-#: cogs/music/music.py:5057
+#: cogs/music/music.py:5082
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "已跳到 `{author}` 的 **{title}**。"
 
-#: cogs/music/music.py:5063
+#: cogs/music/music.py:5088
 msgid "Skipped. The queue is now empty."
 msgstr "已跳过。播放队列现在是空的。"
 
-#: cogs/music/music.py:5131
+#: cogs/music/music.py:5156
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "使用 `{p}music requests post [channel]` 发布点歌面板，使用 `{p}music requests remove [channel]` 移除它。"
 
-#: cogs/music/music.py:5166
+#: cogs/music/music.py:5191
 msgid "Fair queue is now on: requesters take turns."
 msgstr "公平队列已开启：大家点的歌会轮流播放。"
 
-#: cogs/music/music.py:5168
+#: cogs/music/music.py:5193
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "公平队列已关闭：歌曲按先来后到的顺序播放。"
 
-#: cogs/music/music.py:5186
+#: cogs/music/music.py:5211
 msgid "Fair share is now off: the size of the room no longer limits how many tracks each listener can add."
 msgstr "公平配额已关闭：每位听众能添加的歌曲数量不再受频道人数限制。"
 
-#: cogs/music/music.py:5191
+#: cogs/music/music.py:5216
 msgid "Fair share is now on: the more people are listening, the fewer tracks each one can have waiting. The DJ and the server's managers have no limit."
 msgstr "公平配额已开启：听歌的人越多，每个人能排队的歌曲就越少。DJ 和服务器管理者不受限制。"
 
-#: cogs/music/music.py:5197
+#: cogs/music/music.py:5222
 #, python-brace-format
 msgid "Fair share is now on, but this server has its own limit, and that one applies: {cap} per member."
 msgstr "公平配额已开启，但此服务器有自己的上限，以该上限为准：每位成员 {cap} 首。"
 
-#: cogs/music/music.py:5225
+#: cogs/music/music.py:5250
 msgid "You can't block yourself, a bot, or someone who manages this server's music."
 msgstr "你不能禁止自己、机器人或管理本服务器音乐的成员。"
 
-#: cogs/music/music.py:5240
+#: cogs/music/music.py:5268
 #, python-brace-format
 msgid "{member} can no longer add songs, vote or use the controls until this session ends. `/music unblock` undoes it."
 msgstr "{member} 在本次播放结束前不能再添加歌曲、投票或使用控制按钮。使用 `/music unblock` 可以解除。"
 
-#: cogs/music/music.py:5245
+#: cogs/music/music.py:5273
 #, python-brace-format
 msgid " {count} waiting song was removed."
 msgid_plural " {count} waiting songs were removed."
 msgstr[0] "已移除 {count} 首等待中的歌曲。"
 
-#: cogs/music/music.py:5264
+#: cogs/music/music.py:5294
 #, python-brace-format
 msgid "{member} can use the music again."
 msgstr "{member} 可以重新使用音乐功能了。"
 
-#: cogs/music/music.py:5266
+#: cogs/music/music.py:5296
 #, python-brace-format
 msgid "{member} is not blocked from the music."
 msgstr "{member} 没有被禁止使用音乐功能。"
 
-#: cogs/music/music.py:5284 cogs/music/views.py:1066
+#: cogs/music/music.py:5314 cogs/music/views.py:1073
 msgid "There's no previous track to go back to."
 msgstr "没有可以返回的上一首歌曲。"
 
-#: cogs/music/music.py:5289 cogs/music/views.py:1074
+#: cogs/music/music.py:5319 cogs/music/views.py:1081
 msgid "I can't go back - the previous track is no longer available."
 msgstr "我无法返回 - 上一首歌曲已不可用。"
 
-#: cogs/music/music.py:5293
+#: cogs/music/music.py:5323
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "已返回 `{author}` 的 **{title}**。"
 
-#: cogs/music/music.py:5314 cogs/music/views.py:1096
+#: cogs/music/music.py:5344 cogs/music/views.py:1103
 msgid "I can't seek within a live stream."
 msgstr "直播中无法跳转播放位置。"
 
-#: cogs/music/music.py:5319
+#: cogs/music/music.py:5349
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "我看不懂这个位置。试试 `1:23`、`90` 或 `+30`。"
 
-#: cogs/music/music.py:5324
+#: cogs/music/music.py:5354
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "已跳到 {position}。"
 
-#: cogs/music/music.py:5336
+#: cogs/music/music.py:5366
 msgid "Stopped playback and cleared the queue."
 msgstr "已停止播放并清空播放队列。"
 
-#: cogs/music/music.py:5350
+#: cogs/music/music.py:5380
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "音量已设为 {volume}%。"
 
-#: cogs/music/music.py:5361
+#: cogs/music/music.py:5391
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "请先在播放队列中多添加几首歌曲，再随机播放。"
 
-#: cogs/music/music.py:5363 cogs/music/views.py:2047
+#: cogs/music/music.py:5393 cogs/music/views.py:2054
 msgid "Shuffled the queue."
 msgstr "已打乱播放队列。"
 
-#: cogs/music/music.py:5375 cogs/music/views.py:2063
+#: cogs/music/music.py:5405 cogs/music/views.py:2070
 msgid "The queue is already empty."
 msgstr "播放队列已经是空的了。"
 
-#: cogs/music/music.py:5378 cogs/music/views.py:2069
+#: cogs/music/music.py:5408 cogs/music/views.py:2076
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "已从播放队列中清除 {count} 首歌曲。"
 
-#: cogs/music/music.py:5395
+#: cogs/music/music.py:5425
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "循环模式已设为 `{mode}`。"
 
-#: cogs/music/music.py:5431 cogs/music/views.py:2179
+#: cogs/music/music.py:5461 cogs/music/views.py:2186
 msgid "Nothing has played yet in this session."
 msgstr "这次还没有播放过任何歌曲。"
 
-#: cogs/music/music.py:5467
+#: cogs/music/music.py:5497
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "已断开与语音频道的连接。这个服务器的 24/7 已暂停，直到你再次使用 /play 或重新开启它。"
 
-#: cogs/music/music.py:5472
+#: cogs/music/music.py:5502
 msgid "Disconnected from the voice channel."
 msgstr "已断开与语音频道的连接。"
 
-#: cogs/music/music.py:5499
+#: cogs/music/music.py:5529
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "24/7 音乐是 Yasuho+ 的功能。可用方案请见 /premium。"
 
-#: cogs/music/music.py:5539 cogs/music/music.py:5590
+#: cogs/music/music.py:5569 cogs/music/music.py:5620
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "我没有加入 {channel} 的权限（我在那里需要「连接」和「讲话」权限）。24/7 未开启。"
 
-#: cogs/music/music.py:5558
+#: cogs/music/music.py:5588
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Yasuho+ 的 24/7 名额目前已满（{max} 个服务器）。请稍后重试。"
 
-#: cogs/music/music.py:5578
+#: cogs/music/music.py:5608
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "已为 {channel} 配置 24/7，但我暂时无法加入：{reason}"
 
-#: cogs/music/music.py:5599
+#: cogs/music/music.py:5629
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "{channel} 的 24/7 已开启。我会一直留在那里。"
 
-#: cogs/music/music.py:5612
+#: cogs/music/music.py:5642
 msgid "24/7 is already off for this server."
 msgstr "这个服务器的 24/7 本来就是关闭的。"
 
-#: cogs/music/music.py:5617
+#: cogs/music/music.py:5647
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "这个服务器的 24/7 已关闭。闲置或频道没人时，我会像平常一样离开。"
 
-#: cogs/music/music.py:5678
+#: cogs/music/music.py:5708
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "24/7 还没有开启。请先使用 /music alwayson enable。"
 
-#: cogs/music/music.py:5683 cogs/music/playlists_shared.py:1114
-#: cogs/music/playlists_shared.py:1311 cogs/music/playlists_shared.py:1352
-#: cogs/music/playlists_shared.py:1740
+#: cogs/music/music.py:5713 cogs/music/playlists_shared.py:1116
+#: cogs/music/playlists_shared.py:1313 cogs/music/playlists_shared.py:1354
+#: cogs/music/playlists_shared.py:1742
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "没有名为 **{name}** 的服务器歌单。"
 
-#: cogs/music/music.py:5690
+#: cogs/music/music.py:5720
 msgid "The 24/7 playlist is off."
 msgstr "24/7 歌单已关闭。"
 
-#: cogs/music/music.py:5693
+#: cogs/music/music.py:5723
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "24/7 歌单现在是 **{name}**（{order}）。"
 
-#: cogs/music/music.py:5710
+#: cogs/music/music.py:5740
 msgid "24/7 playlist: off"
 msgstr "24/7 歌单：关闭"
 
-#: cogs/music/music.py:5715
+#: cogs/music/music.py:5745
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "24/7 歌单：**{name}**（{order}）"
 
-#: cogs/music/music.py:5733
+#: cogs/music/music.py:5763
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "这个服务器的 24/7 已关闭。使用 /premium 了解如何开启。"
 
-#: cogs/music/music.py:5738
+#: cogs/music/music.py:5768
 msgid "an unknown channel"
 msgstr "未知频道"
 
-#: cogs/music/music.py:5745
+#: cogs/music/music.py:5775
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "已为 {channel} 配置 24/7（未生效 - 需要 Yasuho+）。"
 
-#: cogs/music/music.py:5755
+#: cogs/music/music.py:5785
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "已为 {channel} 配置 24/7，但目前暂停，直到下次使用 /play 或我重启（有人断开了我的连接）。"
 
-#: cogs/music/music.py:5763
+#: cogs/music/music.py:5793
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "{channel} 的 24/7 已开启。"
 
-#: cogs/music/music.py:5785 tools/time.py:559
+#: cogs/music/music.py:5815 tools/time.py:559
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} 秒"
 
-#: cogs/music/music.py:5789 tools/duration_choices.py:32 tools/time.py:558
+#: cogs/music/music.py:5819 tools/duration_choices.py:32 tools/time.py:558
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} 分钟"
 
-#: cogs/music/music.py:5813 cogs/music/music.py:5931
+#: cogs/music/music.py:5843 cogs/music/music.py:5961
 msgid "That effect isn't available."
 msgstr "这个音效不可用。"
 
-#: cogs/music/music.py:5822
+#: cogs/music/music.py:5852
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "你切换音效太快了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:5827
+#: cogs/music/music.py:5857
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "现在有很多服务器在使用音效 - 请稍后重试。"
 
-#: cogs/music/music.py:5830
+#: cogs/music/music.py:5860
 msgid "Something went wrong applying that effect."
 msgstr "应用这个音效时出错了。"
 
-#: cogs/music/music.py:5841
+#: cogs/music/music.py:5871
 msgid "Effects cleared."
 msgstr "已清除音效。"
 
-#: cogs/music/music.py:5842
+#: cogs/music/music.py:5872
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "音效已设为 {emoji} {label}。"
 
-#: cogs/music/music.py:5905
+#: cogs/music/music.py:5935
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "只有拥有「管理服务器」权限或 DJ 身份组的成员可以保存服务器的默认音效。"
 
-#: cogs/music/music.py:5912
+#: cogs/music/music.py:5942
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "保存默认音效是 Yasuho+ 的专属功能。"
 
-#: cogs/music/music.py:5928
+#: cogs/music/music.py:5958
 msgid "Saved as this server's default effect."
 msgstr "已保存为这个服务器的默认音效。"
 
-#: cogs/music/music.py:5930
+#: cogs/music/music.py:5960
 msgid "The server's default effect was cleared."
 msgstr "已清除服务器的默认音效。"
 
-#: cogs/music/music.py:6017
+#: cogs/music/music.py:6047
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "你查询歌词的次数太多了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:6028
+#: cogs/music/music.py:6058
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "这个服务器查询歌词的次数太多了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:6043
+#: cogs/music/music.py:6073
 msgid "I couldn't find any lyrics for this track."
 msgstr "我找不到这首歌曲的歌词。"
 
-#: cogs/music/music.py:6151 cogs/music/views.py:2548
+#: cogs/music/music.py:6181 cogs/music/views.py:2555
 msgid "You have no saved favourites yet."
 msgstr "你还没有收藏任何歌曲。"
 
-#: cogs/music/music.py:6154
+#: cogs/music/music.py:6184
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} 还没有收藏任何歌曲。"
 
-#: cogs/music/music.py:6209
+#: cogs/music/music.py:6241
 msgid "You have no saved favourites to play."
 msgstr "你没有可以播放的收藏歌曲。"
 
-#: cogs/music/music.py:6242
+#: cogs/music/music.py:6274
 msgid "None of your favourites could be loaded right now."
 msgstr "你收藏的歌曲目前都无法加载。"
 
-#: cogs/music/music.py:6248 cogs/music/music.py:6307
+#: cogs/music/music.py:6280 cogs/music/music.py:6339
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " 还有 {deferred} 首较早的收藏在等待 - 再次使用此命令即可添加。"
 
-#: cogs/music/music.py:6290
+#: cogs/music/music.py:6322
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "已将你收藏的 {count} 首歌曲加入播放队列。"
 
-#: cogs/music/music.py:6298 cogs/music/playlists_shared.py:1230
+#: cogs/music/music.py:6330 cogs/music/playlists_shared.py:1232
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " 有 {skipped} 首歌曲无法加载，已跳过。"
 
-#: cogs/music/music.py:6329
+#: cogs/music/music.py:6361
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "当前没有正在播放的歌曲 - 请给我要收藏的歌名或链接。"
 
-#: cogs/music/music.py:6348
+#: cogs/music/music.py:6380
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "已将 `{author}` 的 **{title}** 添加到你的收藏。"
 
-#: cogs/music/music.py:6358 cogs/music/views.py:1244
+#: cogs/music/music.py:6390 cogs/music/views.py:1251
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "你的收藏已满（最多 {max} 首），请先移除几首。"
 
-#: cogs/music/music.py:6390 cogs/music/views.py:1264
+#: cogs/music/music.py:6422 cogs/music/views.py:1271
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** 已经在你的收藏里了。"
 
-#: cogs/music/music.py:6408
+#: cogs/music/music.py:6440
 msgid "You have no saved favourites to remove."
 msgstr "你还没有收藏任何歌曲，没有可移除的内容。"
 
-#: cogs/music/music.py:6412
+#: cogs/music/music.py:6444
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "请选择 1 到 {max} 之间的数字。"
 
-#: cogs/music/music.py:6419 cogs/music/views.py:2832
+#: cogs/music/music.py:6451 cogs/music/views.py:2839
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "已将 **{title}** 从你的收藏中移除。"
 
-#: cogs/music/player.py:296
+#: cogs/music/player.py:313
 #, python-brace-format
 msgid "I can't join {channel}: I need the View Channel and Connect permissions there."
 msgstr "我无法加入 {channel}：我在那里需要「查看频道」和「连接」权限。"
 
-#: cogs/music/player.py:300
+#: cogs/music/player.py:317
 #, python-brace-format
 msgid "I can't join {channel}: it is full. Make room for me, or give me the Move Members permission there."
 msgstr "我无法加入 {channel}：频道已满。请给我腾个位置，或在那里授予我「移动成员」权限。"
 
-#: cogs/music/player.py:303
+#: cogs/music/player.py:320
 #, python-brace-format
 msgid "I can't play in {channel}: I need the Speak permission there."
 msgstr "我无法在 {channel} 播放：我在那里需要「讲话」权限。"
 
-#: cogs/music/player.py:389
+#: cogs/music/player.py:406
 msgid "I was unable to join your voice channel. Please try again."
 msgstr "我没能加入你的语音频道，请重试。"
 
-#: cogs/music/player.py:399
+#: cogs/music/player.py:416
 msgid "I am still starting up - try again in a moment."
 msgstr "我还在启动中 - 请稍后重试。"
 
-#: cogs/music/player.py:418
+#: cogs/music/player.py:435
 msgid "I could not connect to the voice channel. The problem is on my side - please try again in a few minutes."
 msgstr "我没能连接到语音频道。问题出在我这边 - 请过几分钟再试。"
 
@@ -10767,9 +10766,9 @@ msgstr "该歌单已不存在。"
 msgid "That playlist changed, nothing was replaced."
 msgstr "该歌单有变动，没有替换任何内容。"
 
-#: cogs/music/playlists_shared.py:477 cogs/music/playlists_shared.py:1321
-#: cogs/music/playlists_shared.py:1362 cogs/music/playlists_shared.py:1573
-#: cogs/music/playlists_shared.py:1750
+#: cogs/music/playlists_shared.py:477 cogs/music/playlists_shared.py:1323
+#: cogs/music/playlists_shared.py:1364 cogs/music/playlists_shared.py:1575
+#: cogs/music/playlists_shared.py:1752
 msgid "Only the playlist's creator or a moderator can do that."
 msgstr "只有歌单的创建者或版主可以这样做。"
 
@@ -10785,13 +10784,13 @@ msgstr "此服务器的关联歌单数量已达上限。"
 msgid "Cancelled - the playlist was not changed."
 msgstr "已取消 - 歌单没有改动。"
 
-#: cogs/music/playlists_shared.py:989 cogs/music/playlists_shared.py:1414
-#: cogs/music/playlists_shared.py:1530
+#: cogs/music/playlists_shared.py:989 cogs/music/playlists_shared.py:1416
+#: cogs/music/playlists_shared.py:1532
 msgid "Give the playlist a name."
 msgstr "请给歌单起个名字。"
 
-#: cogs/music/playlists_shared.py:993 cogs/music/playlists_shared.py:1418
-#: cogs/music/playlists_shared.py:1534
+#: cogs/music/playlists_shared.py:993 cogs/music/playlists_shared.py:1420
+#: cogs/music/playlists_shared.py:1536
 #, python-brace-format
 msgid "Keep the playlist name under {max} characters."
 msgstr "歌单名称请控制在 {max} 个字符以内。"
@@ -10806,13 +10805,13 @@ msgid "The queue is too long to save - a server playlist holds up to {max} track
 msgstr "播放队列太长，无法保存 - 一个服务器歌单最多容纳 {max} 首歌曲。请删减一些后重试。"
 
 #: cogs/music/playlists_shared.py:1039 cogs/music/playlists_shared.py:1069
-#: cogs/music/playlists_shared.py:1600 cogs/music/playlists_shared.py:1696
+#: cogs/music/playlists_shared.py:1602 cogs/music/playlists_shared.py:1698
 #, python-brace-format
 msgid "This server already has the maximum of {max} playlists. Delete one first."
 msgstr "此服务器的歌单已达上限（{max} 个），请先删除一个。"
 
-#: cogs/music/playlists_shared.py:1059 cogs/music/playlists_shared.py:1432
-#: cogs/music/playlists_shared.py:1677
+#: cogs/music/playlists_shared.py:1059 cogs/music/playlists_shared.py:1434
+#: cogs/music/playlists_shared.py:1679
 #, python-brace-format
 msgid "A playlist called **{name}** already exists here. Pick another name or delete it first."
 msgstr "这里已经有名为 **{name}** 的歌单了。请换个名称，或先删除原有歌单。"
@@ -10823,110 +10822,110 @@ msgid "Saved **{name}** with {count} track ({duration})."
 msgid_plural "Saved **{name}** with {count} tracks ({duration})."
 msgstr[0] "已保存 **{name}**，共 {count} 首歌曲（{duration}）。"
 
-#: cogs/music/playlists_shared.py:1143
+#: cogs/music/playlists_shared.py:1145
 #, python-brace-format
 msgid "**{name}** is archived - this server is over its current playlist limit. It can be deleted, but not loaded. See /premium for options."
 msgstr "**{name}** 已归档 - 此服务器超出了目前的歌单上限。你可以删除它，但无法加载。可用方案请见 /premium。"
 
-#: cogs/music/playlists_shared.py:1170
+#: cogs/music/playlists_shared.py:1172
 #, python-brace-format
 msgid "None of **{name}**'s tracks could be loaded right now."
 msgstr "**{name}** 中的歌曲目前都无法加载。"
 
-#: cogs/music/playlists_shared.py:1224
+#: cogs/music/playlists_shared.py:1226
 #, python-brace-format
 msgid "Queued {count} track from **{name}**."
 msgid_plural "Queued {count} tracks from **{name}**."
 msgstr[0] "已将 **{name}** 中的 {count} 首歌曲加入播放队列。"
 
-#: cogs/music/playlists_shared.py:1264
+#: cogs/music/playlists_shared.py:1266
 msgid "This server has no saved playlists yet. Use `/serverplaylist save` to create one."
 msgstr "此服务器还没有保存歌单。使用 `/serverplaylist save` 创建一个吧。"
 
-#: cogs/music/playlists_shared.py:1326
+#: cogs/music/playlists_shared.py:1328
 #, python-brace-format
 msgid "Deleted the server playlist **{name}**."
 msgstr "已删除服务器歌单 **{name}**。"
 
-#: cogs/music/playlists_shared.py:1377
+#: cogs/music/playlists_shared.py:1379
 #, python-brace-format
 msgid "**{name}** is archived - this server is over its current playlist limit. It can be deleted, but not renamed. See /premium for options."
 msgstr "**{name}** 已归档 - 此服务器超出了目前的歌单上限。你可以删除它，但无法重命名。可用方案请见 /premium。"
 
-#: cogs/music/playlists_shared.py:1443
+#: cogs/music/playlists_shared.py:1445
 #, python-brace-format
 msgid "Renamed **{old}** to **{new}**."
 msgstr "已将 **{old}** 重命名为 **{new}**。"
 
-#: cogs/music/playlists_shared.py:1465
+#: cogs/music/playlists_shared.py:1467
 #, python-brace-format
 msgid "Imported **{name}** with {count} track ({duration})."
 msgid_plural "Imported **{name}** with {count} tracks ({duration})."
 msgstr[0] "已导入 **{name}**，共 {count} 首歌曲（{duration}）。"
 
-#: cogs/music/playlists_shared.py:1473
+#: cogs/music/playlists_shared.py:1475
 #, python-brace-format
 msgid " {over} track was over the playlist limit and left out."
 msgid_plural " {over} tracks were over the playlist limit and left out."
 msgstr[0] " 有 {over} 首歌曲超出歌单上限，未被收录。"
 
-#: cogs/music/playlists_shared.py:1479
+#: cogs/music/playlists_shared.py:1481
 #, python-brace-format
 msgid "It is linked to {domain} and refreshes every week."
 msgstr "它已关联 {domain}，每周都会更新。"
 
-#: cogs/music/playlists_shared.py:1510
+#: cogs/music/playlists_shared.py:1512
 #, python-brace-format
 msgid "You're importing too fast. Try again in {delay}."
 msgstr "你导入得太快了，请在 {delay} 后重试。"
 
-#: cogs/music/playlists_shared.py:1517
+#: cogs/music/playlists_shared.py:1519
 #, python-brace-format
 msgid "This server has imported too many playlists lately. Try again in {delay}."
 msgstr "此服务器最近导入的歌单太多了，请在 {delay} 后重试。"
 
-#: cogs/music/playlists_shared.py:1545
+#: cogs/music/playlists_shared.py:1547
 msgid "Only moderators can keep a playlist synced with a link."
 msgstr "只有版主可以让歌单与链接保持同步。"
 
-#: cogs/music/playlists_shared.py:1552
+#: cogs/music/playlists_shared.py:1554
 msgid "Keeping a playlist synced with its link is a Yasuho+ feature. You can still import it without `keep_synced`."
 msgstr "让歌单与链接保持同步是 Yasuho+ 的功能。不使用 `keep_synced` 仍然可以导入。"
 
-#: cogs/music/playlists_shared.py:1585
+#: cogs/music/playlists_shared.py:1587
 #, python-brace-format
 msgid "**{name}** is archived - this server is over its current playlist limit. It can be deleted, but not replaced. See /premium for options."
 msgstr "**{name}** 已归档 - 此服务器超出了目前的歌单上限。你可以删除它，但无法替换。可用方案请见 /premium。"
 
-#: cogs/music/playlists_shared.py:1616 cogs/music/playlists_shared.py:1686
+#: cogs/music/playlists_shared.py:1618 cogs/music/playlists_shared.py:1688
 #, python-brace-format
 msgid "This server already has the maximum of {max} linked playlists. Unlink one first."
 msgstr "此服务器的关联歌单已达上限（{max} 个），请先取消关联一个。"
 
-#: cogs/music/playlists_shared.py:1633 cogs/music/playlists_shared.py:1634
+#: cogs/music/playlists_shared.py:1635 cogs/music/playlists_shared.py:1636
 msgid "That link isn't a playlist I can import."
 msgstr "这个链接不是我能导入的歌单。"
 
-#: cogs/music/playlists_shared.py:1638
+#: cogs/music/playlists_shared.py:1640
 msgid "That playlist has no tracks I can import."
 msgstr "这个歌单里没有我能导入的歌曲。"
 
-#: cogs/music/playlists_shared.py:1640 cogs/music/playlists_shared.py:1643
+#: cogs/music/playlists_shared.py:1642 cogs/music/playlists_shared.py:1645
 msgid "I couldn't load that link - it may be private or unavailable."
 msgstr "我无法加载这个链接 - 它可能是私密的，或已不可用。"
 
-#: cogs/music/playlists_shared.py:1719
+#: cogs/music/playlists_shared.py:1721
 #, python-brace-format
 msgid "**{name}** already exists. Replace it with the {count} track from this link?"
 msgid_plural "**{name}** already exists. Replace it with the {count} tracks from this link?"
 msgstr[0] "**{name}** 已存在。要用这个链接中的 {count} 首歌曲替换它吗？"
 
-#: cogs/music/playlists_shared.py:1755
+#: cogs/music/playlists_shared.py:1757
 #, python-brace-format
 msgid "**{name}** isn't linked to a source."
 msgstr "**{name}** 没有关联任何来源。"
 
-#: cogs/music/playlists_shared.py:1762
+#: cogs/music/playlists_shared.py:1764
 #, python-brace-format
 msgid "**{name}** is no longer linked; it keeps its current tracks."
 msgstr "**{name}** 已取消关联，现有歌曲会保留。"
@@ -10947,11 +10946,11 @@ msgstr "点一首歌"
 msgid "Music is unavailable right now."
 msgstr "音乐功能目前不可用。"
 
-#: cogs/music/requests.py:129 cogs/music/views.py:261 cogs/music/views.py:2880
+#: cogs/music/requests.py:129 cogs/music/views.py:256 cogs/music/views.py:2887
 msgid "Song or URL"
 msgstr "歌名或链接"
 
-#: cogs/music/requests.py:130 cogs/music/views.py:262 cogs/music/views.py:2881
+#: cogs/music/requests.py:130 cogs/music/views.py:257 cogs/music/views.py:2888
 msgid "A song name to search, or a full URL"
 msgstr "要搜索的歌名，或完整的链接"
 
@@ -11001,7 +11000,7 @@ msgstr "此点歌面板已暂停：它超出了此服务器方案包含的数量
 msgid "You are requesting too fast - give it a moment."
 msgstr "你点歌太快了 - 请稍等一下。"
 
-#: cogs/music/requests.py:378 cogs/music/views.py:284 cogs/music/views.py:2893
+#: cogs/music/requests.py:378 cogs/music/views.py:279 cogs/music/views.py:2900
 msgid "Give me a song name or URL to add."
 msgstr "请给我要添加的歌名或链接。"
 
@@ -11104,74 +11103,74 @@ msgstr "柔和慵懒的爵士乐"
 msgid "Anime openings and J-pop"
 msgstr "动画片头曲与 J-pop"
 
-#: cogs/music/views.py:158
+#: cogs/music/views.py:153
 msgid "**LIVE**"
 msgstr "**直播**"
 
-#: cogs/music/views.py:197 cogs/music/views.py:1409
+#: cogs/music/views.py:192 cogs/music/views.py:1416
 msgid "The player is no longer active."
 msgstr "此播放器已失效。"
 
-#: cogs/music/views.py:225
+#: cogs/music/views.py:220
 msgid "Only a DJ or a moderator can control playback."
 msgstr "只有 DJ 或版主可以控制播放。"
 
-#: cogs/music/views.py:226
+#: cogs/music/views.py:221
 #, python-brace-format
 msgid "Only the DJ ({dj}) or a moderator can control playback."
 msgstr "只有 DJ（{dj}）或版主可以控制播放。"
 
-#: cogs/music/views.py:259
+#: cogs/music/views.py:254
 msgid "Add a song"
 msgstr "添加歌曲"
 
-#: cogs/music/views.py:302
+#: cogs/music/views.py:297
 #, python-brace-format
 msgid "Could not find anything for `{query}`."
 msgstr "没有找到与 `{query}` 相关的内容。"
 
-#: cogs/music/views.py:329 cogs/music/views.py:2358 cogs/music/views.py:2804
+#: cogs/music/views.py:324 cogs/music/views.py:2365 cogs/music/views.py:2811
 #, python-brace-format
 msgid "Queued **{title}**."
 msgstr "已将 **{title}** 加入播放队列。"
 
-#: cogs/music/views.py:337
+#: cogs/music/views.py:332
 msgid "Something went wrong adding that song."
 msgstr "添加这首歌曲时出错了。"
 
-#: cogs/music/views.py:478
+#: cogs/music/views.py:473
 msgid "Add"
 msgstr "添加"
 
-#: cogs/music/views.py:528
+#: cogs/music/views.py:525 cogs/system/activity.py:111
 msgid "Nothing is playing right now."
 msgstr "当前没有正在播放的歌曲。"
 
-#: cogs/music/views.py:556 tests/test_view_locale_behaviour.py:1362
+#: cogs/music/views.py:553 tests/test_view_locale_behaviour.py:1362
 msgid "### 🎵 Now Playing"
 msgstr "### 🎵 正在播放"
 
-#: cogs/music/views.py:578
+#: cogs/music/views.py:575
 msgid "✨ I'm keeping the music going with recommendations based on this session's listening. Tap Autoplay below to turn it off."
 msgstr "✨ 我正在根据这次听过的歌曲继续播放推荐内容。点击下方的「自动播放」即可关闭。"
 
-#: cogs/music/views.py:595
+#: cogs/music/views.py:592 cogs/system/activity.py:119
 msgid "⏸ Paused"
 msgstr "⏸ 已暂停"
 
-#: cogs/music/views.py:595
+#: cogs/music/views.py:592
 msgid "▶ Playing"
 msgstr "▶ 播放中"
 
-#: cogs/music/views.py:598
+#: cogs/music/views.py:595
 msgid "On (queue)"
 msgstr "开启（播放队列）"
 
-#: cogs/music/views.py:600
+#: cogs/music/views.py:597
 msgid "On (track)"
 msgstr "开启（单曲）"
 
-#: cogs/music/views.py:609
+#: cogs/music/views.py:606
 #, python-brace-format
 msgid ""
 "**Status:** {status}\n"
@@ -11182,32 +11181,32 @@ msgstr ""
 "**音量：**`{volume}%`\n"
 "**循环：**{loop}"
 
-#: cogs/music/views.py:622
+#: cogs/music/views.py:619
 #, python-brace-format
 msgid "**Channel:** {emoji} {channel}"
 msgstr "**频道：**{emoji} {channel}"
 
-#: cogs/music/views.py:628
+#: cogs/music/views.py:625
 #, python-brace-format
 msgid "**DJ:** {dj}"
 msgstr "**DJ：**{dj}"
 
-#: cogs/music/views.py:633
+#: cogs/music/views.py:630
 #, python-brace-format
 msgid "**Station:** {emoji} {label}"
 msgstr "**电台：**{emoji} {label}"
 
-#: cogs/music/views.py:640
+#: cogs/music/views.py:637
 #, python-brace-format
 msgid "**Effect:** {emoji} {label}"
 msgstr "**音效：**{emoji} {label}"
 
-#: cogs/music/views.py:647
+#: cogs/music/views.py:644
 #, python-brace-format
 msgid "**Requested by:** <@{requester_id}>"
 msgstr "**点歌人：**<@{requester_id}>"
 
-#: cogs/music/views.py:666
+#: cogs/music/views.py:663
 #, python-brace-format
 msgid ""
 "\n"
@@ -11216,7 +11215,7 @@ msgstr ""
 "\n"
 "播放队列中还有 `+{count}` 首"
 
-#: cogs/music/views.py:669
+#: cogs/music/views.py:666
 #, python-brace-format
 msgid ""
 "**Up Next ({count})**\n"
@@ -11225,7 +11224,7 @@ msgstr ""
 "**接下来播放（{count}）**\n"
 "{lines}"
 
-#: cogs/music/views.py:674
+#: cogs/music/views.py:671
 msgid ""
 "**Up Next**\n"
 "Nothing queued. Add a song to keep the music going!"
@@ -11233,158 +11232,158 @@ msgstr ""
 "**接下来播放**\n"
 "播放队列是空的。添加一首歌，让音乐继续吧！"
 
-#: cogs/music/views.py:686
+#: cogs/music/views.py:683
 msgid "-15 s"
 msgstr "-15 秒"
 
-#: cogs/music/views.py:690
+#: cogs/music/views.py:687
 msgid "+15 s"
 msgstr "+15 秒"
 
-#: cogs/music/views.py:691
+#: cogs/music/views.py:688
 msgid "Skip"
 msgstr "跳过"
 
-#: cogs/music/views.py:698
+#: cogs/music/views.py:695
 msgid "Vol -"
 msgstr "音量 -"
 
-#: cogs/music/views.py:699
+#: cogs/music/views.py:696
 msgid "Vol +"
 msgstr "音量 +"
 
-#: cogs/music/views.py:702
+#: cogs/music/views.py:699
 msgid "Loop"
 msgstr "循环"
 
-#: cogs/music/views.py:706 cogs/music/views.py:1824
+#: cogs/music/views.py:703 cogs/music/views.py:1831
 #: locales/command_strings.py:361
 msgid "Shuffle"
 msgstr "随机播放"
 
-#: cogs/music/views.py:709
+#: cogs/music/views.py:706
 msgid "Autoplay"
 msgstr "自动播放"
 
-#: cogs/music/views.py:719
+#: cogs/music/views.py:716
 msgid "Queue"
 msgstr "播放队列"
 
-#: cogs/music/views.py:725
+#: cogs/music/views.py:722
 msgid "Favorite"
 msgstr "收藏"
 
-#: cogs/music/views.py:728
+#: cogs/music/views.py:725
 msgid "Effects"
 msgstr "音效"
 
-#: cogs/music/views.py:732
+#: cogs/music/views.py:729
 msgid "Disconnect"
 msgstr "断开连接"
 
-#: cogs/music/views.py:746
+#: cogs/music/views.py:743
 msgid "Play a song from the queue..."
 msgstr "播放队列中的歌曲..."
 
-#: cogs/music/views.py:872 cogs/music/views.py:1880 cogs/music/views.py:2256
-#: cogs/music/views.py:2626
+#: cogs/music/views.py:880 cogs/music/views.py:1887 cogs/music/views.py:2263
+#: cogs/music/views.py:2633
 msgid "Something went wrong handling that action."
 msgstr "处理这个操作时出错了。"
 
-#: cogs/music/views.py:1049
+#: cogs/music/views.py:1057
 msgid "There is nothing left to skip to."
 msgstr "后面没有可以跳到的歌曲了。"
 
-#: cogs/music/views.py:1125 cogs/music/views.py:1934
+#: cogs/music/views.py:1132 cogs/music/views.py:1941
 msgid "That track is no longer in the queue."
 msgstr "这首歌曲已不在播放队列中。"
 
-#: cogs/music/views.py:1195 cogs/music/views.py:2042
+#: cogs/music/views.py:1202 cogs/music/views.py:2049
 msgid "Add a few more tracks before shuffling."
 msgstr "请先多添加几首歌曲，再随机播放。"
 
-#: cogs/music/views.py:1231
+#: cogs/music/views.py:1238
 msgid "Nothing is playing to favourite right now."
 msgstr "当前没有正在播放的歌曲可以收藏。"
 
-#: cogs/music/views.py:1236
+#: cogs/music/views.py:1243
 #, python-brace-format
 msgid "Added **{title}** to your favourites."
 msgstr "已将 **{title}** 添加到你的收藏。"
 
-#: cogs/music/views.py:1347 cogs/music/views.py:2964
+#: cogs/music/views.py:1354 cogs/music/views.py:2971
 msgid "That vibe isn't available right now."
 msgstr "这个氛围目前不可用。"
 
-#: cogs/music/views.py:1389
+#: cogs/music/views.py:1396
 msgid "Pick an effect..."
 msgstr "选择音效..."
 
-#: cogs/music/views.py:1442
+#: cogs/music/views.py:1449
 msgid "Save as server default"
 msgstr "保存为服务器默认音效"
 
-#: cogs/music/views.py:1531
+#: cogs/music/views.py:1538
 msgid "Pick a vibe..."
 msgstr "选择氛围..."
 
-#: cogs/music/views.py:1555
+#: cogs/music/views.py:1562
 msgid "You are changing the station too fast - give it a moment."
 msgstr "你切换电台太快了 - 请稍等一下。"
 
-#: cogs/music/views.py:1602 cogs/music/views.py:2112
+#: cogs/music/views.py:1609 cogs/music/views.py:2119
 #, python-brace-format
 msgid "by {author} - {duration}"
 msgstr "{author} - {duration}"
 
-#: cogs/music/views.py:1654
+#: cogs/music/views.py:1661
 msgid "Play now"
 msgstr "立即播放"
 
-#: cogs/music/views.py:1662 cogs/music/views.py:2448
+#: cogs/music/views.py:1669 cogs/music/views.py:2455
 msgid "Remove"
 msgstr "移除"
 
-#: cogs/music/views.py:1741
+#: cogs/music/views.py:1748
 msgid "### 🎶 Queue"
 msgstr "### 🎶 播放队列"
 
-#: cogs/music/views.py:1747
+#: cogs/music/views.py:1754
 #, python-brace-format
 msgid "**Now Playing:** {title} by `{author}` `{duration}`"
 msgstr "**正在播放：**{title} - `{author}` `{duration}`"
 
-#: cogs/music/views.py:1756
+#: cogs/music/views.py:1763
 msgid "**Now Playing:** Nothing right now."
 msgstr "**正在播放：**当前没有歌曲。"
 
-#: cogs/music/views.py:1767
+#: cogs/music/views.py:1774
 msgid "The queue is empty. Add a track to keep the music going!"
 msgstr "播放队列是空的。添加一首歌曲，让音乐继续吧！"
 
-#: cogs/music/views.py:1772 cogs/music/views.py:2185
+#: cogs/music/views.py:1779 cogs/music/views.py:2192
 #, python-brace-format
 msgid "{index}. {title} by {author} ({duration})"
 msgstr "{index}. {title} - {author}（{duration}）"
 
-#: cogs/music/views.py:1783 cogs/music/views.py:2196 cogs/music/views.py:2588
+#: cogs/music/views.py:1790 cogs/music/views.py:2203 cogs/music/views.py:2595
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {count} track(s)"
 msgstr "-# 第 {page}/{pages} 页 - {count} 首歌曲"
 
-#: cogs/music/views.py:1799
+#: cogs/music/views.py:1806
 msgid "Manage a track..."
 msgstr "管理歌曲..."
 
-#: cogs/music/views.py:1831
+#: cogs/music/views.py:1838
 msgid "Add track"
 msgstr "添加歌曲"
 
-#: cogs/music/views.py:1837
+#: cogs/music/views.py:1844
 msgid "Clear queue"
 msgstr "清空播放队列"
 
-#: cogs/music/views.py:1960
+#: cogs/music/views.py:1967
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11393,64 +11392,64 @@ msgstr ""
 "**{title}**\n"
 "可以直接跳到这首歌曲，或将它从播放队列中移除。"
 
-#: cogs/music/views.py:1989
+#: cogs/music/views.py:1996
 #, python-brace-format
 msgid "Jumped to **{title}**."
 msgstr "已跳到 **{title}**。"
 
-#: cogs/music/views.py:2018
+#: cogs/music/views.py:2025
 #, python-brace-format
 msgid "Removed **{title}** from the queue."
 msgstr "已将 **{title}** 从播放队列中移除。"
 
-#: cogs/music/views.py:2120
+#: cogs/music/views.py:2127
 msgid "Play it again..."
 msgstr "再播放一次..."
 
-#: cogs/music/views.py:2170
+#: cogs/music/views.py:2177
 msgid "### 🕘 Recently played"
 msgstr "### 🕘 最近播放"
 
-#: cogs/music/views.py:2317
+#: cogs/music/views.py:2324
 msgid "That track is no longer in the history."
 msgstr "这首歌曲已不在播放记录中。"
 
-#: cogs/music/views.py:2388 cogs/music/views.py:2559
+#: cogs/music/views.py:2395 cogs/music/views.py:2566
 msgid "Unknown artist"
 msgstr "未知艺人"
 
-#: cogs/music/views.py:2397
+#: cogs/music/views.py:2404
 #, python-brace-format
 msgid "by {author}"
 msgstr "{author}"
 
-#: cogs/music/views.py:2402
+#: cogs/music/views.py:2409
 msgid "Manage a favourite..."
 msgstr "管理收藏..."
 
-#: cogs/music/views.py:2440
+#: cogs/music/views.py:2447
 msgid "Play"
 msgstr "播放"
 
-#: cogs/music/views.py:2530
+#: cogs/music/views.py:2537
 msgid "### ⭐ Your favourites"
 msgstr "### ⭐ 你的收藏"
 
-#: cogs/music/views.py:2534
+#: cogs/music/views.py:2541
 #, python-brace-format
 msgid "### ⭐ {name}'s favourites"
 msgstr "### ⭐ {name} 的收藏"
 
-#: cogs/music/views.py:2573
+#: cogs/music/views.py:2580
 #, python-brace-format
 msgid "`{index}.` {label} by `{author}`"
 msgstr "`{index}.` {label} - `{author}`"
 
-#: cogs/music/views.py:2655 cogs/music/views.py:2834
+#: cogs/music/views.py:2662 cogs/music/views.py:2841
 msgid "That favourite is no longer in your list."
 msgstr "这首歌曲已不在你的收藏中。"
 
-#: cogs/music/views.py:2691
+#: cogs/music/views.py:2698
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11459,64 +11458,64 @@ msgstr ""
 "**{title}**\n"
 "可以将这首歌曲加入播放队列，或从你的收藏中移除。"
 
-#: cogs/music/views.py:2720
+#: cogs/music/views.py:2727
 msgid "That favourite is archived - you are over your current favourites limit. It can be removed, but not played. See /premium for options."
 msgstr "这首收藏已归档 - 你超出了目前的收藏上限。你可以移除它，但无法播放。可用方案请见 /premium。"
 
-#: cogs/music/views.py:2770
+#: cogs/music/views.py:2777
 msgid "That favourite could not be loaded right now."
 msgstr "这首收藏目前无法加载。"
 
-#: cogs/music/views.py:2858
+#: cogs/music/views.py:2865
 msgid "Change station..."
 msgstr "切换电台..."
 
-#: cogs/music/views.py:2876
+#: cogs/music/views.py:2883
 msgid "Search for music"
 msgstr "搜索音乐"
 
-#: cogs/music/views.py:2902
+#: cogs/music/views.py:2909
 msgid "Something went wrong searching for that."
 msgstr "搜索时出错了。"
 
-#: cogs/music/views.py:2912
+#: cogs/music/views.py:2919
 msgid "Search for music instead"
 msgstr "改为搜索音乐"
 
-#: cogs/music/views.py:2945 tests/cogs/test_onboarding.py:944
+#: cogs/music/views.py:2952 tests/cogs/test_onboarding.py:944
 msgid "## 🎧 Choose your vibe"
 msgstr "## 🎧 选择你的氛围"
 
-#: cogs/music/views.py:2948
+#: cogs/music/views.py:2955
 msgid "Pick a genre and I'll spin up a mix, or search for a track."
 msgstr "选个曲风，我来为你准备一份精选歌单，也可以直接搜索歌曲。"
 
-#: cogs/music/views.py:2956
+#: cogs/music/views.py:2963
 msgid "-# Only you can use this menu."
 msgstr "-# 只有你能使用此菜单。"
 
-#: cogs/music/views.py:3031
+#: cogs/music/views.py:3038
 msgid "## 👋 Welcome"
 msgstr "## 👋 欢迎"
 
-#: cogs/music/views.py:3036
+#: cogs/music/views.py:3043
 msgid "I'm all set to bring the music - let's get you into a room first."
 msgstr "音乐我都准备好了 - 先进个语音频道吧。"
 
-#: cogs/music/views.py:3039
+#: cogs/music/views.py:3046
 #, python-brace-format
 msgid "**{song}** will start when you join a voice channel. I will wait until {time}."
 msgstr "你加入语音频道后，**{song}** 就会开始播放。我会等到 {time}。"
 
-#: cogs/music/views.py:3045
+#: cogs/music/views.py:3052
 msgid "To get started, join a voice channel:"
 msgstr "首先，请加入一个语音频道："
 
-#: cogs/music/views.py:3051
+#: cogs/music/views.py:3058
 msgid "I couldn't find a voice channel here that we can both join."
 msgstr "我在这里找不到我们都能加入的语音频道。"
 
-#: cogs/music/views.py:3059
+#: cogs/music/views.py:3066
 #, python-brace-format
 msgid "-# Join before {time} and this message will update by itself. Later than that, use `/play` again."
 msgstr "-# 在 {time} 之前加入，这条消息会自动更新。过了时间，请再次使用 `/play`。"
@@ -11550,10 +11549,88 @@ msgstr "投票已过期。"
 msgid "Vote skip ({count}/{needed})"
 msgstr "投票跳过（{count}/{needed}）"
 
-#: cogs/music/voteskip.py:398
+#: cogs/music/voteskip.py:397
 #, python-brace-format
 msgid "{user} wants to skip **{title}**."
 msgstr "{user} 想跳过 **{title}**。"
+
+#: cogs/system/activity.py:100
+msgid "Connecting..."
+msgstr "正在连接..."
+
+#: cogs/system/activity.py:101
+msgid "Reconnecting..."
+msgstr "正在重新连接..."
+
+#: cogs/system/activity.py:102
+msgid "Try again"
+msgstr "重试"
+
+#: cogs/system/activity.py:103
+msgid "That didn't work"
+msgstr "出了点问题"
+
+#: cogs/system/activity.py:104
+msgid "The player can't be reached right now. Try again in a moment."
+msgstr "目前无法连接播放器，请稍后再试。"
+
+#: cogs/system/activity.py:105
+msgid "Open me in Discord"
+msgstr "请在 Discord 中打开"
+
+#: cogs/system/activity.py:106
+msgid "This page only works inside Discord."
+msgstr "此页面只能在 Discord 中使用。"
+
+#: cogs/system/activity.py:107
+msgid "Join the voice channel"
+msgstr "请加入语音频道"
+
+#: cogs/system/activity.py:109
+msgid "The player shows up here as soon as you are in a voice channel where I play."
+msgstr "当你进入我正在播放音乐的语音频道后，播放器就会显示在这里。"
+
+#: cogs/system/activity.py:112
+msgid "Use /play in the server to start the music."
+msgstr "在服务器中使用 /play 开始播放音乐。"
+
+#: cogs/system/activity.py:113
+msgid "Too many people are watching the player right now."
+msgstr "目前查看播放器的人太多了。"
+
+#: cogs/system/activity.py:114
+msgid "You opened the player somewhere else."
+msgstr "你已在别处打开播放器。"
+
+#: cogs/system/activity.py:115
+msgid "Now Playing"
+msgstr "正在播放"
+
+#: cogs/system/activity.py:116
+msgid "Up next"
+msgstr "接下来播放"
+
+#: cogs/system/activity.py:117
+msgid "The queue is empty."
+msgstr "队列是空的。"
+
+#: cogs/system/activity.py:118 tools/botstats_features.py:225
+#: tools/botstats_health.py:712 tools/botstats_premium.py:115
+#, python-brace-format
+msgid "... and {count} more"
+msgstr "... 还有 {count} 项"
+
+#: cogs/system/activity.py:120
+msgid "LIVE"
+msgstr "直播"
+
+#: cogs/system/activity.py:121
+msgid "Volume"
+msgstr "音量"
+
+#: cogs/system/activity.py:122
+msgid "Position in the song"
+msgstr "歌曲播放位置"
 
 #: cogs/system/admin.py:52
 msgid "Cogs to reload"
@@ -16027,12 +16104,6 @@ msgstr "{label} - 未知"
 #, python-brace-format
 msgid "{label} - {count} of {total} ({percent})"
 msgstr "{label} - {count} / {total}（{percent}）"
-
-#: tools/botstats_features.py:225 tools/botstats_health.py:712
-#: tools/botstats_premium.py:115
-#, python-brace-format
-msgid "... and {count} more"
-msgstr "... 还有 {count} 项"
 
 #: tools/botstats_features.py:227
 msgid "Servers using each feature"
