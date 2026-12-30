@@ -1650,19 +1650,16 @@ class Leveling(RankCardUserMixin, commands.Cog):
     ):
         """Blocking Pillow render of a member's rank card. Returns a BytesIO PNG.
 
-        ``accent`` is the (r, g, b) the ring, the LEVEL label and the progress
-        bar are drawn in - the member's colour by default, the guild's
-        configured accent when it set one (RC1). ``background`` is the guild's
-        stored background WebP, or None for the stock card. When it is None NOT
-        A SINGLE drawing call below changes, so the default card stays
-        byte-for-byte what it was before RC1 (guarded by a hash test).
+        ``accent`` is the (r, g, b) the ring and the progress bar are drawn in -
+        the member's colour by default, the guild's configured accent when it
+        set one (RC1). ``background`` is the guild's stored background WebP, or
+        None for the stock card, whose pixels are pinned by a hash test.
 
-        DECIDED: the accent does NOT recolour the display name. It is drawn on
-        the dark panel at a fixed high-contrast light tone, and a guild is free
-        to pick a near-black accent; tying the name to it would let one setting
-        make the card's most important text unreadable. Accent-coloured surfaces
-        are the ones that stay legible at any hue: the avatar ring, the LEVEL
-        label and the bar fill.
+        DECIDED: the accent recolours NO TEXT. The name and the level are drawn
+        on the dark panel at a fixed high-contrast light tone, and a guild is
+        free to pick a dark accent; tying text to it would let one setting make
+        the card unreadable (#7b3fa0 is 2.4:1 on the panel). The accent keeps
+        the shapes: the avatar ring and the bar fill.
         """
         style = theme.rank
         width, height = rank_card.CARD_SIZE
@@ -1717,7 +1714,10 @@ class Leveling(RankCardUserMixin, commands.Cog):
         rank_text = f"RANK #{rank_pos}"
         level_w = draw.textlength(level_text, font=stat_font)
         draw.text(
-            (width - 45 - level_w, 108), level_text, font=stat_font, fill=accent
+            (width - 45 - level_w, 108),
+            level_text,
+            font=stat_font,
+            fill=style.name,
         )
         rank_w = draw.textlength(rank_text, font=stat_font)
         draw.text(

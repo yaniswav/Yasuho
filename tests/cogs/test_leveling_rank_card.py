@@ -6,9 +6,8 @@ would be:
 * the STYLE CACHE contract - one DB read per cold guild, none on a hit, an
   eviction hook for RC2's panel and the dashboard, and a DB failure that
   degrades to the stock card WITHOUT poisoning the cache;
-* the DEFAULT RENDER - a golden hash proving the stock card is byte-for-byte
-  what it was before this lot existed (the hash below was captured from the
-  pre-RC1 renderer and compared against the post-RC1 one; they matched);
+* the DEFAULT RENDER - a golden hash of the stock card's pixels, so that only a
+  deliberate redesign can change it;
 * the CUSTOM RENDER - a real Pillow smoke test (the ``compress_for_storage``
   house pattern in tests/cogs/test_avatarhistory.py) proving a background and an
   accent actually reach the pixels, that the card's rounded corners survive, and
@@ -30,6 +29,7 @@ from PIL import Image
 import cogs.community.leveling.leveling as leveling_module
 from cogs.community.leveling import rank_card
 from cogs.community.leveling.leveling import Leveling
+from tools import card_themes
 
 # ---------------------------------------------------------------------------
 # Fixtures: the card's inputs, held constant so the golden hash is meaningful.
@@ -48,7 +48,7 @@ _CARD_ARGS = ("Yasuho Hirose", 12, 3, 15000, 14400, 16900, (88, 101, 242))
 # font is bundled; a deliberate card redesign regenerates the value in the same
 # commit that changes the render.
 _STOCK_CARD_PIXELS_SHA256 = (
-    "5da77b7b9a135ae4738bd7e505caf66f643d36fa638da1f3f8287d79b6ae4801"
+    "902b65bb3ace886c7e30b0a181dd7f296293e396be860cab5ac0bf0fd72c75ea"
 )
 
 
@@ -288,7 +288,7 @@ def test_background_is_scrimmed_so_the_layout_stays_readable():
 
 
 def test_accent_reaches_the_progress_bar():
-    """The guild accent recolours the bar fill (and the ring / LEVEL label)."""
+    """The guild accent recolours the bar fill (and the ring)."""
     accent = (255, 0, 128)
     rendered = _render(accent=accent)
     assert rendered != _render()
@@ -297,6 +297,19 @@ def test_accent_reaches_the_progress_bar():
     # Inside the filled portion of the bar: bar_y = 185, bar_h = 30, and the
     # fixture's XP sits ~24% into the level, so x=250 is filled.
     assert card.getpixel((250, 200))[:3] == accent
+
+
+def test_no_text_takes_the_accent():
+    """A dark accent must not make the level unreadable: it is drawn like the name."""
+    accent = (255, 0, 128)
+    card = _open(_render(accent=accent)).convert("RGB")
+    # Right of the avatar ring, above the bar: only text is drawn there.
+    colours = {
+        colour for _count, colour in card.crop((240, 0, 880, 180)).getcolors(1 << 20)
+    }
+    assert accent not in colours
+    level = card.crop((700, 105, 836, 145)).getcolors(1 << 20)
+    assert card_themes.DEFAULT.rank.name in {colour for _count, colour in level}
 
 
 def test_background_and_accent_compose():
