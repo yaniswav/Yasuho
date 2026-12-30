@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: December 29, 2026_
+_Last updated: December 30, 2026_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -224,15 +224,16 @@ No server ID, no server name, no user ID.
   - **AniList, MangaDex, Steam, osu!, Last.fm, Backloggd, top.gg** receive the
     identifiers you gave us (a username, a numeric id) so we can fetch what
     they publish about you.
-  - **Music sources.** When you use a music command, the words you type - your
-    search terms, or the link you paste - are sent to our audio backend and on
-    to the service that can answer them: **YouTube**, **Spotify**,
-    **SoundCloud**, **Bandcamp**, **Twitch**, **Vimeo**, and any direct URL you
-    ask us to play. Those searches are what makes music work; they are not
-    stored by the bot and are not tied to your identity at those services (we
-    hold no account of yours there), but the search itself does leave the bot.
-    Lyrics, when you ask for them, are fetched the same way. If you would
-    rather a query never leave, do not run the command.
+  - **Music sources.** When you use a music command or search from the player
+    page, the words you type - your search terms, or the link you paste - are
+    sent to our audio backend and on to the service that can answer them:
+    **YouTube**, **Spotify**, **SoundCloud**, **Bandcamp**, **Twitch**,
+    **Vimeo**, and any direct URL you ask us to play. Those searches are what
+    makes music work; they are not stored by the bot and are not tied to your
+    identity at those services (we hold no account of yours there), but the
+    search itself does leave the bot. Lyrics, when you ask for them, are
+    fetched the same way. If you would rather a query never leave, do not run
+    the command.
   - **YouTube upload alerts.** When a moderator follows a YouTube channel with
     `/youtube add` or from the web dashboard, the bot asks YouTube for that
     public channel's list of videos (the channel link, handle or id is the only
