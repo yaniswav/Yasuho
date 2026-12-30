@@ -29,8 +29,8 @@ a member already has must never become impossible to shed just because the
 server's tier changed; it is only NEW grants that a downgrade can withhold.
 Deletion (``on_raw_message_delete``, the dashboard's ``role_menu_delete``)
 carries no cap check either way, matching ``cogs.music.playlists_shared``'s
-"still deletable" rule. There is no separate "edit a posted menu" surface
-today, so there is nothing else here to block.
+"still deletable" rule. The dashboard's ``role_menu_edit`` refuses an archived menu
+(:mod:`tools.premium_archive`: archived means not editable).
 
 The classification needs this guild's OTHER live menus, in creation order,
 on every component click - and must do so with NO extra DB query (a select
@@ -196,8 +196,7 @@ class RoleMenuSelect(discord.ui.Select):
         # menu cap (a downgrade left it over the limit). Grants are refused -
         # removals stay allowed, never trapping a role someone already holds.
         # See the module docstring's "ARCHIVAL" section for why only this one
-        # asymmetric check lives here (no edit surface exists to block, and
-        # deletion carries no cap check either way).
+        # asymmetric check lives here (deletion carries no cap check).
         blocked = False
         cog = interaction.client.get_cog("RoleMenus")
         if to_add and cog is not None and cog.is_menu_archived(guild.id, self.message_id):
@@ -836,19 +835,7 @@ class RoleMenus(commands.Cog):
             log.exception("Failed to load role menus")
             return
         for row in rows:
-            config = row["config"]
-            if isinstance(config, str):
-                config = json.loads(config)
-            # Re-normalise the stored JSONB options at this read seam: it is
-            # idempotent for a menu the builder wrote (it normalises before
-            # storing), and it repairs a row whose role_ids came back as STRINGS
-            # (how a Node writer serialises snowflakes) - left as strings they
-            # would never match the int role ids the callback compares against,
-            # so every pick would silently do nothing.
-            if isinstance(config, dict):
-                config["options"] = role_menus.normalize_options(
-                    config.get("options")
-                )
+            config = role_menus.load_config(row["config"])
             try:
                 self.bot.add_view(
                     RoleMenuView(row["message_id"], config),

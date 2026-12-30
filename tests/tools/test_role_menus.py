@@ -1,5 +1,7 @@
 """Unit tests for tools.role_menus (pure selection + config helpers)."""
 
+import json
+
 from tools import role_menus as rm
 
 
@@ -88,3 +90,13 @@ def test_normalize_options_carries_temp_seconds():
     assert out[1]["temp_seconds"] == 0
     assert out[2]["temp_seconds"] == 0
     assert out[3]["temp_seconds"] == rm.MAX_TEMP_SECONDS
+
+
+def test_load_config_reads_a_row_written_by_either_side():
+    stored = {"title": "T", "options": [{"role_id": "5", "label": "x"}, {"role_id": "?"}]}
+    for raw in (dict(stored), json.dumps(stored)):
+        config = rm.load_config(raw)
+        assert config["title"] == "T"
+        assert [option["role_id"] for option in config["options"]] == [5]
+        assert rm.load_config(json.dumps(config)) == config
+    assert rm.load_config("null") is None

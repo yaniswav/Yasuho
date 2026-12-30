@@ -7,6 +7,7 @@ option list, so the rules are unit-testable without a bot.
 
 from __future__ import annotations
 
+import json
 import re
 
 from tools.snowflake import coerce_id
@@ -89,3 +90,17 @@ def normalize_options(blob):
         if len(out) >= MAX_OPTIONS:
             break
     return out
+
+
+def load_config(raw):
+    """The config of a stored ``role_menus`` row, its options normalised.
+
+    Idempotent for a menu the builder wrote. It repairs a row whose role ids came
+    back as STRINGS (how a Node writer serialises snowflakes): left as strings they
+    would never match the int ids a pick is compared against, so every pick would
+    silently do nothing.
+    """
+    config = json.loads(raw) if isinstance(raw, str) else raw
+    if isinstance(config, dict):
+        config["options"] = normalize_options(config.get("options"))
+    return config

@@ -4729,6 +4729,7 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
         "button_panel_edit",
         "button_panel_delete",
         "role_menu_post",
+        "role_menu_edit",
         "role_menu_delete",
         # cogs/system/dashboard_announcement_actions.py
         "announcement_create",
@@ -4779,6 +4780,7 @@ SELF_ROLE_KINDS = (
     "button_panel_edit",
     "button_panel_delete",
     "role_menu_post",
+    "role_menu_edit",
     "role_menu_delete",
 )
 MANAGE_SERVER_KINDS = (

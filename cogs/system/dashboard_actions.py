@@ -67,12 +67,12 @@ dropped listen connection is re-established with backoff.
 
 CONFIGURER RANK ON THE ROLE-PUBLISHING KINDS (and the surfaces still not gatable)
 --------------------------------------------------------------------------------
-FIVE kinds publish a role a member can then obtain by clicking:
+SIX kinds publish a role a member can then obtain by clicking:
 ``verify_button_post``, ``reaction_role_add``, ``button_panel_post``,
-``button_panel_edit`` and ``role_menu_post``. Each of them now asks BOTH halves
+``button_panel_edit``, ``role_menu_post`` and ``role_menu_edit``. Each asks BOTH halves
 of the self-role question, the same pair ``/verify setup``, ``/reactionrole``,
 ``/buttonrole`` and ``/rolemenu`` ask in Discord (both live in
-:func:`_role_gate_failure`, which every one of the five calls):
+:func:`_role_gate_failure`; ``role_menu_post`` spells them out, see its call site):
 
 * can Yasuho hand this role out at all (``modchecks.bot_can_assign_role``) -
   kept as its own call so its failure keeps its own code, ``role_not_assignable``;
@@ -100,7 +100,7 @@ role.
 * :data:`_REQUIRED_PERMISSIONS`, checked by :func:`_handle_action` before the
   executor is entered, so before the rank and mention checks above and below:
   Manage Server AND Manage Roles for everything that publishes or removes a self
-  role (the five kinds above, ``reaction_role_remove``, ``button_panel_delete``,
+  role (the six kinds above, ``reaction_role_remove``, ``button_panel_delete``,
   ``role_menu_delete``), Manage Server for the announcement and card background
   kinds and those of ``dashboard_config_actions``.
   Refused as ``actor_missing_manage_guild``, then
@@ -136,7 +136,7 @@ Cost: cache hit = free; cache miss = at most ONE
 dashboard actions, not a hot path.
 
 THE GATE RUNS AT PUBLISH TIME BECAUSE PUBLISH TIME IS THE ONLY GATE THERE IS.
-All five kinds name their roles in the payload (or, for ``verify_button_post``,
+All six kinds name their roles in the payload (or, for ``verify_button_post``,
 in a setting read in that same instant), so check and publication are one moment
 - and that moment is the last one at which anybody asks the question.
 ``ButtonRoleButton.callback`` (``cogs/config/buttonroles.py``) grants straight
@@ -146,15 +146,15 @@ permissions or position. ``cogs/config/twitch.py`` does carry an
 ``on_guild_role_update`` listener (grep it), but it only reacts to a RENAME and
 only to invalidate its own presence-gate memo - a different concern entirely,
 with no rank check in it. So the pair below is load-bearing rather than
-belt-and-braces: skip it on ONE of the five and the click path grants whatever
+belt-and-braces: skip it on ONE of the six and the click path grants whatever
 was published, forever.
 
-``button_panel_edit`` is held to exactly the same rule as ``button_panel_post``,
-against the state of NOW, on EVERY button of the payload - never "these roles
+The two edit kinds are held to exactly the same rule as the posting ones,
+against the state of NOW, on EVERY role of the payload - never "these roles
 were checked when the panel was first posted". A published panel outlives the
 check that let it be posted: a role that was harmless then can since have gained
 permissions, moved above the actor, or become integration-managed, and an edit
-re-publishes every button it renders, not only the ones that changed. Gating the
+re-publishes every role it renders, not only the ones that changed. Gating the
 post and trusting the edit would leave the front door guarded and the window
 open.
 
@@ -175,7 +175,7 @@ a 25-option menu does not leave the operator guessing which one::
   can fail for two different causes, and a shared code would make the dashboard
   print a sentence that is false for one of them.
 * PRECEDENCE, deterministic and documented (:data:`_ROLE_FAILURE_PRECEDENCE`):
-  ``role_above_actor`` beats ``role_not_assignable``. It is a fact about the
+  ``role_above_actor`` beats ``role_not_assignable``, which beats ``bad_role``. It is a fact about the
   ACTOR - their own rank, the person on the screen - where the other is a limit
   of Yasuho's position, fixable by moving her role up. The header must not depend
   on button order.
@@ -195,6 +195,9 @@ id at all - it echoes nothing back unparsed.
 ``role_menu_post`` can only ever report ``role_above_actor``: its bot half DROPS
 an ungrantable option rather than refusing (documented at the call site), so
 ``role_not_assignable`` is not one of its outcomes.
+``role_menu_edit`` drops nothing, and is the one kind that ALSO collects the roles
+gone from the server: they come in ``failures`` with the reason ``bad_role``, so
+the editor can mark every line to fix at once.
 
 ORDER MATTERS FOR THE CODES THE WEB APP RENDERS. On an actor kind the gate runs
 BEFORE the executor, so it also runs before the payload is validated: a
@@ -273,8 +276,10 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import functools
 import json
 import logging
+import weakref
 
 import asyncpg
 import discord
@@ -488,7 +493,8 @@ def _role_menus_module():
 # order: ``role_above_actor`` wins because it is a fact about the ACTOR - their
 # own rank, the person reading the dashboard - whereas ``role_not_assignable``
 # is a limit of Yasuho's own position, fixable by moving her role up.
-_ROLE_FAILURE_PRECEDENCE = ("role_above_actor", "role_not_assignable")
+# ``bad_role`` (a role gone from the server) only comes from ``role_menu_edit``.
+_ROLE_FAILURE_PRECEDENCE = ("role_above_actor", "role_not_assignable", "bad_role")
 
 
 def _role_gate_failure(actor, guild, role):
@@ -1382,6 +1388,86 @@ def _coerce_menu_options(raw):
     return role_menus.normalize_options(raw)
 
 
+def _menu_config(raw, options):
+    """The config stored for a menu, in the shape the cog's ``post()`` stores.
+
+    ``options`` are the ones already checked; the rest of ``raw`` is bounded here.
+    """
+    title = raw.get("title")
+    description = raw.get("description")
+    colour = raw.get("colour")
+    placeholder = raw.get("placeholder")
+    if not (
+        isinstance(colour, int)
+        and not isinstance(colour, bool)
+        and 0 <= colour <= _MAX_COLOUR
+    ):
+        colour = None
+    config = {
+        "title": title[:_MAX_MENU_TITLE] if isinstance(title, str) else "",
+        "description": (
+            description[:_MAX_MENU_DESCRIPTION] if isinstance(description, str) else ""
+        ),
+        "colour": colour,
+        "exclusive": bool(raw.get("exclusive")),
+        "options": options,
+    }
+    if isinstance(placeholder, str) and placeholder.strip():
+        config["placeholder"] = placeholder[:_MAX_MENU_PLACEHOLDER]
+    return config
+
+
+def _menu_embed(config, default_colour):
+    """The header of a menu, like the cog's ``header_embed``.
+
+    Call it under the server's locale: only the fallback copy is translated, the
+    title and description are the server's own words.
+    """
+    embed = discord.Embed(
+        title=config["title"] or _("Pick your roles"),
+        description=config["description"] or None,
+        colour=default_colour if config["colour"] is None else config["colour"],
+    )
+    embed.add_field(
+        name=_("Roles"),
+        value=" ".join(f"<@&{o['role_id']}>" for o in config["options"])[:1024],
+        inline=False,
+    )
+    return embed
+
+
+# message_id -> asyncio.Lock, dropped once nobody holds it.
+_menu_locks = weakref.WeakValueDictionary()
+
+
+def _one_at_a_time_per_menu(executor):
+    """Run the edits and the deletion of one menu after one another.
+
+    Every action is its own task. Two that overlap on a menu could finish in a
+    different order on Discord, in the table and in memory, and leave the message
+    showing one version while the clicks are answered by another.
+    """
+
+    @functools.wraps(executor)
+    async def run(bot, guild_id, payload, actor):
+        message_id = coerce_id(payload.get("message_id"))
+        async with _menu_locks.setdefault(message_id, asyncio.Lock()):
+            return await executor(bot, guild_id, payload, actor)
+
+    return run
+
+
+def _register_menu_view(bot, view, message_id):
+    """Make ``view`` the one that answers the clicks on this menu message."""
+    try:
+        bot.add_view(view, message_id=message_id)
+    except Exception:
+        log.exception(
+            "dashboard_actions: failed to register role-menu view for message %s",
+            message_id,
+        )
+
+
 async def _exec_role_menu_post(bot, guild_id, payload, actor):
     """Post a self-role select menu into a channel + persist + register its view.
 
@@ -1498,53 +1584,11 @@ async def _exec_role_menu_post(bot, guild_id, payload, actor):
     if not options:
         return {"ok": False, "error": "bad_role_all"}
 
-    title = raw_config.get("title")
-    title = title[:_MAX_MENU_TITLE] if isinstance(title, str) else ""
-    description = raw_config.get("description")
-    description = (
-        description[:_MAX_MENU_DESCRIPTION] if isinstance(description, str) else ""
-    )
-    colour = raw_config.get("colour")
-    if not (
-        isinstance(colour, int)
-        and not isinstance(colour, bool)
-        and 0 <= colour <= _MAX_COLOUR
-    ):
-        colour = None
-    exclusive = bool(raw_config.get("exclusive"))
-    placeholder = raw_config.get("placeholder")
-    placeholder = (
-        placeholder[:_MAX_MENU_PLACEHOLDER]
-        if isinstance(placeholder, str) and placeholder.strip()
-        else None
-    )
-
-    # The persisted + view config, in the SAME shape the cog's post() stores.
-    config = {
-        "title": title,
-        "description": description,
-        "colour": colour,
-        "exclusive": exclusive,
-        "options": options,
-    }
-    if placeholder:
-        config["placeholder"] = placeholder
-
-    # Build the header embed exactly like the cog's header_embed (title/description/
-    # colour + a Roles field). Only the fallback copy is localised, to the guild's
-    # configured language (the user-supplied title/description are left verbatim).
+    # The persisted + view config, then the header embed in the server's language.
+    config = _menu_config(raw_config, options)
     loc = await i18n.resolve_guild_locale(bot, guild)
     with i18n.locale(loc):
-        embed = discord.Embed(
-            title=title or _("Pick your roles"),
-            description=description or None,
-            colour=colour if isinstance(colour, int) else random_colour(),
-        )
-        embed.add_field(
-            name=_("Roles"),
-            value=" ".join(f"<@&{o['role_id']}>" for o in options)[:1024],
-            inline=False,
-        )
+        embed = _menu_embed(config, random_colour())
 
     # Post first (no view) to learn the message id, then attach the view so its
     # select carries a message-unique, restart-stable custom_id -- the cog's trick.
@@ -1573,13 +1617,7 @@ async def _exec_role_menu_post(bot, guild_id, payload, actor):
 
     # Re-register the persistent view so the select survives a restart of THIS
     # process (the cog rebuilds it from the table on the bot's next boot).
-    try:
-        bot.add_view(view, message_id=message.id)
-    except Exception:
-        log.exception(
-            "dashboard_actions: failed to register role-menu view for message %s",
-            message.id,
-        )
+    _register_menu_view(bot, view, message.id)
     # Keep the cog's live id set in sync so deleting the message prunes the row.
     # Also feeds the guild-scoped ``_guild_menus`` cache (M4a-3 archival
     # classification - see RoleMenus.is_menu_archived) so a menu posted from
@@ -1593,6 +1631,139 @@ async def _exec_role_menu_post(bot, guild_id, payload, actor):
     return {"ok": True, "message_id": str(message.id), "menu": True}
 
 
+@_one_at_a_time_per_menu
+async def _exec_role_menu_edit(bot, guild_id, payload, actor):
+    """Correct a posted role menu in place: same message, new header and options.
+
+    Payload: ``{"message_id", "config"}``, ``config`` in the shape of
+    ``role_menu_post`` and always COMPLETE: what it leaves out is cleared.
+    Success: ``{"ok": true, "message_id", "channel_id", "options": <count>}``.
+    Errors: ``message_not_found``, ``guild_unavailable``, ``no_options``,
+    ``too_many_options``, ``menu_not_found``, ``menu_archived``,
+    ``channel_not_found``, ``edit_failed``, and the role refusals below.
+
+    The BOT writes the row, unlike ``button_panel_edit``: the dashboard writes
+    nothing. The row, looked up in the authoritative guild, is what proves that the
+    message is a menu of this server, and it gives the channel. A server at its menu
+    cap can still edit: only a menu archived above the cap is refused.
+
+    Every role is checked again, whatever the menu held before, and NONE is dropped,
+    where the post kind drops what Yasuho cannot grant: here the person is correcting
+    a menu members already use, and an option that vanished with an ``ok`` would go
+    unnoticed (a role listed twice counts once). All the refused roles come in ``failures``, those gone from the server
+    included (``bad_role``); an entry without a usable id has nothing to name and
+    answers a bare ``bad_role``. On any refusal the menu stays exactly as it was.
+
+    ``colour: null`` keeps the colour the message has. Members keep the roles an edit
+    takes out of the menu.
+
+    Replay: writes the same menu again.
+    """
+    message_id = coerce_id(payload.get("message_id"))
+    if message_id is None:
+        return {"ok": False, "error": "message_not_found"}
+    guild = bot.get_guild(guild_id)
+    if guild is None or guild.me is None:
+        return {"ok": False, "error": "guild_unavailable"}
+
+    raw_config = payload.get("config")
+    raw_options = raw_config.get("options") if isinstance(raw_config, dict) else None
+    if not isinstance(raw_options, list) or not raw_options:
+        return {"ok": False, "error": "no_options"}
+    if len(raw_options) > role_menus.MAX_OPTIONS:
+        return {"ok": False, "error": "too_many_options"}
+    if any(
+        not isinstance(o, dict) or coerce_id(o.get("role_id")) is None
+        for o in raw_options
+    ):
+        return {"ok": False, "error": "bad_role"}
+
+    row = await bot.db_pool.fetchrow(
+        "SELECT channel_id, config FROM role_menus "
+        "WHERE message_id = $1 AND guild_id = $2;",
+        message_id,
+        guild_id,
+    )
+    if row is None:
+        return {"ok": False, "error": "menu_not_found"}
+    cog = bot.get_cog("RoleMenus")
+    if cog is not None and cog.is_menu_archived(guild_id, message_id):
+        return {"ok": False, "error": "menu_archived"}
+
+    options = _coerce_menu_options(raw_options)
+    failures = []
+    for option in options:
+        role = guild.get_role(option["role_id"])
+        reason = (
+            "bad_role" if role is None else _role_gate_failure(actor, guild, role)
+        )
+        if reason is not None:
+            failures.append(_role_failure(option["role_id"], reason))
+    if failures:
+        return _role_refusal(failures)
+
+    channel = guild.get_channel_or_thread(row["channel_id"])
+    if channel is None:
+        return {"ok": False, "error": "channel_not_found"}
+    config = _menu_config(raw_config, options)
+    loc = await i18n.resolve_guild_locale(bot, guild)
+    view_cls = _role_menus_module().RoleMenuView
+    try:
+        message = await channel.fetch_message(message_id)
+        old_embeds = message.embeds
+        colour = old_embeds[0].colour if old_embeds else None
+        with i18n.locale(loc):
+            embed = _menu_embed(config, colour or random_colour())
+            view = view_cls(message_id, config)
+            old_view = view_cls(message_id, role_menus.load_config(row["config"]))
+        await message.edit(embed=embed, view=view)
+    except discord.NotFound:
+        return {"ok": False, "error": "message_not_found"}
+    except discord.HTTPException:
+        log.warning("dashboard_actions: failed to edit role menu %s", message_id)
+        return {"ok": False, "error": "edit_failed"}
+
+    # UPDATE, never an upsert: a menu deleted during the edit must not come back.
+    try:
+        kept = await bot.db_pool.fetchval(
+            "UPDATE role_menus SET config = $3::jsonb "
+            "WHERE message_id = $1 AND guild_id = $2 RETURNING message_id;",
+            message_id,
+            guild_id,
+            json.dumps(config),
+        )
+    except Exception:
+        # The message must keep saying what is stored: it is what a restart loads.
+        try:
+            await message.edit(embeds=old_embeds, view=old_view)
+        except Exception:
+            log.warning(
+                "dashboard_actions: role menu %s shows an edit that was not stored",
+                message_id,
+            )
+        raise
+    if kept is None:
+        try:
+            await message.edit(view=None)
+        except discord.NotFound:
+            pass
+        except discord.HTTPException:
+            log.warning(
+                "dashboard_actions: deleted role menu %s still shows its select",
+                message_id,
+            )
+        return {"ok": False, "error": "menu_not_found"}
+
+    _register_menu_view(bot, view, message_id)
+    return {
+        "ok": True,
+        "message_id": str(message_id),
+        "channel_id": str(row["channel_id"]),
+        "options": len(options),
+    }
+
+
+@_one_at_a_time_per_menu
 async def _exec_role_menu_delete(bot, guild_id, payload, actor):
     """Delete a role menu: drop its row (guild-scoped) + strip the live select.
 
@@ -2096,6 +2267,7 @@ _EXECUTORS = {
     "button_panel_edit": _exec_button_panel_edit,
     "button_panel_delete": _exec_button_panel_delete,
     "role_menu_post": _exec_role_menu_post,
+    "role_menu_edit": _exec_role_menu_edit,
     "role_menu_delete": _exec_role_menu_delete,
     "autoroom_hub_create": _exec_autoroom_hub_create,
     "autoroom_hub_delete": _exec_autoroom_hub_delete,
@@ -2161,6 +2333,7 @@ _REQUIRED_PERMISSIONS = {
     "button_panel_edit": _SELF_ROLES,
     "button_panel_delete": _SELF_ROLES,
     "role_menu_post": _SELF_ROLES,
+    "role_menu_edit": _SELF_ROLES,
     "role_menu_delete": _SELF_ROLES,
     "announcement_create": ("manage_guild",),
     "announcement_update": ("manage_guild",),
