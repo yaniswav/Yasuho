@@ -190,6 +190,7 @@ def test_keys_contract():
     assert guild_config.KEY_FAIR_QUEUE in guild_config.KEYS
     assert guild_config.KEY_DJ_PRIORITY in guild_config.KEYS
     assert guild_config.KEY_MEMBER_CAP in guild_config.KEYS
+    assert guild_config.KEY_FAIR_SHARE in guild_config.KEYS
     assert guild_config.KEY_REQUEST_PANELS not in guild_config.KEYS
 
 
@@ -395,3 +396,131 @@ async def test_room_refit_drops_are_reported_in_the_suffix(blob, plus, monkeypat
     placed = await cog._put_requested(player, [_Track("A1"), _Track("A2"), _Track("A3")], _actor(1))
     assert len(placed.accepted) == 1 and placed.dropped == 2
     assert "2 tracks were not added - the queue is full at 2." in placed.suffix()
+
+
+# ---------------------------------------------------------------------------
+# The fair share: a limit per listener that follows the size of the room
+# ---------------------------------------------------------------------------
+
+
+def _room(people, *, bots=1, dj=None, tracks=()):
+    player = _player(tracks)
+    player.channel = types.SimpleNamespace(
+        members=[types.SimpleNamespace(bot=False)] * people
+        + [types.SimpleNamespace(bot=True)] * bots
+    )
+    player.dj = None if dj is None else types.SimpleNamespace(id=dj)
+    return player
+
+
+def _songs(n):
+    return [_Track("S{0}".format(i)) for i in range(n)]
+
+
+@pytest.mark.parametrize(
+    "humans, share",
+    [(0, None), (1, None), (2, 50), (3, 33), (4, 25), (10, 10), (20, 5), (500, 5)],
+)
+def test_the_share_shrinks_with_the_room(humans, share):
+    assert fairqueue.fair_share(humans) == share
+
+
+async def test_a_listener_is_held_to_the_share_and_others_keep_theirs(blob, plus):
+    plus["on"] = False
+    cog = _cog()
+    player = _room(10, dj=99)
+    placed = await cog._put_requested(player, _songs(14), _actor(1))
+    assert len(placed.accepted) == 10 and placed.capped == 4
+    assert "the limit is 10 per member" in placed.suffix()
+    refused = await cog._put_requested(player, _songs(1), _actor(1))
+    assert refused.accepted == [] and "maximum of 10 tracks" in refused.refusal()
+    assert len((await cog._put_requested(player, _songs(3), _actor(2))).accepted) == 3
+    # One of theirs plays: the place is free again.
+    player.queue._items.pop(0)
+    assert len((await cog._put_requested(player, _songs(2), _actor(1))).accepted) == 1
+
+
+async def test_a_growing_room_takes_nothing_away(blob, plus):
+    plus["on"] = False
+    cog = _cog()
+    player = _room(2, dj=99)
+    await cog._put_requested(player, _songs(40), _actor(1))
+    player.channel.members *= 10
+    assert (await cog._put_requested(player, _songs(1), _actor(1))).capped == 1
+    assert len(player.queue.tracks) == 40
+
+
+@pytest.mark.parametrize("case", ["alone", "the dj", "a manager", "switched off"])
+async def test_who_has_no_share(blob, plus, case):
+    plus["on"] = False
+    player = _room(1 if case == "alone" else 10, dj=1 if case == "the dj" else 99)
+    if case == "switched off":
+        blob[guild_config.KEY_FAIR_SHARE] = False
+    cog = _cog(manager=case == "a manager")
+    assert await cog._queue_plan(player, _actor(1)) is None
+    placed = await cog._put_requested(player, _songs(60), _actor(1))
+    assert len(placed.accepted) == 60 and placed.capped == 0
+
+
+async def test_a_room_without_a_dj_still_shares(blob, plus):
+    """An absent DJ opens the controls to the room, not the queue."""
+    plus["on"] = False
+    placed = await _cog()._put_requested(_room(10), _songs(12), _actor(1))
+    assert len(placed.accepted) == 10
+
+
+async def test_the_servers_own_cap_replaces_the_share_while_plus_is_live(blob, plus):
+    blob[guild_config.KEY_MEMBER_CAP] = 20
+    placed = await _cog()._put_requested(_room(10, dj=99), _songs(30), _actor(1))
+    assert len(placed.accepted) == 20 and placed.cap == 20
+    plus["on"] = False
+    placed = await _cog()._put_requested(_room(10, dj=99), _songs(30), _actor(1))
+    assert len(placed.accepted) == 10 and placed.cap == 10
+
+
+async def test_the_share_keeps_plain_order_when_the_fair_queue_is_off(blob, plus):
+    plus["on"] = False
+    cog = _cog()
+    player = _room(4, dj=99)
+    await cog._put_requested(player, _batch(1, 3), _actor(1))
+    await cog._put_requested(player, _batch(2, 1), _actor(2))
+    assert _names(player.queue) == ["A1", "A2", "A3", "B1"]
+
+
+async def test_a_stations_song_asked_for_again_counts(blob, plus):
+    """Songs re-queued from the history kept their radio tag, which no cap counts."""
+    plus["on"] = False
+    cog = _cog()
+    player = _room(20, dj=99)
+    for n in range(7):
+        song = _Track("R{0}".format(n), 99, radio=n % 2 == 0, radio247=n % 2 == 1)
+        await cog._put_requested(player, [song], _actor(1))
+    assert len(player.queue.tracks) == 5
+
+
+@pytest.mark.parametrize(
+    "enabled, live, said",
+    [
+        (True, False, "the more people are listening"),
+        (True, True, "applies: 20 per member"),
+        (False, True, "is now off"),
+    ],
+)
+async def test_the_command_says_which_limit_applies(
+    blob, plus, monkeypatch, enabled, live, said
+):
+    blob[guild_config.KEY_MEMBER_CAP] = 20
+    plus["on"] = live
+    sent, saved = [], []
+
+    async def send(text, **kwargs):
+        sent.append(text)
+
+    async def save(pool, gid, key, value):
+        saved.append((gid, key, value))
+
+    monkeypatch.setattr(settings, "set_guild", save)
+    ctx = types.SimpleNamespace(guild=types.SimpleNamespace(id=GID), send=send)
+    await music_mod.Music.fairshare_cmd.callback(_cog(), ctx, enabled)
+    assert saved == [(GID, guild_config.KEY_FAIR_SHARE, enabled)]
+    assert said in sent[0]

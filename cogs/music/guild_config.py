@@ -93,6 +93,10 @@ KEY_DJ_PRIORITY = "music_dj_priority"
 # read-time gating as KEY_DJ_PRIORITY.
 KEY_MEMBER_CAP = "music_member_cap"
 
+# Fair share (bool, default True, free): a listener's waiting tracks are limited
+# by how many people are in the room. A live KEY_MEMBER_CAP replaces it.
+KEY_FAIR_SHARE = "music_fair_share"
+
 # Request panels posted by /music requests post: list of {"c": channel_id,
 # "m": message_id}, creation order. Deliberately NOT in KEYS: a panel only exists
 # if the bot actually posted its message, so only the bot writes the list (the
@@ -111,6 +115,7 @@ KEYS = frozenset(
         KEY_FAIR_QUEUE,
         KEY_DJ_PRIORITY,
         KEY_MEMBER_CAP,
+        KEY_FAIR_SHARE,
     }
 )
 
@@ -337,6 +342,11 @@ async def default_effect(pool: typing.Any, guild_id: typing.Any):
 async def fair_queue_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:
     """Whether the fair queue is on (default: off, i.e. plain FIFO)."""
     return bool(coerce_bool(await _read(pool, guild_id, KEY_FAIR_QUEUE), False))
+
+
+async def fair_share_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:
+    """Whether a listener's waiting tracks follow the size of the room (default: yes)."""
+    return bool(coerce_bool(await _read(pool, guild_id, KEY_FAIR_SHARE), True))
 
 
 async def dj_priority_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:

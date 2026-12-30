@@ -37,6 +37,11 @@ from tools.i18n import ngettext
 
 DJ_FLAG = "dj_priority"
 
+# The room's tracks split between its listeners, and the bounds of one share.
+SHARED_TRACKS = 100
+MIN_SHARE = 5
+MAX_SHARE = 50
+
 
 def requester_of(track: typing.Any) -> typing.Optional[int]:
     return getattr(getattr(track, "extras", None), "requester", None)
@@ -109,6 +114,17 @@ class Placed:
                 self.capped,
             ).format(dropped=self.capped, cap=self.cap)
         return out
+
+
+def fair_share(humans: int) -> typing.Optional[int]:
+    """How many waiting tracks each listener may have, ``None`` for no limit.
+
+    The more people in the room, the smaller the share: 50 each for two, 25 for
+    four, 10 for ten, never under 5. Someone alone has nobody to crowd out.
+    """
+    if humans < 2:
+        return None
+    return max(MIN_SHARE, min(MAX_SHARE, SHARED_TRACKS // humans))
 
 
 def count_queued_by(lane: typing.Iterable[typing.Any], requester_id: typing.Any) -> int:

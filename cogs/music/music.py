@@ -1902,10 +1902,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
     ) -> typing.Optional[fairqueue.QueuePlan]:
         """What this guild asks of an enqueue, or ``None`` for plain FIFO.
 
-        A free guild with the fair queue off costs one read of the cached guild
-        blob (the LRU every music setting shares) and nothing else. The Yasuho+
-        extras (DJ priority, per-member cap) are read only when the entitlement
-        is live, so a lapsed server's stored values are ignored, never erased.
+        Every read is of the cached guild blob (the LRU every music setting
+        shares). The Yasuho+ extras (DJ priority, per-member cap) are read only
+        when the entitlement is live, so a lapsed server's stored values are
+        ignored, never erased. Without a cap of its own, the server gets the fair
+        share of the room (see :meth:`_fair_share`).
         """
         guild_id = playerinfo.guild_id_of(player)
         if guild_id is None:
@@ -1916,14 +1917,36 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if resolve_guild_limits(self.bot, guild_id).music_queue_controls:
             priority = await guild_config.dj_priority_enabled(pool, guild_id)
             cap = await guild_config.member_cap(pool, guild_id)
-        if not (fair or priority or cap):
-            return None
         manager = (
             await self._is_music_manager(player, actor) if (priority or cap) else False
         )
+        if cap is None:
+            cap = await self._fair_share(player, actor, guild_id)
+        if not (fair or priority or cap):
+            return None
         return fairqueue.QueuePlan(
             fair=fair, dj_priority=priority, member_cap=cap, manager=manager
         )
+
+    async def _fair_share(
+        self, player: typing.Any, actor: typing.Any, guild_id: int
+    ) -> typing.Optional[int]:
+        """The most tracks ``actor`` may have waiting in this room, or ``None``.
+
+        Whoever is trusted to drive the room (the session's DJ, a music manager)
+        has no limit: the same rule as the instant skip.
+        """
+        channel = getattr(player, "channel", None)
+        share = fairqueue.fair_share(
+            voteskip.count_humans(getattr(channel, "members", ()))
+        )
+        if (
+            share is None
+            or not await guild_config.fair_share_enabled(self._settings_pool(), guild_id)
+            or await self._skip_exempt(player, actor)
+        ):
+            return None
+        return share
 
     async def _put_requested(
         self, player: typing.Any, tracks: typing.Sequence[typing.Any], actor: typing.Any
@@ -1939,6 +1962,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         accepted = [own_track(track) for track in accepted]
         for track in accepted:
             track.extras.requester = actor.id
+            # A station's song asked for again is a member's request like any other.
+            track.extras.radio = track.extras.radio247 = False
         if plan is None:
             # Legacy shape: a lone track goes in as itself, a batch as a list.
             player.queue.put(accepted[0] if len(accepted) == 1 else accepted)
@@ -5015,6 +5040,36 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             else _("Fair queue is now off: tracks play first come first served."),
             ephemeral=True,
         )
+
+    @music.command(name="fairshare")
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    @app_commands.describe(enabled="Limit each listener's waiting tracks by the size of the room.")
+    async def fairshare_cmd(self, ctx: commands.Context, enabled: bool) -> None:
+        """Turn the limit of waiting tracks per listener on or off."""
+        await settings.set_guild(
+            self.bot.db_pool, ctx.guild.id, guild_config.KEY_FAIR_SHARE, bool(enabled)
+        )
+        cap = None
+        if resolve_guild_limits(self.bot, ctx.guild.id).music_queue_controls:
+            cap = await guild_config.member_cap(self.bot.db_pool, ctx.guild.id)
+        if not enabled:
+            text = _(
+                "Fair share is now off: the size of the room no longer limits how many"
+                " tracks each listener can add."
+            )
+        elif cap is None:
+            text = _(
+                "Fair share is now on: the more people are listening, the fewer tracks"
+                " each one can have waiting. The DJ and the server's managers have no"
+                " limit."
+            )
+        else:
+            text = _(
+                "Fair share is now on, but this server has its own limit, and that one"
+                " applies: {cap} per member."
+            ).format(cap=cap)
+        await ctx.send(text, ephemeral=True)
 
     @music.command(name="previous")
     @commands.guild_only()
