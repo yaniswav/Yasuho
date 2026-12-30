@@ -19,6 +19,8 @@ from cogs.music.player import Player
 from cogs.system import activity_actions
 from cogs.system.dashboard_music_actions import _MUSIC_LOCKS
 from tools import i18n
+from tools.quotas import SlidingWindowQuota
+from tools.rate_limit import FixedWindowRateLimiter
 
 DJ, LISTENER, OTHER = 1, 3, 4
 
@@ -76,6 +78,12 @@ class _Player(Player):
         return await self.play(self._queue.previous())
 
 
+def _result(found):
+    return types.SimpleNamespace(
+        result=found, is_error=lambda: False, is_empty=lambda: found is None
+    )
+
+
 class _Room:
     """A session on "now", with "a" and "b" waiting and "old" already played."""
 
@@ -104,6 +112,8 @@ class _Room:
         self.cog.lyrics_sessions = {}
         self.cog._is_247_active = lambda _guild_id: False
         self.cog._is_music_manager = AsyncMock(return_value=False)
+        self.cog._nodes_connected = lambda: True
+        self.cog._search = AsyncMock(return_value=_result([_track("x", title="x")]))
         self.webstats = types.SimpleNamespace(gateway_answers=AsyncMock(return_value=True))
         self.bot = self.cog.bot = types.SimpleNamespace(
             blacklist=set(), voice_clients=[self.player], db_pool=None,
@@ -129,6 +139,15 @@ class _Room:
         song = self.player.playback if song is None else song
         return activity_actions.act(self.bot, by, do, song, to)
 
+    def add(self, track, *, by=LISTENER):
+        return activity_actions.act(self.bot, by, "add", None, track)
+
+    def search(self, query, *, by=LISTENER):
+        return activity_actions.search(self.bot, by, query)
+
+    def waiting(self):
+        return [track.title for track in self.player.queue.tracks]
+
     def id_of(self, title):
         return next(
             room_view.song_id(t) for t in self.player.queue.tracks if t.title == title
@@ -138,6 +157,12 @@ class _Room:
 @pytest.fixture
 def room(monkeypatch):
     _MUSIC_LOCKS.clear()
+    monkeypatch.setattr(activity_actions, "_searches", SlidingWindowQuota(2, 10.0))
+    monkeypatch.setattr(
+        activity_actions,
+        "_all_searches",
+        FixedWindowRateLimiter(limit=10, window=10.0, capacity=1, clock=lambda: 0.0),
+    )
     yield _Room(monkeypatch)
     _MUSIC_LOCKS.clear()
 
@@ -323,11 +348,242 @@ async def test_what_the_page_offers(room):
         room.cog, room.player, room.members[uid]
     )
     assert await rights(DJ) == {
-        "why": "", "can": {"control": True, "next": True, "previous": True}
+        "why": "",
+        "can": {"control": True, "next": True, "previous": True, "add": True},
     }
     listener = await rights(LISTENER)
-    assert listener["can"] == {"control": False, "next": True, "previous": False}
+    assert listener["can"] == {
+        "control": False, "next": True, "previous": False, "add": True
+    }
     assert "Only a DJ" in listener["why"]
     room.player.blocked.add(LISTENER)
     blocked = await rights(LISTENER)
     assert not any(blocked["can"].values()) and "blocked you" in blocked["why"]
+
+
+# -- adding a song ----------------------------------------------------------------
+async def test_anybody_in_the_room_adds_a_song(room, monkeypatch):
+    drawn = AsyncMock()
+    monkeypatch.setattr(activity_actions, "refresh_panel", drawn)
+    assert await room.add(_track("x", title="x")) == "Added to the queue at position 3."
+    assert room.waiting() == ["a", "b", "x"] and room.player.sent == []
+    assert room.player.queue.tracks[-1].extras.requester == LISTENER
+    assert room.player.last_action[:2] == ("add", LISTENER)
+    room.cog._snapshot.assert_awaited_once()
+    await asyncio.sleep(0.06)
+    drawn.assert_awaited_once_with(room.player, keep_rendered_id=True)
+
+
+async def test_a_song_added_to_a_silent_player_starts(room):
+    room.player.queue.reset()
+    assert room.player.current is None
+    assert await room.add(_track("x", title="x")) == "Now Playing"
+    assert room.player.sent == [("play", "x")]
+
+
+async def test_an_added_song_waits_for_a_pause_and_for_autoplay(room):
+    await room.act("pause")
+    room.player.sent.clear()
+    await room.add(_track("x", title="x"))
+    async with room.player.lock:
+        await room.add(_track("y", title="y"))
+    assert room.waiting() == ["a", "b", "x", "y"]
+    assert room.player.sent == [] and room.player.paused
+
+
+async def test_an_added_song_takes_over_from_the_24_7_playlist(room):
+    room.player.queue.clear()
+    room.player.current._extras.radio247 = True
+    assert await room.add(_track("x", title="x")) == "Now Playing"
+    assert room.player.sent == [("play", "x")]
+
+
+ROOM_REFUSALS = {name: case for name, case in REFUSALS.items() if name != "another song"}
+
+
+@pytest.mark.parametrize("change, words", ROOM_REFUSALS.values(), ids=ROOM_REFUSALS)
+async def test_who_may_not_neither_searches_nor_adds(room, change, words):
+    change(room)
+    assert words in await room.add(_track("x"), by=DJ)
+    for _ in range(3):  # and uses up nothing
+        assert words in await room.search("x", by=DJ)
+    room.cog._search.assert_not_awaited()
+    assert room.waiting() == ["a", "b"]
+    assert activity_actions._all_searches.stats()["hits"] == 0
+
+
+@pytest.mark.parametrize("change, words", ROOM_REFUSALS.values(), ids=ROOM_REFUSALS)
+async def test_a_right_to_add_lost_while_waiting_for_the_lock(room, change, words):
+    async with _MUSIC_LOCKS[9]:
+        asked = asyncio.create_task(room.add(_track("x"), by=DJ))
+        await asyncio.sleep(0.01)
+        change(room)
+    assert words in await asked and room.waiting() == ["a", "b"]
+
+
+async def test_nothing_is_searched_nor_added_while_discord_does_not_answer(room):
+    room.webstats.gateway_answers.return_value = False
+    assert "can't be reached" in await room.add(_track("x"))
+    assert "can't be reached" in await room.search("x")
+    room.cog._search.assert_not_awaited()
+    assert room.waiting() == ["a", "b"]
+
+
+async def test_the_share_of_each_person_holds_for_two_pages_at_once(room, monkeypatch):
+    monkeypatch.setattr(music.fairqueue, "MAX_SHARE", 1)
+    monkeypatch.setattr(music.fairqueue, "MIN_SHARE", 1)
+    texts = await asyncio.gather(*(room.add(_track(n, title=n)) for n in "xy"))
+    assert texts[0].startswith("Added") and "maximum of 1 track" in texts[1]
+    assert room.waiting() == ["a", "b", "x"]
+
+
+async def test_a_full_queue_says_so(room, monkeypatch):
+    monkeypatch.setattr(music, "MAX_QUEUE_TRACKS", 2)
+    assert "queue is full" in await room.add(_track("x"))
+    assert room.waiting() == ["a", "b"]
+
+
+async def test_two_songs_added_to_a_silent_player_start_once(room):
+    room.player.queue.reset()
+    texts = await asyncio.gather(*(room.add(_track(n, title=n)) for n in "xy"))
+    assert texts == ["Now Playing", "Added to the queue at position 1."]
+    assert room.player.sent == [("play", "x")]
+
+
+async def test_one_result_added_twice_is_two_songs(room):
+    song = _track("x", title="x")
+    assert [await room.add(song), await room.add(song)] == [
+        "Added to the queue at position 3.", "Added to the queue at position 4.",
+    ]
+    first, second = room.player.queue.tracks[-2:]
+    assert first is not second and first is not song
+
+
+async def test_the_place_told_is_the_real_one(room, monkeypatch):
+    monkeypatch.setattr(
+        room.cog, "_queue_plan",
+        AsyncMock(return_value=music.fairqueue.QueuePlan(
+            fair=True, dj_priority=False, member_cap=None, manager=False
+        )), raising=False,
+    )
+    for track in room.player.queue.tracks:
+        track.extras.requester = DJ
+    text = await room.add(_track("x", title="x"))
+    assert text == f"Added to the queue at position {room.waiting().index('x') + 1}."
+    assert room.waiting()[-1] != "x"
+
+
+# -- searching --------------------------------------------------------------------
+async def test_a_search_gives_ten_songs_at_most(room):
+    many = [_track(str(n), length=0) for n in range(25)]  # no length: falsy songs
+    room.cog._search.return_value = _result(many)
+    assert await room.search("words") == many[:10]
+    assert activity_actions.count(many[:10]) == "10 tracks"
+    room.cog._search.assert_awaited_once_with("words")
+    room.cog._search.return_value = None
+    assert await room.search("words") == []
+    assert "Could not find" in activity_actions.count([])
+
+
+async def test_a_link_gives_one_song(room):
+    songs = [_track("one", length=0), _track("two")]
+    room.cog._search.return_value = _result(songs)
+    assert await room.search("https://youtu.be/one") == [songs[0]]
+
+
+async def test_a_search_without_lavalink_says_so(room):
+    room.cog._nodes_connected = lambda: False
+    assert "Music is unavailable" in await room.search("words")
+    room.cog._search.assert_not_awaited()
+
+
+async def test_searches_are_limited_for_one_member_and_for_everybody(room, caplog):
+    assert [type(await room.search("words")) for _ in range(2)] == [list, list]
+    assert "Slow down" in await room.search("words")
+    for uid in range(10, 14):
+        room.join(uid)
+        for _ in range(2):
+            assert type(await room.search("words", by=uid)) is list
+    room.join(20)
+    for _ in range(2):
+        assert "can't be reached" in await room.search("secret words", by=20)
+    assert room.cog._search.await_count == 10
+    assert [r.message for r in caplog.records] == ["Player page: too many searches at once"]
+
+
+async def test_a_search_that_takes_too_long_is_cut(room, monkeypatch):
+    monkeypatch.setattr(activity_actions, "SEARCH_SECONDS", 0.02)
+    room.cog._search = lambda _query: asyncio.sleep(5)
+    with pytest.raises(TimeoutError):  # the page is told by activity._act
+        await room.search("words")
+
+
+# -- a song added while Autoplay looks for one in vain ------------------------------
+async def test_a_skip_that_finds_nothing_starts_what_was_added_meanwhile(room):
+    room.player.queue.clear()
+    monkey = room.player
+
+    async def skip():
+        monkey.queue.put(_track("x", title="x"))  # during the search
+        monkey.queue.current_track = None
+        raise sonolink.QueueEmpty
+
+    monkey.skip = skip
+    monkey._autoplay_handler._settings.mode = sonolink.AutoPlayMode.ENABLED
+    type(monkey).autoplay = property(lambda _self: sonolink.AutoPlayMode.ENABLED)
+    try:
+        assert await room.act("next") == ""
+    finally:
+        type(monkey).autoplay = property(lambda _self: sonolink.AutoPlayMode.DISABLED)
+    assert monkey.sent == [("play", "x")]
+    room.cog._clear.assert_not_awaited()
+
+
+@pytest.mark.parametrize("natural", [True, False])
+async def test_the_end_of_a_song_starts_what_was_added_meanwhile(room, natural):
+    room.cog._count_failures = AsyncMock()
+    room.player.queue.current_track = None
+    event = types.SimpleNamespace(
+        reason=types.SimpleNamespace(can_start_next=natural), track=None, original=None
+    )
+    await room.cog.on_sonolink_track_end(room.player, event)
+    assert room.player.sent == ([("play", "a")] if natural else [])
+    assert room.cog._show_ended.await_count == (not natural)
+
+
+async def test_a_skipped_mix_starts_what_was_added_meanwhile(room, monkeypatch):
+    monkeypatch.setattr(music, "decide_anti_mix_skip", lambda *_args: (True, 1))
+    room.cog.lyrics_sessions = types.SimpleNamespace(notify_track=AsyncMock())
+    room.cog.skip_votes = types.SimpleNamespace(notify_track=AsyncMock())
+    player = room.player
+    player.queue.clear()
+
+    async def skip():
+        player.queue.put(_track("x", title="x"))
+        player.queue.current_track = None
+        raise sonolink.QueueEmpty
+
+    player.skip = skip
+    event = types.SimpleNamespace(track=player.current, original=player.current)
+    await room.cog.on_sonolink_track_start(player, event)
+    assert player.sent == [("play", "x")]
+    room.cog._show_ended.assert_not_awaited()
+
+
+async def test_a_start_lavalink_refuses_leaves_the_song_waiting(room, caplog):
+    player = room.player
+    player.queue.current_track = None
+    player.play = AsyncMock(side_effect=sonolink.SonoLinkException("down"))
+    assert await music.start_left_over(player) is None
+    assert player.current is None and room.waiting() == ["a", "b"]
+    assert "Could not start the song" in caplog.text
+    del player.play  # the next add starts it
+    await room.add(_track("x", title="x"))
+    assert player.sent == [("play", "a")] and room.waiting() == ["b", "x"]
+
+
+async def test_a_malformed_link_says_nothing_found_and_logs_no_word(room, caplog):
+    del room.cog._search
+    room.bot.sl_client = None  # never reached
+    assert await room.search("http://[abc]/my-private-words") == []
+    assert "private" not in caplog.text and "Traceback" not in caplog.text

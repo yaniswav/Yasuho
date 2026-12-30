@@ -503,7 +503,9 @@ def _first_track(
         return None
     data = result.result
     if isinstance(data, sonolink.models.Playlist):
-        return data.tracks[0] if data.tracks else None
+        # A song's link can name the list it comes from: that song, not the first one.
+        chosen = data.selected if 0 <= data.selected < len(data.tracks) else 0
+        return data.tracks[chosen] if data.tracks else None
     if isinstance(data, list):
         return data[0] if data else None
     return data

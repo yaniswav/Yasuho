@@ -1002,6 +1002,45 @@ def ready_to_skip(player: typing.Any) -> bool:
     return True
 
 
+async def add_song(
+    cog: typing.Any, player: typing.Any, track: typing.Any, actor: typing.Any
+) -> fairqueue.Placed:
+    """Queue one song for ``actor``, started at once when nothing plays.
+
+    The one add behind the panel's form and the player page.
+    """
+    placed = await cog._put_requested(player, [track], actor)
+    if placed.accepted:
+        # An explicit add turns a radio session into a normal one.
+        player.radio_genre = None
+        if should_start_now(player):
+            await start_now(player, next_requested(player))
+        await cog._snapshot(player)
+    return placed
+
+
+async def start_left_over(player: typing.Any) -> typing.Optional[typing.Any]:
+    """Start the song somebody added while Autoplay was looking for one in vain.
+
+    sonolink reads the queue before that search and never after: the song would wait
+    in silence until the next add.
+    """
+    if player.current is not None or not player.queue.tracks:
+        return None
+    track = player.queue.get()
+    try:
+        await start_now(player, track)
+    except Exception:
+        log.exception("Could not start the song added while Autoplay was looking")
+        if player.current is track:
+            # Waiting again, for the next add to start it: as ``current`` it would look
+            # like it plays, and every song after it would wait.
+            player.queue.current_track = None
+            player.queue.put_at(0, track)
+        return None
+    return track
+
+
 async def play_queued(
     cog: typing.Any,
     player: typing.Any,
@@ -2459,7 +2498,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             except (sonolink.QueueEmpty, sonolink.AutoPlaySeedMissing):
                 # Nothing to skip to (empty lane, autoplay off or no seed): the
                 # player has stopped itself.
-                await self._show_ended(player)
+                if await start_left_over(player) is None:
+                    await self._show_ended(player)
             return
 
         # Remember what actually played so a radio refill never re-seeds it.
@@ -2568,6 +2608,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         await self._count_failures(player, event)
         # sonolink has already started the next song if there is one.
         if player.current is None:
+            # Not after a stop, whose reason says so.
+            if event.reason.can_start_next and await start_left_over(player) is not None:
+                return
             await self._show_ended(player, queued_track(event))
 
     async def _show_ended(
@@ -5084,7 +5127,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             with actions.noting(player, actor, "skip" if actor is not None else "vote"):
                 track = await player.skip()
         except (sonolink.QueueEmpty, sonolink.AutoPlaySeedMissing):
-            track = None
+            track = await start_left_over(player)
         if track is not None:
             # Owner decision: a skip (user action) must leave playback going,
             # even if the player was paused. See resume_after_track_change.

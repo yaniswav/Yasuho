@@ -366,7 +366,8 @@ async def test_the_page_gets_the_room_then_only_what_changes(world):
     world.player._last_position = 90_000  # somebody moved in the song
     assert (await socket.receive_json(timeout=2))["position"] == 90.0
     world.player._queue.current_track = None
-    assert await socket.receive_json(timeout=2) == {"t": "idle"}
+    idle = await socket.receive_json(timeout=2)
+    assert idle["t"] == "idle" and idle["can"]["add"] is True
 
 
 async def test_leaving_the_room_cuts_the_view(world):
@@ -410,10 +411,21 @@ async def test_nothing_is_shown_while_discord_is_unreachable(world):
         '{"do":"seek","n":1,"to":604801}', '{"do":"volume","n":1,"to":151}',
         '{"do":"volume","n":1,"to":true}', '{"do":"volume","n":1,"to":50.0}',
         '{"do":"play","n":1,"to":4294967296}', '{"do":"play","n":1,"to":"1"}',
+        '{"do":"add","n":1}', '{"do":"add","n":1,"to":"x"}', '{"do":"add","n":1,"to":-1}',
+        '{"do":"add","n":1,"to":10}', '{"do":"add","n":1,"to":true}',
+        '{"do":"search","n":1}', '{"do":"search","n":1,"to":5}',
+        '{"do":"search","n":1,"to":["x"]}', '{"do":"search","n":1,"to":null}',
+        '{"do":"search","n":1,"to":"  "}', '{"do":"search","to":"x"}',
+        '{"do":"search","n":1,"to":"\\ud83d"}', '{"do":"search","n":1,"to":"%s"}' % ("x" * 301),
     ],
 )
 def test_only_the_words_of_our_page_are_read(text):
     assert activity_actions.read(text) is None
+
+
+def test_a_search_keeps_its_words_but_not_half_an_emoji():
+    text = '{"do":"search","n":0,"to":" caf\u00e9 \\ud83d"}'
+    assert activity_actions.read(text) == ("search", 0, "caf\u00e9")
 
 
 async def test_a_page_that_says_anything_else_is_cut_off(world):
@@ -452,6 +464,95 @@ async def test_an_action_is_answered_after_the_fresh_state(world, monkeypatch):
     assert states[-1]["volume"] == 80
     with i18n.locale("fr"):
         assert text == i18n._("Pause")
+
+
+@pytest.fixture
+def searches(world, monkeypatch):
+    """What a search answers, and the songs that were added."""
+    world.discord.member = {"id": "3", "locale": "en-US"}
+    monkeypatch.setattr(activity, "ACTIONS", 50)
+    world.cog._actions = activity.SlidingWindowQuota(50, 5.0)
+    answers, added = {}, []
+
+    async def search(_bot, _user_id, query):
+        answer = answers[query]
+        return await answer() if callable(answer) else answer
+
+    async def act(_bot, _user_id, do, song, to):
+        added.append((do, song, to))
+        return "added"
+
+    monkeypatch.setattr(activity_actions, "search", search)
+    monkeypatch.setattr(activity_actions, "act", act)
+    return types.SimpleNamespace(answers=answers, added=added)
+
+
+async def _ask(socket, do, to):
+    await socket.send_json({"do": do, "n": 0, "to": to})
+    return await _said(socket)
+
+
+async def test_the_song_added_is_the_one_the_page_was_shown(world, searches):
+    songs = [_track(name, title=name) for name in "xyz"]
+    searches.answers["words"] = songs
+    socket = await world.page()
+    await socket.receive_json(timeout=2)
+    text, before = await _ask(socket, "search", "words")
+    assert text == "3 tracks" and [m["t"] for m in before] == ["found", "state"]
+    assert [song["title"] for song in before[0]["songs"]] == ["x", "y", "z"]
+    assert "encoded" not in json.dumps(before)
+    assert (await _ask(socket, "add", 2))[0] == "added"
+    assert searches.added == [("add", None, songs[2])]
+
+
+async def test_each_page_has_its_own_results(world, searches):
+    searches.answers.update(one=[_track("x")], two=[_track("y")])
+    pages = [await world.page(), await world.page()]
+    for socket, query in zip(pages, ("one", "two"), strict=True):
+        await _ask(socket, "search", query)
+    await _ask(pages[0], "add", 0)
+    assert searches.added[0][2] is searches.answers["one"][0]
+
+
+async def test_a_song_that_was_never_shown_closes_the_page(world, searches):
+    searches.answers.update(words=[_track("x")], nothing=[])
+    socket = await world.page()
+    await socket.send_json({"do": "add", "n": 0, "to": 0})
+    assert await _closed(socket) == 1008
+    socket = await world.page()
+    await _ask(socket, "search", "words")
+    await socket.send_json({"do": "add", "n": 0, "to": 1})
+    assert await _closed(socket) == 1008
+    socket = await world.page()  # a new connection starts without results
+    await _ask(socket, "search", "nothing")
+    await socket.send_json({"do": "add", "n": 0, "to": 0})
+    assert await _closed(socket) == 1008
+    assert searches.added == []
+
+
+async def test_a_failed_search_keeps_the_songs_of_the_one_before(
+    world, searches, monkeypatch, caplog
+):
+    async def fails():
+        raise sonolink.SonoLinkException("my private words")
+
+    async def slow():
+        await asyncio.sleep(0.2)
+        return [_track("late")]
+
+    kept = _track("x")
+    searches.answers.update(words=[kept], fails=fails, slow=slow, refused="Slow down")
+    socket = await world.page()
+    await _ask(socket, "search", "words")
+    assert (await _ask(socket, "search", "refused"))[0] == "Slow down"
+    assert (await _ask(socket, "search", "fails"))[0] == "That didn't work"
+    monkeypatch.setattr(activity, "ACTION_SECONDS", 0.05)
+    text, before = await _ask(socket, "search", "slow")
+    assert text == "That didn't work" and "found" not in [m["t"] for m in before]
+    await asyncio.sleep(0.2)
+    await _ask(socket, "add", 0)
+    assert searches.added == [("add", None, kept)]
+    assert "private words" not in caplog.text
 
 
 async def test_one_member_cannot_flood_the_room(world, monkeypatch):
@@ -530,7 +631,9 @@ async def test_what_a_member_may_do_comes_with_the_state(world):
     socket = await world.page()
     state = await socket.receive_json(timeout=2)
     assert state["why"] == ""
-    assert state["can"] == {"control": True, "next": False, "previous": False}
+    assert state["can"] == {
+        "control": True, "next": False, "previous": False, "add": True
+    }
     world.dj = False
     state = await socket.receive_json(timeout=2)
     assert state["can"]["control"] is False and "DJ" in state["why"]

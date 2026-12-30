@@ -4,6 +4,8 @@
 const $ = (id) => document.getElementById(id);
 const PLAY = 'M7 4.5v15L20 12z';
 const PAUSE = 'M6 5h4v14H6zM14 5h4v14h-4z';
+const PLUS = 'M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z';
+const mouse = matchMedia('(hover: hover)');
 
 // The bot sends every text in the right language. These are for when it can't be reached.
 let words = {
@@ -16,6 +18,11 @@ let state = null, receivedAt = 0, retries = 0;
 let queueShown = '';
 let asking = 0;  // the timer of an action waiting for the bot's answer
 let reconnect = null;
+let adding = false;  // the search is open
+let answer = 'said';  // the line the bot's answer goes to
+let searching = false, later = null;  // what was pressed during a search
+// Low because of its keyboard, not because it is the small tile.
+const keyboard = matchMedia('(pointer: coarse) and (min-width: 480px), (pointer: coarse) and (max-aspect-ratio: 3/2)');
 
 function speak(next) {
   words = next;
@@ -27,9 +34,36 @@ function speak(next) {
 function name(node, text) {
   node.setAttribute('aria-label', text);
   if (node.tagName === 'BUTTON') node.title = text;
+  if (node.type === 'search') node.placeholder = text;
 }
 
-function notice(title, text = '', { retry = false, busy = false } = {}) {
+// The search stays open when the music ends: somebody may be typing.
+function view() {
+  $('player').hidden = !(state || adding);
+  $('notice').hidden = !$('player').hidden;
+  $('waiting').hidden = adding;
+  $('add').hidden = !adding;
+  document.body.classList.toggle('adding', adding);
+  document.body.classList.toggle('empty', !state);
+}
+
+function openAdd(open) {
+  if (open === adding) return;
+  const inside = $('add').contains(document.activeElement);
+  adding = open;
+  view();
+  if (open) {
+    scrollTo(0, 0);
+    // With a finger, the keyboard only comes up when the field is touched.
+    $(mouse.matches ? 'search' : 'add-title').focus({ preventScroll: true });
+    return;
+  }
+  answer = 'said';  // one still on its way shows there
+  tell('');
+  if (inside) $(state ? 'add-open' : 'add-idle').focus();
+}
+
+function notice(title, text = '', { retry = false, busy = false, add = false } = {}) {
   state = null;
   seek.drop();
   volume.drop();
@@ -38,8 +72,9 @@ function notice(title, text = '', { retry = false, busy = false } = {}) {
   $('busy').hidden = !busy;
   $('retry').hidden = !retry;
   $('retry').textContent = words.retry;
-  $('notice').hidden = false;
-  $('player').hidden = true;
+  $('add-idle').hidden = !add;
+  if (!add) adding = false;
+  view();
   $('glow').style.backgroundImage = 'none';
 }
 
@@ -47,6 +82,8 @@ function online(yes) {
   if (!yes) { seek.drop(); volume.drop(); redraw(); }  // then the clock stops
   document.body.classList.toggle('offline', !yes);
   $('link').textContent = yes ? '' : words.reconnecting;
+  if (!yes) $('add-said').textContent = words.reconnecting;
+  else if ($('add-said').textContent === words.reconnecting) $('add-said').textContent = '';
   enable();
 }
 
@@ -70,17 +107,28 @@ function enable() {
   }
 }
 
-function send(what, to) {
-  if (asking || !state || document.body.classList.contains('offline') || socket.readyState !== WebSocket.OPEN) return false;
+function send(what, to, n = state?.n ?? 0) {
+  if (asking || !(state || adding) || document.body.classList.contains('offline') || socket.readyState !== WebSocket.OPEN) return false;
   asking = setTimeout(lost, 15000);  // the bot answers within 10 s
-  socket.send(JSON.stringify({ do: what, n: state.n, to }));
+  searching = what === 'search';
+  answer = searching || what === 'add' ? 'add-said' : 'said';
+  socket.send(JSON.stringify({ do: what, n, to }));
   return true;
 }
 
 function press(button, what, to) {
-  if (!send(what, to)) return;
+  // A search can take seconds. A control pressed meanwhile goes right after it, for the
+  // song it was pressed on; a second search or an add would aim at the old list.
+  if (asking && searching && what !== 'search' && what !== 'add') {
+    document.querySelector('.later')?.classList.remove('later', 'waiting');
+    button.classList.add('later', 'waiting');
+    later = [button, what, to, state?.n];
+    return false;
+  }
+  if (!send(what, to)) return false;
   tell('');  // the same sentence twice would be read aloud once
   button.classList.add('waiting');
+  return true;
 }
 
 // A phone can lose the network without its connection noticing: start a new one.
@@ -96,15 +144,17 @@ function lost() {
 function settle() {
   clearTimeout(asking);
   asking = 0;
-  document.querySelector('.waiting')?.classList.remove('waiting');
+  later = null;
+  for (const button of document.querySelectorAll('.waiting')) button.classList.remove('later', 'waiting');
 }
 
 // The answer takes the place of the lasting reason: they are often the same sentence.
 function tell(text) {
   clearTimeout(tell.timer);
-  $('said').textContent = text;
-  $('why').hidden = !state?.why || text !== '';
-  if (text) tell.timer = setTimeout(tell, 5000, '');
+  for (const line of ['said', 'add-said']) $(line).textContent = line === answer ? text : '';
+  $('why').hidden = !state?.why || $('said').textContent !== '';
+  // Where a song landed stays until the next action.
+  if ($('said').textContent) tell.timer = setTimeout(tell, 5000, '');
 }
 
 // A slider follows the bot, except from the member's first move to the bot's answer.
@@ -187,7 +237,7 @@ async function start() {
       speak(config.words);
     }
     if (!new URLSearchParams(location.search).has('frame_id')) return notice(words.outside, words.outside_text);
-    if (!state) notice(words.connecting, '', { busy: true });
+    if (!state && !adding) notice(words.connecting, '', { busy: true });
     sdk ??= await openSdk();
     const session = await signIn();
     speak(session.words);
@@ -202,6 +252,9 @@ function connect(ticket) {
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
   const opened = performance.now();
   reconnect = () => connect(ticket);
+  // The bot forgets the songs found with the connection.
+  if ($('found').contains(document.activeElement)) $('add-title').focus({ preventScroll: true });
+  $('found').replaceChildren();
   const current = socket = new WebSocket(`${scheme}://${location.host}${prefix}/api/ws`);
   current.onopen = () => current.send(JSON.stringify({ ticket }));
   current.onmessage = (event) => {
@@ -223,17 +276,20 @@ function connect(ticket) {
 
 function receive(message) {
   if (message.t === 'said') {
+    const next = later;
     settle();
+    if (message.text) tell(message.text);  // first: what is sent next changes its line
+    if (next && send(...next.slice(1))) next[0].classList.add('waiting');
     seek.answered();
     volume.answered();
-    if (message.text) tell(message.text);
     return redraw();
   }
+  if (message.t === 'found') return results(message.songs);
   // The bot has lost Discord for a moment: keep what is on screen.
-  if (message.t === 'offline') return state ? online(false) : notice(words.reconnecting, '', { busy: true });
+  if (message.t === 'offline') return state || adding ? online(false) : notice(words.reconnecting, '', { busy: true });
   online(true);
   if (message.t === 'nowhere') return notice(words.nowhere, words.nowhere_text);
-  if (message.t === 'idle') return notice(words.idle, words.idle_text);
+  if (message.t === 'idle') return notice(words.idle, words.idle_text, { add: message.can?.add });
   show(message);
 }
 
@@ -274,8 +330,9 @@ function show(next) {
   state = next;
   receivedAt = performance.now();
   const { now } = next;
-  $('notice').hidden = true;
-  $('player').hidden = false;
+  $('add-open').hidden = !next.can.add;
+  if (!next.can.add) adding = false;
+  view();
   $('status').textContent = next.paused ? words.paused : words.now;
   $('title').textContent = $('title').title = now.title;
   $('author').textContent = now.author;
@@ -295,7 +352,7 @@ function show(next) {
   if (queue !== queueShown) {
     queueShown = queue;
     const focused = $('queue').contains(document.activeElement) && document.activeElement.dataset.id;
-    $('queue').replaceChildren(...next.queue.map(row));
+    $('queue').replaceChildren(...next.queue.map((song) => row(song, next.can.control)));
     // A song that left the list takes its button with it: the title is a safe place to go on from.
     if (focused) ($('queue').querySelector(`[data-id="${focused}"]`) ?? $('queue-title')).focus({ preventScroll: true });
   }
@@ -305,20 +362,24 @@ function show(next) {
   redraw();
 }
 
-function row(song) {
+function icon(shape) {
+  const svg = $('toggle').firstElementChild.cloneNode(true);
+  svg.firstElementChild.removeAttribute('id');
+  svg.firstElementChild.setAttribute('d', shape);
+  return svg;
+}
+
+function row(song, playable) {
   const item = document.createElement('li');
   // Only the picture is a button: a thumb scrolling the list must not change everybody's song.
-  const thumb = document.createElement(state.can.control ? 'button' : 'div');
+  const thumb = document.createElement(playable ? 'button' : 'div');
   thumb.className = 'thumb';
   const img = document.createElement('img');
   img.alt = '';
   thumb.append(img);
   draw(img, song.cover);
-  if (state.can.control) {
-    const icon = $('toggle').firstElementChild.cloneNode(true);
-    icon.firstElementChild.removeAttribute('id');
-    icon.firstElementChild.setAttribute('d', PLAY);
-    thumb.append(icon);
+  if (playable) {
+    thumb.append(icon(PLAY));
     thumb.dataset.id = song.id;
     name(thumb, `${words.play}: ${song.title}`);
     thumb.addEventListener('click', () => press(thumb, 'play', song.id));
@@ -333,6 +394,28 @@ function row(song) {
   length.textContent = song.length === null ? words.live : clock(song.length);
   item.append(thumb, text, length);
   return item;
+}
+
+// A song is asked for by its place in this list: the bot keeps the songs themselves.
+function results(songs) {
+  $('found').replaceChildren(...songs.map((song, index) => {
+    const item = row(song, false), button = document.createElement('button');
+    button.className = 'add';
+    button.append(icon(PLUS));
+    name(button, `${words.add}: ${song.title}`);
+    button.addEventListener('click', () => press(button, 'add', index));
+    item.append(button);
+    return item;
+  }));
+  $('found').scrollTop = 0;
+  if (document.body.scrollHeight > innerHeight) scrollTo(0, 0);
+}
+
+function ask() {
+  const text = $('search').value.trim();
+  if (!text) return $('search').focus();
+  // Without a mouse, the keyboard leaves its place to the songs.
+  if (press($('search-go'), 'search', text) && !mouse.matches) $('add-title').focus({ preventScroll: true });
 }
 
 function fill(input, value) {
@@ -371,25 +454,21 @@ const volume = slider($('level'), 'volume', loudness);
 $('previous').addEventListener('click', () => press($('previous'), 'previous'));
 $('toggle').addEventListener('click', () => press($('toggle'), state.paused ? 'resume' : 'pause'));
 $('next').addEventListener('click', () => press($('next'), 'next'));
-// On an iPhone, Discord can cover the page with its bars without giving their size.
-// Opened from a voice channel the page fills the screen; from a text channel it starts
-// under the clock.
-let fullScreen = false;
-function clearBars() {
-  const root = document.documentElement.style;
-  root.removeProperty('--top');
-  root.removeProperty('--bottom');
-  if (!matchMedia('(pointer: coarse) and (max-width: 760px) and (min-height: 301px)').matches) return;
-  fullScreen ||= innerHeight >= screen.height - 8;  // kept when the keyboard shrinks the page
-  const known = parseFloat(getComputedStyle(document.body).paddingTop) > 16;
-  if (!known) root.setProperty('--top', fullScreen ? '62px' : '48px');
-  // Room to scroll the last song above Discord's buttons.
-  if (fullScreen) root.setProperty('--bottom', '130px');
-}
-
+for (const button of ['add-open', 'add-idle']) $(button).addEventListener('click', () => openAdd(true));
+$('add-close').addEventListener('click', () => openAdd(false));
+$('search-go').addEventListener('click', ask);
+$('add').addEventListener('keydown', (event) => {
+  // Both keys also end a word being written in Japanese or Chinese (229: Safari).
+  if (event.isComposing || event.keyCode === 229) return;
+  if (event.key === 'Enter' && event.target === $('search')) ask();
+  if (event.key === 'Escape') { event.preventDefault(); openAdd(false); }
+});
+// The small tile has no room for a search.
+addEventListener('resize', () => {
+  const typing = keyboard.matches && $('add').contains(document.activeElement);
+  if (matchMedia('(max-height: 300px)').matches && !typing) openAdd(false);
+});
 $('retry').addEventListener('click', start);
-addEventListener('resize', clearBars);
-clearBars();
 // A screen reader reads the slider it is on at each change: not for the clock alone.
 setInterval(() => progress(document.activeElement !== $('bar')), 250);
 start();

@@ -14,6 +14,7 @@
   <p id="notice-text"></p>
   <div id="busy" aria-hidden="true"></div>
   <button id="retry" hidden></button>
+  <button id="add-idle" data-word="add_song" hidden></button>
 </main>
 
 <main id="player" hidden>
@@ -34,11 +35,28 @@
       <div class="answer"><p id="why" hidden></p><p id="said" role="status"></p></div>
     </div>
   </section>
-  <section class="queue" aria-labelledby="queue-title">
-    <h2 id="queue-title" tabindex="-1" data-word="next"></h2>
-    <ol id="queue"></ol>
+  <section id="waiting" class="queue" aria-labelledby="queue-title">
+    <header>
+      <h2 id="queue-title" tabindex="-1" data-word="next"></h2>
+      <button id="add-open" class="pill" data-word="add" data-label="add_song" hidden></button>
+    </header>
+    <ol id="queue" class="songs"></ol>
     <p id="more" hidden></p>
     <p id="empty" data-word="empty" hidden></p>
+  </section>
+  <section id="add" class="queue" aria-labelledby="add-title" hidden>
+    <div class="ask">
+      <header>
+        <h2 id="add-title" tabindex="-1" data-word="add_song"></h2>
+        <button id="add-close" class="pill" data-word="back"></button>
+      </header>
+      <div class="field" role="search">
+        <input type="search" id="search" maxlength="300" enterkeyhint="search" autocomplete="off" data-label="song">
+        <button id="search-go" class="pill" data-word="search"></button>
+      </div>
+      <p id="add-said" role="status"></p>
+    </div>
+    <ul id="found" class="songs"></ul>
   </section>
 </main>
 

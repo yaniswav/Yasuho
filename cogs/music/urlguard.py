@@ -120,7 +120,10 @@ def split_target(query: str) -> typing.Tuple[str, typing.Optional[str]]:
     and unwraps the brackets of an IPv6 literal. The scheme is lowercased so
     ``HTTP://`` is the same decision as ``http://``.
     """
-    parts = urlsplit((query or "").strip())
+    try:
+        parts = urlsplit((query or "").strip())
+    except ValueError:
+        return "", None  # not even a link: no scheme we allow
     try:
         host = parts.hostname
     except ValueError:

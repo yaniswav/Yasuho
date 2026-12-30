@@ -125,8 +125,19 @@ class _FakePlaylist:
     at call time) rather than constructing the real one.
     """
 
-    def __init__(self, tracks):
+    def __init__(self, tracks, selected=-1):
         self.tracks = tracks
+        self.selected = selected
+
+
+@pytest.mark.parametrize("selected, title", [(-1, "a"), (0, "a"), (2, "c"), (3, "a")])
+def test_a_song_link_inside_a_playlist_gives_that_song(monkeypatch, selected, title):
+    import sonolink.models as sonolink_models
+
+    monkeypatch.setattr(sonolink_models, "Playlist", _FakePlaylist)
+    tracks = [_track(name) for name in "abc"]
+    playlist = _FakePlaylist(tracks, selected)
+    assert music._first_track(_result(result=playlist)) is tracks["abc".index(title)]
 
 
 def test_first_track_playlist_returns_first(monkeypatch):

@@ -408,3 +408,8 @@ async def test_search_seam_costs_a_plain_query_nothing(monkeypatch):
     cog = _cog()
     await cog._search("daft punk one more time")
     assert cog.bot.sl_client.searches == ["daft punk one more time"]
+
+
+@pytest.mark.parametrize("query", ["http://[x", "http://[abc]/", "https://[1.2.3.4]/a"])
+async def test_a_malformed_link_is_refused_and_never_raises(query):
+    assert await urlguard.check_query(query) is not None

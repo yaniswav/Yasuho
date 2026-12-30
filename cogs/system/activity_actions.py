@@ -1,7 +1,7 @@
 """What a member does from the player page (``cogs/system/activity.py``).
 
 The page names an action, the number of the song it was aimed at and at most one whole
-number; never a server or a channel. Each action goes through the functions the panel
+number, or the words of a search; never a server or a channel. Each action goes through the functions the panel
 and the commands use, so the rules, the saved state and "who did what" are the same.
 What the page shows is only a help: :func:`act` checks everything again.
 """
@@ -10,15 +10,31 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import typing
 
 # ``room_view`` first: the music modules import each other in that order.
 from cogs.music import blocks, controls, playerinfo, room_view, vibes, views, voteskip
-from cogs.music.music import can_go_previous, can_move_on, play_queued, refresh_panel
+from cogs.music.music import (
+    add_song,
+    can_go_previous,
+    can_move_on,
+    play_queued,
+    queue_full_message,
+    refresh_panel,
+)
+from cogs.music.player import _first_track, _normalize_result_tracks
+from cogs.music.search import is_url_query
 from cogs.system.dashboard_music_actions import _MUSIC_LOCKS
-from tools.i18n import _
+from tools.i18n import _, ngettext
+from tools.quotas import SlidingWindowQuota
+from tools.rate_limit import FixedWindowRateLimiter
 
-# Each action, and the highest number it takes (None: it takes none).
+log = logging.getLogger(__name__)
+
+RESULTS = 10
+MAX_QUERY = 300  # characters: a link with its tracking tail fits
+# Each action, and the highest number it takes (None: it takes none). A search takes words.
 ORDERS = {
     "pause": None,
     "resume": None,
@@ -27,9 +43,18 @@ ORDERS = {
     "seek": 604_800,  # seconds
     "volume": views.VOLUME_BUTTON_MAX,
     "play": 2**32 - 1,  # room_view.song_id
+    "add": RESULTS - 1,  # its place in the last search of that page
+    "search": MAX_QUERY,
 }
 LOCK_SECONDS = 5
 PANEL_SECONDS = 1.0
+SEARCH_SECONDS = 8  # less than a page waits (activity.ACTION_SECONDS)
+
+# One search every 5 seconds for one member, two in a row at most.
+_searches = SlidingWindowQuota(2, 10.0)
+# For everybody: they all reach YouTube from this one address. The window is longer than a
+# search can last, so this also limits how many run at the same time.
+_all_searches = FixedWindowRateLimiter(limit=10, window=10.0, capacity=1)
 
 _redrawing: typing.Dict[typing.Any, asyncio.Task] = {}
 
@@ -38,7 +63,7 @@ class Refused(Exception):
     """Its text is for the member, already in their language."""
 
 
-def read(text: str) -> typing.Optional[typing.Tuple[str, int, typing.Optional[int]]]:
+def read(text: str) -> typing.Optional[typing.Tuple[str, int, typing.Any]]:
     """``(action, song, number)`` from a message, None when our page did not write it."""
     try:
         order = json.loads(text)
@@ -46,6 +71,10 @@ def read(text: str) -> typing.Optional[typing.Tuple[str, int, typing.Optional[in
         most = ORDERS[do]
     except (ValueError, LookupError, TypeError, AttributeError, RecursionError):
         return None
+    if do == "search":
+        # A text cut in the middle of an emoji cannot be sent to Lavalink as it is.
+        to = to.encode("utf-8", "ignore").decode().strip() if type(to) is str else ""
+        return (do, song, to) if type(song) is int and 0 < len(to) <= most else None
     # ``type``: a bool is an int too.
     fits = to is None if most is None else type(to) is int and 0 <= to <= most
     return (do, song, to) if fits and type(song) is int else None
@@ -65,33 +94,49 @@ async def rights(cog, player, member) -> typing.Dict[str, typing.Any]:
             "control": control,
             "next": not blocked and can_move_on(player),
             "previous": control and can_go_previous(player),
+            "add": not blocked,
         },
     }
 
 
 def _check(bot, player, user_id, song):
-    """The member, if they may still act on that song.
+    """The member, if they may still act on that song (None: on no song in particular).
 
-    No await in here, nor between it and the action: nothing can change meanwhile.
+    No await in here, nor between it and the action: nothing can change meanwhile. Only
+    an add reads the server's settings once more, as /play does.
     """
     current, member = room_view.seat(bot, user_id)
     if current is None or current is not player:
         raise Refused(_("You must be in my voice channel to use these controls."))
     if blocks.is_blocked(player, member):
         raise Refused(blocks.refusal())
-    if player.current is None or player.choosing or player.playback != song:
+    if song is not None and (
+        player.current is None or player.choosing or player.playback != song
+    ):
         raise Refused(_("This track already ended."))
     return member
 
 
+def _unreachable() -> str:
+    return _("The player can't be reached right now. Try again in a moment.")
+
+
+async def _present(bot, player, user_id, song):
+    """:func:`_check`, once Discord has confirmed who is in the room."""
+    _check(bot, player, user_id, song)
+    if not await bot.get_cog("Webstats").gateway_answers(player.channel.guild):
+        raise Refused(_unreachable())
+    return _check(bot, player, user_id, song)
+
+
 async def act(bot, user_id, do, song, to) -> str:
-    """Do what a page asked; what to tell the member, "" when it is done."""
+    """Do what a page asked; what to tell the member, "" when the page shows it.
+
+    To add a song, ``song`` is None and ``to`` is the track itself.
+    """
     cog, player = bot.get_cog("Music"), room_view.seat(bot, user_id)[0]
     try:
-        _check(bot, player, user_id, song)
-        if not await bot.get_cog("Webstats").gateway_answers(player.channel.guild):
-            return _("The player can't be reached right now. Try again in a moment.")
-        member = _check(bot, player, user_id, song)
+        member = await _present(bot, player, user_id, song)
         # Before the lock: a vote writes to Discord.
         if do == "next":
             if not can_move_on(player):  # no public vote for a song nothing can follow
@@ -105,19 +150,19 @@ async def act(bot, user_id, do, song, to) -> str:
             _MUSIC_LOCKS[playerinfo.guild_id_of(player)],
         ):
             waiting.reschedule(None)  # only for the lock: the action takes what it takes
-            if do != "next" and not await cog._can_control(player, member):
+            if do not in ("next", "add") and not await cog._can_control(player, member):
                 raise Refused(_not_a_dj())
             member = _check(bot, player, user_id, song)
-            await _run(cog, player, member, do, to)
+            said = await _run(cog, player, member, do, to)
     except Refused as refusal:
         return str(refusal)
     # The start of a song draws the panel by itself.
-    if do in ("pause", "resume", "seek", "volume"):
+    if do in ("pause", "resume", "seek", "volume", "add"):
         _redraw_soon(player)
-    return ""
+    return said or ""
 
 
-async def _run(cog, player, member, do, to) -> None:
+async def _run(cog, player, member, do, to) -> typing.Optional[str]:
     if do in ("pause", "resume"):
         await controls.set_paused(cog, player, member, do == "pause")
     elif do == "volume":
@@ -138,12 +183,57 @@ async def _run(cog, player, member, do, to) -> None:
         result, _track = await cog._execute_skip(player, member)
         if result == voteskip.SKIP_RESULT_NONE:
             raise Refused(_("There is nothing left to skip to."))
+    elif do == "add":
+        placed = await add_song(cog, player, to, member)
+        if not placed.accepted:
+            raise Refused(placed.refusal() if placed.capped else queue_full_message())
+        # Where it is now: the turns of each member decide its place, not the order of adds.
+        for position, track in enumerate(player.queue.tracks, 1):
+            if track is placed.accepted[0]:
+                return _("Added to the queue at position {position}.").format(
+                    position=position
+                )
+        return _("Now Playing")
     else:
         for index, track in enumerate(player.queue.tracks):
             if room_view.song_id(track) == to:
                 await play_queued(cog, player, index, track, member)
-                return
+                return None
         raise Refused(_("That track is no longer in the queue."))
+
+
+async def search(bot, user_id, query) -> typing.Union[str, typing.List[typing.Any]]:
+    """The songs found, the best first, or the text saying why there is no answer."""
+    cog, player = bot.get_cog("Music"), room_view.seat(bot, user_id)[0]
+    try:
+        # It changes nothing, so it can be cut.
+        async with asyncio.timeout(SEARCH_SECONDS):
+            await _present(bot, player, user_id, None)
+            if not cog._nodes_connected():
+                raise Refused(
+                    _("Music is unavailable right now. Try again in a few minutes.")
+                )
+            if not _searches.hit(user_id):
+                raise Refused(_("Slow down a little, then try again in a few seconds."))
+            allowed, first = _all_searches.check("all")
+            if not allowed:
+                if first:
+                    log.warning("Player page: too many searches at once")
+                raise Refused(_unreachable())
+            result = await cog._search(query)
+    except Refused as refusal:
+        return str(refusal)
+    if not is_url_query(query):
+        return _normalize_result_tracks(result)[:RESULTS]
+    track = _first_track(result)
+    # Never by truthiness: a song without a length is falsy (see playerinfo).
+    return [] if track is None else [track]
+
+
+def count(songs: typing.Sequence[typing.Any]) -> str:
+    if not songs:
+        return _("Could not find any tracks for that query.")
+    return ngettext("{count} track", "{count} tracks", len(songs)).format(count=len(songs))
 
 
 def _redraw_soon(player) -> None:

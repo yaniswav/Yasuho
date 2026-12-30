@@ -8,10 +8,10 @@ A page signs in with a code Discord gave it. This cog trades the code for the
 member's id, forgets Discord's token at once and answers with a ticket kept in
 memory for an hour. The page then opens one connection and shows the ticket. From
 there it receives what ``cogs/music/room_view.py`` says that member may see and sends
-the actions of ``cogs/system/activity_actions.py``, a few per second at most. Anything
-else it sends closes the connection.
+the actions and the searches of ``cogs/system/activity_actions.py``, a few per second at
+most. Anything else it sends closes the connection.
 
-No address, id, code or ticket is ever logged.
+No address, id, code, ticket or searched word is ever logged.
 """
 
 from __future__ import annotations
@@ -155,6 +155,11 @@ def words(locale: str) -> dict[str, str]:
             "previous_song": _("Previous song"),
             "next_song": _("Next song"),
             "play": _("Play now"),
+            "add": _("Add"),
+            "add_song": _("Add a song"),
+            "song": _("Song or URL"),
+            "search": _("Search"),
+            "back": _("Back"),
         }
 
 
@@ -391,6 +396,7 @@ class Activity(commands.Cog):
 
     async def _show_until(self, socket, user_id, end):
         shown, sent_at, answered_at, said = None, 0.0, 0.0, None
+        found = []  # the songs of this page's last search
         while (now := time.monotonic()) < end:
             fresh = await self._state_for(user_id)
             if fresh is not None and (
@@ -411,8 +417,16 @@ class Activity(commands.Cog):
                 continue
             if message.type is web.WSMsgType.TEXT:
                 order = activity_actions.read(message.data)
+                if order is not None and order[0] == "add":
+                    # Only a song this page was shown, never one it would name itself.
+                    place = order[2]
+                    order = ("add", None, found[place]) if place < len(found) else None
                 if order is not None:
                     said = await self._do(user_id, order)
+                    if isinstance(said, list):
+                        found = said
+                        await socket.send_json(room_view.found(found))
+                        said = activity_actions.count(found)
                     shown = None  # a small move is no news, but this page is waiting for it
                     continue
             await socket.close(code=WSCloseCode.POLICY_VIOLATION)  # nothing if it left
@@ -420,7 +434,7 @@ class Activity(commands.Cog):
         await socket.close(code=CLOSE_TICKET)
 
     async def _do(self, user_id, order):
-        """Run one action; what to tell the member, "" when it is done."""
+        """Run one action; what to tell the member, or the songs a search found."""
         if not self._actions.hit(user_id):
             await asyncio.sleep(TOO_FAST_SECONDS)  # for a page that never waits
             return _("You are clicking too fast - give it a moment.")
@@ -433,6 +447,8 @@ class Activity(commands.Cog):
 
     async def _act(self, user_id, order):
         try:
+            if order[0] == "search":
+                return await activity_actions.search(self.bot, user_id, order[2])
             return await activity_actions.act(self.bot, user_id, *order)
         except (sonolink.SonoLinkException, aiohttp.ClientError, TimeoutError) as error:
             # Their text can hold Lavalink's address or a server's id.

@@ -53,6 +53,7 @@ from cogs.music.music import (
     Player,
     _autoplay_on,
     _first_track,
+    add_song,
     can_go_previous,
     classify_favourites,
     effect_select_options,
@@ -313,19 +314,13 @@ class AddSongModal(LocaleModal):
                 await interactions.reply(interaction, queue_full_message())
                 return
 
-            placed = await self.cog._put_requested(player, [track], interaction.user)
+            placed = await add_song(self.cog, player, track, interaction.user)
             if not placed.accepted:
                 await interactions.reply(
                     interaction,
                     placed.refusal() if placed.capped else queue_full_message(),
                 )
                 return
-            # An explicit add turns a radio session into a normal one: the station
-            # select disappears on the rerender below.
-            player.radio_genre = None
-            if should_start_now(player):
-                await start_now(player, next_requested(player))
-            await self.cog._snapshot(player)
 
             await interactions.reply(
                 interaction, _("Queued **{title}**.").format(title=track.title)

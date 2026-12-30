@@ -68,7 +68,7 @@ def without_player(bot: typing.Any, user_id: int) -> typing.Dict[str, typing.Any
     return {"t": "nowhere"}
 
 
-def _cover(player: Player, track: typing.Any) -> typing.Optional[str]:
+def _cover(player: typing.Optional[Player], track: typing.Any) -> typing.Optional[str]:
     """The picture's address for the page, or None when it could not load it."""
     url = urllib.parse.urlsplit(views._cover_url(player, track) or "")
     prefix = COVER_PATHS.get(url.netloc)
@@ -77,7 +77,7 @@ def _cover(player: Player, track: typing.Any) -> typing.Optional[str]:
     return prefix + url.path
 
 
-def _song(player: Player, track: typing.Any) -> typing.Dict[str, typing.Any]:
+def _song(player: typing.Optional[Player], track: typing.Any) -> typing.Dict[str, typing.Any]:
     length = views.track_duration_ms(track)
     return {
         "title": str(track.title or "")[:MAX_TEXT],
@@ -99,7 +99,7 @@ def state(
     """The message the page draws. ``t`` is its kind, ``n`` the number of the song."""
     # Never by truthiness: a song without a length is falsy (see playerinfo).
     if player.current is None:
-        return {"t": "idle"}
+        return {"t": "idle", **(rights or {})}
     waiting = player.queue.tracks
     return {
         "t": "state",
@@ -114,6 +114,11 @@ def state(
         ],
         "more": max(0, len(waiting) - MAX_SONGS),
     }
+
+
+def found(tracks: typing.Iterable[typing.Any]) -> typing.Dict[str, typing.Any]:
+    """The message with the songs a search found; the page asks for one by its place."""
+    return {"t": "found", "songs": [_song(None, track) for track in tracks]}
 
 
 def differs(
