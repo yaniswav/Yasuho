@@ -2824,7 +2824,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # they come back to it and would be refused the controls: under 24/7 the bot
         # stays, and the server's DJ role would lock them out of what they started.
         # Where the controls are open to the room they stay open, or the listeners
-        # who came in the meantime would lose them.
+        # who came in the meantime would lose them; with nobody there, the DJ only
+        # reloaded Discord.
         dj = getattr(player, "dj", None)
         if (
             dj is not None
@@ -2841,7 +2842,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             and member.id == getattr(player, "absent_dj_id", None)
             # With members blocked, an open room has nobody left to undo it.
             and (
-                getattr(player, "blocked", None)
+                all(each.bot or each.id == member.id for each in channel.members)
+                or getattr(player, "blocked", None)
                 or not await self._can_control(player, member)
             )
             and getattr(player, "dj", None) is None

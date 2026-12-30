@@ -483,7 +483,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         return self._make_button(
             self._add_song,
             label=_("Add"),
-            emoji="➕",
+            emoji="🎵",  # a plus sign is dark: lost on a grey button
             style=style,
         )
 
@@ -1925,7 +1925,7 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
                 self._make_button(
                     self._add,
                     label=_("Add track"),
-                    emoji="➕",
+                    emoji="🎵",
                     style=discord.ButtonStyle.success,
                 ),
                 self._make_button(

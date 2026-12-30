@@ -823,8 +823,7 @@ async def test_a_starter_who_comes_back_can_still_pause(
 ):
     """The server set a DJ role the starter does not have. Alone, they leave (which
     clears the DJ) and come back before the bot leaves, which it never does under
-    24/7. There they are the DJ again, or the DJ role would lock them out; in an
-    ordinary session the controls are open to the room anyway."""
+    24/7. They are the DJ again: nobody came in the meantime."""
     c, guild, channel, player = await _dj_role_session(fake_pool, always_on=always_on)
     starter = _FakeMember(5, guild=guild)
     player.dj = starter
@@ -841,8 +840,19 @@ async def test_a_starter_who_comes_back_can_still_pause(
     await c.on_voice_state_update(starter, outside, inside)
 
     assert player.disconnect_calls == 0
-    assert player.dj is (starter if always_on else None)
+    assert player.dj is starter
     assert await c._can_control(player, starter) is True
+    settings.invalidate_guild(1)
+
+
+async def test_controls_opened_to_a_listener_stay_open_when_the_dj_returns(fake_pool):
+    c, guild, channel, player = await _dj_role_session(fake_pool, always_on=False)
+    starter, visitor = _FakeMember(5, guild=guild), _FakeMember(6, guild=guild)
+    player.absent_dj_id = starter.id  # left the room empty, then the visitor came
+    channel.members.append(visitor)
+    await _walks(c, starter, None, channel)
+    assert player.dj is None
+    assert await c._can_control(player, visitor) is True
     settings.invalidate_guild(1)
 
 
