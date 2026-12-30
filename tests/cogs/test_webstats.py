@@ -10,6 +10,7 @@ behaves as a single-source throttle; per-key isolation is covered exhaustively
 in ``tests/tools/test_rate_limit.py``.
 """
 
+import asyncio
 import hashlib
 import hmac
 import json
@@ -1147,3 +1148,41 @@ async def test_listener_suppresses_topggpy_stderr_fallback(monkeypatch, capsys):
     fake_client = types.SimpleNamespace(bot=bot)
     await topgg.DBLClient.on_autopost_error(fake_client, RuntimeError("boom"))
     assert capsys.readouterr().err == ""
+
+
+async def test_discord_is_asked_only_when_its_last_answer_is_old(monkeypatch):
+    cog = _health_cog(monkeypatch)
+    cog.bot.user = types.SimpleNamespace(id=1)
+    asked = []
+
+    async def query_members(**options):
+        asked.append(options)
+
+    guild = types.SimpleNamespace(query_members=query_members)
+    assert all(await asyncio.gather(*(cog.gateway_answers(guild) for _ in range(20))))
+    assert await cog.gateway_answers(guild)
+    assert asked == [{"user_ids": [1], "cache": False}]
+    cog._asked_at -= webstats.ANSWER_SECONDS + 1
+    assert await cog.gateway_answers(guild) and len(asked) == 2
+    await cog.on_disconnect()
+    assert not await cog.gateway_answers(guild) and len(asked) == 2
+
+
+async def test_a_silent_discord_is_not_there(monkeypatch):
+    monkeypatch.setattr(webstats, "ANSWER_WAIT_SECONDS", 0.02)
+    asked = []
+
+    async def silent(**_options):
+        asked.append(1)
+        await asyncio.Event().wait()
+
+    async def broken(**_options):
+        raise ConnectionResetError
+
+    for query in (silent, broken):
+        cog = _health_cog(monkeypatch)
+        cog.bot.user = types.SimpleNamespace(id=1)
+        guild = types.SimpleNamespace(query_members=query)
+        for _ in range(3):
+            assert not await cog.gateway_answers(guild)
+    assert len(asked) == 1  # not one more question for each click

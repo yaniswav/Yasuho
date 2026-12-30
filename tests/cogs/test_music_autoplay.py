@@ -412,6 +412,7 @@ def test_autoplay_handler_pins_sonolink_internals():
     # The instance state we read (seed set) and reference (settings) must exist.
     assert "_seeds" in handler_cls.__slots__
     assert "_settings" in handler_cls.__slots__
+    assert "_lock" in handler_cls.__slots__  # Player.choosing
     # Our subclass must actually derive from it and be what the Player swaps in.
     assert music._YouTubeSeedAutoPlayHandler is not None
     assert issubclass(music._YouTubeSeedAutoPlayHandler, handler_cls)

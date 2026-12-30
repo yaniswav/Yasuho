@@ -325,6 +325,7 @@ class SkipVote:
         self.message: typing.Optional[discord.Message] = None
         self._view: typing.Optional[SkipVoteView] = None
         self._resolved = False
+        self._final: typing.Optional[str] = None  # how it ended
         # The pin. Construction is the one point every vote passes through while
         # still inside the starter's context, so taking it here is what a call
         # site added later cannot forget.
@@ -402,6 +403,8 @@ class SkipVote:
             view=self._view,
             allowed_mentions=discord.AllowedMentions.none(),
         )
+        if self._final is not None:  # it ended while this message was on its way
+            await self._write_final(self._final)
 
     async def apply(self, outcome: str) -> None:
         """Carry out the async follow-through for a :meth:`record` outcome."""
@@ -489,6 +492,7 @@ class SkipVote:
         four finalise paths (the view timeout and the track_start hook) run in
         background tasks with no language at all.
         """
+        self._final = reason
         with self._pinned():
             text = _final_text(reason)
         if self._view is not None:

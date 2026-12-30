@@ -11,7 +11,7 @@ html, body { height: 100%; }
 html { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 body {
   font-family: "gg sans", Roboto, system-ui, "Segoe UI", sans-serif;
-  color: var(--text); background: linear-gradient(160deg, var(--bg-2), var(--bg) 60%);
+  color: var(--text); background: linear-gradient(160deg, var(--bg-2), var(--bg) 60%) no-repeat var(--bg);
   display: flex; flex-direction: column; overflow-x: hidden; line-height: 1.4;
   padding: max(16px, var(--top) + 12px) max(16px, var(--right)) max(16px, var(--bottom)) max(16px, var(--left));
 }
@@ -39,41 +39,95 @@ h2 { font-size: 1rem; font-weight: 600; }
 .cover { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #a18cd1, var(--coral) 70%, var(--peach)); max-height: 46vh; width: 100%; }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .info { display: grid; gap: 6px; min-width: 0; }
+/* A title can be 200 characters long: the buttons have to stay on screen. */
+#title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #status { color: var(--peach); font-weight: 600; font-size: .9rem; }
-#author, #volume { color: var(--dim); overflow-wrap: anywhere; }
-#volume { font-size: .9rem; }
-#bar { --at: 0; height: 6px; margin-top: 10px; border-radius: 3px; background: linear-gradient(90deg, var(--coral) calc(var(--at) * 100%), var(--line) calc(var(--at) * 100%)); }
-.times { display: flex; justify-content: space-between; font-size: .85rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+#author { color: var(--dim); overflow-wrap: anywhere; }
+/* A finger needs 44px, the eye 6: the lines around come back over the empty part. */
+input[type=range] { --at: 0; --edge: calc(8px + var(--at) * (100% - 16px)); --track: linear-gradient(90deg, var(--coral) var(--edge), var(--line) var(--edge)); appearance: none; display: block; width: 100%; height: 44px; margin: -9px 0 -14px; background: none; border-radius: 6px; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--text); }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--text); }
+/* Without the right to move it, a slider is still worth reading: only its handle goes. */
+input[type=range]:disabled { --edge: calc(var(--at) * 100%); cursor: default; }
+input[type=range]:disabled::-webkit-slider-thumb { visibility: hidden; }
+input[type=range]:disabled::-moz-range-thumb { visibility: hidden; }
+.times { display: flex; justify-content: space-between; font-size: .85rem; color: var(--dim); font-variant-numeric: tabular-nums; pointer-events: none; }
 #link { color: var(--peach); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
+.controls button, button.thumb { border: 0; padding: 0; color: inherit; cursor: pointer; touch-action: manipulation; }
+.controls button { width: 48px; height: 48px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; transition: background .15s, transform .15s, opacity .15s; }
+.controls svg { width: 24px; height: 24px; fill: currentColor; }
+.controls button:active { transform: scale(.94); }
+#toggle { width: 60px; height: 60px; background: var(--coral); color: #2a1420; }
+.controls button[aria-disabled=true] { opacity: .45; cursor: default; transform: none; }
+#toggle[aria-disabled=true] { background: var(--line); color: inherit; }
+@media (hover: hover) {
+  .controls button:not([aria-disabled=true]):hover { background: var(--line); }
+  #toggle:not([aria-disabled=true]):hover { background: var(--peach); }
+}
+/* Most answers come at once: only a slow one shows. */
+.waiting { animation: waiting .6s ease-in-out .4s infinite alternate; }
+@keyframes waiting { to { opacity: .45; } }
+#volume { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--dim); font-size: .9rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#level { width: clamp(90px, 16vw, 170px); margin: 0; }
+.answer { display: grid; min-height: 1.4em; font-size: .9rem; }
+.answer p { grid-area: 1 / 1; }
+#why { color: var(--dim); }
+#said { color: var(--peach); }
 
 .queue { align-self: stretch; display: flex; flex-direction: column; gap: 12px; height: 0; min-height: 100%; transition: opacity .2s; }
 .offline .queue { opacity: .45; }
 #queue { list-style: none; padding: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-#queue li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 6px; }
+#queue li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 5px 6px; }
 #queue li + li { border-top: 1px solid var(--line); }
-.thumb { width: 64px; height: 36px; border-radius: 5px; overflow: hidden; background: linear-gradient(135deg, #a18cd1, var(--coral)); }
+.thumb { position: relative; display: block; width: 64px; height: 44px; border-radius: 5px; overflow: hidden; background: linear-gradient(135deg, #a18cd1, var(--coral)); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 10px; fill: currentColor; background: rgba(15,12,26,.45); }
+.thumb:focus-visible { outline-offset: 1px; }
+@media (hover: hover) {
+  .thumb svg { opacity: 0; background: rgba(15,12,26,.6); transition: opacity .15s; }
+  li:hover .thumb svg, .thumb:focus-visible svg, .waiting svg { opacity: 1; }
+}
 #queue b, #queue span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #queue b { font-weight: 600; }
 #queue span, #queue time, #more, #empty { color: var(--dim); font-size: .85rem; }
 
 @media (max-width: 760px) {
+  body { height: auto; min-height: 100%; }  /* so its bottom margin counts when the list is long */
   #player { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; }
   .queue { height: auto; min-height: 0; }
+  #title { -webkit-line-clamp: 3; }
   #queue { overflow: visible; }
+  #volume { width: 100%; margin: 0; }
+  #level { flex: 1; }
 }
 @media (max-height: 480px) { .cover { max-height: 38vh; } }
-/* Discord shrinks the page to a small tile: only the cover, the title and the bar. */
+/* A phone on its side: the picture makes room for the buttons. */
+@media (min-height: 301px) and (max-height: 420px) and (min-width: 761px) {
+  .now { gap: 10px; }
+  .cover { width: auto; height: 21vh; justify-self: start; }
+  #title { display: block; white-space: nowrap; text-overflow: ellipsis; }
+}
+/* Discord shrinks the page to a small tile: only the cover, the title, the bar and the buttons. */
 @media (max-height: 300px) {
-  .queue, #elapsed, #length, #volume, .notice p, #status { display: none; }
+  .queue, #elapsed, #length, #volume, #why, .notice p, #status { display: none; }
   #player { grid-template-columns: minmax(0, 1fr); align-content: end; }
   .cover { position: fixed; inset: 0; z-index: -1; height: 100%; max-height: none; border-radius: 0; }
   .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, rgba(15,12,26,.88) 62%); }
   .info { gap: 2px; }
   h1 { font-size: 1.05rem; }
   .paused #status { display: block; font-size: .8rem; }
+  #title { display: block; }
   .info h1, #author { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #author { font-size: .85rem; }
-  #bar { height: 4px; margin-top: 4px; }
+  #bar { margin: -14px 0; }
+  .controls { margin: 0; }
+  #toggle { width: 48px; height: 48px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-height: 180px) {
+  #author { display: none; }
+  .answer { font-size: .75rem; line-height: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .waiting { opacity: .7; } }

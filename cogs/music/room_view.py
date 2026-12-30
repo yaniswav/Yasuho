@@ -1,7 +1,8 @@
 """What a member may see of the music in their voice channel, for the player page.
 
-Read only. The page never says which server or channel it wants: :func:`player_for`
-finds the room the member is in, and looks again each time.
+The page never says which server or channel it wants: :func:`seat` finds the room the
+member is in, and looks again each time. What they do there is in
+``cogs/system/activity_actions.py``.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 import re
 import typing
 import urllib.parse
+import zlib
 
 # ``music`` first: it and ``views`` import each other.
 from cogs.music import music, playerinfo, views
@@ -28,14 +30,16 @@ COVER_PATHS = {
 }
 
 
-def player_for(bot: typing.Any, user_id: int) -> typing.Optional[Player]:
-    """The live player of the voice channel this member is in, or None.
+def seat(bot: typing.Any, user_id: int) -> typing.Tuple[typing.Any, typing.Any]:
+    """The live player of the voice channel this member is in, and the member.
+
+    ``(None, None)`` when there is none.
 
     Read from the bot's current caches: a player may still hold the guild and the
     channel of before a full reconnection.
     """
     if user_id in bot.blacklist:
-        return None
+        return None, None
     for player in bot.voice_clients:
         if not isinstance(player, Player):
             continue
@@ -47,8 +51,21 @@ def player_for(bot: typing.Any, user_id: int) -> typing.Optional[Player]:
             and music.is_in_player_voice(player, member)
             and member.voice.channel.permissions_for(member).use_embedded_activities
         ):
-            return player
-    return None
+            return player, member
+    return None, None
+
+
+def without_player(bot: typing.Any, user_id: int) -> typing.Dict[str, typing.Any]:
+    """What to tell a member :func:`seat` has no player for.
+
+    Somebody already in a voice channel, on a server where the bot is in none, needs a
+    song and not a channel.
+    """
+    for guild in bot.guilds:
+        voice = getattr(guild.get_member(user_id), "voice", None)
+        if voice is not None and voice.channel is not None and guild.voice_client is None:
+            return {"t": "idle"}
+    return {"t": "nowhere"}
 
 
 def _cover(player: Player, track: typing.Any) -> typing.Optional[str]:
@@ -70,21 +87,31 @@ def _song(player: Player, track: typing.Any) -> typing.Dict[str, typing.Any]:
     }
 
 
-def state(player: typing.Optional[Player]) -> typing.Dict[str, typing.Any]:
-    """The message the page draws. ``t`` is its kind."""
-    if player is None:
-        return {"t": "nowhere"}
+def song_id(track: typing.Any) -> int:
+    """What the page calls a waiting song. Two copies of one song share it."""
+    return zlib.crc32((track.encoded or "").encode())
+
+
+def state(
+    player: Player,
+    rights: typing.Optional[typing.Dict[str, typing.Any]] = None,
+) -> typing.Dict[str, typing.Any]:
+    """The message the page draws. ``t`` is its kind, ``n`` the number of the song."""
     # Never by truthiness: a song without a length is falsy (see playerinfo).
     if player.current is None:
         return {"t": "idle"}
     waiting = player.queue.tracks
     return {
         "t": "state",
+        "n": player.playback,
+        **(rights or {}),
         "now": _song(player, player.current),
         "position": round(player.position / 1000, 1),
         "paused": player.paused,
         "volume": player.volume,
-        "queue": [_song(player, track) for track in waiting[:MAX_SONGS]],
+        "queue": [
+            {"id": song_id(track), **_song(player, track)} for track in waiting[:MAX_SONGS]
+        ],
         "more": max(0, len(waiting) - MAX_SONGS),
     }
 

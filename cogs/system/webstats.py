@@ -32,6 +32,7 @@ webhook left configured on both top.gg sides double-delivers every vote):
    the internet.
 """
 
+import asyncio
 import hashlib
 import hmac
 import ipaddress
@@ -39,6 +40,8 @@ import json
 import logging
 import time
 
+import aiohttp
+import discord
 import topgg
 from aiohttp import web
 from aiohttp.http_exceptions import HttpProcessingError
@@ -110,6 +113,11 @@ RATE_WINDOW = 60.0  # seconds
 # Distinct source IPs tracked at once. LRU eviction keeps memory flat under a
 # spoofed-source flood: at most this many small entries, ever.
 RATE_CAPACITY = 4096
+
+# Webstats.gateway_answers: how old an answer from Discord may be, and how long to wait
+# for a new one.
+ANSWER_SECONDS = 5.0
+ANSWER_WAIT_SECONDS = 2.0
 
 # --- v1 webhook (x-topgg-signature) ----------------------------------------
 # top.gg's v1 webhooks (dashboard "Webhooks" section) sign every request with
@@ -607,6 +615,7 @@ class Webstats(commands.Cog):
         # Set before the early return below: the gateway listeners are
         # registered whether or not top.gg is configured.
         self._gw_disconnected_since = None
+        self._asked_at, self._answer = 0.0, None  # see gateway_answers
         self._limiter = FixedWindowRateLimiter(
             limit=RATE_LIMIT, window=RATE_WINDOW, capacity=RATE_CAPACITY,
         )
@@ -659,6 +668,31 @@ class Webstats(commands.Cog):
     def gateway_connected(self):
         """Whether Discord's events reach the bot right now, without any grace."""
         return self.bot.is_ready() and self._gw_disconnected_since is None
+
+    async def gateway_answers(self, guild):
+        """Whether Discord answered in the last seconds, or answers now.
+
+        A line cut without a word is only noticed after ``heartbeat_timeout``: whoever
+        left or was banned since then is still in the caches. This answer comes by the
+        same line as the events, after all of those sent before it.
+        """
+        if not self.gateway_connected:
+            return False
+        # One question for everybody, and a silence counts as an answer: these go out
+        # with the rest of what the bot sends Discord, which is limited.
+        now = time.monotonic()
+        if self._answer is None or now - self._asked_at > ANSWER_SECONDS:
+            self._asked_at, self._answer = now, asyncio.create_task(self._ask(guild))
+        return await asyncio.shield(self._answer) and self.gateway_connected
+
+    async def _ask(self, guild):
+        try:
+            async with asyncio.timeout(ANSWER_WAIT_SECONDS):
+                await guild.query_members(user_ids=[self.bot.user.id], cache=False)
+        except (discord.DiscordException, aiohttp.ClientError, TimeoutError, OSError) as error:
+            log.warning("Discord did not answer (%s)", type(error).__name__)
+            return False
+        return True
 
     # discord.py 2.7.1 (Client.connect, non-sharded): every dropped socket,
     # including each failed retry of the backoff loop, dispatches

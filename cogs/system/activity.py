@@ -7,8 +7,9 @@ Off unless bot.ini has an ``[Activity]`` section with ``client_id`` and
 A page signs in with a code Discord gave it. This cog trades the code for the
 member's id, forgets Discord's token at once and answers with a ticket kept in
 memory for an hour. The page then opens one connection and shows the ticket. From
-there it only receives what ``cogs/music/room_view.py`` says that member may see, and
-anything it sends closes the connection: the page is read only.
+there it receives what ``cogs/music/room_view.py`` says that member may see and sends
+the actions of ``cogs/system/activity_actions.py``, a few per second at most. Anything
+else it sends closes the connection.
 
 No address, id, code or ticket is ever logged.
 """
@@ -28,10 +29,12 @@ import time
 import types
 
 import aiohttp
+import sonolink
 from aiohttp import WSCloseCode, web
 from discord.ext import commands
 
 from cogs.music import room_view
+from cogs.system import activity_actions
 from cogs.system.webstats import (
     WEBHOOK_TRUSTED_PROXIES,
     ScannerNoiseFilter,
@@ -41,6 +44,7 @@ from tools import i18n
 from tools.config_loader import config_loader
 from tools.i18n import _
 from tools.lru_cache import BoundedLRU
+from tools.quotas import SlidingWindowQuota
 from tools.rate_limit import FixedWindowRateLimiter
 
 log = logging.getLogger(__name__)
@@ -61,8 +65,10 @@ PAGE_HEADERS = {
     "Cache-Control": "no-cache",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
+    # Styles only: on phones, Discord adds the size of its own bar to the page that way.
     "Content-Security-Policy": (
-        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self'; "
         "connect-src 'self' wss://*.discordsays.com; base-uri 'none'; form-action 'none'"
     ),
 }
@@ -84,6 +90,12 @@ FAILURES_PER_MINUTE = 10
 MAX_WAITING = 50
 MAX_PAGES = 200
 PAGES_PER_MEMBER = 2
+# One action per second for one member, five of them at once at most.
+ACTIONS = 5
+ACTIONS_SECONDS = 5.0
+TOO_FAST_SECONDS = 1.0
+# How long a page waits for its action. The action itself is never cut.
+ACTION_SECONDS = 10
 
 # Why a connection was closed, for the page.
 CLOSE_TICKET = 4001  # unknown or too old: sign in again
@@ -120,6 +132,11 @@ def words(locale: str) -> dict[str, str]:
             "live": _("LIVE"),
             "volume": _("Volume"),
             "position": _("Position in the song"),
+            "pause": _("Pause"),
+            "resume": _("Resume"),
+            "previous_song": _("Previous song"),
+            "next_song": _("Next song"),
+            "play": _("Play now"),
         }
 
 
@@ -131,7 +148,8 @@ class Activity(commands.Cog):
         self.client_id = config_loader.get("Activity", "client_id", fallback=None)
         self._secret = config_loader.get("Activity", "client_secret", fallback=None)
         self._runner = None
-        self._tickets: dict[str, tuple[int, float]] = {}  # -> member id, end
+        # -> member id, language, end
+        self._tickets: dict[str, tuple[int, str, float]] = {}
         self._open: dict[int, list[web.WebSocketResponse]] = {}  # oldest first
         self._waiting = collections.Counter()  # by source
         self._sources = FixedWindowRateLimiter(
@@ -146,6 +164,8 @@ class Activity(commands.Cog):
         )
         self._login_slots = asyncio.Semaphore(LOGINS_AT_ONCE)
         self._login_after = 0.0
+        self._actions = SlidingWindowQuota(ACTIONS, ACTIONS_SECONDS)  # by member
+        self._acting: set[asyncio.Task] = set()
 
     async def cog_load(self):
         if not self.client_id or not self._secret:
@@ -240,7 +260,7 @@ class Activity(commands.Cog):
             interaction=types.SimpleNamespace(locale=client_locale),
         )
         return web.json_response(
-            {"ticket": self._ticket(user_id), "words": words(locale)},
+            {"ticket": self._ticket(user_id, locale), "words": words(locale)},
             headers={"Cache-Control": "no-store"},
         )
 
@@ -281,11 +301,11 @@ class Activity(commands.Cog):
             log.warning("Player page: Discord answered %d to a sign-in", answer.status)
         return False
 
-    def _ticket(self, user_id):
+    def _ticket(self, user_id, locale):
         now = time.monotonic()
-        self._tickets = {k: v for k, v in self._tickets.items() if v[1] > now}
+        self._tickets = {k: v for k, v in self._tickets.items() if v[2] > now}
         ticket = secrets.token_urlsafe(32)
-        self._tickets[ticket] = (user_id, now + TICKET_SECONDS)
+        self._tickets[ticket] = (user_id, locale, now + TICKET_SECONDS)
         return ticket
 
     # -- live connection --------------------------------------------------
@@ -306,7 +326,7 @@ class Activity(commands.Cog):
         self._waiting[source] += 1
         try:
             await socket.prepare(request)
-            user_id, end = await self._hello(socket)
+            user_id, locale, end = await self._hello(socket)
         finally:
             self._waiting[source] -= 1
             self._waiting += collections.Counter()  # drops the sources at zero
@@ -315,16 +335,18 @@ class Activity(commands.Cog):
         elif sum(map(len, self._open.values())) >= MAX_PAGES:
             await socket.close(code=CLOSE_FULL)
         else:
-            await self._watch(socket, user_id, end)
+            # What the bot says, and a vote started from here, are in the member's language.
+            with i18n.locale(locale):
+                await self._watch(socket, user_id, end)
         return socket
 
     async def _hello(self, socket):
-        """The member and the end of the ticket shown first; an end of 0 without one."""
+        """What the ticket shown first says; an end of 0 without one."""
         try:
             hello = await socket.receive_json(timeout=HELLO_SECONDS)
             return self._tickets[hello["ticket"]]
         except (TimeoutError, TypeError, ValueError, KeyError, RecursionError):
-            return 0, 0.0
+            return 0, None, 0.0
 
     async def _watch(self, socket, user_id, end):
         """Keep one page up to date until it leaves or its ticket ends."""
@@ -349,30 +371,69 @@ class Activity(commands.Cog):
             )
 
     async def _show_until(self, socket, user_id, end):
-        shown, sent_at, answered_at = None, 0.0, 0.0
+        shown, sent_at, answered_at, said = None, 0.0, 0.0, None
         while (now := time.monotonic()) < end:
-            fresh = self._state_for(user_id)
-            if shown is None or room_view.differs(shown, fresh, now - sent_at):
+            fresh = await self._state_for(user_id)
+            if fresh is not None and (
+                shown is None or room_view.differs(shown, fresh, now - sent_at)
+            ):
                 await socket.send_json(fresh)
                 shown, sent_at = fresh, now
+            if said is not None:
+                await socket.send_json({"t": "said", "text": said})
+                said = None
             try:
                 message = await socket.receive(timeout=TICK_SECONDS)
             except TimeoutError:
                 continue
-            # The only thing a page sends is its answer to our heartbeat.
+            # Its answer to our heartbeat.
             if message.type is web.WSMsgType.PONG and now - answered_at > HEARTBEAT_SECONDS / 4:
                 answered_at = now
                 continue
+            if message.type is web.WSMsgType.TEXT:
+                order = activity_actions.read(message.data)
+                if order is not None:
+                    said = await self._do(user_id, order)
+                    shown = None  # a small move is no news, but this page is waiting for it
+                    continue
             await socket.close(code=WSCloseCode.POLICY_VIOLATION)  # nothing if it left
             return
         await socket.close(code=CLOSE_TICKET)
 
-    def _state_for(self, user_id):
+    async def _do(self, user_id, order):
+        """Run one action; what to tell the member, "" when it is done."""
+        if not self._actions.hit(user_id):
+            await asyncio.sleep(TOO_FAST_SECONDS)  # for a page that never waits
+            return _("You are clicking too fast - give it a moment.")
+        # Never cancelled: a skip cut half-way has moved the queue and not the sound.
+        task = asyncio.create_task(self._act(user_id, order))
+        self._acting.add(task)
+        task.add_done_callback(self._acting.discard)
+        await asyncio.wait({task}, timeout=ACTION_SECONDS)
+        return task.result() if task.done() else _("That didn't work")
+
+    async def _act(self, user_id, order):
+        try:
+            return await activity_actions.act(self.bot, user_id, *order)
+        except (sonolink.SonoLinkException, aiohttp.ClientError, TimeoutError) as error:
+            # Their text can hold Lavalink's address or a server's id.
+            log.warning("Player page: %s failed (%s)", order[0], type(error).__name__)
+        except Exception:
+            log.exception("Player page: %s failed", order[0])
+        return _("That didn't work")
+
+    async def _state_for(self, user_id):
+        """What this member sees now, None to leave their page as it is."""
         # Without Discord's gateway nobody knows who left the room: show nothing new.
-        webstats = self.bot.get_cog("Webstats")
-        if webstats is None or not webstats.gateway_connected:
+        webstats, music = self.bot.get_cog("Webstats"), self.bot.get_cog("Music")
+        if webstats is None or music is None or not webstats.gateway_connected:
             return {"t": "offline"}
-        return room_view.state(room_view.player_for(self.bot, user_id))
+        player, member = room_view.seat(self.bot, user_id)
+        if player is None:
+            return room_view.without_player(self.bot, user_id)
+        rights = await activity_actions.rights(music, player, member)
+        # While Autoplay looks for a song, the one that ended would show again at 0:00.
+        return None if player.choosing else room_view.state(player, rights)
 
     async def _close_all(self, _app):
         sockets = [socket for mine in self._open.values() for socket in mine]

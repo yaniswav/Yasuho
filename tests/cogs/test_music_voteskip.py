@@ -324,3 +324,23 @@ def test_a_real_reason_key_logs_nothing(caplog):
 def test_vote_label_renders_live_fraction():
     assert voteskip._vote_label(1, 3) == "Vote skip (1/3)"
     assert voteskip._vote_label(2, 2) == "Vote skip (2/2)"
+
+
+async def test_a_vote_that_ends_while_its_message_is_sent_is_closed():
+    """Without this its button stayed there, and answered nobody."""
+    song = _track()
+    vote = _vote(_player(humans=3, current=song))
+    message = types.SimpleNamespace(edits=[])
+
+    async def edit(**changes):
+        message.edits.append(changes)
+
+    async def send(**_message):
+        await vote.cancel(voteskip.FINAL_TRACK_ENDED)
+        return message
+
+    message.edit, vote.channel = edit, types.SimpleNamespace(send=send)
+    await vote.start()
+    (closing,) = message.edits
+    assert closing["content"] == "This track already ended."
+    assert all(button.disabled for button in closing["view"].children)

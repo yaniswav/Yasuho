@@ -23,13 +23,19 @@
       <p id="status"></p>
       <h1 id="title"></h1>
       <p id="author"></p>
-      <div id="bar" role="progressbar" aria-valuemin="0" data-label="position"></div>
+      <input type="range" id="bar" min="0" step="1" data-label="position">
       <div class="times"><span id="elapsed"></span><span id="link" role="status"></span><span id="length"></span></div>
-      <p id="volume"></p>
+      <div class="controls">
+        <button id="previous" data-label="previous_song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
+        <button id="toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="toggle-icon"/></svg></button>
+        <button id="next" data-label="next_song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>
+        <label id="volume"><span id="volume-text"></span><input type="range" id="level" min="0" max="150" step="5" data-label="volume"></label>
+      </div>
+      <div class="answer"><p id="why" hidden></p><p id="said" role="status"></p></div>
     </div>
   </section>
   <section class="queue" aria-labelledby="queue-title">
-    <h2 id="queue-title" data-word="next"></h2>
+    <h2 id="queue-title" tabindex="-1" data-word="next"></h2>
     <ol id="queue"></ol>
     <p id="more" hidden></p>
     <p id="empty" data-word="empty" hidden></p>

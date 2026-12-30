@@ -1,0 +1,162 @@
+"""What a member does from the player page (``cogs/system/activity.py``).
+
+The page names an action, the number of the song it was aimed at and at most one whole
+number; never a server or a channel. Each action goes through the functions the panel
+and the commands use, so the rules, the saved state and "who did what" are the same.
+What the page shows is only a help: :func:`act` checks everything again.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import typing
+
+# ``room_view`` first: the music modules import each other in that order.
+from cogs.music import blocks, controls, playerinfo, room_view, vibes, views, voteskip
+from cogs.music.music import can_go_previous, can_move_on, play_queued, refresh_panel
+from cogs.system.dashboard_music_actions import _MUSIC_LOCKS
+from tools.i18n import _
+
+# Each action, and the highest number it takes (None: it takes none).
+ORDERS = {
+    "pause": None,
+    "resume": None,
+    "next": None,
+    "previous": None,
+    "seek": 604_800,  # seconds
+    "volume": views.VOLUME_BUTTON_MAX,
+    "play": 2**32 - 1,  # room_view.song_id
+}
+LOCK_SECONDS = 5
+PANEL_SECONDS = 1.0
+
+_redrawing: typing.Dict[typing.Any, asyncio.Task] = {}
+
+
+class Refused(Exception):
+    """Its text is for the member, already in their language."""
+
+
+def read(text: str) -> typing.Optional[typing.Tuple[str, int, typing.Optional[int]]]:
+    """``(action, song, number)`` from a message, None when our page did not write it."""
+    try:
+        order = json.loads(text)
+        do, song, to = order["do"], order["n"], order.get("to")
+        most = ORDERS[do]
+    except (ValueError, LookupError, TypeError, AttributeError, RecursionError):
+        return None
+    # ``type``: a bool is an int too.
+    fits = to is None if most is None else type(to) is int and 0 <= to <= most
+    return (do, song, to) if fits and type(song) is int else None
+
+
+def _not_a_dj() -> str:
+    return _("Only a DJ or a moderator can control playback.")
+
+
+async def rights(cog, player, member) -> typing.Dict[str, typing.Any]:
+    """What the page may offer this member, and why not the rest."""
+    blocked = blocks.is_blocked(player, member)
+    control = not blocked and await cog._can_control(player, member)
+    return {
+        "why": blocks.refusal() if blocked else "" if control else _not_a_dj(),
+        "can": {
+            "control": control,
+            "next": not blocked and can_move_on(player),
+            "previous": control and can_go_previous(player),
+        },
+    }
+
+
+def _check(bot, player, user_id, song):
+    """The member, if they may still act on that song.
+
+    No await in here, nor between it and the action: nothing can change meanwhile.
+    """
+    current, member = room_view.seat(bot, user_id)
+    if current is None or current is not player:
+        raise Refused(_("You must be in my voice channel to use these controls."))
+    if blocks.is_blocked(player, member):
+        raise Refused(blocks.refusal())
+    if player.current is None or player.choosing or player.playback != song:
+        raise Refused(_("This track already ended."))
+    return member
+
+
+async def act(bot, user_id, do, song, to) -> str:
+    """Do what a page asked; what to tell the member, "" when it is done."""
+    cog, player = bot.get_cog("Music"), room_view.seat(bot, user_id)[0]
+    try:
+        _check(bot, player, user_id, song)
+        if not await bot.get_cog("Webstats").gateway_answers(player.channel.guild):
+            return _("The player can't be reached right now. Try again in a moment.")
+        member = _check(bot, player, user_id, song)
+        # Before the lock: a vote writes to Discord.
+        if do == "next":
+            if not can_move_on(player):  # no public vote for a song nothing can follow
+                raise Refused(_("There is nothing left to skip to."))
+            # Never None: without a channel for its message, the vote is an instant skip.
+            decision = await cog._request_skip(player, member, player.channel)
+            if decision != voteskip.SKIP_INSTANT:
+                return voteskip.skip_ack(decision)
+        async with (
+            asyncio.timeout(LOCK_SECONDS) as waiting,
+            _MUSIC_LOCKS[playerinfo.guild_id_of(player)],
+        ):
+            waiting.reschedule(None)  # only for the lock: the action takes what it takes
+            if do != "next" and not await cog._can_control(player, member):
+                raise Refused(_not_a_dj())
+            member = _check(bot, player, user_id, song)
+            await _run(cog, player, member, do, to)
+    except Refused as refusal:
+        return str(refusal)
+    # The start of a song draws the panel by itself.
+    if do in ("pause", "resume", "seek", "volume"):
+        _redraw_soon(player)
+    return ""
+
+
+async def _run(cog, player, member, do, to) -> None:
+    if do in ("pause", "resume"):
+        await controls.set_paused(cog, player, member, do == "pause")
+    elif do == "volume":
+        await controls.set_volume(player, member, to)
+    elif do == "seek":
+        if views.track_duration_ms(player.current) is None:
+            raise Refused(_("I can't seek within a live stream."))
+        target = vibes.SeekTarget(relative=False, milliseconds=to * 1000)
+        await controls.seek(cog, player, member, target)
+    elif do == "previous":
+        if not can_go_previous(player):
+            raise Refused(_("There's no previous track to go back to."))
+        if await cog._play_previous(player, member) is None:
+            raise Refused(
+                _("I can't go back - the previous track is no longer available.")
+            )
+    elif do == "next":
+        result, _track = await cog._execute_skip(player, member)
+        if result == voteskip.SKIP_RESULT_NONE:
+            raise Refused(_("There is nothing left to skip to."))
+    else:
+        for index, track in enumerate(player.queue.tracks):
+            if room_view.song_id(track) == to:
+                await play_queued(cog, player, index, track, member)
+                return
+        raise Refused(_("That track is no longer in the queue."))
+
+
+def _redraw_soon(player) -> None:
+    """Draw the panel in a second, once for every change made until then."""
+    if player in _redrawing:
+        return
+
+    async def redraw():
+        try:
+            await asyncio.sleep(PANEL_SECONDS)
+        finally:
+            del _redrawing[player]
+        # A song may have started meanwhile: its own start still has to draw its panel.
+        await refresh_panel(player, keep_rendered_id=True)
+
+    _redrawing[player] = asyncio.create_task(redraw())

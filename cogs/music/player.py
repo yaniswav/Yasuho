@@ -11,6 +11,7 @@ acyclic - music.py imports from here.
 
 
 import asyncio
+import itertools
 import logging
 import time
 import typing
@@ -40,6 +41,8 @@ if typing.TYPE_CHECKING:
     from cogs.music.views import MusicController
 
 log = logging.getLogger(__name__)
+
+_numbers = itertools.count(1)  # one count for all rooms: no two songs share a number
 
 
 # Default search source for plain (non-URL) queries. Full URLs are still resolved
@@ -143,6 +146,9 @@ class Player(sonolink.Player):
     immediately after the connection is established rather than in ``__init__``.
     """
 
+    _numbered: typing.Any = None  # the song that got _number, see playback
+    _number = 0
+
     def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         # Scale guard: sonolink's history deque is UNBOUNDED by default
         # (HistorySettings.max_items=None), so a marathon session would grow one
@@ -236,6 +242,19 @@ class Player(sonolink.Player):
                 self, settings=self._autoplay_handler._settings
             )
 
+    @property
+    def playback(self) -> int:
+        """The number of the song playing now: another one as soon as the song changes."""
+        if self._numbered is not self.current:
+            self._numbered, self._number = self.current, next(_numbers)
+        return self._number
+
+    @property
+    def choosing(self) -> bool:
+        """Autoplay is finding the next song: ``current`` is still the one that ended."""
+        lock = getattr(getattr(self, "_autoplay_handler", None), "_lock", None)
+        return lock is not None and lock.locked()
+
     async def play(
         self, track: sonolink.models.Playable, /, **options: typing.Any
     ) -> sonolink.models.Playable:
@@ -245,11 +264,32 @@ class Player(sonolink.Player):
         before it, and sonolink has already dropped its own note of what was asked.
         """
         self.starting = track
+        self._start_from_zero()
         try:
             return await super().play(track, **options)
         finally:
             if self.starting is track:
                 self.starting = None
+
+    def _start_from_zero(self) -> None:
+        """Forget the place in the song that ends: sonolink keeps it until Lavalink has
+        answered, and the new song would show it meanwhile."""
+        self._last_position, self._last_update = 0, 0.0
+
+    async def skip(self, **options: typing.Any) -> typing.Any:
+        self._start_from_zero()
+        return await super().skip(**options)
+
+    async def previous(self) -> sonolink.models.Playable:
+        self._start_from_zero()
+        return await super().previous()
+
+    async def resume(self) -> None:
+        """Resume, without counting the time spent on pause as played."""
+        was_paused = self._paused
+        await super().resume()
+        if was_paused and self._last_update:
+            self._last_update = time.monotonic()
 
     async def on_voice_state_update(self, data: typing.Any) -> None:
         """Follow a server-initiated move by syncing the discord.py channel ref.

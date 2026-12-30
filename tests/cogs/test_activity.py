@@ -21,7 +21,7 @@ from tests.cogs.test_music_radio247 import _track
 
 from cogs.music import room_view
 from cogs.music.player import Player
-from cogs.system import activity
+from cogs.system import activity, activity_actions
 from tools import i18n
 
 CODE = "a-good-code-from-discord"
@@ -36,6 +36,11 @@ class _Player(Player):
         self._queue = sonolink.Queue()
         self._volume, self._paused = 60, False
         self._last_position, self._last_update = 30_000, 0
+        self._autoplay_handler = None
+
+    @property
+    def autoplay(self):
+        return sonolink.AutoPlayMode.DISABLED
 
 
 class _Guild:
@@ -100,11 +105,14 @@ class _World:
         self.guild.members[3] = self.sit(3, self.channel)
         self.discord = _Discord()
         self.webstats = types.SimpleNamespace(gateway_connected=True)
+        self.dj = True
+        self.music = types.SimpleNamespace(_can_control=self._can_control)
         self.bot = types.SimpleNamespace(
             blacklist=set(),
             voice_clients=[self.player],
             get_guild={9: self.guild}.get,
-            get_cog={"Webstats": self.webstats}.get,
+            guilds=[self.guild],
+            get_cog={"Webstats": self.webstats, "Music": self.music}.get,
             http_session=self.discord,
             db_pool=None,
         )
@@ -116,6 +124,9 @@ class _World:
             return i18n.normalize(interaction.locale) or i18n.DEFAULT_LOCALE
 
         monkeypatch.setattr(i18n, "resolve_locale", no_choice)
+
+    async def _can_control(self, _player, _member):
+        return self.dj
 
     @staticmethod
     def sit(user_id, channel):
@@ -211,7 +222,7 @@ async def test_a_sign_in_gives_a_ticket_and_keeps_nothing_of_discord(world, capl
     caplog.set_level(logging.DEBUG)
     data = await (await world.sign_in()).json()
     assert data["words"]["lang"] == "fr"
-    [(user_id, _end)] = world.cog._tickets.values()
+    [(user_id, _locale, _end)] = world.cog._tickets.values()
     assert user_id == 3
     assert "a-token" not in json.dumps(data) + repr(vars(world.cog)) + caplog.text
     for secret in (CODE, SECRET, data["ticket"]):
@@ -343,6 +354,18 @@ async def test_leaving_the_room_cuts_the_view(world):
     assert (await socket.receive_json(timeout=2))["t"] == "state"
 
 
+async def test_somebody_in_a_voice_channel_without_the_bot_is_told_to_play(world):
+    world.guild.voice_client = None
+    socket = await world.page()
+    assert await socket.receive_json(timeout=2) == {"t": "idle"}
+    world.guild.voice_client = world.player
+    world.guild.members[3].voice.channel = _Channel(6, world.guild)  # it plays elsewhere
+    assert await socket.receive_json(timeout=2) == {"t": "nowhere"}
+    world.guild.members[3].voice = None
+    world.guild.voice_client = None
+    assert await _quiet(socket) is None
+
+
 async def test_nothing_is_shown_while_discord_is_unreachable(world):
     """Whoever left or was banned meanwhile would still be in the caches."""
     socket = await world.page()
@@ -353,10 +376,149 @@ async def test_nothing_is_shown_while_discord_is_unreachable(world):
     assert await _quiet(socket) is None
 
 
-async def test_a_page_that_talks_is_cut_off(world):
+@pytest.mark.parametrize(
+    "text",
+    [
+        "", "no json", "[]", "3", "null", "[" * 1000, "{}",
+        '{"do":"leave","n":1}', '{"do":["pause"],"n":1}', '{"do":"pause"}',
+        '{"do":"pause","n":true}', '{"do":"pause","n":1.0}', '{"do":"pause","n":"1"}',
+        '{"do":"pause","n":1,"to":1}', '{"do":"seek","n":1}', '{"do":"seek","n":1,"to":-1}',
+        '{"do":"seek","n":1,"to":604801}', '{"do":"volume","n":1,"to":151}',
+        '{"do":"volume","n":1,"to":true}', '{"do":"volume","n":1,"to":50.0}',
+        '{"do":"play","n":1,"to":4294967296}', '{"do":"play","n":1,"to":"1"}',
+    ],
+)
+def test_only_the_words_of_our_page_are_read(text):
+    assert activity_actions.read(text) is None
+
+
+async def test_a_page_that_says_anything_else_is_cut_off(world):
     socket = await world.page()
-    await socket.send_json({"t": "do", "a": "skip"})
+    await socket.send_json({"do": "leave", "n": 1})
     assert await _closed(socket) == 1008
+    socket = await world.page()
+    await socket.send_bytes(b'{"do":"pause","n":1}')
+    assert await _closed(socket) == 1008
+
+
+async def _said(socket):
+    """The answer to an action, and what the page was sent before it."""
+    states = []
+    async with asyncio.timeout(3):
+        while (message := await socket.receive_json())["t"] != "said":
+            states.append(message)
+    return message["text"], states
+
+
+async def test_an_action_is_answered_after_the_fresh_state(world, monkeypatch):
+    asked = []
+
+    async def act(_bot, *order):
+        asked.append(order)
+        world.player._volume = 80
+        return i18n._("Pause")
+
+    monkeypatch.setattr(activity_actions, "act", act)
+    world.discord.member = {"id": "3", "locale": "fr"}
+    socket = await world.page()
+    first = await socket.receive_json(timeout=2)
+    await socket.send_json({"do": "volume", "n": first["n"], "to": 80})
+    text, states = await _said(socket)
+    assert asked == [(3, "volume", first["n"], 80)]
+    assert states[-1]["volume"] == 80
+    with i18n.locale("fr"):
+        assert text == i18n._("Pause")
+
+
+async def test_one_member_cannot_flood_the_room(world, monkeypatch):
+    world.discord.member = {"id": "3", "locale": "en-US"}
+    monkeypatch.setattr(activity, "TOO_FAST_SECONDS", 0.01)
+    done = []
+
+    async def act(_bot, user_id, *_order):
+        done.append(user_id)
+        return ""
+
+    monkeypatch.setattr(activity_actions, "act", act)
+    pages = [await world.page(), await world.page()]  # both of member 3
+    texts = []
+    for turn in range(activity.ACTIONS + 1):
+        await pages[turn % 2].send_json({"do": "pause", "n": 1})
+        texts.append((await _said(pages[turn % 2]))[0])
+    assert texts[:-1] == [""] * activity.ACTIONS and "too fast" in texts[-1]
+    assert len(done) == activity.ACTIONS
+    assert world.cog._actions.hit(4)  # nobody else pays for it
+
+
+async def test_a_page_does_not_wait_forever_and_its_action_goes_on(world, monkeypatch, caplog):
+    world.discord.member = {"id": "3", "locale": "en-US"}
+    monkeypatch.setattr(activity, "ACTION_SECONDS", 0.05)
+    answer, done = asyncio.Event(), asyncio.Event()
+
+    async def act(*_order):
+        await answer.wait()
+        done.set()
+        return ""
+
+    monkeypatch.setattr(activity_actions, "act", act)
+    socket = await world.page()
+    await socket.send_json({"do": "pause", "n": 1})
+    assert (await _said(socket))[0] == "That didn't work"
+    await socket.send_json({"do": "pause", "n": 1})
+    await socket.close()  # leaves in the middle of the second one
+    answer.set()
+    async with asyncio.timeout(2):
+        await done.wait()
+        while world.cog._acting:
+            await asyncio.sleep(0.01)
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
+
+
+async def test_a_failure_says_nothing_of_the_server(world, monkeypatch, caplog):
+    world.discord.member = {"id": "3", "locale": "en-US"}
+    async def act(*_order):
+        raise sonolink.SonoLinkException("http://lavalink:2333 guild 9")
+
+    monkeypatch.setattr(activity_actions, "act", act)
+    socket = await world.page()
+    await socket.send_json({"do": "pause", "n": 1})
+    assert (await _said(socket))[0] == "That didn't work"
+    assert "SonoLinkException" in caplog.text and "2333" not in caplog.text
+
+
+async def test_the_page_stays_as_it_is_while_autoplay_looks_for_a_song(world):
+    lock = asyncio.Lock()
+    world.player._autoplay_handler = types.SimpleNamespace(_lock=lock)
+    socket = await world.page()
+    assert (await socket.receive_json(timeout=2))["t"] == "state"
+    async with lock:
+        world.player._last_position = 0
+        world.player._volume = 10
+        assert await _quiet(socket) is None
+        world.guild.members[3].voice = None
+        assert await socket.receive_json(timeout=2) == {"t": "nowhere"}
+        world.guild.members[3].voice = types.SimpleNamespace(channel=world.channel)
+    assert (await socket.receive_json(timeout=2))["volume"] == 10
+
+
+async def test_what_a_member_may_do_comes_with_the_state(world):
+    world.discord.member = {"id": "3", "locale": "en-US"}
+    socket = await world.page()
+    state = await socket.receive_json(timeout=2)
+    assert state["why"] == ""
+    assert state["can"] == {"control": True, "next": False, "previous": False}
+    world.dj = False
+    state = await socket.receive_json(timeout=2)
+    assert state["can"]["control"] is False and "DJ" in state["why"]
+    world.player.blocked = {3}
+    state = await socket.receive_json(timeout=2)
+    assert "blocked you" in state["why"] and state["can"]["next"] is False
+
+
+async def test_without_the_music_the_page_says_offline(world):
+    world.bot.get_cog = {"Webstats": world.webstats}.get
+    socket = await world.page()
+    assert await socket.receive_json(timeout=2) == {"t": "offline"}
 
 
 async def test_pings_are_not_answered(world):
@@ -438,7 +600,7 @@ async def test_the_bot_stopping_says_goodbye(world, caplog):
 # -- who sees what ------------------------------------------------------------------
 def test_only_a_member_in_the_room_of_a_live_player_has_one(monkeypatch):
     world = _World(monkeypatch)
-    find = lambda user_id=3: room_view.player_for(world.bot, user_id)  # noqa: E731
+    find = lambda user_id=3: room_view.seat(world.bot, user_id)[0]  # noqa: E731
     assert find() is world.player
     assert find(4) is None  # not in this server, or not in the cache
     world.bot.blacklist.add(3)
@@ -478,6 +640,18 @@ def test_a_cover_is_only_ever_a_declared_address(monkeypatch, url, shown):
         lambda _p, track: track.url if str(track.url).startswith("https://") else None,
     )
     assert room_view._cover(None, types.SimpleNamespace(url=url)) == shown
+
+
+def test_each_song_has_its_own_number(monkeypatch):
+    world, other = _World(monkeypatch), _World(monkeypatch)
+    song, copy = _track("now", title="Now"), _track("now", title="Now")
+    numbers = []
+    for player, track in [(world.player, song), (world.player, copy), (other.player, copy)]:
+        player._queue.current_track = track
+        assert player.playback == player.playback
+        numbers.append(player.playback)
+    assert len(set(numbers)) == 3
+    assert room_view.song_id(song) == room_view.song_id(copy)
 
 
 def test_a_live_stream_has_no_length(monkeypatch):

@@ -979,19 +979,27 @@ async def start_now(player: typing.Any, track: typing.Any) -> None:
         await refresh_panel(player, keep_rendered_id=True)
 
 
+def can_move_on(player: typing.Any) -> bool:
+    """:func:`can_skip`, leaving the loop of one song: skipping it means moving on."""
+    queue = player.queue
+    return bool(
+        getattr(queue, "tracks", None)
+        or getattr(queue, "autoplay_tracks", None)
+        or queue.mode is sonolink.QueueMode.LOOP_ALL
+        or _autoplay_on(player)
+    )
+
+
 def ready_to_skip(player: typing.Any) -> bool:
-    """:func:`can_skip`, leaving the loop of one song: skipping it means moving on.
+    """:func:`can_move_on`, and the loop of one song is off when it can.
 
     With nothing after that song the loop stays as it was, and so does the music.
     """
-    mode = player.queue.mode
-    if mode is not sonolink.QueueMode.LOOP:
-        return can_skip(player)
-    player.queue.mode = sonolink.QueueMode.NORMAL
-    if can_skip(player):
-        return True
-    player.queue.mode = mode
-    return False
+    if not can_move_on(player):
+        return False
+    if player.queue.mode is sonolink.QueueMode.LOOP:
+        player.queue.mode = sonolink.QueueMode.NORMAL
+    return True
 
 
 async def play_queued(
