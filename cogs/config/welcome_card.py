@@ -17,15 +17,18 @@ from tools import card_fonts, card_themes
 
 # Reuse a TTF already shipped with the bot (see cogs/fun/fun.py); fall back to
 # PIL's bitmap default if the file is missing so a render never hard-fails.
-_FONT_PATH = "ressources/fonts/impact.ttf"
+FONT_PATH = "ressources/fonts/impact.ttf"
 
 
 # Yasuho+ custom lines: bounded on input (modal, dashboard) and again on render.
 MAX_LINE_LENGTH = 60
 # Cap of the filled line, so a long display name cannot blow the text up.
 _MAX_FILLED_LENGTH = 120
-# Tried in this order until the greeting fits.
-_TITLE_SIZES = (38, 34, 30, 26)
+# Tried in this order until the greeting fits, on one row and then on two.
+_TITLE_SIZES = (38, 34, 30)
+_TWO_ROW_SIZES = (30, 26)
+# Where the rows of the greeting, then the line under them, are written.
+_BASELINES = {1: (91, 132), 2: (72, 108, 145)}
 # Darkening laid over a custom background so the text stays readable.
 _BACKGROUND_SCRIM = (0, 0, 0, 140)
 
@@ -52,14 +55,34 @@ def fill_template(template, user, server, count):
     return " ".join(text.split())[:_MAX_FILLED_LENGTH] or None
 
 
-def _fit(draw, text, font, available):
-    """Trim ``text`` with an ellipsis until it fits ``available`` pixels."""
+def _title(letters, before, name, after, available):
+    """The pen and the one or two rows of the greeting, ``name`` in the middle of it.
 
-    base = text
-    while base and draw.textlength(text, font=font) > available:
-        base = base[:-1]
-        text = base.rstrip() + "..."
-    return text
+    A long greeting gets smaller letters, then a second row; only what still does not
+    fit is left out, from the name and never from the words around it.
+    """
+
+    for size in _TITLE_SIZES:
+        pen = card_fonts.Pen(letters, FONT_PATH, size)
+        if pen.width(before + name + after) <= available:
+            return pen, [before + name + after]
+    if before:
+        cuts = [(before.rstrip(), name)]
+    else:  # a line of the server's own: any space will do
+        spaces = [at for at, letter in enumerate(name) if letter == " "]
+        cuts = [(name[:at], name[at + 1 :]) for at in spaces]
+    for size in _TWO_ROW_SIZES:
+        pen = card_fonts.Pen(letters, FONT_PATH, size)
+        cuts = [cut for cut in cuts if pen.width(cut[0]) <= available] or [("", name)]
+        first, rest = min(
+            cuts, key=lambda cut: max(pen.width(cut[0]), pen.width(cut[1] + after))
+        )
+        if pen.width(rest + after) <= available:
+            break
+    else:
+        first, rest = cuts[-1]
+    rows = [first, pen.shorten(rest, available, after)]
+    return pen, [row for row in rows if row]
 
 
 def _cover_background(background_bytes, size):
@@ -136,47 +159,32 @@ def render_card(
         ),
         fill=style.ring + (255,),
     )
-    card.paste(avatar, (avatar_x, avatar_y), mask)
+    disc = Image.new("RGBA", (size, size), bg_rgb + (255,))  # behind a see-through one
+    disc.alpha_composite(avatar)
+    card.paste(disc, (avatar_x, avatar_y), mask)
 
     text_x = avatar_x + size + ring + 28
     available = width - text_x - 24
 
-    # A long line gets smaller letters first, then its name is shortened: the words
-    # around it stay whole and nothing overflows the card.
-    name = display_name
     welcome_line, member_line = stock
-    welcome_text = welcome_line.replace("{member}", name)
-    for size in _TITLE_SIZES:
-        title_font = card_fonts.font_for(greeting or welcome_text, _FONT_PATH, size)
-        if draw.textlength(greeting or welcome_text, font=title_font) <= available:
-            break
+    greeting = greeting and card_fonts.clean(greeting, FONT_PATH)[0]
     if greeting:
-        welcome_text = _fit(draw, greeting, title_font, available)
+        title = ("", greeting, "")
     else:
-        while name and draw.textlength(welcome_text, font=title_font) > available:
-            name = name[:-1]
-            welcome_text = welcome_line.replace("{member}", name.rstrip() + "...")
-    sub_text = member_line.replace("{count}", str(member_count))
-    sub_font = card_fonts.font_for(subtitle or sub_text, _FONT_PATH, 24)
-    if subtitle:
-        sub_text = _fit(draw, subtitle, sub_font, available)
-
-    draw.text(
-        (text_x, 60),
-        welcome_text,
-        font=title_font,
-        fill=style.text + (255,),
-        stroke_width=2,
-        stroke_fill=style.stroke,
-    )
-    draw.text(
-        (text_x, 112),
-        sub_text,
-        font=sub_font,
-        fill=style.text + (255,),
-        stroke_width=1,
-        stroke_fill=style.stroke,
-    )
+        before, _name, after = welcome_line.partition("{member}")
+        title = (before, display_name, after)
+    subtitle = subtitle and card_fonts.clean(subtitle, FONT_PATH)[0]
+    sub_text = subtitle or member_line.replace("{count}", str(member_count))
+    # Chosen for all the letters of the card, so that its lines look alike.
+    letters = "".join(title) + sub_text
+    pen, rows = _title(letters, *title, available)
+    look = {"fill": style.text + (255,), "stroke_fill": style.stroke}
+    *title_at, sub_at = _BASELINES[len(rows)]
+    for row, baseline in zip(rows, title_at):
+        pen.write(draw, text_x, baseline, row, stroke_width=2, **look)
+    pen = card_fonts.Pen(letters, FONT_PATH, 24)
+    sub_text = pen.shorten(sub_text, available)
+    pen.write(draw, text_x, sub_at, sub_text, stroke_width=1, **look)
 
     buf = io.BytesIO()
     card.convert("RGB").save(buf, "PNG")

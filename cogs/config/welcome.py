@@ -12,6 +12,7 @@ from discord.ext import commands
 from . import arrivals, welcome_card
 from cogs.community.leveling import rank_card
 from tools import (
+    card_fonts,
     card_themes,
     channel_access,
     embed_creator,
@@ -1115,7 +1116,7 @@ class Welcome(PanelStore, commands.Cog):
         # Pull the avatar bytes off the loop before handing PIL the raw data,
         # then delegate the pure Pillow rendering to cogs.config.welcome_card.
         avatar_bytes = await member.display_avatar.replace(size=128).read()
-        display_name = member.display_name
+        display_name = card_fonts.name_of(member, welcome_card.FONT_PATH)
         member_count = member.guild.member_count or 0
         colour = random_colour()
         bg_rgb = ((colour >> 16) & 0xFF, (colour >> 8) & 0xFF, colour & 0xFF)
@@ -1166,7 +1167,10 @@ class Welcome(PanelStore, commands.Cog):
     async def _render_card_file(self, member, config=None):
         try:
             buf = await self.render_welcome_card(member, config)
-            return discord.File(buf, filename="welcome.png")
+            # What the picture says, for screen readers.
+            with i18n.locale(await i18n.resolve_guild_locale(self.bot, member.guild)):
+                text = _("Welcome {member}!").format(member=member.display_name)
+            return discord.File(buf, filename="welcome.png", description=text)
         except Exception:
             log.exception("Failed to render welcome card")
             return None

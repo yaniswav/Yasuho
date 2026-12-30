@@ -6,14 +6,15 @@ RGB image. These tests build a tiny in-memory PNG for the avatar so nothing
 touches the network, disk fixtures, Discord, or a database.
 """
 
+import functools
 import hashlib
 import io
 
 import pytest
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from cogs.config.welcome_card import render_card
-from tools import i18n
+from tools import card_fonts, i18n
 
 
 def _tiny_png_bytes(color=(10, 120, 200, 255), size=(8, 8)):
@@ -218,32 +219,65 @@ def test_oversized_background_falls_back_to_the_flat_colour(monkeypatch):
         assert img.getpixel((img.width - 1, 0)) == (30, 40, 50)
 
 
+def _spy(monkeypatch):
+    """What is written on the card, a row at a time, with where each row ends."""
+    rows = []
+    write = card_fonts.Pen.write
+
+    def spy(self, draw, x, baseline, text, **look):
+        rows.append((text, x + self.width(text)))
+        return write(self, draw, x, baseline, text, **look)
+
+    monkeypatch.setattr(card_fonts.Pen, "write", spy)
+    return rows
+
+
 @pytest.mark.parametrize("code", ["en", "fr", "es", "el", "ja", "zh_CN", "zh_TW"])
 def test_only_the_name_is_shortened_whatever_the_language(code, monkeypatch):
-    drawn = []
-    draw_text = ImageDraw.ImageDraw.text
-
-    def text(self, xy, words, *args, font, **kwargs):
-        drawn.append((words, xy[0] + self.textlength(words, font=font)))
-        return draw_text(self, xy, words, *args, font=font, **kwargs)
-
-    monkeypatch.setattr(ImageDraw.ImageDraw, "text", text)
+    rows = _spy(monkeypatch)
     with i18n.locale(code):
         stock = (i18n._("Welcome {member}!"), i18n._("Member #{count}"))
-    for name in ("Yasuho Bot", "W" * 32):
+    for name in ("Yasuho", "W" * 32):
         render_card(_tiny_png_bytes(), name, 1234567, (0, 0, 0), stock=stock)
-    (short, _), (sub, sub_end), (long, long_end), _ = drawn
-    assert short == stock[0].format(member="Yasuho Bot")
-    assert sub == stock[1].format(count=1234567)
+    texts = [text for text, _end in rows]
     before, after = stock[0].split("{member}")
-    assert long.startswith(before + "WWW") and long.endswith("W..." + after)
-    assert max(sub_end, long_end) <= 640 - 24
+    count = stock[1].format(count=1234567)
+    assert texts[:2] == [before + "Yasuho" + after, count]
+    assert texts[2] == before.rstrip() and texts[4] == count
+    assert texts[3].startswith("WWW") and texts[3].endswith("W..." + after)
+    assert max(end for _text, end in rows) <= 640 - 24
+
+
+def test_a_long_greeting_takes_two_rows_before_anything_is_left_out(monkeypatch):
+    rows = _spy(monkeypatch)
+    draw = functools.partial(render_card, _tiny_png_bytes(), bg_rgb=(0, 0, 0))
+    draw("Un pseudo vraiment long 123", 5)
+    draw("x", 5, greeting="Bienvenue sur le serveur des fans de musique, Sora !")
+    draw("x", 5, greeting="W" * 60)
+    draw("x", 5, greeting="Hello " + "W" * 60, subtitle="W" * 60)
+    texts = [text for text, _end in rows]
+    assert texts[:3] == ["Welcome", "Un pseudo vraiment long 123!", "Member #5"]
+    assert " ".join(texts[3:5]) == "Bienvenue sur le serveur des fans de musique, Sora !"
+    assert texts[6].endswith("W...") and texts[7] == "Member #5"
+    assert texts[8] == "Hello"
+    assert texts[9].endswith("W...") and texts[10].endswith("W...")
+    assert max(end for _text, end in rows) <= 640 - 24
+
+
+def test_a_line_of_the_server_leaves_out_what_no_font_has(monkeypatch):
+    rows = _spy(monkeypatch)
+    render_card(_tiny_png_bytes(), "x", 5, (0, 0, 0), greeting="🌸 Hi გ Ada", subtitle="🌸")
+    assert [text for text, _end in rows] == ["Hi Ada", "Member #5"]
+
+
+def test_a_see_through_avatar_shows_the_colour_of_the_card():
+    clear = io.BytesIO()
+    Image.new("RGBA", (8, 8), (0, 0, 0, 0)).save(clear, "PNG")
+    card = Image.open(render_card(clear.getvalue(), "Sora", 5, (30, 60, 90)))
+    assert card.getpixel((100, 100)) == (30, 60, 90)
 
 
 def test_a_name_written_like_a_placeholder_stays_as_it_is(monkeypatch):
-    drawn = []
-    monkeypatch.setattr(
-        ImageDraw.ImageDraw, "text", lambda self, xy, words, **kw: drawn.append(words)
-    )
+    rows = _spy(monkeypatch)
     render_card(_tiny_png_bytes(), "{count}{member}", 5, (0, 0, 0))
-    assert drawn == ["Welcome {count}{member}!", "Member #5"]
+    assert [text for text, _end in rows] == ["Welcome {count}{member}!", "Member #5"]

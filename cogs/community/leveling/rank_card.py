@@ -63,6 +63,7 @@ from PIL import Image, UnidentifiedImageError
 CARD_WIDTH = 880
 CARD_HEIGHT = 240
 CARD_SIZE = (CARD_WIDTH, CARD_HEIGHT)
+FONT_PATH = "ressources/fonts/impact.ttf"
 # Corner radius of the card panel; the background is masked to the same shape.
 CARD_RADIUS = 30
 

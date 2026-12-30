@@ -2,7 +2,6 @@ import asyncio
 import datetime
 import io
 import logging
-import os
 from typing import Literal, Optional
 
 import discord
@@ -28,7 +27,7 @@ LEVELS_OFF = N_(
 )
 
 # Bundled TTF used for the rank card; falls back to Pillow's default if missing.
-_FONT_PATH = os.path.join("ressources", "fonts", "impact.ttf")
+_FONT_PATH = rank_card.FONT_PATH
 
 # Neutral Discord avatar used when a top-ranked member has left the guild and no
 # real avatar is available for the Section thumbnail accessory.
@@ -1697,16 +1696,9 @@ class Leveling(RankCardUserMixin, commands.Cog):
         text_x = av_x + av_size + 40
 
         # Member name, truncated to fit the available width.
-        name_font = card_fonts.font_for(name, _FONT_PATH, 40)
-        name_max = width - text_x - 45
-        display = name
-        if draw.textlength(display, font=name_font) > name_max:
-            while display and draw.textlength(
-                display + "...", font=name_font
-            ) > name_max:
-                display = display[:-1]
-            display = display + "..."
-        draw.text((text_x, 48), display, font=name_font, fill=style.name)
+        pen = card_fonts.Pen(name, _FONT_PATH, 40)
+        display = pen.shorten(name, width - text_x - 45)
+        pen.write(draw, text_x, 81, display, fill=style.name)
 
         # Rank + level, right-aligned on their own row.
         stat_font = cls._load_font(30)
@@ -1797,7 +1789,7 @@ class Leveling(RankCardUserMixin, commands.Cog):
         async with ctx.typing():
             try:
                 avatar_bytes = await member.display_avatar.replace(size=128).read()
-                name = member.display_name
+                name = card_fonts.name_of(member, _FONT_PATH)
                 accent = (
                     member.colour.to_rgb()
                     if member.colour.value

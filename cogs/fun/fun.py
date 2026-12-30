@@ -251,13 +251,13 @@ class Fun(commands.Cog):
         self._hug_spacing.touch(ctx.author.id)
 
         hug_colour = self.hug_colour
-        author_name = ctx.author.display_name
-        member_name = member.display_name
+        path = "ressources/fonts/playtime.ttf"
+        author_name = card_fonts.name_of(ctx.author, path)
+        member_name = card_fonts.name_of(member, path)
 
         def _render():
-            path = "ressources/fonts/playtime.ttf"
-            member_font = card_fonts.font_for(member_name, path, 20)
-            author_font = card_fonts.font_for(author_name, path, 20)
+            member_pen = card_fonts.Pen(member_name, path, 20)
+            author_pen = card_fonts.Pen(author_name, path, 20)
             im = Image.open("ressources/images/hug.gif")
 
             frames = []
@@ -266,8 +266,8 @@ class Fun(commands.Cog):
                 frame = frame.copy()
 
                 d = ImageDraw.Draw(frame)
-                d.text((30, 296), member_name, font=member_font, fill=hug_colour)
-                d.text((300, 310), author_name, font=author_font, fill=hug_colour)
+                member_pen.write(d, 30, 316, member_name, fill=hug_colour)
+                author_pen.write(d, 300, 330, author_name, fill=hug_colour)
                 del d
 
                 # Save the modified frame into a BytesIO object
