@@ -192,11 +192,11 @@ def _is_manager(actor):
     return actor.guild_permissions.manage_guild
 
 
-def _note(player, actor, what, **values):
-    """Name the dashboard's user on the panel, as a button click would."""
-    from cogs.music import actions
+def _controls():
+    """``cogs.music.controls``, what the buttons and commands run too; lazy likewise."""
+    from cogs.music import controls
 
-    actions.note(player, actor, what, **values)
+    return controls
 
 
 async def _refresh_controller(bot, guild_id, player):
@@ -253,11 +253,8 @@ async def _exec_music_pause(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, cog = session
-        if player.paused:
+        if not await _controls().set_paused(cog, player, actor, True):
             return {"ok": True, "paused": True}
-        await player.pause()
-        await cog._snapshot(player)
-    _note(player, actor, "pause")
     await _refresh_controller(bot, guild_id, player)
     return {"ok": True, "paused": True}
 
@@ -279,11 +276,8 @@ async def _exec_music_resume(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, cog = session
-        if not player.paused:
+        if not await _controls().set_paused(cog, player, actor, False):
             return {"ok": True, "paused": False}
-        await player.resume()
-        await cog._snapshot(player)
-    _note(player, actor, "resume")
     await _refresh_controller(bot, guild_id, player)
     return {"ok": True, "paused": False}
 
@@ -433,8 +427,7 @@ async def _exec_music_volume(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, _cog = session
-        await player.set_volume(volume)
-    _note(player, actor, "volume", volume=volume)
+        await _controls().set_volume(player, actor, volume)
     await _refresh_controller(bot, guild_id, player)
     return {"ok": True, "volume": volume}
 
@@ -464,8 +457,6 @@ async def _exec_music_stop(bot, guild_id, payload, actor):
     """
     if not _is_manager(actor):
         return dict(_NOT_A_MANAGER)
-    from cogs.music import actions
-
     loc = await i18n.resolve_guild_locale(bot, bot.get_guild(guild_id))
 
     async with _MUSIC_LOCKS[guild_id]:
@@ -473,12 +464,8 @@ async def _exec_music_stop(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, cog = session
-        # Same 24/7 playlist hold as /stop (set before the await, see there).
-        player.radio247_hold = True
-        with actions.noting(player, actor, "stop"):
-            await player.stop(clear_queue=True)
         with i18n.locale(loc):
-            await cog._clear(guild_id)
+            await _controls().stop(cog, player, actor)
     await cog._show_ended(player)
     return {"ok": True}
 

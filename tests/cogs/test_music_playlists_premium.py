@@ -96,6 +96,9 @@ class _Cog(ps.ServerPlaylistMixin):
     async def _require_player(self, ctx, in_channel=True, control=False):
         return self._player
 
+    async def _turn_away(self, ctx):
+        return False
+
     def _nodes_available(self):
         return True
 

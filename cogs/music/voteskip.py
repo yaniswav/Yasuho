@@ -38,7 +38,7 @@ import typing
 
 import discord
 
-from cogs.music import playerinfo
+from cogs.music import blocks, playerinfo
 from tools import i18n, interactions
 from tools.i18n import _
 from tools.views import LocaleView
@@ -225,6 +225,9 @@ class _VoteButton(discord.ui.Button):
                     ephemeral=True,
                 )
                 return
+            if blocks.is_blocked(vote.player, interaction.user):
+                await interaction.response.send_message(blocks.refusal(), ephemeral=True)
+                return
             outcome = vote.record(interaction.user.id)
             if outcome == VOTE_ALREADY:
                 await interaction.response.send_message(
@@ -339,8 +342,7 @@ class SkipVote:
 
     def required(self) -> int:
         """Votes needed right now, against the CURRENT human count in the channel."""
-        members = getattr(getattr(self.player, "channel", None), "members", ())
-        return required_votes(count_humans(members))
+        return required_votes(count_humans(blocks.not_blocked(self.player)))
 
     def _pinned(self) -> typing.ContextManager[None]:
         """This vote's pinned language, as a context manager.
@@ -410,6 +412,16 @@ class SkipVote:
         elif outcome == VOTE_ENDED:
             await self.cancel(FINAL_TRACK_ENDED)
         # VOTE_ALREADY: nothing on screen changes.
+
+    async def recount(self) -> None:
+        """Someone was just blocked: fewer votes may be needed, so it can pass now."""
+        if self._resolved:
+            return
+        playing = self.matches(getattr(self.player, "current", None))
+        if playing and self.votes and self.count() >= self.required():
+            await self._resolve()
+        else:
+            await self._update_count()
 
     async def expire(self) -> None:
         """View-timeout handler: finalise the message as expired.
@@ -569,7 +581,7 @@ class SkipVotes:
         # No live vote for this guild's current track. Re-read the live human
         # count: if the room shrank since the cog's decision so a lone vote would
         # already clear the bar, skip instantly rather than post a 1-of-1 vote.
-        humans = count_humans(getattr(getattr(player, "channel", None), "members", ()))
+        humans = count_humans(blocks.not_blocked(player))
         if required_votes(humans) <= 1:
             return SKIP_INSTANT
 

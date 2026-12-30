@@ -65,7 +65,7 @@ import sonolink
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.music import always_on, playlist_sync, safetext
+from cogs.music import always_on, blocks, playlist_sync, safetext
 from cogs.music.player import VoiceConnectFailed, connect_player
 from tools import music_usage, premium, premium_upsell
 from tools.formats import random_colour
@@ -937,6 +937,9 @@ class ServerPlaylistMixin:
             if not is_in_player_voice(player, ctx.author):
                 await ctx.send(_("You must be in my voice channel to do that."))
                 return None
+            if blocks.is_blocked(player, ctx.author):
+                await ctx.send(blocks.refusal(), ephemeral=True)
+                return None
             await self._claim_home(player, ctx.channel)
             return player
 
@@ -1094,6 +1097,8 @@ class ServerPlaylistMixin:
         self, ctx: commands.Context, *, name: str
     ) -> None:
         """Queue every track in a shared server playlist and start playing."""
+        if await self._turn_away(ctx):
+            return
         await ctx.defer()
 
         if not self._nodes_available():

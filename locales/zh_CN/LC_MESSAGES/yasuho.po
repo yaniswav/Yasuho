@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 13:05+0000\n"
+"POT-Creation-Date: 2026-12-30 13:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -270,7 +270,7 @@ msgstr "尚未设置通知身份组。请使用 `/anilist pingrole set`。"
 #: cogs/anilist/feed_views.py:1369 cogs/anilist/feed_views.py:1426
 #: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
 #: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
-#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2639
+#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2583
 msgid "(archived)"
 msgstr "（已归档）"
 
@@ -568,35 +568,35 @@ msgstr "在看"
 #: cogs/anilist/collection.py:67 cogs/anilist/collection.py:372
 #: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:164
 #: cogs/anilist/helpers.py:262 cogs/anilist/media_view.py:257
-#: cogs/anilist/media_view.py:640 locales/command_strings.py:246
+#: cogs/anilist/media_view.py:640 locales/command_strings.py:249
 msgid "Planning"
 msgstr "想看"
 
 #: cogs/anilist/collection.py:71 cogs/anilist/collection.py:373
 #: cogs/anilist/edit_forms.py:163 cogs/anilist/feed_delivery.py:165
 #: cogs/anilist/helpers.py:263 cogs/anilist/media_view.py:256
-#: cogs/anilist/media_view.py:641 locales/command_strings.py:78
+#: cogs/anilist/media_view.py:641 locales/command_strings.py:79
 msgid "Completed"
 msgstr "看完"
 
 #: cogs/anilist/collection.py:75 cogs/anilist/collection.py:374
 #: cogs/anilist/edit_forms.py:165 cogs/anilist/feed_delivery.py:167
 #: cogs/anilist/helpers.py:265 cogs/anilist/media_view.py:258
-#: cogs/anilist/media_view.py:643 locales/command_strings.py:238
+#: cogs/anilist/media_view.py:643 locales/command_strings.py:241
 msgid "Paused"
 msgstr "搁置"
 
 #: cogs/anilist/collection.py:79 cogs/anilist/collection.py:375
 #: cogs/anilist/edit_forms.py:166 cogs/anilist/feed_delivery.py:166
 #: cogs/anilist/helpers.py:264 cogs/anilist/media_view.py:259
-#: cogs/anilist/media_view.py:642 locales/command_strings.py:104
+#: cogs/anilist/media_view.py:642 locales/command_strings.py:105
 msgid "Dropped"
 msgstr "弃番"
 
 #: cogs/anilist/collection.py:83 cogs/anilist/collection.py:376
 #: cogs/anilist/edit_forms.py:164 cogs/anilist/feed_delivery.py:168
 #: cogs/anilist/helpers.py:266 cogs/anilist/media_view.py:260
-#: cogs/anilist/media_view.py:644 locales/command_strings.py:272
+#: cogs/anilist/media_view.py:644 locales/command_strings.py:275
 msgid "Repeating"
 msgstr "重看"
 
@@ -607,14 +607,14 @@ msgstr "按状态筛选..."
 #: cogs/anilist/collection.py:114 cogs/anilist/collection.py:364
 #: cogs/anilist/feed_views.py:142 cogs/anilist/feed_views.py:356
 #: cogs/anilist/feed_views.py:538 cogs/anilist/feed_views.py:671
-#: cogs/anilist/hub.py:61 locales/command_strings.py:46
+#: cogs/anilist/hub.py:61 locales/command_strings.py:47
 msgid "Anime"
 msgstr "动画"
 
 #: cogs/anilist/collection.py:114 cogs/anilist/collection.py:364
 #: cogs/anilist/feed_views.py:143 cogs/anilist/feed_views.py:356
 #: cogs/anilist/feed_views.py:538 cogs/anilist/feed_views.py:671
-#: cogs/anilist/hub.py:62 locales/command_strings.py:195
+#: cogs/anilist/hub.py:62 locales/command_strings.py:198
 msgid "Manga"
 msgstr "漫画"
 
@@ -1029,8 +1029,8 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "已移除 {channel} 的 AniList 动态推送。"
 
 #: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:359
-#: cogs/music/music.py:6386 cogs/music/search.py:342 cogs/music/views.py:2443
-#: cogs/music/views.py:2613 cogs/music/views.py:2748 cogs/music/views.py:2886
+#: cogs/music/music.py:6421 cogs/music/search.py:342 cogs/music/views.py:2387
+#: cogs/music/views.py:2557 cogs/music/views.py:2692 cogs/music/views.py:2830
 msgid "Unknown title"
 msgstr "未知标题"
 
@@ -1294,7 +1294,7 @@ msgstr "开启"
 #: cogs/config/welcome.py:856 cogs/config/welcome.py:876
 #: cogs/config/welcome.py:888 cogs/config/welcome.py:890
 #: cogs/config/welcome.py:1321 cogs/config/welcome.py:1354
-#: cogs/music/views.py:599 tools/forumsolved.py:185 tools/forumsolved.py:186
+#: cogs/music/views.py:602 tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "Off"
 msgstr "关闭"
 
@@ -1302,7 +1302,7 @@ msgstr "关闭"
 msgid "Pick the title to track..."
 msgstr "选择要追踪的作品..."
 
-#: cogs/anilist/feed_views.py:390 cogs/music/views.py:682
+#: cogs/anilist/feed_views.py:390 cogs/music/views.py:685
 msgid "Back"
 msgstr "返回"
 
@@ -1335,7 +1335,7 @@ msgstr "停止追踪作品..."
 #: cogs/anilist/feed_views.py:582 cogs/anilist/feed_views.py:861
 #: cogs/community/leveling/leveling.py:246
 #: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:864
-#: cogs/music/views.py:1862 cogs/music/views.py:2274 cogs/music/views.py:2670
+#: cogs/music/views.py:1817 cogs/music/views.py:2218 cogs/music/views.py:2614
 msgid "Next"
 msgstr "下一页"
 
@@ -1567,19 +1567,19 @@ msgstr "类型"
 msgid "Following ({count})"
 msgstr "关注中（{count}）"
 
-#: cogs/anilist/helpers.py:313 locales/command_strings.py:562
+#: cogs/anilist/helpers.py:313 locales/command_strings.py:567
 msgid "Winter"
 msgstr "冬季"
 
-#: cogs/anilist/helpers.py:314 locales/command_strings.py:366
+#: cogs/anilist/helpers.py:314 locales/command_strings.py:369
 msgid "Spring"
 msgstr "春季"
 
-#: cogs/anilist/helpers.py:315 locales/command_strings.py:378
+#: cogs/anilist/helpers.py:315 locales/command_strings.py:381
 msgid "Summer"
 msgstr "夏季"
 
-#: cogs/anilist/helpers.py:316 locales/command_strings.py:112
+#: cogs/anilist/helpers.py:316 locales/command_strings.py:113
 msgid "Fall"
 msgstr "秋季"
 
@@ -1704,7 +1704,7 @@ msgstr "热门趋势动画"
 msgid "Popular anime"
 msgstr "人气动画"
 
-#: cogs/anilist/hub.py:187 locales/command_strings.py:206
+#: cogs/anilist/hub.py:187 locales/command_strings.py:209
 msgid "My list"
 msgstr "我的列表"
 
@@ -2205,7 +2205,7 @@ msgstr "横幅历史"
 msgid "global"
 msgstr "全局"
 
-#: cogs/community/avatarhistory.py:52 locales/command_strings.py:589
+#: cogs/community/avatarhistory.py:52 locales/command_strings.py:594
 msgid "server"
 msgstr "服务器"
 
@@ -2469,7 +2469,7 @@ msgstr "-# 第 {page}/{pages} 页 - {count} 个待发送"
 
 #: cogs/community/leveling/leveling.py:239
 #: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:857
-#: cogs/music/views.py:1855 cogs/music/views.py:2267 cogs/music/views.py:2663
+#: cogs/music/views.py:1810 cogs/music/views.py:2211 cogs/music/views.py:2607
 msgid "Prev"
 msgstr "上一页"
 
@@ -2803,51 +2803,51 @@ msgstr "投票可获得 x1.5 XP，持续 12 小时（周末 24 小时）。"
 msgid "Vote on top.gg"
 msgstr "在 top.gg 投票"
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:150
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:151
 msgid "January"
 msgstr "1 月"
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:113
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:114
 msgid "February"
 msgstr "2 月"
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:197
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:200
 msgid "March"
 msgstr "3 月"
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:50
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:51
 msgid "April"
 msgstr "4 月"
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:199
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:202
 msgid "May"
 msgstr "5 月"
 
-#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:154
+#: cogs/community/birthdays/cog.py:46 locales/command_strings.py:155
 msgid "June"
 msgstr "6 月"
 
-#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:152
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:153
 msgid "July"
 msgstr "7 月"
 
-#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:52
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:53
 msgid "August"
 msgstr "8 月"
 
-#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:292
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:295
 msgid "September"
 msgstr "9 月"
 
-#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:208
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:211
 msgid "October"
 msgstr "10 月"
 
-#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:207
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:210
 msgid "November"
 msgstr "11 月"
 
-#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:93
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:94
 msgid "December"
 msgstr "12 月"
 
@@ -4201,7 +4201,7 @@ msgstr "Spotify：已关闭 - 你的个人资料不会显示你在听什么。"
 msgid "Only you can see this for now. Use `{command}` to show it to the servers you share."
 msgstr "目前只有你能看到。使用 `{command}`，即可让共同服务器的成员看到。"
 
-#: cogs/community/profile/registry.py:69 locales/command_strings.py:379
+#: cogs/community/profile/registry.py:69 locales/command_strings.py:382
 msgid "Switch Friend Code"
 msgstr "Switch 好友码"
 
@@ -4209,33 +4209,33 @@ msgstr "Switch 好友码"
 msgid "3DS Friend Code"
 msgstr "3DS 好友码"
 
-#: cogs/community/profile/registry.py:71 locales/command_strings.py:55
+#: cogs/community/profile/registry.py:71 locales/command_strings.py:56
 msgid "BattleTag"
 msgstr "BattleTag"
 
-#: cogs/community/profile/registry.py:72 locales/command_strings.py:277
+#: cogs/community/profile/registry.py:72 locales/command_strings.py:280
 msgid "Riot ID"
 msgstr "Riot ID"
 
-#: cogs/community/profile/registry.py:73 locales/command_strings.py:369
+#: cogs/community/profile/registry.py:73 locales/command_strings.py:372
 msgid "Steam ID"
 msgstr "Steam ID"
 
-#: cogs/community/profile/registry.py:229 locales/command_strings.py:57
+#: cogs/community/profile/registry.py:229 locales/command_strings.py:58
 msgid "Bio"
 msgstr "个人简介"
 
-#: cogs/community/profile/registry.py:232 locales/command_strings.py:254
+#: cogs/community/profile/registry.py:232 locales/command_strings.py:257
 msgid "Pronouns"
 msgstr "人称代词"
 
 #: cogs/community/profile/registry.py:241 cogs/community/profile/views.py:632
-#: locales/command_strings.py:89
+#: locales/command_strings.py:90
 msgid "Custom fields"
 msgstr "自定义字段"
 
 #: cogs/community/profile/registry.py:249 cogs/community/profile/views.py:638
-#: locales/command_strings.py:122
+#: locales/command_strings.py:123
 msgid "Gaming IDs"
 msgstr "游戏 ID"
 
@@ -4314,15 +4314,15 @@ msgstr "已绑定"
 msgid "This profile is too long to show in full."
 msgstr "这份个人资料太长，无法完整显示。"
 
-#: cogs/community/profile/views.py:757 locales/command_strings.py:108
+#: cogs/community/profile/views.py:757 locales/command_strings.py:109
 msgid "Everyone"
 msgstr "所有人"
 
-#: cogs/community/profile/views.py:758 locales/command_strings.py:200
+#: cogs/community/profile/views.py:758 locales/command_strings.py:203
 msgid "Members of the servers we share"
 msgstr "我们共同服务器里的成员"
 
-#: cogs/community/profile/views.py:759 locales/command_strings.py:210
+#: cogs/community/profile/views.py:759 locales/command_strings.py:213
 msgid "Only me"
 msgstr "仅自己"
 
@@ -5244,11 +5244,11 @@ msgstr "选择一条定时公告..."
 msgid "active"
 msgstr "启用中"
 
-#: cogs/config/announcements.py:618 cogs/music/views.py:684
+#: cogs/config/announcements.py:618 cogs/music/views.py:687
 msgid "Resume"
 msgstr "继续"
 
-#: cogs/config/announcements.py:618 cogs/music/views.py:686
+#: cogs/config/announcements.py:618 cogs/music/views.py:689
 msgid "Pause"
 msgstr "暂停"
 
@@ -9977,48 +9977,57 @@ msgstr "{user} 关闭了循环"
 
 #: cogs/music/actions.py:31
 #, python-brace-format
+msgid "{user} removed {title} from the queue"
+msgstr "{user} 从队列中移除了 {title}"
+
+#: cogs/music/actions.py:32
+#, python-brace-format
 msgid "{user} cleared the queue"
 msgstr "{user} 清空了队列"
 
-#: cogs/music/actions.py:32
+#: cogs/music/actions.py:33
 #, python-brace-format
 msgid "{user} shuffled the queue"
 msgstr "{user} 打乱了队列"
 
-#: cogs/music/actions.py:33
+#: cogs/music/actions.py:34
 #, python-brace-format
 msgid "{user} turned on Autoplay"
 msgstr "{user} 开启了自动播放"
 
-#: cogs/music/actions.py:34
+#: cogs/music/actions.py:35
 #, python-brace-format
 msgid "{user} turned off Autoplay"
 msgstr "{user} 关闭了自动播放"
 
-#: cogs/music/actions.py:35
+#: cogs/music/actions.py:36
 #, python-brace-format
 msgid "{user} set the effect to {effect}"
 msgstr "{user} 将音效设为 {effect}"
 
-#: cogs/music/actions.py:36
+#: cogs/music/actions.py:37
 #, python-brace-format
 msgid "{user} turned off the effects"
 msgstr "{user} 关闭了音效"
 
-#: cogs/music/actions.py:37
+#: cogs/music/actions.py:38
 #, python-brace-format
 msgid "{user} changed the station"
 msgstr "{user} 更换了电台"
 
-#: cogs/music/actions.py:38
+#: cogs/music/actions.py:39
 #, python-brace-format
 msgid "{user} stopped the music"
 msgstr "{user} 停止了音乐"
 
-#: cogs/music/actions.py:39
+#: cogs/music/actions.py:40
 #, python-brace-format
 msgid "{user} disconnected me"
 msgstr "{user} 让我退出了语音频道"
+
+#: cogs/music/blocks.py:20
+msgid "A DJ or a moderator blocked you from the music until this session ends."
+msgstr "DJ 或版主已禁止你使用音乐功能，直到本次播放结束。"
 
 #: cogs/music/effects.py:172
 msgid "Clear every effect and hear the track as it is."
@@ -10062,7 +10071,7 @@ msgid "You already have the maximum of {cap} track in the queue. Wait for one to
 msgid_plural "You already have the maximum of {cap} tracks in the queue. Wait for one to play first."
 msgstr[0] "你在播放队列中的歌曲已达到 {cap} 首的上限。请先等一首播放。"
 
-#: cogs/music/fairqueue.py:106 cogs/music/music.py:863
+#: cogs/music/fairqueue.py:106 cogs/music/music.py:864
 #, python-brace-format
 msgid " {dropped} track was not added - the queue is full at {cap}."
 msgid_plural " {dropped} tracks were not added - the queue is full at {cap}."
@@ -10074,7 +10083,7 @@ msgid " {dropped} track was not added - the limit is {cap} per member."
 msgid_plural " {dropped} tracks were not added - the limit is {cap} per member."
 msgstr[0] " 有 {dropped} 首歌曲未添加 - 每位成员的上限为 {cap} 首。"
 
-#: cogs/music/lyrics.py:653 cogs/music/views.py:556
+#: cogs/music/lyrics.py:653 cogs/music/views.py:559
 #, python-brace-format
 msgid "by **{author}**"
 msgstr "**{author}**"
@@ -10106,8 +10115,8 @@ msgstr "同步歌词"
 msgid "You must be in my voice channel to use these controls."
 msgstr "你必须在我所在的语音频道中才能使用这些控件。"
 
-#: cogs/music/lyrics.py:788 cogs/music/music.py:5239 cogs/music/music.py:5967
-#: cogs/music/views.py:1123
+#: cogs/music/lyrics.py:788 cogs/music/music.py:5311 cogs/music/music.py:6002
+#: cogs/music/views.py:1098
 msgid "There's nothing playing right now."
 msgstr "当前没有正在播放的歌曲。"
 
@@ -10169,52 +10178,52 @@ msgstr "+5s"
 msgid "Stop"
 msgstr "停止"
 
-#: cogs/music/music.py:242
+#: cogs/music/music.py:243
 msgid "shuffle"
 msgstr "随机播放"
 
-#: cogs/music/music.py:242
+#: cogs/music/music.py:243
 msgid "in order"
 msgstr "顺序播放"
 
-#: cogs/music/music.py:847
+#: cogs/music/music.py:848
 #, python-brace-format
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr "播放队列已满（{cap} 首歌曲）。请先跳过或清除几首。"
 
-#: cogs/music/music.py:1503 cogs/music/music.py:5038 cogs/music/music.py:5400
+#: cogs/music/music.py:1504 cogs/music/music.py:5049 cogs/music/music.py:5446
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr "当前没有正在播放的歌曲。使用 `/play` 放点音乐吧。"
 
-#: cogs/music/music.py:1506 cogs/music/music.py:4090
+#: cogs/music/music.py:1507 cogs/music/music.py:4110
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr "你必须在我所在的语音频道中才能这样做。"
 
-#: cogs/music/music.py:1570 cogs/music/playlists_shared.py:1628
+#: cogs/music/music.py:1587 cogs/music/playlists_shared.py:1631
 msgid "I can only play public links - I can't reach that one."
 msgstr "我只能播放公开链接 - 这个链接我无法访问。"
 
-#: cogs/music/music.py:2495
+#: cogs/music/music.py:2512
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr "播放 **{title}** 时出错了，已跳过。"
 
-#: cogs/music/music.py:2592
+#: cogs/music/music.py:2609
 msgid "I turned the loop off: these songs can't be played right now."
 msgstr "我关闭了循环：这些歌曲暂时无法播放。"
 
-#: cogs/music/music.py:2595
+#: cogs/music/music.py:2612
 msgid "I stopped the music: several songs in a row could not be played. Try again in a few minutes."
 msgstr "我停止了音乐：连续几首歌曲都无法播放。请过几分钟再试。"
 
-#: cogs/music/music.py:2641
+#: cogs/music/music.py:2658
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] "还有 {count} 首歌曲无法播放，已跳过。"
 
-#: cogs/music/music.py:3807
+#: cogs/music/music.py:3827
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, resume, stop, volume, nowplaying - stay on their own):\n"
@@ -10241,446 +10250,471 @@ msgstr ""
 "- `{p}music filter <preset>` - 应用音效\n"
 "- `{p}music disconnect` - 离开语音频道"
 
-#: cogs/music/music.py:3930
+#: cogs/music/music.py:3950
 msgid "Here is the player."
 msgstr "播放器在这里。"
 
-#: cogs/music/music.py:3933 cogs/music/music.py:4097
+#: cogs/music/music.py:3953 cogs/music/music.py:4120
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "播放器已经在 {channel} 中使用了。"
 
-#: cogs/music/music.py:4038 cogs/music/music.py:4119 cogs/music/music.py:4651
-#: cogs/music/music.py:6158 cogs/music/music.py:6301
-#: cogs/music/playlists_shared.py:1102 cogs/music/playlists_shared.py:1159
-#: cogs/music/playlists_shared.py:1560 cogs/music/playlists_shared.py:1633
-#: cogs/music/search.py:516 cogs/music/views.py:2804
+#: cogs/music/music.py:4058 cogs/music/music.py:4142 cogs/music/music.py:4674
+#: cogs/music/music.py:6193 cogs/music/music.py:6336
+#: cogs/music/playlists_shared.py:1105 cogs/music/playlists_shared.py:1162
+#: cogs/music/playlists_shared.py:1563 cogs/music/playlists_shared.py:1636
+#: cogs/music/search.py:516 cogs/music/views.py:2748
 #: cogs/system/onboarding.py:191
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr "音乐功能暂时不可用。请过几分钟再试。"
 
-#: cogs/music/music.py:4057 cogs/music/music.py:4643 cogs/music/music.py:6186
-#: cogs/music/playlists_shared.py:945
+#: cogs/music/music.py:4077 cogs/music/music.py:4666 cogs/music/music.py:6221
+#: cogs/music/playlists_shared.py:948
 msgid "You must be in a voice channel first."
 msgstr "你必须先加入一个语音频道。"
 
-#: cogs/music/music.py:4125 cogs/music/music.py:6307
+#: cogs/music/music.py:4148 cogs/music/music.py:6342
 msgid "Could not find any tracks for that query."
 msgstr "没有找到符合搜索条件的歌曲。"
 
-#: cogs/music/music.py:4155
+#: cogs/music/music.py:4178
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] "已将歌单 **{name}**（{count} 首歌曲）加入播放队列。"
 
-#: cogs/music/music.py:4177
+#: cogs/music/music.py:4200
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr "已将 `{author}` 的 **{title}** 加入播放队列。"
 
-#: cogs/music/music.py:4689 cogs/music/views.py:1382
+#: cogs/music/music.py:4715 cogs/music/views.py:1337
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr "只有 DJ（{dj}）可以更换电台。"
 
-#: cogs/music/music.py:4713 cogs/music/views.py:1405
+#: cogs/music/music.py:4739 cogs/music/views.py:1360
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr "我暂时找不到任何 {genre} 歌曲。"
 
-#: cogs/music/music.py:4722 cogs/music/views.py:1412
+#: cogs/music/music.py:4748 cogs/music/views.py:1367
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr "已切换到 {genre} 电台（{count} 首歌曲）。"
 
-#: cogs/music/music.py:4729
+#: cogs/music/music.py:4755
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr "{genre} 电台开播，共 {count} 首歌曲。尽情享受吧！"
 
-#: cogs/music/music.py:4779
+#: cogs/music/music.py:4805
 msgid "Something went wrong starting that song. Please try again."
 msgstr "播放这首歌曲时出错了。请重试。"
 
-#: cogs/music/music.py:4782
+#: cogs/music/music.py:4808
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr "即将播放 **{song}**..."
 
-#: cogs/music/music.py:4817
+#: cogs/music/music.py:4833
 msgid "The player is already paused."
 msgstr "播放器已经暂停了。"
 
-#: cogs/music/music.py:4822
+#: cogs/music/music.py:4836
 msgid "Paused the player."
 msgstr "已暂停播放。"
 
-#: cogs/music/music.py:4833
+#: cogs/music/music.py:4847
 msgid "The player is not paused."
 msgstr "播放器没有暂停。"
 
-#: cogs/music/music.py:4838
+#: cogs/music/music.py:4849
 msgid "Resumed the player."
 msgstr "已继续播放。"
 
-#: cogs/music/music.py:5040
+#: cogs/music/music.py:5051
 msgid "This is the last track. Use `/stop` to stop the music."
 msgstr "这是最后一首歌曲。使用 `/stop` 停止音乐。"
 
-#: cogs/music/music.py:5042 cogs/music/voteskip.py:168
+#: cogs/music/music.py:5053 cogs/music/voteskip.py:168
 msgid "This is the last track."
 msgstr "这是最后一首歌曲。"
 
-#: cogs/music/music.py:5046
+#: cogs/music/music.py:5057
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "已跳到 `{author}` 的 **{title}**。"
 
-#: cogs/music/music.py:5052
+#: cogs/music/music.py:5063
 msgid "Skipped. The queue is now empty."
 msgstr "已跳过。播放队列现在是空的。"
 
-#: cogs/music/music.py:5120
+#: cogs/music/music.py:5131
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "使用 `{p}music requests post [channel]` 发布点歌面板，使用 `{p}music requests remove [channel]` 移除它。"
 
-#: cogs/music/music.py:5155
+#: cogs/music/music.py:5166
 msgid "Fair queue is now on: requesters take turns."
 msgstr "公平队列已开启：大家点的歌会轮流播放。"
 
-#: cogs/music/music.py:5157
+#: cogs/music/music.py:5168
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "公平队列已关闭：歌曲按先来后到的顺序播放。"
 
-#: cogs/music/music.py:5175
+#: cogs/music/music.py:5186
 msgid "Fair share is now off: the size of the room no longer limits how many tracks each listener can add."
 msgstr "公平配额已关闭：每位听众能添加的歌曲数量不再受频道人数限制。"
 
-#: cogs/music/music.py:5180
+#: cogs/music/music.py:5191
 msgid "Fair share is now on: the more people are listening, the fewer tracks each one can have waiting. The DJ and the server's managers have no limit."
 msgstr "公平配额已开启：听歌的人越多，每个人能排队的歌曲就越少。DJ 和服务器管理者不受限制。"
 
-#: cogs/music/music.py:5186
+#: cogs/music/music.py:5197
 #, python-brace-format
 msgid "Fair share is now on, but this server has its own limit, and that one applies: {cap} per member."
 msgstr "公平配额已开启，但此服务器有自己的上限，以该上限为准：每位成员 {cap} 首。"
 
-#: cogs/music/music.py:5202 cogs/music/views.py:1090
+#: cogs/music/music.py:5225
+msgid "You can't block yourself, a bot, or someone who manages this server's music."
+msgstr "你不能禁止自己、机器人或管理本服务器音乐的成员。"
+
+#: cogs/music/music.py:5240
+#, python-brace-format
+msgid "{member} can no longer add songs, vote or use the controls until this session ends. `/music unblock` undoes it."
+msgstr "{member} 在本次播放结束前不能再添加歌曲、投票或使用控制按钮。使用 `/music unblock` 可以解除。"
+
+#: cogs/music/music.py:5245
+#, python-brace-format
+msgid " {count} waiting song was removed."
+msgid_plural " {count} waiting songs were removed."
+msgstr[0] "已移除 {count} 首等待中的歌曲。"
+
+#: cogs/music/music.py:5264
+#, python-brace-format
+msgid "{member} can use the music again."
+msgstr "{member} 可以重新使用音乐功能了。"
+
+#: cogs/music/music.py:5266
+#, python-brace-format
+msgid "{member} is not blocked from the music."
+msgstr "{member} 没有被禁止使用音乐功能。"
+
+#: cogs/music/music.py:5284 cogs/music/views.py:1066
 msgid "There's no previous track to go back to."
 msgstr "没有可以返回的上一首歌曲。"
 
-#: cogs/music/music.py:5207 cogs/music/views.py:1098
+#: cogs/music/music.py:5289 cogs/music/views.py:1074
 msgid "I can't go back - the previous track is no longer available."
 msgstr "我无法返回 - 上一首歌曲已不可用。"
 
-#: cogs/music/music.py:5211
+#: cogs/music/music.py:5293
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "已返回 `{author}` 的 **{title}**。"
 
-#: cogs/music/music.py:5242 cogs/music/views.py:1121
+#: cogs/music/music.py:5314 cogs/music/views.py:1096
 msgid "I can't seek within a live stream."
 msgstr "直播中无法跳转播放位置。"
 
-#: cogs/music/music.py:5247
+#: cogs/music/music.py:5319
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "我看不懂这个位置。试试 `1:23`、`90` 或 `+30`。"
 
-#: cogs/music/music.py:5253
+#: cogs/music/music.py:5324
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "已跳到 {position}。"
 
-#: cogs/music/music.py:5277
+#: cogs/music/music.py:5336
 msgid "Stopped playback and cleared the queue."
 msgstr "已停止播放并清空播放队列。"
 
-#: cogs/music/music.py:5291
+#: cogs/music/music.py:5350
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "音量已设为 {volume}%。"
 
-#: cogs/music/music.py:5302
+#: cogs/music/music.py:5361
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "请先在播放队列中多添加几首歌曲，再随机播放。"
 
-#: cogs/music/music.py:5305 cogs/music/views.py:2097
+#: cogs/music/music.py:5363 cogs/music/views.py:2047
 msgid "Shuffled the queue."
 msgstr "已打乱播放队列。"
 
-#: cogs/music/music.py:5317 cogs/music/views.py:2116
+#: cogs/music/music.py:5375 cogs/music/views.py:2063
 msgid "The queue is already empty."
 msgstr "播放队列已经是空的了。"
 
-#: cogs/music/music.py:5327 cogs/music/views.py:2124
+#: cogs/music/music.py:5378 cogs/music/views.py:2069
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "已从播放队列中清除 {count} 首歌曲。"
 
-#: cogs/music/music.py:5349
+#: cogs/music/music.py:5395
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "循环模式已设为 `{mode}`。"
 
-#: cogs/music/music.py:5385 cogs/music/views.py:2235
+#: cogs/music/music.py:5431 cogs/music/views.py:2179
 msgid "Nothing has played yet in this session."
 msgstr "这次还没有播放过任何歌曲。"
 
-#: cogs/music/music.py:5432
+#: cogs/music/music.py:5467
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "已断开与语音频道的连接。这个服务器的 24/7 已暂停，直到你再次使用 /play 或重新开启它。"
 
-#: cogs/music/music.py:5437
+#: cogs/music/music.py:5472
 msgid "Disconnected from the voice channel."
 msgstr "已断开与语音频道的连接。"
 
-#: cogs/music/music.py:5464
+#: cogs/music/music.py:5499
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "24/7 音乐是 Yasuho+ 的功能。可用方案请见 /premium。"
 
-#: cogs/music/music.py:5504 cogs/music/music.py:5555
+#: cogs/music/music.py:5539 cogs/music/music.py:5590
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "我没有加入 {channel} 的权限（我在那里需要「连接」和「讲话」权限）。24/7 未开启。"
 
-#: cogs/music/music.py:5523
+#: cogs/music/music.py:5558
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Yasuho+ 的 24/7 名额目前已满（{max} 个服务器）。请稍后重试。"
 
-#: cogs/music/music.py:5543
+#: cogs/music/music.py:5578
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "已为 {channel} 配置 24/7，但我暂时无法加入：{reason}"
 
-#: cogs/music/music.py:5564
+#: cogs/music/music.py:5599
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "{channel} 的 24/7 已开启。我会一直留在那里。"
 
-#: cogs/music/music.py:5577
+#: cogs/music/music.py:5612
 msgid "24/7 is already off for this server."
 msgstr "这个服务器的 24/7 本来就是关闭的。"
 
-#: cogs/music/music.py:5582
+#: cogs/music/music.py:5617
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "这个服务器的 24/7 已关闭。闲置或频道没人时，我会像平常一样离开。"
 
-#: cogs/music/music.py:5643
+#: cogs/music/music.py:5678
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "24/7 还没有开启。请先使用 /music alwayson enable。"
 
-#: cogs/music/music.py:5648 cogs/music/playlists_shared.py:1111
-#: cogs/music/playlists_shared.py:1308 cogs/music/playlists_shared.py:1349
-#: cogs/music/playlists_shared.py:1737
+#: cogs/music/music.py:5683 cogs/music/playlists_shared.py:1114
+#: cogs/music/playlists_shared.py:1311 cogs/music/playlists_shared.py:1352
+#: cogs/music/playlists_shared.py:1740
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "没有名为 **{name}** 的服务器歌单。"
 
-#: cogs/music/music.py:5655
+#: cogs/music/music.py:5690
 msgid "The 24/7 playlist is off."
 msgstr "24/7 歌单已关闭。"
 
-#: cogs/music/music.py:5658
+#: cogs/music/music.py:5693
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "24/7 歌单现在是 **{name}**（{order}）。"
 
-#: cogs/music/music.py:5675
+#: cogs/music/music.py:5710
 msgid "24/7 playlist: off"
 msgstr "24/7 歌单：关闭"
 
-#: cogs/music/music.py:5680
+#: cogs/music/music.py:5715
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "24/7 歌单：**{name}**（{order}）"
 
-#: cogs/music/music.py:5698
+#: cogs/music/music.py:5733
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "这个服务器的 24/7 已关闭。使用 /premium 了解如何开启。"
 
-#: cogs/music/music.py:5703
+#: cogs/music/music.py:5738
 msgid "an unknown channel"
 msgstr "未知频道"
 
-#: cogs/music/music.py:5710
+#: cogs/music/music.py:5745
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "已为 {channel} 配置 24/7（未生效 - 需要 Yasuho+）。"
 
-#: cogs/music/music.py:5720
+#: cogs/music/music.py:5755
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "已为 {channel} 配置 24/7，但目前暂停，直到下次使用 /play 或我重启（有人断开了我的连接）。"
 
-#: cogs/music/music.py:5728
+#: cogs/music/music.py:5763
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "{channel} 的 24/7 已开启。"
 
-#: cogs/music/music.py:5750 tools/time.py:559
+#: cogs/music/music.py:5785 tools/time.py:559
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} 秒"
 
-#: cogs/music/music.py:5754 tools/duration_choices.py:32 tools/time.py:558
+#: cogs/music/music.py:5789 tools/duration_choices.py:32 tools/time.py:558
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} 分钟"
 
-#: cogs/music/music.py:5778 cogs/music/music.py:5896
+#: cogs/music/music.py:5813 cogs/music/music.py:5931
 msgid "That effect isn't available."
 msgstr "这个音效不可用。"
 
-#: cogs/music/music.py:5787
+#: cogs/music/music.py:5822
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "你切换音效太快了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:5792
+#: cogs/music/music.py:5827
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "现在有很多服务器在使用音效 - 请稍后重试。"
 
-#: cogs/music/music.py:5795
+#: cogs/music/music.py:5830
 msgid "Something went wrong applying that effect."
 msgstr "应用这个音效时出错了。"
 
-#: cogs/music/music.py:5806
+#: cogs/music/music.py:5841
 msgid "Effects cleared."
 msgstr "已清除音效。"
 
-#: cogs/music/music.py:5807
+#: cogs/music/music.py:5842
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "音效已设为 {emoji} {label}。"
 
-#: cogs/music/music.py:5870
+#: cogs/music/music.py:5905
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "只有拥有「管理服务器」权限或 DJ 身份组的成员可以保存服务器的默认音效。"
 
-#: cogs/music/music.py:5877
+#: cogs/music/music.py:5912
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "保存默认音效是 Yasuho+ 的专属功能。"
 
-#: cogs/music/music.py:5893
+#: cogs/music/music.py:5928
 msgid "Saved as this server's default effect."
 msgstr "已保存为这个服务器的默认音效。"
 
-#: cogs/music/music.py:5895
+#: cogs/music/music.py:5930
 msgid "The server's default effect was cleared."
 msgstr "已清除服务器的默认音效。"
 
-#: cogs/music/music.py:5982
+#: cogs/music/music.py:6017
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "你查询歌词的次数太多了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:5993
+#: cogs/music/music.py:6028
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "这个服务器查询歌词的次数太多了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:6008
+#: cogs/music/music.py:6043
 msgid "I couldn't find any lyrics for this track."
 msgstr "我找不到这首歌曲的歌词。"
 
-#: cogs/music/music.py:6116 cogs/music/views.py:2604
+#: cogs/music/music.py:6151 cogs/music/views.py:2548
 msgid "You have no saved favourites yet."
 msgstr "你还没有收藏任何歌曲。"
 
-#: cogs/music/music.py:6119
+#: cogs/music/music.py:6154
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} 还没有收藏任何歌曲。"
 
-#: cogs/music/music.py:6174
+#: cogs/music/music.py:6209
 msgid "You have no saved favourites to play."
 msgstr "你没有可以播放的收藏歌曲。"
 
-#: cogs/music/music.py:6207
+#: cogs/music/music.py:6242
 msgid "None of your favourites could be loaded right now."
 msgstr "你收藏的歌曲目前都无法加载。"
 
-#: cogs/music/music.py:6213 cogs/music/music.py:6272
+#: cogs/music/music.py:6248 cogs/music/music.py:6307
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " 还有 {deferred} 首较早的收藏在等待 - 再次使用此命令即可添加。"
 
-#: cogs/music/music.py:6255
+#: cogs/music/music.py:6290
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "已将你收藏的 {count} 首歌曲加入播放队列。"
 
-#: cogs/music/music.py:6263 cogs/music/playlists_shared.py:1227
+#: cogs/music/music.py:6298 cogs/music/playlists_shared.py:1230
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " 有 {skipped} 首歌曲无法加载，已跳过。"
 
-#: cogs/music/music.py:6294
+#: cogs/music/music.py:6329
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "当前没有正在播放的歌曲 - 请给我要收藏的歌名或链接。"
 
-#: cogs/music/music.py:6313
+#: cogs/music/music.py:6348
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "已将 `{author}` 的 **{title}** 添加到你的收藏。"
 
-#: cogs/music/music.py:6323 cogs/music/views.py:1281
+#: cogs/music/music.py:6358 cogs/music/views.py:1244
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "你的收藏已满（最多 {max} 首），请先移除几首。"
 
-#: cogs/music/music.py:6355 cogs/music/views.py:1301
+#: cogs/music/music.py:6390 cogs/music/views.py:1264
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** 已经在你的收藏里了。"
 
-#: cogs/music/music.py:6373
+#: cogs/music/music.py:6408
 msgid "You have no saved favourites to remove."
 msgstr "你还没有收藏任何歌曲，没有可移除的内容。"
 
-#: cogs/music/music.py:6377
+#: cogs/music/music.py:6412
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "请选择 1 到 {max} 之间的数字。"
 
-#: cogs/music/music.py:6384 cogs/music/views.py:2888
+#: cogs/music/music.py:6419 cogs/music/views.py:2832
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "已将 **{title}** 从你的收藏中移除。"
 
-#: cogs/music/player.py:294
+#: cogs/music/player.py:296
 #, python-brace-format
 msgid "I can't join {channel}: I need the View Channel and Connect permissions there."
 msgstr "我无法加入 {channel}：我在那里需要「查看频道」和「连接」权限。"
 
-#: cogs/music/player.py:298
+#: cogs/music/player.py:300
 #, python-brace-format
 msgid "I can't join {channel}: it is full. Make room for me, or give me the Move Members permission there."
 msgstr "我无法加入 {channel}：频道已满。请给我腾个位置，或在那里授予我「移动成员」权限。"
 
-#: cogs/music/player.py:301
+#: cogs/music/player.py:303
 #, python-brace-format
 msgid "I can't play in {channel}: I need the Speak permission there."
 msgstr "我无法在 {channel} 播放：我在那里需要「讲话」权限。"
 
-#: cogs/music/player.py:387
+#: cogs/music/player.py:389
 msgid "I was unable to join your voice channel. Please try again."
 msgstr "我没能加入你的语音频道，请重试。"
 
-#: cogs/music/player.py:397
+#: cogs/music/player.py:399
 msgid "I am still starting up - try again in a moment."
 msgstr "我还在启动中 - 请稍后重试。"
 
-#: cogs/music/player.py:416
+#: cogs/music/player.py:418
 msgid "I could not connect to the voice channel. The problem is on my side - please try again in a few minutes."
 msgstr "我没能连接到语音频道。问题出在我这边 - 请过几分钟再试。"
 
@@ -10733,9 +10767,9 @@ msgstr "该歌单已不存在。"
 msgid "That playlist changed, nothing was replaced."
 msgstr "该歌单有变动，没有替换任何内容。"
 
-#: cogs/music/playlists_shared.py:477 cogs/music/playlists_shared.py:1318
-#: cogs/music/playlists_shared.py:1359 cogs/music/playlists_shared.py:1570
-#: cogs/music/playlists_shared.py:1747
+#: cogs/music/playlists_shared.py:477 cogs/music/playlists_shared.py:1321
+#: cogs/music/playlists_shared.py:1362 cogs/music/playlists_shared.py:1573
+#: cogs/music/playlists_shared.py:1750
 msgid "Only the playlist's creator or a moderator can do that."
 msgstr "只有歌单的创建者或版主可以这样做。"
 
@@ -10751,148 +10785,148 @@ msgstr "此服务器的关联歌单数量已达上限。"
 msgid "Cancelled - the playlist was not changed."
 msgstr "已取消 - 歌单没有改动。"
 
-#: cogs/music/playlists_shared.py:986 cogs/music/playlists_shared.py:1411
-#: cogs/music/playlists_shared.py:1527
+#: cogs/music/playlists_shared.py:989 cogs/music/playlists_shared.py:1414
+#: cogs/music/playlists_shared.py:1530
 msgid "Give the playlist a name."
 msgstr "请给歌单起个名字。"
 
-#: cogs/music/playlists_shared.py:990 cogs/music/playlists_shared.py:1415
-#: cogs/music/playlists_shared.py:1531
+#: cogs/music/playlists_shared.py:993 cogs/music/playlists_shared.py:1418
+#: cogs/music/playlists_shared.py:1534
 #, python-brace-format
 msgid "Keep the playlist name under {max} characters."
 msgstr "歌单名称请控制在 {max} 个字符以内。"
 
-#: cogs/music/playlists_shared.py:1003 cogs/music/playlists_shared.py:1015
+#: cogs/music/playlists_shared.py:1006 cogs/music/playlists_shared.py:1018
 msgid "Nothing is playing - start some music before saving a playlist."
 msgstr "当前没有正在播放的歌曲 - 请先放点音乐，再保存歌单。"
 
-#: cogs/music/playlists_shared.py:1022
+#: cogs/music/playlists_shared.py:1025
 #, python-brace-format
 msgid "The queue is too long to save - a server playlist holds up to {max} tracks. Trim it and try again."
 msgstr "播放队列太长，无法保存 - 一个服务器歌单最多容纳 {max} 首歌曲。请删减一些后重试。"
 
-#: cogs/music/playlists_shared.py:1036 cogs/music/playlists_shared.py:1066
-#: cogs/music/playlists_shared.py:1597 cogs/music/playlists_shared.py:1693
+#: cogs/music/playlists_shared.py:1039 cogs/music/playlists_shared.py:1069
+#: cogs/music/playlists_shared.py:1600 cogs/music/playlists_shared.py:1696
 #, python-brace-format
 msgid "This server already has the maximum of {max} playlists. Delete one first."
 msgstr "此服务器的歌单已达上限（{max} 个），请先删除一个。"
 
-#: cogs/music/playlists_shared.py:1056 cogs/music/playlists_shared.py:1429
-#: cogs/music/playlists_shared.py:1674
+#: cogs/music/playlists_shared.py:1059 cogs/music/playlists_shared.py:1432
+#: cogs/music/playlists_shared.py:1677
 #, python-brace-format
 msgid "A playlist called **{name}** already exists here. Pick another name or delete it first."
 msgstr "这里已经有名为 **{name}** 的歌单了。请换个名称，或先删除原有歌单。"
 
-#: cogs/music/playlists_shared.py:1079
+#: cogs/music/playlists_shared.py:1082
 #, python-brace-format
 msgid "Saved **{name}** with {count} track ({duration})."
 msgid_plural "Saved **{name}** with {count} tracks ({duration})."
 msgstr[0] "已保存 **{name}**，共 {count} 首歌曲（{duration}）。"
 
-#: cogs/music/playlists_shared.py:1140
+#: cogs/music/playlists_shared.py:1143
 #, python-brace-format
 msgid "**{name}** is archived - this server is over its current playlist limit. It can be deleted, but not loaded. See /premium for options."
 msgstr "**{name}** 已归档 - 此服务器超出了目前的歌单上限。你可以删除它，但无法加载。可用方案请见 /premium。"
 
-#: cogs/music/playlists_shared.py:1167
+#: cogs/music/playlists_shared.py:1170
 #, python-brace-format
 msgid "None of **{name}**'s tracks could be loaded right now."
 msgstr "**{name}** 中的歌曲目前都无法加载。"
 
-#: cogs/music/playlists_shared.py:1221
+#: cogs/music/playlists_shared.py:1224
 #, python-brace-format
 msgid "Queued {count} track from **{name}**."
 msgid_plural "Queued {count} tracks from **{name}**."
 msgstr[0] "已将 **{name}** 中的 {count} 首歌曲加入播放队列。"
 
-#: cogs/music/playlists_shared.py:1261
+#: cogs/music/playlists_shared.py:1264
 msgid "This server has no saved playlists yet. Use `/serverplaylist save` to create one."
 msgstr "此服务器还没有保存歌单。使用 `/serverplaylist save` 创建一个吧。"
 
-#: cogs/music/playlists_shared.py:1323
+#: cogs/music/playlists_shared.py:1326
 #, python-brace-format
 msgid "Deleted the server playlist **{name}**."
 msgstr "已删除服务器歌单 **{name}**。"
 
-#: cogs/music/playlists_shared.py:1374
+#: cogs/music/playlists_shared.py:1377
 #, python-brace-format
 msgid "**{name}** is archived - this server is over its current playlist limit. It can be deleted, but not renamed. See /premium for options."
 msgstr "**{name}** 已归档 - 此服务器超出了目前的歌单上限。你可以删除它，但无法重命名。可用方案请见 /premium。"
 
-#: cogs/music/playlists_shared.py:1440
+#: cogs/music/playlists_shared.py:1443
 #, python-brace-format
 msgid "Renamed **{old}** to **{new}**."
 msgstr "已将 **{old}** 重命名为 **{new}**。"
 
-#: cogs/music/playlists_shared.py:1462
+#: cogs/music/playlists_shared.py:1465
 #, python-brace-format
 msgid "Imported **{name}** with {count} track ({duration})."
 msgid_plural "Imported **{name}** with {count} tracks ({duration})."
 msgstr[0] "已导入 **{name}**，共 {count} 首歌曲（{duration}）。"
 
-#: cogs/music/playlists_shared.py:1470
+#: cogs/music/playlists_shared.py:1473
 #, python-brace-format
 msgid " {over} track was over the playlist limit and left out."
 msgid_plural " {over} tracks were over the playlist limit and left out."
 msgstr[0] " 有 {over} 首歌曲超出歌单上限，未被收录。"
 
-#: cogs/music/playlists_shared.py:1476
+#: cogs/music/playlists_shared.py:1479
 #, python-brace-format
 msgid "It is linked to {domain} and refreshes every week."
 msgstr "它已关联 {domain}，每周都会更新。"
 
-#: cogs/music/playlists_shared.py:1507
+#: cogs/music/playlists_shared.py:1510
 #, python-brace-format
 msgid "You're importing too fast. Try again in {delay}."
 msgstr "你导入得太快了，请在 {delay} 后重试。"
 
-#: cogs/music/playlists_shared.py:1514
+#: cogs/music/playlists_shared.py:1517
 #, python-brace-format
 msgid "This server has imported too many playlists lately. Try again in {delay}."
 msgstr "此服务器最近导入的歌单太多了，请在 {delay} 后重试。"
 
-#: cogs/music/playlists_shared.py:1542
+#: cogs/music/playlists_shared.py:1545
 msgid "Only moderators can keep a playlist synced with a link."
 msgstr "只有版主可以让歌单与链接保持同步。"
 
-#: cogs/music/playlists_shared.py:1549
+#: cogs/music/playlists_shared.py:1552
 msgid "Keeping a playlist synced with its link is a Yasuho+ feature. You can still import it without `keep_synced`."
 msgstr "让歌单与链接保持同步是 Yasuho+ 的功能。不使用 `keep_synced` 仍然可以导入。"
 
-#: cogs/music/playlists_shared.py:1582
+#: cogs/music/playlists_shared.py:1585
 #, python-brace-format
 msgid "**{name}** is archived - this server is over its current playlist limit. It can be deleted, but not replaced. See /premium for options."
 msgstr "**{name}** 已归档 - 此服务器超出了目前的歌单上限。你可以删除它，但无法替换。可用方案请见 /premium。"
 
-#: cogs/music/playlists_shared.py:1613 cogs/music/playlists_shared.py:1683
+#: cogs/music/playlists_shared.py:1616 cogs/music/playlists_shared.py:1686
 #, python-brace-format
 msgid "This server already has the maximum of {max} linked playlists. Unlink one first."
 msgstr "此服务器的关联歌单已达上限（{max} 个），请先取消关联一个。"
 
-#: cogs/music/playlists_shared.py:1630 cogs/music/playlists_shared.py:1631
+#: cogs/music/playlists_shared.py:1633 cogs/music/playlists_shared.py:1634
 msgid "That link isn't a playlist I can import."
 msgstr "这个链接不是我能导入的歌单。"
 
-#: cogs/music/playlists_shared.py:1635
+#: cogs/music/playlists_shared.py:1638
 msgid "That playlist has no tracks I can import."
 msgstr "这个歌单里没有我能导入的歌曲。"
 
-#: cogs/music/playlists_shared.py:1637 cogs/music/playlists_shared.py:1640
+#: cogs/music/playlists_shared.py:1640 cogs/music/playlists_shared.py:1643
 msgid "I couldn't load that link - it may be private or unavailable."
 msgstr "我无法加载这个链接 - 它可能是私密的，或已不可用。"
 
-#: cogs/music/playlists_shared.py:1716
+#: cogs/music/playlists_shared.py:1719
 #, python-brace-format
 msgid "**{name}** already exists. Replace it with the {count} track from this link?"
 msgid_plural "**{name}** already exists. Replace it with the {count} tracks from this link?"
 msgstr[0] "**{name}** 已存在。要用这个链接中的 {count} 首歌曲替换它吗？"
 
-#: cogs/music/playlists_shared.py:1752
+#: cogs/music/playlists_shared.py:1755
 #, python-brace-format
 msgid "**{name}** isn't linked to a source."
 msgstr "**{name}** 没有关联任何来源。"
 
-#: cogs/music/playlists_shared.py:1759
+#: cogs/music/playlists_shared.py:1762
 #, python-brace-format
 msgid "**{name}** is no longer linked; it keeps its current tracks."
 msgstr "**{name}** 已取消关联，现有歌曲会保留。"
@@ -10913,11 +10947,11 @@ msgstr "点一首歌"
 msgid "Music is unavailable right now."
 msgstr "音乐功能目前不可用。"
 
-#: cogs/music/requests.py:129 cogs/music/views.py:258 cogs/music/views.py:2936
+#: cogs/music/requests.py:129 cogs/music/views.py:261 cogs/music/views.py:2880
 msgid "Song or URL"
 msgstr "歌名或链接"
 
-#: cogs/music/requests.py:130 cogs/music/views.py:259 cogs/music/views.py:2937
+#: cogs/music/requests.py:130 cogs/music/views.py:262 cogs/music/views.py:2881
 msgid "A song name to search, or a full URL"
 msgstr "要搜索的歌名，或完整的链接"
 
@@ -10967,7 +11001,7 @@ msgstr "此点歌面板已暂停：它超出了此服务器方案包含的数量
 msgid "You are requesting too fast - give it a moment."
 msgstr "你点歌太快了 - 请稍等一下。"
 
-#: cogs/music/requests.py:378 cogs/music/views.py:281 cogs/music/views.py:2949
+#: cogs/music/requests.py:378 cogs/music/views.py:284 cogs/music/views.py:2893
 msgid "Give me a song name or URL to add."
 msgstr "请给我要添加的歌名或链接。"
 
@@ -11074,70 +11108,70 @@ msgstr "动画片头曲与 J-pop"
 msgid "**LIVE**"
 msgstr "**直播**"
 
-#: cogs/music/views.py:197 cogs/music/views.py:1454
+#: cogs/music/views.py:197 cogs/music/views.py:1409
 msgid "The player is no longer active."
 msgstr "此播放器已失效。"
 
-#: cogs/music/views.py:222
+#: cogs/music/views.py:225
 msgid "Only a DJ or a moderator can control playback."
 msgstr "只有 DJ 或版主可以控制播放。"
 
-#: cogs/music/views.py:223
+#: cogs/music/views.py:226
 #, python-brace-format
 msgid "Only the DJ ({dj}) or a moderator can control playback."
 msgstr "只有 DJ（{dj}）或版主可以控制播放。"
 
-#: cogs/music/views.py:256
+#: cogs/music/views.py:259
 msgid "Add a song"
 msgstr "添加歌曲"
 
-#: cogs/music/views.py:299
+#: cogs/music/views.py:302
 #, python-brace-format
 msgid "Could not find anything for `{query}`."
 msgstr "没有找到与 `{query}` 相关的内容。"
 
-#: cogs/music/views.py:326 cogs/music/views.py:2414 cogs/music/views.py:2860
+#: cogs/music/views.py:329 cogs/music/views.py:2358 cogs/music/views.py:2804
 #, python-brace-format
 msgid "Queued **{title}**."
 msgstr "已将 **{title}** 加入播放队列。"
 
-#: cogs/music/views.py:334
+#: cogs/music/views.py:337
 msgid "Something went wrong adding that song."
 msgstr "添加这首歌曲时出错了。"
 
-#: cogs/music/views.py:475
+#: cogs/music/views.py:478
 msgid "Add"
 msgstr "添加"
 
-#: cogs/music/views.py:525
+#: cogs/music/views.py:528
 msgid "Nothing is playing right now."
 msgstr "当前没有正在播放的歌曲。"
 
-#: cogs/music/views.py:553 tests/test_view_locale_behaviour.py:1362
+#: cogs/music/views.py:556 tests/test_view_locale_behaviour.py:1362
 msgid "### 🎵 Now Playing"
 msgstr "### 🎵 正在播放"
 
-#: cogs/music/views.py:575
+#: cogs/music/views.py:578
 msgid "✨ I'm keeping the music going with recommendations based on this session's listening. Tap Autoplay below to turn it off."
 msgstr "✨ 我正在根据这次听过的歌曲继续播放推荐内容。点击下方的「自动播放」即可关闭。"
 
-#: cogs/music/views.py:592
+#: cogs/music/views.py:595
 msgid "⏸ Paused"
 msgstr "⏸ 已暂停"
 
-#: cogs/music/views.py:592
+#: cogs/music/views.py:595
 msgid "▶ Playing"
 msgstr "▶ 播放中"
 
-#: cogs/music/views.py:595
+#: cogs/music/views.py:598
 msgid "On (queue)"
 msgstr "开启（播放队列）"
 
-#: cogs/music/views.py:597
+#: cogs/music/views.py:600
 msgid "On (track)"
 msgstr "开启（单曲）"
 
-#: cogs/music/views.py:606
+#: cogs/music/views.py:609
 #, python-brace-format
 msgid ""
 "**Status:** {status}\n"
@@ -11148,32 +11182,32 @@ msgstr ""
 "**音量：**`{volume}%`\n"
 "**循环：**{loop}"
 
-#: cogs/music/views.py:619
+#: cogs/music/views.py:622
 #, python-brace-format
 msgid "**Channel:** {emoji} {channel}"
 msgstr "**频道：**{emoji} {channel}"
 
-#: cogs/music/views.py:625
+#: cogs/music/views.py:628
 #, python-brace-format
 msgid "**DJ:** {dj}"
 msgstr "**DJ：**{dj}"
 
-#: cogs/music/views.py:630
+#: cogs/music/views.py:633
 #, python-brace-format
 msgid "**Station:** {emoji} {label}"
 msgstr "**电台：**{emoji} {label}"
 
-#: cogs/music/views.py:637
+#: cogs/music/views.py:640
 #, python-brace-format
 msgid "**Effect:** {emoji} {label}"
 msgstr "**音效：**{emoji} {label}"
 
-#: cogs/music/views.py:644
+#: cogs/music/views.py:647
 #, python-brace-format
 msgid "**Requested by:** <@{requester_id}>"
 msgstr "**点歌人：**<@{requester_id}>"
 
-#: cogs/music/views.py:663
+#: cogs/music/views.py:666
 #, python-brace-format
 msgid ""
 "\n"
@@ -11182,7 +11216,7 @@ msgstr ""
 "\n"
 "播放队列中还有 `+{count}` 首"
 
-#: cogs/music/views.py:666
+#: cogs/music/views.py:669
 #, python-brace-format
 msgid ""
 "**Up Next ({count})**\n"
@@ -11191,7 +11225,7 @@ msgstr ""
 "**接下来播放（{count}）**\n"
 "{lines}"
 
-#: cogs/music/views.py:671
+#: cogs/music/views.py:674
 msgid ""
 "**Up Next**\n"
 "Nothing queued. Add a song to keep the music going!"
@@ -11199,158 +11233,158 @@ msgstr ""
 "**接下来播放**\n"
 "播放队列是空的。添加一首歌，让音乐继续吧！"
 
-#: cogs/music/views.py:683
+#: cogs/music/views.py:686
 msgid "-15 s"
 msgstr "-15 秒"
 
-#: cogs/music/views.py:687
+#: cogs/music/views.py:690
 msgid "+15 s"
 msgstr "+15 秒"
 
-#: cogs/music/views.py:688
+#: cogs/music/views.py:691
 msgid "Skip"
 msgstr "跳过"
 
-#: cogs/music/views.py:695
+#: cogs/music/views.py:698
 msgid "Vol -"
 msgstr "音量 -"
 
-#: cogs/music/views.py:696
+#: cogs/music/views.py:699
 msgid "Vol +"
 msgstr "音量 +"
 
-#: cogs/music/views.py:699
+#: cogs/music/views.py:702
 msgid "Loop"
 msgstr "循环"
 
-#: cogs/music/views.py:703 cogs/music/views.py:1869
-#: locales/command_strings.py:358
+#: cogs/music/views.py:706 cogs/music/views.py:1824
+#: locales/command_strings.py:361
 msgid "Shuffle"
 msgstr "随机播放"
 
-#: cogs/music/views.py:706
+#: cogs/music/views.py:709
 msgid "Autoplay"
 msgstr "自动播放"
 
-#: cogs/music/views.py:716
+#: cogs/music/views.py:719
 msgid "Queue"
 msgstr "播放队列"
 
-#: cogs/music/views.py:722
+#: cogs/music/views.py:725
 msgid "Favorite"
 msgstr "收藏"
 
-#: cogs/music/views.py:725
+#: cogs/music/views.py:728
 msgid "Effects"
 msgstr "音效"
 
-#: cogs/music/views.py:729
+#: cogs/music/views.py:732
 msgid "Disconnect"
 msgstr "断开连接"
 
-#: cogs/music/views.py:743
+#: cogs/music/views.py:746
 msgid "Play a song from the queue..."
 msgstr "播放队列中的歌曲..."
 
-#: cogs/music/views.py:869 cogs/music/views.py:1925 cogs/music/views.py:2312
-#: cogs/music/views.py:2682
+#: cogs/music/views.py:872 cogs/music/views.py:1880 cogs/music/views.py:2256
+#: cogs/music/views.py:2626
 msgid "Something went wrong handling that action."
 msgstr "处理这个操作时出错了。"
 
-#: cogs/music/views.py:1056 cogs/music/views.py:1072
+#: cogs/music/views.py:1049
 msgid "There is nothing left to skip to."
 msgstr "后面没有可以跳到的歌曲了。"
 
-#: cogs/music/views.py:1155 cogs/music/views.py:1979
+#: cogs/music/views.py:1125 cogs/music/views.py:1934
 msgid "That track is no longer in the queue."
 msgstr "这首歌曲已不在播放队列中。"
 
-#: cogs/music/views.py:1226 cogs/music/views.py:2088
+#: cogs/music/views.py:1195 cogs/music/views.py:2042
 msgid "Add a few more tracks before shuffling."
 msgstr "请先多添加几首歌曲，再随机播放。"
 
-#: cogs/music/views.py:1268
+#: cogs/music/views.py:1231
 msgid "Nothing is playing to favourite right now."
 msgstr "当前没有正在播放的歌曲可以收藏。"
 
-#: cogs/music/views.py:1273
+#: cogs/music/views.py:1236
 #, python-brace-format
 msgid "Added **{title}** to your favourites."
 msgstr "已将 **{title}** 添加到你的收藏。"
 
-#: cogs/music/views.py:1392 cogs/music/views.py:3020
+#: cogs/music/views.py:1347 cogs/music/views.py:2964
 msgid "That vibe isn't available right now."
 msgstr "这个氛围目前不可用。"
 
-#: cogs/music/views.py:1434
+#: cogs/music/views.py:1389
 msgid "Pick an effect..."
 msgstr "选择音效..."
 
-#: cogs/music/views.py:1487
+#: cogs/music/views.py:1442
 msgid "Save as server default"
 msgstr "保存为服务器默认音效"
 
-#: cogs/music/views.py:1576
+#: cogs/music/views.py:1531
 msgid "Pick a vibe..."
 msgstr "选择氛围..."
 
-#: cogs/music/views.py:1600
+#: cogs/music/views.py:1555
 msgid "You are changing the station too fast - give it a moment."
 msgstr "你切换电台太快了 - 请稍等一下。"
 
-#: cogs/music/views.py:1647 cogs/music/views.py:2168
+#: cogs/music/views.py:1602 cogs/music/views.py:2112
 #, python-brace-format
 msgid "by {author} - {duration}"
 msgstr "{author} - {duration}"
 
-#: cogs/music/views.py:1699
+#: cogs/music/views.py:1654
 msgid "Play now"
 msgstr "立即播放"
 
-#: cogs/music/views.py:1707 cogs/music/views.py:2504
+#: cogs/music/views.py:1662 cogs/music/views.py:2448
 msgid "Remove"
 msgstr "移除"
 
-#: cogs/music/views.py:1786
+#: cogs/music/views.py:1741
 msgid "### 🎶 Queue"
 msgstr "### 🎶 播放队列"
 
-#: cogs/music/views.py:1792
+#: cogs/music/views.py:1747
 #, python-brace-format
 msgid "**Now Playing:** {title} by `{author}` `{duration}`"
 msgstr "**正在播放：**{title} - `{author}` `{duration}`"
 
-#: cogs/music/views.py:1801
+#: cogs/music/views.py:1756
 msgid "**Now Playing:** Nothing right now."
 msgstr "**正在播放：**当前没有歌曲。"
 
-#: cogs/music/views.py:1812
+#: cogs/music/views.py:1767
 msgid "The queue is empty. Add a track to keep the music going!"
 msgstr "播放队列是空的。添加一首歌曲，让音乐继续吧！"
 
-#: cogs/music/views.py:1817 cogs/music/views.py:2241
+#: cogs/music/views.py:1772 cogs/music/views.py:2185
 #, python-brace-format
 msgid "{index}. {title} by {author} ({duration})"
 msgstr "{index}. {title} - {author}（{duration}）"
 
-#: cogs/music/views.py:1828 cogs/music/views.py:2252 cogs/music/views.py:2644
+#: cogs/music/views.py:1783 cogs/music/views.py:2196 cogs/music/views.py:2588
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {count} track(s)"
 msgstr "-# 第 {page}/{pages} 页 - {count} 首歌曲"
 
-#: cogs/music/views.py:1844
+#: cogs/music/views.py:1799
 msgid "Manage a track..."
 msgstr "管理歌曲..."
 
-#: cogs/music/views.py:1876
+#: cogs/music/views.py:1831
 msgid "Add track"
 msgstr "添加歌曲"
 
-#: cogs/music/views.py:1882
+#: cogs/music/views.py:1837
 msgid "Clear queue"
 msgstr "清空播放队列"
 
-#: cogs/music/views.py:2005
+#: cogs/music/views.py:1960
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11359,64 +11393,64 @@ msgstr ""
 "**{title}**\n"
 "可以直接跳到这首歌曲，或将它从播放队列中移除。"
 
-#: cogs/music/views.py:2034
+#: cogs/music/views.py:1989
 #, python-brace-format
 msgid "Jumped to **{title}**."
 msgstr "已跳到 **{title}**。"
 
-#: cogs/music/views.py:2064
+#: cogs/music/views.py:2018
 #, python-brace-format
 msgid "Removed **{title}** from the queue."
 msgstr "已将 **{title}** 从播放队列中移除。"
 
-#: cogs/music/views.py:2176
+#: cogs/music/views.py:2120
 msgid "Play it again..."
 msgstr "再播放一次..."
 
-#: cogs/music/views.py:2226
+#: cogs/music/views.py:2170
 msgid "### 🕘 Recently played"
 msgstr "### 🕘 最近播放"
 
-#: cogs/music/views.py:2373
+#: cogs/music/views.py:2317
 msgid "That track is no longer in the history."
 msgstr "这首歌曲已不在播放记录中。"
 
-#: cogs/music/views.py:2444 cogs/music/views.py:2615
+#: cogs/music/views.py:2388 cogs/music/views.py:2559
 msgid "Unknown artist"
 msgstr "未知艺人"
 
-#: cogs/music/views.py:2453
+#: cogs/music/views.py:2397
 #, python-brace-format
 msgid "by {author}"
 msgstr "{author}"
 
-#: cogs/music/views.py:2458
+#: cogs/music/views.py:2402
 msgid "Manage a favourite..."
 msgstr "管理收藏..."
 
-#: cogs/music/views.py:2496
+#: cogs/music/views.py:2440
 msgid "Play"
 msgstr "播放"
 
-#: cogs/music/views.py:2586
+#: cogs/music/views.py:2530
 msgid "### ⭐ Your favourites"
 msgstr "### ⭐ 你的收藏"
 
-#: cogs/music/views.py:2590
+#: cogs/music/views.py:2534
 #, python-brace-format
 msgid "### ⭐ {name}'s favourites"
 msgstr "### ⭐ {name} 的收藏"
 
-#: cogs/music/views.py:2629
+#: cogs/music/views.py:2573
 #, python-brace-format
 msgid "`{index}.` {label} by `{author}`"
 msgstr "`{index}.` {label} - `{author}`"
 
-#: cogs/music/views.py:2711 cogs/music/views.py:2890
+#: cogs/music/views.py:2655 cogs/music/views.py:2834
 msgid "That favourite is no longer in your list."
 msgstr "这首歌曲已不在你的收藏中。"
 
-#: cogs/music/views.py:2747
+#: cogs/music/views.py:2691
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11425,64 +11459,64 @@ msgstr ""
 "**{title}**\n"
 "可以将这首歌曲加入播放队列，或从你的收藏中移除。"
 
-#: cogs/music/views.py:2776
+#: cogs/music/views.py:2720
 msgid "That favourite is archived - you are over your current favourites limit. It can be removed, but not played. See /premium for options."
 msgstr "这首收藏已归档 - 你超出了目前的收藏上限。你可以移除它，但无法播放。可用方案请见 /premium。"
 
-#: cogs/music/views.py:2826
+#: cogs/music/views.py:2770
 msgid "That favourite could not be loaded right now."
 msgstr "这首收藏目前无法加载。"
 
-#: cogs/music/views.py:2914
+#: cogs/music/views.py:2858
 msgid "Change station..."
 msgstr "切换电台..."
 
-#: cogs/music/views.py:2932
+#: cogs/music/views.py:2876
 msgid "Search for music"
 msgstr "搜索音乐"
 
-#: cogs/music/views.py:2958
+#: cogs/music/views.py:2902
 msgid "Something went wrong searching for that."
 msgstr "搜索时出错了。"
 
-#: cogs/music/views.py:2968
+#: cogs/music/views.py:2912
 msgid "Search for music instead"
 msgstr "改为搜索音乐"
 
-#: cogs/music/views.py:3001 tests/cogs/test_onboarding.py:944
+#: cogs/music/views.py:2945 tests/cogs/test_onboarding.py:944
 msgid "## 🎧 Choose your vibe"
 msgstr "## 🎧 选择你的氛围"
 
-#: cogs/music/views.py:3004
+#: cogs/music/views.py:2948
 msgid "Pick a genre and I'll spin up a mix, or search for a track."
 msgstr "选个曲风，我来为你准备一份精选歌单，也可以直接搜索歌曲。"
 
-#: cogs/music/views.py:3012
+#: cogs/music/views.py:2956
 msgid "-# Only you can use this menu."
 msgstr "-# 只有你能使用此菜单。"
 
-#: cogs/music/views.py:3087
+#: cogs/music/views.py:3031
 msgid "## 👋 Welcome"
 msgstr "## 👋 欢迎"
 
-#: cogs/music/views.py:3092
+#: cogs/music/views.py:3036
 msgid "I'm all set to bring the music - let's get you into a room first."
 msgstr "音乐我都准备好了 - 先进个语音频道吧。"
 
-#: cogs/music/views.py:3095
+#: cogs/music/views.py:3039
 #, python-brace-format
 msgid "**{song}** will start when you join a voice channel. I will wait until {time}."
 msgstr "你加入语音频道后，**{song}** 就会开始播放。我会等到 {time}。"
 
-#: cogs/music/views.py:3101
+#: cogs/music/views.py:3045
 msgid "To get started, join a voice channel:"
 msgstr "首先，请加入一个语音频道："
 
-#: cogs/music/views.py:3107
+#: cogs/music/views.py:3051
 msgid "I couldn't find a voice channel here that we can both join."
 msgstr "我在这里找不到我们都能加入的语音频道。"
 
-#: cogs/music/views.py:3115
+#: cogs/music/views.py:3059
 #, python-brace-format
 msgid "-# Join before {time} and this message will update by itself. Later than that, use `/play` again."
 msgstr "-# 在 {time} 之前加入，这条消息会自动更新。过了时间，请再次使用 `/play`。"
@@ -11503,7 +11537,7 @@ msgstr "投票通过，已跳过。"
 msgid "This track already ended."
 msgstr "这首歌曲已经播完了。"
 
-#: cogs/music/voteskip.py:144 cogs/music/voteskip.py:231
+#: cogs/music/voteskip.py:144 cogs/music/voteskip.py:234
 msgid "You already voted to skip."
 msgstr "你已经投过跳过票了。"
 
@@ -11516,7 +11550,7 @@ msgstr "投票已过期。"
 msgid "Vote skip ({count}/{needed})"
 msgstr "投票跳过（{count}/{needed}）"
 
-#: cogs/music/voteskip.py:395
+#: cogs/music/voteskip.py:398
 #, python-brace-format
 msgid "{user} wants to skip **{title}**."
 msgstr "{user} 想跳过 **{title}**。"
@@ -12616,11 +12650,11 @@ msgstr ""
 "\n"
 "可以用菜单跳转到某个类别，用箭头翻页浏览，或用 `{prefix}help <command>` 查看某个命令。"
 
-#: cogs/system/help.py:717 locales/command_strings.py:580
+#: cogs/system/help.py:717 locales/command_strings.py:585
 msgid "on"
 msgstr "开启"
 
-#: cogs/system/help.py:717 locales/command_strings.py:578
+#: cogs/system/help.py:717 locales/command_strings.py:583
 msgid "off"
 msgstr "关闭"
 
@@ -12689,7 +12723,7 @@ msgstr "没有可用的命令。"
 msgid "Something went wrong opening the help menu."
 msgstr "打开帮助菜单时出错了。"
 
-#: cogs/system/help.py:908 locales/command_strings.py:61
+#: cogs/system/help.py:908 locales/command_strings.py:62
 msgid "Browse every command, or look one up."
 msgstr "浏览所有命令，或查找某个命令。"
 
@@ -13715,2105 +13749,2125 @@ msgid "Also save it as the server's default effect (Yasuho+)."
 msgstr "同时保存为服务器的默认音效（Yasuho+）。"
 
 #: locales/command_strings.py:43
+msgid "Also take their waiting songs out of the queue."
+msgstr "同时从队列中移除其等待中的歌曲。"
+
+#: locales/command_strings.py:44
 msgid "An image (PNG, JPEG, or WebP; max 8 MB) for YOUR rank-card background."
 msgstr "用作你自己的等级卡片背景的图片（PNG、JPEG 或 WebP；最大 8 MB）。"
 
-#: locales/command_strings.py:44
+#: locales/command_strings.py:45
 msgid "An image (PNG, JPEG, or WebP; max 8 MB) for the rank-card background."
 msgstr "用作等级卡片背景的图片（PNG、JPEG 或 WebP；最大 8 MB）。"
 
-#: locales/command_strings.py:45
+#: locales/command_strings.py:46
 msgid "An image to search for (used when no URL is given)."
 msgstr "要搜索的图片（未提供 URL 时使用）。"
 
-#: locales/command_strings.py:47
+#: locales/command_strings.py:48
 msgid "Anime or manga (anime if you leave it empty)."
 msgstr "动画或漫画（留空则为动画）。"
 
-#: locales/command_strings.py:48
+#: locales/command_strings.py:49
 msgid "Apply a saved template, with a preview (Yasuho+)."
 msgstr "应用已保存的模板，可先预览（Yasuho+）。"
 
-#: locales/command_strings.py:49
+#: locales/command_strings.py:50
 msgid "Apply an audio effect preset to the current playback (Off to clear)."
 msgstr "为当前播放应用预设音效（选择「关闭」可清除）。"
 
-#: locales/command_strings.py:51
+#: locales/command_strings.py:52
 msgid "Ask the member who opened a ticket to rate the support when it closes."
 msgstr "工单关闭时，邀请创建工单的成员为客服评分。"
 
-#: locales/command_strings.py:53
+#: locales/command_strings.py:54
 msgid "Ban a member for a limited time."
 msgstr "限时封禁成员。"
 
-#: locales/command_strings.py:54
+#: locales/command_strings.py:55
 msgid "Ban a member from the server."
 msgstr "在服务器中封禁成员。"
 
-#: locales/command_strings.py:56
+#: locales/command_strings.py:57
 msgid "Be the first to retype the given sentence as fast as you can."
 msgstr "比比谁最快，抢先把给出的句子重新打一遍。"
 
-#: locales/command_strings.py:58
+#: locales/command_strings.py:59
 msgid "Boost or reduce the XP of a channel, a category, a role or the whole server."
 msgstr "提高或降低某个频道、类别、身份组或整个服务器的 XP。"
 
-#: locales/command_strings.py:59
+#: locales/command_strings.py:60
 msgid "Bot, server, member and latency info."
 msgstr "机器人、服务器、成员和延迟信息。"
 
-#: locales/command_strings.py:60
+#: locales/command_strings.py:61
 msgid "Browse anime from a season (defaults to the current season)."
 msgstr "浏览某个季度的动画（默认为本季度）。"
 
-#: locales/command_strings.py:62
+#: locales/command_strings.py:63
 msgid "Browse the anime trending on AniList right now."
 msgstr "浏览 AniList 上当前的热门趋势动画。"
 
-#: locales/command_strings.py:63
+#: locales/command_strings.py:64
 msgid "Browse the most popular anime on AniList."
 msgstr "浏览 AniList 上最受欢迎的动画。"
 
-#: locales/command_strings.py:64
+#: locales/command_strings.py:65
 msgid "Browse this server's leveling season podiums, most recent first."
 msgstr "浏览此服务器的等级赛季领奖台，最近的排在最前。"
 
-#: locales/command_strings.py:65
+#: locales/command_strings.py:66
 msgid "Browse tracks, albums, artists and playlists, and queue any of them."
 msgstr "浏览歌曲、专辑、艺人和歌单，并将其加入播放队列。"
 
-#: locales/command_strings.py:66
+#: locales/command_strings.py:67
 msgid "Browse what airs next, from your list or this channel's tracked titles."
 msgstr "浏览即将播出的内容，来自你的列表或此频道追踪的作品。"
 
-#: locales/command_strings.py:67
+#: locales/command_strings.py:68
 msgid "Build a Google reverse image search link for an image URL or attachment."
 msgstr "为图片 URL 或附件生成 Google 以图搜图链接。"
 
-#: locales/command_strings.py:68
+#: locales/command_strings.py:69
 msgid "Celebrate when your server reaches a member milestone."
 msgstr "服务器达到成员里程碑时送上庆祝。"
 
-#: locales/command_strings.py:69
+#: locales/command_strings.py:70
 msgid "Change what text commands start with in this server."
 msgstr "更改此服务器文字命令开头的前缀。"
 
-#: locales/command_strings.py:70
+#: locales/command_strings.py:71
 msgid "Check that I am responding, and how fast."
 msgstr "看看我有没有响应，以及响应有多快。"
 
-#: locales/command_strings.py:71
+#: locales/command_strings.py:72
 msgid "Choose a role to ping when a tracked title's new episode airs."
 msgstr "选择追踪的作品播出新一集时要提及的身份组。"
 
-#: locales/command_strings.py:72
+#: locales/command_strings.py:73
 msgid "Choose whether your profile shares your Discord presence."
 msgstr "选择个人资料是否展示你的 Discord 在线状态。"
 
-#: locales/command_strings.py:73
+#: locales/command_strings.py:74
 msgid "Choose who can see one of your linked accounts."
 msgstr "选择谁可以看到你绑定的某个账号。"
 
-#: locales/command_strings.py:74
+#: locales/command_strings.py:75
 msgid "Choose who can see one section of your profile."
 msgstr "选择谁可以看到你个人资料的某个部分。"
 
-#: locales/command_strings.py:75
+#: locales/command_strings.py:76
 msgid "Clear the role and the custom text."
 msgstr "清除身份组和自定义文字。"
 
-#: locales/command_strings.py:76
+#: locales/command_strings.py:77
 msgid "Clear the upcoming queue while the current track keeps playing."
 msgstr "清空接下来的播放队列，当前歌曲继续播放。"
 
-#: locales/command_strings.py:77
+#: locales/command_strings.py:78
 msgid "Clear your entire profile, including who could see what."
 msgstr "清除你的整个个人资料，包括可见范围设置。"
 
-#: locales/command_strings.py:79
+#: locales/command_strings.py:80
 msgid "Configure 24/7 music (Yasuho+): enable, disable, status."
 msgstr "配置 24/7 音乐（Yasuho+）：开启、关闭、状态。"
 
-#: locales/command_strings.py:80
+#: locales/command_strings.py:81
 msgid "Configure the daily server summary (Yasuho+)."
 msgstr "配置服务器每日摘要（Yasuho+）。"
 
-#: locales/command_strings.py:81
+#: locales/command_strings.py:82
 msgid "Configure the season champion role and the season-rollover announce."
 msgstr "配置赛季冠军身份组和赛季更替公布。"
 
-#: locales/command_strings.py:82
+#: locales/command_strings.py:83
 msgid "Configure the weekly server digest (post last week's stats)."
 msgstr "配置服务器每周摘要（发布上周的统计数据）。"
 
-#: locales/command_strings.py:83
+#: locales/command_strings.py:84
 msgid "Configure this server's warn escalation rules (threshold -> action)."
 msgstr "配置此服务器的警告升级规则（门槛 -> 处理方式）。"
 
-#: locales/command_strings.py:84
+#: locales/command_strings.py:85
 msgid "Create a Live streamer role and link it to the alert config."
 msgstr "创建直播身份组，并关联到通知配置。"
 
-#: locales/command_strings.py:85
+#: locales/command_strings.py:86
 msgid "Create a native yes/no poll (runs for 24 hours)."
 msgstr "创建 Discord 原生的是/否投票（持续 24 小时）。"
 
-#: locales/command_strings.py:86
+#: locales/command_strings.py:87
 msgid "Create a poll with several answers (leave it empty for a form)."
 msgstr "创建有多个选项的投票（留空则打开表单）。"
 
-#: locales/command_strings.py:87
+#: locales/command_strings.py:88
 msgid "Create a poll: a quick yes/no, or a multiple-choice one."
 msgstr "创建投票：快速的是/否投票，或多选项投票。"
 
-#: locales/command_strings.py:88
+#: locales/command_strings.py:89
 msgid "Create or re-enable an AniList feed on a channel (default: here)."
 msgstr "将频道设为 AniList 动态频道，或重新开启（默认：此频道）。"
 
-#: locales/command_strings.py:90
+#: locales/command_strings.py:91
 #, python-brace-format
 msgid "Custom text: {channel} {title} {url}."
 msgstr "自定义文字：{channel} {title} {url}。"
 
-#: locales/command_strings.py:91
+#: locales/command_strings.py:92
 msgid "Customise this server's rank-card background and accent colour."
 msgstr "自定义此服务器等级卡片的背景和强调色。"
 
-#: locales/command_strings.py:92
+#: locales/command_strings.py:93
 msgid "Customise your own /rank card: your background and accent colour."
 msgstr "自定义你自己的 /rank 卡片：背景和强调色。"
 
-#: locales/command_strings.py:94
+#: locales/command_strings.py:95
 msgid "Delete a button-role panel by its message ID (strips the buttons)."
 msgstr "按消息 ID 删除按钮身份组面板（会移除按钮）。"
 
-#: locales/command_strings.py:95
+#: locales/command_strings.py:96
 msgid "Delete a feed and its follows (default: this channel)."
 msgstr "删除动态推送及其所有关注（默认：此频道）。"
 
-#: locales/command_strings.py:96
+#: locales/command_strings.py:97
 msgid "Delete a number of a member's recent messages."
 msgstr "删除某个成员最近的若干条消息。"
 
-#: locales/command_strings.py:97
+#: locales/command_strings.py:98
 msgid "Delete a number of recent messages in this channel."
 msgstr "删除此频道最近的若干条消息。"
 
-#: locales/command_strings.py:98
+#: locales/command_strings.py:99
 msgid "Delete a saved configuration template."
 msgstr "删除已保存的配置模板。"
 
-#: locales/command_strings.py:99
+#: locales/command_strings.py:100
 msgid "Delete a shared server playlist (its creator or a moderator only)."
 msgstr "删除共享的服务器歌单（仅限创建者或版主）。"
 
-#: locales/command_strings.py:100
+#: locales/command_strings.py:101
 msgid "Delete the Live streamer role and unlink it from the config."
 msgstr "删除直播身份组，并从配置中取消关联。"
 
-#: locales/command_strings.py:101
+#: locales/command_strings.py:102
 msgid "Disconnect a member from their voice channel."
 msgstr "断开成员的语音频道连接。"
 
-#: locales/command_strings.py:102
+#: locales/command_strings.py:103
 msgid "Disconnect the player from the voice channel."
 msgstr "让播放器离开语音频道。"
 
-#: locales/command_strings.py:103
+#: locales/command_strings.py:104
 msgid "Download this server's bot configuration as a file."
 msgstr "以文件形式下载此服务器的机器人配置。"
 
-#: locales/command_strings.py:105
+#: locales/command_strings.py:106
 msgid "Enable or disable the leveling system for this server."
 msgstr "开启或关闭此服务器的等级系统。"
 
-#: locales/command_strings.py:106
+#: locales/command_strings.py:107
 msgid "English"
 msgstr "English"
 
-#: locales/command_strings.py:107
+#: locales/command_strings.py:108
 msgid "Español"
 msgstr "Español"
 
-#: locales/command_strings.py:109
+#: locales/command_strings.py:110
 msgid "Export the daily statistics of this server as a CSV file (Yasuho+)."
 msgstr "将此服务器的每日统计数据导出为 CSV 文件（Yasuho+）。"
 
-#: locales/command_strings.py:110
+#: locales/command_strings.py:111
 msgid "Export your Yasuho personal data without OAuth secrets."
 msgstr "导出你在 Yasuho 的个人数据，不含 OAuth 密钥。"
 
-#: locales/command_strings.py:111
+#: locales/command_strings.py:112
 msgid "Export your personal data, or delete your profile or avatar history."
 msgstr "导出你的个人数据，或删除你的个人资料或头像历史。"
 
-#: locales/command_strings.py:114
+#: locales/command_strings.py:115
 msgid "Fill in your profile: bio, pronouns, colour or a gaming ID."
 msgstr "填写你的个人资料：简介、人称代词、颜色或游戏 ID。"
 
-#: locales/command_strings.py:115
+#: locales/command_strings.py:116
 msgid "Finish linking with the PIN code AniList gave you."
 msgstr "使用 AniList 提供的 PIN 码完成绑定。"
 
-#: locales/command_strings.py:116
+#: locales/command_strings.py:117
 msgid "Follow a YouTube channel and post its new videos here."
 msgstr "关注 YouTube 频道，并在这里发布它的新视频。"
 
-#: locales/command_strings.py:117
+#: locales/command_strings.py:118
 msgid "Follow a new anime together in a thread (Yasuho+)."
 msgstr "在子区里和大家一起追一部新番（Yasuho+）。"
 
-#: locales/command_strings.py:118
+#: locales/command_strings.py:119
 msgid "Follow an AniList user in this server's feed."
 msgstr "在此服务器的动态频道中关注 AniList 用户。"
 
-#: locales/command_strings.py:119
+#: locales/command_strings.py:120
 msgid "Forget the room settings remembered for you in this server."
 msgstr "清除我在此服务器为你记住的房间设置。"
 
-#: locales/command_strings.py:120
+#: locales/command_strings.py:121
 msgid "Forget your birthday in this server."
 msgstr "清除你在此服务器分享的生日。"
 
-#: locales/command_strings.py:121
+#: locales/command_strings.py:122
 msgid "Français"
 msgstr "Français"
 
-#: locales/command_strings.py:123
+#: locales/command_strings.py:124
 msgid "Get a post when a YouTube channel uploads: add, remove, list, settings."
 msgstr "YouTube 频道上传视频时发布通知：添加、移除、列表、设置。"
 
-#: locales/command_strings.py:124
+#: locales/command_strings.py:125
 msgid "Give a member XP (adds to their current total)."
 msgstr "给予成员 XP（累加到当前总数）。"
 
-#: locales/command_strings.py:125
+#: locales/command_strings.py:126
 msgid "Give a member a role that expires by itself."
 msgstr "授予成员一个会自动到期的身份组。"
 
-#: locales/command_strings.py:126
+#: locales/command_strings.py:127
 msgid "Give a role for a limited time: add, remove, list."
 msgstr "限时授予身份组：添加、移除、列表。"
 
-#: locales/command_strings.py:127
+#: locales/command_strings.py:128
 msgid "Give a role to a member."
 msgstr "授予成员一个身份组。"
 
-#: locales/command_strings.py:128
+#: locales/command_strings.py:129
 msgid "Give new members this role only, in place of all the others."
 msgstr "只授予新成员这个身份组，取代其他所有自动身份组。"
 
-#: locales/command_strings.py:129
+#: locales/command_strings.py:130
 msgid "Grant a role automatically when a member reaches a level."
 msgstr "成员达到某个等级时自动授予身份组。"
 
-#: locales/command_strings.py:130
+#: locales/command_strings.py:131
 msgid "Hide a followed AniList user's activity in this feed only."
 msgstr "仅在此动态频道中隐藏某位已关注 AniList 用户的动态。"
 
-#: locales/command_strings.py:131
+#: locales/command_strings.py:132
 msgid "How long it lasts, e.g. 1d or 2h30m."
 msgstr "持续时间，例如 1d 或 2h30m。"
 
-#: locales/command_strings.py:132
+#: locales/command_strings.py:133
 msgid "How long the ban lasts, e.g. 1d or 2h30m."
 msgstr "封禁的持续时间，例如 1d 或 2h30m。"
 
-#: locales/command_strings.py:133
+#: locales/command_strings.py:134
 msgid "How long the event runs, e.g. 2h (max 14 days)."
 msgstr "活动的持续时间，例如 2h（最长 14 天）。"
 
-#: locales/command_strings.py:134
+#: locales/command_strings.py:135
 msgid "How long, up to 28 days. Leave it empty for a mute without an end."
 msgstr "持续时间，最长 28 天。留空则一直禁言，没有期限。"
 
-#: locales/command_strings.py:135
+#: locales/command_strings.py:136
 msgid "How many complete days to export (default 30)."
 msgstr "要导出的完整天数（默认 30 天）。"
 
-#: locales/command_strings.py:136
+#: locales/command_strings.py:137
 msgid "How many days back to look (30 for free, up to 365 with Yasuho+)."
 msgstr "往前查看多少天（免费 30 天，Yasuho+ 最多 365 天）。"
 
-#: locales/command_strings.py:137
+#: locales/command_strings.py:138
 msgid "How many members to show, up to 8 (5 if empty)."
 msgstr "显示多少位成员，最多 8 位（留空则为 5 位）。"
 
-#: locales/command_strings.py:138
+#: locales/command_strings.py:139
 msgid "How many messages to delete (1 to 999)."
 msgstr "要删除多少条消息（1 到 999）。"
 
-#: locales/command_strings.py:139
+#: locales/command_strings.py:140
 msgid "How many messages to show (max 25, default 10)."
 msgstr "显示多少条消息（最多 25 条，默认 10 条）。"
 
-#: locales/command_strings.py:140
+#: locales/command_strings.py:141
 msgid "How many of the member's messages to delete (max 500)."
 msgstr "要删除该成员的多少条消息（最多 500 条）。"
 
-#: locales/command_strings.py:141
+#: locales/command_strings.py:142
 msgid "How many reactions a message needs (default 3)."
 msgstr "一条消息需要多少个反应（默认 3 个）。"
 
-#: locales/command_strings.py:142
+#: locales/command_strings.py:143
 msgid "How many stars a message needs (default 3)."
 msgstr "一条消息需要多少个星标（默认 3 个）。"
 
-#: locales/command_strings.py:143
+#: locales/command_strings.py:144
 msgid "How many stars a message needs to reach the starboard."
 msgstr "一条消息需要多少个星标才能登上星标板。"
 
-#: locales/command_strings.py:144
+#: locales/command_strings.py:145
 msgid "How many warns to remove (default 1)."
 msgstr "要移除多少次警告（默认 1 次）。"
 
-#: locales/command_strings.py:145
+#: locales/command_strings.py:146
 msgid "How much XP to add (1 to 1000000)."
 msgstr "要增加多少 XP（1 到 1000000）。"
 
-#: locales/command_strings.py:146
+#: locales/command_strings.py:147
 msgid "How much XP to remove (1 to 1000000)."
 msgstr "要扣除多少 XP（1 到 1000000）。"
 
-#: locales/command_strings.py:147
+#: locales/command_strings.py:148
 msgid "In order"
 msgstr "按顺序"
 
-#: locales/command_strings.py:148
+#: locales/command_strings.py:149
 msgid "Interactively browse and remove a member's warnings."
 msgstr "以交互方式浏览并移除成员的警告。"
 
-#: locales/command_strings.py:149
+#: locales/command_strings.py:150
 msgid "Interleave requesters instead of first come first served."
 msgstr "让大家点的歌轮流播放，而不是先到先得。"
 
-#: locales/command_strings.py:151
+#: locales/command_strings.py:152
 msgid "Join or leave this server's AniList feed with your linked account."
 msgstr "用你绑定的账号加入或退出此服务器的 AniList 动态。"
 
-#: locales/command_strings.py:153
+#: locales/command_strings.py:154
 msgid "Jump to a position in the current track."
 msgstr "跳转到当前歌曲的某个位置。"
 
-#: locales/command_strings.py:155
+#: locales/command_strings.py:156
+msgid "Keep a member out of the music until this session ends."
+msgstr "禁止某位成员使用音乐功能，直到本次播放结束。"
+
+#: locales/command_strings.py:157
 msgid "Kick a member from the server."
 msgstr "从服务器中踢除成员。"
 
-#: locales/command_strings.py:156
+#: locales/command_strings.py:158
 msgid "Leave empty to clear both, or pick just the background or the accent."
 msgstr "留空则两者都清除，也可以只选背景或强调色。"
 
-#: locales/command_strings.py:157
+#: locales/command_strings.py:159
+msgid "Let a blocked member use the music again."
+msgstr "让被禁止的成员重新使用音乐功能。"
+
+#: locales/command_strings.py:160
 msgid "Limit each listener's waiting tracks by the size of the room."
 msgstr "根据语音频道里的人数，限制每位听众排队的歌曲数量。"
 
-#: locales/command_strings.py:158
+#: locales/command_strings.py:161
 msgid "Link one of your external accounts to your profile."
 msgstr "将你的一个外部账号绑定到个人资料。"
 
-#: locales/command_strings.py:159
+#: locales/command_strings.py:162
 msgid "List every blacklisted user."
 msgstr "列出黑名单中的所有用户。"
 
-#: locales/command_strings.py:160
+#: locales/command_strings.py:163
 msgid "List the button role panels of this server."
 msgstr "列出此服务器的按钮身份组面板。"
 
-#: locales/command_strings.py:161
+#: locales/command_strings.py:164
 msgid "List the configured autoroom hubs in this server."
 msgstr "列出此服务器已设置的临时语音房间入口频道。"
 
-#: locales/command_strings.py:162
+#: locales/command_strings.py:165
 msgid "List the external accounts linked to your profile."
 msgstr "列出绑定到你个人资料的外部账号。"
 
-#: locales/command_strings.py:163
+#: locales/command_strings.py:166
 msgid "List the reaction roles of this server."
 msgstr "列出此服务器的反应身份组。"
 
-#: locales/command_strings.py:164
+#: locales/command_strings.py:167
 msgid "List the titles with a ping role."
 msgstr "列出设有通知身份组的作品。"
 
-#: locales/command_strings.py:165
+#: locales/command_strings.py:168
 msgid "List this server's active temporary roles."
 msgstr "列出此服务器生效中的临时身份组。"
 
-#: locales/command_strings.py:166
+#: locales/command_strings.py:169
 msgid "List this server's feeds, their types and followed users."
 msgstr "列出此服务器的动态频道、动态类型和关注的用户。"
 
-#: locales/command_strings.py:167
+#: locales/command_strings.py:170
 msgid "List this server's saved configuration templates."
 msgstr "列出此服务器已保存的配置模板。"
 
-#: locales/command_strings.py:168
+#: locales/command_strings.py:171
 msgid "List this server's starboards and which are active."
 msgstr "列出此服务器的星标板，以及哪些正在启用。"
 
-#: locales/command_strings.py:169
+#: locales/command_strings.py:172
 msgid "List this server's watch-alongs."
 msgstr "列出此服务器的追番讨论。"
 
-#: locales/command_strings.py:170
+#: locales/command_strings.py:173
 msgid "List, pause, resume or delete this server's scheduled announcements."
 msgstr "列出、暂停、恢复或删除此服务器的定时公告。"
 
-#: locales/command_strings.py:171
+#: locales/command_strings.py:174
 msgid "Load a configuration file into this server, with a preview (Yasuho+)."
 msgstr "将配置文件导入此服务器，可先预览（Yasuho+）。"
 
-#: locales/command_strings.py:172
+#: locales/command_strings.py:175
 msgid "Lock the post when it is closed."
 msgstr "帖子关闭时将其锁定。"
 
-#: locales/command_strings.py:173
+#: locales/command_strings.py:176
 msgid "Look something up: Wikipedia, osu!, Minecraft, images, space, weather."
 msgstr "查询各种内容：维基百科、osu!、Minecraft、图片、太空、天气。"
 
-#: locales/command_strings.py:174
+#: locales/command_strings.py:177
 msgid "Look up a Minecraft account and render its skin."
 msgstr "查询 Minecraft 账号并显示其皮肤。"
 
-#: locales/command_strings.py:175
+#: locales/command_strings.py:178
 msgid "Look up a character on AniList."
 msgstr "在 AniList 上查询角色。"
 
-#: locales/command_strings.py:176
+#: locales/command_strings.py:179
 msgid "Look up a manga on AniList."
 msgstr "在 AniList 上查询漫画。"
 
-#: locales/command_strings.py:177
+#: locales/command_strings.py:180
 msgid "Look up an animation studio on AniList."
 msgstr "在 AniList 上查询动画制作公司。"
 
-#: locales/command_strings.py:178
+#: locales/command_strings.py:181
 msgid "Look up an anime on AniList."
 msgstr "在 AniList 上查询动画。"
 
-#: locales/command_strings.py:179
+#: locales/command_strings.py:182
 msgid "Look up an osu! player's stats."
 msgstr "查询 osu! 玩家的统计数据。"
 
-#: locales/command_strings.py:180
+#: locales/command_strings.py:183
 msgid "Loop a server playlist on the 24/7 player (Yasuho+)."
 msgstr "在 24/7 播放器上循环播放服务器歌单（Yasuho+）。"
 
-#: locales/command_strings.py:181
+#: locales/command_strings.py:184
 msgid "Manage XP boosts: global, per channel/category, or per role."
 msgstr "管理 XP 加成：全服务器、按频道/类别或按身份组。"
 
-#: locales/command_strings.py:182
+#: locales/command_strings.py:185
 msgid "Manage XP earned for time spent in voice channels."
 msgstr "管理成员在语音频道中获得的 XP。"
 
-#: locales/command_strings.py:183
+#: locales/command_strings.py:186
 msgid "Manage channels/categories and roles that earn no XP."
 msgstr "管理不获得 XP 的频道/类别和身份组。"
 
-#: locales/command_strings.py:184
+#: locales/command_strings.py:187
 msgid "Manage level-up role rewards."
 msgstr "管理升级时奖励的身份组。"
 
-#: locales/command_strings.py:185
+#: locales/command_strings.py:188
 msgid "Manage reaction roles: add, remove, list."
 msgstr "管理反应身份组：添加、移除、列表。"
 
-#: locales/command_strings.py:186
+#: locales/command_strings.py:189
 msgid "Manage support tickets: set up the panel, configure it or turn it off."
 msgstr "管理客服工单：设置面板、调整配置或关闭功能。"
 
-#: locales/command_strings.py:187
+#: locales/command_strings.py:190
 msgid "Manage the auto-roles, given to every new member."
 msgstr "管理授予每位新成员的自动身份组。"
 
-#: locales/command_strings.py:188
+#: locales/command_strings.py:191
 msgid "Manage the bot-wide blacklist: add, remove, list."
 msgstr "管理整个机器人的黑名单：添加、移除、列表。"
 
-#: locales/command_strings.py:189
+#: locales/command_strings.py:192
 msgid "Manage the command prefix: set or view it."
 msgstr "管理命令前缀：设置或查看。"
 
-#: locales/command_strings.py:190
+#: locales/command_strings.py:193
 msgid "Manage the starboard: set up, adjust, disable, or view the top messages."
 msgstr "管理星标板：设置、调整、关闭，或查看热门消息。"
 
-#: locales/command_strings.py:191
+#: locales/command_strings.py:194
 msgid "Manage the timed double-XP (or reduced-XP) event."
 msgstr "管理限时双倍 XP（或减少 XP）活动。"
 
-#: locales/command_strings.py:192
+#: locales/command_strings.py:195
 msgid "Manage the verification gate: set it up or disable it."
 msgstr "管理新成员验证：设置或关闭。"
 
-#: locales/command_strings.py:193
+#: locales/command_strings.py:196
 msgid "Manage where and how level-ups are announced."
 msgstr "管理升级消息的公布位置和方式。"
 
-#: locales/command_strings.py:194
+#: locales/command_strings.py:197
 msgid "Manage your profile: view, set, edit, or clear."
 msgstr "管理你的个人资料：查看、设置、编辑或清除。"
 
-#: locales/command_strings.py:196
+#: locales/command_strings.py:199
 msgid "Map an emoji on a message to a role."
 msgstr "将消息上的表情符号与身份组对应起来。"
 
-#: locales/command_strings.py:198
+#: locales/command_strings.py:201
 msgid "Mark this forum post as solved: tag it, then close it."
 msgstr "将此论坛帖子标记为已解决：先加上标签，再关闭。"
 
-#: locales/command_strings.py:201
+#: locales/command_strings.py:204
 msgid "Move a member to a different voice channel."
 msgstr "将成员移动到另一个语音频道。"
 
-#: locales/command_strings.py:202
+#: locales/command_strings.py:205
 msgid "Move a role to the given position in the hierarchy."
 msgstr "将身份组移动到层级中的指定位置。"
 
-#: locales/command_strings.py:203
+#: locales/command_strings.py:206
 msgid "Multiply XP for everyone for a limited time, up to 14 days."
 msgstr "在限定时间内提高所有人的 XP 倍率，最长 14 天。"
 
-#: locales/command_strings.py:204
+#: locales/command_strings.py:207
 msgid "Mute a channel/category OR a role from earning XP (give exactly one)."
 msgstr "让某个频道/类别或身份组不再获得 XP（只能选其中一项）。"
 
-#: locales/command_strings.py:205
+#: locales/command_strings.py:208
 msgid "Mute a member, for a while or until you unmute them."
 msgstr "禁言成员，可设定时长，或直到你解除为止。"
 
-#: locales/command_strings.py:209
+#: locales/command_strings.py:212
 msgid "One of: track, all, off."
 msgstr "track（单曲）、all（全部）或 off（关闭）。"
 
-#: locales/command_strings.py:211
+#: locales/command_strings.py:214
 msgid "Only post completed titles."
 msgstr "只发布看完的作品。"
 
-#: locales/command_strings.py:212
+#: locales/command_strings.py:215
 msgid "Only show cases for this member (optional)."
 msgstr "只显示该成员的处理记录（可选）。"
 
-#: locales/command_strings.py:213
+#: locales/command_strings.py:216
 msgid "Only this week or this month (all time if you leave it empty)."
 msgstr "仅限本周或本月（留空则为全部时间）。"
 
-#: locales/command_strings.py:214
+#: locales/command_strings.py:217
 msgid "Open a graphical panel to manage your profile's visibility."
 msgstr "打开图形化面板，管理个人资料的可见范围。"
 
-#: locales/command_strings.py:215
+#: locales/command_strings.py:218
 msgid "Open the AutoMod control panel, or manage a single filter."
 msgstr "打开 AutoMod 控制面板，或管理单个过滤器。"
 
-#: locales/command_strings.py:216
+#: locales/command_strings.py:219
 msgid "Open the Twitch live-alert builder."
 msgstr "打开 Twitch 直播通知编辑器。"
 
-#: locales/command_strings.py:217
+#: locales/command_strings.py:220
 msgid "Open the announcement builder."
 msgstr "打开公告编辑器。"
 
-#: locales/command_strings.py:218
+#: locales/command_strings.py:221
 msgid "Open the autoroom hub setup panel."
 msgstr "打开临时语音房间入口频道的设置面板。"
 
-#: locales/command_strings.py:219
+#: locales/command_strings.py:222
 msgid "Open the custom-commands builder."
 msgstr "打开自定义命令编辑器。"
 
-#: locales/command_strings.py:220
+#: locales/command_strings.py:223
 msgid "Open the goodbye panel: the message posted when a member leaves."
 msgstr "打开告别面板：成员离开时发布的消息。"
 
-#: locales/command_strings.py:221
+#: locales/command_strings.py:224
 msgid "Open the interactive AutoMod control panel."
 msgstr "打开 AutoMod 交互式控制面板。"
 
-#: locales/command_strings.py:222
+#: locales/command_strings.py:225
 msgid "Open the interactive button-role builder."
 msgstr "打开交互式按钮身份组编辑器。"
 
-#: locales/command_strings.py:223
+#: locales/command_strings.py:226
 msgid "Open the interactive rank-card panel for this server."
 msgstr "打开此服务器的交互式等级卡片面板。"
 
-#: locales/command_strings.py:224
+#: locales/command_strings.py:227
 msgid "Open the interactive server settings panel."
 msgstr "打开交互式服务器设置面板。"
 
-#: locales/command_strings.py:225
+#: locales/command_strings.py:228
 msgid "Open the moderation-log control panel."
 msgstr "打开管理日志控制面板。"
 
-#: locales/command_strings.py:226
+#: locales/command_strings.py:229
 msgid "Open the self-role menu builder."
 msgstr "打开身份组菜单编辑器。"
 
-#: locales/command_strings.py:227
+#: locales/command_strings.py:230
 msgid "Open the ticket settings panel (edit every option in place)."
 msgstr "打开工单设置面板（可直接编辑所有选项）。"
 
-#: locales/command_strings.py:228
+#: locales/command_strings.py:231
 msgid "Open the welcome control panel."
 msgstr "打开欢迎控制面板。"
 
-#: locales/command_strings.py:229
+#: locales/command_strings.py:232
 msgid "Open this server's AniList feed control panel."
 msgstr "打开此服务器的 AniList 动态控制面板。"
 
-#: locales/command_strings.py:230
+#: locales/command_strings.py:233
 msgid "Open your AniList home: link your account, search, see your lists."
 msgstr "打开你的 AniList 主页：绑定账号、搜索、查看列表。"
 
-#: locales/command_strings.py:231
+#: locales/command_strings.py:234
 msgid "Open your anime or manga list, by status."
 msgstr "按状态打开你的动画或漫画列表。"
 
-#: locales/command_strings.py:232
+#: locales/command_strings.py:235
 msgid "Open your personal preferences panel."
 msgstr "打开你的个人偏好设置面板。"
 
-#: locales/command_strings.py:233
+#: locales/command_strings.py:236
 msgid "Optional role to ping on each new episode."
 msgstr "每次播出新一集时要提及的身份组（可选）。"
 
-#: locales/command_strings.py:234
+#: locales/command_strings.py:237
 msgid "Paginated moderation case history (optionally filtered to a member)."
 msgstr "分页显示处理记录（可按成员筛选）。"
 
-#: locales/command_strings.py:235
+#: locales/command_strings.py:238
 msgid "Pause the current track."
 msgstr "暂停当前歌曲。"
 
-#: locales/command_strings.py:236
+#: locales/command_strings.py:239
 msgid "Pause welcome messages during a burst. Leave empty to see the setting."
 msgstr "大量加入时暂停欢迎消息。留空可查看当前设置。"
 
-#: locales/command_strings.py:237
+#: locales/command_strings.py:240
 msgid "Pause welcome messages while many members join at once."
 msgstr "大量成员同时加入时暂停欢迎消息。"
 
-#: locales/command_strings.py:239
+#: locales/command_strings.py:242
 msgid "Permanently delete your profile, gaming IDs and visibility choices."
 msgstr "永久删除你的个人资料、游戏 ID 和可见范围设置。"
 
-#: locales/command_strings.py:240
+#: locales/command_strings.py:243
 msgid "Permanently delete your saved avatars and disable future tracking."
 msgstr "永久删除你已保存的头像，并停止以后的记录。"
 
-#: locales/command_strings.py:241
+#: locales/command_strings.py:244
 msgid "Pick a level reward to remove from a list of every rule set up."
 msgstr "从所有已设置的等级奖励中选择一个移除。"
 
-#: locales/command_strings.py:242
+#: locales/command_strings.py:245
 msgid "Pick a no-XP zone to remove from a list of every one configured."
 msgstr "从所有已设置的无 XP 区域中选择一个移除。"
 
-#: locales/command_strings.py:243
+#: locales/command_strings.py:246
 msgid "Pick an XP boost to remove from a list of every one configured."
 msgstr "从所有已设置的 XP 加成中选择一个移除。"
 
-#: locales/command_strings.py:244
+#: locales/command_strings.py:247
 msgid "Pick the language I answer you in."
 msgstr "选择我用哪种语言回复你。"
 
-#: locales/command_strings.py:245
+#: locales/command_strings.py:248
 msgid "Ping a role on the airing post of a tracked title."
 msgstr "在追踪作品的播出消息中提及身份组。"
 
-#: locales/command_strings.py:247
+#: locales/command_strings.py:250
 msgid "Play a game of Tic-Tac-Toe against the bot. You are X."
 msgstr "和机器人玩一局井字棋。你是 X。"
 
-#: locales/command_strings.py:248
+#: locales/command_strings.py:251
 msgid "Play a track or playlist, or add it to the queue."
 msgstr "播放歌曲或歌单，或将其加入播放队列。"
 
-#: locales/command_strings.py:249
+#: locales/command_strings.py:252
 msgid "Play it shuffled or in order."
 msgstr "随机播放或按顺序播放。"
 
-#: locales/command_strings.py:250
+#: locales/command_strings.py:253
 msgid "Post a \"Request a song\" panel in a channel."
 msgstr "在频道中发布「点一首歌」面板。"
 
-#: locales/command_strings.py:251
+#: locales/command_strings.py:254
 msgid "Post a Verify button that grants a role (one click, one way)."
 msgstr "发布授予身份组的验证按钮（点一下即可，不可撤回）。"
 
-#: locales/command_strings.py:252
+#: locales/command_strings.py:255
 msgid "Post a suggestion for this server."
 msgstr "为此服务器发布一条建议。"
 
-#: locales/command_strings.py:253
+#: locales/command_strings.py:256
 msgid "Post the ticket panel and turn support tickets on."
 msgstr "发布工单面板并开启客服工单。"
 
-#: locales/command_strings.py:255
+#: locales/command_strings.py:258
 msgid "Put [Solved] in front of the post title."
 msgstr "在帖子标题前加上 [Solved]。"
 
-#: locales/command_strings.py:256
+#: locales/command_strings.py:259
 msgid "Queue every track in a shared server playlist and start playing."
 msgstr "将共享服务器歌单中的所有歌曲加入播放队列并开始播放。"
 
-#: locales/command_strings.py:257
+#: locales/command_strings.py:260
 msgid "Queue every track in your favourites and start playing."
 msgstr "将你收藏的所有歌曲加入播放队列并开始播放。"
 
-#: locales/command_strings.py:258
+#: locales/command_strings.py:261
 msgid "Re-apply the mute role's channel permissions everywhere."
 msgstr "在所有频道重新应用禁言身份组的频道权限。"
 
-#: locales/command_strings.py:259
+#: locales/command_strings.py:262
 msgid "Remind members before a scheduled event starts."
 msgstr "在预定活动开始前提醒成员。"
 
-#: locales/command_strings.py:260
+#: locales/command_strings.py:263
 msgid "Remind you of something later."
 msgstr "稍后提醒你某件事。"
 
-#: locales/command_strings.py:261
+#: locales/command_strings.py:264
 msgid "Remove a member from the live-alert watchlist."
 msgstr "将成员从直播通知的关注列表中移除。"
 
-#: locales/command_strings.py:262
+#: locales/command_strings.py:265
 msgid "Remove a role from a member."
 msgstr "移除成员的某个身份组。"
 
-#: locales/command_strings.py:263
+#: locales/command_strings.py:266
 msgid "Remove a user from the bot-wide blacklist."
 msgstr "将用户移出整个机器人的黑名单。"
 
-#: locales/command_strings.py:264
+#: locales/command_strings.py:267
 msgid "Remove a warn from a member."
 msgstr "移除成员的一次警告。"
 
-#: locales/command_strings.py:265
+#: locales/command_strings.py:268
 msgid "Remove an emoji-to-role mapping from a message."
 msgstr "移除消息上某个表情符号与身份组的对应关系。"
 
-#: locales/command_strings.py:266
+#: locales/command_strings.py:269
 msgid "Remove one extra starboard. Its posts stay where they are."
 msgstr "移除一个额外的星标板。已发布的消息会保留。"
 
-#: locales/command_strings.py:267
+#: locales/command_strings.py:270
 msgid "Remove the favourite at the given position in your list."
 msgstr "移除收藏列表中指定位置的歌曲。"
 
-#: locales/command_strings.py:268
+#: locales/command_strings.py:271
 msgid "Remove the request panel of a channel."
 msgstr "移除频道的点歌面板。"
 
-#: locales/command_strings.py:269
+#: locales/command_strings.py:272
 msgid "Remove your personal rank-card style and go back to the server's."
 msgstr "移除你的个人等级卡片样式，恢复为服务器的样式。"
 
-#: locales/command_strings.py:270
+#: locales/command_strings.py:273
 msgid "Rename a shared server playlist (its creator or a moderator only)."
 msgstr "重命名共享的服务器歌单（仅限创建者或版主）。"
 
-#: locales/command_strings.py:271
+#: locales/command_strings.py:274
 msgid "Repeat it: hourly, daily, weekly, or a duration like 2d (min 1h, max 365d). Blank fires once."
 msgstr "重复：hourly（每小时）、daily（每天）、weekly（每周），或 2d 这样的时长（最短 1h，最长 365d）。留空则只触发一次。"
 
-#: locales/command_strings.py:273
+#: locales/command_strings.py:276
 msgid "Replay the previous track and requeue the current one."
 msgstr "重新播放上一首，并将当前歌曲放回播放队列。"
 
-#: locales/command_strings.py:274
+#: locales/command_strings.py:277
 msgid "Reset EVERY member's XP for this server (double confirmation)."
 msgstr "重置此服务器所有成员的 XP（需要两次确认）。"
 
-#: locales/command_strings.py:275
+#: locales/command_strings.py:278
 msgid "Reset one member's XP to 0 (asks for confirmation first)."
 msgstr "将一位成员的 XP 重置为 0（会先请你确认）。"
 
-#: locales/command_strings.py:276
+#: locales/command_strings.py:279
 msgid "Resume the player if it is paused."
 msgstr "如果播放器已暂停，则继续播放。"
 
-#: locales/command_strings.py:278
+#: locales/command_strings.py:281
 msgid "Role pinged inside every new ticket."
 msgstr "在每个新工单中提及的身份组。"
 
-#: locales/command_strings.py:279
+#: locales/command_strings.py:282
 msgid "Run one of this server's custom commands."
 msgstr "运行此服务器的一个自定义命令。"
 
-#: locales/command_strings.py:280
+#: locales/command_strings.py:283
 msgid "Save a playlist link as a server playlist (optionally kept in sync)."
 msgstr "将歌单链接保存为服务器歌单（可选择保持同步）。"
 
-#: locales/command_strings.py:281
+#: locales/command_strings.py:284
 msgid "Save and apply configuration templates (Yasuho+)."
 msgstr "保存并应用配置模板（Yasuho+）。"
 
-#: locales/command_strings.py:282
+#: locales/command_strings.py:285
 msgid "Save the changes you make to your rooms."
 msgstr "保存你对自己房间所做的更改。"
 
-#: locales/command_strings.py:283
+#: locales/command_strings.py:286
 msgid "Save the current track and queue as a shared server playlist."
 msgstr "将当前歌曲和播放队列保存为共享的服务器歌单。"
 
-#: locales/command_strings.py:284
+#: locales/command_strings.py:287
 msgid "Save the current track, or a searched track, to your favourites."
 msgstr "将当前歌曲或搜索到的歌曲加入收藏。"
 
-#: locales/command_strings.py:285
+#: locales/command_strings.py:288
 msgid "Save this server's configuration as a template (Yasuho+)."
 msgstr "将此服务器的配置保存为模板（Yasuho+）。"
 
-#: locales/command_strings.py:286
+#: locales/command_strings.py:289
 msgid "Score a title on your AniList list."
 msgstr "为 AniList 列表中的作品评分。"
 
-#: locales/command_strings.py:287
+#: locales/command_strings.py:290
 msgid "Search Wikipedia for a short summary of a topic."
 msgstr "在维基百科上搜索某个主题的简短摘要。"
 
-#: locales/command_strings.py:288
+#: locales/command_strings.py:291
 msgid "Secondary music controls: seek, loop, shuffle, lyrics, effects..."
 msgstr "其他音乐控制：跳转、循环、随机播放、歌词、音效..."
 
-#: locales/command_strings.py:289
+#: locales/command_strings.py:292
 msgid "See and manage the external accounts linked to your profile."
 msgstr "查看和管理绑定到你个人资料的外部账号。"
 
-#: locales/command_strings.py:290
+#: locales/command_strings.py:293
 msgid "See the birthdays coming up in this server."
 msgstr "查看此服务器即将到来的生日。"
 
-#: locales/command_strings.py:291
+#: locales/command_strings.py:294
 msgid "Send new members a direct message. Leave both empty to see the current one."
 msgstr "向新成员发送私信。两项都留空可查看当前设置。"
 
-#: locales/command_strings.py:293
+#: locales/command_strings.py:296
 msgid "Set a member's XP to an exact total."
 msgstr "将成员的 XP 设为指定总数。"
 
-#: locales/command_strings.py:294
+#: locales/command_strings.py:297
 msgid "Set how level-ups are announced (off / channel / dm / fixed)."
 msgstr "设置升级消息的公布方式：off（关闭）、channel（频道）、dm（私信）或 fixed（固定频道）。"
 
-#: locales/command_strings.py:295
+#: locales/command_strings.py:298
 msgid "Set how much XP a member earns per eligible minute in voice (1-60)."
 msgstr "设置成员在语音频道中每个有效分钟获得多少 XP（1-60）。"
 
-#: locales/command_strings.py:296
+#: locales/command_strings.py:299
 msgid "Set the Solved tag, the title prefix and the lock used by /ticket solved."
 msgstr "设置 /ticket solved 使用的「已解决」标签、标题前缀和锁定选项。"
 
-#: locales/command_strings.py:297
+#: locales/command_strings.py:300
 msgid "Set the accent colour of your rank card's progress bar."
 msgstr "设置你的等级卡片进度条的强调色。"
 
-#: locales/command_strings.py:298
+#: locales/command_strings.py:301
 msgid "Set the channel where moderation logs are sent."
 msgstr "设置发送管理日志的频道。"
 
-#: locales/command_strings.py:299
+#: locales/command_strings.py:302
 msgid "Set the loop mode for the queue."
 msgstr "设置播放队列的循环模式。"
 
-#: locales/command_strings.py:300
+#: locales/command_strings.py:303
 msgid "Set the ping role, the message and whether Shorts are posted."
 msgstr "设置要提及的身份组、消息，以及是否发布 Shorts。"
 
-#: locales/command_strings.py:301
+#: locales/command_strings.py:304
 msgid "Set the player volume (0-200)."
 msgstr "设置播放器音量（0-200）。"
 
-#: locales/command_strings.py:302
+#: locales/command_strings.py:305
 msgid "Set the server's default language."
 msgstr "设置服务器的默认语言。"
 
-#: locales/command_strings.py:303
+#: locales/command_strings.py:306
 msgid "Set the starboard channel and the star threshold."
 msgstr "设置星标板频道和星标门槛。"
 
-#: locales/command_strings.py:304
+#: locales/command_strings.py:307
 msgid "Set the status of a title on your list."
 msgstr "设置列表中某部作品的状态。"
 
-#: locales/command_strings.py:305
+#: locales/command_strings.py:308
 msgid "Set the time zone your reminder times are read in."
 msgstr "设置解读提醒时间所用的时区。"
 
-#: locales/command_strings.py:306
+#: locales/command_strings.py:309
 msgid "Set the welcome channel and message."
 msgstr "设置欢迎频道和消息。"
 
-#: locales/command_strings.py:307
+#: locales/command_strings.py:310
 msgid "Set this server's rank-card background from an attached image."
 msgstr "用附加的图片设置此服务器的等级卡片背景。"
 
-#: locales/command_strings.py:308
+#: locales/command_strings.py:311
 msgid "Set up anime episode alerts in a few clicks."
 msgstr "只需几次点击，即可设置动画新集通知。"
 
-#: locales/command_strings.py:309
+#: locales/command_strings.py:312
 msgid "Set up birthday celebrations."
 msgstr "设置生日庆祝。"
 
-#: locales/command_strings.py:310
+#: locales/command_strings.py:313
 msgid "Set up the suggestion box."
 msgstr "设置建议箱。"
 
-#: locales/command_strings.py:311
+#: locales/command_strings.py:314
 msgid "Set whether members keep every earned reward, or only the latest."
 msgstr "设置成员保留所有获得的奖励，还是只保留最新的。"
 
-#: locales/command_strings.py:312
+#: locales/command_strings.py:315
 msgid "Set your AFK status, with an optional message."
 msgstr "设置你的 AFK 状态，可附上留言。"
 
-#: locales/command_strings.py:313
+#: locales/command_strings.py:316
 msgid "Share your birthday with this server (day and month only)."
 msgstr "与此服务器分享你的生日（仅月和日）。"
 
-#: locales/command_strings.py:314
+#: locales/command_strings.py:317
 msgid "Show AniList stats for a user (defaults to your linked account)."
 msgstr "显示用户的 AniList 统计数据（默认为你绑定的账号）。"
 
-#: locales/command_strings.py:315
+#: locales/command_strings.py:318
 msgid "Show NASA's Astronomy Picture of the Day."
 msgstr "显示 NASA 的每日天文图片。"
 
-#: locales/command_strings.py:316
+#: locales/command_strings.py:319
 msgid "Show a collage of a user's avatar / server avatar / banner history."
 msgstr "以拼贴图显示用户的头像 / 服务器头像 / 横幅历史。"
 
-#: locales/command_strings.py:317
+#: locales/command_strings.py:320
 msgid "Show a muted AniList user's activity in this feed again."
 msgstr "在此动态频道中重新显示已隐藏 AniList 用户的动态。"
 
-#: locales/command_strings.py:318
+#: locales/command_strings.py:321
 msgid "Show a single moderation case by its number."
 msgstr "按编号显示一条处理记录。"
 
-#: locales/command_strings.py:319
+#: locales/command_strings.py:322
 msgid "Show every XP boost configured for this server."
 msgstr "显示此服务器设置的所有 XP 加成。"
 
-#: locales/command_strings.py:320
+#: locales/command_strings.py:323
 msgid "Show every level reward configured for this server."
 msgstr "显示此服务器设置的所有等级奖励。"
 
-#: locales/command_strings.py:321
+#: locales/command_strings.py:324
 msgid "Show every member on the live-alert watchlist."
 msgstr "显示直播通知关注列表中的所有成员。"
 
-#: locales/command_strings.py:322
+#: locales/command_strings.py:325
 msgid "Show every no-XP channel/category and role configured."
 msgstr "显示所有不获得 XP 的频道/类别和身份组。"
 
-#: locales/command_strings.py:323
+#: locales/command_strings.py:326
 msgid "Show how many warns a member currently has."
 msgstr "显示成员目前有多少次警告。"
 
-#: locales/command_strings.py:324
+#: locales/command_strings.py:327
 msgid "Show information about a member."
 msgstr "显示成员的信息。"
 
-#: locales/command_strings.py:325
+#: locales/command_strings.py:328
 msgid "Show information about the bot."
 msgstr "显示机器人的信息。"
 
-#: locales/command_strings.py:326
+#: locales/command_strings.py:329
 msgid "Show information about this server."
 msgstr "显示此服务器的信息。"
 
-#: locales/command_strings.py:327
+#: locales/command_strings.py:330
 msgid "Show moderators the last deleted message in this channel."
 msgstr "向版主显示此频道最后一条被删除的消息。"
 
-#: locales/command_strings.py:328
+#: locales/command_strings.py:331
 msgid "Show or change which list activities this feed posts (Yasuho+)."
 msgstr "显示或更改此动态频道发布哪些列表动态（Yasuho+）。"
 
-#: locales/command_strings.py:329
+#: locales/command_strings.py:332
 msgid "Show or set the direct message new members receive."
 msgstr "显示或设置新成员收到的私信。"
 
-#: locales/command_strings.py:330
+#: locales/command_strings.py:333
 msgid "Show the avatar of a member."
 msgstr "显示成员的头像。"
 
-#: locales/command_strings.py:331
+#: locales/command_strings.py:334
 msgid "Show the current moderation-log configuration."
 msgstr "显示当前的管理日志配置。"
 
-#: locales/command_strings.py:332
+#: locales/command_strings.py:335
 msgid "Show the current ticket configuration."
 msgstr "显示当前的工单配置。"
 
-#: locales/command_strings.py:333
+#: locales/command_strings.py:336
 msgid "Show the current verification configuration."
 msgstr "显示当前的验证配置。"
 
-#: locales/command_strings.py:334
+#: locales/command_strings.py:337
 msgid "Show the current weather for a given city."
 msgstr "显示指定城市的当前天气。"
 
-#: locales/command_strings.py:335
+#: locales/command_strings.py:338
 msgid "Show the current welcome configuration."
 msgstr "显示当前的欢迎配置。"
 
-#: locales/command_strings.py:336
+#: locales/command_strings.py:339
 msgid "Show the currently playing track and the next tracks in the queue."
 msgstr "显示正在播放的歌曲和播放队列中的下几首。"
 
-#: locales/command_strings.py:337
+#: locales/command_strings.py:340
 msgid "Show the followed YouTube channels."
 msgstr "显示关注的 YouTube 频道。"
 
-#: locales/command_strings.py:338
+#: locales/command_strings.py:341
 msgid "Show the interactive now-playing controller."
 msgstr "显示「正在播放」的交互式控制面板。"
 
-#: locales/command_strings.py:339
+#: locales/command_strings.py:342
 msgid "Show the lyrics for the current track, with an optional live follow."
 msgstr "显示当前歌曲的歌词，可选择随播放同步显示。"
 
-#: locales/command_strings.py:340
+#: locales/command_strings.py:343
 msgid "Show the messages with the most stars in this server."
 msgstr "显示此服务器中星标最多的消息。"
 
-#: locales/command_strings.py:341
+#: locales/command_strings.py:344
 msgid "Show the newest members of the server."
 msgstr "显示服务器最新加入的成员。"
 
-#: locales/command_strings.py:342
+#: locales/command_strings.py:345
 msgid "Show the prefix of this server."
 msgstr "显示此服务器的前缀。"
 
-#: locales/command_strings.py:343
+#: locales/command_strings.py:346
 msgid "Show the roles every new member receives."
 msgstr "显示每位新成员都会获得的身份组。"
 
-#: locales/command_strings.py:344
+#: locales/command_strings.py:347
 msgid "Show the room settings remembered for you in this server."
 msgstr "显示我在此服务器为你记住的房间设置。"
 
-#: locales/command_strings.py:345
+#: locales/command_strings.py:348
 msgid "Show this server's 24/7 configuration."
 msgstr "显示此服务器的 24/7 配置。"
 
-#: locales/command_strings.py:346
+#: locales/command_strings.py:349
 msgid "Show this server's activity and growth statistics."
 msgstr "显示此服务器的活跃度和增长统计。"
 
-#: locales/command_strings.py:347
+#: locales/command_strings.py:350
 msgid "Show this server's leveling settings."
 msgstr "显示此服务器的等级系统设置。"
 
-#: locales/command_strings.py:348
+#: locales/command_strings.py:351
 msgid "Show this server's shared playlists."
 msgstr "显示此服务器的共享歌单。"
 
-#: locales/command_strings.py:349
+#: locales/command_strings.py:352
 msgid "Show ticket statistics: volumes, response times, ratings, staff claims."
 msgstr "显示工单统计：数量、响应时间、评分、管理团队认领情况。"
 
-#: locales/command_strings.py:350
+#: locales/command_strings.py:353
 msgid "Show what Yasuho+ and the Pack Confort offer, your status, and buy them."
 msgstr "查看 Yasuho+ 和 Pack Confort 的内容、你的状态，并可购买。"
 
-#: locales/command_strings.py:351
+#: locales/command_strings.py:354
 msgid "Show what this session has already played, newest first."
 msgstr "显示这次播放过的歌曲，最新的排在最前。"
 
-#: locales/command_strings.py:352
+#: locales/command_strings.py:355
 msgid "Show who has the most XP here: all time, this week or this month."
 msgstr "显示这里谁的 XP 最多：全部时间、本周或本月。"
 
-#: locales/command_strings.py:353
+#: locales/command_strings.py:356
 msgid "Show your level and XP rank card, or another member's."
 msgstr "显示你或其他成员的等级和 XP 等级卡片。"
 
-#: locales/command_strings.py:354
+#: locales/command_strings.py:357
 msgid "Show your personal rank-card style, and whether this server uses it."
 msgstr "显示你的个人等级卡片样式，以及此服务器是否采用它。"
 
-#: locales/command_strings.py:355
+#: locales/command_strings.py:358
 msgid "Show your saved favourite tracks, or another member's."
 msgstr "显示你或其他成员收藏的歌曲。"
 
-#: locales/command_strings.py:356
+#: locales/command_strings.py:359
 msgid "Shows and lets you cancel your pending reminders."
 msgstr "显示你待触发的提醒，并可取消。"
 
-#: locales/command_strings.py:357
+#: locales/command_strings.py:360
 msgid "Shows your top.gg vote status and what voting gives you."
 msgstr "显示你在 top.gg 的投票状态，以及投票的好处。"
 
-#: locales/command_strings.py:359
+#: locales/command_strings.py:362
 msgid "Shuffle the upcoming tracks in the queue."
 msgstr "打乱播放队列中接下来的歌曲。"
 
-#: locales/command_strings.py:360
+#: locales/command_strings.py:363
 msgid "Simulate a join for yourself to preview the welcome."
 msgstr "模拟你自己加入服务器，预览欢迎效果。"
 
-#: locales/command_strings.py:361
+#: locales/command_strings.py:364
 msgid "Skip dropped and paused titles."
 msgstr "跳过弃番和搁置的作品。"
 
-#: locales/command_strings.py:362
+#: locales/command_strings.py:365
 msgid "Skip episode and chapter progress updates."
 msgstr "跳过集数和话数的进度更新。"
 
-#: locales/command_strings.py:363
+#: locales/command_strings.py:366
 msgid "Skip plans to watch or read."
 msgstr "跳过想看的作品。"
 
-#: locales/command_strings.py:364
+#: locales/command_strings.py:367
 msgid "Skip the current track and play the next one."
 msgstr "跳过当前歌曲，播放下一首。"
 
-#: locales/command_strings.py:365
+#: locales/command_strings.py:368
 msgid "Song-request panels: a button members press to request a song."
 msgstr "点歌面板：成员点击按钮即可点歌。"
 
-#: locales/command_strings.py:367
+#: locales/command_strings.py:370
 msgid "Start a watch-along thread for a tracked title."
 msgstr "为追踪的作品开启追番讨论子区。"
 
-#: locales/command_strings.py:368
+#: locales/command_strings.py:371
 msgid "Start linking your AniList account."
 msgstr "开始绑定你的 AniList 账号。"
 
-#: locales/command_strings.py:370
+#: locales/command_strings.py:373
 msgid "Stop a watch-along (the thread stays)."
 msgstr "停止追番讨论（子区会保留）。"
 
-#: locales/command_strings.py:371
+#: locales/command_strings.py:374
 msgid "Stop following a YouTube channel."
 msgstr "取消关注 YouTube 频道。"
 
-#: locales/command_strings.py:372
+#: locales/command_strings.py:375
 msgid "Stop following an AniList user (by stored name, case-insensitive)."
 msgstr "取消关注 AniList 用户（按已保存的名称，不区分大小写）。"
 
-#: locales/command_strings.py:373
+#: locales/command_strings.py:376
 msgid "Stop giving a role to new members, or all of them."
 msgstr "停止授予新成员某个或所有自动身份组。"
 
-#: locales/command_strings.py:374
+#: locales/command_strings.py:377
 msgid "Stop pinging a role for a title."
 msgstr "停止为某部作品提及身份组。"
 
-#: locales/command_strings.py:375
+#: locales/command_strings.py:378
 msgid "Stop playback and clear the queue (stays connected)."
 msgstr "停止播放并清空播放队列（保持连接）。"
 
-#: locales/command_strings.py:376
+#: locales/command_strings.py:379
 msgid "Stop syncing a playlist with its link (its tracks are kept)."
 msgstr "停止歌单与链接的同步（歌曲会保留）。"
 
-#: locales/command_strings.py:377
+#: locales/command_strings.py:380
 msgid "Stop the active XP event (if any)."
 msgstr "停止进行中的 XP 活动（如果有）。"
 
-#: locales/command_strings.py:380
+#: locales/command_strings.py:383
 msgid "Take XP from a member (floors at 0)."
 msgstr "扣除成员的 XP（最低为 0）。"
 
-#: locales/command_strings.py:381
+#: locales/command_strings.py:384
 msgid "Take a temporary role back now."
 msgstr "立即收回临时身份组。"
 
-#: locales/command_strings.py:382
+#: locales/command_strings.py:385
 msgid "The AniList username to follow."
 msgstr "要关注的 AniList 用户名。"
 
-#: locales/command_strings.py:383
+#: locales/command_strings.py:386
 msgid "The AniList username to look up (defaults to you)."
 msgstr "要查询的 AniList 用户名（默认为你自己）。"
 
-#: locales/command_strings.py:384
+#: locales/command_strings.py:387
 msgid "The AniList username to stop following."
 msgstr "要取消关注的 AniList 用户名。"
 
-#: locales/command_strings.py:385
+#: locales/command_strings.py:388
 msgid "The ID of the button-role panel message."
 msgstr "按钮身份组面板的消息 ID。"
 
-#: locales/command_strings.py:386
+#: locales/command_strings.py:389
 msgid "The ID of the message to react to (blank opens a builder)."
 msgstr "要添加反应的消息 ID（留空则打开编辑器）。"
 
-#: locales/command_strings.py:387
+#: locales/command_strings.py:390
 msgid "The Minecraft username to look up."
 msgstr "要查询的 Minecraft 用户名。"
 
-#: locales/command_strings.py:388
+#: locales/command_strings.py:391
 msgid "The PIN code AniList showed you."
 msgstr "AniList 显示给你的 PIN 码。"
 
-#: locales/command_strings.py:389
+#: locales/command_strings.py:392
 msgid "The XP multiplier for the event (e.g. 2 for double XP)."
 msgstr "活动的 XP 倍率（例如 2 表示双倍 XP）。"
 
-#: locales/command_strings.py:390
+#: locales/command_strings.py:393
 msgid "The XP multiplier, from 0 to 5 (2 doubles it, 0 stops it)."
 msgstr "XP 倍率，从 0 到 5（2 为双倍，0 为停止获得）。"
 
-#: locales/command_strings.py:391
+#: locales/command_strings.py:394
 msgid "The anime or manga title to score."
 msgstr "要评分的动画或漫画标题。"
 
-#: locales/command_strings.py:392
+#: locales/command_strings.py:395
 msgid "The anime or manga title to update."
 msgstr "要更新的动画或漫画标题。"
 
-#: locales/command_strings.py:393
+#: locales/command_strings.py:396
 msgid "The anime title to look up."
 msgstr "要查询的动画标题。"
 
-#: locales/command_strings.py:394
+#: locales/command_strings.py:397
 msgid "The audio effect to apply, or Off to clear."
 msgstr "要应用的音效，选择「关闭」可清除。"
 
-#: locales/command_strings.py:395
+#: locales/command_strings.py:398
 msgid "The board number to remove (2 or more)."
 msgstr "要移除的星标板编号（2 或以上）。"
 
-#: locales/command_strings.py:396
+#: locales/command_strings.py:399
 msgid "The case number to look up."
 msgstr "要查询的处理记录编号。"
 
-#: locales/command_strings.py:397
+#: locales/command_strings.py:400
 msgid "The case to update."
 msgstr "要更新的处理记录。"
 
-#: locales/command_strings.py:398
+#: locales/command_strings.py:401
 msgid "The channel for the feed (defaults to here)."
 msgstr "发布动态的频道（默认为此频道）。"
 
-#: locales/command_strings.py:399
+#: locales/command_strings.py:402
 msgid "The channel for the thread (or an existing thread)."
 msgstr "创建子区的频道（或现有的子区）。"
 
-#: locales/command_strings.py:400
+#: locales/command_strings.py:403
 msgid "The channel link, @handle, id or name you followed."
 msgstr "你关注的频道的链接、@handle、ID 或名称。"
 
-#: locales/command_strings.py:401
+#: locales/command_strings.py:404
 msgid "The channel to announce in (required for fixed mode)."
 msgstr "用于公布的频道（选择 fixed 即固定频道时必填）。"
 
-#: locales/command_strings.py:402
+#: locales/command_strings.py:405
 msgid "The channel to send moderation logs to."
 msgstr "发送管理日志的频道。"
 
-#: locales/command_strings.py:403
+#: locales/command_strings.py:406
 msgid "The channel where starred messages are posted."
 msgstr "发布星标消息的频道。"
 
-#: locales/command_strings.py:404
+#: locales/command_strings.py:407
 msgid "The channel where this board posts."
 msgstr "此星标板发布消息的频道。"
 
-#: locales/command_strings.py:405
+#: locales/command_strings.py:408
 msgid "The channel whose panel to remove (default: this one)."
 msgstr "要移除面板的频道（默认：此频道）。"
 
-#: locales/command_strings.py:406
+#: locales/command_strings.py:409
 msgid "The character name to look up."
 msgstr "要查询的角色名称。"
 
-#: locales/command_strings.py:407
+#: locales/command_strings.py:410
 msgid "The city to look up."
 msgstr "要查询的城市。"
 
-#: locales/command_strings.py:408
+#: locales/command_strings.py:411
 msgid "The command you want to know about. Leave empty to browse them all."
 msgstr "你想了解的命令。留空可浏览所有命令。"
 
-#: locales/command_strings.py:409
+#: locales/command_strings.py:412
 msgid "The custom command (or alias) to run."
 msgstr "要运行的自定义命令（或别名）。"
 
-#: locales/command_strings.py:410
+#: locales/command_strings.py:413
 msgid "The day, from 1 to 31."
 msgstr "日期，从 1 到 31。"
 
-#: locales/command_strings.py:411
+#: locales/command_strings.py:414
 msgid "The emoji members react with."
 msgstr "成员用来添加反应的表情符号。"
 
-#: locales/command_strings.py:412
+#: locales/command_strings.py:415
 msgid "The emoji to unmap."
 msgstr "要取消对应关系的表情符号。"
 
-#: locales/command_strings.py:413
+#: locales/command_strings.py:416
 msgid "The exact XP total to set (0 to 10000000)."
 msgstr "要设定的 XP 总数（0 到 10000000）。"
 
-#: locales/command_strings.py:414
+#: locales/command_strings.py:417
 msgid "The feed's channel (defaults to here)."
 msgstr "动态频道（默认为此频道）。"
 
-#: locales/command_strings.py:415
+#: locales/command_strings.py:418
 msgid "The forum to configure."
 msgstr "要配置的论坛。"
 
-#: locales/command_strings.py:416
+#: locales/command_strings.py:419
 msgid "The image URL (or attach an image instead)."
 msgstr "图片 URL（也可以改为附加图片）。"
 
-#: locales/command_strings.py:417
+#: locales/command_strings.py:420
 msgid "The language I speak to members who have not picked one."
 msgstr "成员没有选择语言时，我使用的语言。"
 
-#: locales/command_strings.py:418
+#: locales/command_strings.py:421
 msgid "The language you want it in (yours if you leave it empty)."
 msgstr "想翻译成的语言（留空则为你的语言）。"
 
-#: locales/command_strings.py:419
+#: locales/command_strings.py:422
 msgid "The level that grants the role."
 msgstr "授予该身份组的等级。"
 
-#: locales/command_strings.py:420
+#: locales/command_strings.py:423
 msgid "The manga title to look up."
 msgstr "要查询的漫画标题。"
 
-#: locales/command_strings.py:421
+#: locales/command_strings.py:424
 msgid "The member to ban."
 msgstr "要封禁的成员。"
 
-#: locales/command_strings.py:422
+#: locales/command_strings.py:425
 msgid "The member to check."
 msgstr "要查看的成员。"
 
-#: locales/command_strings.py:423
+#: locales/command_strings.py:426
 msgid "The member to disconnect from voice."
 msgstr "要从语音频道断开连接的成员。"
 
-#: locales/command_strings.py:424
+#: locales/command_strings.py:427
 msgid "The member to give XP to."
 msgstr "要给予 XP 的成员。"
 
-#: locales/command_strings.py:425
+#: locales/command_strings.py:428
 msgid "The member to give the role to (or -all for everyone)."
 msgstr "要授予身份组的成员（或用 -all 代表所有人）。"
 
-#: locales/command_strings.py:426
+#: locales/command_strings.py:429
 msgid "The member to kick."
 msgstr "要踢除的成员。"
 
-#: locales/command_strings.py:427
+#: locales/command_strings.py:430
 msgid "The member to move."
 msgstr "要移动的成员。"
 
-#: locales/command_strings.py:428
+#: locales/command_strings.py:431
 msgid "The member to mute."
 msgstr "要禁言的成员。"
 
-#: locales/command_strings.py:429
+#: locales/command_strings.py:432
 msgid "The member to remove the role from (or -all for everyone)."
 msgstr "要移除身份组的成员（或用 -all 代表所有人）。"
 
-#: locales/command_strings.py:430
+#: locales/command_strings.py:433
 msgid "The member to remove warns from."
 msgstr "要移除警告的成员。"
 
-#: locales/command_strings.py:431
+#: locales/command_strings.py:434
 msgid "The member to stop watching."
 msgstr "要停止关注的成员。"
 
-#: locales/command_strings.py:432
+#: locales/command_strings.py:435
 msgid "The member to take XP from."
 msgstr "要扣除 XP 的成员。"
 
-#: locales/command_strings.py:433
+#: locales/command_strings.py:436
 msgid "The member to unmute."
 msgstr "要解除禁言的成员。"
 
-#: locales/command_strings.py:434
+#: locales/command_strings.py:437
 msgid "The member to warn."
 msgstr "要警告的成员。"
 
-#: locales/command_strings.py:435
+#: locales/command_strings.py:438
 msgid "The member to watch for going live."
 msgstr "要关注开播情况的成员。"
 
-#: locales/command_strings.py:436
+#: locales/command_strings.py:439
 msgid "The member whose XP to reset to 0."
 msgstr "要将 XP 重置为 0 的成员。"
 
-#: locales/command_strings.py:437
+#: locales/command_strings.py:440
 msgid "The member whose XP to set."
 msgstr "要设定 XP 的成员。"
 
-#: locales/command_strings.py:438
+#: locales/command_strings.py:441
 msgid "The member whose messages to delete."
 msgstr "要删除其消息的成员。"
 
-#: locales/command_strings.py:439
+#: locales/command_strings.py:442
 #, python-brace-format
 msgid "The message text (supports {mention} {user} {server} {count} {membercount})."
 msgstr "消息文字（支持 {mention} {user} {server} {count} {membercount}）。"
 
-#: locales/command_strings.py:440
+#: locales/command_strings.py:443
 msgid "The message the mapping is on."
 msgstr "设有对应关系的消息。"
 
-#: locales/command_strings.py:441
+#: locales/command_strings.py:444
 msgid "The month."
 msgstr "月份。"
 
-#: locales/command_strings.py:442
+#: locales/command_strings.py:445
 msgid "The new command prefix (max 10 characters)."
 msgstr "新的命令前缀（最多 10 个字符）。"
 
-#: locales/command_strings.py:443
+#: locales/command_strings.py:446
 msgid "The new name for it."
 msgstr "新名称。"
 
-#: locales/command_strings.py:444
+#: locales/command_strings.py:447
 msgid "The new reason to record."
 msgstr "要记录的新原因。"
 
-#: locales/command_strings.py:445
+#: locales/command_strings.py:448
 msgid "The number of the favourite in your list."
 msgstr "歌曲在收藏列表中的编号。"
 
-#: locales/command_strings.py:446
+#: locales/command_strings.py:449
 msgid "The osu! username to look up."
 msgstr "要查询的 osu! 用户名。"
 
-#: locales/command_strings.py:447
+#: locales/command_strings.py:450
 msgid "The playlist to rename."
 msgstr "要重命名的歌单。"
 
-#: locales/command_strings.py:448
+#: locales/command_strings.py:451
 msgid "The position to move it to in the role hierarchy."
 msgstr "要移动到的身份组层级位置。"
 
-#: locales/command_strings.py:449
+#: locales/command_strings.py:452
 msgid "The reaction that fills this board."
 msgstr "让消息登上此星标板的反应。"
 
-#: locales/command_strings.py:450
+#: locales/command_strings.py:453
 msgid "The role granted on verification."
 msgstr "通过验证后授予的身份组。"
 
-#: locales/command_strings.py:451
+#: locales/command_strings.py:454
 msgid "The role that emoji grants."
 msgstr "该表情符号授予的身份组。"
 
-#: locales/command_strings.py:452
+#: locales/command_strings.py:455
 msgid "The role to give."
 msgstr "要授予的身份组。"
 
-#: locales/command_strings.py:453
+#: locales/command_strings.py:456
 msgid "The role to grant new members automatically."
 msgstr "自动授予新成员的身份组。"
 
-#: locales/command_strings.py:454
+#: locales/command_strings.py:457
 msgid "The role to grant."
 msgstr "要授予的身份组。"
 
-#: locales/command_strings.py:455
+#: locales/command_strings.py:458
 msgid "The role to move."
 msgstr "要移动的身份组。"
 
-#: locales/command_strings.py:456
+#: locales/command_strings.py:459
 msgid "The role to ping when a new episode airs."
 msgstr "播出新一集时要提及的身份组。"
 
-#: locales/command_strings.py:457
+#: locales/command_strings.py:460
 msgid "The role to remove."
 msgstr "要移除的身份组。"
 
-#: locales/command_strings.py:458
+#: locales/command_strings.py:461
 msgid "The role to stop giving. Leave empty to remove them all."
 msgstr "要停止授予的身份组。留空则全部移除。"
 
-#: locales/command_strings.py:459
+#: locales/command_strings.py:462
 msgid "The score to give it."
 msgstr "要给出的评分。"
 
-#: locales/command_strings.py:460
+#: locales/command_strings.py:463
 msgid "The season to browse (the current one if you leave it empty)."
 msgstr "要浏览的季度（留空则为本季度）。"
 
-#: locales/command_strings.py:461
+#: locales/command_strings.py:464
 msgid "The server playlist to loop 24/7. Leave empty to turn it off."
 msgstr "要 24/7 循环播放的服务器歌单。留空则关闭。"
 
-#: locales/command_strings.py:462
+#: locales/command_strings.py:465
 msgid "The studio name to look up."
 msgstr "要查询的制作公司名称。"
 
-#: locales/command_strings.py:463
+#: locales/command_strings.py:466
 msgid "The tag to apply (its name); empty uses a tag named Solved or Resolved."
 msgstr "要添加的标签名称；留空则使用名为 Solved 或 Resolved 的标签。"
 
-#: locales/command_strings.py:464
+#: locales/command_strings.py:467
 msgid "The template name (replaces a template of the same name)."
 msgstr "模板名称（会替换同名模板）。"
 
-#: locales/command_strings.py:465
+#: locales/command_strings.py:468
 msgid "The template to apply."
 msgstr "要应用的模板。"
 
-#: locales/command_strings.py:466
+#: locales/command_strings.py:469
 msgid "The template to delete."
 msgstr "要删除的模板。"
 
-#: locales/command_strings.py:467
+#: locales/command_strings.py:470
 msgid "The temporary role."
 msgstr "临时身份组。"
 
-#: locales/command_strings.py:468
+#: locales/command_strings.py:471
 msgid "The text to translate."
 msgstr "要翻译的文字。"
 
-#: locales/command_strings.py:469
+#: locales/command_strings.py:472
 msgid "The title whose ping role to remove."
 msgstr "要移除通知身份组的作品。"
 
-#: locales/command_strings.py:470
+#: locales/command_strings.py:473
 msgid "The title whose watch-along to stop."
 msgstr "要停止追番讨论的作品。"
 
-#: locales/command_strings.py:471
+#: locales/command_strings.py:474
 msgid "The titles this channel follows"
 msgstr "此频道追踪的作品"
 
-#: locales/command_strings.py:472
+#: locales/command_strings.py:475
 msgid "The topic to search for."
 msgstr "要搜索的主题。"
 
-#: locales/command_strings.py:473
+#: locales/command_strings.py:476
 msgid "The user to blacklist."
 msgstr "要加入黑名单的用户。"
 
-#: locales/command_strings.py:474
+#: locales/command_strings.py:477
 msgid "The user to remove from the blacklist."
 msgstr "要移出黑名单的用户。"
 
-#: locales/command_strings.py:475
+#: locales/command_strings.py:478
 msgid "The user to unban."
 msgstr "要解封的用户。"
 
-#: locales/command_strings.py:476
+#: locales/command_strings.py:479
 msgid "The voice channel to move them to."
 msgstr "要将成员移动到的语音频道。"
 
-#: locales/command_strings.py:477
+#: locales/command_strings.py:480
 msgid "The voice channel to stay connected in."
 msgstr "要保持连接的语音频道。"
 
-#: locales/command_strings.py:478
+#: locales/command_strings.py:481
 msgid "The year to browse (this year if you leave it empty)."
 msgstr "要浏览的年份（留空则为今年）。"
 
-#: locales/command_strings.py:479
+#: locales/command_strings.py:482
 msgid "The yes/no question to ask."
 msgstr "要提出的是/否问题。"
 
-#: locales/command_strings.py:480
+#: locales/command_strings.py:483
 msgid "Toggle new-chapter DMs for titles on your Reading manga list."
 msgstr "开启或关闭「在读」漫画列表中作品的新话私信。"
 
-#: locales/command_strings.py:481
+#: locales/command_strings.py:484
 msgid "Toggle new-episode DMs for titles on your Watching anime list."
 msgstr "开启或关闭「在看」动画列表中作品的新集私信。"
 
-#: locales/command_strings.py:482
+#: locales/command_strings.py:485
 msgid "Translate a text into your language."
 msgstr "将文字翻译成你的语言。"
 
-#: locales/command_strings.py:483
+#: locales/command_strings.py:486
 msgid "True to enable, False to disable."
 msgstr "True 为开启，False 为关闭。"
 
-#: locales/command_strings.py:484
+#: locales/command_strings.py:487
 msgid "True to let members use their own card style here, False to keep one look."
 msgstr "True 允许成员在这里使用自己的卡片样式，False 则保持统一外观。"
 
-#: locales/command_strings.py:485
+#: locales/command_strings.py:488
 msgid "Turn Discord-invite filtering on or off for this server."
 msgstr "开启或关闭此服务器的 Discord 邀请过滤。"
 
-#: locales/command_strings.py:486
+#: locales/command_strings.py:489
 msgid "Turn invite filtering on or off."
 msgstr "开启或关闭邀请过滤。"
 
-#: locales/command_strings.py:487
+#: locales/command_strings.py:490
 msgid "Turn link filtering on or off for this server."
 msgstr "开启或关闭此服务器的链接过滤。"
 
-#: locales/command_strings.py:488
+#: locales/command_strings.py:491
 msgid "Turn link filtering on or off."
 msgstr "开启或关闭链接过滤。"
 
-#: locales/command_strings.py:489
+#: locales/command_strings.py:492
 msgid "Turn off 24/7 music for this server."
 msgstr "关闭此服务器的 24/7 音乐。"
 
-#: locales/command_strings.py:490
+#: locales/command_strings.py:493
 msgid "Turn off the moderation log."
 msgstr "关闭管理日志。"
 
-#: locales/command_strings.py:491
+#: locales/command_strings.py:494
 msgid "Turn off the starboard and forget its settings."
 msgstr "关闭星标板并清除其设置。"
 
-#: locales/command_strings.py:492
+#: locales/command_strings.py:495
 msgid "Turn off the welcome message."
 msgstr "关闭欢迎消息。"
 
-#: locales/command_strings.py:493
+#: locales/command_strings.py:496
 msgid "Turn off verification (existing buttons will report it is off)."
 msgstr "关闭验证（现有按钮会提示验证已关闭）。"
 
-#: locales/command_strings.py:494
+#: locales/command_strings.py:497
 msgid "Turn on 24/7 music in a voice channel (Yasuho+)."
 msgstr "在语音频道中开启 24/7 音乐（Yasuho+）。"
 
-#: locales/command_strings.py:495
+#: locales/command_strings.py:498
 msgid "Turn spam filtering on or off for this server."
 msgstr "开启或关闭此服务器的刷屏过滤。"
 
-#: locales/command_strings.py:496
+#: locales/command_strings.py:499
 msgid "Turn spam filtering on or off."
 msgstr "开启或关闭刷屏过滤。"
 
-#: locales/command_strings.py:497
+#: locales/command_strings.py:500
 msgid "Turn the daily summary off."
 msgstr "关闭每日摘要。"
 
-#: locales/command_strings.py:498
+#: locales/command_strings.py:501
 msgid "Turn the daily summary on and choose where it is posted."
 msgstr "开启每日摘要并选择发布位置。"
 
-#: locales/command_strings.py:499
+#: locales/command_strings.py:502
 msgid "Turn the fair queue on or off (take turns between requesters)."
 msgstr "开启或关闭公平队列（大家点的歌轮流播放）。"
 
-#: locales/command_strings.py:500
+#: locales/command_strings.py:503
 msgid "Turn the limit of waiting tracks per listener on or off."
 msgstr "开启或关闭每位听众排队歌曲数量的限制。"
 
-#: locales/command_strings.py:501
+#: locales/command_strings.py:504
 msgid "Turn the satisfaction rating on closed tickets on or off."
 msgstr "开启或关闭工单关闭后的满意度评分。"
 
-#: locales/command_strings.py:502
+#: locales/command_strings.py:505
 msgid "Turn the saving of your room settings on or off (off also forgets them)."
 msgstr "开启或关闭房间设置的保存功能（关闭时也会清除已保存的设置）。"
 
-#: locales/command_strings.py:503
+#: locales/command_strings.py:506
 msgid "Turn the weekly digest off."
 msgstr "关闭每周摘要。"
 
-#: locales/command_strings.py:504
+#: locales/command_strings.py:507
 msgid "Turn the weekly digest on and choose where it is posted."
 msgstr "开启每周摘要并选择发布位置。"
 
-#: locales/command_strings.py:505
+#: locales/command_strings.py:508
 msgid "Turn tickets off (panels already posted will say so when clicked)."
 msgstr "关闭工单（点击已发布的面板时会提示已关闭）。"
 
-#: locales/command_strings.py:506
+#: locales/command_strings.py:509
 msgid "Turn voice XP off."
 msgstr "关闭语音 XP。"
 
-#: locales/command_strings.py:507
+#: locales/command_strings.py:510
 msgid "Turn voice XP on: members earn XP for time in voice."
 msgstr "开启语音 XP：成员在语音频道中停留可获得 XP。"
 
-#: locales/command_strings.py:508
+#: locales/command_strings.py:511
 msgid "Unban a user from the server."
 msgstr "在服务器中解封用户。"
 
-#: locales/command_strings.py:509
+#: locales/command_strings.py:512
 msgid "Unlink one of your external accounts and hide its section."
 msgstr "解除绑定你的一个外部账号，并隐藏对应部分。"
 
-#: locales/command_strings.py:510
+#: locales/command_strings.py:513
 msgid "Unlink your AniList account."
 msgstr "解除绑定你的 AniList 账号。"
 
-#: locales/command_strings.py:511
+#: locales/command_strings.py:514
 msgid "Unmute a member."
 msgstr "解除成员的禁言。"
 
-#: locales/command_strings.py:512
+#: locales/command_strings.py:515
 msgid "Update a title on your list with a form that is already filled in."
 msgstr "用预先填好的表单更新列表中的作品。"
 
-#: locales/command_strings.py:513
+#: locales/command_strings.py:516
 msgid "Update the amount of stars needed to reach the starboard."
 msgstr "更改登上星标板所需的星标数量。"
 
-#: locales/command_strings.py:514
+#: locales/command_strings.py:517
 msgid "Update the reason recorded on an existing case."
 msgstr "更新现有处理记录的原因。"
 
-#: locales/command_strings.py:515
+#: locales/command_strings.py:518
 msgid "Use an image of your own as the background of your rank card."
 msgstr "用你自己的图片作为等级卡片的背景。"
 
-#: locales/command_strings.py:516
+#: locales/command_strings.py:519
 msgid "View a member's profile."
 msgstr "查看成员的个人资料。"
 
-#: locales/command_strings.py:517
+#: locales/command_strings.py:520
 msgid "Volume level between 0 and 200 (100 is default)."
 msgstr "音量，介于 0 到 200 之间（默认为 100）。"
 
-#: locales/command_strings.py:518
+#: locales/command_strings.py:521
 msgid "Warn a member (escalates per this server's warn rules)."
 msgstr "警告成员（按此服务器的警告规则逐步升级）。"
 
-#: locales/command_strings.py:519
+#: locales/command_strings.py:522
 msgid "Watching or reading"
 msgstr "在看或在读"
 
-#: locales/command_strings.py:520
+#: locales/command_strings.py:523
 msgid "What to change."
 msgstr "要更改的内容。"
 
-#: locales/command_strings.py:521
+#: locales/command_strings.py:524
 msgid "What to remind you about (and when, e.g. '10m buy milk'). Blank opens a form."
 msgstr "要提醒你的事情（以及时间，例如「10m 买牛奶」）。留空则打开表单。"
 
-#: locales/command_strings.py:522
+#: locales/command_strings.py:525
 msgid "What to search for - a song, album, artist or playlist."
 msgstr "要搜索的内容 - 歌曲、专辑、艺人或歌单。"
 
-#: locales/command_strings.py:523
+#: locales/command_strings.py:526
 msgid "What to show there. Leave it empty to clear it."
 msgstr "要在那里显示的内容。留空则清除。"
 
-#: locales/command_strings.py:524
+#: locales/command_strings.py:527
 msgid "Where closed tickets are logged, transcript attached."
 msgstr "记录已关闭工单的频道，附上对话记录。"
 
-#: locales/command_strings.py:525
+#: locales/command_strings.py:528
 msgid "Where the daily summary is posted, once a day."
 msgstr "发布每日摘要的频道，每天一次。"
 
-#: locales/command_strings.py:526
+#: locales/command_strings.py:529
 msgid "Where the ticket panel is posted (tickets become threads here)."
 msgstr "发布工单面板的频道（工单会成为这里的子区）。"
 
-#: locales/command_strings.py:527
+#: locales/command_strings.py:530
 msgid "Where the title goes on your list."
 msgstr "要将作品放到列表的哪个状态。"
 
-#: locales/command_strings.py:528
+#: locales/command_strings.py:531
 msgid "Where the weekly digest is posted, once a week."
 msgstr "发布每周摘要的频道，每周一次。"
 
-#: locales/command_strings.py:529
+#: locales/command_strings.py:532
 msgid "Where to post the Verify button (defaults to here)."
 msgstr "发布验证按钮的频道（默认为此频道）。"
 
-#: locales/command_strings.py:530
+#: locales/command_strings.py:533
 msgid "Where to post the new videos."
 msgstr "发布新视频的频道。"
 
-#: locales/command_strings.py:531
+#: locales/command_strings.py:534
 msgid "Where to post the panel (default: this channel)."
 msgstr "发布面板的频道（默认：此频道）。"
 
-#: locales/command_strings.py:532
+#: locales/command_strings.py:535
 msgid "Where to post the welcome message."
 msgstr "发布欢迎消息的频道。"
 
-#: locales/command_strings.py:533
+#: locales/command_strings.py:536
 msgid "Where to post their alert (defaults to the configured channel)."
 msgstr "发布该成员通知的频道（默认为已设置的频道）。"
 
-#: locales/command_strings.py:534
+#: locales/command_strings.py:537
 msgid "Which connection to publish."
 msgstr "要公开哪个绑定账号。"
 
-#: locales/command_strings.py:535
+#: locales/command_strings.py:538
 msgid "Which linked server playlist to unlink."
 msgstr "要取消关联的服务器歌单。"
 
-#: locales/command_strings.py:536
+#: locales/command_strings.py:539
 msgid "Which part of your list to open (what you are watching if empty)."
 msgstr "要打开列表的哪个部分（留空则为在看的作品）。"
 
-#: locales/command_strings.py:537
+#: locales/command_strings.py:540
 msgid "Which part of your profile to publish."
 msgstr "要公开个人资料的哪个部分。"
 
-#: locales/command_strings.py:538
+#: locales/command_strings.py:541
 msgid "Which server playlist to delete."
 msgstr "要删除的服务器歌单。"
 
-#: locales/command_strings.py:539
+#: locales/command_strings.py:542
 msgid "Which server playlist to queue."
 msgstr "要加入播放队列的服务器歌单。"
 
-#: locales/command_strings.py:540
+#: locales/command_strings.py:543
 msgid "Which service to link (anilist, steam, lastfm, osu, backloggd)."
 msgstr "要绑定的服务（anilist、steam、lastfm、osu、backloggd）。"
 
-#: locales/command_strings.py:541
+#: locales/command_strings.py:544
 msgid "Which service to unlink (anilist, steam, lastfm, osu, backloggd)."
 msgstr "要解除绑定的服务（anilist、steam、lastfm、osu、backloggd）。"
 
-#: locales/command_strings.py:542
+#: locales/command_strings.py:545
 msgid "Which starboard (1 is the main one)."
 msgstr "哪个星标板（1 为主星标板）。"
 
-#: locales/command_strings.py:543
+#: locales/command_strings.py:546
+msgid "Who can no longer add songs, vote or use the controls."
+msgstr "不能再添加歌曲、投票或使用控制按钮的成员。"
+
+#: locales/command_strings.py:547
 msgid "Who can see it."
 msgstr "谁可以看到。"
 
-#: locales/command_strings.py:544
+#: locales/command_strings.py:548
+msgid "Who can use the music again."
+msgstr "可以重新使用音乐功能的成员。"
+
+#: locales/command_strings.py:549
 msgid "Who has the role."
 msgstr "拥有该身份组的成员。"
 
-#: locales/command_strings.py:545
+#: locales/command_strings.py:550
 msgid "Who receives the role."
 msgstr "获得该身份组的成员。"
 
-#: locales/command_strings.py:546
+#: locales/command_strings.py:551
 msgid "Whose avatar to show (defaults to you)."
 msgstr "要显示谁的头像（默认为你自己）。"
 
-#: locales/command_strings.py:547
+#: locales/command_strings.py:552
 msgid "Whose favourites to show (defaults to you)."
 msgstr "要显示谁的收藏（默认为你自己）。"
 
-#: locales/command_strings.py:548
+#: locales/command_strings.py:553
 msgid "Whose history to show (defaults to you)."
 msgstr "要显示谁的历史（默认为你自己）。"
 
-#: locales/command_strings.py:549
+#: locales/command_strings.py:554
 msgid "Whose info to show (defaults to you)."
 msgstr "要显示谁的信息（默认为你自己）。"
 
-#: locales/command_strings.py:550
+#: locales/command_strings.py:555
 msgid "Whose profile to view (defaults to you)."
 msgstr "要查看谁的个人资料（默认为你自己）。"
 
-#: locales/command_strings.py:551
+#: locales/command_strings.py:556
 msgid "Whose rank to show (defaults to you)."
 msgstr "要显示谁的等级（默认为你自己）。"
 
-#: locales/command_strings.py:552
+#: locales/command_strings.py:557
 msgid "Whose titles to show (yours if you leave it empty)."
 msgstr "要显示谁的作品（留空则为你自己的）。"
 
-#: locales/command_strings.py:553
+#: locales/command_strings.py:558
 msgid "Whose warnings to browse (defaults to you)."
 msgstr "要浏览谁的警告（默认为你自己）。"
 
-#: locales/command_strings.py:554
+#: locales/command_strings.py:559
 msgid "Why (shown in the audit log)."
 msgstr "原因（会显示在审核日志中）。"
 
-#: locales/command_strings.py:555
+#: locales/command_strings.py:560
 msgid "Why they're being banned."
 msgstr "封禁的原因。"
 
-#: locales/command_strings.py:556
+#: locales/command_strings.py:561
 msgid "Why they're being kicked."
 msgstr "踢除的原因。"
 
-#: locales/command_strings.py:557
+#: locales/command_strings.py:562
 msgid "Why they're being muted."
 msgstr "禁言的原因。"
 
-#: locales/command_strings.py:558
+#: locales/command_strings.py:563
 msgid "Why they're being removed."
 msgstr "断开连接的原因。"
 
-#: locales/command_strings.py:559
+#: locales/command_strings.py:564
 msgid "Why they're being unbanned."
 msgstr "解封的原因。"
 
-#: locales/command_strings.py:560
+#: locales/command_strings.py:565
 msgid "Why they're being warned (they receive it)."
 msgstr "警告的原因（对方会收到）。"
 
-#: locales/command_strings.py:561
+#: locales/command_strings.py:566
 msgid "Why you're away (shown to anyone who pings you)."
 msgstr "你离开的原因（提及你的人会看到）。"
 
-#: locales/command_strings.py:563
+#: locales/command_strings.py:568
 msgid "Write your own level-up message, or go back to mine."
 msgstr "编写你自己的升级消息，或恢复我的默认消息。"
 
-#: locales/command_strings.py:564
+#: locales/command_strings.py:569
 msgid "XP earned per eligible minute in voice (1-60)."
 msgstr "在语音频道中每个有效分钟获得的 XP（1-60）。"
 
-#: locales/command_strings.py:565
+#: locales/command_strings.py:570
 msgid "Yasuho+: refresh the playlist from the link every week."
 msgstr "Yasuho+：每周从链接更新歌单。"
 
-#: locales/command_strings.py:566
+#: locales/command_strings.py:571
 #, python-brace-format
 msgid "Your message. You can use {user}, {level} and {guild}. Empty resets it."
 msgstr "你的消息。可以使用 {user}、{level} 和 {guild}。留空则重置。"
 
-#: locales/command_strings.py:567
+#: locales/command_strings.py:572
 msgid "Your username or id on that service."
 msgstr "你在该服务上的用户名或 ID。"
 
-#: locales/command_strings.py:568
+#: locales/command_strings.py:573
 msgid "accent"
 msgstr "强调色"
 
-#: locales/command_strings.py:569
+#: locales/command_strings.py:574
 msgid "all"
 msgstr "全部"
 
-#: locales/command_strings.py:570
+#: locales/command_strings.py:575
 msgid "anilist"
 msgstr "anilist"
 
-#: locales/command_strings.py:571
+#: locales/command_strings.py:576
 msgid "background"
 msgstr "背景"
 
-#: locales/command_strings.py:572
+#: locales/command_strings.py:577
 msgid "backloggd"
 msgstr "backloggd"
 
-#: locales/command_strings.py:573
+#: locales/command_strings.py:578
 msgid "channel"
 msgstr "频道"
 
-#: locales/command_strings.py:574
+#: locales/command_strings.py:579
 msgid "dm"
 msgstr "私信"
 
-#: locales/command_strings.py:575
+#: locales/command_strings.py:580
 msgid "fixed"
 msgstr "固定频道"
 
-#: locales/command_strings.py:576
+#: locales/command_strings.py:581
 msgid "lastfm"
 msgstr "lastfm"
 
-#: locales/command_strings.py:577
+#: locales/command_strings.py:582
 msgid "monthly"
 msgstr "本月"
 
-#: locales/command_strings.py:579
+#: locales/command_strings.py:584
 msgid "off, channel, dm, or fixed."
 msgstr "off（关闭）、channel（频道）、dm（私信）或 fixed（固定频道）。"
 
-#: locales/command_strings.py:581
+#: locales/command_strings.py:586
 msgid "on to let your profile show the games you play, off to stop and forget them."
 msgstr "on 可让个人资料显示你在玩的游戏，off 则停止并清除记录。"
 
-#: locales/command_strings.py:582
+#: locales/command_strings.py:587
 msgid "on to let your profile show what you are listening to, off to stop."
 msgstr "on 可让个人资料显示你正在听的内容，off 则停止。"
 
-#: locales/command_strings.py:583
+#: locales/command_strings.py:588
 msgid "osu"
 msgstr "osu"
 
-#: locales/command_strings.py:584
+#: locales/command_strings.py:589
 msgid "private"
 msgstr "私密"
 
-#: locales/command_strings.py:585
+#: locales/command_strings.py:590
 msgid "public"
 msgstr "公开"
 
-#: locales/command_strings.py:586
+#: locales/command_strings.py:591
 msgid "public, server or private."
 msgstr "public（公开）、server（服务器）或 private（私密）。"
 
-#: locales/command_strings.py:587
+#: locales/command_strings.py:592
 msgid "question | option 1 | option 2 ... (blank opens a form)."
 msgstr "问题 | 选项 1 | 选项 2 ...（留空则打开表单）。"
 
-#: locales/command_strings.py:588
+#: locales/command_strings.py:593
 msgid "replace"
 msgstr "替换"
 
-#: locales/command_strings.py:590
+#: locales/command_strings.py:595
 msgid "stack"
 msgstr "叠加"
 
-#: locales/command_strings.py:591
+#: locales/command_strings.py:596
 msgid "stack (keep every reward) or replace (latest only)."
 msgstr "stack（叠加：保留所有奖励）或 replace（替换：仅保留最新的）。"
 
-#: locales/command_strings.py:592
+#: locales/command_strings.py:597
 msgid "steam"
 msgstr "steam"
 
-#: locales/command_strings.py:593
+#: locales/command_strings.py:598
 msgid "track"
 msgstr "单曲"
 
-#: locales/command_strings.py:594
+#: locales/command_strings.py:599
 msgid "weekly"
 msgstr "本周"
 
-#: locales/command_strings.py:595
+#: locales/command_strings.py:600
 msgid "Ελληνικά"
 msgstr "Ελληνικά"
 
-#: locales/command_strings.py:596
+#: locales/command_strings.py:601
 msgid "⚡ Nightcore"
 msgstr "⚡ Nightcore"
 
-#: locales/command_strings.py:597
+#: locales/command_strings.py:602
 msgid "⭕ Off"
 msgstr "⭕ 关闭"
 
-#: locales/command_strings.py:598
+#: locales/command_strings.py:603
 msgid "日本語"
 msgstr "日本語"
 
-#: locales/command_strings.py:599
+#: locales/command_strings.py:604
 msgid "简体中文"
 msgstr "简体中文"
 
-#: locales/command_strings.py:600
+#: locales/command_strings.py:605
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: locales/command_strings.py:601
+#: locales/command_strings.py:606
 msgid "🌀 8D"
 msgstr "🌀 8D"
 
-#: locales/command_strings.py:602
+#: locales/command_strings.py:607
 msgid "🍃 Soft"
 msgstr "🍃 柔和"
 
-#: locales/command_strings.py:603
+#: locales/command_strings.py:608
 msgid "🎤 Karaoke"
 msgstr "🎤 卡拉 OK"
 
-#: locales/command_strings.py:604
+#: locales/command_strings.py:609
 msgid "🐢 Slowed"
 msgstr "🐢 慢速"
 
-#: locales/command_strings.py:605
+#: locales/command_strings.py:610
 msgid "📢 Echo"
 msgstr "📢 回声"
 
-#: locales/command_strings.py:606
+#: locales/command_strings.py:611
 msgid "📼 Vaporwave"
 msgstr "📼 Vaporwave"
 
-#: locales/command_strings.py:607
+#: locales/command_strings.py:612
 msgid "🥁 Bass Boost"
 msgstr "🥁 低音增强"
 

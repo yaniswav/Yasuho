@@ -38,12 +38,11 @@ import discord
 import sonolink
 import sonolink.models
 
-from cogs.music import actions, effects, playerinfo, safetext, vibes, voteskip
+from cogs.music import actions, blocks, controls, effects, playerinfo, safetext, vibes, voteskip
 from cogs.music.music import (
     Player,
     _autoplay_on,
     _first_track,
-    _set_autoplay,
     can_go_previous,
     classify_favourites,
     effect_select_options,
@@ -54,16 +53,12 @@ from cogs.music.music import (
     is_autoplay_track,
     next_requested,
     play_queued,
-    purge_queue_lanes,
     queue_full_message,
     queue_page,
     queue_room_left,
     queued_track_at,
     queued_track_count,
-    ready_to_skip,
     refresh_panel,
-    remove_queue_index,
-    resume_after_track_change,
     should_start_now,
     start_now,
     station_select_options,
@@ -183,7 +178,7 @@ async def _ensure_in_voice(
     """Reject anyone not currently in ``player``'s voice channel.
 
     Shared by the now-playing controller and the queue view: both are room
-    surfaces (anyone in the voice channel may drive them), not author-gated
+    surfaces (any listener who is not blocked may use them), not author-gated
     panels. Sends the refusal ephemerally and returns ``False`` when the player
     is gone or the clicker is not in its channel.
 
@@ -206,6 +201,9 @@ async def _ensure_in_voice(
         await interactions.reply(
             interaction, _("You must be in my voice channel to use these controls.")
         )
+        return False
+    if blocks.is_blocked(player, user):
+        await interactions.reply(interaction, blocks.refusal())
         return False
 
     return True
@@ -512,7 +510,9 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         # Compared to None, never by truthiness: a zero-length Playable is
         # falsy (sonolink's __len__, no __bool__), so `or` would wrongly fall
         # through to the stale self._track while a real zero-length track plays.
-        current = self.player.current
+        current = self._starting()
+        if current is None:
+            current = self.player.current
         track = current if current is not None else self._track
         # Record what this render actually shows so _send_controller can tell a
         # same-track re-fire from a genuine change without consulting the live
@@ -781,6 +781,19 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             return None
         return effects.PRESETS_BY_KEY.get(key)
 
+    def _starting(self) -> typing.Optional[typing.Any]:
+        """The song that just started, while ``player.current`` is still the last one.
+
+        A song from the queue is made the current one before it is played, but one
+        Autoplay just found is not: the panel kept the old song until the next redraw.
+        """
+        starting = getattr(self.player, "starting", None)
+        if starting is None or starting is self.player.current or self._track is None:
+            return None
+        # The event's own track is a copy without the Autoplay flag: draw the original.
+        same = getattr(self._track, "encoded", None) == starting.encoded
+        return starting if same else None
+
     def _position_ms(self) -> int:
         """Playback position of the player's current track, straight from sonolink.
 
@@ -794,13 +807,11 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         update), and ``player.position`` still belongs to the PREVIOUS track, so
         reading it would draw a nearly-full bar under a song that just began.
 
-        This takes no track argument on purpose: both callers render
-        ``player.current`` itself whenever it exists (:meth:`_build` prefers it
-        over the fallback, :meth:`refresh_progress` reads it directly), so the
-        position always belongs to the track being drawn. A caller that ever
-        renders a track OTHER than ``player.current`` must not use this.
+        This takes no track argument on purpose: apart from that moment, both
+        callers render ``player.current`` itself. A caller that ever renders
+        another track must not use this.
         """
-        if self.player.current is None:
+        if self.player.current is None or self._starting() is not None:
             return 0
         position = getattr(self.player, "position", 0)
         return position if isinstance(position, int) else 0
@@ -1003,13 +1014,6 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         except discord.HTTPException:
             log.debug("Could not redraw an ended controller", exc_info=True)
 
-    async def _acted(
-        self, interaction: discord.Interaction, what: str, **values: typing.Any
-    ) -> None:
-        """Show what a click just did: on the panel, for the whole room."""
-        actions.note(self.player, interaction.user, what, **values)
-        await self._rerender()
-
     async def _pause(self, interaction: discord.Interaction) -> None:
         await self._set_paused(interaction, True)
 
@@ -1024,19 +1028,8 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
             await interactions.defer(interaction, surface="controller pause")
-            if self.player.paused == paused:
-                await self._rerender()
-                return
-            if paused:
-                await self.player.pause()
-            else:
-                await self.player.resume()
-            # Snapshot right away: the persisted paused flag drives the restore
-            # position maths, and waiting for the 60s idle tick would let a
-            # restart resume playing (at a wrongly advanced position) in a
-            # channel everyone expected to stay silent.
-            await self.cog._snapshot(self.player)
-            await self._acted(interaction, "pause" if paused else "resume")
+            await controls.set_paused(self.cog, self.player, interaction.user, paused)
+            await self._rerender()
         except Exception:
             log.exception("Controller pause/resume failed")
             await self._report_failure(interaction)
@@ -1054,29 +1047,15 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                     voteskip.skip_ack(decision), ephemeral=True
                 )
                 return
-            # Pre-check: sonolink stops playback BEFORE raising QueueEmpty, so a
-            # skip with nowhere to land must be refused up front, not caught.
-            if not ready_to_skip(self.player):
-                await interaction.response.send_message(
-                    _("There is nothing left to skip to."), ephemeral=True
-                )
-                return
-            # Captured BEFORE skip(): see resume_after_track_change's docstring
-            # for why reading player.paused AFTER the call is a lost race.
-            was_paused = self.player.paused
             # With nothing queued, autoplay searches for the next song first.
             await interactions.defer(interaction, surface="controller skip")
-            # Before the song starts: its start is what draws the panel again.
-            with actions.noting(self.player, interaction.user, "skip"):
-                await self.player.skip()
-            # Owner decision: a skip (user action) must leave playback going,
-            # even if the player was paused.
-            await resume_after_track_change(self.player, was_paused)
-        except sonolink.QueueEmpty:
-            await interactions.reply(
-                interaction, _("There is nothing left to skip to.")
+            result, _track = await self.cog._execute_skip(
+                self.player, interaction.user
             )
-            await self.cog._show_ended(self.player)
+            if result == voteskip.SKIP_RESULT_NONE:
+                await interactions.reply(
+                    interaction, _("There is nothing left to skip to.")
+                )
         except Exception:
             log.exception("Controller skip failed")
             await self._report_failure(interaction)
@@ -1085,8 +1064,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         try:
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
-            # Pre-check so the "nothing before this" case gets its own message,
-            # mirroring the skip button; the shared cog seam does the replay so
+            # Pre-check so the "nothing before this" case gets its own message; the shared cog seam does the replay so
             # both surfaces run one implementation. No _rerender here: the direct
             # play() fires a track_start that refreshes the controller through the
             # normal event path, exactly like skip.
@@ -1119,8 +1097,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             await interactions.defer(interaction, surface="controller seek")
             # The buttons are grey on a stream, but the song can have changed since.
             track = self.player.current
-            length = track_duration_ms(track)
-            if length is None:
+            if track_duration_ms(track) is None:
                 await interactions.reply(
                     interaction,
                     _("I can't seek within a live stream.")
@@ -1128,18 +1105,13 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                     else _("There's nothing playing right now."),
                 )
                 return
-            target = vibes.resolve_seek_ms(
+            await controls.seek(
+                self.cog,
+                self.player,
+                interaction.user,
                 vibes.SeekTarget(relative=True, milliseconds=step_ms),
-                self.player.position,
-                length,
             )
-            await self.cog._seek_to(self.player, interaction.guild.id, target)
-            await self._acted(
-                interaction,
-                "seek",
-                position=format_clock(target),
-                song=track.identifier,
-            )
+            await self._rerender()
         except Exception:
             log.exception("Controller seek failed")
             await self._report_failure(interaction)
@@ -1170,8 +1142,8 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                 return
             await interactions.defer(interaction, surface="controller volume")
             new_volume = max(0, self.player.volume - 10)
-            await self.player.set_volume(new_volume)
-            await self._acted(interaction, "volume", volume=new_volume)
+            await controls.set_volume(self.player, interaction.user, new_volume)
+            await self._rerender()
         except Exception:
             log.exception("Controller volume-down failed")
             await self._report_failure(interaction)
@@ -1185,8 +1157,8 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             # volume (set via the volume command, 0-1000) back down.
             current = self.player.volume
             new_volume = current if current >= 150 else min(150, current + 10)
-            await self.player.set_volume(new_volume)
-            await self._acted(interaction, "volume", volume=new_volume)
+            await controls.set_volume(self.player, interaction.user, new_volume)
+            await self._rerender()
         except Exception:
             log.exception("Controller volume-up failed")
             await self._report_failure(interaction)
@@ -1197,12 +1169,12 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                 return
             await interactions.defer(interaction, surface="controller loop")
             # Off, the whole queue, this song, off again.
-            mode, what = {
-                sonolink.QueueMode.NORMAL: (sonolink.QueueMode.LOOP_ALL, "loop_all"),
-                sonolink.QueueMode.LOOP_ALL: (sonolink.QueueMode.LOOP, "loop_track"),
-            }.get(self.player.queue.mode, (sonolink.QueueMode.NORMAL, "loop_off"))
-            self.player.queue.mode = mode
-            await self._acted(interaction, what)
+            mode = {
+                sonolink.QueueMode.NORMAL: "all",
+                sonolink.QueueMode.LOOP_ALL: "track",
+            }.get(self.player.queue.mode, "off")
+            controls.set_loop(self.player, interaction.user, mode)
+            await self._rerender()
         except Exception:
             log.exception("Controller loop toggle failed")
             await self._report_failure(interaction)
@@ -1212,12 +1184,10 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
             await interactions.defer(interaction, surface="controller autoplay")
-            enabled = not _autoplay_on(self.player)
-            _set_autoplay(self.player, enabled)
-            # Persist right away so a restart restores the same autoplay mode,
-            # mirroring how pause/resume snapshot their flag immediately.
-            await self.cog._snapshot(self.player)
-            await self._acted(interaction, "autoplay_on" if enabled else "autoplay_off")
+            await controls.set_autoplay(
+                self.cog, self.player, interaction.user, not _autoplay_on(self.player)
+            )
+            await self._rerender()
         except Exception:
             log.exception("Controller autoplay toggle failed")
             await self._report_failure(interaction)
@@ -1226,18 +1196,13 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         try:
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
-            if len(self.player.queue.tracks) < 2:
-                await interaction.response.send_message(
-                    _("Add a few more tracks before shuffling."), ephemeral=True
+            await interactions.defer(interaction, surface="controller shuffle")
+            if not await controls.shuffle(self.cog, self.player, interaction.user):
+                await interactions.reply(
+                    interaction, _("Add a few more tracks before shuffling.")
                 )
                 return
-            await interactions.defer(interaction, surface="controller shuffle")
-            self.player.queue.shuffle()
-            # The order changed, so the persisted state must follow it - otherwise
-            # a restart would restore the pre-shuffle queue and this surface would
-            # disagree with the queue view's Shuffle, which does snapshot.
-            await self.cog._snapshot(self.player)
-            await self._acted(interaction, "shuffle")
+            await self._rerender()
         except Exception:
             log.exception("Controller shuffle failed")
             await self._report_failure(interaction)
@@ -1316,19 +1281,11 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
             await interactions.defer(interaction, surface="controller disconnect")
-            guild = getattr(self.player.channel, "guild", None)
-            await self.player.disconnect()
-            if guild is not None:
-                await self.cog._clear(guild.id)
-                # Same rule as /music disconnect: an explicit disconnect pauses
-                # 24/7 (M4b) for the session, so a Lavalink reconnect pass does
-                # not pull the bot back in. A no-op without 24/7 configured.
-                always_on = getattr(self.cog, "always_on", None)
-                if always_on is not None:
-                    always_on.suspend(guild.id)
+            await controls.leave(
+                self.cog, self.player, interaction.user, keep_panel=True
+            )
             self.stop()
             # This session is over: the panel says so, and by whom.
-            actions.note(self.player, interaction.user, "leave")
             self._track = None
             self._build()
             self._disable_all()
@@ -1743,7 +1700,7 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
     style: a "Queue" heading, the now-playing line, the upcoming tracks paged
     ten at a time, a per-page "Manage a track..." select and one action row
     (Prev / Next / Shuffle / Add track / Clear queue). Like the controller it is
-    a room surface, not an author-gated panel - anyone in the player's voice
+    a room surface, not an author-gated panel - any listener in the player's voice
     channel may drive it (see :func:`_ensure_in_voice`).
 
     Paging stays open to the room; every path that can CHANGE playback or the
@@ -2058,13 +2015,12 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
         try:
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return False
-            # Index-faithful even when the same song is queued twice; None means
-            # the slot moved on (see remove_queue_index), so nothing was mutated.
-            removed = remove_queue_index(self.player.queue, index, track)
+            removed = await controls.remove(
+                self.cog, self.player, interaction.user, index, track
+            )
             if removed is None:
                 await self._notify_stale(interaction)
                 return False
-            await self.cog._snapshot(self.player)
             await interaction.response.edit_message(
                 content=_("Removed **{title}** from the queue.").format(
                     title=removed.title[:120]
@@ -2088,20 +2044,15 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
                 return
             # The button renders disabled under two tracks, but a stale view can
             # still deliver the click, so the count is re-checked here.
-            if len(self.player.queue.tracks) < 2:
+            if not await controls.shuffle(self.cog, self.player, interaction.user):
                 await interaction.response.send_message(
                     _("Add a few more tracks before shuffling."), ephemeral=True
                 )
                 return
-            self.player.queue.shuffle()
-            # The order changed, so the persisted state must follow it - otherwise
-            # a restart would restore the pre-shuffle queue.
-            await self.cog._snapshot(self.player)
             await self._rerender_from(interaction)
             await interaction.followup.send(
                 _("Shuffled the queue."), ephemeral=True
             )
-            actions.note(self.player, interaction.user, "shuffle")
             await refresh_panel(self.player)
         except Exception:
             log.exception("Queue view shuffle failed")
@@ -2113,23 +2064,18 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
             # controls (Prev/Next/Add stay open to the room; only the purge locks).
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
-            # Same semantics as the /music clearqueue command: count both lanes, purge
-            # both lanes, persist, then confirm - reusing its exact wordings.
-            count = queued_track_count(self.player.queue)
+            count = await controls.clear(self.cog, self.player, interaction.user)
             if count == 0:
                 await interaction.response.send_message(
                     _("The queue is already empty."), ephemeral=True
                 )
                 return
-            purge_queue_lanes(self.player.queue)
-            await self.cog._snapshot(self.player)
             # Refresh this surface off the now-empty queue, then confirm.
             await self._rerender_from(interaction)
             await interaction.followup.send(
                 _("Cleared {count} track(s) from the queue.").format(count=count),
                 ephemeral=True,
             )
-            actions.note(self.player, interaction.user, "clear")
             await refresh_panel(self.player)
         except Exception:
             log.exception("Queue view clear failed")

@@ -175,6 +175,8 @@ EXEMPT = {
         "playback surface for every listener, gated in-body by "
         "_require_player(control=True) same as every other music subcommand"
     ),
+    "music block": "the session's DJ or a music manager, gated in-body (_require_dj)",
+    "music unblock": "the session's DJ or a music manager, gated in-body (_require_dj)",
     "music previous": "playback surface for every listener, gated in-body (see above)",
     "music seek": "playback surface for every listener, gated in-body (see above)",
     "music shuffle": "playback surface for every listener, gated in-body (see above)",

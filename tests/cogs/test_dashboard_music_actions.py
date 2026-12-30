@@ -78,7 +78,7 @@ class FakePlayer:
         *,
         paused=False,
         current=_UNSET,
-        channel=object(),
+        channel=types.SimpleNamespace(guild=types.SimpleNamespace(id=GUILD_ID)),
         controller=None,
         volume=100,
     ):

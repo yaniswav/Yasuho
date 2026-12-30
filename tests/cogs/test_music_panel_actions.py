@@ -7,8 +7,10 @@ are stand-ins.
 import types
 
 import discord
+import msgspec
 import pytest
 import sonolink
+from sonolink.rest.schemas.track import Track
 
 from tests.cogs.test_music_panels import (  # noqa: F401 - fixtures
     _inside,
@@ -17,7 +19,7 @@ from tests.cogs.test_music_panels import (  # noqa: F401 - fixtures
     room,
 )
 
-from cogs.music import actions, music, views
+from cogs.music import actions, controls, music, views
 from tools import i18n
 
 
@@ -31,7 +33,8 @@ class _Message:
 
 class _Cog(types.SimpleNamespace):
     def __init__(self, allowed=True):
-        super().__init__(allowed=allowed, snapshots=0, seeks=[], bot=None)
+        super().__init__(allowed=allowed, snapshots=0, bot=None, lyrics_sessions={})
+        self.always_on = types.SimpleNamespace(suspend=lambda _guild_id: False)
 
     async def _can_control(self, player, actor):
         return self.allowed
@@ -39,8 +42,13 @@ class _Cog(types.SimpleNamespace):
     async def _snapshot(self, player):
         self.snapshots += 1
 
-    async def _seek_to(self, player, guild_id, target):
-        self.seeks.append(target)
+    _execute_skip = music.Music._execute_skip
+
+    def _is_247_active(self, _guild_id):
+        return False
+
+    async def _show_ended(self, player):
+        await player.controller.show_ended()
 
 
 @pytest.fixture
@@ -58,7 +66,11 @@ def panel(room, make_interaction):  # noqa: F811
     async def set_volume(value):
         player._volume = value
 
+    async def seek(position):
+        player.seeks.append(position)
+
     player.pause, player.resume, player.set_volume = pause, resume, set_volume
+    player.seek, player.seeks = seek, []
     view = views.MusicController(_Cog(), player)
     view.message = _Message()
     player.controller = view
@@ -127,7 +139,7 @@ async def test_the_position_goes_away_with_its_song(panel):
 
 @pytest.mark.parametrize("after", [["A"], []])
 def test_skipping_a_song_on_loop_moves_on_or_changes_nothing(panel, after):
-    views._set_autoplay(panel.player, False)
+    music._set_autoplay(panel.player, False)
     queue = panel.player.queue
     queue.put([_track(n) for n in after])
     queue.mode = sonolink.QueueMode.LOOP
@@ -165,7 +177,7 @@ async def test_the_arrows_move_by_fifteen_seconds_and_stay_inside_the_song(panel
     await panel.click("_rewind")
     panel.player._last_position = length - 1
     await panel.click("_forward")
-    assert panel.cog.seeks == [min(75_000, length), min(45_000, length), 0, length]
+    assert panel.player.seeks == [min(75_000, length), min(45_000, length), 0, length]
     assert " moved to " in _text(panel.view)
 
 
@@ -176,7 +188,7 @@ async def test_the_arrows_are_grey_on_a_live_stream(panel):
     assert buttons["_rewind"].disabled and buttons["_forward"].disabled
     assert not buttons["_skip"].disabled
     said = await panel.click("_forward")
-    assert _said(said) == ["I can't seek within a live stream."] and panel.cog.seeks == []
+    assert _said(said) == ["I can't seek within a live stream."] and panel.player.seeks == []
 
 
 async def test_loop_goes_through_the_three_modes(panel):
@@ -222,7 +234,7 @@ async def test_someone_without_the_right_changes_nothing(panel, name, args):
     said = await panel.click(name, *args)
     assert _said(said) == ["Only a DJ or a moderator can control playback."]
     assert panel.player.last_action is None and panel.view.message.edits == 0
-    assert panel.player.plays == [] and panel.cog.seeks == []
+    assert panel.player.plays == [] and panel.player.seeks == []
     assert panel.player.queue.mode == sonolink.QueueMode.NORMAL
 
 
@@ -386,3 +398,98 @@ async def test_a_panel_deleted_by_hand_no_longer_counts_as_shown(panel):
     assert music.brief_if_shown(panel.player, channel)
     await panel.view._rerender()
     assert music.brief_if_shown(panel.player, channel) == {}
+
+
+async def test_removing_a_song_says_who_and_saves_the_queue(panel):
+    songs = [_track("A"), _track("B")]
+    panel.player.queue.put(songs)
+    member = types.SimpleNamespace(id=5)
+    gone = await controls.remove(panel.cog, panel.player, member, 1, songs[0])
+    assert gone is None and panel.cog.snapshots == 0  # the queue moved on
+    gone = await controls.remove(panel.cog, panel.player, member, 0, songs[0])
+    assert gone is songs[0] and panel.cog.snapshots == 1
+    assert "<@5> removed A from the queue <t:" in actions.last_line(panel.player)
+
+
+async def test_mixing_the_queue_is_saved_whoever_asks(panel):
+    member = types.SimpleNamespace(id=5)
+    assert not await controls.shuffle(panel.cog, panel.player, member)
+    assert panel.cog.snapshots == 0 and panel.player.last_action is None
+    panel.player.queue.put([_track("A"), _track("B")])
+    assert await controls.shuffle(panel.cog, panel.player, member)
+    assert panel.cog.snapshots == 1
+
+
+def _lavalink_track(name):
+    info = {
+        "identifier": "id-" + name,
+        "title": name,
+        "author": "a",
+        "length": 180_000,
+        "position": 0,
+        "isSeekable": True,
+        "isStream": False,
+        "sourceName": "youtube",
+    }
+    return {"encoded": "enc-" + name, "info": info, "pluginInfo": {}, "userData": {}}
+
+
+async def test_a_song_autoplay_just_found_is_shown_at_its_start(room):  # noqa: F811
+    """The real library, fed in Lavalink's order: the old song's end, the new one's
+    start, and only then the answer to play() that makes it the current one."""
+    old, found = (
+        sonolink.models.Playable(
+            client=None,
+            data=msgspec.convert(_lavalink_track(name), Track),
+        )
+        for name in ("Old", "Found")
+    )
+    seen = []
+
+    def dispatch(name, _player, event):
+        if name == "track_start":
+            seen.append(music.queued_track(event))
+
+    async def update_player(**_kwargs):
+        for kind, track, extra in (
+            ("TrackEndEvent", old, {"reason": "replaced"}),
+            ("TrackStartEvent", found, {}),
+        ):
+            await player._events_handler._dispatch_event(
+                {"type": kind, "track": _lavalink_track(track.title), **extra}
+            )
+        await view._rerender_for_track(seen[0])
+        shown.append(_text(view))
+
+    async def search_track(_query):
+        return types.SimpleNamespace(
+            result=[found], is_error=lambda: False, is_empty=lambda: False
+        )
+
+    node = types.SimpleNamespace(
+        _resume_session="session",
+        _manager=types.SimpleNamespace(update_player=update_player),
+        _client=types.SimpleNamespace(_dispatch=dispatch),
+        search_track=search_track,
+    )
+    player = music.Player(
+        node=node,
+        autoplay_settings=sonolink.models.AutoPlaySettings(
+            mode=sonolink.AutoPlayMode.ENABLED
+        ),
+    )
+    assert player.start_endings == ()  # the constructor ran to its end
+    player._guild, player.channel = room[0], room[1].channel
+    player._check_inactivity = player._stop_inactivity_timer = lambda: None
+    player._queue.current_track = player._original_track = old
+    player._last_position = 60_000
+    view, shown = views.MusicController(_Cog(), player), []
+    view.message = _Message()
+    assert "Old" in _text(view) and "01:00" in _text(view)
+
+    assert await player.skip() is found
+
+    assert "Found" in shown[0] and "00:00" in shown[0] and "Old" not in shown[0]
+    assert "Autoplay" in shown[0]  # it says where the song comes from
+    assert view._rendered_id == found.identifier
+    assert player.current is found and player.starting is None

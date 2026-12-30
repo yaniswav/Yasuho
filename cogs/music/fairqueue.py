@@ -136,6 +136,18 @@ def count_queued_by(lane: typing.Iterable[typing.Any], requester_id: typing.Any)
     )
 
 
+def drop_queued_by(queue: typing.Any, requester_id: typing.Any) -> int:
+    """Take one member's waiting tracks out of ``queue``; how many there were."""
+    places = [
+        index
+        for index, track in enumerate(queue.tracks)
+        if requester_of(track) == requester_id and not is_anonymous(track)
+    ]
+    for index in reversed(places):
+        queue.remove_at(index)
+    return len(places)
+
+
 def apply_member_cap(
     lane: typing.Sequence[typing.Any],
     tracks: typing.Sequence[typing.Any],

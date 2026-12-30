@@ -628,7 +628,8 @@ async def test_a_refusal_on_a_no_dj_session_really_refuses():
     player.dj = None
     player.channel = channel
     member = types.SimpleNamespace(id=9, voice=types.SimpleNamespace(channel=channel))
-    cog = types.SimpleNamespace(_can_control=refuse)
+    cog = object.__new__(music.Music)
+    cog._can_control = refuse
     interaction = types.SimpleNamespace(
         user=member, response=types.SimpleNamespace(send_message=send)
     )

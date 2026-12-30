@@ -52,7 +52,7 @@ import urllib.parse
 
 import discord
 
-from . import playerinfo, safetext
+from . import blocks, playerinfo, safetext
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.views import LocaleLayoutView, PinnedRenderLocale
@@ -614,6 +614,18 @@ def _in_players_voice(player: typing.Any, member: typing.Any) -> bool:
     return voice is not None and getattr(voice, "channel", None) == channel
 
 
+async def _may_drive(player: typing.Any, interaction: discord.Interaction) -> bool:
+    """Whether the clicker may act on the room's lyrics; tells them when not."""
+    if not _in_players_voice(player, interaction.user):
+        refusal = _("You must be in my voice channel to use these controls.")
+    elif blocks.is_blocked(player, interaction.user):
+        refusal = blocks.refusal()
+    else:
+        return True
+    await interaction.response.send_message(refusal, ephemeral=True)
+    return False
+
+
 class _DelegateButton(discord.ui.Button):
     """A Components V2 button whose callback forwards to a bound coroutine.
 
@@ -775,11 +787,7 @@ class StaticLyricsCard(LocaleLayoutView):
         await self._rerender(interaction)
 
     async def _follow(self, interaction: discord.Interaction) -> None:
-        if not _in_players_voice(self.player, interaction.user):
-            await interaction.response.send_message(
-                _("You must be in my voice channel to use these controls."),
-                ephemeral=True,
-            )
+        if not await _may_drive(self.player, interaction):
             return
         playing = getattr(getattr(self.player, "current", None), "identifier", None)
         if playing != getattr(self.track, "identifier", None):
@@ -1164,11 +1172,7 @@ class SyncedLyricsSession:
 
     async def stop_from_interaction(self, interaction: discord.Interaction) -> None:
         """Stop button handler: same-voice gated, then finalise the message."""
-        if not _in_players_voice(self.player, interaction.user):
-            await interaction.response.send_message(
-                _("You must be in my voice channel to use these controls."),
-                ephemeral=True,
-            )
+        if not await _may_drive(self.player, interaction):
             return
         await interaction.response.defer()
         await self.stop(finalize=True)
@@ -1187,11 +1191,7 @@ class SyncedLyricsSession:
         A :meth:`nudge` wakes the loop so it re-plans its schedule around the new
         effective position at once.
         """
-        if not _in_players_voice(self.player, interaction.user):
-            await interaction.response.send_message(
-                _("You must be in my voice channel to use these controls."),
-                ephemeral=True,
-            )
+        if not await _may_drive(self.player, interaction):
             return
         if self._stopped:
             # Raced with a stop/finalise: acknowledge without reviving the message.

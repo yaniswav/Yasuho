@@ -119,7 +119,8 @@ async def test_the_live_sessions_panel_still_lets_the_room_through():
 
 async def test_music_disconnect_stops_and_deletes_the_controllers():
     cog = _cog()
-    player = _Player()
+    room = types.SimpleNamespace(guild=types.SimpleNamespace(id=GUILD_ID))
+    player = _Player(channel=room)
     own, registered = _View(), _View()
     player.controller = own
     cog._controllers[GUILD_ID] = registered
@@ -132,7 +133,9 @@ async def test_music_disconnect_stops_and_deletes_the_controllers():
 
     cog._require_player = require_player
     cog.always_on = types.SimpleNamespace(suspend=lambda _guild_id: False)
-    ctx = types.SimpleNamespace(guild=types.SimpleNamespace(id=GUILD_ID), send=send)
+    ctx = types.SimpleNamespace(
+        guild=types.SimpleNamespace(id=GUILD_ID), send=send, author=None
+    )
 
     await music.Music.disconnect.callback(cog, ctx)
 

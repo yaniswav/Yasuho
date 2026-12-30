@@ -18,6 +18,7 @@ from sonolink.rest.enums import TrackSourceType
 from cogs.music import (
     actions,
     always_on,
+    blocks,
     effects,
     failures,
     fairqueue,
@@ -1505,10 +1506,39 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if in_channel and not is_in_player_voice(player, ctx.author):
             await ctx.send(_("You must be in my voice channel to do that."))
             return None
+        if in_channel and blocks.is_blocked(player, ctx.author):
+            await ctx.send(blocks.refusal(), ephemeral=True)
+            return None
         if control and not await self._can_control(player, ctx.author):
-            await ctx.send(control_refusal(player), ephemeral=True)
+            await self._refuse_control(ctx, player)
             return None
         return player
+
+    async def _refuse_control(self, ctx, player) -> None:
+        """Name the DJ without a ping: a typed command answers in public."""
+        await ctx.send(
+            control_refusal(player),
+            ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+
+    async def _require_dj(self, ctx):
+        """:meth:`_require_player` for the DJ and the music managers only.
+
+        Never open to the whole room, even in a session without a DJ.
+        """
+        player = await self._require_player(ctx)
+        if player is None or await self._skip_exempt(player, ctx.author):
+            return player
+        await self._refuse_control(ctx, player)
+        return None
+
+    async def _turn_away(self, ctx) -> bool:
+        """Refuse a blocked member before a public defer, which would show them up."""
+        if not blocks.is_blocked(ctx.voice_client, ctx.author):
+            return False
+        await ctx.send(blocks.refusal(), ephemeral=True)
+        return True
 
     async def _may_rebind_home(self, player: Player, actor: typing.Any) -> bool:
         """Whether ``actor`` may MOVE a live session's output channel. Silent.
@@ -1520,8 +1550,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         where a live session speaks for the rest of its life, which makes it an
         act of driving the room, not a read.
         """
-        return is_in_player_voice(player, actor) and await self._can_control(
-            player, actor
+        return (
+            is_in_player_voice(player, actor)
+            and not blocks.is_blocked(player, actor)
+            and await self._can_control(player, actor)
         )
 
     async def _claim_home(self, player: Player, channel: typing.Any) -> bool:
@@ -2777,14 +2809,18 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             and after.channel != channel
             and member.id == dj.id
         ):
-            player.dj = vibes.next_dj(channel.members, leaving_id=member.id)
+            player.dj = vibes.next_dj(blocks.not_blocked(player), leaving_id=member.id)
             player.absent_dj_id = member.id if player.dj is None else None
         elif (
             dj is None
             and before.channel != channel
             and after.channel == channel
             and member.id == getattr(player, "absent_dj_id", None)
-            and not await self._can_control(player, member)
+            # With members blocked, an open room has nobody left to undo it.
+            and (
+                getattr(player, "blocked", None)
+                or not await self._can_control(player, member)
+            )
             and getattr(player, "dj", None) is None
         ):
             player.dj = member
@@ -3841,6 +3877,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # it, this shows the top matches and returns True (fully handled). It
         # returns False for a URL, a prefix invocation or the preference OFF (the
         # default), so the two lines below run byte-identically to before.
+        if await self._turn_away(ctx):
+            return
         if await search.maybe_play_picker(self, ctx, query):
             return
 
@@ -3915,7 +3953,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         home = getattr(player, "home", None)
         may_move = (
             home is None
-            or (home_is_free(player) and is_in_player_voice(player, ctx.author))
+            or (
+                home_is_free(player)
+                and is_in_player_voice(player, ctx.author)
+                and not blocks.is_blocked(player, ctx.author)
+            )
             or (
                 home != ctx.channel
                 and await self._may_rebind_home(player, ctx.author)
@@ -4089,6 +4131,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # the controller's Add-track button.
             await ctx.send(_("You must be in my voice channel to do that."))
             return
+        elif blocks.is_blocked(player, ctx.author):
+            await ctx.send(blocks.refusal(), ephemeral=True)
+            return
 
         # Only refused here: a home nobody chose (24/7) is taken once something is
         # really queued, further down, not by a search that finds nothing.
@@ -4123,6 +4168,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if result.is_error() or result.is_empty() or result.result is None:
             music_usage.ended(self.bot, start, music_usage.empty_search(result))
             await ctx.send(_("Could not find any tracks for that query."))
+            return
+
+        # Blocked while the search ran.
+        if await self._turn_away(ctx):
             return
 
         data = result.result
@@ -4672,6 +4721,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # Player birth: autoplay seed, this guild's default volume, and the
             # SponsorBlock categories - the one shared configuration seam.
             await self._init_session(player, author)
+        elif blocks.is_blocked(player, author):
+            await interaction.followup.send(blocks.refusal(), ephemeral=True)
+            return
 
         replace = player.current is not None
         # A pick that REPLACES a live session is the same destructive station zap
@@ -4796,16 +4848,6 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 )
                 await card.show(_(failed))
 
-    async def _acted(
-        self, player: Player, actor: typing.Any, what: str, **values: typing.Any
-    ) -> None:
-        """Note what a command just did and show it on the panel.
-
-        After the command's reply: Discord can make an edit wait, not a reply.
-        """
-        actions.note(player, actor, what, **values)
-        await refresh_panel(player)
-
     @commands.hybrid_command(name="pause")
     @commands.guild_only()
     async def pause(self, ctx: commands.Context) -> None:
@@ -4813,14 +4855,12 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = await self._require_player(ctx, control=True)
         if player is None:
             return
-        if player.paused:
+        if not await controls.set_paused(self, player, ctx.author, True):
             await ctx.send(_("The player is already paused."))
             return
-        await player.pause()
-        # Persist the paused flag now; it drives the restore position maths.
-        await self._snapshot(player)
+        # The answer first, here and below: Discord can make an edit wait.
         await ctx.send(_("Paused the player."))
-        await self._acted(player, ctx.author, "pause")
+        await refresh_panel(player)
 
     @commands.hybrid_command(name="resume")
     @commands.guild_only()
@@ -4829,14 +4869,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = await self._require_player(ctx, control=True)
         if player is None:
             return
-        if not player.paused:
+        if not await controls.set_paused(self, player, ctx.author, False):
             await ctx.send(_("The player is not paused."))
             return
-        await player.resume()
-        # Persist the resumed flag now; it drives the restore position maths.
-        await self._snapshot(player)
         await ctx.send(_("Resumed the player."))
-        await self._acted(player, ctx.author, "resume")
+        await refresh_panel(player)
 
     async def _is_music_manager(
         self, player: Player, actor: typing.Any
@@ -4973,8 +5010,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         guild_id = playerinfo.guild_id_of(player)
         if not await guild_config.voteskip_enabled(self._settings_pool(), guild_id):
             return voteskip.SKIP_INSTANT
-        channel = getattr(player, "channel", None)
-        humans = voteskip.count_humans(getattr(channel, "members", ()))
+        humans = voteskip.count_humans(blocks.not_blocked(player))
         mode = voteskip.skip_mode(
             humans, exempt=await self._skip_exempt(player, actor)
         )
@@ -4985,14 +5021,15 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
     async def _execute_skip(
         self, player: Player, actor: typing.Any = None
     ) -> typing.Tuple[str, typing.Optional[sonolink.models.Playable]]:
-        """The shared skip engine behind /skip and a passed vote (can_skip precheck).
+        """The one skip behind /skip, the panel, the website and a passed vote.
 
         Returns ``(result, track)``: :data:`voteskip.SKIP_RESULT_NONE` when there
         is nothing to skip to (playback is left untouched),
         :data:`voteskip.SKIP_RESULT_ADVANCED` with the new track, or
         :data:`voteskip.SKIP_RESULT_ENDED` when the skip emptied the queue (state
         cleared). sonolink stops the player BEFORE raising QueueEmpty, so the
-        can_skip precheck refuses up front instead of silencing the room.
+        can_skip precheck refuses up front instead of silencing the room. Past it,
+        only Autoplay finding nothing (or no song to start from) still ends there.
         ``actor`` is who asked for it, None for a passed vote.
         """
         if not ready_to_skip(player):
@@ -5003,9 +5040,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         try:
             with actions.noting(player, actor, "skip" if actor is not None else "vote"):
                 track = await player.skip()
-        except sonolink.QueueEmpty:
-            await self._show_ended(player)
-            return voteskip.SKIP_RESULT_NONE, None
+        except (sonolink.QueueEmpty, sonolink.AutoPlaySeedMissing):
+            track = None
         if track is not None:
             # Owner decision: a skip (user action) must leave playback going,
             # even if the player was paused. See resume_after_track_change.
@@ -5188,6 +5224,82 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             ).format(cap=cap)
         await ctx.send(text, ephemeral=True)
 
+    @music.command(name="block")
+    @commands.guild_only()
+    @app_commands.describe(
+        member="Who can no longer add songs, vote or use the controls.",
+        remove_songs="Also take their waiting songs out of the queue.",
+    )
+    async def block(
+        self,
+        ctx: commands.Context,
+        member: discord.Member,
+        remove_songs: bool = False,
+    ) -> None:
+        """Keep a member out of the music until this session ends."""
+        player = await self._require_dj(ctx)
+        if player is None:
+            return
+        if (
+            member.bot
+            or member.id == ctx.author.id
+            or await self._is_music_manager(player, member)
+        ):
+            await ctx.send(
+                _(
+                    "You can't block yourself, a bot, or someone who manages this"
+                    " server's music."
+                ),
+                ephemeral=True,
+            )
+            return
+        player.blocked.add(member.id)
+        # The controls must not stay in the hands of someone who cannot use them.
+        if getattr(player.dj, "id", None) == member.id:
+            player.dj = ctx.author
+        if player.absent_dj_id == member.id:
+            player.absent_dj_id = None
+        vote = self.skip_votes.get(ctx.guild.id)
+        if vote is not None:
+            vote.votes.discard(member.id)
+        removed = fairqueue.drop_queued_by(player.queue, member.id) if remove_songs else 0
+        await self._snapshot(player)
+        text = _(
+            "{member} can no longer add songs, vote or use the controls until this"
+            " session ends. `/music unblock` undoes it."
+        ).format(member=member.mention)
+        if removed:
+            text += ngettext(
+                " {count} waiting song was removed.",
+                " {count} waiting songs were removed.",
+                removed,
+            ).format(count=removed)
+        await ctx.send(
+            text, ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
+        )
+        if vote is not None:
+            await vote.recount()
+        await refresh_panel(player)
+
+    @music.command(name="unblock")
+    @commands.guild_only()
+    @app_commands.describe(member="Who can use the music again.")
+    async def unblock(self, ctx: commands.Context, member: discord.Member) -> None:
+        """Let a blocked member use the music again."""
+        player = await self._require_dj(ctx)
+        if player is None:
+            return
+        if member.id in player.blocked:
+            player.blocked.discard(member.id)
+            text = _("{member} can use the music again.")
+        else:
+            text = _("{member} is not blocked from the music.")
+        await ctx.send(
+            text.format(member=member.mention),
+            ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+
     @music.command(name="previous")
     @commands.guild_only()
     async def previous(self, ctx: commands.Context) -> None:
@@ -5214,16 +5326,6 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             )
         )
 
-    async def _seek_to(self, player: Player, guild_id: int, target_ms: int) -> None:
-        """Move within the current track; behind /music seek and the panel's buttons."""
-        await player.seek(target_ms)
-        # Nudge a live synced-lyrics session so it resyncs to the new position at
-        # once rather than waiting out its current sleep (best-effort: no-op when
-        # no session is following in this guild).
-        session = self.lyrics_sessions.get(guild_id)
-        if session is not None:
-            session.nudge()
-
     @music.command(name="seek")
     @commands.guild_only()
     @app_commands.describe(
@@ -5247,18 +5349,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 _("I couldn't read that position. Try `1:23`, `90`, or `+30`.")
             )
             return
-        target_ms = vibes.resolve_seek_ms(target, player.position, track.length)
-        await self._seek_to(player, ctx.guild.id, target_ms)
+        target_ms = await controls.seek(self, player, ctx.author, target)
         await ctx.send(
             _("Jumped to {position}.").format(position=format_clock(target_ms))
         )
-        await self._acted(
-            player,
-            ctx.author,
-            "seek",
-            position=format_clock(target_ms),
-            song=track.identifier,
-        )
+        await refresh_panel(player)
 
     @commands.hybrid_command(name="stop")
     @commands.guild_only()
@@ -5267,13 +5362,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = await self._require_player(ctx, control=True)
         if player is None:
             return
-        # Hold the 24/7 playlist until a human starts something (Q3); set
-        # before the await so an in-flight refill re-checks it and stands down.
-        player.radio247_hold = True
-        # Noted first: the end of the song can draw the panel before the lines below.
-        with actions.noting(player, ctx.author, "stop"):
-            await player.stop(clear_queue=True)
-        await self._clear(ctx.guild.id)
+        await controls.stop(self, player, ctx.author)
         await ctx.send(_("Stopped playback and cleared the queue."))
         await self._show_ended(player)
 
@@ -5287,9 +5376,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = await self._require_player(ctx, control=True)
         if player is None:
             return
-        await player.set_volume(value)
+        await controls.set_volume(player, ctx.author, value)
         await ctx.send(_("Set the volume to {volume}%.").format(volume=value))
-        await self._acted(player, ctx.author, "volume", volume=value)
+        await refresh_panel(player)
 
     @music.command(name="shuffle")
     @commands.guild_only()
@@ -5298,12 +5387,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = await self._require_player(ctx, control=True)
         if player is None:
             return
-        if len(player.queue.tracks) < 2:
+        if not await controls.shuffle(self, player, ctx.author):
             await ctx.send(_("Add a few more tracks to the queue before shuffling."))
             return
-        player.queue.shuffle()
         await ctx.send(_("Shuffled the queue."))
-        await self._acted(player, ctx.author, "shuffle")
+        await refresh_panel(player)
 
     @music.command(name="clearqueue")
     @commands.guild_only()
@@ -5312,21 +5400,14 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = await self._require_player(ctx, control=True)
         if player is None:
             return
-        count = queued_track_count(player.queue)
+        count = await controls.clear(self, player, ctx.author)
         if count == 0:
             await ctx.send(_("The queue is already empty."))
             return
-        # Empties both the user lane and the hidden autoplay lane; the current
-        # track is never touched, so playback keeps going. In radio mode the
-        # station stays set and restocks at the natural track boundary - that is
-        # the intended radio semantics, so we do not clear player.radio_genre.
-        purge_queue_lanes(player.queue)
-        # Persist the purge so a restart restores the now-empty queue.
-        await self._snapshot(player)
         await ctx.send(
             _("Cleared {count} track(s) from the queue.").format(count=count)
         )
-        await self._acted(player, ctx.author, "clear")
+        await refresh_panel(player)
 
     @music.command(name="loop")
     @commands.guild_only()
@@ -5340,14 +5421,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = await self._require_player(ctx, control=True)
         if player is None:
             return
-        mapping = {
-            "track": sonolink.QueueMode.LOOP,
-            "all": sonolink.QueueMode.LOOP_ALL,
-            "off": sonolink.QueueMode.NORMAL,
-        }
-        player.queue.mode = mapping[mode]
+        controls.set_loop(player, ctx.author, mode)
         await ctx.send(_("Loop mode set to `{mode}`.").format(mode=mode))
-        await self._acted(player, ctx.author, f"loop_{mode}")
+        await refresh_panel(player)
 
     @commands.hybrid_command(name="queue", aliases=["q", "que"])
     @commands.guild_only()
@@ -5413,19 +5489,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         player = await self._require_player(ctx, control=True)
         if player is None:
             return
-        await player.disconnect()
-        await self._drop_controller(player, ctx.guild.id)
-        await self._clear(ctx.guild.id)
-        # An explicit disconnect by someone with DJ rights pauses 24/7 for the
-        # rest of the session (classify_player_disconnect will read this as
-        # OUR OWN disconnect - trigger MANUAL - so this is the only place that
-        # has to say so; suspend() is a no-op, returning False, for a guild
-        # that never had 24/7 configured).
-        # Only mention the pause when 24/7 was actually keeping the bot here: a
-        # server whose Yasuho+ lapsed (row kept, feature inactive) or that is
-        # already paused gets the plain message, like any free server.
-        was_247 = self._is_247_active(ctx.guild.id)
-        self.always_on.suspend(ctx.guild.id)
+        # The pause is only worth a word when 24/7 was keeping the bot here.
+        was_247 = await controls.leave(self, player, ctx.author)
         if was_247:
             await ctx.send(
                 _(
@@ -6150,6 +6215,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         shape, so a load that turns up nothing never drags the bot into a voice
         channel to announce its own failure.
         """
+        if await self._turn_away(ctx):
+            return
         await ctx.defer()
 
         if not self._nodes_available():
@@ -6405,7 +6472,7 @@ async def setup(bot: commands.Bot) -> None:
 # (the loaded extension), so the cycle resolves music-first. The view classes are
 # re-bound into this module's namespace so the cog's call sites - and the test
 # suite, which references them as cogs.music.music.<name> - keep working.
-from cogs.music import search
+from cogs.music import controls, search
 from cogs.music.views import (
     FavouritesCard,
     HistoryCard,

@@ -18,8 +18,7 @@ and every path that must call it (or pass ``paused=False`` to a direct
   (``voteskip.SkipVote._resolve``) and the dashboard's ``_exec_music_skip``.
 * ``Music._play_previous`` - the shared engine behind ``/music previous`` and
   the controller's Back button.
-* ``MusicController._skip`` - the controller's Skip button, which calls
-  ``player.skip()`` directly (NOT through ``_execute_skip``).
+* ``MusicController._skip`` - the controller's Skip button, through the same engine.
 * ``QueueView._jump`` - the queue manager's "Play now", which goes through
   ``music.start_now`` (pinned in ``test_music_queue_view.py``, where its
   fakes already live).
@@ -174,6 +173,8 @@ class FakeCog:
 
 class FakeSkipCog:
     """Minimal stand-in for Music - only what the controller's _skip touches."""
+
+    _execute_skip = music.Music._execute_skip
 
     async def _request_skip(self, player, actor, channel):
         return voteskip.SKIP_INSTANT

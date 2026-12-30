@@ -162,6 +162,8 @@ class Player(sonolink.Player):
         # Id of the DJ who left the room empty: they are the DJ again when they come
         # back. None in a session nobody started, or once someone took over.
         self.absent_dj_id: typing.Optional[int] = None
+        # Ids of the members kept out of the music: see cogs/music/blocks.py.
+        self.blocked: typing.Set[int] = set()
         self.home: typing.Optional[discord.abc.MessageableChannel] = None
         # True while ``home`` is only a default nobody chose (a 24/7 join): see
         # :func:`claim_home`.
@@ -209,6 +211,8 @@ class Player(sonolink.Player):
         # The server's saved default effect is applied ONCE per player (first
         # track start); a cold restore sets this so the row's own effect wins.
         self.default_effect_done = False
+        # The song play() is asking Lavalink for, until it is the current one.
+        self.starting: typing.Optional[sonolink.models.Playable] = None
         # 24/7 playlist (Yasuho+ V3a, see Music._radio247_refill): the /stop
         # hold, the one-refill-in-flight flag and the empty-batch backoff
         # deadline (time.monotonic()). A new Player starts with none of them.
@@ -226,6 +230,21 @@ class Player(sonolink.Player):
             self._autoplay_handler = _YouTubeSeedAutoPlayHandler(
                 self, settings=self._autoplay_handler._settings
             )
+
+    async def play(
+        self, track: sonolink.models.Playable, /, **options: typing.Any
+    ) -> sonolink.models.Playable:
+        """Play ``track``, known as :attr:`starting` until Lavalink has answered.
+
+        Its start event comes before that answer, while ``current`` is still the song
+        before it, and sonolink has already dropped its own note of what was asked.
+        """
+        self.starting = track
+        try:
+            return await super().play(track, **options)
+        finally:
+            if self.starting is track:
+                self.starting = None
 
     async def on_voice_state_update(self, data: typing.Any) -> None:
         """Follow a server-initiated move by syncing the discord.py channel ref.

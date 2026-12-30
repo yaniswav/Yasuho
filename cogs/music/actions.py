@@ -28,6 +28,7 @@ TEXTS = {
     "loop_all": N_("{user} put the queue on loop"),
     "loop_track": N_("{user} put this song on loop"),
     "loop_off": N_("{user} turned off the loop"),
+    "remove": N_("{user} removed {title} from the queue"),
     "clear": N_("{user} cleared the queue"),
     "shuffle": N_("{user} shuffled the queue"),
     "autoplay_on": N_("{user} turned on Autoplay"),

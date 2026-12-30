@@ -185,31 +185,37 @@ async def test_skip_answers_before_it_skips(room, make_interaction, monkeypatch,
         waiting.extend(interaction.defers)
         if empty:
             raise sonolink.QueueEmpty("empty")
+        return object()
 
     async def instantly(*_args):
         return views.voteskip.SKIP_INSTANT
 
-    monkeypatch.setattr(views, "ready_to_skip", lambda _player: True)
+    monkeypatch.setattr(music, "ready_to_skip", lambda _player: True)
     player.skip = skip
-    redrawn = []
+    redrawn, cleared = [], []
 
     async def show_ended(ended):
         redrawn.append(ended)
 
+    async def clear(guild_id):
+        cleared.append(guild_id)
+
     panel = types.SimpleNamespace(
-        cog=types.SimpleNamespace(_request_skip=instantly, _show_ended=show_ended),
+        cog=types.SimpleNamespace(
+            _request_skip=instantly, _show_ended=show_ended, _clear=clear
+        ),
         player=player,
     )
+    panel.cog._execute_skip = types.MethodType(music.Music._execute_skip, panel.cog)
 
     await views.MusicController._skip(panel, interaction)
 
     assert len(waiting) == 1 and interaction.sent == []
-    # A skip that worked needs no message: the panel shows the next song and who did it.
-    assert _said(interaction) == (
-        ["There is nothing left to skip to."] if empty else []
-    )
+    # No message: the panel shows the next song and who did it, or that nothing plays.
+    assert _said(interaction) == []
+    # Autoplay found nothing: the music is over, and so is what a restart would play.
     assert redrawn == ([player] if empty else [])
-    assert all(kwargs["ephemeral"] for _, kwargs in interaction.followups)
+    assert cleared == ([guild.id] if empty else [])
     # Nothing was skipped: the panel must not say that somebody did.
     assert (player.last_action is None) == empty
 
