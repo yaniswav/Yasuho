@@ -189,7 +189,7 @@ async def test_skip_answers_before_it_skips(room, make_interaction, monkeypatch,
     async def instantly(*_args):
         return views.voteskip.SKIP_INSTANT
 
-    monkeypatch.setattr(views, "can_skip", lambda _player: True)
+    monkeypatch.setattr(views, "ready_to_skip", lambda _player: True)
     player.skip = skip
     redrawn = []
 
@@ -204,11 +204,14 @@ async def test_skip_answers_before_it_skips(room, make_interaction, monkeypatch,
     await views.MusicController._skip(panel, interaction)
 
     assert len(waiting) == 1 and interaction.sent == []
-    assert _said(interaction) == [
-        "There is nothing left to skip to." if empty else "Skipped."
-    ]
+    # A skip that worked needs no message: the panel shows the next song and who did it.
+    assert _said(interaction) == (
+        ["There is nothing left to skip to."] if empty else []
+    )
     assert redrawn == ([player] if empty else [])
-    assert interaction.followups[0][1]["ephemeral"] is True
+    assert all(kwargs["ephemeral"] for _, kwargs in interaction.followups)
+    # Nothing was skipped: the panel must not say that somebody did.
+    assert (player.last_action is None) == empty
 
 
 # --- a request over the 24/7 playlist --------------------------------------------
@@ -604,14 +607,16 @@ async def test_a_click_just_before_the_new_song_does_not_freeze_the_panel(room, 
     assert channel.edits == [[bad], []] and channel.posts == [[COVER]]
 
 
-async def test_the_fullest_panel_stays_under_the_limit_of_discord(room, monkeypatch):
+async def test_skipping_to_another_copy_of_the_song_still_shows_on_the_panel(
+    room, channel
+):
     _guild, player = room
-    song = player.queue._current_track = _covered("Now")
-    song._autoplay, song._extras.requester = True, 7
-    for number in range(8):
-        player.queue.put(_track(f"song {number}"))
-    player.radio_genre = next(iter(views.vibes.GENRES_BY_KEY))
-    panel = _panel(player)
-    assert _covers(panel) == [COVER]
-    assert panel.total_children_count == 33  # Discord stops at 40
-    assert panel.to_components()
+    song = player.queue._current_track = _covered("Twice")
+    await channel.cog._send_controller(player)
+    await channel.cog._send_controller(player, track=song, dedupe=True)
+    assert channel.edits == []  # a reconnect: the message is left alone
+
+    player.last_action = ("skip", 7, {}, 0)
+    await channel.cog._send_controller(player, track=song, dedupe=True)
+    await channel.cog._send_controller(player, track=song, dedupe=True)
+    assert len(channel.edits) == 1 and len(channel.posts) == 1

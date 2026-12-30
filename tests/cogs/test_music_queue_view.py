@@ -674,13 +674,14 @@ async def test_select_callback_routes_the_absolute_index_and_track(
 ):
     player = _Player([_Track("T{0}".format(i)) for i in range(25)])
     view = _view(player, page=1)
-    select = _select(view)
     calls = []
 
     async def _fake_manage(interaction, index, track):
         calls.append((index, track))
 
     monkeypatch.setattr(view, "_manage", _fake_manage)
+    view._build()
+    select = _select(view)
     select._values = ["13"]
     await select.callback(make_interaction())
 

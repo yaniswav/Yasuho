@@ -570,7 +570,7 @@ def _pause_button(view):
     make these tests depend on the very thing they measure.
     """
     for child in view.walk_children():
-        if getattr(child, "_handler", None) == view._pause_resume:
+        if getattr(child, "_handler", None) in (view._pause, view._resume):
             return child
     raise AssertionError("the controller has no Pause/Resume button")
 
@@ -609,8 +609,12 @@ async def test_a_public_panel_keeps_its_language_when_a_french_member_pauses(spy
     # The body was really re-rendered (one real edit), and stayed English.
     assert view.message.edits == 1
     assert _headings(spy) == ({"en"}, 1), spy
-    # ...while the ephemeral confirmation, which only the clicker reads, is French.
-    assert ("fr", "Paused.") in spy, spy
+    # ...while an answer only the clicker reads is French.
+    shuffle = next(
+        c for c in view.walk_children() if getattr(c, "_handler", None) == view._shuffle
+    )
+    await click(view, shuffle, _Interaction(_Listener(channel), locale="fr"))
+    assert ("fr", "Add a few more tracks before shuffling.") in spy, spy
 
 
 async def test_control_the_same_pause_flips_the_panel_to_french_without_the_pin(

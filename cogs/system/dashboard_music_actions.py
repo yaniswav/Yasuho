@@ -192,6 +192,13 @@ def _is_manager(actor):
     return actor.guild_permissions.manage_guild
 
 
+def _note(player, actor, what, **values):
+    """Name the dashboard's user on the panel, as a button click would."""
+    from cogs.music import actions
+
+    actions.note(player, actor, what, **values)
+
+
 async def _refresh_controller(bot, guild_id, player):
     """Re-render the now-playing panel in place, best-effort.
 
@@ -250,6 +257,7 @@ async def _exec_music_pause(bot, guild_id, payload, actor):
             return {"ok": True, "paused": True}
         await player.pause()
         await cog._snapshot(player)
+    _note(player, actor, "pause")
     await _refresh_controller(bot, guild_id, player)
     return {"ok": True, "paused": True}
 
@@ -275,6 +283,7 @@ async def _exec_music_resume(bot, guild_id, payload, actor):
             return {"ok": True, "paused": False}
         await player.resume()
         await cog._snapshot(player)
+    _note(player, actor, "resume")
     await _refresh_controller(bot, guild_id, player)
     return {"ok": True, "paused": False}
 
@@ -329,7 +338,7 @@ async def _exec_music_skip(bot, guild_id, payload, actor):
             return {"ok": False, "reason": "no_session"}
         player, cog = session
         with i18n.locale(loc):
-            result, track = await cog._execute_skip(player)
+            result, track = await cog._execute_skip(player, actor)
 
     if result == voteskip.SKIP_RESULT_NONE:
         return {"ok": True, "skipped": False, "ended": False}
@@ -425,6 +434,7 @@ async def _exec_music_volume(bot, guild_id, payload, actor):
             return {"ok": False, "reason": "no_session"}
         player, _cog = session
         await player.set_volume(volume)
+    _note(player, actor, "volume", volume=volume)
     await _refresh_controller(bot, guild_id, player)
     return {"ok": True, "volume": volume}
 

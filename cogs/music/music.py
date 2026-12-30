@@ -16,6 +16,7 @@ from discord.ext import commands, tasks
 from sonolink.rest.enums import TrackSourceType
 
 from cogs.music import (
+    actions,
     always_on,
     effects,
     failures,
@@ -921,6 +922,72 @@ def queue_page(
     return clamped, total_pages, start, end
 
 
+async def refresh_panel(player: typing.Any) -> None:
+    """Draw the live panel again: its song, its queue or its last action changed."""
+    controller = getattr(player, "controller", None)
+    if controller is None:
+        return
+    try:
+        await controller._rerender()
+    except Exception:
+        # The action itself worked: a panel that cannot be drawn must not say otherwise.
+        log.exception("Failed to refresh the now-playing panel")
+
+
+def ready_to_skip(player: typing.Any) -> bool:
+    """:func:`can_skip`, leaving the loop of one song: skipping it means moving on.
+
+    With nothing after that song the loop stays as it was, and so does the music.
+    """
+    mode = player.queue.mode
+    if mode is not sonolink.QueueMode.LOOP:
+        return can_skip(player)
+    player.queue.mode = sonolink.QueueMode.NORMAL
+    if can_skip(player):
+        return True
+    player.queue.mode = mode
+    return False
+
+
+async def play_queued(
+    cog: typing.Any,
+    player: typing.Any,
+    index: int,
+    expected: typing.Any,
+    actor: typing.Any,
+) -> typing.Optional[typing.Any]:
+    """Play the queued track at ``index`` right now; None when the click went stale.
+
+    The one jump behind the queue view and the panel's picker.
+    """
+    candidate = queued_track_at(player.queue, index, expected)
+    if candidate is None:
+        return None
+    # Peek before mutating, exactly as Music._play_previous does: pop_at would
+    # already have promoted the entry to current_track and pushed the outgoing
+    # track to history by the time play() choked on a dead entry, leaving the
+    # room's state wrong. Unreachable today (_snapshot filters encoded-less tracks
+    # out and decode_track never yields one), kept so a future track source cannot
+    # corrupt the queue behind this click.
+    if not getattr(candidate, "encoded", None):
+        raise ValueError("queued track has no encoded payload")
+    # pop_at is sonolink's jump primitive: it removes the entry AND sets it as the
+    # current track (pushing the outgoing one to history), so the direct play()
+    # below is exactly the seam Music._play_previous uses - Lavalink ends the
+    # outgoing track with REPLACED, whose can_start_next is False, so nothing
+    # auto-advances and autoplay never fires behind us.
+    chosen = player.queue.pop_at(index)
+    # Owner decision: jumping to a track (user action) must leave playback going,
+    # even if the player was paused - pass paused=False directly since we are the
+    # ones calling play() here.
+    with actions.noting(player, actor, "jump", title=chosen.title):
+        await player.play(chosen, paused=False)
+    # The queue AND the current track changed: persist before the UI, the same
+    # order _play_previous keeps.
+    await cog._snapshot(player)
+    return chosen
+
+
 def queued_track_at(
     queue: typing.Any,
     index: int,
@@ -1799,6 +1866,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 # panel never flickers.
                 existing.player = player
                 player.controller = existing
+                # Not a reconnect: somebody skipped to another copy of this song.
+                last = getattr(player, "last_action", None)
+                if last is not None and last is not existing._shown_action:
+                    await existing._rerender()
                 log.debug(
                     "Controller kept (re-fire) for guild %s: %s",
                     guild_id,
@@ -4083,12 +4154,15 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # one and the controller drops its station select on the next rerender.
         player.radio_genre = None
         await self._claim_home(player, ctx.channel)
-        if should_start_now(player):
+        starting = should_start_now(player)
+        if starting:
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
             with music_usage.lavalink_errors(music_usage.ended, self.bot, start):
                 await player.play(next_requested(player), paused=False)
         await self._snapshot(player)
+        if not starting:
+            await refresh_panel(player)
 
     async def _search_genre_tracks(self, genre, seen_ids):
         """Run both curated queries, blend them and pick genre tracks (tier, list).
@@ -4695,6 +4769,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 )
                 await card.show(_(failed))
 
+    async def _acted(
+        self, player: Player, actor: typing.Any, what: str, **values: typing.Any
+    ) -> None:
+        """Note what a command just did and show it on the panel.
+
+        After the command's reply: Discord can make an edit wait, not a reply.
+        """
+        actions.note(player, actor, what, **values)
+        await refresh_panel(player)
+
     @commands.hybrid_command(name="pause")
     @commands.guild_only()
     async def pause(self, ctx: commands.Context) -> None:
@@ -4709,6 +4793,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Persist the paused flag now; it drives the restore position maths.
         await self._snapshot(player)
         await ctx.send(_("Paused the player."))
+        await self._acted(player, ctx.author, "pause")
 
     @commands.hybrid_command(name="resume")
     @commands.guild_only()
@@ -4724,6 +4809,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Persist the resumed flag now; it drives the restore position maths.
         await self._snapshot(player)
         await ctx.send(_("Resumed the player."))
+        await self._acted(player, ctx.author, "resume")
 
     async def _is_music_manager(
         self, player: Player, actor: typing.Any
@@ -4870,7 +4956,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         return await self.skip_votes.open(self, player, actor, fallback_channel)
 
     async def _execute_skip(
-        self, player: Player
+        self, player: Player, actor: typing.Any = None
     ) -> typing.Tuple[str, typing.Optional[sonolink.models.Playable]]:
         """The shared skip engine behind /skip and a passed vote (can_skip precheck).
 
@@ -4880,14 +4966,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         :data:`voteskip.SKIP_RESULT_ENDED` when the skip emptied the queue (state
         cleared). sonolink stops the player BEFORE raising QueueEmpty, so the
         can_skip precheck refuses up front instead of silencing the room.
+        ``actor`` is who asked for it, None for a passed vote.
         """
-        if not can_skip(player):
+        if not ready_to_skip(player):
             return voteskip.SKIP_RESULT_NONE, None
         # Captured BEFORE skip(): see resume_after_track_change's docstring for
         # why reading player.paused AFTER the call is a lost race on 1.2.1.
         was_paused = player.paused
         try:
-            track = await player.skip()
+            with actions.noting(player, actor, "skip" if actor is not None else "vote"):
+                track = await player.skip()
         except sonolink.QueueEmpty:
             await self._show_ended(player)
             return voteskip.SKIP_RESULT_NONE, None
@@ -4917,7 +5005,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if decision != voteskip.SKIP_INSTANT:
             await ctx.send(voteskip.skip_ack(decision), ephemeral=True)
             return
-        result, track = await self._execute_skip(player)
+        result, track = await self._execute_skip(player, ctx.author)
         if result == voteskip.SKIP_RESULT_NONE:
             if getattr(player, "current", None) is None:
                 text = _("Nothing is playing right now. Start something with `/play`.")
@@ -4937,7 +5025,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await ctx.send(_("Skipped. The queue is now empty."))
 
     async def _play_previous(
-        self, player: Player
+        self, player: Player, actor: typing.Any = None
     ) -> typing.Optional[sonolink.models.Playable]:
         """Step back to the previous track; the shared /music previous + Back seam.
 
@@ -4972,8 +5060,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Captured BEFORE previous(): see resume_after_track_change's docstring
         # for why reading player.paused AFTER the call is a lost race on 1.2.1.
         was_paused = player.paused
+        # Before the song starts: its start is what draws the panel again.
         try:
-            track = await player.previous()
+            with actions.noting(player, actor, "back"):
+                track = await player.previous()
         except sonolink.HistoryEmpty:
             # Unreachable after can_go_previous under the single-threaded loop
             # (nothing mutates history between the check and here), but mirrored
@@ -5084,7 +5174,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if not can_go_previous(player):
             await ctx.send(_("There's no previous track to go back to."))
             return
-        track = await self._play_previous(player)
+        track = await self._play_previous(player, ctx.author)
         if track is None:
             await ctx.send(
                 _("I can't go back - the previous track is no longer available.")
@@ -5096,6 +5186,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 author=safetext.code_span(track.author, limit=TITLE_ECHO_LIMIT),
             )
         )
+
+    async def _seek_to(self, player: Player, guild_id: int, target_ms: int) -> None:
+        """Move within the current track; behind /music seek and the panel's buttons."""
+        await player.seek(target_ms)
+        # Nudge a live synced-lyrics session so it resyncs to the new position at
+        # once rather than waiting out its current sleep (best-effort: no-op when
+        # no session is following in this guild).
+        session = self.lyrics_sessions.get(guild_id)
+        if session is not None:
+            session.nudge()
 
     @music.command(name="seek")
     @commands.guild_only()
@@ -5121,15 +5221,16 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             )
             return
         target_ms = vibes.resolve_seek_ms(target, player.position, track.length)
-        await player.seek(target_ms)
-        # Nudge a live synced-lyrics session so it resyncs to the new position at
-        # once rather than waiting out its current sleep (best-effort: no-op when
-        # no session is following in this guild).
-        session = self.lyrics_sessions.get(ctx.guild.id)
-        if session is not None:
-            session.nudge()
+        await self._seek_to(player, ctx.guild.id, target_ms)
         await ctx.send(
             _("Jumped to {position}.").format(position=format_clock(target_ms))
+        )
+        await self._acted(
+            player,
+            ctx.author,
+            "seek",
+            position=format_clock(target_ms),
+            song=track.identifier,
         )
 
     @commands.hybrid_command(name="stop")
@@ -5159,6 +5260,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             return
         await player.set_volume(value)
         await ctx.send(_("Set the volume to {volume}%.").format(volume=value))
+        await self._acted(player, ctx.author, "volume", volume=value)
 
     @music.command(name="shuffle")
     @commands.guild_only()
@@ -5172,6 +5274,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             return
         player.queue.shuffle()
         await ctx.send(_("Shuffled the queue."))
+        await self._acted(player, ctx.author, "shuffle")
 
     @music.command(name="clearqueue")
     @commands.guild_only()
@@ -5194,6 +5297,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         await ctx.send(
             _("Cleared {count} track(s) from the queue.").format(count=count)
         )
+        await self._acted(player, ctx.author, "clear")
 
     @music.command(name="loop")
     @commands.guild_only()
@@ -5214,6 +5318,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         }
         player.queue.mode = mapping[mode]
         await ctx.send(_("Loop mode set to `{mode}`.").format(mode=mode))
+        await self._acted(player, ctx.author, f"loop_{mode}")
 
     @commands.hybrid_command(name="queue", aliases=["q", "que"])
     @commands.guild_only()
@@ -5662,9 +5767,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # Success: charge the quota (non-off, non-exempt), refresh UI, persist.
         if not is_off and not exempt:
             self.quotas.effects_guild.hit(guild_id)
-        controller = getattr(player, "controller", None)
-        if controller is not None:
-            await controller._rerender()
+        actions.note(player, actor, "effect")
+        await refresh_panel(player)
         await self._snapshot(player)
         if is_off:
             return _("Effects cleared.")
@@ -6108,7 +6212,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         # Playing favourites is an explicit choice: it ends any radio session.
         player.radio_genre = None
-        if should_start_now(player):
+        starting = should_start_now(player)
+        if starting:
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
             with music_usage.lavalink_errors(
@@ -6116,6 +6221,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             ):
                 await player.play(next_requested(player), paused=False)
         await self._snapshot(player)
+        if not starting:
+            await refresh_panel(player)
 
         count = len(tracks)
         message = ngettext(

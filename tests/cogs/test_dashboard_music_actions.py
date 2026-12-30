@@ -136,8 +136,9 @@ class FakeMusicCog:
         self.cleared.append(guild_id)
         self.clear_locales.append(i18n.current_locale.get())
 
-    async def _execute_skip(self, player):
+    async def _execute_skip(self, player, actor):
         self.skips.append(player)
+        self.skippers = [*getattr(self, "skippers", []), actor]
         self.skip_locales.append(i18n.current_locale.get())
         if self._skip_result == voteskip.SKIP_RESULT_ADVANCED:
             return self._skip_result, self._skip_track
@@ -891,3 +892,12 @@ async def test_music_results_are_json_safe():
     for kind, payload in ALL_EXECUTORS:
         result = await dma.EXECUTORS[kind](bot, GUILD_ID, payload, MANAGER)
         json.dumps(result)  # raises if anything unserialisable slipped in
+
+
+async def test_the_panel_names_the_member_behind_a_dashboard_action():
+    bot, player, cog = _env()
+    manager = types.SimpleNamespace(id=77, guild_permissions=MANAGER.guild_permissions)
+    await dma._exec_music_volume(bot, GUILD_ID, {"volume": 40}, manager)
+    assert player.last_action[:3] == ("volume", 77, {"volume": 40})
+    await dma._exec_music_skip(bot, GUILD_ID, {}, manager)
+    assert cog.skippers == [manager]

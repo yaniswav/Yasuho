@@ -1188,6 +1188,7 @@ class ServerPlaylistMixin:
             next_requested,
             queue_full_message,
             queue_full_suffix,
+            refresh_panel,
             should_start_now,
         )
 
@@ -1204,7 +1205,8 @@ class ServerPlaylistMixin:
 
         # Loading a playlist is an explicit choice: it ends any radio session.
         player.radio_genre = None
-        if should_start_now(player):
+        starting = should_start_now(player)
+        if starting:
             # Owner decision: starting playback from idle (a user action) must
             # never inherit a stale paused flag. See resume_after_track_change.
             with music_usage.lavalink_errors(
@@ -1212,6 +1214,8 @@ class ServerPlaylistMixin:
             ):
                 await player.play(next_requested(player), paused=False)
         await self._snapshot(player)
+        if not starting:
+            await refresh_panel(player)
 
         count = len(usable)
         message = ngettext(

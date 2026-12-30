@@ -1,0 +1,259 @@
+"""The now-playing panel: its buttons, its song picker and its last-action line.
+
+A real ``MusicController`` over a real sonolink queue; only Lavalink and Discord
+are stand-ins.
+"""
+
+import types
+
+import discord
+import pytest
+import sonolink
+
+from tests.cogs.test_music_panels import (  # noqa: F401 - fixtures
+    _inside,
+    _said,
+    _track,
+    room,
+)
+
+from cogs.music import actions, music, views
+from tools import i18n
+
+
+class _Message:
+    def __init__(self):
+        self.edits = 0
+
+    async def edit(self, **kwargs):
+        self.edits += 1
+
+
+class _Cog(types.SimpleNamespace):
+    def __init__(self, allowed=True):
+        super().__init__(allowed=allowed, snapshots=0, seeks=[], bot=None)
+
+    async def _can_control(self, player, actor):
+        return self.allowed
+
+    async def _snapshot(self, player):
+        self.snapshots += 1
+
+    async def _seek_to(self, player, guild_id, target):
+        self.seeks.append(target)
+
+
+@pytest.fixture
+def panel(room, make_interaction):  # noqa: F811
+    guild, player = room
+    player.last_action = None
+    player._last_position, player._last_update = 60_000, 0
+
+    async def pause(value=True):
+        player._paused = value
+
+    async def resume():
+        player._paused = False
+
+    async def set_volume(value):
+        player._volume = value
+
+    player.pause, player.resume, player.set_volume = pause, resume, set_volume
+    view = views.MusicController(_Cog(), player)
+    view.message = _Message()
+    player.controller = view
+
+    async def click(handler_name, *args):
+        interaction = _inside(make_interaction, guild, player)
+        await getattr(view, handler_name)(interaction, *args)
+        return interaction
+
+    return types.SimpleNamespace(view=view, player=player, click=click, cog=view.cog)
+
+
+def _buttons(view):
+    return {
+        c._handler.__name__: c
+        for c in view.walk_children()
+        if isinstance(c, discord.ui.Button)
+    }
+
+
+def _picker(view):
+    return next(
+        (c for c in view.walk_children() if isinstance(c, views._QueueTrackSelect)), None
+    )
+
+
+def _text(view):
+    return "\n".join(
+        c.content for c in view.walk_children() if isinstance(c, discord.ui.TextDisplay)
+    )
+
+
+async def test_the_pause_button_says_what_it_will_do(panel):
+    assert _buttons(panel.view)["_pause"].label == "Pause"
+    said = await panel.click("_pause")
+    assert _buttons(panel.view)["_resume"].label == "Resume"
+    assert _said(said) == []  # the panel tells the whole room, nobody gets a message
+    assert " paused the music <t:" in _text(panel.view)
+    await panel.click("_resume")
+    assert _buttons(panel.view)["_pause"].label == "Pause"
+    assert " resumed the music <t:" in _text(panel.view)
+    assert panel.cog.snapshots == 2 and panel.view.message.edits == 2
+
+
+async def test_two_people_pressing_pause_leave_the_music_paused(panel):
+    await panel.click("_pause")
+    first = panel.player.last_action
+    await panel.click("_pause")
+    assert panel.player.paused and panel.player.last_action is first
+
+
+async def test_the_position_goes_away_with_its_song(panel):
+    await panel.click("_forward")
+    assert " moved to " in _text(panel.view)
+    panel.player._queue._current_track = _track("Another")
+    panel.view._build()
+    assert " moved to " not in _text(panel.view)
+
+
+@pytest.mark.parametrize("after", [["A"], []])
+def test_skipping_a_song_on_loop_moves_on_or_changes_nothing(panel, after):
+    views._set_autoplay(panel.player, False)
+    queue = panel.player.queue
+    queue.put([_track(n) for n in after])
+    queue.mode = sonolink.QueueMode.LOOP
+    assert music.ready_to_skip(panel.player) is bool(after)
+    assert queue.mode == (
+        sonolink.QueueMode.NORMAL if after else sonolink.QueueMode.LOOP
+    )
+
+
+async def test_an_action_that_failed_is_not_shown(panel):
+    panel.player.queue.put(_track("A"))
+    before = panel.player.last_action = ("shuffle", 9, {}, 0)
+
+    async def play(*_args, **_kwargs):
+        raise RuntimeError("Lavalink is away")
+
+    panel.player.play = play
+    await panel.click("_jump", 0, panel.player.queue.tracks[0])
+    assert panel.player.last_action is before
+
+
+async def test_a_panel_that_cannot_be_drawn_does_not_break_the_command(panel):
+    async def broken():
+        raise RuntimeError("no")
+
+    panel.view._rerender = broken
+    await music.refresh_panel(panel.player)
+
+
+async def test_the_arrows_move_by_fifteen_seconds_and_stay_inside_the_song(panel):
+    length = views.track_duration_ms(panel.player.current)
+    await panel.click("_forward")
+    await panel.click("_rewind")
+    panel.player._last_position = 5_000
+    await panel.click("_rewind")
+    panel.player._last_position = length - 1
+    await panel.click("_forward")
+    assert panel.cog.seeks == [min(75_000, length), min(45_000, length), 0, length]
+    assert " moved to " in _text(panel.view)
+
+
+async def test_the_arrows_are_grey_on_a_live_stream(panel):
+    panel.player.current._data.info.is_stream = True
+    panel.view._build()
+    buttons = _buttons(panel.view)
+    assert buttons["_rewind"].disabled and buttons["_forward"].disabled
+    assert not buttons["_skip"].disabled
+    said = await panel.click("_forward")
+    assert _said(said) == ["I can't seek within a live stream."] and panel.cog.seeks == []
+
+
+async def test_loop_goes_through_the_three_modes(panel):
+    seen = []
+    for _ in range(3):
+        await panel.click("_loop_cycle")
+        seen.append(panel.player.queue.mode)
+    mode = sonolink.QueueMode
+    assert seen == [mode.LOOP_ALL, mode.LOOP, mode.NORMAL]
+
+
+async def test_picking_a_song_plays_it_even_during_a_pause(panel):
+    songs = [_track(n) for n in "ABC"]
+    panel.player.queue.put(songs)
+    panel.player._paused = True
+    panel.view._build()
+    picker = _picker(panel.view)
+    assert [o.value for o in picker.options] == ["0", "1", "2"]
+    await panel.click("_jump", 1, picker._tracks["1"])
+    assert panel.player.plays == [(songs[1], False)]
+    assert [t.title for t in panel.player.queue.tracks] == ["A", "C"]
+    panel.view._build()
+    assert "picked B from the queue" in _text(panel.view)
+
+
+async def test_a_song_that_moved_is_not_replaced_by_another(panel):
+    panel.player.queue.put([_track(n) for n in "ABC"])
+    panel.view._build()
+    asked = _picker(panel.view)._tracks["1"]
+    panel.player.queue.pop_at(0)
+    said = await panel.click("_jump", 1, asked)
+    assert _said(said) == ["That track is no longer in the queue."]
+    assert panel.player.plays == [] and panel.player.last_action is None
+
+
+@pytest.mark.parametrize(
+    "name, args",
+    [("_forward", ()), ("_rewind", ()), ("_loop_cycle", ()), ("_jump", (0, None))],
+)
+async def test_someone_without_the_right_changes_nothing(panel, name, args):
+    panel.player.queue.put(_track("A"))
+    panel.cog.allowed = False
+    said = await panel.click(name, *args)
+    assert _said(said) == ["Only a DJ or a moderator can control playback."]
+    assert panel.player.last_action is None and panel.view.message.edits == 0
+    assert panel.player.plays == [] and panel.cog.seeks == []
+    assert panel.player.queue.mode == sonolink.QueueMode.NORMAL
+
+
+async def test_the_fullest_panel_still_fits_in_a_message(panel, monkeypatch):
+    """Discord refuses a message of more than 40 components or 4000 characters."""
+    player = panel.player
+    player.queue.put([_track("T" * 300) for _ in range(40)])
+    player.radio_genre = next(iter(views.vibes.GENRES_BY_KEY))
+    player.effect_preset = "nightcore"
+    player.dj = types.SimpleNamespace(mention="<@123456789012345678>")
+    monkeypatch.setattr(views, "is_autoplay_track", lambda track: True)
+    monkeypatch.setattr(views, "_cover_url", lambda p, t: "https://i.ytimg.com/a.jpg")
+    actions.note(player, types.SimpleNamespace(id=1), "jump", title="T" * 300)
+    panel.view._build()
+    assert panel.view.cover is not None
+    assert len(_picker(panel.view).options) == 25
+    assert panel.view.total_children_count <= 40
+    assert panel.view.content_length() <= 4000 and panel.view.to_components()
+    assert all(len(r.children) <= 5 for r in panel.view.walk_children()
+               if isinstance(r, discord.ui.ActionRow))
+
+
+def test_the_last_action_follows_the_panels_language_and_keeps_titles_harmless():
+    player = types.SimpleNamespace()
+    assert actions.last_line(player) is None
+    actions.note(player, types.SimpleNamespace(id=5), "jump", title="**@everyone** [x](y)")
+    line = actions.last_line(player)
+    assert line.startswith("-# <@5> picked ") and "**@everyone**" not in line
+    actions.note(player, None, "vote")
+    assert "<@" not in actions.last_line(player)
+    with i18n.locale("fr"):
+        french = actions.last_line(player)
+    assert french != actions.last_line(player)
+
+
+def test_every_action_has_its_sentence():
+    player = types.SimpleNamespace(current=None)
+    values = {"title": "a", "position": "1:00", "volume": 50, "song": None}
+    for what in actions.TEXTS:
+        actions.note(player, types.SimpleNamespace(id=5), what, **values)
+        assert "{" not in actions.last_line(player)

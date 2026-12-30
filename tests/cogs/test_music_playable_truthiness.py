@@ -319,7 +319,7 @@ async def test_skip_with_nothing_after_says_what_is_true(current, dj, said):
     cog = types.SimpleNamespace(
         _require_player=lambda _ctx: answer(player),
         _request_skip=lambda *_a: answer(music.voteskip.SKIP_INSTANT),
-        _execute_skip=lambda _p: answer((music.voteskip.SKIP_RESULT_NONE, None)),
+        _execute_skip=lambda *_a: answer((music.voteskip.SKIP_RESULT_NONE, None)),
         _can_control=lambda *_a: answer(dj),
     )
     ctx = _ctx(player)
