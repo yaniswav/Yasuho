@@ -17,6 +17,12 @@ Snowflakes travel as strings, both ways.
   ``channel_not_found``, ``not_text_channel``, ``missing_permissions``,
   ``send_failed``.
   Replay: posts a second panel; both work.
+* ``ticket_disable``: ``{}``. Does what ``/ticket disable`` does: forgets the panel
+  channel and nothing else, so the support role, the log channel and the panel
+  message are kept. Posted panels stay and say tickets are not set up.
+  Success: ``{"ok": true}``, also when tickets were already off. It does not need
+  the cog: turning a feature off must always work.
+  Replay: changes nothing more, unless tickets were turned back on in between.
 * ``youtube_follow_add``: ``{"channel", "post_channel_id"}``, with the rules of
   ``/youtube add``: ``channel`` is a youtube.com link, an @handle or a channel id.
   Success: ``{"ok": true, "status": "new" | "updated", "yt_channel_id", "title"}``;
@@ -38,7 +44,7 @@ Snowflakes travel as strings, both ways.
   role stays on its holders.
 
 Every kind can also answer ``guild_unavailable``, ``engine_unavailable`` (the cog is
-not loaded) and the queue's own ``internal_error``.
+not loaded; never from ``ticket_disable``) and the queue's own ``internal_error``.
 
 Typography rule: ASCII '-' and '...' only.
 """
@@ -114,6 +120,13 @@ async def _exec_ticket_panel_post(bot, guild_id, payload, actor):
     return {"ok": True, "channel_id": str(channel.id), "message_id": str(message.id)}
 
 
+async def _exec_ticket_disable(bot, guild_id, payload, actor):
+    await guild_config.set_key(
+        bot.db_pool, guild_id, guild_config.KEY_PANEL_CHANNEL, None
+    )
+    return {"ok": True}
+
+
 # What YouTubeAlerts.resolve_new refuses, in the words of the contract.
 _YOUTUBE_REFUSALS = {
     "cooldown": "cooldown",
@@ -174,6 +187,7 @@ async def _exec_birthday_role_strip(bot, guild_id, payload, actor):
 # Merged into ``dashboard_actions._EXECUTORS`` at import time.
 EXECUTORS = {
     "ticket_panel_post": _exec_ticket_panel_post,
+    "ticket_disable": _exec_ticket_disable,
     "youtube_follow_add": _exec_youtube_follow_add,
     "birthday_role_strip": _exec_birthday_role_strip,
 }

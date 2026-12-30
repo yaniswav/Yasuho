@@ -102,7 +102,7 @@ role.
   Manage Server AND Manage Roles for everything that publishes or removes a self
   role (the five kinds above, ``reaction_role_remove``, ``button_panel_delete``,
   ``role_menu_delete``), Manage Server for the announcement and card background
-  kinds, ``ticket_panel_post``, ``youtube_follow_add`` and ``birthday_role_strip``.
+  kinds and those of ``dashboard_config_actions``.
   Refused as ``actor_missing_manage_guild``, then
   ``actor_missing_manage_roles``.
 * Checked by their own executors: Manage Channels for the autoroom kinds, the
@@ -2169,6 +2169,7 @@ _REQUIRED_PERMISSIONS = {
     "card_background_set": ("manage_guild",),
     "card_background_clear": ("manage_guild",),
     "ticket_panel_post": ("manage_guild",),
+    "ticket_disable": ("manage_guild",),
     "youtube_follow_add": ("manage_guild",),
     "birthday_role_strip": ("manage_guild",),
 }

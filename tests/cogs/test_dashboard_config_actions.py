@@ -144,7 +144,10 @@ class _Pool:
         if "guild_settings" in query:
             if self.write_error:
                 raise self.write_error
-            self.blob[args[1]] = json.loads(args[2])
+            if len(args) == 2:
+                self.blob.pop(args[1], None)
+            else:
+                self.blob[args[1]] = json.loads(args[2])
         elif "youtube_follows" in query:
             self.follows[args[1]] = args[2:]
 
@@ -260,7 +263,7 @@ async def test_a_wrong_channel_is_refused_before_anything_happens(kind, network,
     assert pool.blob == {} and pool.follows == {}
 
 
-@pytest.mark.parametrize("kind", ca.EXECUTORS)
+@pytest.mark.parametrize("kind", sorted(set(ca.EXECUTORS) - {"ticket_disable"}))
 async def test_a_missing_guild_or_cog_has_its_code(kind, network):
     payload = {"channel": UC_A, "post_channel_id": str(CID), "channel_id": str(CID)}
     assert await _run(kind, _Bot(None, _Pool()), payload) == {
@@ -330,6 +333,24 @@ async def test_a_panel_whose_channel_cannot_be_stored_is_taken_down(locale, dele
     with pytest.raises(RuntimeError, match="db down"):
         await _run("ticket_panel_post", _Bot(_Guild(channel), pool), {"channel_id": str(CID)})
     assert len(channel.sent) == 1 and channel.message.deleted == 1
+
+
+# -- ticket_disable ----------------------------------------------------------------
+@pytest.mark.parametrize("loaded", [True, False])
+async def test_tickets_go_off_and_every_other_choice_is_kept(loaded):
+    kept = {
+        guild_config.KEY_SUPPORT_ROLE: str(ROLE),
+        guild_config.KEY_PANEL_MESSAGE: "Ask away",
+    }
+    pool = _Pool({guild_config.KEY_PANEL_CHANNEL: CID, **kept})
+    bot = _Bot(_Guild(_Channel()), pool, loaded=loaded)
+    assert await guild_config.panel_channel_id(pool, GID) == CID  # cached from here
+
+    # The second run is the replay, or a click while tickets are already off.
+    for _run_no in range(2):
+        assert await _run("ticket_disable", bot, {}) == {"ok": True}
+        assert pool.blob == kept
+        assert await guild_config.panel_channel_id(pool, GID) is None
 
 
 # -- youtube_follow_add ------------------------------------------------------------

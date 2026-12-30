@@ -4740,6 +4740,7 @@ def test_actor_kinds_are_exactly_the_executors_that_take_an_actor():
         "card_background_clear",
         # cogs/system/dashboard_config_actions.py
         "ticket_panel_post",
+        "ticket_disable",
         "youtube_follow_add",
         "birthday_role_strip",
         "anilist_pingrole_set",  # cogs/system/dashboard_anilist_actions.py
@@ -4788,6 +4789,7 @@ MANAGE_SERVER_KINDS = (
     "card_background_set",
     "card_background_clear",
     "ticket_panel_post",
+    "ticket_disable",
     "youtube_follow_add",
     "birthday_role_strip",
 )
