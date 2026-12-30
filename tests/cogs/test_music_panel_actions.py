@@ -111,13 +111,13 @@ def _text(view):
 
 
 async def test_the_pause_button_says_what_it_will_do(panel):
-    assert _buttons(panel.view)["_pause"].label == "Pause"
+    assert _buttons(panel.view)["_pause"].emoji.name == "⏸️"
     said = await panel.click("_pause")
-    assert _buttons(panel.view)["_resume"].label == "Resume"
+    assert _buttons(panel.view)["_resume"].emoji.name == "▶️"
     assert _said(said) == []  # the panel tells the whole room, nobody gets a message
     assert " paused the music <t:" in _text(panel.view)
     await panel.click("_resume")
-    assert _buttons(panel.view)["_pause"].label == "Pause"
+    assert _buttons(panel.view)["_pause"].emoji.name == "⏸️"
     assert " resumed the music <t:" in _text(panel.view)
     assert panel.cog.snapshots == 2 and panel.view.message.edits == 2
 
@@ -330,7 +330,83 @@ async def test_disconnecting_says_that_nothing_plays_and_who_did_it(panel):
     assert f"<@{interaction.user.id}> disconnected me <t:" in text
     assert [kwargs["view"] for kwargs in edits] == [panel.view]
     assert stopped == [0], "stopped before the edit, which would listen again"
-    assert all(b.disabled for b in _buttons(panel.view).values())
+    assert "/play" in text and not _buttons(panel.view)
+
+
+@pytest.mark.parametrize("answer", ["_confirm", "_cancel"])
+async def test_disconnecting_asks_before_it_clears_a_queue(panel, answer):
+    left = []
+
+    async def disconnect():
+        left.append(True)
+        panel.player._queue._current_track = None
+
+    async def clear(_guild_id):
+        return None
+
+    panel.player.disconnect, panel.cog._clear = disconnect, clear
+    panel.player.queue.put([_track("A"), _track("B")])
+    asked = await panel.click("_disconnect")
+    (question,), sent = asked.sent[-1]
+    assert not left and sent["ephemeral"]
+    assert question == "Disconnect and clear 2 songs from the queue?"
+
+    interaction = _inside(panel.make_interaction, panel.guild, panel.player)
+    said = []
+
+    async def say(**kwargs):
+        said.append(kwargs)
+
+    interaction.edit_original_response = interaction.response.edit_message = say
+    await getattr(sent["view"], answer)(interaction)
+    assert sent["view"].is_finished()
+    assert said[-1]["view"] is None
+    if answer == "_cancel":
+        assert not left and _buttons(panel.view)
+    else:
+        assert left and panel.view.message.edits == 1
+        assert "disconnected me <t:" in _text(panel.view)
+
+
+async def test_a_confirmation_left_open_is_checked_again(panel):
+    panel.player.queue.put([_track("A")])
+    asked = await panel.click("_disconnect")
+    ask = asked.sent[-1][1]["view"]
+    interaction = _inside(panel.make_interaction, panel.guild, panel.player)
+    panel.guild.voice_client = None  # the session ended meanwhile
+    await ask._confirm(interaction)
+    assert "no longer active" in str(interaction.sent)
+    assert _buttons(panel.view)
+
+
+def test_a_button_that_can_do_nothing_is_greyed_out(panel):
+    def off():
+        panel.view._build()
+        return {name for name, b in _buttons(panel.view).items() if b.disabled}
+
+    panel.player._volume = 100
+    assert off() == {"_back", "_shuffle"}
+    panel.player._volume = views.VOLUME_BUTTON_MAX
+    panel.player.queue.put([_track("A"), _track("B")])
+    assert off() == {"_back", "_volume_up"}
+    panel.player._volume = 0
+    panel.view._track = panel.player.starting = _track("C")  # found by Autoplay: the last song comes back
+    assert off() == {"_volume_down"}
+
+
+def test_the_panel_says_who_has_the_controls_and_what_comes_next(panel):
+    panel.player.dj = types.SimpleNamespace(id=5, mention="<@5>")
+    panel.player.autoplay = sonolink.AutoPlayMode.DISABLED
+    panel.view._build()
+    text = _text(panel.view)
+    assert "**Controls:** <@5> (DJ)" in text and "Add a song to keep" in text
+    panel.player.autoplay = sonolink.AutoPlayMode.ENABLED
+    panel.view._build()
+    text = _text(panel.view)
+    assert "Autoplay picks the next song." in text and "Add a song to keep" not in text
+    panel.player.queue.mode = sonolink.QueueMode.LOOP  # the same song comes back
+    panel.view._build()
+    assert "Autoplay picks" not in _text(panel.view)
 
 
 def test_who_stopped_the_music_is_forgotten_when_a_song_starts():

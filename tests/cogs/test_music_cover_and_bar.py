@@ -1,5 +1,6 @@
 """The look of the player panel: its cover, its progress bar and /music cover."""
 
+import json
 import types
 
 import discord
@@ -61,10 +62,10 @@ async def test_only_the_missing_emojis_are_added():
     await bar.load(app)
     assert app.made == [bar.PREFIX + p for p in bar.PIECES if p != "left_full"]
     middle = bar.SEGMENTS - 2
-    assert _pieces(0) == ["left_knob"] + ["middle_empty"] * middle + ["right_empty"]
-    assert _pieces(1)[:3] == ["left_full", "middle_knob", "middle_empty"]
+    assert _pieces(0) == ["left_dot"] + ["middle_empty"] * middle + ["right_empty"]
+    assert _pieces(1)[:3] == ["left_full", "middle_dot", "middle_empty"]
     for end in (bar.SEGMENTS - 1, bar.SEGMENTS, 99):
-        assert _pieces(end) == ["left_full"] + ["middle_full"] * middle + ["right_knob"]
+        assert _pieces(end) == ["left_full"] + ["middle_full"] * middle + ["right_dot"]
 
 
 async def test_without_the_emojis_the_bar_is_plain(caplog):
@@ -97,6 +98,11 @@ def test_a_cover_is_large_when_it_is_wide_and_wanted(
     panel.view._build()
     assert _shown(panel.view) == shown
     assert panel.view.to_components()
+    if cover:
+        track = panel.player.current
+        assert f'"description": "{track.title} - {track.author}"' in json.dumps(
+            panel.view.to_components()
+        )
 
 
 @pytest.mark.parametrize("playing", [True, False])

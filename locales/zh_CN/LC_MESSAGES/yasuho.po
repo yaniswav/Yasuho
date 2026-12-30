@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 15:06+0000\n"
+"POT-Creation-Date: 2026-12-30 17:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -270,7 +270,7 @@ msgstr "尚未设置通知身份组。请使用 `/anilist pingrole set`。"
 #: cogs/anilist/feed_views.py:1369 cogs/anilist/feed_views.py:1426
 #: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
 #: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
-#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2598
+#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2679
 msgid "(archived)"
 msgstr "（已归档）"
 
@@ -734,9 +734,9 @@ msgstr "保留当前状态"
 #: cogs/community/suggestions/panel.py:195
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:246
-#: cogs/config/twitch.py:451 cogs/config/welcome.py:712
-#: cogs/config/welcome.py:851 cogs/config/welcome.py:1333
-#: cogs/config/welcome.py:1366
+#: cogs/config/twitch.py:451 cogs/config/welcome.py:713
+#: cogs/config/welcome.py:852 cogs/config/welcome.py:1337
+#: cogs/config/welcome.py:1370
 msgid "Status"
 msgstr "状态"
 
@@ -773,15 +773,15 @@ msgstr "没有找到该类型的相关作品。"
 
 #: cogs/anilist/edit_forms.py:351 cogs/anilist/edit_forms.py:355
 #: cogs/community/leveling/level_admin.py:91
-#: cogs/community/leveling/level_config_ui.py:791
-#: cogs/community/leveling/level_config_ui.py:870
+#: cogs/community/leveling/level_config_ui.py:792
+#: cogs/community/leveling/level_config_ui.py:871
 #: cogs/community/leveling/level_rewards.py:106
 #: cogs/community/leveling/seasons_views.py:214
 #: cogs/community/leveling/seasons_views.py:236
 #: cogs/community/serverstats/views.py:675 cogs/config/announcements.py:364
-#: cogs/config/rolemenus.py:747 cogs/config/welcome.py:229
-#: cogs/config/welcome.py:287 cogs/config/welcome.py:526
-#: cogs/config/welcome.py:811 cogs/music/playlists_shared.py:452
+#: cogs/config/rolemenus.py:747 cogs/config/welcome.py:230
+#: cogs/config/welcome.py:288 cogs/config/welcome.py:527
+#: cogs/config/welcome.py:812 cogs/music/playlists_shared.py:452
 #: cogs/system/botstats.py:1648 tools/interactions.py:41
 msgid "Something went wrong."
 msgstr "出错了。"
@@ -1029,13 +1029,13 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "已移除 {channel} 的 AniList 动态推送。"
 
 #: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:359
-#: cogs/music/music.py:6499 cogs/music/search.py:342 cogs/music/views.py:2402
-#: cogs/music/views.py:2572 cogs/music/views.py:2707 cogs/music/views.py:2845
+#: cogs/music/music.py:6512 cogs/music/search.py:342 cogs/music/views.py:2483
+#: cogs/music/views.py:2653 cogs/music/views.py:2788 cogs/music/views.py:2926
 msgid "Unknown title"
 msgstr "未知标题"
 
 #: cogs/anilist/feed_delivery.py:315
-#: cogs/community/leveling/level_config_ui.py:700
+#: cogs/community/leveling/level_config_ui.py:701
 msgid "You are clicking too fast - give it a moment."
 msgstr "你点得太快了 - 请稍等一下。"
 
@@ -1277,24 +1277,24 @@ msgstr "至少要保留一种开启的动态类型。"
 msgid "Members can join: {state}"
 msgstr "允许成员加入：{state}"
 
-#: cogs/anilist/feed_views.py:304 cogs/config/welcome.py:374
-#: cogs/config/welcome.py:730 cogs/config/welcome.py:732
-#: cogs/config/welcome.py:734 cogs/config/welcome.py:859
-#: cogs/config/welcome.py:861 cogs/config/welcome.py:863
-#: cogs/config/welcome.py:895 cogs/config/welcome.py:897
-#: cogs/config/welcome.py:1333 cogs/config/welcome.py:1366
+#: cogs/anilist/feed_views.py:304 cogs/config/welcome.py:375
+#: cogs/config/welcome.py:731 cogs/config/welcome.py:733
+#: cogs/config/welcome.py:735 cogs/config/welcome.py:860
+#: cogs/config/welcome.py:862 cogs/config/welcome.py:864
+#: cogs/config/welcome.py:896 cogs/config/welcome.py:898
+#: cogs/config/welcome.py:1337 cogs/config/welcome.py:1370
 #: tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "On"
 msgstr "开启"
 
 #: cogs/anilist/feed_views.py:304 cogs/community/suggestions/panel.py:214
-#: cogs/config/welcome.py:374 cogs/config/welcome.py:730
-#: cogs/config/welcome.py:732 cogs/config/welcome.py:734
-#: cogs/config/welcome.py:859 cogs/config/welcome.py:861
-#: cogs/config/welcome.py:863 cogs/config/welcome.py:883
-#: cogs/config/welcome.py:895 cogs/config/welcome.py:897
-#: cogs/config/welcome.py:1333 cogs/config/welcome.py:1366
-#: cogs/music/views.py:616 tools/forumsolved.py:185 tools/forumsolved.py:186
+#: cogs/config/welcome.py:375 cogs/config/welcome.py:731
+#: cogs/config/welcome.py:733 cogs/config/welcome.py:735
+#: cogs/config/welcome.py:860 cogs/config/welcome.py:862
+#: cogs/config/welcome.py:864 cogs/config/welcome.py:884
+#: cogs/config/welcome.py:896 cogs/config/welcome.py:898
+#: cogs/config/welcome.py:1337 cogs/config/welcome.py:1370
+#: cogs/music/views.py:624 tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "Off"
 msgstr "关闭"
 
@@ -1302,7 +1302,7 @@ msgstr "关闭"
 msgid "Pick the title to track..."
 msgstr "选择要追踪的作品..."
 
-#: cogs/anilist/feed_views.py:390 cogs/music/views.py:690
+#: cogs/anilist/feed_views.py:390
 msgid "Back"
 msgstr "返回"
 
@@ -1333,9 +1333,9 @@ msgid "Stop tracking a title..."
 msgstr "停止追踪作品..."
 
 #: cogs/anilist/feed_views.py:582 cogs/anilist/feed_views.py:861
-#: cogs/community/leveling/leveling.py:246
+#: cogs/community/leveling/leveling.py:245
 #: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:864
-#: cogs/music/views.py:1832 cogs/music/views.py:2233 cogs/music/views.py:2629
+#: cogs/music/views.py:1913 cogs/music/views.py:2314 cogs/music/views.py:2710
 msgid "Next"
 msgstr "下一页"
 
@@ -1428,14 +1428,14 @@ msgstr "已在此隐藏（{count}）"
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
 #: cogs/config/milestones.py:201 cogs/config/twitch.py:333
-#: cogs/config/welcome.py:470
+#: cogs/config/welcome.py:471
 msgid "Disable"
 msgstr "关闭"
 
 #: cogs/anilist/feed_views.py:1053 cogs/community/birthdays/panel.py:126
 #: cogs/community/suggestions/panel.py:138 cogs/config/event_reminders.py:204
 #: cogs/config/milestones.py:201 cogs/config/twitch.py:333
-#: cogs/config/welcome.py:470
+#: cogs/config/welcome.py:471
 msgid "Enable"
 msgstr "开启"
 
@@ -1452,8 +1452,8 @@ msgstr "删除"
 #: cogs/community/usersettings.py:387 cogs/config/buttonroles.py:431
 #: cogs/config/config_transfer.py:930 cogs/config/config_transfer.py:958
 #: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:159
-#: cogs/music/playlists_shared.py:436 cogs/system/arg_completion.py:576
-#: tests/test_component_labels.py:164
+#: cogs/music/playlists_shared.py:436 cogs/music/views.py:1477
+#: cogs/system/arg_completion.py:576 tests/test_component_labels.py:164
 msgid "Cancel"
 msgstr "取消"
 
@@ -1471,7 +1471,8 @@ msgid "Feed deleted."
 msgstr "已删除动态推送。"
 
 #: cogs/anilist/feed_views.py:1119 cogs/moderation/moderation.py:1523
-#: cogs/moderation/moderation.py:1596 cogs/system/arg_completion.py:1026
+#: cogs/moderation/moderation.py:1596 cogs/music/views.py:1511
+#: cogs/system/arg_completion.py:1026
 msgid "Cancelled."
 msgstr "已取消。"
 
@@ -1518,8 +1519,8 @@ msgstr "动态频道会发布你关注的 AniList 用户的近况，以及你追
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:436
-#: cogs/config/verification.py:111 cogs/config/welcome.py:700
-#: cogs/config/welcome.py:838 cogs/moderation/modlog.py:295
+#: cogs/config/verification.py:111 cogs/config/welcome.py:701
+#: cogs/config/welcome.py:839 cogs/moderation/modlog.py:295
 msgid "Enabled"
 msgstr "已开启"
 
@@ -1528,8 +1529,8 @@ msgstr "已开启"
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:438
-#: cogs/config/verification.py:113 cogs/config/welcome.py:702
-#: cogs/config/welcome.py:840 cogs/config/welcome.py:1248
+#: cogs/config/verification.py:113 cogs/config/welcome.py:703
+#: cogs/config/welcome.py:841 cogs/config/welcome.py:1252
 #: cogs/moderation/modlog.py:297
 msgid "Disabled"
 msgstr "已关闭"
@@ -1548,8 +1549,8 @@ msgstr "配置如何将 AniList 动态同步到此服务器。每项更改都会
 #: cogs/config/event_reminders.py:264 cogs/config/goodbye.py:64
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:701
 #: cogs/config/starboard.py:405 cogs/config/twitch.py:453
-#: cogs/config/welcome.py:714 cogs/config/welcome.py:853
-#: cogs/config/welcome.py:1221 cogs/moderation/modlog.py:655
+#: cogs/config/welcome.py:715 cogs/config/welcome.py:854
+#: cogs/config/welcome.py:1225 cogs/moderation/modlog.py:655
 #: cogs/moderation/modlog.py:773
 msgid "Channel"
 msgstr "频道"
@@ -2378,7 +2379,7 @@ msgstr "例如 10m、明天下午6点，或 <t:...> 标签"
 #: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:405
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:274
 #: cogs/config/reactionroles.py:401 cogs/config/twitch.py:38
-#: cogs/config/twitch.py:470 cogs/config/welcome.py:1223
+#: cogs/config/twitch.py:470 cogs/config/welcome.py:1227
 #: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "消息"
@@ -2467,9 +2468,9 @@ msgstr "-# {count} 个待发送"
 msgid "-# Page {page}/{pages} - {count} pending"
 msgstr "-# 第 {page}/{pages} 页 - {count} 个待发送"
 
-#: cogs/community/leveling/leveling.py:239
+#: cogs/community/leveling/leveling.py:238
 #: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:857
-#: cogs/music/views.py:1825 cogs/music/views.py:2226 cogs/music/views.py:2622
+#: cogs/music/views.py:1906 cogs/music/views.py:2307 cogs/music/views.py:2703
 msgid "Prev"
 msgstr "上一页"
 
@@ -2955,13 +2956,13 @@ msgstr "成员使用 /birthday set 分享生日，我会在这里为大家庆祝
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:252
 #: cogs/config/rolemenus.py:694 cogs/config/tickets/panel.py:163
 #: cogs/config/twitch.py:432 cogs/config/verification.py:118
-#: cogs/config/welcome.py:698 cogs/config/welcome.py:836
-#: cogs/config/welcome.py:886 cogs/moderation/modlog.py:293
+#: cogs/config/welcome.py:699 cogs/config/welcome.py:837
+#: cogs/config/welcome.py:887 cogs/moderation/modlog.py:293
 msgid "*Not set.*"
 msgstr "*未设置。*"
 
 #: cogs/community/birthdays/panel.py:176
-#: cogs/community/leveling/level_config_ui.py:754
+#: cogs/community/leveling/level_config_ui.py:755
 #: cogs/config/buttonroles.py:221 cogs/config/reactionroles.py:67
 #: cogs/config/reactionroles.py:276
 msgid "Role"
@@ -3084,7 +3085,7 @@ msgid "Level down"
 msgstr "降级"
 
 #: cogs/community/leveling/level_admin.py:294
-#: cogs/community/leveling/leveling.py:1856 cogs/utility/searchweb.py:292
+#: cogs/community/leveling/leveling.py:1848 cogs/utility/searchweb.py:292
 msgid "Level"
 msgstr "等级"
 
@@ -3230,8 +3231,8 @@ msgstr "全服务器：**{factor} 倍**"
 
 #: cogs/community/leveling/level_config_ui.py:173
 #: cogs/community/leveling/level_config_ui.py:179
-#: cogs/community/leveling/level_config_ui.py:900
-#: cogs/community/leveling/level_config_ui.py:906
+#: cogs/community/leveling/level_config_ui.py:901
+#: cogs/community/leveling/level_config_ui.py:907
 #: cogs/config/tickets/panel.py:162 cogs/config/verification.py:116
 msgid "(deleted)"
 msgstr "（已删除）"
@@ -3245,95 +3246,95 @@ msgstr "目前没有进行中的 XP 活动。使用 `/levelconfig event set` 开
 msgid "**{factor}x** XP until {when}."
 msgstr "**{factor} 倍** XP，将在 {when} 结束。"
 
-#: cogs/community/leveling/level_config_ui.py:337
+#: cogs/community/leveling/level_config_ui.py:338
 msgid "Set rank card accent"
 msgstr "设置等级卡片强调色"
 
-#: cogs/community/leveling/level_config_ui.py:341
+#: cogs/community/leveling/level_config_ui.py:342
 msgid "Hex colour"
 msgstr "十六进制颜色"
 
-#: cogs/community/leveling/level_config_ui.py:366
+#: cogs/community/leveling/level_config_ui.py:367
 msgid "Set background..."
 msgstr "设置背景..."
 
-#: cogs/community/leveling/level_config_ui.py:377
+#: cogs/community/leveling/level_config_ui.py:378
 msgid "Reset background"
 msgstr "重置背景"
 
-#: cogs/community/leveling/level_config_ui.py:389
+#: cogs/community/leveling/level_config_ui.py:390
 msgid "Set accent..."
 msgstr "设置强调色..."
 
-#: cogs/community/leveling/level_config_ui.py:399
+#: cogs/community/leveling/level_config_ui.py:400
 msgid "Reset accent"
 msgstr "重置强调色"
 
-#: cogs/community/leveling/level_config_ui.py:412
+#: cogs/community/leveling/level_config_ui.py:413
 msgid "Preview my card"
 msgstr "预览我的卡片"
 
-#: cogs/community/leveling/level_config_ui.py:432
+#: cogs/community/leveling/level_config_ui.py:433
 msgid "Turn off member styles"
 msgstr "关闭成员样式"
 
-#: cogs/community/leveling/level_config_ui.py:433
+#: cogs/community/leveling/level_config_ui.py:434
 msgid "Turn on member styles"
 msgstr "开启成员样式"
 
-#: cogs/community/leveling/level_config_ui.py:501
+#: cogs/community/leveling/level_config_ui.py:502
 #, python-brace-format
 msgid "Rank card - {guild}"
 msgstr "等级卡片 - {guild}"
 
-#: cogs/community/leveling/level_config_ui.py:504
+#: cogs/community/leveling/level_config_ui.py:505
 msgid "Customise the background and accent colour used on this server's /rank cards."
 msgstr "自定义此服务器 /rank 卡片的背景和强调色。"
 
-#: cogs/community/leveling/level_config_ui.py:513
+#: cogs/community/leveling/level_config_ui.py:514
 #, python-brace-format
 msgid "Set - a custom {width}x{height} background image is used."
 msgstr "已设置 - 使用 {width}x{height} 的自定义背景图片。"
 
-#: cogs/community/leveling/level_config_ui.py:517
+#: cogs/community/leveling/level_config_ui.py:518
 msgid "Not set - the stock panel background is used."
 msgstr "未设置 - 使用默认背景。"
 
-#: cogs/community/leveling/level_config_ui.py:521
+#: cogs/community/leveling/level_config_ui.py:522
 #: cogs/community/leveling/rank_card_user.py:451
 msgid "Background"
 msgstr "背景"
 
-#: cogs/community/leveling/level_config_ui.py:535
+#: cogs/community/leveling/level_config_ui.py:536
 #: cogs/community/leveling/rank_card_user.py:464
 #, python-brace-format
 msgid "Set - {hex}"
 msgstr "已设置 - {hex}"
 
-#: cogs/community/leveling/level_config_ui.py:538
+#: cogs/community/leveling/level_config_ui.py:539
 msgid "Default - each member's own role colour is used."
 msgstr "默认 - 使用每位成员自己的身份组颜色。"
 
-#: cogs/community/leveling/level_config_ui.py:542
+#: cogs/community/leveling/level_config_ui.py:543
 #: cogs/community/leveling/rank_card_user.py:462
 #: cogs/community/profile/registry.py:238 locales/command_strings.py:32
 msgid "Accent colour"
 msgstr "强调色"
 
-#: cogs/community/leveling/level_config_ui.py:557
+#: cogs/community/leveling/level_config_ui.py:558
 msgid "On - members who set their own card style with `/rankcard set-accent` or `/rankcard set-background` see it here. Turn this off to keep one look for every card."
 msgstr "开启 - 使用 `/rankcard set-accent` 或 `/rankcard set-background` 设置过个人卡片样式的成员，会在这里看到自己的样式。关闭后，所有卡片将保持统一外观。"
 
-#: cogs/community/leveling/level_config_ui.py:563
+#: cogs/community/leveling/level_config_ui.py:564
 msgid "Off - every card here uses this server's look. Nothing members set is deleted; it still applies elsewhere."
 msgstr "关闭 - 这里的所有卡片都使用此服务器的外观。成员的设置不会被删除，在其他地方仍然有效。"
 
-#: cogs/community/leveling/level_config_ui.py:568
-#: cogs/community/leveling/level_config_ui.py:1936
+#: cogs/community/leveling/level_config_ui.py:569
+#: cogs/community/leveling/level_config_ui.py:1937
 msgid "Member card styles"
 msgstr "成员卡片样式"
 
-#: cogs/community/leveling/level_config_ui.py:583
+#: cogs/community/leveling/level_config_ui.py:584
 #: cogs/community/leveling/seasons_views.py:185
 #: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:766
@@ -3342,7 +3343,7 @@ msgstr "成员卡片样式"
 msgid "Only you can use these controls"
 msgstr "只有你可以使用这些控件"
 
-#: cogs/community/leveling/level_config_ui.py:585
+#: cogs/community/leveling/level_config_ui.py:586
 #: cogs/community/leveling/seasons_views.py:187
 #: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:768
@@ -3351,65 +3352,65 @@ msgstr "只有你可以使用这些控件"
 msgid "times out after 3 min"
 msgstr "3 分钟后失效"
 
-#: cogs/community/leveling/level_config_ui.py:612
+#: cogs/community/leveling/level_config_ui.py:613
 #, python-brace-format
 msgid "To set a background, run `/levelconfig card background` and attach an image (PNG, JPEG, or WebP; max {mb} MB)."
 msgstr "要设置背景，请使用 `/levelconfig card background` 并附上图片（PNG、JPEG 或 WebP，最大 {mb} MB）。"
 
-#: cogs/community/leveling/level_config_ui.py:750
+#: cogs/community/leveling/level_config_ui.py:751
 msgid "Channel/category"
 msgstr "频道/类别"
 
-#: cogs/community/leveling/level_config_ui.py:751
-#: cogs/community/leveling/level_config_ui.py:755
-#: cogs/community/leveling/level_config_ui.py:830
-#: cogs/community/leveling/level_config_ui.py:834
+#: cogs/community/leveling/level_config_ui.py:752
+#: cogs/community/leveling/level_config_ui.py:756
+#: cogs/community/leveling/level_config_ui.py:831
+#: cogs/community/leveling/level_config_ui.py:835
 msgid "Unknown (deleted)"
 msgstr "未知（已删除）"
 
-#: cogs/community/leveling/level_config_ui.py:764
+#: cogs/community/leveling/level_config_ui.py:765
 msgid "Pick a no-XP zone to remove..."
 msgstr "选择要移除的无 XP 区域..."
 
-#: cogs/community/leveling/level_config_ui.py:784
+#: cogs/community/leveling/level_config_ui.py:785
 msgid "Removed that no-XP zone."
 msgstr "已移除该无 XP 区域。"
 
-#: cogs/community/leveling/level_config_ui.py:825
+#: cogs/community/leveling/level_config_ui.py:826
 msgid "Global boost"
 msgstr "全服务器加成"
 
-#: cogs/community/leveling/level_config_ui.py:826
+#: cogs/community/leveling/level_config_ui.py:827
 msgid "Server-wide"
 msgstr "全服务器"
 
-#: cogs/community/leveling/level_config_ui.py:829
+#: cogs/community/leveling/level_config_ui.py:830
 msgid "Channel/category boost"
 msgstr "频道/类别加成"
 
-#: cogs/community/leveling/level_config_ui.py:833
+#: cogs/community/leveling/level_config_ui.py:834
 msgid "Role boost"
 msgstr "身份组加成"
 
-#: cogs/community/leveling/level_config_ui.py:843
+#: cogs/community/leveling/level_config_ui.py:844
 msgid "Pick an XP boost to remove..."
 msgstr "选择要移除的 XP 加成..."
 
-#: cogs/community/leveling/level_config_ui.py:863
+#: cogs/community/leveling/level_config_ui.py:864
 msgid "Removed that XP boost."
 msgstr "已移除该 XP 加成。"
 
-#: cogs/community/leveling/level_config_ui.py:925
+#: cogs/community/leveling/level_config_ui.py:926
 #, python-brace-format
 msgid "No-XP zones | {guild}"
 msgstr "无 XP 区域 | {guild}"
 
-#: cogs/community/leveling/level_config_ui.py:934
+#: cogs/community/leveling/level_config_ui.py:935
 msgid "No no-XP zones configured yet. Use `/levelconfig noxp add` to mute a channel, category, or role."
 msgstr "还没有设置无 XP 区域。使用 `/levelconfig noxp add` 可让某个频道、类别或身份组不获得 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:944
-#: cogs/community/leveling/level_config_ui.py:999
+#: cogs/community/leveling/level_config_ui.py:945
+#: cogs/community/leveling/level_config_ui.py:1000
 #, python-brace-format
 msgid ""
 "**Channels & categories**\n"
@@ -3418,8 +3419,8 @@ msgstr ""
 "**频道和类别**\n"
 "{lines}"
 
-#: cogs/community/leveling/level_config_ui.py:954
-#: cogs/community/leveling/level_config_ui.py:1009
+#: cogs/community/leveling/level_config_ui.py:955
+#: cogs/community/leveling/level_config_ui.py:1010
 #, python-brace-format
 msgid ""
 "**Roles**\n"
@@ -3428,17 +3429,17 @@ msgstr ""
 "**身份组**\n"
 "{lines}"
 
-#: cogs/community/leveling/level_config_ui.py:975
+#: cogs/community/leveling/level_config_ui.py:976
 #, python-brace-format
 msgid "XP boosts | {guild}"
 msgstr "XP 加成 | {guild}"
 
-#: cogs/community/leveling/level_config_ui.py:984
+#: cogs/community/leveling/level_config_ui.py:985
 msgid "No XP boosts configured yet. Use `/levelconfig boost add` to boost or reduce XP globally, per channel, or per role."
 msgstr "还没有设置 XP 加成。使用 `/levelconfig boost add` 可按全服务器、频道或身份组提高或降低 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1015
-#: cogs/community/leveling/level_config_ui.py:1112
+#: cogs/community/leveling/level_config_ui.py:1016
+#: cogs/community/leveling/level_config_ui.py:1113
 #, python-brace-format
 msgid ""
 "**XP event**\n"
@@ -3447,16 +3448,16 @@ msgstr ""
 "**XP 活动**\n"
 "{event}"
 
-#: cogs/community/leveling/level_config_ui.py:1050
+#: cogs/community/leveling/level_config_ui.py:1051
 #, python-brace-format
 msgid "Level config | {guild}"
 msgstr "等级设置 | {guild}"
 
-#: cogs/community/leveling/level_config_ui.py:1057
+#: cogs/community/leveling/level_config_ui.py:1058
 msgid "No no-XP zones configured. Use `/levelconfig noxp add`."
 msgstr "没有设置无 XP 区域。请使用 `/levelconfig noxp add`。"
 
-#: cogs/community/leveling/level_config_ui.py:1063
+#: cogs/community/leveling/level_config_ui.py:1064
 #, python-brace-format
 msgid ""
 "**No-XP zones ({count}/{max})**\n"
@@ -3465,7 +3466,7 @@ msgstr ""
 "**无 XP 区域（{count}/{max}）**\n"
 "{summary}"
 
-#: cogs/community/leveling/level_config_ui.py:1073
+#: cogs/community/leveling/level_config_ui.py:1074
 #, python-brace-format
 msgid ""
 "**Announce mode**\n"
@@ -3478,7 +3479,7 @@ msgstr ""
 "**升级消息**\n"
 "{template}"
 
-#: cogs/community/leveling/level_config_ui.py:1082
+#: cogs/community/leveling/level_config_ui.py:1083
 #, python-brace-format
 msgid ""
 "**Voice XP**\n"
@@ -3487,11 +3488,11 @@ msgstr ""
 "**语音 XP**\n"
 "{voice}"
 
-#: cogs/community/leveling/level_config_ui.py:1092
+#: cogs/community/leveling/level_config_ui.py:1093
 msgid "No XP boosts configured. Use `/levelconfig boost add`."
 msgstr "没有设置 XP 加成。请使用 `/levelconfig boost add`。"
 
-#: cogs/community/leveling/level_config_ui.py:1102
+#: cogs/community/leveling/level_config_ui.py:1103
 #, python-brace-format
 msgid ""
 "**XP boosts ({count}/{max})**\n"
@@ -3500,184 +3501,184 @@ msgstr ""
 "**XP 加成（{count}/{max}）**\n"
 "{summary}"
 
-#: cogs/community/leveling/level_config_ui.py:1164
-#: cogs/community/leveling/level_config_ui.py:1438
-#: cogs/community/leveling/level_config_ui.py:1464
-#: cogs/community/leveling/level_config_ui.py:1512
-#: cogs/community/leveling/level_config_ui.py:1561
+#: cogs/community/leveling/level_config_ui.py:1165
+#: cogs/community/leveling/level_config_ui.py:1439
+#: cogs/community/leveling/level_config_ui.py:1465
+#: cogs/community/leveling/level_config_ui.py:1513
+#: cogs/community/leveling/level_config_ui.py:1562
 msgid "The leveling system isn't loaded right now."
 msgstr "等级系统目前未加载。"
 
-#: cogs/community/leveling/level_config_ui.py:1276 cogs/config/settings.py:103
+#: cogs/community/leveling/level_config_ui.py:1277 cogs/config/settings.py:103
 #: cogs/config/settings.py:234
 msgid "Leveling"
 msgstr "等级系统"
 
-#: cogs/community/leveling/level_config_ui.py:1278
+#: cogs/community/leveling/level_config_ui.py:1279
 msgid "Leveling enabled for this server."
 msgstr "已为此服务器开启等级系统。"
 
-#: cogs/community/leveling/level_config_ui.py:1280
+#: cogs/community/leveling/level_config_ui.py:1281
 msgid "Leveling disabled for this server."
 msgstr "已为此服务器关闭等级系统。"
 
-#: cogs/community/leveling/level_config_ui.py:1313
+#: cogs/community/leveling/level_config_ui.py:1314
 msgid "Give exactly one of a channel/category or a role."
 msgstr "请在频道/类别和身份组之中只指定一项。"
 
-#: cogs/community/leveling/level_config_ui.py:1318
+#: cogs/community/leveling/level_config_ui.py:1319
 msgid "You can't use @everyone as a no-XP zone."
 msgstr "你不能将 @everyone 设为无 XP 区域。"
 
-#: cogs/community/leveling/level_config_ui.py:1334
-#: cogs/community/leveling/level_config_ui.py:1371
+#: cogs/community/leveling/level_config_ui.py:1335
+#: cogs/community/leveling/level_config_ui.py:1372
 #, python-brace-format
 msgid "This server already has the maximum of {max} no-XP zones."
 msgstr "此服务器的无 XP 区域已达到上限（{max} 个）。"
 
-#: cogs/community/leveling/level_config_ui.py:1363
+#: cogs/community/leveling/level_config_ui.py:1364
 #, python-brace-format
 msgid "{target} is already a no-XP zone."
 msgstr "{target} 已经是无 XP 区域了。"
 
-#: cogs/community/leveling/level_config_ui.py:1380
+#: cogs/community/leveling/level_config_ui.py:1381
 msgid "No-XP zone added"
 msgstr "已添加无 XP 区域"
 
-#: cogs/community/leveling/level_config_ui.py:1381
+#: cogs/community/leveling/level_config_ui.py:1382
 #, python-brace-format
 msgid "{target} will no longer earn XP."
 msgstr "{target} 将不再获得 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1395
+#: cogs/community/leveling/level_config_ui.py:1396
 msgid "This server has no no-XP zones configured yet."
 msgstr "此服务器还没有设置无 XP 区域。"
 
-#: cogs/community/leveling/level_config_ui.py:1399
+#: cogs/community/leveling/level_config_ui.py:1400
 msgid "Pick a no-XP zone to remove:"
 msgstr "选择要移除的无 XP 区域："
 
-#: cogs/community/leveling/level_config_ui.py:1433
+#: cogs/community/leveling/level_config_ui.py:1434
 msgid "Give a channel when setting the fixed mode."
 msgstr "使用固定模式时，请指定一个频道。"
 
-#: cogs/community/leveling/level_config_ui.py:1446
+#: cogs/community/leveling/level_config_ui.py:1447
 msgid "Announce mode updated"
 msgstr "公布方式已更新"
 
-#: cogs/community/leveling/level_config_ui.py:1470
+#: cogs/community/leveling/level_config_ui.py:1471
 #, python-brace-format
 msgid "The level-up message was reset to the default: \"{template}\""
 msgstr "升级消息已重置为默认：「{template}」"
 
-#: cogs/community/leveling/level_config_ui.py:1490
+#: cogs/community/leveling/level_config_ui.py:1491
 msgid "Level-up message updated"
 msgstr "升级消息已更新"
 
-#: cogs/community/leveling/level_config_ui.py:1491
+#: cogs/community/leveling/level_config_ui.py:1492
 #, python-brace-format
 msgid "Preview: {preview}"
 msgstr "预览：{preview}"
 
-#: cogs/community/leveling/level_config_ui.py:1516
+#: cogs/community/leveling/level_config_ui.py:1517
 msgid "Voice XP enabled"
 msgstr "语音 XP 已开启"
 
-#: cogs/community/leveling/level_config_ui.py:1517
+#: cogs/community/leveling/level_config_ui.py:1518
 msgid "Members now earn XP for time spent together in voice."
 msgstr "成员现在一起待在语音频道时也能获得 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1520
+#: cogs/community/leveling/level_config_ui.py:1521
 msgid "Heads up: server leveling is off, so no voice XP is granted until you turn leveling on."
 msgstr "注意：服务器的等级系统已关闭，在开启之前不会发放语音 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1524
+#: cogs/community/leveling/level_config_ui.py:1525
 msgid "Voice XP disabled"
 msgstr "语音 XP 已关闭"
 
-#: cogs/community/leveling/level_config_ui.py:1525
+#: cogs/community/leveling/level_config_ui.py:1526
 msgid "Members no longer earn XP for time in voice."
 msgstr "成员待在语音频道时不再获得 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1552
+#: cogs/community/leveling/level_config_ui.py:1553
 #, python-brace-format
 msgid "The rate must be between {min} and {max} XP per minute."
 msgstr "速率必须在每分钟 {min} 到 {max} XP 之间。"
 
-#: cogs/community/leveling/level_config_ui.py:1565
+#: cogs/community/leveling/level_config_ui.py:1566
 msgid "Voice XP rate updated"
 msgstr "语音 XP 速率已更新"
 
-#: cogs/community/leveling/level_config_ui.py:1567
+#: cogs/community/leveling/level_config_ui.py:1568
 #, python-brace-format
 msgid "Members now earn **{rate}** XP per eligible minute in voice."
 msgstr "现在，成员在语音频道中每个有效分钟可获得 **{rate}** XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1603
+#: cogs/community/leveling/level_config_ui.py:1604
 msgid "Give at most one of a channel/category or a role - give neither for a server-wide boost."
 msgstr "频道/类别和身份组最多指定一项 - 都不指定则为全服务器加成。"
 
-#: cogs/community/leveling/level_config_ui.py:1611
+#: cogs/community/leveling/level_config_ui.py:1612
 msgid "You can't target @everyone directly - leave both the channel and role empty for a server-wide boost instead."
 msgstr "你不能直接指定 @everyone - 将频道和身份组都留空，即可设置全服务器加成。"
 
-#: cogs/community/leveling/level_config_ui.py:1637
+#: cogs/community/leveling/level_config_ui.py:1638
 msgid "the whole server"
 msgstr "整个服务器"
 
-#: cogs/community/leveling/level_config_ui.py:1668
+#: cogs/community/leveling/level_config_ui.py:1669
 #, python-brace-format
 msgid "This server already has the maximum of {max} XP boosts."
 msgstr "此服务器的 XP 加成已达到上限（{max} 个）。"
 
-#: cogs/community/leveling/level_config_ui.py:1676
+#: cogs/community/leveling/level_config_ui.py:1677
 msgid "XP boost set"
 msgstr "XP 加成已设置"
 
-#: cogs/community/leveling/level_config_ui.py:1678
+#: cogs/community/leveling/level_config_ui.py:1679
 #, python-brace-format
 msgid "{target} now has a **{factor}x** XP multiplier."
 msgstr "{target} 的 XP 倍率现在是 **{factor} 倍**。"
 
-#: cogs/community/leveling/level_config_ui.py:1691
+#: cogs/community/leveling/level_config_ui.py:1692
 msgid "This server has no XP boosts configured yet."
 msgstr "此服务器还没有设置 XP 加成。"
 
-#: cogs/community/leveling/level_config_ui.py:1694
+#: cogs/community/leveling/level_config_ui.py:1695
 msgid "Pick an XP boost to remove:"
 msgstr "选择要移除的 XP 加成："
 
-#: cogs/community/leveling/level_config_ui.py:1712
+#: cogs/community/leveling/level_config_ui.py:1713
 msgid "XP event"
 msgstr "XP 活动"
 
-#: cogs/community/leveling/level_config_ui.py:1786
+#: cogs/community/leveling/level_config_ui.py:1787
 msgid "XP event started"
 msgstr "XP 活动已开始"
 
-#: cogs/community/leveling/level_config_ui.py:1808
+#: cogs/community/leveling/level_config_ui.py:1809
 msgid "The XP event was stopped."
 msgstr "XP 活动已停止。"
 
-#: cogs/community/leveling/level_config_ui.py:1895
+#: cogs/community/leveling/level_config_ui.py:1896
 #: cogs/community/leveling/rank_card_user.py:569
 msgid "I couldn't download that attachment - try again."
 msgstr "我无法下载这个附件 - 请重试。"
 
-#: cogs/community/leveling/level_config_ui.py:1908
+#: cogs/community/leveling/level_config_ui.py:1909
 #: cogs/community/leveling/rank_card_user.py:584
 msgid "Rank card background updated"
 msgstr "等级卡片背景已更新"
 
-#: cogs/community/leveling/level_config_ui.py:1910
+#: cogs/community/leveling/level_config_ui.py:1911
 msgid "This server's /rank cards now use the uploaded image as their background."
 msgstr "此服务器的 /rank 卡片现在使用上传的图片作为背景。"
 
-#: cogs/community/leveling/level_config_ui.py:1939
+#: cogs/community/leveling/level_config_ui.py:1940
 msgid "Members can use their own /rankcard background and accent on this server."
 msgstr "成员可以在此服务器使用自己的 /rankcard 背景和强调色。"
 
-#: cogs/community/leveling/level_config_ui.py:1944
+#: cogs/community/leveling/level_config_ui.py:1945
 msgid "Every /rank card here uses this server's look. Nothing members set was deleted."
 msgstr "这里的所有 /rank 卡片都使用此服务器的外观。成员的设置没有被删除。"
 
@@ -3778,21 +3779,21 @@ msgstr "成员现在会保留获得过的所有等级奖励身份组。"
 msgid "Reward mode updated"
 msgstr "奖励模式已更新"
 
-#: cogs/community/leveling/leveling.py:27
+#: cogs/community/leveling/leveling.py:26
 msgid "Levels are off in this server. An admin can turn them on in `/config panel`."
 msgstr "此服务器已关闭等级系统。管理员可以在 `/config panel` 中开启。"
 
-#: cogs/community/leveling/leveling.py:155
+#: cogs/community/leveling/leveling.py:154
 #, python-brace-format
 msgid "**#{rank}** {name} - level **{level}** ({xp} XP)"
 msgstr "**#{rank}** {name} - 等级 **{level}**（{xp} XP）"
 
-#: cogs/community/leveling/leveling.py:161
+#: cogs/community/leveling/leveling.py:160
 #, python-brace-format
 msgid "**#{rank}** {name} - {xp} XP"
 msgstr "**#{rank}** {name} - {xp} XP"
 
-#: cogs/community/leveling/leveling.py:171
+#: cogs/community/leveling/leveling.py:170
 #, python-brace-format
 msgid ""
 "{marker} **{name}**\n"
@@ -3801,7 +3802,7 @@ msgstr ""
 "{marker} **{name}**\n"
 "等级 **{level}** - {xp} XP"
 
-#: cogs/community/leveling/leveling.py:178
+#: cogs/community/leveling/leveling.py:177
 #, python-brace-format
 msgid ""
 "{marker} **{name}**\n"
@@ -3810,79 +3811,79 @@ msgstr ""
 "{marker} **{name}**\n"
 "{xp} XP"
 
-#: cogs/community/leveling/leveling.py:226
+#: cogs/community/leveling/leveling.py:225
 #, python-brace-format
 msgid "{count} member"
 msgid_plural "{count} members"
 msgstr[0] "{count} 位成员"
 
-#: cogs/community/leveling/leveling.py:230
+#: cogs/community/leveling/leveling.py:229
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {members}"
 msgstr "-# 第 {page}/{pages} 页 - {members}"
 
-#: cogs/community/leveling/leveling.py:1416
+#: cogs/community/leveling/leveling.py:1415
 #, python-brace-format
 msgid "{base} ... and earned {roles}"
 msgstr "{base} ...并获得了 {roles}"
 
-#: cogs/community/leveling/leveling.py:1424
+#: cogs/community/leveling/leveling.py:1423
 #, python-brace-format
 msgid "{user} reached level **{level}**! ... and earned {roles}"
 msgstr "{user} 升到了 **{level}** 级！...并获得了 {roles}"
 
-#: cogs/community/leveling/leveling.py:1431
+#: cogs/community/leveling/leveling.py:1430
 #, python-brace-format
 msgid "{user} reached level **{level}**!"
 msgstr "{user} 升到了 **{level}** 级！"
 
-#: cogs/community/leveling/leveling.py:1851
+#: cogs/community/leveling/leveling.py:1843
 #, python-brace-format
 msgid "Rank | {name}"
 msgstr "排名 | {name}"
 
-#: cogs/community/leveling/leveling.py:1855 cogs/utility/searchweb.py:289
+#: cogs/community/leveling/leveling.py:1847 cogs/utility/searchweb.py:289
 msgid "Rank"
 msgstr "排名"
 
-#: cogs/community/leveling/leveling.py:1857
+#: cogs/community/leveling/leveling.py:1849
 msgid "XP"
 msgstr "XP"
 
-#: cogs/community/leveling/leveling.py:1859
+#: cogs/community/leveling/leveling.py:1851
 msgid "XP for next level"
 msgstr "升级所需 XP"
 
-#: cogs/community/leveling/leveling.py:1891
+#: cogs/community/leveling/leveling.py:1883
 #, python-brace-format
 msgid "Leaderboard | {guild}"
 msgstr "排行榜 | {guild}"
 
-#: cogs/community/leveling/leveling.py:1896
+#: cogs/community/leveling/leveling.py:1888
 msgid "No one has earned any XP yet!"
 msgstr "还没有人获得 XP！"
 
-#: cogs/community/leveling/leveling.py:1911
-#: cogs/community/leveling/leveling.py:1969
+#: cogs/community/leveling/leveling.py:1903
+#: cogs/community/leveling/leveling.py:1961
 #, python-brace-format
 msgid "User {uid}"
 msgstr "用户 {uid}"
 
-#: cogs/community/leveling/leveling.py:1945
+#: cogs/community/leveling/leveling.py:1937
 #, python-brace-format
 msgid "Weekly leaderboard | {guild}"
 msgstr "本周排行榜 | {guild}"
 
-#: cogs/community/leveling/leveling.py:1946
+#: cogs/community/leveling/leveling.py:1938
 msgid "No one has earned any XP this week yet!"
 msgstr "本周还没有人获得 XP！"
 
-#: cogs/community/leveling/leveling.py:1948
+#: cogs/community/leveling/leveling.py:1940
 #, python-brace-format
 msgid "Monthly leaderboard | {guild}"
 msgstr "本月排行榜 | {guild}"
 
-#: cogs/community/leveling/leveling.py:1951
+#: cogs/community/leveling/leveling.py:1943
 msgid "No one has earned any XP this month yet!"
 msgstr "本月还没有人获得 XP！"
 
@@ -5058,7 +5059,7 @@ msgstr "提及身份组（可选）..."
 
 #: cogs/config/announcements.py:147 cogs/config/buttonroles.py:414
 #: cogs/config/event_reminders.py:212 cogs/config/milestones.py:209
-#: cogs/config/twitch.py:315 cogs/config/welcome.py:412
+#: cogs/config/twitch.py:315 cogs/config/welcome.py:413
 msgid "Preview"
 msgstr "预览"
 
@@ -5068,7 +5069,7 @@ msgid "Add some content to the embed first."
 msgstr "请先为嵌入内容添加一些内容。"
 
 #: cogs/config/announcements.py:160 cogs/config/twitch.py:324
-#: cogs/config/welcome.py:421
+#: cogs/config/welcome.py:422
 msgid "Could not render the preview."
 msgstr "无法显示预览。"
 
@@ -5136,8 +5137,8 @@ msgstr "公告编辑器"
 msgid "Compose the embed with the menu, pick a channel (and optionally a role to ping), then **Send**. Preview shows it only to you."
 msgstr "用菜单编写嵌入内容，选择频道（也可以选择要提及的身份组），然后点击**发送**。预览只有你能看到。"
 
-#: cogs/config/announcements.py:339 cogs/config/welcome.py:733
-#: cogs/config/welcome.py:762 cogs/config/welcome.py:862
+#: cogs/config/announcements.py:339 cogs/config/welcome.py:734
+#: cogs/config/welcome.py:763 cogs/config/welcome.py:863
 msgid "Ping"
 msgstr "提及"
 
@@ -5149,8 +5150,8 @@ msgstr "无"
 
 #: cogs/config/announcements.py:344 cogs/config/buttonroles.py:550
 #: cogs/config/goodbye.py:75 cogs/config/twitch.py:440
-#: cogs/config/twitch.py:483 cogs/config/welcome.py:129
-#: cogs/config/welcome.py:742 cogs/config/welcome.py:880
+#: cogs/config/twitch.py:483 cogs/config/welcome.py:130
+#: cogs/config/welcome.py:743 cogs/config/welcome.py:881
 msgid "Embed"
 msgstr "嵌入内容"
 
@@ -5244,11 +5245,11 @@ msgstr "选择一条定时公告..."
 msgid "active"
 msgstr "启用中"
 
-#: cogs/config/announcements.py:618 cogs/music/views.py:692
+#: cogs/config/announcements.py:618
 msgid "Resume"
 msgstr "继续"
 
-#: cogs/config/announcements.py:618 cogs/music/views.py:694
+#: cogs/config/announcements.py:618
 msgid "Pause"
 msgstr "暂停"
 
@@ -5531,7 +5532,7 @@ msgid "Welcome"
 msgstr "欢迎"
 
 #: cogs/config/config_transfer.py:353 cogs/config/goodbye.py:56
-#: cogs/config/welcome.py:892
+#: cogs/config/welcome.py:893
 msgid "Goodbye message"
 msgstr "告别消息"
 
@@ -5927,7 +5928,7 @@ msgstr "成员可以通过 `/custom` 或提及我（`@我 名称`）来使用这
 msgid "`{name}` - {kind}"
 msgstr "`{name}` - {kind}"
 
-#: cogs/config/customcommands.py:666 cogs/config/welcome.py:573
+#: cogs/config/customcommands.py:666 cogs/config/welcome.py:574
 #, python-brace-format
 msgid "...and {count} more"
 msgstr "...还有 {count} 个"
@@ -6084,7 +6085,7 @@ msgstr "选择告别频道..."
 msgid "The embed"
 msgstr "嵌入内容"
 
-#: cogs/config/goodbye.py:91 cogs/config/welcome.py:338
+#: cogs/config/goodbye.py:91 cogs/config/welcome.py:339
 msgid "The embed's description as a plain message, no image"
 msgstr "以普通消息发送嵌入内容的描述，不含图片"
 
@@ -6097,7 +6098,7 @@ msgid "Skip kicks and bans"
 msgstr "忽略踢除和封禁"
 
 #: cogs/config/goodbye.py:115 cogs/config/twitch.py:510
-#: cogs/config/welcome.py:775
+#: cogs/config/welcome.py:776
 #, python-brace-format
 msgid "Only you can use these controls. Placeholders: {placeholders}"
 msgstr "只有你可以使用这些控件。可用变量：{placeholders}"
@@ -7536,213 +7537,213 @@ msgstr "验证已设置好 - 在 {channel} 中点击按钮即可获得 {role}。
 msgid "Verification disabled."
 msgstr "验证已关闭。"
 
-#: cogs/config/welcome.py:86
+#: cogs/config/welcome.py:87
 #, python-brace-format
 msgid "Welcome {user}!"
 msgstr "欢迎 {user}！"
 
-#: cogs/config/welcome.py:88
+#: cogs/config/welcome.py:89
 #, python-brace-format
 msgid "Welcome to {server}, {mention}! You are member #{count}."
 msgstr "{mention}，欢迎来到 {server}！你是第 {count} 位成员。"
 
-#: cogs/config/welcome.py:127
+#: cogs/config/welcome.py:128
 msgid "Text only"
 msgstr "仅文字"
 
-#: cogs/config/welcome.py:128
+#: cogs/config/welcome.py:129
 msgid "Card only"
 msgstr "仅卡片"
 
-#: cogs/config/welcome.py:206
+#: cogs/config/welcome.py:207
 msgid "Add a GIF"
 msgstr "添加 GIF"
 
-#: cogs/config/welcome.py:209
+#: cogs/config/welcome.py:210
 msgid "GIF or image URL"
 msgstr "GIF 或图片 URL"
 
-#: cogs/config/welcome.py:221
+#: cogs/config/welcome.py:222
 msgid "That doesn't look like a valid URL."
 msgstr "这看起来不是有效的 URL。"
 
-#: cogs/config/welcome.py:236 cogs/config/welcome.py:431
+#: cogs/config/welcome.py:237 cogs/config/welcome.py:432
 msgid "Customize card"
 msgstr "自定义卡片"
 
-#: cogs/config/welcome.py:241
+#: cogs/config/welcome.py:242
 msgid "Greeting (empty = default)"
 msgstr "欢迎语（留空 = 默认）"
 
-#: cogs/config/welcome.py:248
+#: cogs/config/welcome.py:249
 msgid "Subtitle (empty = default)"
 msgstr "副标题（留空 = 默认）"
 
-#: cogs/config/welcome.py:255
+#: cogs/config/welcome.py:256
 msgid "Text colour (empty = default)"
 msgstr "文字颜色（留空 = 默认）"
 
-#: cogs/config/welcome.py:279
+#: cogs/config/welcome.py:280
 msgid "Your lines were saved, but that is not a valid hex colour (like #5865F2), so the colour was kept."
 msgstr "文字已保存，但这不是有效的十六进制颜色（例如 #5865F2），所以颜色保持不变。"
 
-#: cogs/config/welcome.py:306
+#: cogs/config/welcome.py:307
 msgid "Select the welcome channel..."
 msgstr "选择欢迎频道..."
 
-#: cogs/config/welcome.py:335
+#: cogs/config/welcome.py:336
 msgid "Message style"
 msgstr "消息样式"
 
-#: cogs/config/welcome.py:335 cogs/config/welcome.py:718
-#: cogs/config/welcome.py:866
+#: cogs/config/welcome.py:336 cogs/config/welcome.py:719
+#: cogs/config/welcome.py:867
 msgid "Greeting style"
 msgstr "欢迎样式"
 
-#: cogs/config/welcome.py:337
+#: cogs/config/welcome.py:338
 msgid "The embed, with the card image when Card is on"
 msgstr "嵌入内容，开启「卡片」时附带卡片图片"
 
-#: cogs/config/welcome.py:339
+#: cogs/config/welcome.py:340
 msgid "The card image on its own"
 msgstr "仅发送卡片图片"
 
-#: cogs/config/welcome.py:398
+#: cogs/config/welcome.py:399
 msgid "Manage GIFs"
 msgstr "管理 GIF"
 
-#: cogs/config/welcome.py:452
+#: cogs/config/welcome.py:453
 msgid "Card customisation is a Yasuho+ feature."
 msgstr "自定义卡片是 Yasuho+ 的功能。"
 
-#: cogs/config/welcome.py:504
+#: cogs/config/welcome.py:505
 msgid "GIF"
 msgstr "GIF"
 
-#: cogs/config/welcome.py:510
+#: cogs/config/welcome.py:511
 msgid "Remove a GIF..."
 msgstr "移除 GIF..."
 
-#: cogs/config/welcome.py:532
+#: cogs/config/welcome.py:533
 msgid "Add GIF"
 msgstr "添加 GIF"
 
-#: cogs/config/welcome.py:540
+#: cogs/config/welcome.py:541
 msgid "Could not open the form."
 msgstr "无法打开表单。"
 
-#: cogs/config/welcome.py:561
+#: cogs/config/welcome.py:562
 msgid "Manage welcome GIFs"
 msgstr "管理欢迎 GIF"
 
-#: cogs/config/welcome.py:564
+#: cogs/config/welcome.py:565
 msgid "Add image/GIF URLs to the random pool, or remove one below. Turn on **Random GIF** on the main panel to use the pool."
 msgstr "把图片/GIF 的 URL 添加到随机图库，或在下方移除。在主面板开启**随机 GIF** 即可使用图库。"
 
-#: cogs/config/welcome.py:578
+#: cogs/config/welcome.py:579
 #, python-brace-format
 msgid "Pool ({count})"
 msgstr "图库（{count}）"
 
-#: cogs/config/welcome.py:587
+#: cogs/config/welcome.py:588
 msgid "Pool (0)"
 msgstr "图库（0）"
 
-#: cogs/config/welcome.py:589
+#: cogs/config/welcome.py:590
 msgid "No GIFs yet. Add one to build the random pool."
 msgstr "还没有 GIF。添加一个来建立随机图库吧。"
 
-#: cogs/config/welcome.py:706
+#: cogs/config/welcome.py:707
 msgid "Welcome system"
 msgstr "欢迎系统"
 
-#: cogs/config/welcome.py:708
+#: cogs/config/welcome.py:709
 msgid "Design the greeting new members receive. Use the menus below; every change saves instantly. Hit **Preview** to see it live."
 msgstr "设计新成员收到的欢迎消息。使用下方菜单，每项更改都会立即保存。点击**预览**查看实际效果。"
 
-#: cogs/config/welcome.py:722 cogs/config/welcome.py:870
+#: cogs/config/welcome.py:723 cogs/config/welcome.py:871
 msgid "GIF pool"
 msgstr "GIF 图库"
 
-#: cogs/config/welcome.py:723 cogs/config/welcome.py:871
+#: cogs/config/welcome.py:724 cogs/config/welcome.py:872
 #, python-brace-format
 msgid "{count} saved"
 msgstr "已保存 {count} 个"
 
-#: cogs/config/welcome.py:729 cogs/config/welcome.py:760
-#: cogs/config/welcome.py:858
+#: cogs/config/welcome.py:730 cogs/config/welcome.py:761
+#: cogs/config/welcome.py:859
 msgid "Card"
 msgstr "卡片"
 
-#: cogs/config/welcome.py:731 cogs/config/welcome.py:761
-#: cogs/config/welcome.py:860
+#: cogs/config/welcome.py:732 cogs/config/welcome.py:762
+#: cogs/config/welcome.py:861
 msgid "Random GIF"
 msgstr "随机 GIF"
 
-#: cogs/config/welcome.py:752
+#: cogs/config/welcome.py:753
 msgid "Edit the welcome embed..."
 msgstr "编辑欢迎嵌入内容..."
 
-#: cogs/config/welcome.py:778
+#: cogs/config/welcome.py:779
 #, python-brace-format
 msgid "See also: {commands}"
 msgstr "另请参阅：{commands}"
 
-#: cogs/config/welcome.py:845
+#: cogs/config/welcome.py:846
 #, python-brace-format
 msgid "Welcome | {guild}"
 msgstr "欢迎 | {guild}"
 
-#: cogs/config/welcome.py:894 cogs/config/welcome.py:1329
+#: cogs/config/welcome.py:895 cogs/config/welcome.py:1333
 msgid "Welcome DM"
 msgstr "欢迎私信"
 
-#: cogs/config/welcome.py:896 cogs/config/welcome.py:1358
+#: cogs/config/welcome.py:897 cogs/config/welcome.py:1362
 msgid "Pause during a burst of joins"
 msgstr "大量加入时暂停"
 
-#: cogs/config/welcome.py:905
+#: cogs/config/welcome.py:906
 msgid "Use `/welcome panel` to open the full builder."
 msgstr "使用 `/welcome panel` 打开完整编辑器。"
 
-#: cogs/config/welcome.py:1051 cogs/config/welcome.py:1066
-#: cogs/config/welcome.py:1088
+#: cogs/config/welcome.py:1052 cogs/config/welcome.py:1067
+#: cogs/config/welcome.py:1089
 #, python-brace-format
 msgid "Welcome {mention}!"
 msgstr "欢迎 {mention}！"
 
-#: cogs/config/welcome.py:1151 cogs/config/welcome.py:1400
-#: tests/cogs/test_welcome_card.py:232
+#: cogs/config/welcome.py:1152 cogs/config/welcome.py:1172
+#: cogs/config/welcome.py:1404 tests/cogs/test_welcome_card.py:239
 #, python-brace-format
 msgid "Welcome {member}!"
 msgstr "欢迎 {member}！"
 
-#: cogs/config/welcome.py:1151 tests/cogs/test_welcome_card.py:232
+#: cogs/config/welcome.py:1152 tests/cogs/test_welcome_card.py:239
 #, python-brace-format
 msgid "Member #{count}"
 msgstr "第 {count} 位成员"
 
-#: cogs/config/welcome.py:1220 cogs/config/welcome.py:1241
+#: cogs/config/welcome.py:1224 cogs/config/welcome.py:1245
 msgid "Welcome message"
 msgstr "欢迎消息"
 
-#: cogs/config/welcome.py:1227
+#: cogs/config/welcome.py:1231
 msgid "Use /welcome panel to open the full builder."
 msgstr "使用 /welcome panel 打开完整编辑器。"
 
-#: cogs/config/welcome.py:1242
+#: cogs/config/welcome.py:1246
 msgid "Welcome messages have been turned off."
 msgstr "欢迎消息已关闭。"
 
-#: cogs/config/welcome.py:1245
+#: cogs/config/welcome.py:1249
 msgid "New members still get the welcome DM. To turn it off, use `/welcome dm` with `enabled` set to False."
 msgstr "新成员仍会收到欢迎私信。要关闭它，请使用 `/welcome dm` 并将 `enabled` 设为 False。"
 
-#: cogs/config/welcome.py:1336
+#: cogs/config/welcome.py:1340
 msgid "Shown with you as the new member. Members with closed DMs do not receive it, and none is sent during a burst of joins."
 msgstr "这里以你作为新成员来展示。关闭了私信的成员不会收到，大量加入期间也不会发送。"
 
-#: cogs/config/welcome.py:1360
+#: cogs/config/welcome.py:1364
 #, python-brace-format
 msgid "When on, no welcome message is posted while {count} or more members join within {seconds} seconds. The auto-roles are not affected, and the welcome DM always stops during a burst."
 msgstr "开启后，如果 {seconds} 秒内有 {count} 位或更多成员加入，将不会发布欢迎消息。自动身份组不受影响，而欢迎私信在大量加入期间始终会停止。"
@@ -10087,7 +10088,7 @@ msgid "You already have the maximum of {cap} track in the queue. Wait for one to
 msgid_plural "You already have the maximum of {cap} tracks in the queue. Wait for one to play first."
 msgstr[0] "你在播放队列中的歌曲已达到 {cap} 首的上限。请先等一首播放。"
 
-#: cogs/music/fairqueue.py:106 cogs/music/music.py:874
+#: cogs/music/fairqueue.py:106 cogs/music/music.py:877
 #, python-brace-format
 msgid " {dropped} track was not added - the queue is full at {cap}."
 msgid_plural " {dropped} tracks were not added - the queue is full at {cap}."
@@ -10099,11 +10100,11 @@ msgid " {dropped} track was not added - the limit is {cap} per member."
 msgid_plural " {dropped} tracks were not added - the limit is {cap} per member."
 msgstr[0] " 有 {dropped} 首歌曲未添加 - 每位成员的上限为 {cap} 首。"
 
-#: cogs/music/lyrics.py:620 cogs/music/views.py:205 cogs/music/voteskip.py:224
+#: cogs/music/lyrics.py:620 cogs/music/views.py:209 cogs/music/voteskip.py:224
 msgid "You must be in my voice channel to use these controls."
 msgstr "你必须在我所在的语音频道中才能使用这些控件。"
 
-#: cogs/music/lyrics.py:665 cogs/music/views.py:563
+#: cogs/music/lyrics.py:665 cogs/music/views.py:574
 #, python-brace-format
 msgid "by **{author}**"
 msgstr "**{author}**"
@@ -10130,8 +10131,8 @@ msgstr "-# 这首歌曲无法使用实时同步。"
 msgid "Follow along"
 msgstr "同步歌词"
 
-#: cogs/music/lyrics.py:796 cogs/music/music.py:5387 cogs/music/music.py:6078
-#: cogs/music/views.py:1113
+#: cogs/music/lyrics.py:796 cogs/music/music.py:5400 cogs/music/music.py:6091
+#: cogs/music/views.py:1130
 msgid "There's nothing playing right now."
 msgstr "当前没有正在播放的歌曲。"
 
@@ -10193,52 +10194,53 @@ msgstr "+5s"
 msgid "Stop"
 msgstr "停止"
 
-#: cogs/music/music.py:253
+#: cogs/music/music.py:256
 msgid "shuffle"
 msgstr "随机播放"
 
-#: cogs/music/music.py:253
+#: cogs/music/music.py:256
 msgid "in order"
 msgstr "顺序播放"
 
-#: cogs/music/music.py:858
+#: cogs/music/music.py:861
 #, python-brace-format
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr "播放队列已满（{cap} 首歌曲）。请先跳过或清除几首。"
 
-#: cogs/music/music.py:1521 cogs/music/music.py:5094 cogs/music/music.py:5522
+#: cogs/music/music.py:1524 cogs/music/music.py:5107 cogs/music/music.py:5535
+#: cogs/music/views.py:540
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr "当前没有正在播放的歌曲。使用 `/play` 放点音乐吧。"
 
-#: cogs/music/music.py:1524 cogs/music/music.py:4152
+#: cogs/music/music.py:1527 cogs/music/music.py:4165
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr "你必须在我所在的语音频道中才能这样做。"
 
-#: cogs/music/music.py:1619 cogs/music/playlists_shared.py:1633
+#: cogs/music/music.py:1622 cogs/music/playlists_shared.py:1633
 msgid "I can only play public links - I can't reach that one."
 msgstr "我只能播放公开链接 - 这个链接我无法访问。"
 
-#: cogs/music/music.py:2547
+#: cogs/music/music.py:2550
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr "播放 **{title}** 时出错了，已跳过。"
 
-#: cogs/music/music.py:2644
+#: cogs/music/music.py:2647
 msgid "I turned the loop off: these songs can't be played right now."
 msgstr "我关闭了循环：这些歌曲暂时无法播放。"
 
-#: cogs/music/music.py:2647
+#: cogs/music/music.py:2650
 msgid "I stopped the music: several songs in a row could not be played. Try again in a few minutes."
 msgstr "我停止了音乐：连续几首歌曲都无法播放。请过几分钟再试。"
 
-#: cogs/music/music.py:2693
+#: cogs/music/music.py:2696
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] "还有 {count} 首歌曲无法播放，已跳过。"
 
-#: cogs/music/music.py:3863
+#: cogs/music/music.py:3876
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, resume, stop, volume, nowplaying - stay on their own):\n"
@@ -10265,479 +10267,479 @@ msgstr ""
 "- `{p}music filter <preset>` - 应用音效\n"
 "- `{p}music disconnect` - 离开语音频道"
 
-#: cogs/music/music.py:3992
+#: cogs/music/music.py:4005
 msgid "Here is the player."
 msgstr "播放器在这里。"
 
-#: cogs/music/music.py:3995 cogs/music/music.py:4162
+#: cogs/music/music.py:4008 cogs/music/music.py:4175
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "播放器已经在 {channel} 中使用了。"
 
-#: cogs/music/music.py:4100 cogs/music/music.py:4184 cogs/music/music.py:4720
-#: cogs/music/music.py:6271 cogs/music/music.py:6414
+#: cogs/music/music.py:4113 cogs/music/music.py:4197 cogs/music/music.py:4733
+#: cogs/music/music.py:6284 cogs/music/music.py:6427
 #: cogs/music/playlists_shared.py:1107 cogs/music/playlists_shared.py:1164
 #: cogs/music/playlists_shared.py:1565 cogs/music/playlists_shared.py:1638
-#: cogs/music/search.py:516 cogs/music/views.py:2763
+#: cogs/music/search.py:516 cogs/music/views.py:2844
 #: cogs/system/onboarding.py:191
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr "音乐功能暂时不可用。请过几分钟再试。"
 
-#: cogs/music/music.py:4119 cogs/music/music.py:4712 cogs/music/music.py:6299
+#: cogs/music/music.py:4132 cogs/music/music.py:4725 cogs/music/music.py:6312
 #: cogs/music/playlists_shared.py:948
 msgid "You must be in a voice channel first."
 msgstr "你必须先加入一个语音频道。"
 
-#: cogs/music/music.py:4190 cogs/music/music.py:6420
+#: cogs/music/music.py:4203 cogs/music/music.py:6433
 msgid "Could not find any tracks for that query."
 msgstr "没有找到符合搜索条件的歌曲。"
 
-#: cogs/music/music.py:4224
+#: cogs/music/music.py:4237
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] "已将歌单 **{name}**（{count} 首歌曲）加入播放队列。"
 
-#: cogs/music/music.py:4246
+#: cogs/music/music.py:4259
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr "已将 `{author}` 的 **{title}** 加入播放队列。"
 
-#: cogs/music/music.py:4761 cogs/music/views.py:1352
+#: cogs/music/music.py:4774 cogs/music/views.py:1378
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr "只有 DJ（{dj}）可以更换电台。"
 
-#: cogs/music/music.py:4785 cogs/music/views.py:1375
+#: cogs/music/music.py:4798 cogs/music/views.py:1401
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr "我暂时找不到任何 {genre} 歌曲。"
 
-#: cogs/music/music.py:4794 cogs/music/views.py:1382
+#: cogs/music/music.py:4807 cogs/music/views.py:1408
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr "已切换到 {genre} 电台（{count} 首歌曲）。"
 
-#: cogs/music/music.py:4801
+#: cogs/music/music.py:4814
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr "{genre} 电台开播，共 {count} 首歌曲。尽情享受吧！"
 
-#: cogs/music/music.py:4851
+#: cogs/music/music.py:4864
 msgid "Something went wrong starting that song. Please try again."
 msgstr "播放这首歌曲时出错了。请重试。"
 
-#: cogs/music/music.py:4854
+#: cogs/music/music.py:4867
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr "即将播放 **{song}**..."
 
-#: cogs/music/music.py:4879
+#: cogs/music/music.py:4892
 msgid "The player is already paused."
 msgstr "播放器已经暂停了。"
 
-#: cogs/music/music.py:4882
+#: cogs/music/music.py:4895
 msgid "Paused the player."
 msgstr "已暂停播放。"
 
-#: cogs/music/music.py:4893
+#: cogs/music/music.py:4906
 msgid "The player is not paused."
 msgstr "播放器没有暂停。"
 
-#: cogs/music/music.py:4895
+#: cogs/music/music.py:4908
 msgid "Resumed the player."
 msgstr "已继续播放。"
 
-#: cogs/music/music.py:5096
+#: cogs/music/music.py:5109
 msgid "This is the last track. Use `/stop` to stop the music."
 msgstr "这是最后一首歌曲。使用 `/stop` 停止音乐。"
 
-#: cogs/music/music.py:5098 cogs/music/voteskip.py:168
+#: cogs/music/music.py:5111 cogs/music/voteskip.py:168
 msgid "This is the last track."
 msgstr "这是最后一首歌曲。"
 
-#: cogs/music/music.py:5102
+#: cogs/music/music.py:5115
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "已跳到 `{author}` 的 **{title}**。"
 
-#: cogs/music/music.py:5108
+#: cogs/music/music.py:5121
 msgid "Skipped. The queue is now empty."
 msgstr "已跳过。播放队列现在是空的。"
 
-#: cogs/music/music.py:5176
+#: cogs/music/music.py:5189
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "使用 `{p}music requests post [channel]` 发布点歌面板，使用 `{p}music requests remove [channel]` 移除它。"
 
-#: cogs/music/music.py:5211
+#: cogs/music/music.py:5224
 msgid "Fair queue is now on: requesters take turns."
 msgstr "公平队列已开启：大家点的歌会轮流播放。"
 
-#: cogs/music/music.py:5213
+#: cogs/music/music.py:5226
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "公平队列已关闭：歌曲按先来后到的顺序播放。"
 
-#: cogs/music/music.py:5231
+#: cogs/music/music.py:5244
 msgid "Fair share is now off: the size of the room no longer limits how many tracks each listener can add."
 msgstr "公平配额已关闭：每位听众能添加的歌曲数量不再受频道人数限制。"
 
-#: cogs/music/music.py:5236
+#: cogs/music/music.py:5249
 msgid "Fair share is now on: the more people are listening, the fewer tracks each one can have waiting. The DJ and the server's managers have no limit."
 msgstr "公平配额已开启：听歌的人越多，每个人能排队的歌曲就越少。DJ 和服务器管理者不受限制。"
 
-#: cogs/music/music.py:5242
+#: cogs/music/music.py:5255
 #, python-brace-format
 msgid "Fair share is now on, but this server has its own limit, and that one applies: {cap} per member."
 msgstr "公平配额已开启，但此服务器有自己的上限，以该上限为准：每位成员 {cap} 首。"
 
-#: cogs/music/music.py:5265
+#: cogs/music/music.py:5278
 msgid "The player now shows a large cover. Square ones, from Spotify for example, stay small."
 msgstr "播放器现在会显示大封面。正方形的封面（例如来自 Spotify 的）仍为小图。"
 
-#: cogs/music/music.py:5269
+#: cogs/music/music.py:5282
 msgid "The player now shows a small cover."
 msgstr "播放器现在会显示小封面。"
 
-#: cogs/music/music.py:5296
+#: cogs/music/music.py:5309
 msgid "You can't block yourself, a bot, or someone who manages this server's music."
 msgstr "你不能禁止自己、机器人或管理本服务器音乐的成员。"
 
-#: cogs/music/music.py:5314
+#: cogs/music/music.py:5327
 #, python-brace-format
 msgid "{member} can no longer add songs, vote or use the controls until this session ends. `/music unblock` undoes it."
 msgstr "{member} 在本次播放结束前不能再添加歌曲、投票或使用控制按钮。使用 `/music unblock` 可以解除。"
 
-#: cogs/music/music.py:5319
+#: cogs/music/music.py:5332
 #, python-brace-format
 msgid " {count} waiting song was removed."
 msgid_plural " {count} waiting songs were removed."
 msgstr[0] "已移除 {count} 首等待中的歌曲。"
 
-#: cogs/music/music.py:5340
+#: cogs/music/music.py:5353
 #, python-brace-format
 msgid "{member} can use the music again."
 msgstr "{member} 可以重新使用音乐功能了。"
 
-#: cogs/music/music.py:5342
+#: cogs/music/music.py:5355
 #, python-brace-format
 msgid "{member} is not blocked from the music."
 msgstr "{member} 没有被禁止使用音乐功能。"
 
-#: cogs/music/music.py:5360 cogs/music/views.py:1081
+#: cogs/music/music.py:5373 cogs/music/views.py:1098
 msgid "There's no previous track to go back to."
 msgstr "没有可以返回的上一首歌曲。"
 
-#: cogs/music/music.py:5365 cogs/music/views.py:1089
+#: cogs/music/music.py:5378 cogs/music/views.py:1106
 msgid "I can't go back - the previous track is no longer available."
 msgstr "我无法返回 - 上一首歌曲已不可用。"
 
-#: cogs/music/music.py:5369
+#: cogs/music/music.py:5382
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "已返回 `{author}` 的 **{title}**。"
 
-#: cogs/music/music.py:5390 cogs/music/views.py:1111
+#: cogs/music/music.py:5403 cogs/music/views.py:1128
 msgid "I can't seek within a live stream."
 msgstr "直播中无法跳转播放位置。"
 
-#: cogs/music/music.py:5395
+#: cogs/music/music.py:5408
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "我看不懂这个位置。试试 `1:23`、`90` 或 `+30`。"
 
-#: cogs/music/music.py:5400
+#: cogs/music/music.py:5413
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "已跳到 {position}。"
 
-#: cogs/music/music.py:5412
+#: cogs/music/music.py:5425
 msgid "Stopped playback and cleared the queue."
 msgstr "已停止播放并清空播放队列。"
 
-#: cogs/music/music.py:5426
+#: cogs/music/music.py:5439
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "音量已设为 {volume}%。"
 
-#: cogs/music/music.py:5437
+#: cogs/music/music.py:5450
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "请先在播放队列中多添加几首歌曲，再随机播放。"
 
-#: cogs/music/music.py:5439 cogs/music/views.py:2062
+#: cogs/music/music.py:5452 cogs/music/views.py:2143
 msgid "Shuffled the queue."
 msgstr "已打乱播放队列。"
 
-#: cogs/music/music.py:5451 cogs/music/views.py:2078
+#: cogs/music/music.py:5464 cogs/music/views.py:2159
 msgid "The queue is already empty."
 msgstr "播放队列已经是空的了。"
 
-#: cogs/music/music.py:5454 cogs/music/views.py:2084
+#: cogs/music/music.py:5467 cogs/music/views.py:2165
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "已从播放队列中清除 {count} 首歌曲。"
 
-#: cogs/music/music.py:5471
+#: cogs/music/music.py:5484
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "循环模式已设为 `{mode}`。"
 
-#: cogs/music/music.py:5507 cogs/music/views.py:2194
+#: cogs/music/music.py:5520 cogs/music/views.py:2275
 msgid "Nothing has played yet in this session."
 msgstr "这次还没有播放过任何歌曲。"
 
-#: cogs/music/music.py:5543
+#: cogs/music/music.py:5556
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "已断开与语音频道的连接。这个服务器的 24/7 已暂停，直到你再次使用 /play 或重新开启它。"
 
-#: cogs/music/music.py:5548
+#: cogs/music/music.py:5561 cogs/music/views.py:1500
 msgid "Disconnected from the voice channel."
 msgstr "已断开与语音频道的连接。"
 
-#: cogs/music/music.py:5575
+#: cogs/music/music.py:5588
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "24/7 音乐是 Yasuho+ 的功能。可用方案请见 /premium。"
 
-#: cogs/music/music.py:5615 cogs/music/music.py:5666
+#: cogs/music/music.py:5628 cogs/music/music.py:5679
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "我没有加入 {channel} 的权限（我在那里需要「连接」和「讲话」权限）。24/7 未开启。"
 
-#: cogs/music/music.py:5634
+#: cogs/music/music.py:5647
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Yasuho+ 的 24/7 名额目前已满（{max} 个服务器）。请稍后重试。"
 
-#: cogs/music/music.py:5654
+#: cogs/music/music.py:5667
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "已为 {channel} 配置 24/7，但我暂时无法加入：{reason}"
 
-#: cogs/music/music.py:5675
+#: cogs/music/music.py:5688
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "{channel} 的 24/7 已开启。我会一直留在那里。"
 
-#: cogs/music/music.py:5688
+#: cogs/music/music.py:5701
 msgid "24/7 is already off for this server."
 msgstr "这个服务器的 24/7 本来就是关闭的。"
 
-#: cogs/music/music.py:5693
+#: cogs/music/music.py:5706
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "这个服务器的 24/7 已关闭。闲置或频道没人时，我会像平常一样离开。"
 
-#: cogs/music/music.py:5754
+#: cogs/music/music.py:5767
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "24/7 还没有开启。请先使用 /music alwayson enable。"
 
-#: cogs/music/music.py:5759 cogs/music/playlists_shared.py:1116
+#: cogs/music/music.py:5772 cogs/music/playlists_shared.py:1116
 #: cogs/music/playlists_shared.py:1313 cogs/music/playlists_shared.py:1354
 #: cogs/music/playlists_shared.py:1742
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "没有名为 **{name}** 的服务器歌单。"
 
-#: cogs/music/music.py:5766
+#: cogs/music/music.py:5779
 msgid "The 24/7 playlist is off."
 msgstr "24/7 歌单已关闭。"
 
-#: cogs/music/music.py:5769
+#: cogs/music/music.py:5782
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "24/7 歌单现在是 **{name}**（{order}）。"
 
-#: cogs/music/music.py:5786
+#: cogs/music/music.py:5799
 msgid "24/7 playlist: off"
 msgstr "24/7 歌单：关闭"
 
-#: cogs/music/music.py:5791
+#: cogs/music/music.py:5804
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "24/7 歌单：**{name}**（{order}）"
 
-#: cogs/music/music.py:5809
+#: cogs/music/music.py:5822
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "这个服务器的 24/7 已关闭。使用 /premium 了解如何开启。"
 
-#: cogs/music/music.py:5814
+#: cogs/music/music.py:5827
 msgid "an unknown channel"
 msgstr "未知频道"
 
-#: cogs/music/music.py:5821
+#: cogs/music/music.py:5834
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "已为 {channel} 配置 24/7（未生效 - 需要 Yasuho+）。"
 
-#: cogs/music/music.py:5831
+#: cogs/music/music.py:5844
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "已为 {channel} 配置 24/7，但目前暂停，直到下次使用 /play 或我重启（有人断开了我的连接）。"
 
-#: cogs/music/music.py:5839
+#: cogs/music/music.py:5852
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "{channel} 的 24/7 已开启。"
 
-#: cogs/music/music.py:5861 tools/time.py:559
+#: cogs/music/music.py:5874 tools/time.py:559
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} 秒"
 
-#: cogs/music/music.py:5865 tools/duration_choices.py:32 tools/time.py:558
+#: cogs/music/music.py:5878 tools/duration_choices.py:32 tools/time.py:558
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} 分钟"
 
-#: cogs/music/music.py:5889 cogs/music/music.py:6007
+#: cogs/music/music.py:5902 cogs/music/music.py:6020
 msgid "That effect isn't available."
 msgstr "这个音效不可用。"
 
-#: cogs/music/music.py:5898
+#: cogs/music/music.py:5911
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "你切换音效太快了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:5903
+#: cogs/music/music.py:5916
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "现在有很多服务器在使用音效 - 请稍后重试。"
 
-#: cogs/music/music.py:5906
+#: cogs/music/music.py:5919
 msgid "Something went wrong applying that effect."
 msgstr "应用这个音效时出错了。"
 
-#: cogs/music/music.py:5917
+#: cogs/music/music.py:5930
 msgid "Effects cleared."
 msgstr "已清除音效。"
 
-#: cogs/music/music.py:5918
+#: cogs/music/music.py:5931
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "音效已设为 {emoji} {label}。"
 
-#: cogs/music/music.py:5981
+#: cogs/music/music.py:5994
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "只有拥有「管理服务器」权限或 DJ 身份组的成员可以保存服务器的默认音效。"
 
-#: cogs/music/music.py:5988
+#: cogs/music/music.py:6001
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "保存默认音效是 Yasuho+ 的专属功能。"
 
-#: cogs/music/music.py:6004
+#: cogs/music/music.py:6017
 msgid "Saved as this server's default effect."
 msgstr "已保存为这个服务器的默认音效。"
 
-#: cogs/music/music.py:6006
+#: cogs/music/music.py:6019
 msgid "The server's default effect was cleared."
 msgstr "已清除服务器的默认音效。"
 
-#: cogs/music/music.py:6093
+#: cogs/music/music.py:6106
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "你查询歌词的次数太多了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:6104
+#: cogs/music/music.py:6117
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "这个服务器查询歌词的次数太多了。请在 {delay} 后重试。"
 
-#: cogs/music/music.py:6119
+#: cogs/music/music.py:6132
 msgid "I couldn't find any lyrics for this track."
 msgstr "我找不到这首歌曲的歌词。"
 
-#: cogs/music/music.py:6227 cogs/music/views.py:2563
+#: cogs/music/music.py:6240 cogs/music/views.py:2644
 msgid "You have no saved favourites yet."
 msgstr "你还没有收藏任何歌曲。"
 
-#: cogs/music/music.py:6230
+#: cogs/music/music.py:6243
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} 还没有收藏任何歌曲。"
 
-#: cogs/music/music.py:6287
+#: cogs/music/music.py:6300
 msgid "You have no saved favourites to play."
 msgstr "你没有可以播放的收藏歌曲。"
 
-#: cogs/music/music.py:6320
+#: cogs/music/music.py:6333
 msgid "None of your favourites could be loaded right now."
 msgstr "你收藏的歌曲目前都无法加载。"
 
-#: cogs/music/music.py:6326 cogs/music/music.py:6385
+#: cogs/music/music.py:6339 cogs/music/music.py:6398
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " 还有 {deferred} 首较早的收藏在等待 - 再次使用此命令即可添加。"
 
-#: cogs/music/music.py:6368
+#: cogs/music/music.py:6381
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "已将你收藏的 {count} 首歌曲加入播放队列。"
 
-#: cogs/music/music.py:6376 cogs/music/playlists_shared.py:1232
+#: cogs/music/music.py:6389 cogs/music/playlists_shared.py:1232
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " 有 {skipped} 首歌曲无法加载，已跳过。"
 
-#: cogs/music/music.py:6407
+#: cogs/music/music.py:6420
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "当前没有正在播放的歌曲 - 请给我要收藏的歌名或链接。"
 
-#: cogs/music/music.py:6426
+#: cogs/music/music.py:6439
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "已将 `{author}` 的 **{title}** 添加到你的收藏。"
 
-#: cogs/music/music.py:6436 cogs/music/views.py:1259
+#: cogs/music/music.py:6449 cogs/music/views.py:1276
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "你的收藏已满（最多 {max} 首），请先移除几首。"
 
-#: cogs/music/music.py:6468 cogs/music/views.py:1279
+#: cogs/music/music.py:6481 cogs/music/views.py:1296
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** 已经在你的收藏里了。"
 
-#: cogs/music/music.py:6486
+#: cogs/music/music.py:6499
 msgid "You have no saved favourites to remove."
 msgstr "你还没有收藏任何歌曲，没有可移除的内容。"
 
-#: cogs/music/music.py:6490
+#: cogs/music/music.py:6503
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "请选择 1 到 {max} 之间的数字。"
 
-#: cogs/music/music.py:6497 cogs/music/views.py:2847
+#: cogs/music/music.py:6510 cogs/music/views.py:2928
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "已将 **{title}** 从你的收藏中移除。"
 
-#: cogs/music/player.py:315
+#: cogs/music/player.py:318
 #, python-brace-format
 msgid "I can't join {channel}: I need the View Channel and Connect permissions there."
 msgstr "我无法加入 {channel}：我在那里需要「查看频道」和「连接」权限。"
 
-#: cogs/music/player.py:319
+#: cogs/music/player.py:322
 #, python-brace-format
 msgid "I can't join {channel}: it is full. Make room for me, or give me the Move Members permission there."
 msgstr "我无法加入 {channel}：频道已满。请给我腾个位置，或在那里授予我「移动成员」权限。"
 
-#: cogs/music/player.py:322
+#: cogs/music/player.py:325
 #, python-brace-format
 msgid "I can't play in {channel}: I need the Speak permission there."
 msgstr "我无法在 {channel} 播放：我在那里需要「讲话」权限。"
 
-#: cogs/music/player.py:408
+#: cogs/music/player.py:411
 msgid "I was unable to join your voice channel. Please try again."
 msgstr "我没能加入你的语音频道，请重试。"
 
-#: cogs/music/player.py:418
+#: cogs/music/player.py:421
 msgid "I am still starting up - try again in a moment."
 msgstr "我还在启动中 - 请稍后重试。"
 
-#: cogs/music/player.py:437
+#: cogs/music/player.py:440
 msgid "I could not connect to the voice channel. The problem is on my side - please try again in a few minutes."
 msgstr "我没能连接到语音频道。问题出在我这边 - 请过几分钟再试。"
 
@@ -10970,11 +10972,11 @@ msgstr "点一首歌"
 msgid "Music is unavailable right now."
 msgstr "音乐功能目前不可用。"
 
-#: cogs/music/requests.py:129 cogs/music/views.py:259 cogs/music/views.py:2895
+#: cogs/music/requests.py:129 cogs/music/views.py:263 cogs/music/views.py:2976
 msgid "Song or URL"
 msgstr "歌名或链接"
 
-#: cogs/music/requests.py:130 cogs/music/views.py:260 cogs/music/views.py:2896
+#: cogs/music/requests.py:130 cogs/music/views.py:264 cogs/music/views.py:2977
 msgid "A song name to search, or a full URL"
 msgstr "要搜索的歌名，或完整的链接"
 
@@ -11024,7 +11026,7 @@ msgstr "此点歌面板已暂停：它超出了此服务器方案包含的数量
 msgid "You are requesting too fast - give it a moment."
 msgstr "你点歌太快了 - 请稍等一下。"
 
-#: cogs/music/requests.py:378 cogs/music/views.py:282 cogs/music/views.py:2908
+#: cogs/music/requests.py:378 cogs/music/views.py:286 cogs/music/views.py:2989
 msgid "Give me a song name or URL to add."
 msgstr "请给我要添加的歌名或链接。"
 
@@ -11127,99 +11129,94 @@ msgstr "柔和慵懒的爵士乐"
 msgid "Anime openings and J-pop"
 msgstr "动画片头曲与 J-pop"
 
-#: cogs/music/views.py:155
+#: cogs/music/views.py:159
 msgid "**LIVE**"
 msgstr "**直播**"
 
-#: cogs/music/views.py:195 cogs/music/views.py:1424
+#: cogs/music/views.py:199 cogs/music/views.py:1450
 msgid "The player is no longer active."
 msgstr "此播放器已失效。"
 
-#: cogs/music/views.py:223
+#: cogs/music/views.py:227
 msgid "Only a DJ or a moderator can control playback."
 msgstr "只有 DJ 或版主可以控制播放。"
 
-#: cogs/music/views.py:224
+#: cogs/music/views.py:228
 #, python-brace-format
 msgid "Only the DJ ({dj}) or a moderator can control playback."
 msgstr "只有 DJ（{dj}）或版主可以控制播放。"
 
-#: cogs/music/views.py:257
+#: cogs/music/views.py:261
 msgid "Add a song"
 msgstr "添加歌曲"
 
-#: cogs/music/views.py:300
+#: cogs/music/views.py:304
 #, python-brace-format
 msgid "Could not find anything for `{query}`."
 msgstr "没有找到与 `{query}` 相关的内容。"
 
-#: cogs/music/views.py:327 cogs/music/views.py:2373 cogs/music/views.py:2819
+#: cogs/music/views.py:331 cogs/music/views.py:2454 cogs/music/views.py:2900
 #, python-brace-format
 msgid "Queued **{title}**."
 msgstr "已将 **{title}** 加入播放队列。"
 
-#: cogs/music/views.py:335
+#: cogs/music/views.py:339
 msgid "Something went wrong adding that song."
 msgstr "添加这首歌曲时出错了。"
 
-#: cogs/music/views.py:481
+#: cogs/music/views.py:485
 msgid "Add"
 msgstr "添加"
 
-#: cogs/music/views.py:533 cogs/system/activity.py:111
+#: cogs/music/views.py:542 cogs/system/activity.py:111
 msgid "Nothing is playing right now."
 msgstr "当前没有正在播放的歌曲。"
 
-#: cogs/music/views.py:578 tests/test_view_locale_behaviour.py:1362
+#: cogs/music/views.py:590 tests/test_view_locale_behaviour.py:1362
 msgid "### 🎵 Now Playing"
 msgstr "### 🎵 正在播放"
 
-#: cogs/music/views.py:594
-msgid "✨ I'm keeping the music going with recommendations based on this session's listening. Tap Autoplay below to turn it off."
-msgstr "✨ 我正在根据这次听过的歌曲继续播放推荐内容。点击下方的「自动播放」即可关闭。"
+#: cogs/music/views.py:605
+msgid "Picked by Autoplay."
+msgstr "由自动播放选择。"
 
-#: cogs/music/views.py:609 cogs/system/activity.py:119
+#: cogs/music/views.py:617 cogs/system/activity.py:119
 msgid "⏸ Paused"
 msgstr "⏸ 已暂停"
 
-#: cogs/music/views.py:609
+#: cogs/music/views.py:617
 msgid "▶ Playing"
 msgstr "▶ 播放中"
 
-#: cogs/music/views.py:612
+#: cogs/music/views.py:620
 msgid "On (queue)"
 msgstr "开启（播放队列）"
 
-#: cogs/music/views.py:614
+#: cogs/music/views.py:622
 msgid "On (track)"
 msgstr "开启（单曲）"
 
-#: cogs/music/views.py:630
+#: cogs/music/views.py:638
 #, python-brace-format
 msgid "**Requested by:** <@{requester_id}>"
 msgstr "**点歌人：**<@{requester_id}>"
 
-#: cogs/music/views.py:635
+#: cogs/music/views.py:644
 #, python-brace-format
-msgid "**DJ:** {dj}"
-msgstr "**DJ：**{dj}"
+msgid "**Controls:** {dj} (DJ)"
+msgstr "**控制者：**{dj}（DJ）"
 
-#: cogs/music/views.py:638
-#, python-brace-format
-msgid "**Channel:** {emoji} {channel}"
-msgstr "**频道：**{emoji} {channel}"
-
-#: cogs/music/views.py:645
+#: cogs/music/views.py:651
 #, python-brace-format
 msgid "**Station:** {emoji} {label}"
 msgstr "**电台：**{emoji} {label}"
 
-#: cogs/music/views.py:652
+#: cogs/music/views.py:658
 #, python-brace-format
 msgid "**Effect:** {emoji} {label}"
 msgstr "**音效：**{emoji} {label}"
 
-#: cogs/music/views.py:671
+#: cogs/music/views.py:677
 #, python-brace-format
 msgid ""
 "\n"
@@ -11228,7 +11225,7 @@ msgstr ""
 "\n"
 "播放队列中还有 `+{count}` 首"
 
-#: cogs/music/views.py:674
+#: cogs/music/views.py:680
 #, python-brace-format
 msgid ""
 "**Up Next ({count})**\n"
@@ -11237,7 +11234,15 @@ msgstr ""
 "**接下来播放（{count}）**\n"
 "{lines}"
 
-#: cogs/music/views.py:679
+#: cogs/music/views.py:684
+msgid ""
+"**Up Next**\n"
+"Nothing queued. Autoplay picks the next song."
+msgstr ""
+"**接下来播放**\n"
+"播放队列是空的。自动播放会选择下一首歌。"
+
+#: cogs/music/views.py:687
 msgid ""
 "**Up Next**\n"
 "Nothing queued. Add a song to keep the music going!"
@@ -11245,158 +11250,152 @@ msgstr ""
 "**接下来播放**\n"
 "播放队列是空的。添加一首歌，让音乐继续吧！"
 
-#: cogs/music/views.py:691
+#: cogs/music/views.py:702
 msgid "-15 s"
 msgstr "-15 秒"
 
-#: cogs/music/views.py:695
+#: cogs/music/views.py:706
 msgid "+15 s"
 msgstr "+15 秒"
 
-#: cogs/music/views.py:696
-msgid "Skip"
-msgstr "跳过"
-
-#: cogs/music/views.py:703
-msgid "Vol -"
-msgstr "音量 -"
-
-#: cogs/music/views.py:704
-msgid "Vol +"
-msgstr "音量 +"
-
-#: cogs/music/views.py:707
+#: cogs/music/views.py:724
 msgid "Loop"
 msgstr "循环"
 
-#: cogs/music/views.py:711 cogs/music/views.py:1839
+#: cogs/music/views.py:728 cogs/music/views.py:1920
 #: locales/command_strings.py:363
 msgid "Shuffle"
 msgstr "随机播放"
 
-#: cogs/music/views.py:714
+#: cogs/music/views.py:731
 msgid "Autoplay"
 msgstr "自动播放"
 
-#: cogs/music/views.py:724
+#: cogs/music/views.py:741
 msgid "Queue"
 msgstr "播放队列"
 
-#: cogs/music/views.py:730
+#: cogs/music/views.py:747
 msgid "Favorite"
 msgstr "收藏"
 
-#: cogs/music/views.py:733
+#: cogs/music/views.py:750
 msgid "Effects"
 msgstr "音效"
 
-#: cogs/music/views.py:737
+#: cogs/music/views.py:754 cogs/music/views.py:1472
 msgid "Disconnect"
 msgstr "断开连接"
 
-#: cogs/music/views.py:751
+#: cogs/music/views.py:768
 msgid "Play a song from the queue..."
 msgstr "播放队列中的歌曲..."
 
-#: cogs/music/views.py:888 cogs/music/views.py:1895 cogs/music/views.py:2271
-#: cogs/music/views.py:2641
+#: cogs/music/views.py:905 cogs/music/views.py:1976 cogs/music/views.py:2352
+#: cogs/music/views.py:2722
 msgid "Something went wrong handling that action."
 msgstr "处理这个操作时出错了。"
 
-#: cogs/music/views.py:1065
+#: cogs/music/views.py:1082
 msgid "There is nothing left to skip to."
 msgstr "后面没有可以跳到的歌曲了。"
 
-#: cogs/music/views.py:1140 cogs/music/views.py:1949
+#: cogs/music/views.py:1157 cogs/music/views.py:2030
 msgid "That track is no longer in the queue."
 msgstr "这首歌曲已不在播放队列中。"
 
-#: cogs/music/views.py:1210 cogs/music/views.py:2057
+#: cogs/music/views.py:1227 cogs/music/views.py:2138
 msgid "Add a few more tracks before shuffling."
 msgstr "请先多添加几首歌曲，再随机播放。"
 
-#: cogs/music/views.py:1246
+#: cogs/music/views.py:1263
 msgid "Nothing is playing to favourite right now."
 msgstr "当前没有正在播放的歌曲可以收藏。"
 
-#: cogs/music/views.py:1251
+#: cogs/music/views.py:1268
 #, python-brace-format
 msgid "Added **{title}** to your favourites."
 msgstr "已将 **{title}** 添加到你的收藏。"
 
-#: cogs/music/views.py:1362 cogs/music/views.py:2979
+#: cogs/music/views.py:1311
+#, python-brace-format
+msgid "Disconnect and clear {count} song from the queue?"
+msgid_plural "Disconnect and clear {count} songs from the queue?"
+msgstr[0] "断开连接并清空队列中的 {count} 首歌吗？"
+
+#: cogs/music/views.py:1388 cogs/music/views.py:3060
 msgid "That vibe isn't available right now."
 msgstr "这个氛围目前不可用。"
 
-#: cogs/music/views.py:1404
+#: cogs/music/views.py:1430
 msgid "Pick an effect..."
 msgstr "选择音效..."
 
-#: cogs/music/views.py:1457
+#: cogs/music/views.py:1538
 msgid "Save as server default"
 msgstr "保存为服务器默认音效"
 
-#: cogs/music/views.py:1546
+#: cogs/music/views.py:1627
 msgid "Pick a vibe..."
 msgstr "选择氛围..."
 
-#: cogs/music/views.py:1570
+#: cogs/music/views.py:1651
 msgid "You are changing the station too fast - give it a moment."
 msgstr "你切换电台太快了 - 请稍等一下。"
 
-#: cogs/music/views.py:1617 cogs/music/views.py:2127
+#: cogs/music/views.py:1698 cogs/music/views.py:2208
 #, python-brace-format
 msgid "by {author} - {duration}"
 msgstr "{author} - {duration}"
 
-#: cogs/music/views.py:1669
+#: cogs/music/views.py:1750
 msgid "Play now"
 msgstr "立即播放"
 
-#: cogs/music/views.py:1677 cogs/music/views.py:2463
+#: cogs/music/views.py:1758 cogs/music/views.py:2544
 msgid "Remove"
 msgstr "移除"
 
-#: cogs/music/views.py:1756
+#: cogs/music/views.py:1837
 msgid "### 🎶 Queue"
 msgstr "### 🎶 播放队列"
 
-#: cogs/music/views.py:1762
+#: cogs/music/views.py:1843
 #, python-brace-format
 msgid "**Now Playing:** {title} by `{author}` `{duration}`"
 msgstr "**正在播放：**{title} - `{author}` `{duration}`"
 
-#: cogs/music/views.py:1771
+#: cogs/music/views.py:1852
 msgid "**Now Playing:** Nothing right now."
 msgstr "**正在播放：**当前没有歌曲。"
 
-#: cogs/music/views.py:1782
+#: cogs/music/views.py:1863
 msgid "The queue is empty. Add a track to keep the music going!"
 msgstr "播放队列是空的。添加一首歌曲，让音乐继续吧！"
 
-#: cogs/music/views.py:1787 cogs/music/views.py:2200
+#: cogs/music/views.py:1868 cogs/music/views.py:2281
 #, python-brace-format
 msgid "{index}. {title} by {author} ({duration})"
 msgstr "{index}. {title} - {author}（{duration}）"
 
-#: cogs/music/views.py:1798 cogs/music/views.py:2211 cogs/music/views.py:2603
+#: cogs/music/views.py:1879 cogs/music/views.py:2292 cogs/music/views.py:2684
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {count} track(s)"
 msgstr "-# 第 {page}/{pages} 页 - {count} 首歌曲"
 
-#: cogs/music/views.py:1814
+#: cogs/music/views.py:1895
 msgid "Manage a track..."
 msgstr "管理歌曲..."
 
-#: cogs/music/views.py:1846
+#: cogs/music/views.py:1927
 msgid "Add track"
 msgstr "添加歌曲"
 
-#: cogs/music/views.py:1852
+#: cogs/music/views.py:1933
 msgid "Clear queue"
 msgstr "清空播放队列"
 
-#: cogs/music/views.py:1975
+#: cogs/music/views.py:2056
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11405,64 +11404,64 @@ msgstr ""
 "**{title}**\n"
 "可以直接跳到这首歌曲，或将它从播放队列中移除。"
 
-#: cogs/music/views.py:2004
+#: cogs/music/views.py:2085
 #, python-brace-format
 msgid "Jumped to **{title}**."
 msgstr "已跳到 **{title}**。"
 
-#: cogs/music/views.py:2033
+#: cogs/music/views.py:2114
 #, python-brace-format
 msgid "Removed **{title}** from the queue."
 msgstr "已将 **{title}** 从播放队列中移除。"
 
-#: cogs/music/views.py:2135
+#: cogs/music/views.py:2216
 msgid "Play it again..."
 msgstr "再播放一次..."
 
-#: cogs/music/views.py:2185
+#: cogs/music/views.py:2266
 msgid "### 🕘 Recently played"
 msgstr "### 🕘 最近播放"
 
-#: cogs/music/views.py:2332
+#: cogs/music/views.py:2413
 msgid "That track is no longer in the history."
 msgstr "这首歌曲已不在播放记录中。"
 
-#: cogs/music/views.py:2403 cogs/music/views.py:2574
+#: cogs/music/views.py:2484 cogs/music/views.py:2655
 msgid "Unknown artist"
 msgstr "未知艺人"
 
-#: cogs/music/views.py:2412
+#: cogs/music/views.py:2493
 #, python-brace-format
 msgid "by {author}"
 msgstr "{author}"
 
-#: cogs/music/views.py:2417
+#: cogs/music/views.py:2498
 msgid "Manage a favourite..."
 msgstr "管理收藏..."
 
-#: cogs/music/views.py:2455
+#: cogs/music/views.py:2536
 msgid "Play"
 msgstr "播放"
 
-#: cogs/music/views.py:2545
+#: cogs/music/views.py:2626
 msgid "### ⭐ Your favourites"
 msgstr "### ⭐ 你的收藏"
 
-#: cogs/music/views.py:2549
+#: cogs/music/views.py:2630
 #, python-brace-format
 msgid "### ⭐ {name}'s favourites"
 msgstr "### ⭐ {name} 的收藏"
 
-#: cogs/music/views.py:2588
+#: cogs/music/views.py:2669
 #, python-brace-format
 msgid "`{index}.` {label} by `{author}`"
 msgstr "`{index}.` {label} - `{author}`"
 
-#: cogs/music/views.py:2670 cogs/music/views.py:2849
+#: cogs/music/views.py:2751 cogs/music/views.py:2930
 msgid "That favourite is no longer in your list."
 msgstr "这首歌曲已不在你的收藏中。"
 
-#: cogs/music/views.py:2706
+#: cogs/music/views.py:2787
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11471,64 +11470,64 @@ msgstr ""
 "**{title}**\n"
 "可以将这首歌曲加入播放队列，或从你的收藏中移除。"
 
-#: cogs/music/views.py:2735
+#: cogs/music/views.py:2816
 msgid "That favourite is archived - you are over your current favourites limit. It can be removed, but not played. See /premium for options."
 msgstr "这首收藏已归档 - 你超出了目前的收藏上限。你可以移除它，但无法播放。可用方案请见 /premium。"
 
-#: cogs/music/views.py:2785
+#: cogs/music/views.py:2866
 msgid "That favourite could not be loaded right now."
 msgstr "这首收藏目前无法加载。"
 
-#: cogs/music/views.py:2873
+#: cogs/music/views.py:2954
 msgid "Change station..."
 msgstr "切换电台..."
 
-#: cogs/music/views.py:2891
+#: cogs/music/views.py:2972
 msgid "Search for music"
 msgstr "搜索音乐"
 
-#: cogs/music/views.py:2917
+#: cogs/music/views.py:2998
 msgid "Something went wrong searching for that."
 msgstr "搜索时出错了。"
 
-#: cogs/music/views.py:2927
+#: cogs/music/views.py:3008
 msgid "Search for music instead"
 msgstr "改为搜索音乐"
 
-#: cogs/music/views.py:2960 tests/cogs/test_onboarding.py:944
+#: cogs/music/views.py:3041 tests/cogs/test_onboarding.py:944
 msgid "## 🎧 Choose your vibe"
 msgstr "## 🎧 选择你的氛围"
 
-#: cogs/music/views.py:2963
+#: cogs/music/views.py:3044
 msgid "Pick a genre and I'll spin up a mix, or search for a track."
 msgstr "选个曲风，我来为你准备一份精选歌单，也可以直接搜索歌曲。"
 
-#: cogs/music/views.py:2971
+#: cogs/music/views.py:3052
 msgid "-# Only you can use this menu."
 msgstr "-# 只有你能使用此菜单。"
 
-#: cogs/music/views.py:3046
+#: cogs/music/views.py:3127
 msgid "## 👋 Welcome"
 msgstr "## 👋 欢迎"
 
-#: cogs/music/views.py:3051
+#: cogs/music/views.py:3132
 msgid "I'm all set to bring the music - let's get you into a room first."
 msgstr "音乐我都准备好了 - 先进个语音频道吧。"
 
-#: cogs/music/views.py:3054
+#: cogs/music/views.py:3135
 #, python-brace-format
 msgid "**{song}** will start when you join a voice channel. I will wait until {time}."
 msgstr "你加入语音频道后，**{song}** 就会开始播放。我会等到 {time}。"
 
-#: cogs/music/views.py:3060
+#: cogs/music/views.py:3141
 msgid "To get started, join a voice channel:"
 msgstr "首先，请加入一个语音频道："
 
-#: cogs/music/views.py:3066
+#: cogs/music/views.py:3147
 msgid "I couldn't find a voice channel here that we can both join."
 msgstr "我在这里找不到我们都能加入的语音频道。"
 
-#: cogs/music/views.py:3074
+#: cogs/music/views.py:3155
 #, python-brace-format
 msgid "-# Join before {time} and this message will update by itself. Later than that, use `/play` again."
 msgstr "-# 在 {time} 之前加入，这条消息会自动更新。过了时间，请再次使用 `/play`。"

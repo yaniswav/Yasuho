@@ -2345,11 +2345,11 @@ async def _press_controller_disconnect(c, guild, monkeypatch, make_interaction):
     view = types.SimpleNamespace(
         cog=c,
         player=player,
-        _build=lambda: None,
-        _disable_all=lambda: None,
+        _build=lambda **_kw: None,
         stop=lambda: stopped.append(1),
         _report_failure=_fail,
     )
+    view._leave = types.MethodType(views.MusicController._leave, view)
     interaction = make_interaction()
     edits = []
 

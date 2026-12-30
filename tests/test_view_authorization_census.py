@@ -1114,6 +1114,12 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
         "views.py:1230-1231: _EffectsSelect.callback calls "
         "_ensure_in_voice then _ensure_can_control before doing anything.",
     ),
+    "cogs.music.views._LeaveView": (
+        "PUBLIC",
+        "Sent ephemeral to the member who pressed Disconnect, so only they see "
+        "it, and _confirm calls _ensure_in_voice then _ensure_can_control "
+        "before ending the session.",
+    ),
     "cogs.music.views._FavouriteActions": (
         "PUBLIC",
         "Docstring: 'the panel is ephemeral on an author-gated card, so only "

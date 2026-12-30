@@ -78,7 +78,7 @@ from tools import i18n, interactions, music_usage, premium, premium_upsell
 from tools.config_loader import config_loader
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
-from tools.i18n import _
+from tools.i18n import _, ngettext
 from tools.views import (
     AuthorLayoutView,
     LocaleLayoutView,
@@ -104,6 +104,10 @@ _STATION_DEBOUNCE = Cooldowns(2.0)
 
 # How far the panel's two arrows move within a song.
 SEEK_STEP_MS = 15_000
+# Where its volume button stops, to spare ears.
+VOLUME_BUTTON_MAX = 150
+# Discord's limit for the text of a picture.
+COVER_TEXT_MAX = 256
 
 _GREY = discord.ButtonStyle.secondary
 _GREEN = discord.ButtonStyle.success
@@ -474,13 +478,13 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             )
         )
 
-    def _add_button(self) -> _ControllerButton:
+    def _add_button(self, style: discord.ButtonStyle = _GREY) -> _ControllerButton:
         """The one button that also makes sense with nothing playing."""
         return self._make_button(
             self._add_song,
             label=_("Add"),
             emoji="➕",
-            style=discord.ButtonStyle.success,
+            style=style,
         )
 
     def _accent_for(self, track_id: typing.Optional[str]) -> int:
@@ -497,8 +501,10 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             self._accent_colour = random_colour()
         return self._accent_colour
 
-    def _compose(self, *, keep_rendered_id: bool = False) -> None:
+    def _compose(self, *, keep_rendered_id: bool = False, over: bool = False) -> None:
         """(Re)assemble the layout from the player's current state.
+
+        ``over``: the session has just ended, no button would answer any more.
 
         ``keep_rendered_id`` leaves :attr:`_rendered_id` untouched. The progress
         tick passes it: ``_rendered_id`` is an INPUT of decide_controller_action
@@ -530,13 +536,18 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         if track is None:
             self._progress_key = None
             ended = discord.ui.Container(
-                discord.ui.TextDisplay(_("Nothing is playing right now.")),
+                discord.ui.TextDisplay(
+                    _("Nothing is playing right now. Start something with `/play`.")
+                    if over
+                    else _("Nothing is playing right now.")
+                ),
                 accent_colour=self._accent_for(None),
             )
             last = actions.last_line(self.player)
             if last is not None:
                 ended.add_item(discord.ui.TextDisplay(last))
-            ended.add_item(discord.ui.ActionRow(self._add_button()))
+            if not over:
+                ended.add_item(discord.ui.ActionRow(self._add_button(_GREEN)))
             self.add_item(ended)
             return
 
@@ -566,20 +577,22 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             ),
         ]
         self.cover = _cover_url(self.player, track)
+        # What a screen reader says of the cover.
+        spoken = f"{track.title} - {track.author}"[:COVER_TEXT_MAX]
         if (
             self.cover is not None
             and _is_wide(self.cover)
             and getattr(self.player, "large_cover", True)
         ):
-            texts.insert(
-                0, discord.ui.MediaGallery(discord.MediaGalleryItem(self.cover))
-            )
+            picture = discord.MediaGalleryItem(self.cover, description=spoken)
+            texts.insert(0, discord.ui.MediaGallery(picture))
         else:
             texts.insert(0, discord.ui.TextDisplay(_("### 🎵 Now Playing")))
             if self.cover is not None:
                 texts = [
                     discord.ui.Section(
-                        *texts, accessory=discord.ui.Thumbnail(self.cover)
+                        *texts,
+                        accessory=discord.ui.Thumbnail(self.cover, description=spoken),
                     )
                 ]
         for item in texts:
@@ -589,12 +602,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         # every autoplay-sourced track (see is_autoplay_track).
         if is_autoplay_track(track):
             container.add_item(
-                discord.ui.TextDisplay(
-                    _(
-                        "✨ I'm keeping the music going with recommendations based on "
-                        "this session's listening. Tap Autoplay below to turn it off."
-                    )
-                )
+                discord.ui.TextDisplay("-# ✨ " + _("Picked by Autoplay."))
             )
 
         # Progress line, refreshed by the renders this panel already does plus
@@ -632,13 +640,11 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                 )
             )
         if self.player.dj is not None:
-            meta.append(_("**DJ:** {dj}").format(dj=self.player.dj.mention))
-        channel_name = self.player.channel.name if self.player.channel else "voice"
-        meta.append(
-            _("**Channel:** {emoji} {channel}").format(
-                emoji=E_VOICE, channel=channel_name
+            meta.append(
+                _("**Controls:** {dj} (DJ)").format(dj=self.player.dj.mention)
             )
-        )
+        channel_name = self.player.channel.name if self.player.channel else "voice"
+        meta.append(f"{E_VOICE} {channel_name}")
         station = self._station_genre()
         if station is not None:
             meta.append(
@@ -674,6 +680,8 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             up_next = _("**Up Next ({count})**\n{lines}").format(
                 count=len(upcoming), lines=lines
             )
+        elif _autoplay_on(self.player) and mode == sonolink.QueueMode.NORMAL:
+            up_next = _("**Up Next**\nNothing queued. Autoplay picks the next song.")
         else:
             up_next = _(
                 "**Up Next**\nNothing queued. Add a song to keep the music going!"
@@ -682,33 +690,42 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
 
         container.add_item(discord.ui.Separator())
 
-        # The song itself, the way any player lays it out.
+        # The song itself, the way any player lays it out. The signs everybody knows
+        # go without a word: on a phone the names made nine rows of buttons.
         paused = self.player.paused
         fixed = duration_ms is None  # a live stream has nowhere to move to
+        # A song Autoplay just found has not pushed the last one to the history yet.
+        first = not can_go_previous(self.player) and self._starting() is None
         container.add_item(
             self._row(
-                (self._back, _("Back"), "⏮️"),
-                (self._rewind, _("-15 s"), "⏪", _GREY, fixed),
-                (self._resume, _("Resume"), "▶️", _GREEN)
+                (self._back, None, "⏮️", _GREY, first),
+                (self._rewind, _("-15 s"), None, _GREY, fixed),
+                (self._resume, None, "▶️", _GREEN)
                 if paused
-                else (self._pause, _("Pause"), "⏸️"),
-                (self._forward, _("+15 s"), "⏩", _GREY, fixed),
-                (self._skip, _("Skip"), "⏭️"),
+                else (self._pause, None, "⏸️"),
+                (self._forward, _("+15 s"), None, _GREY, fixed),
+                (self._skip, None, "⏭️"),
             )
         )
         # Then how it plays: green while on, the house style.
         looping = mode != sonolink.QueueMode.NORMAL
         container.add_item(
             self._row(
-                (self._volume_down, _("Vol -"), "🔉"),
-                (self._volume_up, _("Vol +"), "🔊"),
+                (self._volume_down, None, "🔉", _GREY, self.player.volume <= 0),
+                (
+                    self._volume_up,
+                    None,
+                    "🔊",
+                    _GREY,
+                    self.player.volume >= VOLUME_BUTTON_MAX,
+                ),
                 (
                     self._loop_cycle,
                     _("Loop"),
                     "🔂" if mode == sonolink.QueueMode.LOOP else "🔁",
                     _GREEN if looping else _GREY,
                 ),
-                (self._shuffle, _("Shuffle"), "🔀"),
+                (self._shuffle, _("Shuffle"), "🔀", _GREY, len(upcoming) < 2),
                 (
                     self._autoplay_toggle,
                     _("Autoplay"),
@@ -1161,10 +1178,10 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
             await interactions.defer(interaction, surface="controller volume")
-            # Cap the button at 150 to spare ears, but never snap a higher
-            # volume (set via the volume command, 0-1000) back down.
+            # Never snap a higher volume (set via the volume command, 0-1000)
+            # back down.
             current = self.player.volume
-            new_volume = current if current >= 150 else min(150, current + 10)
+            new_volume = max(current, min(VOLUME_BUTTON_MAX, current + 10))
             await controls.set_volume(self.player, interaction.user, new_volume)
             await self._rerender()
         except Exception:
@@ -1288,15 +1305,17 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         try:
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
+            waiting = len(self.player.queue.tracks)
+            if waiting:
+                question = ngettext(
+                    "Disconnect and clear {count} song from the queue?",
+                    "Disconnect and clear {count} songs from the queue?",
+                    waiting,
+                ).format(count=waiting)
+                await _LeaveView(self.cog, self.player).send(interaction, question)
+                return
             await interactions.defer(interaction, surface="controller disconnect")
-            await controls.leave(
-                self.cog, self.player, interaction.user, keep_panel=True
-            )
-            self.stop()
-            # This session is over: the panel says so, and by whom.
-            self._track = None
-            self._build()
-            self._disable_all()
+            await self._leave(interaction.user)
             none = discord.AllowedMentions.none()
             try:
                 await interaction.edit_original_response(view=self, allowed_mentions=none)
@@ -1309,6 +1328,13 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         except Exception:
             log.exception("Controller disconnect failed")
             await self._report_failure(interaction)
+
+    async def _leave(self, actor: typing.Any) -> None:
+        """End the session, and have the panel say so, and by whom, once drawn."""
+        await controls.leave(self.cog, self.player, actor, keep_panel=True)
+        self.stop()
+        self._track = None
+        self._build(over=True)
 
     async def _effects(self, interaction: discord.Interaction) -> None:
         """Open the ephemeral effect picker (keeps the controller budget flat).
@@ -1431,6 +1457,61 @@ class _EffectsSelect(discord.ui.Select):
         except Exception:
             log.exception("Effect select failed")
             await interactions.notify_failure(interaction)
+
+
+class _LeaveView(PrivateView):
+    """Asks before the Disconnect button throws the waiting songs away."""
+
+    def __init__(self, cog: "Music", player: Player) -> None:
+        super().__init__(timeout=60)
+        self.cog = cog
+        self.player = player
+        self.add_item(
+            _ControllerButton(
+                self._confirm,
+                label=_("Disconnect"),
+                emoji="⏹️",
+                style=discord.ButtonStyle.danger,
+            )
+        )
+        self.add_item(_ControllerButton(self._cancel, label=_("Cancel"), style=_GREY))
+
+    async def _confirm(self, interaction: discord.Interaction) -> None:
+        try:
+            # Meanwhile the session can have ended, or its opener have left it.
+            if not await _ensure_in_voice(self.player, interaction):
+                return
+            if not await _ensure_can_control(self.cog, self.player, interaction):
+                return
+            self.stop()
+            none = discord.AllowedMentions.none()
+            await interactions.defer(interaction, surface="controller disconnect")
+            panel = self.player.controller  # the one on screen now
+            if panel is None:
+                await controls.leave(self.cog, self.player, interaction.user)
+            else:
+                await panel._leave(interaction.user)
+            if panel is not None and panel.message is not None:
+                try:
+                    await panel.message.edit(view=panel, allowed_mentions=none)
+                except discord.HTTPException:  # deleted by hand
+                    log.debug("No panel left to close", exc_info=True)
+            await interaction.edit_original_response(
+                content=_("Disconnected from the voice channel."),
+                view=None,
+                allowed_mentions=none,
+            )
+        except Exception:
+            log.exception("Confirmed disconnect failed")
+            await interactions.notify_failure(interaction)
+
+    async def _cancel(self, interaction: discord.Interaction) -> None:
+        self.stop()
+        await interaction.response.edit_message(
+            content=_("Cancelled."),
+            view=None,
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
 
 
 class EffectsView(PrivateView):

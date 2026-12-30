@@ -18,7 +18,7 @@ FILES = pathlib.Path(__file__).resolve().parents[2] / "ressources" / "music_bar"
 PREFIX = "yasuho_bar_"
 PIECES = (
     "left_full", "middle_full", "middle_empty", "right_empty",
-    "left_knob", "middle_knob", "right_knob",
+    "left_dot", "middle_dot", "right_dot",
 )
 # As many as fit on one line of a small phone: 11 left under 4 px at 375 px wide.
 SEGMENTS = 10
@@ -51,7 +51,7 @@ def draw(filled):
     at = min(filled, last)
     if not _emojis:
         return "▬" * at + "🔘" + "▬" * (last - at)
-    pieces = ["middle_full"] * at + ["middle_knob"] + ["middle_empty"] * (last - at)
-    pieces[0] = "left_full" if at else "left_knob"
-    pieces[-1] = "right_empty" if at < last else "right_knob"
+    pieces = ["middle_full"] * at + ["middle_dot"] + ["middle_empty"] * (last - at)
+    pieces[0] = "left_full" if at else "left_dot"
+    pieces[-1] = "right_empty" if at < last else "right_dot"
     return "".join(_emojis[piece] for piece in pieces)
