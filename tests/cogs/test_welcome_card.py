@@ -9,9 +9,11 @@ touches the network, disk fixtures, Discord, or a database.
 import hashlib
 import io
 
-from PIL import Image
+import pytest
+from PIL import Image, ImageDraw
 
 from cogs.config.welcome_card import render_card
+from tools import i18n
 
 
 def _tiny_png_bytes(color=(10, 120, 200, 255), size=(8, 8)):
@@ -107,8 +109,6 @@ def test_default_welcome_render_matches_the_golden_pixels():
 # ---------------------------------------------------------------------------
 # Yasuho+ extras: background, custom lines, text colour
 # ---------------------------------------------------------------------------
-import pytest  # noqa: E402
-
 from cogs.config import welcome_card  # noqa: E402
 from tools.card_themes import WelcomeStyle  # noqa: E402
 
@@ -216,3 +216,34 @@ def test_oversized_background_falls_back_to_the_flat_colour(monkeypatch):
     out = render_card(_tiny_png_bytes(), "Y", 1, (30, 40, 50), background_bytes=bg)
     with Image.open(out) as img:
         assert img.getpixel((img.width - 1, 0)) == (30, 40, 50)
+
+
+@pytest.mark.parametrize("code", ["en", "fr", "es", "el", "ja", "zh_CN", "zh_TW"])
+def test_only_the_name_is_shortened_whatever_the_language(code, monkeypatch):
+    drawn = []
+    draw_text = ImageDraw.ImageDraw.text
+
+    def text(self, xy, words, *args, font, **kwargs):
+        drawn.append((words, xy[0] + self.textlength(words, font=font)))
+        return draw_text(self, xy, words, *args, font=font, **kwargs)
+
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", text)
+    with i18n.locale(code):
+        stock = (i18n._("Welcome {member}!"), i18n._("Member #{count}"))
+    for name in ("Yasuho Bot", "W" * 32):
+        render_card(_tiny_png_bytes(), name, 1234567, (0, 0, 0), stock=stock)
+    (short, _), (sub, sub_end), (long, long_end), _ = drawn
+    assert short == stock[0].format(member="Yasuho Bot")
+    assert sub == stock[1].format(count=1234567)
+    before, after = stock[0].split("{member}")
+    assert long.startswith(before + "WWW") and long.endswith("W..." + after)
+    assert max(sub_end, long_end) <= 640 - 24
+
+
+def test_a_name_written_like_a_placeholder_stays_as_it_is(monkeypatch):
+    drawn = []
+    monkeypatch.setattr(
+        ImageDraw.ImageDraw, "text", lambda self, xy, words, **kw: drawn.append(words)
+    )
+    render_card(_tiny_png_bytes(), "{count}{member}", 5, (0, 0, 0))
+    assert drawn == ["Welcome {count}{member}!", "Member #5"]

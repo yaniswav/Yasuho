@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 14:59+0000\n"
+"POT-Creation-Date: 2026-12-30 15:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_TW\n"
@@ -735,8 +735,8 @@ msgstr "保留目前狀態"
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:246
 #: cogs/config/twitch.py:451 cogs/config/welcome.py:712
-#: cogs/config/welcome.py:851 cogs/config/welcome.py:1330
-#: cogs/config/welcome.py:1363
+#: cogs/config/welcome.py:851 cogs/config/welcome.py:1333
+#: cogs/config/welcome.py:1366
 msgid "Status"
 msgstr "狀態"
 
@@ -1282,7 +1282,7 @@ msgstr "允許成員加入：{state}"
 #: cogs/config/welcome.py:734 cogs/config/welcome.py:859
 #: cogs/config/welcome.py:861 cogs/config/welcome.py:863
 #: cogs/config/welcome.py:895 cogs/config/welcome.py:897
-#: cogs/config/welcome.py:1330 cogs/config/welcome.py:1363
+#: cogs/config/welcome.py:1333 cogs/config/welcome.py:1366
 #: tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "On"
 msgstr "開啟"
@@ -1293,7 +1293,7 @@ msgstr "開啟"
 #: cogs/config/welcome.py:859 cogs/config/welcome.py:861
 #: cogs/config/welcome.py:863 cogs/config/welcome.py:883
 #: cogs/config/welcome.py:895 cogs/config/welcome.py:897
-#: cogs/config/welcome.py:1330 cogs/config/welcome.py:1363
+#: cogs/config/welcome.py:1333 cogs/config/welcome.py:1366
 #: cogs/music/views.py:616 tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "Off"
 msgstr "關閉"
@@ -1529,7 +1529,7 @@ msgstr "已開啟"
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:438
 #: cogs/config/verification.py:113 cogs/config/welcome.py:702
-#: cogs/config/welcome.py:840 cogs/config/welcome.py:1245
+#: cogs/config/welcome.py:840 cogs/config/welcome.py:1248
 #: cogs/moderation/modlog.py:297
 msgid "Disabled"
 msgstr "已關閉"
@@ -1549,7 +1549,7 @@ msgstr "設定如何將 AniList 動態同步到這個伺服器。每項變更都
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:701
 #: cogs/config/starboard.py:405 cogs/config/twitch.py:453
 #: cogs/config/welcome.py:714 cogs/config/welcome.py:853
-#: cogs/config/welcome.py:1218 cogs/moderation/modlog.py:655
+#: cogs/config/welcome.py:1221 cogs/moderation/modlog.py:655
 #: cogs/moderation/modlog.py:773
 msgid "Channel"
 msgstr "頻道"
@@ -2378,7 +2378,7 @@ msgstr "例如 10m、明天下午6點，或 <t:...> 標籤"
 #: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:405
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:274
 #: cogs/config/reactionroles.py:401 cogs/config/twitch.py:38
-#: cogs/config/twitch.py:470 cogs/config/welcome.py:1220
+#: cogs/config/twitch.py:470 cogs/config/welcome.py:1223
 #: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "訊息"
@@ -7693,11 +7693,11 @@ msgstr "另請參閱：{commands}"
 msgid "Welcome | {guild}"
 msgstr "歡迎 | {guild}"
 
-#: cogs/config/welcome.py:894 cogs/config/welcome.py:1326
+#: cogs/config/welcome.py:894 cogs/config/welcome.py:1329
 msgid "Welcome DM"
 msgstr "歡迎私訊"
 
-#: cogs/config/welcome.py:896 cogs/config/welcome.py:1355
+#: cogs/config/welcome.py:896 cogs/config/welcome.py:1358
 msgid "Pause during a burst of joins"
 msgstr "大量加入時暫停"
 
@@ -7711,35 +7711,41 @@ msgstr "使用 `/welcome panel` 開啟完整編輯器。"
 msgid "Welcome {mention}!"
 msgstr "歡迎 {mention}！"
 
-#: cogs/config/welcome.py:1217 cogs/config/welcome.py:1238
-msgid "Welcome message"
-msgstr "歡迎訊息"
-
-#: cogs/config/welcome.py:1224
-msgid "Use /welcome panel to open the full builder."
-msgstr "使用 /welcome panel 開啟完整編輯器。"
-
-#: cogs/config/welcome.py:1239
-msgid "Welcome messages have been turned off."
-msgstr "歡迎訊息已關閉。"
-
-#: cogs/config/welcome.py:1242
-msgid "New members still get the welcome DM. To turn it off, use `/welcome dm` with `enabled` set to False."
-msgstr "新成員仍會收到歡迎私訊。要關閉它，請使用 `/welcome dm` 並將 `enabled` 設為 False。"
-
-#: cogs/config/welcome.py:1333
-msgid "Shown with you as the new member. Members with closed DMs do not receive it, and none is sent during a burst of joins."
-msgstr "這裡以你作為新成員來展示。關閉私訊的成員不會收到，大量加入期間也不會傳送。"
-
-#: cogs/config/welcome.py:1357
-#, python-brace-format
-msgid "When on, no welcome message is posted while {count} or more members join within {seconds} seconds. The auto-roles are not affected, and the welcome DM always stops during a burst."
-msgstr "開啟後，如果 {seconds} 秒內有 {count} 位或更多成員加入，就不會發布歡迎訊息。自動身分組不受影響，而歡迎私訊在大量加入期間一律會停止。"
-
-#: cogs/config/welcome.py:1397
+#: cogs/config/welcome.py:1151 cogs/config/welcome.py:1400
+#: tests/cogs/test_welcome_card.py:232
 #, python-brace-format
 msgid "Welcome {member}!"
 msgstr "歡迎 {member}！"
+
+#: cogs/config/welcome.py:1151 tests/cogs/test_welcome_card.py:232
+#, python-brace-format
+msgid "Member #{count}"
+msgstr "第 {count} 位成員"
+
+#: cogs/config/welcome.py:1220 cogs/config/welcome.py:1241
+msgid "Welcome message"
+msgstr "歡迎訊息"
+
+#: cogs/config/welcome.py:1227
+msgid "Use /welcome panel to open the full builder."
+msgstr "使用 /welcome panel 開啟完整編輯器。"
+
+#: cogs/config/welcome.py:1242
+msgid "Welcome messages have been turned off."
+msgstr "歡迎訊息已關閉。"
+
+#: cogs/config/welcome.py:1245
+msgid "New members still get the welcome DM. To turn it off, use `/welcome dm` with `enabled` set to False."
+msgstr "新成員仍會收到歡迎私訊。要關閉它，請使用 `/welcome dm` 並將 `enabled` 設為 False。"
+
+#: cogs/config/welcome.py:1336
+msgid "Shown with you as the new member. Members with closed DMs do not receive it, and none is sent during a burst of joins."
+msgstr "這裡以你作為新成員來展示。關閉私訊的成員不會收到，大量加入期間也不會傳送。"
+
+#: cogs/config/welcome.py:1360
+#, python-brace-format
+msgid "When on, no welcome message is posted while {count} or more members join within {seconds} seconds. The auto-roles are not affected, and the welcome DM always stops during a burst."
+msgstr "開啟後，如果 {seconds} 秒內有 {count} 位或更多成員加入，就不會發布歡迎訊息。自動身分組不受影響，而歡迎私訊在大量加入期間一律會停止。"
 
 #: cogs/config/youtube.py:269
 #, python-brace-format

@@ -1147,6 +1147,8 @@ class Welcome(PanelStore, commands.Cog):
             except Exception:
                 log.warning("Welcome card background read failed", exc_info=True)
 
+        with i18n.locale(await i18n.resolve_guild_locale(self.bot, guild)):
+            stock = (_("Welcome {member}!"), _("Member #{count}"))
         return await rendering.run_image_job(
             self.bot,
             welcome_card.render_card,
@@ -1158,6 +1160,7 @@ class Welcome(PanelStore, commands.Cog):
             background,
             greeting,
             subtitle,
+            stock,
         )
 
     async def _render_card_file(self, member, config=None):

@@ -8,7 +8,7 @@ from PIL import Image
 
 import cogs.config.welcome as welcome_module
 from cogs.config.welcome import Welcome, _default_config, _merge_defaults
-from tools import card_themes, premium
+from tools import card_themes, i18n, premium
 
 
 def _png(size=(64, 32)):
@@ -76,8 +76,9 @@ async def test_free_render_is_the_stock_card_and_reads_nothing(fake_pool, monkey
     await cog.render_welcome_card(_Member(), _CONFIG)
     args = calls[0]
     assert args[4] is card_themes.DEFAULT.welcome
-    assert args[5:] == (None, None, None)
-    assert fake_pool.calls == []
+    assert args[5:8] == (None, None, None)
+    # The language of the server, and nothing of the premium extras.
+    assert all("guild_settings" in call[1] for call in fake_pool.calls)
 
 
 async def test_lapse_keeps_stored_values_and_premium_return_reapplies(
@@ -100,7 +101,22 @@ async def test_premium_without_stored_background_draws_the_flat_card(
     fake_pool.fetchval_return = None
     cog, calls = _cog(fake_pool, premium_ok=True, monkeypatch=monkeypatch)
     await cog.render_welcome_card(_Member(), _default_config())
-    assert calls[0][5:] == (None, None, None)
+    assert calls[0][5:8] == (None, None, None)
+
+
+async def test_the_lines_of_the_card_are_in_the_server_s_language(
+    fake_pool, monkeypatch
+):
+    cog, calls = _cog(fake_pool, premium_ok=False, monkeypatch=monkeypatch)
+    member = _Member()
+    with i18n.locale("ja"):  # whoever asks for the preview
+        await cog.render_welcome_card(member, _default_config())
+        member.guild.preferred_locale = "fr"
+        await cog.render_welcome_card(member, _default_config())
+    assert [call[8] for call in calls] == [
+        ("Welcome {member}!", "Member #{count}"),
+        ("Bienvenue {member} !", "Membre n°{count}"),
+    ]
 
 
 def test_merge_defaults_sanitises_card_keys():

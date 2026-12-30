@@ -24,6 +24,8 @@ _FONT_PATH = "ressources/fonts/impact.ttf"
 MAX_LINE_LENGTH = 60
 # Cap of the filled line, so a long display name cannot blow the text up.
 _MAX_FILLED_LENGTH = 120
+# Tried in this order until the greeting fits.
+_TITLE_SIZES = (38, 34, 30, 26)
 # Darkening laid over a custom background so the text stays readable.
 _BACKGROUND_SCRIM = (0, 0, 0, 140)
 
@@ -88,16 +90,18 @@ def render_card(
     background_bytes=None,
     greeting=None,
     subtitle=None,
+    stock=("Welcome {member}!", "Member #{count}"),
 ):
     """Render a welcome card and return it as a PNG ``BytesIO``.
 
     Parameters are plain values so this function is pure and never touches the
     event loop. ``avatar_bytes`` is the raw avatar image data, ``display_name``
     the greeting target, ``member_count`` the member ordinal, and ``bg_rgb`` an
-    (r, g, b) tuple for the card background. The last three are the Yasuho+
-    extras, all optional: stored background bytes (drawn instead of the flat
-    colour), and already-filled ``greeting`` / ``subtitle`` lines (see
-    :func:`fill_template`). The text colour rides on ``style``.
+    (r, g, b) tuple for the card background. The next three are the Yasuho+ extras,
+    all optional: stored background bytes (drawn instead of the flat colour), and
+    already-filled ``greeting`` / ``subtitle`` lines (see :func:`fill_template`). The
+    text colour rides on ``style``. ``stock`` holds the two lines of a server without
+    its own, in its language: this runs in a worker thread, where no language is set.
     """
 
     width, height = 640, 200
@@ -137,18 +141,22 @@ def render_card(
     text_x = avatar_x + size + ring + 28
     available = width - text_x - 24
 
-    # Shrink the greeting until it fits the remaining width so long
-    # display names never overflow the card.
+    # A long line gets smaller letters first, then its name is shortened: the words
+    # around it stay whole and nothing overflows the card.
     name = display_name
-    welcome_text = f"Welcome {name}!"
-    title_font = card_fonts.font_for(greeting or welcome_text, _FONT_PATH, 38)
+    welcome_line, member_line = stock
+    welcome_text = welcome_line.replace("{member}", name)
+    for size in _TITLE_SIZES:
+        title_font = card_fonts.font_for(greeting or welcome_text, _FONT_PATH, size)
+        if draw.textlength(greeting or welcome_text, font=title_font) <= available:
+            break
     if greeting:
         welcome_text = _fit(draw, greeting, title_font, available)
     else:
         while name and draw.textlength(welcome_text, font=title_font) > available:
             name = name[:-1]
-            welcome_text = f"Welcome {name.rstrip()}...!"
-    sub_text = f"Member #{member_count}"
+            welcome_text = welcome_line.replace("{member}", name.rstrip() + "...")
+    sub_text = member_line.replace("{count}", str(member_count))
     sub_font = card_fonts.font_for(subtitle or sub_text, _FONT_PATH, 24)
     if subtitle:
         sub_text = _fit(draw, subtitle, sub_font, available)

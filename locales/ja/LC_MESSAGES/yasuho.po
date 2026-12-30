@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 14:59+0000\n"
+"POT-Creation-Date: 2026-12-30 15:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -735,8 +735,8 @@ msgstr "現在のステータスを維持"
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:259
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:246
 #: cogs/config/twitch.py:451 cogs/config/welcome.py:712
-#: cogs/config/welcome.py:851 cogs/config/welcome.py:1330
-#: cogs/config/welcome.py:1363
+#: cogs/config/welcome.py:851 cogs/config/welcome.py:1333
+#: cogs/config/welcome.py:1366
 msgid "Status"
 msgstr "ステータス"
 
@@ -1282,7 +1282,7 @@ msgstr "メンバーの参加: {state}"
 #: cogs/config/welcome.py:734 cogs/config/welcome.py:859
 #: cogs/config/welcome.py:861 cogs/config/welcome.py:863
 #: cogs/config/welcome.py:895 cogs/config/welcome.py:897
-#: cogs/config/welcome.py:1330 cogs/config/welcome.py:1363
+#: cogs/config/welcome.py:1333 cogs/config/welcome.py:1366
 #: tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "On"
 msgstr "オン"
@@ -1293,7 +1293,7 @@ msgstr "オン"
 #: cogs/config/welcome.py:859 cogs/config/welcome.py:861
 #: cogs/config/welcome.py:863 cogs/config/welcome.py:883
 #: cogs/config/welcome.py:895 cogs/config/welcome.py:897
-#: cogs/config/welcome.py:1330 cogs/config/welcome.py:1363
+#: cogs/config/welcome.py:1333 cogs/config/welcome.py:1366
 #: cogs/music/views.py:616 tools/forumsolved.py:185 tools/forumsolved.py:186
 msgid "Off"
 msgstr "オフ"
@@ -1529,7 +1529,7 @@ msgstr "有効"
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:438
 #: cogs/config/verification.py:113 cogs/config/welcome.py:702
-#: cogs/config/welcome.py:840 cogs/config/welcome.py:1245
+#: cogs/config/welcome.py:840 cogs/config/welcome.py:1248
 #: cogs/moderation/modlog.py:297
 msgid "Disabled"
 msgstr "無効"
@@ -1549,7 +1549,7 @@ msgstr "このサーバーへのAniListアクティビティの反映方法を�
 #: cogs/config/milestones.py:251 cogs/config/rolemenus.py:701
 #: cogs/config/starboard.py:405 cogs/config/twitch.py:453
 #: cogs/config/welcome.py:714 cogs/config/welcome.py:853
-#: cogs/config/welcome.py:1218 cogs/moderation/modlog.py:655
+#: cogs/config/welcome.py:1221 cogs/moderation/modlog.py:655
 #: cogs/moderation/modlog.py:773
 msgid "Channel"
 msgstr "チャンネル"
@@ -2378,7 +2378,7 @@ msgstr "例: 10m、明日18時、または <t:...> タグ"
 #: cogs/community/birthdays/panel.py:183 cogs/community/reminders.py:405
 #: cogs/config/milestones.py:262 cogs/config/reactionroles.py:274
 #: cogs/config/reactionroles.py:401 cogs/config/twitch.py:38
-#: cogs/config/twitch.py:470 cogs/config/welcome.py:1220
+#: cogs/config/twitch.py:470 cogs/config/welcome.py:1223
 #: cogs/config/youtube.py:480
 msgid "Message"
 msgstr "メッセージ"
@@ -7693,11 +7693,11 @@ msgstr "関連コマンド: {commands}"
 msgid "Welcome | {guild}"
 msgstr "ウェルカム | {guild}"
 
-#: cogs/config/welcome.py:894 cogs/config/welcome.py:1326
+#: cogs/config/welcome.py:894 cogs/config/welcome.py:1329
 msgid "Welcome DM"
 msgstr "ウェルカムDM"
 
-#: cogs/config/welcome.py:896 cogs/config/welcome.py:1355
+#: cogs/config/welcome.py:896 cogs/config/welcome.py:1358
 msgid "Pause during a burst of joins"
 msgstr "参加が集中したときの一時停止"
 
@@ -7711,35 +7711,41 @@ msgstr "`/welcome panel` でフルビルダーを開けます。"
 msgid "Welcome {mention}!"
 msgstr "ようこそ {mention}!"
 
-#: cogs/config/welcome.py:1217 cogs/config/welcome.py:1238
-msgid "Welcome message"
-msgstr "ウェルカムメッセージ"
-
-#: cogs/config/welcome.py:1224
-msgid "Use /welcome panel to open the full builder."
-msgstr "/welcome panel でフルビルダーを開けます。"
-
-#: cogs/config/welcome.py:1239
-msgid "Welcome messages have been turned off."
-msgstr "ウェルカムメッセージをオフにしました。"
-
-#: cogs/config/welcome.py:1242
-msgid "New members still get the welcome DM. To turn it off, use `/welcome dm` with `enabled` set to False."
-msgstr "新しいメンバーには引き続きウェルカムDMが届きます。オフにするには、`/welcome dm` の `enabled` を False にしてください。"
-
-#: cogs/config/welcome.py:1333
-msgid "Shown with you as the new member. Members with closed DMs do not receive it, and none is sent during a burst of joins."
-msgstr "あなたを新しいメンバーとして表示しています。DMを閉じているメンバーには届かず、参加が集中している間は送信されません。"
-
-#: cogs/config/welcome.py:1357
-#, python-brace-format
-msgid "When on, no welcome message is posted while {count} or more members join within {seconds} seconds. The auto-roles are not affected, and the welcome DM always stops during a burst."
-msgstr "オンにすると、{seconds} 秒以内に {count} 人以上が参加している間、ウェルカムメッセージは投稿されません。オートロールには影響せず、ウェルカムDMは参加が集中している間は常に停止します。"
-
-#: cogs/config/welcome.py:1397
+#: cogs/config/welcome.py:1151 cogs/config/welcome.py:1400
+#: tests/cogs/test_welcome_card.py:232
 #, python-brace-format
 msgid "Welcome {member}!"
 msgstr "ようこそ {member}!"
+
+#: cogs/config/welcome.py:1151 tests/cogs/test_welcome_card.py:232
+#, python-brace-format
+msgid "Member #{count}"
+msgstr "{count} 人目のメンバー"
+
+#: cogs/config/welcome.py:1220 cogs/config/welcome.py:1241
+msgid "Welcome message"
+msgstr "ウェルカムメッセージ"
+
+#: cogs/config/welcome.py:1227
+msgid "Use /welcome panel to open the full builder."
+msgstr "/welcome panel でフルビルダーを開けます。"
+
+#: cogs/config/welcome.py:1242
+msgid "Welcome messages have been turned off."
+msgstr "ウェルカムメッセージをオフにしました。"
+
+#: cogs/config/welcome.py:1245
+msgid "New members still get the welcome DM. To turn it off, use `/welcome dm` with `enabled` set to False."
+msgstr "新しいメンバーには引き続きウェルカムDMが届きます。オフにするには、`/welcome dm` の `enabled` を False にしてください。"
+
+#: cogs/config/welcome.py:1336
+msgid "Shown with you as the new member. Members with closed DMs do not receive it, and none is sent during a burst of joins."
+msgstr "あなたを新しいメンバーとして表示しています。DMを閉じているメンバーには届かず、参加が集中している間は送信されません。"
+
+#: cogs/config/welcome.py:1360
+#, python-brace-format
+msgid "When on, no welcome message is posted while {count} or more members join within {seconds} seconds. The auto-roles are not affected, and the welcome DM always stops during a burst."
+msgstr "オンにすると、{seconds} 秒以内に {count} 人以上が参加している間、ウェルカムメッセージは投稿されません。オートロールには影響せず、ウェルカムDMは参加が集中している間は常に停止します。"
 
 #: cogs/config/youtube.py:269
 #, python-brace-format
