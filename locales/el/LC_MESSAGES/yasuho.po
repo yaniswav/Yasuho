@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 12:09+0000\n"
+"POT-Creation-Date: 2026-12-30 13:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -271,7 +271,7 @@ msgstr "Δεν έχει οριστεί ρόλος ειδοποιήσεων. Χρ
 #: cogs/anilist/feed_views.py:1369 cogs/anilist/feed_views.py:1426
 #: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
 #: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
-#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2626
+#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2639
 msgid "(archived)"
 msgstr "(αρχειοθετημένο)"
 
@@ -641,7 +641,7 @@ msgstr "Επεξεργασία"
 
 #: cogs/anilist/collection.py:386 cogs/anilist/feed_views.py:1328
 #: cogs/anilist/hub.py:305 cogs/community/usersettings.py:472
-#: cogs/config/rooms_config.py:492 tools/views.py:84
+#: cogs/config/rooms_config.py:492 tools/views.py:83
 msgid "This panel isn't for you."
 msgstr "Αυτό το πάνελ δεν είναι για εσένα."
 
@@ -1037,8 +1037,8 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "Η ροή AniList στο {channel} αφαιρέθηκε."
 
 #: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:359
-#: cogs/music/music.py:6363 cogs/music/search.py:342 cogs/music/views.py:2430
-#: cogs/music/views.py:2600 cogs/music/views.py:2735 cogs/music/views.py:2873
+#: cogs/music/music.py:6386 cogs/music/search.py:342 cogs/music/views.py:2443
+#: cogs/music/views.py:2613 cogs/music/views.py:2748 cogs/music/views.py:2886
 msgid "Unknown title"
 msgstr "Άγνωστος τίτλος"
 
@@ -1353,7 +1353,7 @@ msgstr "Διακοπή παρακολούθησης τίτλου..."
 #: cogs/anilist/feed_views.py:582 cogs/anilist/feed_views.py:861
 #: cogs/community/leveling/leveling.py:246
 #: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:864
-#: cogs/music/views.py:1853 cogs/music/views.py:2264 cogs/music/views.py:2657
+#: cogs/music/views.py:1862 cogs/music/views.py:2274 cogs/music/views.py:2670
 msgid "Next"
 msgstr "Επόμ."
 
@@ -2495,7 +2495,7 @@ msgstr "-# Σελίδα {page}/{pages} - {count} σε εκκρεμότητα"
 
 #: cogs/community/leveling/leveling.py:239
 #: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:857
-#: cogs/music/views.py:1846 cogs/music/views.py:2257 cogs/music/views.py:2650
+#: cogs/music/views.py:1855 cogs/music/views.py:2267 cogs/music/views.py:2663
 msgid "Prev"
 msgstr "Προηγ."
 
@@ -6637,7 +6637,7 @@ msgstr "Οι ρυθμίσεις των δωματίων σου θα αποθηκ
 msgid "Your room settings are forgotten and will not be saved."
 msgstr "Οι ρυθμίσεις των δωματίων σου ξεχάστηκαν και δεν θα αποθηκεύονται."
 
-#: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:121
+#: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:127
 msgid "User limit..."
 msgstr "Όριο χρηστών..."
 
@@ -6749,222 +6749,222 @@ msgstr "Κάτι πήγε στραβά κατά την αφαίρεση αυτο
 msgid "Could not change the owner of this room. A server admin can check that I have the Manage Roles permission."
 msgstr "Δεν ήταν δυνατή η αλλαγή ιδιοκτήτη αυτού του δωματίου. Ένας διαχειριστής του διακομιστή μπορεί να ελέγξει ότι έχω το δικαίωμα Διαχείριση ρόλων."
 
-#: cogs/config/rooms_panels.py:135 cogs/config/rooms_panels.py:228
-#: cogs/config/rooms_panels.py:451 cogs/config/rooms_panels.py:682
+#: cogs/config/rooms_panels.py:142 cogs/config/rooms_panels.py:231
+#: cogs/config/rooms_panels.py:454 cogs/config/rooms_panels.py:685
 msgid "Only the room owner can use these controls."
 msgstr "Μόνο ο ιδιοκτήτης του δωματίου μπορεί να χρησιμοποιήσει αυτά τα στοιχεία ελέγχου."
 
-#: cogs/config/rooms_panels.py:141 cogs/config/rooms_panels.py:233
-#: cogs/config/rooms_panels.py:431 cogs/config/rooms_panels.py:688
+#: cogs/config/rooms_panels.py:148 cogs/config/rooms_panels.py:236
+#: cogs/config/rooms_panels.py:434 cogs/config/rooms_panels.py:691
 msgid "This room no longer exists."
 msgstr "Αυτό το δωμάτιο δεν υπάρχει πλέον."
 
-#: cogs/config/rooms_panels.py:148
+#: cogs/config/rooms_panels.py:155
 msgid "Could not change the user limit."
 msgstr "Δεν ήταν δυνατή η αλλαγή του ορίου χρηστών."
 
-#: cogs/config/rooms_panels.py:153
+#: cogs/config/rooms_panels.py:160
 msgid "Updated the user limit."
 msgstr "Το όριο χρηστών ενημερώθηκε."
 
-#: cogs/config/rooms_panels.py:177
+#: cogs/config/rooms_panels.py:184
 msgid "Select a member to remove..."
 msgstr "Διάλεξε ένα μέλος προς αφαίρεση..."
 
-#: cogs/config/rooms_panels.py:178
+#: cogs/config/rooms_panels.py:185
 msgid "Select a member to unblacklist..."
 msgstr "Διάλεξε ένα μέλος για αφαίρεση από τη μαύρη λίστα..."
 
-#: cogs/config/rooms_panels.py:179
+#: cogs/config/rooms_panels.py:186
 msgid "Select the new owner..."
 msgstr "Διάλεξε τον νέο ιδιοκτήτη..."
 
-#: cogs/config/rooms_panels.py:182
+#: cogs/config/rooms_panels.py:189
 msgid "Select a member..."
 msgstr "Διάλεξε ένα μέλος..."
 
-#: cogs/config/rooms_panels.py:212
+#: cogs/config/rooms_panels.py:215
 msgid "Rename room"
 msgstr "Μετονομασία δωματίου"
 
-#: cogs/config/rooms_panels.py:215
+#: cogs/config/rooms_panels.py:218
 msgid "New room name"
 msgstr "Νέο όνομα δωματίου"
 
-#: cogs/config/rooms_panels.py:237
+#: cogs/config/rooms_panels.py:240
 msgid "Give the room a name."
 msgstr "Δώσε ένα όνομα στο δωμάτιο."
 
-#: cogs/config/rooms_panels.py:255
+#: cogs/config/rooms_panels.py:258
 msgid "Could not rename the room."
 msgstr "Δεν ήταν δυνατή η μετονομασία του δωματίου."
 
-#: cogs/config/rooms_panels.py:259
+#: cogs/config/rooms_panels.py:262
 #, python-brace-format
 msgid "Renamed the room to **{name}**."
 msgstr "Το δωμάτιο μετονομάστηκε σε **{name}**."
 
-#: cogs/config/rooms_panels.py:334
+#: cogs/config/rooms_panels.py:337
 msgid "## Room controls"
 msgstr "## Στοιχεία ελέγχου δωματίου"
 
-#: cogs/config/rooms_panels.py:338
+#: cogs/config/rooms_panels.py:341
 #, python-brace-format
 msgid "Owner: <@{owner_id}> - use the buttons below to manage the room."
 msgstr "Ιδιοκτήτης: <@{owner_id}> - χρησιμοποίησε τα κουμπιά παρακάτω για να διαχειριστείς το δωμάτιο."
 
-#: cogs/config/rooms_panels.py:342
+#: cogs/config/rooms_panels.py:345
 msgid "No owner right now - anyone in the room can Claim it below."
 msgstr "Κανένας ιδιοκτήτης αυτή τη στιγμή - οποιοσδήποτε στο δωμάτιο μπορεί να το διεκδικήσει παρακάτω."
 
-#: cogs/config/rooms_panels.py:352
+#: cogs/config/rooms_panels.py:355
 msgid "Slots"
 msgstr "Θέσεις"
 
-#: cogs/config/rooms_panels.py:358
+#: cogs/config/rooms_panels.py:361
 msgid "Rename"
 msgstr "Μετονομασία"
 
-#: cogs/config/rooms_panels.py:364
+#: cogs/config/rooms_panels.py:367
 msgid "Unlock"
 msgstr "Ξεκλείδωμα"
 
-#: cogs/config/rooms_panels.py:364
+#: cogs/config/rooms_panels.py:367
 msgid "Lock"
 msgstr "Κλείδωμα"
 
-#: cogs/config/rooms_panels.py:370
+#: cogs/config/rooms_panels.py:373
 msgid "Unhide"
 msgstr "Εμφάνιση"
 
-#: cogs/config/rooms_panels.py:370
+#: cogs/config/rooms_panels.py:373
 msgid "Hide"
 msgstr "Απόκρυψη"
 
-#: cogs/config/rooms_panels.py:376
+#: cogs/config/rooms_panels.py:379
 msgid "Kick + blacklist"
 msgstr "Αποβολή + μαύρη λίστα"
 
-#: cogs/config/rooms_panels.py:384
+#: cogs/config/rooms_panels.py:387
 msgid "Remove from blacklist"
 msgstr "Αφαίρεση από μαύρη λίστα"
 
-#: cogs/config/rooms_panels.py:390
+#: cogs/config/rooms_panels.py:393
 msgid "Transfer lead"
 msgstr "Μεταβίβαση ιδιοκτησίας"
 
-#: cogs/config/rooms_panels.py:396
+#: cogs/config/rooms_panels.py:399
 msgid "Bump to top"
 msgstr "Ανέβασμα στην κορυφή"
 
-#: cogs/config/rooms_panels.py:402 cogs/config/tickets/lifecycle.py:229
+#: cogs/config/rooms_panels.py:405 cogs/config/tickets/lifecycle.py:229
 msgid "Claim"
 msgstr "Διεκδίκηση"
 
-#: cogs/config/rooms_panels.py:413
+#: cogs/config/rooms_panels.py:416
 msgid "-# Only the room owner can use these controls (except Claim)."
 msgstr "-# Μόνο ο ιδιοκτήτης του δωματίου μπορεί να χρησιμοποιήσει αυτά τα στοιχεία ελέγχου (εκτός από τη Διεκδίκηση)."
 
-#: cogs/config/rooms_panels.py:469 cogs/config/rooms_panels.py:725
+#: cogs/config/rooms_panels.py:472 cogs/config/rooms_panels.py:728
 msgid "Unknown action."
 msgstr "Άγνωστη ενέργεια."
 
-#: cogs/config/rooms_panels.py:476
+#: cogs/config/rooms_panels.py:479
 msgid "Something went wrong with that action."
 msgstr "Κάτι πήγε στραβά με αυτή την ενέργεια."
 
-#: cogs/config/rooms_panels.py:486
+#: cogs/config/rooms_panels.py:489
 msgid "Choose a user limit for the room:"
 msgstr "Διάλεξε ένα όριο χρηστών για το δωμάτιο:"
 
-#: cogs/config/rooms_panels.py:513
+#: cogs/config/rooms_panels.py:516
 msgid "Could not change the lock."
 msgstr "Δεν ήταν δυνατή η αλλαγή του κλειδώματος."
 
-#: cogs/config/rooms_panels.py:518
+#: cogs/config/rooms_panels.py:521
 msgid "Unlocked the room - anyone can join."
 msgstr "Το δωμάτιο ξεκλειδώθηκε - οποιοσδήποτε μπορεί να μπει."
 
-#: cogs/config/rooms_panels.py:520
+#: cogs/config/rooms_panels.py:523
 msgid "Locked the room - no one new can join."
 msgstr "Το δωμάτιο κλειδώθηκε - κανένας νέος δεν μπορεί να μπει."
 
-#: cogs/config/rooms_panels.py:544
+#: cogs/config/rooms_panels.py:547
 msgid "Could not change visibility."
 msgstr "Δεν ήταν δυνατή η αλλαγή της ορατότητας."
 
-#: cogs/config/rooms_panels.py:549
+#: cogs/config/rooms_panels.py:552
 msgid "The room is visible again."
 msgstr "Το δωμάτιο είναι ξανά ορατό."
 
-#: cogs/config/rooms_panels.py:551
+#: cogs/config/rooms_panels.py:554
 msgid "Hid the room from everyone else."
 msgstr "Το δωμάτιο κρύφτηκε από όλους τους άλλους."
 
-#: cogs/config/rooms_panels.py:570
+#: cogs/config/rooms_panels.py:573
 msgid "There's no one else in the room to remove."
 msgstr "Δεν υπάρχει κανένας άλλος στο δωμάτιο για αφαίρεση."
 
-#: cogs/config/rooms_panels.py:574
+#: cogs/config/rooms_panels.py:577
 msgid "Pick who to kick and blacklist:"
 msgstr "Διάλεξε ποιον να αποβάλεις και να βάλεις στη μαύρη λίστα:"
 
-#: cogs/config/rooms_panels.py:589
+#: cogs/config/rooms_panels.py:592
 msgid "No one is blacklisted here."
 msgstr "Κανένας δεν είναι στη μαύρη λίστα εδώ."
 
-#: cogs/config/rooms_panels.py:594
+#: cogs/config/rooms_panels.py:597
 msgid "Pick who to remove from the blacklist:"
 msgstr "Διάλεξε ποιον να αφαιρέσεις από τη μαύρη λίστα:"
 
-#: cogs/config/rooms_panels.py:609
+#: cogs/config/rooms_panels.py:612
 msgid "There's no one else here to hand the room to."
 msgstr "Δεν υπάρχει κανένας άλλος εδώ για να παραδώσεις το δωμάτιο."
 
-#: cogs/config/rooms_panels.py:613
+#: cogs/config/rooms_panels.py:616
 msgid "Pick the new room owner:"
 msgstr "Διάλεξε τον νέο ιδιοκτήτη του δωματίου:"
 
-#: cogs/config/rooms_panels.py:638
+#: cogs/config/rooms_panels.py:641
 msgid "Could not bump the room."
 msgstr "Δεν ήταν δυνατό το ανέβασμα του δωματίου."
 
-#: cogs/config/rooms_panels.py:641
+#: cogs/config/rooms_panels.py:644
 msgid "Bumped the room to the top."
 msgstr "Το δωμάτιο ανέβηκε στην κορυφή."
 
-#: cogs/config/rooms_panels.py:652
+#: cogs/config/rooms_panels.py:655
 msgid "The room already has an owner who's still here."
 msgstr "Το δωμάτιο έχει ήδη ιδιοκτήτη που βρίσκεται ακόμη εδώ."
 
-#: cogs/config/rooms_panels.py:657
+#: cogs/config/rooms_panels.py:660
 msgid "Join the room first to claim it."
 msgstr "Μπες πρώτα στο δωμάτιο για να το διεκδικήσεις."
 
-#: cogs/config/rooms_panels.py:672
+#: cogs/config/rooms_panels.py:675
 msgid "You're now the owner of this room."
 msgstr "Αυτό το δωμάτιο είναι πλέον δικό σου."
 
-#: cogs/config/rooms_panels.py:694
+#: cogs/config/rooms_panels.py:697
 msgid "That member is no longer here."
 msgstr "Αυτό το μέλος δεν είναι πλέον εδώ."
 
-#: cogs/config/rooms_panels.py:706
+#: cogs/config/rooms_panels.py:709
 #, python-brace-format
 msgid "Removed and blacklisted {name}."
 msgstr "{name} αφαιρέθηκε και μπήκε στη μαύρη λίστα."
 
-#: cogs/config/rooms_panels.py:713
+#: cogs/config/rooms_panels.py:716
 #, python-brace-format
 msgid "Removed {name} from the blacklist."
 msgstr "{name} αφαιρέθηκε από τη μαύρη λίστα."
 
-#: cogs/config/rooms_panels.py:719
+#: cogs/config/rooms_panels.py:722
 #, python-brace-format
 msgid "Transferred room ownership to {name}."
 msgstr "Το δωμάτιο ανήκει πλέον σε {name}."
 
-#: cogs/config/rooms_panels.py:728
+#: cogs/config/rooms_panels.py:731
 msgid "Could not complete that action."
 msgstr "Δεν ήταν δυνατή η ολοκλήρωση αυτής της ενέργειας."
 
@@ -9981,75 +9981,85 @@ msgstr "{user}: επιστροφή στο προηγούμενο κομμάτι"
 
 #: cogs/music/actions.py:23
 #, python-brace-format
+msgid "{user} added {title}"
+msgstr "{user}: πρόσθεσε {title}"
+
+#: cogs/music/actions.py:24
+#, python-brace-format
+msgid "{user} added {count} songs"
+msgstr "{user}: πρόσθεσε {count} τραγούδια"
+
+#: cogs/music/actions.py:25
+#, python-brace-format
 msgid "{user} picked {title} from the queue"
 msgstr "{user}: επιλογή {title} από την ουρά"
 
-#: cogs/music/actions.py:24
+#: cogs/music/actions.py:26
 #, python-brace-format
 msgid "{user} moved to {position}"
 msgstr "{user}: μετάβαση στο {position}"
 
-#: cogs/music/actions.py:25
+#: cogs/music/actions.py:27
 #, python-brace-format
 msgid "{user} set the volume to {volume}%"
 msgstr "{user}: ένταση στο {volume}%"
 
-#: cogs/music/actions.py:26
+#: cogs/music/actions.py:28
 #, python-brace-format
 msgid "{user} put the queue on loop"
 msgstr "{user}: επανάληψη της ουράς"
 
-#: cogs/music/actions.py:27
+#: cogs/music/actions.py:29
 #, python-brace-format
 msgid "{user} put this song on loop"
 msgstr "{user}: επανάληψη αυτού του κομματιού"
 
-#: cogs/music/actions.py:28
+#: cogs/music/actions.py:30
 #, python-brace-format
 msgid "{user} turned off the loop"
 msgstr "{user}: τέλος επανάληψης"
 
-#: cogs/music/actions.py:29
+#: cogs/music/actions.py:31
 #, python-brace-format
 msgid "{user} cleared the queue"
 msgstr "{user}: άδειασμα της ουράς"
 
-#: cogs/music/actions.py:30
+#: cogs/music/actions.py:32
 #, python-brace-format
 msgid "{user} shuffled the queue"
 msgstr "{user}: ανακάτεμα της ουράς"
 
-#: cogs/music/actions.py:31
+#: cogs/music/actions.py:33
 #, python-brace-format
 msgid "{user} turned on Autoplay"
 msgstr "{user}: ενεργοποίηση Autoplay"
 
-#: cogs/music/actions.py:32
+#: cogs/music/actions.py:34
 #, python-brace-format
 msgid "{user} turned off Autoplay"
 msgstr "{user}: απενεργοποίηση Autoplay"
 
-#: cogs/music/actions.py:33
+#: cogs/music/actions.py:35
 #, python-brace-format
 msgid "{user} set the effect to {effect}"
 msgstr "{user}: εφέ {effect}"
 
-#: cogs/music/actions.py:34
+#: cogs/music/actions.py:36
 #, python-brace-format
 msgid "{user} turned off the effects"
 msgstr "{user}: τέλος εφέ"
 
-#: cogs/music/actions.py:35
+#: cogs/music/actions.py:37
 #, python-brace-format
 msgid "{user} changed the station"
 msgstr "{user}: αλλαγή σταθμού"
 
-#: cogs/music/actions.py:36
+#: cogs/music/actions.py:38
 #, python-brace-format
 msgid "{user} stopped the music"
 msgstr "{user}: διακοπή της μουσικής"
 
-#: cogs/music/actions.py:37
+#: cogs/music/actions.py:39
 #, python-brace-format
 msgid "{user} disconnected me"
 msgstr "{user}: με αποσύνδεσε"
@@ -10097,7 +10107,7 @@ msgid_plural "You already have the maximum of {cap} tracks in the queue. Wait fo
 msgstr[0] "Έχεις ήδη το μέγιστο των {cap} κομματιού στην ουρά. Περίμενε να παιχτεί πρώτα ένα."
 msgstr[1] "Έχεις ήδη το μέγιστο των {cap} κομματιών στην ουρά. Περίμενε να παιχτεί πρώτα ένα."
 
-#: cogs/music/fairqueue.py:106 cogs/music/music.py:861
+#: cogs/music/fairqueue.py:106 cogs/music/music.py:863
 #, python-brace-format
 msgid " {dropped} track was not added - the queue is full at {cap}."
 msgid_plural " {dropped} tracks were not added - the queue is full at {cap}."
@@ -10143,7 +10153,7 @@ msgstr "Παρακολούθηση"
 msgid "You must be in my voice channel to use these controls."
 msgstr "Πρέπει να είσαι στο φωνητικό μου κανάλι για να χρησιμοποιήσεις αυτά τα στοιχεία ελέγχου."
 
-#: cogs/music/lyrics.py:788 cogs/music/music.py:5217 cogs/music/music.py:5944
+#: cogs/music/lyrics.py:788 cogs/music/music.py:5239 cogs/music/music.py:5967
 #: cogs/music/views.py:1123
 msgid "There's nothing playing right now."
 msgstr "Δεν παίζει τίποτα αυτή τη στιγμή."
@@ -10206,53 +10216,53 @@ msgstr "+5s"
 msgid "Stop"
 msgstr "Διακοπή"
 
-#: cogs/music/music.py:240
+#: cogs/music/music.py:242
 msgid "shuffle"
 msgstr "τυχαία"
 
-#: cogs/music/music.py:240
+#: cogs/music/music.py:242
 msgid "in order"
 msgstr "με σειρά"
 
-#: cogs/music/music.py:845
+#: cogs/music/music.py:847
 #, python-brace-format
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr "Η ουρά είναι γεμάτη ({cap} κομμάτια). Παράλειψε ή αφαίρεσε μερικά πρώτα."
 
-#: cogs/music/music.py:1488 cogs/music/music.py:5016 cogs/music/music.py:5377
+#: cogs/music/music.py:1503 cogs/music/music.py:5038 cogs/music/music.py:5400
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr "Δεν παίζει τίποτα αυτή τη στιγμή. Βάλε κάτι με `/play`."
 
-#: cogs/music/music.py:1491 cogs/music/music.py:4072
+#: cogs/music/music.py:1506 cogs/music/music.py:4090
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr "Πρέπει να είσαι στο φωνητικό μου κανάλι για να το κάνεις αυτό."
 
-#: cogs/music/music.py:1555 cogs/music/playlists_shared.py:1628
+#: cogs/music/music.py:1570 cogs/music/playlists_shared.py:1628
 msgid "I can only play public links - I can't reach that one."
 msgstr "Μπορώ να παίξω μόνο δημόσιους συνδέσμους - σε αυτόν δεν έχω πρόσβαση."
 
-#: cogs/music/music.py:2477
+#: cogs/music/music.py:2495
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr "Υπήρξε πρόβλημα στην αναπαραγωγή του **{title}**, παραλείπεται."
 
-#: cogs/music/music.py:2574
+#: cogs/music/music.py:2592
 msgid "I turned the loop off: these songs can't be played right now."
 msgstr "Απενεργοποίησα την επανάληψη: αυτά τα τραγούδια δεν μπορούν να παιχτούν αυτή τη στιγμή."
 
-#: cogs/music/music.py:2577
+#: cogs/music/music.py:2595
 msgid "I stopped the music: several songs in a row could not be played. Try again in a few minutes."
 msgstr "Σταμάτησα τη μουσική: πολλά τραγούδια στη σειρά δεν μπόρεσαν να παιχτούν. Δοκίμασε ξανά σε λίγα λεπτά."
 
-#: cogs/music/music.py:2623
+#: cogs/music/music.py:2641
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] "{count} ακόμη κομμάτι δεν μπόρεσε να παιχτεί, το παραλείπω."
 msgstr[1] "{count} ακόμη κομμάτια δεν μπόρεσαν να παιχτούν, τα παραλείπω."
 
-#: cogs/music/music.py:3789
+#: cogs/music/music.py:3807
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, resume, stop, volume, nowplaying - stay on their own):\n"
@@ -10279,424 +10289,424 @@ msgstr ""
 "- `{p}music filter <preset>` - εφαρμογη ηχητικου εφε\n"
 "- `{p}music disconnect` - αποχωρηση απο το φωνητικο καναλι"
 
-#: cogs/music/music.py:3912
+#: cogs/music/music.py:3930
 msgid "Here is the player."
 msgstr "Ορίστε ο player."
 
-#: cogs/music/music.py:3915 cogs/music/music.py:4079
+#: cogs/music/music.py:3933 cogs/music/music.py:4097
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "Ο player είναι ήδη ενεργός στο {channel}."
 
-#: cogs/music/music.py:4020 cogs/music/music.py:4101 cogs/music/music.py:4629
-#: cogs/music/music.py:6135 cogs/music/music.py:6278
+#: cogs/music/music.py:4038 cogs/music/music.py:4119 cogs/music/music.py:4651
+#: cogs/music/music.py:6158 cogs/music/music.py:6301
 #: cogs/music/playlists_shared.py:1102 cogs/music/playlists_shared.py:1159
 #: cogs/music/playlists_shared.py:1560 cogs/music/playlists_shared.py:1633
-#: cogs/music/search.py:516 cogs/music/views.py:2791
+#: cogs/music/search.py:516 cogs/music/views.py:2804
 #: cogs/system/onboarding.py:191
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr "Η μουσική δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκίμασε ξανά σε λίγα λεπτά."
 
-#: cogs/music/music.py:4039 cogs/music/music.py:4621 cogs/music/music.py:6163
+#: cogs/music/music.py:4057 cogs/music/music.py:4643 cogs/music/music.py:6186
 #: cogs/music/playlists_shared.py:945
 msgid "You must be in a voice channel first."
 msgstr "Πρέπει πρώτα να είσαι σε ένα φωνητικό κανάλι."
 
-#: cogs/music/music.py:4107 cogs/music/music.py:6284
+#: cogs/music/music.py:4125 cogs/music/music.py:6307
 msgid "Could not find any tracks for that query."
 msgstr "Δεν βρέθηκαν κομμάτια για αυτό το ερώτημα."
 
-#: cogs/music/music.py:4135
+#: cogs/music/music.py:4155
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] "Η playlist **{name}** προστέθηκε στην ουρά ({count} κομμάτι)."
 msgstr[1] "Η playlist **{name}** προστέθηκε στην ουρά ({count} κομμάτια)."
 
-#: cogs/music/music.py:4156
+#: cogs/music/music.py:4177
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr "Το **{title}** από `{author}` προστέθηκε στην ουρά."
 
-#: cogs/music/music.py:4667 cogs/music/views.py:1376
+#: cogs/music/music.py:4689 cogs/music/views.py:1382
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr "Μόνο ο DJ ({dj}) μπορεί να αλλάξει σταθμό."
 
-#: cogs/music/music.py:4691 cogs/music/views.py:1399
+#: cogs/music/music.py:4713 cogs/music/views.py:1405
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr "Δεν βρήκα κανένα κομμάτι {genre} αυτή τη στιγμή."
 
-#: cogs/music/music.py:4700 cogs/music/views.py:1406
+#: cogs/music/music.py:4722 cogs/music/views.py:1412
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr "Άλλαξα στον σταθμό {genre} ({count} κομμάτι(α))."
 
-#: cogs/music/music.py:4707
+#: cogs/music/music.py:4729
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr "Ξεκινάει μια συνεδρία {genre} με {count} κομμάτι/α. Καλή διασκέδαση!"
 
-#: cogs/music/music.py:4757
+#: cogs/music/music.py:4779
 msgid "Something went wrong starting that song. Please try again."
 msgstr "Κάτι πήγε στραβά κατά την έναρξη του τραγουδιού. Δοκίμασε ξανά."
 
-#: cogs/music/music.py:4760
+#: cogs/music/music.py:4782
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr "Ξεκινάει το **{song}**..."
 
-#: cogs/music/music.py:4795
+#: cogs/music/music.py:4817
 msgid "The player is already paused."
 msgstr "Ο player είναι ήδη σε παύση."
 
-#: cogs/music/music.py:4800
+#: cogs/music/music.py:4822
 msgid "Paused the player."
 msgstr "Ο player τέθηκε σε παύση."
 
-#: cogs/music/music.py:4811
+#: cogs/music/music.py:4833
 msgid "The player is not paused."
 msgstr "Ο player δεν είναι σε παύση."
 
-#: cogs/music/music.py:4816
+#: cogs/music/music.py:4838
 msgid "Resumed the player."
 msgstr "Ο player συνεχίστηκε."
 
-#: cogs/music/music.py:5018
+#: cogs/music/music.py:5040
 msgid "This is the last track. Use `/stop` to stop the music."
 msgstr "Αυτό είναι το τελευταίο κομμάτι. Χρησιμοποίησε `/stop` για να σταματήσει η μουσική."
 
-#: cogs/music/music.py:5020 cogs/music/voteskip.py:168
+#: cogs/music/music.py:5042 cogs/music/voteskip.py:168
 msgid "This is the last track."
 msgstr "Αυτό είναι το τελευταίο κομμάτι."
 
-#: cogs/music/music.py:5024
+#: cogs/music/music.py:5046
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "Παράλειψη στο **{title}** από `{author}`."
 
-#: cogs/music/music.py:5030
+#: cogs/music/music.py:5052
 msgid "Skipped. The queue is now empty."
 msgstr "Παραλείφθηκε. Η ουρά είναι πλέον κενή."
 
-#: cogs/music/music.py:5098
+#: cogs/music/music.py:5120
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "Χρησιμοποίησε το `{p}music requests post [channel]` για να δημοσιεύσεις έναν πίνακα αιτημάτων και το `{p}music requests remove [channel]` για να τον αφαιρέσεις."
 
-#: cogs/music/music.py:5133
+#: cogs/music/music.py:5155
 msgid "Fair queue is now on: requesters take turns."
 msgstr "Η δίκαιη ουρά είναι πλέον ενεργοποιημένη: όσοι ζητούν κομμάτια εναλλάσσονται."
 
-#: cogs/music/music.py:5135
+#: cogs/music/music.py:5157
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "Η δίκαιη ουρά είναι πλέον απενεργοποιημένη: τα κομμάτια παίζουν με σειρά άφιξης."
 
-#: cogs/music/music.py:5153
+#: cogs/music/music.py:5175
 msgid "Fair share is now off: the size of the room no longer limits how many tracks each listener can add."
 msgstr "Το δίκαιο μερίδιο είναι πλέον απενεργοποιημένο: το πόσοι είναι στο κανάλι δεν περιορίζει πια πόσα κομμάτια μπορεί να προσθέσει ο καθένας."
 
-#: cogs/music/music.py:5158
+#: cogs/music/music.py:5180
 msgid "Fair share is now on: the more people are listening, the fewer tracks each one can have waiting. The DJ and the server's managers have no limit."
 msgstr "Το δίκαιο μερίδιο είναι πλέον ενεργοποιημένο: όσο περισσότεροι ακούν, τόσο λιγότερα κομμάτια μπορεί να έχει ο καθένας σε αναμονή. Ο DJ και όσοι διαχειρίζονται τον διακομιστή δεν έχουν όριο."
 
-#: cogs/music/music.py:5164
+#: cogs/music/music.py:5186
 #, python-brace-format
 msgid "Fair share is now on, but this server has its own limit, and that one applies: {cap} per member."
 msgstr "Το δίκαιο μερίδιο είναι πλέον ενεργοποιημένο, αλλά αυτός ο διακομιστής έχει δικό του όριο και ισχύει εκείνο: {cap} ανά μέλος."
 
-#: cogs/music/music.py:5180 cogs/music/views.py:1090
+#: cogs/music/music.py:5202 cogs/music/views.py:1090
 msgid "There's no previous track to go back to."
 msgstr "Δεν υπάρχει προηγούμενο κομμάτι για να επιστρέψω."
 
-#: cogs/music/music.py:5185 cogs/music/views.py:1098
+#: cogs/music/music.py:5207 cogs/music/views.py:1098
 msgid "I can't go back - the previous track is no longer available."
 msgstr "Δεν μπορώ να γυρίσω πίσω - το προηγούμενο κομμάτι δεν είναι πια διαθέσιμο."
 
-#: cogs/music/music.py:5189
+#: cogs/music/music.py:5211
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "Επέστρεψα στο **{title}** από `{author}`."
 
-#: cogs/music/music.py:5220 cogs/music/views.py:1121
+#: cogs/music/music.py:5242 cogs/music/views.py:1121
 msgid "I can't seek within a live stream."
 msgstr "Δεν μπορώ να μετακινηθώ μέσα σε ζωντανή ροή."
 
-#: cogs/music/music.py:5225
+#: cogs/music/music.py:5247
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "Δεν κατάλαβα αυτή τη θέση. Δοκίμασε `1:23`, `90` ή `+30`."
 
-#: cogs/music/music.py:5231
+#: cogs/music/music.py:5253
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "Μεταπήδησα στο {position}."
 
-#: cogs/music/music.py:5254
+#: cogs/music/music.py:5277
 msgid "Stopped playback and cleared the queue."
 msgstr "Η αναπαραγωγή σταμάτησε και η ουρά εκκαθαρίστηκε."
 
-#: cogs/music/music.py:5268
+#: cogs/music/music.py:5291
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "Η ένταση ορίστηκε σε {volume}%."
 
-#: cogs/music/music.py:5279
+#: cogs/music/music.py:5302
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "Πρόσθεσε μερικά ακόμη κομμάτια στην ουρά πριν το ανακάτεμα."
 
-#: cogs/music/music.py:5282 cogs/music/views.py:2087
+#: cogs/music/music.py:5305 cogs/music/views.py:2097
 msgid "Shuffled the queue."
 msgstr "Η ουρά ανακατεύτηκε."
 
-#: cogs/music/music.py:5294 cogs/music/views.py:2106
+#: cogs/music/music.py:5317 cogs/music/views.py:2116
 msgid "The queue is already empty."
 msgstr "Η ουρά είναι ήδη άδεια."
 
-#: cogs/music/music.py:5304 cogs/music/views.py:2114
+#: cogs/music/music.py:5327 cogs/music/views.py:2124
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "Αφαίρεσα {count} κομμάτι(α) από την ουρά."
 
-#: cogs/music/music.py:5326
+#: cogs/music/music.py:5349
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "Η λειτουργία επανάληψης ορίστηκε σε `{mode}`."
 
-#: cogs/music/music.py:5362 cogs/music/views.py:2225
+#: cogs/music/music.py:5385 cogs/music/views.py:2235
 msgid "Nothing has played yet in this session."
 msgstr "Δεν έχει παίξει τίποτα ακόμα σε αυτή τη συνεδρία."
 
-#: cogs/music/music.py:5409
+#: cogs/music/music.py:5432
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "Αποσυνδέθηκα από το φωνητικό κανάλι. Το 24/7 είναι σε παύση σε αυτόν τον διακομιστή μέχρι το επόμενο /play σου ή την επανενεργοποίησή του."
 
-#: cogs/music/music.py:5414
+#: cogs/music/music.py:5437
 msgid "Disconnected from the voice channel."
 msgstr "Αποσυνδέθηκε από το φωνητικό κανάλι."
 
-#: cogs/music/music.py:5441
+#: cogs/music/music.py:5464
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "Η μουσική 24/7 είναι μέρος του Yasuho+. Δες το /premium για επιλογές."
 
-#: cogs/music/music.py:5481 cogs/music/music.py:5532
+#: cogs/music/music.py:5504 cogs/music/music.py:5555
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "Δεν έχω άδεια να συνδεθώ στο {channel} (χρειάζομαι Σύνδεση και Ομιλία εκεί). Το 24/7 δεν ενεργοποιήθηκε."
 
-#: cogs/music/music.py:5500
+#: cogs/music/music.py:5523
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Το 24/7 του Yasuho+ είναι γεμάτο αυτή τη στιγμή ({max} διακομιστές). Δοκίμασε ξανά αργότερα."
 
-#: cogs/music/music.py:5520
+#: cogs/music/music.py:5543
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "Το 24/7 ρυθμίστηκε για το {channel}, αλλά δεν μπόρεσα να συνδεθώ ακόμα: {reason}"
 
-#: cogs/music/music.py:5541
+#: cogs/music/music.py:5564
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "Το 24/7 είναι ενεργό για το {channel}. Θα μείνω συνδεδεμένο εκεί."
 
-#: cogs/music/music.py:5554
+#: cogs/music/music.py:5577
 msgid "24/7 is already off for this server."
 msgstr "Το 24/7 είναι ήδη απενεργοποιημένο σε αυτόν τον διακομιστή."
 
-#: cogs/music/music.py:5559
+#: cogs/music/music.py:5582
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "Το 24/7 απενεργοποιήθηκε σε αυτόν τον διακομιστή. Θα φεύγω κανονικά όταν δεν υπάρχει δραστηριότητα ή το κανάλι είναι άδειο."
 
-#: cogs/music/music.py:5620
+#: cogs/music/music.py:5643
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "Το 24/7 δεν είναι ακόμη ενεργό. Χρησιμοποίησε πρώτα το /music alwayson enable."
 
-#: cogs/music/music.py:5625 cogs/music/playlists_shared.py:1111
+#: cogs/music/music.py:5648 cogs/music/playlists_shared.py:1111
 #: cogs/music/playlists_shared.py:1308 cogs/music/playlists_shared.py:1349
 #: cogs/music/playlists_shared.py:1737
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "Δεν υπάρχει playlist διακομιστή με το όνομα **{name}**."
 
-#: cogs/music/music.py:5632
+#: cogs/music/music.py:5655
 msgid "The 24/7 playlist is off."
 msgstr "Η λίστα 24/7 είναι απενεργοποιημένη."
 
-#: cogs/music/music.py:5635
+#: cogs/music/music.py:5658
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "Η λίστα 24/7 είναι τώρα **{name}** ({order})."
 
-#: cogs/music/music.py:5652
+#: cogs/music/music.py:5675
 msgid "24/7 playlist: off"
 msgstr "Λίστα 24/7: απενεργοποιημένη"
 
-#: cogs/music/music.py:5657
+#: cogs/music/music.py:5680
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "Λίστα 24/7: **{name}** ({order})"
 
-#: cogs/music/music.py:5675
+#: cogs/music/music.py:5698
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "Το 24/7 είναι απενεργοποιημένο σε αυτόν τον διακομιστή. Δες το /premium για να το ενεργοποιήσεις."
 
-#: cogs/music/music.py:5680
+#: cogs/music/music.py:5703
 msgid "an unknown channel"
 msgstr "ένα άγνωστο κανάλι"
 
-#: cogs/music/music.py:5687
+#: cogs/music/music.py:5710
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "Το 24/7 έχει ρυθμιστεί για το {channel} (ανενεργό - χρειάζεται Yasuho+)."
 
-#: cogs/music/music.py:5697
+#: cogs/music/music.py:5720
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "Το 24/7 έχει ρυθμιστεί για το {channel}, αλλά είναι σε παύση μέχρι το επόμενο /play ή την επανεκκίνηση (κάποιος με αποσύνδεσε)."
 
-#: cogs/music/music.py:5705
+#: cogs/music/music.py:5728
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "Το 24/7 είναι ενεργό για το {channel}."
 
-#: cogs/music/music.py:5727 tools/time.py:559
+#: cogs/music/music.py:5750 tools/time.py:559
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} δευτερόλεπτο"
 msgstr[1] "{count} δευτερόλεπτα"
 
-#: cogs/music/music.py:5731 tools/duration_choices.py:32 tools/time.py:558
+#: cogs/music/music.py:5754 tools/duration_choices.py:32 tools/time.py:558
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} λεπτό"
 msgstr[1] "{count} λεπτά"
 
-#: cogs/music/music.py:5755 cogs/music/music.py:5873
+#: cogs/music/music.py:5778 cogs/music/music.py:5896
 msgid "That effect isn't available."
 msgstr "Αυτό το εφέ δεν είναι διαθέσιμο."
 
-#: cogs/music/music.py:5764
+#: cogs/music/music.py:5787
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "Αλλάζεις εφέ πολύ γρήγορα. Δοκίμασε ξανά σε {delay}."
 
-#: cogs/music/music.py:5769
+#: cogs/music/music.py:5792
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "Πολλοί διακομιστές χρησιμοποιούν εφέ αυτή τη στιγμή - δοκίμασε ξανά σε λίγο."
 
-#: cogs/music/music.py:5772
+#: cogs/music/music.py:5795
 msgid "Something went wrong applying that effect."
 msgstr "Κάτι πήγε στραβά κατά την εφαρμογή του εφέ."
 
-#: cogs/music/music.py:5783
+#: cogs/music/music.py:5806
 msgid "Effects cleared."
 msgstr "Τα εφέ αφαιρέθηκαν."
 
-#: cogs/music/music.py:5784
+#: cogs/music/music.py:5807
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "Το εφέ ορίστηκε σε {emoji} {label}."
 
-#: cogs/music/music.py:5847
+#: cogs/music/music.py:5870
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "Μόνο τα μέλη με το δικαίωμα Διαχείριση Διακομιστή ή τον ρόλο DJ μπορούν να αποθηκεύσουν το προεπιλεγμένο εφέ του διακομιστή."
 
-#: cogs/music/music.py:5854
+#: cogs/music/music.py:5877
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "Η αποθήκευση προεπιλεγμένου εφέ είναι προνόμιο του Yasuho+."
 
-#: cogs/music/music.py:5870
+#: cogs/music/music.py:5893
 msgid "Saved as this server's default effect."
 msgstr "Αποθηκεύτηκε ως προεπιλεγμένο εφέ αυτού του διακομιστή."
 
-#: cogs/music/music.py:5872
+#: cogs/music/music.py:5895
 msgid "The server's default effect was cleared."
 msgstr "Το προεπιλεγμένο εφέ του διακομιστή αφαιρέθηκε."
 
-#: cogs/music/music.py:5959
+#: cogs/music/music.py:5982
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "Αναζήτησες στίχους πάρα πολλές φορές. Δοκίμασε ξανά σε {delay}."
 
-#: cogs/music/music.py:5970
+#: cogs/music/music.py:5993
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "Αυτός ο διακομιστής αναζήτησε πάρα πολλούς στίχους. Δοκίμασε ξανά σε {delay}."
 
-#: cogs/music/music.py:5985
+#: cogs/music/music.py:6008
 msgid "I couldn't find any lyrics for this track."
 msgstr "Δεν βρήκα στίχους για αυτό το κομμάτι."
 
-#: cogs/music/music.py:6093 cogs/music/views.py:2591
+#: cogs/music/music.py:6116 cogs/music/views.py:2604
 msgid "You have no saved favourites yet."
 msgstr "Δεν έχεις ακόμη αποθηκευμένα αγαπημένα."
 
-#: cogs/music/music.py:6096
+#: cogs/music/music.py:6119
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} δεν έχει ακόμη αποθηκευμένα αγαπημένα."
 
-#: cogs/music/music.py:6151
+#: cogs/music/music.py:6174
 msgid "You have no saved favourites to play."
 msgstr "Δεν έχεις αποθηκευμένα αγαπημένα για αναπαραγωγή."
 
-#: cogs/music/music.py:6184
+#: cogs/music/music.py:6207
 msgid "None of your favourites could be loaded right now."
 msgstr "Κανένα από τα αγαπημένα σου δεν μπόρεσε να φορτωθεί αυτή τη στιγμή."
 
-#: cogs/music/music.py:6190 cogs/music/music.py:6249
+#: cogs/music/music.py:6213 cogs/music/music.py:6272
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " {deferred} παλιό αγαπημένο περιμένει ακόμα - τρέξε ξανά την εντολή για να το προσθέσεις."
 msgstr[1] " {deferred} παλιά αγαπημένα περιμένουν ακόμα - τρέξε ξανά την εντολή για να τα προσθέσεις."
 
-#: cogs/music/music.py:6232
+#: cogs/music/music.py:6255
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "Προστέθηκε {count} κομμάτι από τα αγαπημένα σου στην ουρά."
 msgstr[1] "Προστέθηκαν {count} κομμάτια από τα αγαπημένα σου στην ουρά."
 
-#: cogs/music/music.py:6240 cogs/music/playlists_shared.py:1227
+#: cogs/music/music.py:6263 cogs/music/playlists_shared.py:1227
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " {skipped} κομμάτι παραλείφθηκε - δεν μπόρεσε να φορτωθεί."
 msgstr[1] " {skipped} κομμάτια παραλείφθηκαν - δεν μπόρεσαν να φορτωθούν."
 
-#: cogs/music/music.py:6271
+#: cogs/music/music.py:6294
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "Δεν παίζει τίποτα - δώσε μου ένα όνομα τραγουδιού ή URL για αποθήκευση."
 
-#: cogs/music/music.py:6290
+#: cogs/music/music.py:6313
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "Το **{title}** από `{author}` προστέθηκε στα αγαπημένα σου."
 
-#: cogs/music/music.py:6300 cogs/music/views.py:1281
+#: cogs/music/music.py:6323 cogs/music/views.py:1281
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "Τα αγαπημένα σου είναι γεμάτα (μέγιστο {max}). Αφαίρεσε μερικά πρώτα."
 
-#: cogs/music/music.py:6332 cogs/music/views.py:1301
+#: cogs/music/music.py:6355 cogs/music/views.py:1301
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "Το **{title}** είναι ήδη στα αγαπημένα σου."
 
-#: cogs/music/music.py:6350
+#: cogs/music/music.py:6373
 msgid "You have no saved favourites to remove."
 msgstr "Δεν έχεις αποθηκευμένα αγαπημένα για αφαίρεση."
 
-#: cogs/music/music.py:6354
+#: cogs/music/music.py:6377
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "Διάλεξε έναν αριθμό μεταξύ 1 και {max}."
 
-#: cogs/music/music.py:6361 cogs/music/views.py:2875
+#: cogs/music/music.py:6384 cogs/music/views.py:2888
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "Το **{title}** αφαιρέθηκε από τα αγαπημένα σου."
@@ -10964,11 +10974,11 @@ msgstr "Ζήτα ένα τραγούδι"
 msgid "Music is unavailable right now."
 msgstr "Η μουσική δεν είναι διαθέσιμη αυτή τη στιγμή."
 
-#: cogs/music/requests.py:129 cogs/music/views.py:258 cogs/music/views.py:2923
+#: cogs/music/requests.py:129 cogs/music/views.py:258 cogs/music/views.py:2936
 msgid "Song or URL"
 msgstr "Τραγούδι ή URL"
 
-#: cogs/music/requests.py:130 cogs/music/views.py:259 cogs/music/views.py:2924
+#: cogs/music/requests.py:130 cogs/music/views.py:259 cogs/music/views.py:2937
 msgid "A song name to search, or a full URL"
 msgstr "Ένα όνομα τραγουδιού για αναζήτηση, ή ένα πλήρες URL"
 
@@ -11019,7 +11029,7 @@ msgstr "Αυτός ο πίνακας αιτημάτων είναι σε παύσ
 msgid "You are requesting too fast - give it a moment."
 msgstr "Ζητάς πολύ γρήγορα - περίμενε λίγο."
 
-#: cogs/music/requests.py:378 cogs/music/views.py:281 cogs/music/views.py:2936
+#: cogs/music/requests.py:378 cogs/music/views.py:281 cogs/music/views.py:2949
 msgid "Give me a song name or URL to add."
 msgstr "Δώσε μου ένα όνομα τραγουδιού ή URL για προσθήκη."
 
@@ -11127,7 +11137,7 @@ msgstr "Anime openings και J-pop"
 msgid "**LIVE**"
 msgstr "**ΖΩΝΤΑΝΑ**"
 
-#: cogs/music/views.py:197 cogs/music/views.py:1447
+#: cogs/music/views.py:197 cogs/music/views.py:1454
 msgid "The player is no longer active."
 msgstr "Ο player δεν είναι πλέον ενεργός."
 
@@ -11149,7 +11159,7 @@ msgstr "Προσθήκη τραγουδιού"
 msgid "Could not find anything for `{query}`."
 msgstr "Δεν βρέθηκε τίποτα για `{query}`."
 
-#: cogs/music/views.py:326 cogs/music/views.py:2401 cogs/music/views.py:2847
+#: cogs/music/views.py:326 cogs/music/views.py:2414 cogs/music/views.py:2860
 #, python-brace-format
 msgid "Queued **{title}**."
 msgstr "Προστέθηκε στην ουρά το **{title}**."
@@ -11276,7 +11286,7 @@ msgstr "Έντ. +"
 msgid "Loop"
 msgstr "Επανάληψη"
 
-#: cogs/music/views.py:703 cogs/music/views.py:1860
+#: cogs/music/views.py:703 cogs/music/views.py:1869
 #: locales/command_strings.py:358
 msgid "Shuffle"
 msgstr "Ανακάτεμα"
@@ -11305,8 +11315,8 @@ msgstr "Αποσύνδεση"
 msgid "Play a song from the queue..."
 msgstr "Παίξε ένα κομμάτι από την ουρά..."
 
-#: cogs/music/views.py:869 cogs/music/views.py:1916 cogs/music/views.py:2302
-#: cogs/music/views.py:2669
+#: cogs/music/views.py:869 cogs/music/views.py:1925 cogs/music/views.py:2312
+#: cogs/music/views.py:2682
 msgid "Something went wrong handling that action."
 msgstr "Κάτι πήγε στραβά κατά τον χειρισμό αυτής της ενέργειας."
 
@@ -11314,11 +11324,11 @@ msgstr "Κάτι πήγε στραβά κατά τον χειρισμό αυτή
 msgid "There is nothing left to skip to."
 msgstr "Δεν υπάρχει τίποτα άλλο για παράλειψη."
 
-#: cogs/music/views.py:1155 cogs/music/views.py:1970
+#: cogs/music/views.py:1155 cogs/music/views.py:1979
 msgid "That track is no longer in the queue."
 msgstr "Αυτό το κομμάτι δεν είναι πια στην ουρά."
 
-#: cogs/music/views.py:1226 cogs/music/views.py:2078
+#: cogs/music/views.py:1226 cogs/music/views.py:2088
 msgid "Add a few more tracks before shuffling."
 msgstr "Πρόσθεσε μερικά ακόμη κομμάτια πριν το ανακάτεμα."
 
@@ -11331,79 +11341,79 @@ msgstr "Δεν παίζει τίποτα για να προστεθεί στα �
 msgid "Added **{title}** to your favourites."
 msgstr "Το **{title}** προστέθηκε στα αγαπημένα σου."
 
-#: cogs/music/views.py:1386 cogs/music/views.py:3007
+#: cogs/music/views.py:1392 cogs/music/views.py:3020
 msgid "That vibe isn't available right now."
 msgstr "Αυτό το mood δεν είναι διαθέσιμο αυτή τη στιγμή."
 
-#: cogs/music/views.py:1428
+#: cogs/music/views.py:1434
 msgid "Pick an effect..."
 msgstr "Διάλεξε ένα εφέ..."
 
-#: cogs/music/views.py:1480
+#: cogs/music/views.py:1487
 msgid "Save as server default"
 msgstr "Αποθήκευση ως προεπιλογή διακομιστή"
 
-#: cogs/music/views.py:1567
+#: cogs/music/views.py:1576
 msgid "Pick a vibe..."
 msgstr "Διάλεξε ένα mood..."
 
-#: cogs/music/views.py:1591
+#: cogs/music/views.py:1600
 msgid "You are changing the station too fast - give it a moment."
 msgstr "Αλλάζεις σταθμό πολύ γρήγορα - περίμενε λίγο."
 
-#: cogs/music/views.py:1638 cogs/music/views.py:2158
+#: cogs/music/views.py:1647 cogs/music/views.py:2168
 #, python-brace-format
 msgid "by {author} - {duration}"
 msgstr "από {author} - {duration}"
 
-#: cogs/music/views.py:1690
+#: cogs/music/views.py:1699
 msgid "Play now"
 msgstr "Αναπαραγωγή τώρα"
 
-#: cogs/music/views.py:1698 cogs/music/views.py:2491
+#: cogs/music/views.py:1707 cogs/music/views.py:2504
 msgid "Remove"
 msgstr "Αφαίρεση"
 
-#: cogs/music/views.py:1777
+#: cogs/music/views.py:1786
 msgid "### 🎶 Queue"
 msgstr "### 🎶 Ουρά"
 
-#: cogs/music/views.py:1783
+#: cogs/music/views.py:1792
 #, python-brace-format
 msgid "**Now Playing:** {title} by `{author}` `{duration}`"
 msgstr "**Παίζει τώρα:** {title} από `{author}` `{duration}`"
 
-#: cogs/music/views.py:1792
+#: cogs/music/views.py:1801
 msgid "**Now Playing:** Nothing right now."
 msgstr "**Παίζει τώρα:** Τίποτα αυτή τη στιγμή."
 
-#: cogs/music/views.py:1803
+#: cogs/music/views.py:1812
 msgid "The queue is empty. Add a track to keep the music going!"
 msgstr "Η ουρά είναι άδεια. Πρόσθεσε ένα κομμάτι για να συνεχιστεί η μουσική!"
 
-#: cogs/music/views.py:1808 cogs/music/views.py:2231
+#: cogs/music/views.py:1817 cogs/music/views.py:2241
 #, python-brace-format
 msgid "{index}. {title} by {author} ({duration})"
 msgstr "{index}. {title} από {author} ({duration})"
 
-#: cogs/music/views.py:1819 cogs/music/views.py:2242 cogs/music/views.py:2631
+#: cogs/music/views.py:1828 cogs/music/views.py:2252 cogs/music/views.py:2644
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {count} track(s)"
 msgstr "-# Σελίδα {page}/{pages} - {count} κομμάτι(α)"
 
-#: cogs/music/views.py:1835
+#: cogs/music/views.py:1844
 msgid "Manage a track..."
 msgstr "Διαχείριση κομματιού..."
 
-#: cogs/music/views.py:1867
+#: cogs/music/views.py:1876
 msgid "Add track"
 msgstr "Προσθήκη κομματιού"
 
-#: cogs/music/views.py:1873
+#: cogs/music/views.py:1882
 msgid "Clear queue"
 msgstr "Άδειασμα ουράς"
 
-#: cogs/music/views.py:1996
+#: cogs/music/views.py:2005
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11412,64 +11422,64 @@ msgstr ""
 "**{title}**\n"
 "Μετάβαση απευθείας σε αυτό το κομμάτι, ή αφαίρεσέ το από την ουρά."
 
-#: cogs/music/views.py:2024
+#: cogs/music/views.py:2034
 #, python-brace-format
 msgid "Jumped to **{title}**."
 msgstr "Μετέβην στο **{title}**."
 
-#: cogs/music/views.py:2054
+#: cogs/music/views.py:2064
 #, python-brace-format
 msgid "Removed **{title}** from the queue."
 msgstr "Το **{title}** αφαιρέθηκε από την ουρά."
 
-#: cogs/music/views.py:2166
+#: cogs/music/views.py:2176
 msgid "Play it again..."
 msgstr "Παίξε το ξανά..."
 
-#: cogs/music/views.py:2216
+#: cogs/music/views.py:2226
 msgid "### 🕘 Recently played"
 msgstr "### 🕘 Πρόσφατα παιγμένα"
 
-#: cogs/music/views.py:2363
+#: cogs/music/views.py:2373
 msgid "That track is no longer in the history."
 msgstr "Αυτό το κομμάτι δεν είναι πια στο ιστορικό."
 
-#: cogs/music/views.py:2431 cogs/music/views.py:2602
+#: cogs/music/views.py:2444 cogs/music/views.py:2615
 msgid "Unknown artist"
 msgstr "Άγνωστος καλλιτέχνης"
 
-#: cogs/music/views.py:2440
+#: cogs/music/views.py:2453
 #, python-brace-format
 msgid "by {author}"
 msgstr "από {author}"
 
-#: cogs/music/views.py:2445
+#: cogs/music/views.py:2458
 msgid "Manage a favourite..."
 msgstr "Διαχείριση αγαπημένου..."
 
-#: cogs/music/views.py:2483
+#: cogs/music/views.py:2496
 msgid "Play"
 msgstr "Αναπαραγωγή"
 
-#: cogs/music/views.py:2573
+#: cogs/music/views.py:2586
 msgid "### ⭐ Your favourites"
 msgstr "### ⭐ Τα αγαπημένα σου"
 
-#: cogs/music/views.py:2577
+#: cogs/music/views.py:2590
 #, python-brace-format
 msgid "### ⭐ {name}'s favourites"
 msgstr "### ⭐ Αγαπημένα: {name}"
 
-#: cogs/music/views.py:2616
+#: cogs/music/views.py:2629
 #, python-brace-format
 msgid "`{index}.` {label} by `{author}`"
 msgstr "`{index}.` {label} από `{author}`"
 
-#: cogs/music/views.py:2698 cogs/music/views.py:2877
+#: cogs/music/views.py:2711 cogs/music/views.py:2890
 msgid "That favourite is no longer in your list."
 msgstr "Αυτό το αγαπημένο δεν είναι πια στη λίστα σου."
 
-#: cogs/music/views.py:2734
+#: cogs/music/views.py:2747
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11478,64 +11488,64 @@ msgstr ""
 "**{title}**\n"
 "Πρόσθεσε αυτό το κομμάτι στην ουρά, ή αφαίρεσέ το από τα αγαπημένα σου."
 
-#: cogs/music/views.py:2763
+#: cogs/music/views.py:2776
 msgid "That favourite is archived - you are over your current favourites limit. It can be removed, but not played. See /premium for options."
 msgstr "Αυτό το αγαπημένο είναι αρχειοθετημένο - ξεπερνάς το τρέχον όριο αγαπημένων σου. Μπορείς να το αφαιρέσεις, αλλά όχι να το αναπαράγεις. Δες το /premium για επιλογές."
 
-#: cogs/music/views.py:2813
+#: cogs/music/views.py:2826
 msgid "That favourite could not be loaded right now."
 msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του αγαπημένου αυτή τη στιγμή."
 
-#: cogs/music/views.py:2901
+#: cogs/music/views.py:2914
 msgid "Change station..."
 msgstr "Αλλαγή σταθμού..."
 
-#: cogs/music/views.py:2919
+#: cogs/music/views.py:2932
 msgid "Search for music"
 msgstr "Αναζήτηση μουσικής"
 
-#: cogs/music/views.py:2945
+#: cogs/music/views.py:2958
 msgid "Something went wrong searching for that."
 msgstr "Κάτι πήγε στραβά κατά την αναζήτηση."
 
-#: cogs/music/views.py:2955
+#: cogs/music/views.py:2968
 msgid "Search for music instead"
 msgstr "Αναζήτηση μουσικής αντ' αυτού"
 
-#: cogs/music/views.py:2988 tests/cogs/test_onboarding.py:944
+#: cogs/music/views.py:3001 tests/cogs/test_onboarding.py:944
 msgid "## 🎧 Choose your vibe"
 msgstr "## 🎧 Διάλεξε το mood σου"
 
-#: cogs/music/views.py:2991
+#: cogs/music/views.py:3004
 msgid "Pick a genre and I'll spin up a mix, or search for a track."
 msgstr "Διάλεξε ένα είδος και θα σου ετοιμάσω ένα mix, ή αναζήτησε ένα κομμάτι."
 
-#: cogs/music/views.py:2999
+#: cogs/music/views.py:3012
 msgid "-# Only you can use this menu."
 msgstr "-# Μόνο εσύ μπορείς να χρησιμοποιήσεις αυτό το μενού."
 
-#: cogs/music/views.py:3074
+#: cogs/music/views.py:3087
 msgid "## 👋 Welcome"
 msgstr "## 👋 Καλωσόρισμα"
 
-#: cogs/music/views.py:3079
+#: cogs/music/views.py:3092
 msgid "I'm all set to bring the music - let's get you into a room first."
 msgstr "Είμαι έτοιμη να βάλω μουσική - αλλά πρώτα πρέπει να μπεις σε ένα κανάλι."
 
-#: cogs/music/views.py:3082
+#: cogs/music/views.py:3095
 #, python-brace-format
 msgid "**{song}** will start when you join a voice channel. I will wait until {time}."
 msgstr "Το **{song}** θα ξεκινήσει μόλις μπεις σε ένα φωνητικό κανάλι. Θα περιμένω μέχρι τις {time}."
 
-#: cogs/music/views.py:3088
+#: cogs/music/views.py:3101
 msgid "To get started, join a voice channel:"
 msgstr "Για να ξεκινήσεις, μπες σε ένα φωνητικό κανάλι:"
 
-#: cogs/music/views.py:3094
+#: cogs/music/views.py:3107
 msgid "I couldn't find a voice channel here that we can both join."
 msgstr "Δεν βρήκα κανένα φωνητικό κανάλι εδώ στο οποίο να μπορούμε να μπούμε και οι δύο."
 
-#: cogs/music/views.py:3102
+#: cogs/music/views.py:3115
 #, python-brace-format
 msgid "-# Join before {time} and this message will update by itself. Later than that, use `/play` again."
 msgstr "-# Μπες πριν τις {time} και αυτό το μήνυμα θα ενημερωθεί μόνο του. Μετά, χρησιμοποίησε ξανά `/play`."
@@ -15877,7 +15887,7 @@ msgid "🥁 Bass Boost"
 msgstr "🥁 Bass Boost"
 
 #: tests/test_view_locale_behaviour.py:233
-#: tests/test_view_locale_hygiene.py:529 tools/views.py:83
+#: tests/test_view_locale_hygiene.py:529 tools/views.py:82
 msgid "This menu isn't for you."
 msgstr "Αυτό το μενού δεν είναι για εσένα."
 
@@ -17140,15 +17150,15 @@ msgstr "{items} και {last}"
 msgid "{duration} ago"
 msgstr "πριν από {duration}"
 
-#: tools/views.py:85
+#: tools/views.py:84
 msgid "This prompt isn't for you."
 msgstr "Αυτή η προτροπή δεν είναι για εσένα."
 
-#: tools/views.py:86
+#: tools/views.py:85
 msgid "This profile editor isn't for you."
 msgstr "Αυτός ο επεξεργαστής προφίλ δεν είναι για εσένα."
 
-#: tools/views.py:87
+#: tools/views.py:86
 msgid "This isn't your game, start your own with the command!"
 msgstr "Αυτό δεν είναι το παιχνίδι σου, ξεκίνα το δικό σου με την εντολή!"
 

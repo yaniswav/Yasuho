@@ -912,6 +912,11 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         self._build(keep_rendered_id=keep_rendered_id)
         try:
             await self._edit_message()
+        except discord.NotFound:
+            # Deleted by hand: the next song posts a new one, and until then
+            # nothing may count on this panel to tell the room anything.
+            log.debug("The now-playing panel is gone")
+            self.message = None
         except discord.HTTPException:
             log.exception("Failed to refresh the controller view")
 
@@ -1532,6 +1537,8 @@ class _ModalPlayContext:
         self, content: typing.Optional[str] = None, **kwargs: typing.Any
     ) -> typing.Optional[discord.WebhookMessage]:
         kwargs.setdefault("ephemeral", True)
+        # Only its reader sees it, and followup.send has no such option.
+        kwargs.pop("delete_after", None)
         return await self._interaction.followup.send(content, **kwargs)
 
 

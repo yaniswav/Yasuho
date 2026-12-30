@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 12:09+0000\n"
+"POT-Creation-Date: 2026-12-30 13:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -270,7 +270,7 @@ msgstr "通知ロールが設定されていません。`/anilist pingrole set` 
 #: cogs/anilist/feed_views.py:1369 cogs/anilist/feed_views.py:1426
 #: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
 #: cogs/config/rooms.py:1380 cogs/config/rooms_config.py:433
-#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2626
+#: cogs/music/playlists_shared.py:392 cogs/music/views.py:2639
 msgid "(archived)"
 msgstr "(アーカイブ済み)"
 
@@ -636,7 +636,7 @@ msgstr "編集"
 
 #: cogs/anilist/collection.py:386 cogs/anilist/feed_views.py:1328
 #: cogs/anilist/hub.py:305 cogs/community/usersettings.py:472
-#: cogs/config/rooms_config.py:492 tools/views.py:84
+#: cogs/config/rooms_config.py:492 tools/views.py:83
 msgid "This panel isn't for you."
 msgstr "このパネルはあなた用ではありません。"
 
@@ -1029,8 +1029,8 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "{channel} のAniListフィードを削除しました。"
 
 #: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:359
-#: cogs/music/music.py:6363 cogs/music/search.py:342 cogs/music/views.py:2430
-#: cogs/music/views.py:2600 cogs/music/views.py:2735 cogs/music/views.py:2873
+#: cogs/music/music.py:6386 cogs/music/search.py:342 cogs/music/views.py:2443
+#: cogs/music/views.py:2613 cogs/music/views.py:2748 cogs/music/views.py:2886
 msgid "Unknown title"
 msgstr "不明なタイトル"
 
@@ -1335,7 +1335,7 @@ msgstr "追跡を解除するタイトルを選択..."
 #: cogs/anilist/feed_views.py:582 cogs/anilist/feed_views.py:861
 #: cogs/community/leveling/leveling.py:246
 #: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:864
-#: cogs/music/views.py:1853 cogs/music/views.py:2264 cogs/music/views.py:2657
+#: cogs/music/views.py:1862 cogs/music/views.py:2274 cogs/music/views.py:2670
 msgid "Next"
 msgstr "次へ"
 
@@ -2469,7 +2469,7 @@ msgstr "-# ページ {page}/{pages} - {count}件保留中"
 
 #: cogs/community/leveling/leveling.py:239
 #: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:857
-#: cogs/music/views.py:1846 cogs/music/views.py:2257 cogs/music/views.py:2650
+#: cogs/music/views.py:1855 cogs/music/views.py:2267 cogs/music/views.py:2663
 msgid "Prev"
 msgstr "前へ"
 
@@ -6601,7 +6601,7 @@ msgstr "ルームの設定は保存されます。"
 msgid "Your room settings are forgotten and will not be saved."
 msgstr "ルームの設定は忘れられ、保存されません。"
 
-#: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:121
+#: cogs/config/rooms_config.py:72 cogs/config/rooms_panels.py:127
 msgid "User limit..."
 msgstr "ユーザー数制限..."
 
@@ -6713,222 +6713,222 @@ msgstr "そのハブの削除中に問題が発生しました。"
 msgid "Could not change the owner of this room. A server admin can check that I have the Manage Roles permission."
 msgstr "このルームのオーナーを変更できませんでした。ロールの管理権限が私にあるか、サーバーの管理者に確認してもらってください。"
 
-#: cogs/config/rooms_panels.py:135 cogs/config/rooms_panels.py:228
-#: cogs/config/rooms_panels.py:451 cogs/config/rooms_panels.py:682
+#: cogs/config/rooms_panels.py:142 cogs/config/rooms_panels.py:231
+#: cogs/config/rooms_panels.py:454 cogs/config/rooms_panels.py:685
 msgid "Only the room owner can use these controls."
 msgstr "これらの操作はルームのオーナーだけが使用できます。"
 
-#: cogs/config/rooms_panels.py:141 cogs/config/rooms_panels.py:233
-#: cogs/config/rooms_panels.py:431 cogs/config/rooms_panels.py:688
+#: cogs/config/rooms_panels.py:148 cogs/config/rooms_panels.py:236
+#: cogs/config/rooms_panels.py:434 cogs/config/rooms_panels.py:691
 msgid "This room no longer exists."
 msgstr "このルームはもう存在しません。"
 
-#: cogs/config/rooms_panels.py:148
+#: cogs/config/rooms_panels.py:155
 msgid "Could not change the user limit."
 msgstr "ユーザー数制限を変更できませんでした。"
 
-#: cogs/config/rooms_panels.py:153
+#: cogs/config/rooms_panels.py:160
 msgid "Updated the user limit."
 msgstr "ユーザー数制限を更新しました。"
 
-#: cogs/config/rooms_panels.py:177
+#: cogs/config/rooms_panels.py:184
 msgid "Select a member to remove..."
 msgstr "削除するメンバーを選択..."
 
-#: cogs/config/rooms_panels.py:178
+#: cogs/config/rooms_panels.py:185
 msgid "Select a member to unblacklist..."
 msgstr "ブラックリストから解除するメンバーを選択..."
 
-#: cogs/config/rooms_panels.py:179
+#: cogs/config/rooms_panels.py:186
 msgid "Select the new owner..."
 msgstr "新しいオーナーを選択..."
 
-#: cogs/config/rooms_panels.py:182
+#: cogs/config/rooms_panels.py:189
 msgid "Select a member..."
 msgstr "メンバーを選択..."
 
-#: cogs/config/rooms_panels.py:212
+#: cogs/config/rooms_panels.py:215
 msgid "Rename room"
 msgstr "ルーム名を変更"
 
-#: cogs/config/rooms_panels.py:215
+#: cogs/config/rooms_panels.py:218
 msgid "New room name"
 msgstr "新しいルーム名"
 
-#: cogs/config/rooms_panels.py:237
+#: cogs/config/rooms_panels.py:240
 msgid "Give the room a name."
 msgstr "ルームに名前を付けてください。"
 
-#: cogs/config/rooms_panels.py:255
+#: cogs/config/rooms_panels.py:258
 msgid "Could not rename the room."
 msgstr "ルーム名を変更できませんでした。"
 
-#: cogs/config/rooms_panels.py:259
+#: cogs/config/rooms_panels.py:262
 #, python-brace-format
 msgid "Renamed the room to **{name}**."
 msgstr "ルーム名を **{name}** に変更しました。"
 
-#: cogs/config/rooms_panels.py:334
+#: cogs/config/rooms_panels.py:337
 msgid "## Room controls"
 msgstr "## ルームの操作"
 
-#: cogs/config/rooms_panels.py:338
+#: cogs/config/rooms_panels.py:341
 #, python-brace-format
 msgid "Owner: <@{owner_id}> - use the buttons below to manage the room."
 msgstr "オーナー: <@{owner_id}> - 下のボタンを使ってルームを管理してください。"
 
-#: cogs/config/rooms_panels.py:342
+#: cogs/config/rooms_panels.py:345
 msgid "No owner right now - anyone in the room can Claim it below."
 msgstr "現在オーナーはいません - ルーム内の誰でも下のボタンで取得できます。"
 
-#: cogs/config/rooms_panels.py:352
+#: cogs/config/rooms_panels.py:355
 msgid "Slots"
 msgstr "定員"
 
-#: cogs/config/rooms_panels.py:358
+#: cogs/config/rooms_panels.py:361
 msgid "Rename"
 msgstr "名前変更"
 
-#: cogs/config/rooms_panels.py:364
+#: cogs/config/rooms_panels.py:367
 msgid "Unlock"
 msgstr "ロック解除"
 
-#: cogs/config/rooms_panels.py:364
+#: cogs/config/rooms_panels.py:367
 msgid "Lock"
 msgstr "ロック"
 
-#: cogs/config/rooms_panels.py:370
+#: cogs/config/rooms_panels.py:373
 msgid "Unhide"
 msgstr "再表示"
 
-#: cogs/config/rooms_panels.py:370
+#: cogs/config/rooms_panels.py:373
 msgid "Hide"
 msgstr "非表示"
 
-#: cogs/config/rooms_panels.py:376
+#: cogs/config/rooms_panels.py:379
 msgid "Kick + blacklist"
 msgstr "キック + ブラックリスト"
 
-#: cogs/config/rooms_panels.py:384
+#: cogs/config/rooms_panels.py:387
 msgid "Remove from blacklist"
 msgstr "ブラックリストから削除"
 
-#: cogs/config/rooms_panels.py:390
+#: cogs/config/rooms_panels.py:393
 msgid "Transfer lead"
 msgstr "オーナーを譲渡"
 
-#: cogs/config/rooms_panels.py:396
+#: cogs/config/rooms_panels.py:399
 msgid "Bump to top"
 msgstr "最上部に移動"
 
-#: cogs/config/rooms_panels.py:402 cogs/config/tickets/lifecycle.py:229
+#: cogs/config/rooms_panels.py:405 cogs/config/tickets/lifecycle.py:229
 msgid "Claim"
 msgstr "取得"
 
-#: cogs/config/rooms_panels.py:413
+#: cogs/config/rooms_panels.py:416
 msgid "-# Only the room owner can use these controls (except Claim)."
 msgstr "-# これらの操作はルームのオーナーだけが使用できます (取得を除く)。"
 
-#: cogs/config/rooms_panels.py:469 cogs/config/rooms_panels.py:725
+#: cogs/config/rooms_panels.py:472 cogs/config/rooms_panels.py:728
 msgid "Unknown action."
 msgstr "不明なアクションです。"
 
-#: cogs/config/rooms_panels.py:476
+#: cogs/config/rooms_panels.py:479
 msgid "Something went wrong with that action."
 msgstr "そのアクションで問題が発生しました。"
 
-#: cogs/config/rooms_panels.py:486
+#: cogs/config/rooms_panels.py:489
 msgid "Choose a user limit for the room:"
 msgstr "ルームのユーザー数制限を選んでください:"
 
-#: cogs/config/rooms_panels.py:513
+#: cogs/config/rooms_panels.py:516
 msgid "Could not change the lock."
 msgstr "ロックを変更できませんでした。"
 
-#: cogs/config/rooms_panels.py:518
+#: cogs/config/rooms_panels.py:521
 msgid "Unlocked the room - anyone can join."
 msgstr "ルームのロックを解除しました - 誰でも参加できます。"
 
-#: cogs/config/rooms_panels.py:520
+#: cogs/config/rooms_panels.py:523
 msgid "Locked the room - no one new can join."
 msgstr "ルームをロックしました - 新しく参加することはできません。"
 
-#: cogs/config/rooms_panels.py:544
+#: cogs/config/rooms_panels.py:547
 msgid "Could not change visibility."
 msgstr "表示状態を変更できませんでした。"
 
-#: cogs/config/rooms_panels.py:549
+#: cogs/config/rooms_panels.py:552
 msgid "The room is visible again."
 msgstr "ルームが再び表示されるようになりました。"
 
-#: cogs/config/rooms_panels.py:551
+#: cogs/config/rooms_panels.py:554
 msgid "Hid the room from everyone else."
 msgstr "他の全員からルームを非表示にしました。"
 
-#: cogs/config/rooms_panels.py:570
+#: cogs/config/rooms_panels.py:573
 msgid "There's no one else in the room to remove."
 msgstr "ルームに削除できる他のメンバーがいません。"
 
-#: cogs/config/rooms_panels.py:574
+#: cogs/config/rooms_panels.py:577
 msgid "Pick who to kick and blacklist:"
 msgstr "キックしてブラックリストに追加する相手を選んでください:"
 
-#: cogs/config/rooms_panels.py:589
+#: cogs/config/rooms_panels.py:592
 msgid "No one is blacklisted here."
 msgstr "ここでブラックリストに登録されている人はいません。"
 
-#: cogs/config/rooms_panels.py:594
+#: cogs/config/rooms_panels.py:597
 msgid "Pick who to remove from the blacklist:"
 msgstr "ブラックリストから削除する相手を選んでください:"
 
-#: cogs/config/rooms_panels.py:609
+#: cogs/config/rooms_panels.py:612
 msgid "There's no one else here to hand the room to."
 msgstr "ルームを譲れる他の人がいません。"
 
-#: cogs/config/rooms_panels.py:613
+#: cogs/config/rooms_panels.py:616
 msgid "Pick the new room owner:"
 msgstr "新しいルームのオーナーを選んでください:"
 
-#: cogs/config/rooms_panels.py:638
+#: cogs/config/rooms_panels.py:641
 msgid "Could not bump the room."
 msgstr "ルームを移動できませんでした。"
 
-#: cogs/config/rooms_panels.py:641
+#: cogs/config/rooms_panels.py:644
 msgid "Bumped the room to the top."
 msgstr "ルームを最上部に移動しました。"
 
-#: cogs/config/rooms_panels.py:652
+#: cogs/config/rooms_panels.py:655
 msgid "The room already has an owner who's still here."
 msgstr "ルームにはまだ在室しているオーナーがいます。"
 
-#: cogs/config/rooms_panels.py:657
+#: cogs/config/rooms_panels.py:660
 msgid "Join the room first to claim it."
 msgstr "取得するには、まずルームに参加してください。"
 
-#: cogs/config/rooms_panels.py:672
+#: cogs/config/rooms_panels.py:675
 msgid "You're now the owner of this room."
 msgstr "あなたがこのルームのオーナーになりました。"
 
-#: cogs/config/rooms_panels.py:694
+#: cogs/config/rooms_panels.py:697
 msgid "That member is no longer here."
 msgstr "そのメンバーはもうここにいません。"
 
-#: cogs/config/rooms_panels.py:706
+#: cogs/config/rooms_panels.py:709
 #, python-brace-format
 msgid "Removed and blacklisted {name}."
 msgstr "{name} を削除してブラックリストに追加しました。"
 
-#: cogs/config/rooms_panels.py:713
+#: cogs/config/rooms_panels.py:716
 #, python-brace-format
 msgid "Removed {name} from the blacklist."
 msgstr "{name} をブラックリストから削除しました。"
 
-#: cogs/config/rooms_panels.py:719
+#: cogs/config/rooms_panels.py:722
 #, python-brace-format
 msgid "Transferred room ownership to {name}."
 msgstr "ルームのオーナー権限を {name} に譲渡しました。"
 
-#: cogs/config/rooms_panels.py:728
+#: cogs/config/rooms_panels.py:731
 msgid "Could not complete that action."
 msgstr "そのアクションを完了できませんでした。"
 
@@ -9937,75 +9937,85 @@ msgstr "{user} が前の曲に戻しました"
 
 #: cogs/music/actions.py:23
 #, python-brace-format
+msgid "{user} added {title}"
+msgstr "{user} が {title} を追加しました"
+
+#: cogs/music/actions.py:24
+#, python-brace-format
+msgid "{user} added {count} songs"
+msgstr "{user} が {count} 曲を追加しました"
+
+#: cogs/music/actions.py:25
+#, python-brace-format
 msgid "{user} picked {title} from the queue"
 msgstr "{user} がキューから {title} を選びました"
 
-#: cogs/music/actions.py:24
+#: cogs/music/actions.py:26
 #, python-brace-format
 msgid "{user} moved to {position}"
 msgstr "{user} が {position} に移動しました"
 
-#: cogs/music/actions.py:25
+#: cogs/music/actions.py:27
 #, python-brace-format
 msgid "{user} set the volume to {volume}%"
 msgstr "{user} が音量を{volume}%にしました"
 
-#: cogs/music/actions.py:26
+#: cogs/music/actions.py:28
 #, python-brace-format
 msgid "{user} put the queue on loop"
 msgstr "{user} がキューのループをオンにしました"
 
-#: cogs/music/actions.py:27
+#: cogs/music/actions.py:29
 #, python-brace-format
 msgid "{user} put this song on loop"
 msgstr "{user} がこの曲のループをオンにしました"
 
-#: cogs/music/actions.py:28
+#: cogs/music/actions.py:30
 #, python-brace-format
 msgid "{user} turned off the loop"
 msgstr "{user} がループをオフにしました"
 
-#: cogs/music/actions.py:29
+#: cogs/music/actions.py:31
 #, python-brace-format
 msgid "{user} cleared the queue"
 msgstr "{user} がキューを空にしました"
 
-#: cogs/music/actions.py:30
+#: cogs/music/actions.py:32
 #, python-brace-format
 msgid "{user} shuffled the queue"
 msgstr "{user} がキューをシャッフルしました"
 
-#: cogs/music/actions.py:31
+#: cogs/music/actions.py:33
 #, python-brace-format
 msgid "{user} turned on Autoplay"
 msgstr "{user} がオートプレイをオンにしました"
 
-#: cogs/music/actions.py:32
+#: cogs/music/actions.py:34
 #, python-brace-format
 msgid "{user} turned off Autoplay"
 msgstr "{user} がオートプレイをオフにしました"
 
-#: cogs/music/actions.py:33
+#: cogs/music/actions.py:35
 #, python-brace-format
 msgid "{user} set the effect to {effect}"
 msgstr "{user} がエフェクトを {effect} にしました"
 
-#: cogs/music/actions.py:34
+#: cogs/music/actions.py:36
 #, python-brace-format
 msgid "{user} turned off the effects"
 msgstr "{user} がエフェクトをオフにしました"
 
-#: cogs/music/actions.py:35
+#: cogs/music/actions.py:37
 #, python-brace-format
 msgid "{user} changed the station"
 msgstr "{user} がステーションを変更しました"
 
-#: cogs/music/actions.py:36
+#: cogs/music/actions.py:38
 #, python-brace-format
 msgid "{user} stopped the music"
 msgstr "{user} が音楽を停止しました"
 
-#: cogs/music/actions.py:37
+#: cogs/music/actions.py:39
 #, python-brace-format
 msgid "{user} disconnected me"
 msgstr "{user} が私を切断しました"
@@ -10052,7 +10062,7 @@ msgid "You already have the maximum of {cap} track in the queue. Wait for one to
 msgid_plural "You already have the maximum of {cap} tracks in the queue. Wait for one to play first."
 msgstr[0] "キューに入れられる曲数の上限（{cap} 曲）に達しています。先に1曲が再生されるまでお待ちください。"
 
-#: cogs/music/fairqueue.py:106 cogs/music/music.py:861
+#: cogs/music/fairqueue.py:106 cogs/music/music.py:863
 #, python-brace-format
 msgid " {dropped} track was not added - the queue is full at {cap}."
 msgid_plural " {dropped} tracks were not added - the queue is full at {cap}."
@@ -10096,7 +10106,7 @@ msgstr "歌詞を追従"
 msgid "You must be in my voice channel to use these controls."
 msgstr "これらの操作を使うには、私のボイスチャンネルにいる必要があります。"
 
-#: cogs/music/lyrics.py:788 cogs/music/music.py:5217 cogs/music/music.py:5944
+#: cogs/music/lyrics.py:788 cogs/music/music.py:5239 cogs/music/music.py:5967
 #: cogs/music/views.py:1123
 msgid "There's nothing playing right now."
 msgstr "今は何も再生されていません。"
@@ -10159,52 +10169,52 @@ msgstr "+5s"
 msgid "Stop"
 msgstr "停止"
 
-#: cogs/music/music.py:240
+#: cogs/music/music.py:242
 msgid "shuffle"
 msgstr "シャッフル"
 
-#: cogs/music/music.py:240
+#: cogs/music/music.py:242
 msgid "in order"
 msgstr "順番通り"
 
-#: cogs/music/music.py:845
+#: cogs/music/music.py:847
 #, python-brace-format
 msgid "The queue is full ({cap} tracks). Skip or clear a few first."
 msgstr "キューが満杯です ({cap}曲)。先にスキップするか削除してください。"
 
-#: cogs/music/music.py:1488 cogs/music/music.py:5016 cogs/music/music.py:5377
+#: cogs/music/music.py:1503 cogs/music/music.py:5038 cogs/music/music.py:5400
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr "今は何も再生していません。`/play` で再生できます。"
 
-#: cogs/music/music.py:1491 cogs/music/music.py:4072
+#: cogs/music/music.py:1506 cogs/music/music.py:4090
 #: cogs/music/playlists_shared.py:938
 msgid "You must be in my voice channel to do that."
 msgstr "それを行うには、私のボイスチャンネルにいる必要があります。"
 
-#: cogs/music/music.py:1555 cogs/music/playlists_shared.py:1628
+#: cogs/music/music.py:1570 cogs/music/playlists_shared.py:1628
 msgid "I can only play public links - I can't reach that one."
 msgstr "再生できるのは公開リンクのみです。そのリンクにはアクセスできません。"
 
-#: cogs/music/music.py:2477
+#: cogs/music/music.py:2495
 #, python-brace-format
 msgid "There was a problem playing **{title}**, skipping it."
 msgstr "**{title}** の再生に問題が発生したため、スキップします。"
 
-#: cogs/music/music.py:2574
+#: cogs/music/music.py:2592
 msgid "I turned the loop off: these songs can't be played right now."
 msgstr "ループをオフにしました。これらの曲は今再生できません。"
 
-#: cogs/music/music.py:2577
+#: cogs/music/music.py:2595
 msgid "I stopped the music: several songs in a row could not be played. Try again in a few minutes."
 msgstr "続けて何曲も再生できなかったため、音楽を止めました。数分後にもう一度お試しください。"
 
-#: cogs/music/music.py:2623
+#: cogs/music/music.py:2641
 #, python-brace-format
 msgid "{count} more track could not be played, skipping it."
 msgid_plural "{count} more tracks could not be played, skipping them."
 msgstr[0] "さらに {count} 曲を再生できなかったため、スキップします。"
 
-#: cogs/music/music.py:3789
+#: cogs/music/music.py:3807
 #, python-brace-format
 msgid ""
 "Secondary music controls (the everyday ones - play, queue, skip, pause, resume, stop, volume, nowplaying - stay on their own):\n"
@@ -10231,418 +10241,418 @@ msgstr ""
 "- `{p}music filter <preset>` - オーディオエフェクトを適用\n"
 "- `{p}music disconnect` - ボイスチャンネルから退出"
 
-#: cogs/music/music.py:3912
+#: cogs/music/music.py:3930
 msgid "Here is the player."
 msgstr "プレイヤーはこちらです。"
 
-#: cogs/music/music.py:3915 cogs/music/music.py:4079
+#: cogs/music/music.py:3933 cogs/music/music.py:4097
 #: cogs/system/onboarding.py:208
 #, python-brace-format
 msgid "The player is already active in {channel}."
 msgstr "プレイヤーはすでに {channel} でアクティブです。"
 
-#: cogs/music/music.py:4020 cogs/music/music.py:4101 cogs/music/music.py:4629
-#: cogs/music/music.py:6135 cogs/music/music.py:6278
+#: cogs/music/music.py:4038 cogs/music/music.py:4119 cogs/music/music.py:4651
+#: cogs/music/music.py:6158 cogs/music/music.py:6301
 #: cogs/music/playlists_shared.py:1102 cogs/music/playlists_shared.py:1159
 #: cogs/music/playlists_shared.py:1560 cogs/music/playlists_shared.py:1633
-#: cogs/music/search.py:516 cogs/music/views.py:2791
+#: cogs/music/search.py:516 cogs/music/views.py:2804
 #: cogs/system/onboarding.py:191
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr "現在、音楽は利用できません。数分後にもう一度お試しください。"
 
-#: cogs/music/music.py:4039 cogs/music/music.py:4621 cogs/music/music.py:6163
+#: cogs/music/music.py:4057 cogs/music/music.py:4643 cogs/music/music.py:6186
 #: cogs/music/playlists_shared.py:945
 msgid "You must be in a voice channel first."
 msgstr "まずボイスチャンネルに参加する必要があります。"
 
-#: cogs/music/music.py:4107 cogs/music/music.py:6284
+#: cogs/music/music.py:4125 cogs/music/music.py:6307
 msgid "Could not find any tracks for that query."
 msgstr "そのクエリに該当するトラックが見つかりませんでした。"
 
-#: cogs/music/music.py:4135
+#: cogs/music/music.py:4155
 #, python-brace-format
 msgid "Added the playlist **{name}** ({count} track) to the queue."
 msgid_plural "Added the playlist **{name}** ({count} tracks) to the queue."
 msgstr[0] "プレイリスト **{name}** をキューに追加しました ({count}曲)。"
 
-#: cogs/music/music.py:4156
+#: cogs/music/music.py:4177
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to the queue."
 msgstr "`{author}` の **{title}** をキューに追加しました。"
 
-#: cogs/music/music.py:4667 cogs/music/views.py:1376
+#: cogs/music/music.py:4689 cogs/music/views.py:1382
 #, python-brace-format
 msgid "Only the DJ ({dj}) can change the station."
 msgstr "ステーションを変更できるのは DJ ({dj}) だけです。"
 
-#: cogs/music/music.py:4691 cogs/music/views.py:1399
+#: cogs/music/music.py:4713 cogs/music/views.py:1405
 #, python-brace-format
 msgid "I couldn't find any {genre} tracks right now."
 msgstr "{genre}の曲は今のところ見つかりませんでした。"
 
-#: cogs/music/music.py:4700 cogs/music/views.py:1406
+#: cogs/music/music.py:4722 cogs/music/views.py:1412
 #, python-brace-format
 msgid "Switched to the {genre} station ({count} track(s))."
 msgstr "{genre} ステーションに切り替えました ({count}曲)。"
 
-#: cogs/music/music.py:4707
+#: cogs/music/music.py:4729
 #, python-brace-format
 msgid "Starting a {genre} session with {count} track(s). Enjoy!"
 msgstr "{genre}のセッションを{count}件のトラックでスタートします。楽しんでください！"
 
-#: cogs/music/music.py:4757
+#: cogs/music/music.py:4779
 msgid "Something went wrong starting that song. Please try again."
 msgstr "曲の再生開始中に問題が発生しました。もう一度お試しください。"
 
-#: cogs/music/music.py:4760
+#: cogs/music/music.py:4782
 #, python-brace-format
 msgid "Starting **{song}**..."
 msgstr "**{song}** を再生する準備をしています..."
 
-#: cogs/music/music.py:4795
+#: cogs/music/music.py:4817
 msgid "The player is already paused."
 msgstr "プレイヤーはすでに一時停止しています。"
 
-#: cogs/music/music.py:4800
+#: cogs/music/music.py:4822
 msgid "Paused the player."
 msgstr "プレイヤーを一時停止しました。"
 
-#: cogs/music/music.py:4811
+#: cogs/music/music.py:4833
 msgid "The player is not paused."
 msgstr "プレイヤーは一時停止していません。"
 
-#: cogs/music/music.py:4816
+#: cogs/music/music.py:4838
 msgid "Resumed the player."
 msgstr "プレイヤーを再開しました。"
 
-#: cogs/music/music.py:5018
+#: cogs/music/music.py:5040
 msgid "This is the last track. Use `/stop` to stop the music."
 msgstr "これが最後の曲です。音楽を止めるには `/stop` を使ってください。"
 
-#: cogs/music/music.py:5020 cogs/music/voteskip.py:168
+#: cogs/music/music.py:5042 cogs/music/voteskip.py:168
 msgid "This is the last track."
 msgstr "これが最後の曲です。"
 
-#: cogs/music/music.py:5024
+#: cogs/music/music.py:5046
 #, python-brace-format
 msgid "Skipped to **{title}** by `{author}`."
 msgstr "`{author}` の **{title}** にスキップしました。"
 
-#: cogs/music/music.py:5030
+#: cogs/music/music.py:5052
 msgid "Skipped. The queue is now empty."
 msgstr "スキップしました。キューは空になりました。"
 
-#: cogs/music/music.py:5098
+#: cogs/music/music.py:5120
 #, python-brace-format
 msgid "Use `{p}music requests post [channel]` to post a request panel and `{p}music requests remove [channel]` to remove it."
 msgstr "リクエストパネルを投稿するには `{p}music requests post [channel]`、削除するには `{p}music requests remove [channel]` を使ってください。"
 
-#: cogs/music/music.py:5133
+#: cogs/music/music.py:5155
 msgid "Fair queue is now on: requesters take turns."
 msgstr "公平キューをオンにしました。リクエストした人が順番に再生されます。"
 
-#: cogs/music/music.py:5135
+#: cogs/music/music.py:5157
 msgid "Fair queue is now off: tracks play first come first served."
 msgstr "公平キューをオフにしました。曲は届いた順に再生されます。"
 
-#: cogs/music/music.py:5153
+#: cogs/music/music.py:5175
 msgid "Fair share is now off: the size of the room no longer limits how many tracks each listener can add."
 msgstr "公平な割り当てをオフにしました。チャンネルの人数によって、1人が追加できる曲数が制限されることはなくなりました。"
 
-#: cogs/music/music.py:5158
+#: cogs/music/music.py:5180
 msgid "Fair share is now on: the more people are listening, the fewer tracks each one can have waiting. The DJ and the server's managers have no limit."
 msgstr "公平な割り当てをオンにしました。聴いている人が多いほど、1人が待機させられる曲数は少なくなります。DJとサーバーの管理者に制限はありません。"
 
-#: cogs/music/music.py:5164
+#: cogs/music/music.py:5186
 #, python-brace-format
 msgid "Fair share is now on, but this server has its own limit, and that one applies: {cap} per member."
 msgstr "公平な割り当てをオンにしましたが、このサーバー独自の上限が優先されます: 1人あたり{cap}曲。"
 
-#: cogs/music/music.py:5180 cogs/music/views.py:1090
+#: cogs/music/music.py:5202 cogs/music/views.py:1090
 msgid "There's no previous track to go back to."
 msgstr "戻れる前の曲がありません。"
 
-#: cogs/music/music.py:5185 cogs/music/views.py:1098
+#: cogs/music/music.py:5207 cogs/music/views.py:1098
 msgid "I can't go back - the previous track is no longer available."
 msgstr "戻れません。前の曲はもう利用できません。"
 
-#: cogs/music/music.py:5189
+#: cogs/music/music.py:5211
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "**{title}** - `{author}` に戻りました。"
 
-#: cogs/music/music.py:5220 cogs/music/views.py:1121
+#: cogs/music/music.py:5242 cogs/music/views.py:1121
 msgid "I can't seek within a live stream."
 msgstr "ライブ配信内では移動できません。"
 
-#: cogs/music/music.py:5225
+#: cogs/music/music.py:5247
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "その位置を読み取れませんでした。`1:23`、`90`、`+30` の形式で試してくださいね。"
 
-#: cogs/music/music.py:5231
+#: cogs/music/music.py:5253
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "{position} にジャンプしました。"
 
-#: cogs/music/music.py:5254
+#: cogs/music/music.py:5277
 msgid "Stopped playback and cleared the queue."
 msgstr "再生を停止してキューをクリアしました。"
 
-#: cogs/music/music.py:5268
+#: cogs/music/music.py:5291
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "音量を {volume}% に設定しました。"
 
-#: cogs/music/music.py:5279
+#: cogs/music/music.py:5302
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "シャッフルする前に、キューにもう少しトラックを追加してください。"
 
-#: cogs/music/music.py:5282 cogs/music/views.py:2087
+#: cogs/music/music.py:5305 cogs/music/views.py:2097
 msgid "Shuffled the queue."
 msgstr "キューをシャッフルしました。"
 
-#: cogs/music/music.py:5294 cogs/music/views.py:2106
+#: cogs/music/music.py:5317 cogs/music/views.py:2116
 msgid "The queue is already empty."
 msgstr "キューはすでに空です。"
 
-#: cogs/music/music.py:5304 cogs/music/views.py:2114
+#: cogs/music/music.py:5327 cogs/music/views.py:2124
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "キューから{count}曲を削除しました。"
 
-#: cogs/music/music.py:5326
+#: cogs/music/music.py:5349
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "ループモードを `{mode}` に設定しました。"
 
-#: cogs/music/music.py:5362 cogs/music/views.py:2225
+#: cogs/music/music.py:5385 cogs/music/views.py:2235
 msgid "Nothing has played yet in this session."
 msgstr "このセッションではまだ何も再生されていません。"
 
-#: cogs/music/music.py:5409
+#: cogs/music/music.py:5432
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "ボイスチャンネルから切断しました。次に/playするか再度有効にするまで、このサーバーの24/7は一時停止します。"
 
-#: cogs/music/music.py:5414
+#: cogs/music/music.py:5437
 msgid "Disconnected from the voice channel."
 msgstr "ボイスチャンネルから切断しました。"
 
-#: cogs/music/music.py:5441
+#: cogs/music/music.py:5464
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "24/7音楽はYasuho+の機能です。詳しくは /premium をご覧ください。"
 
-#: cogs/music/music.py:5481 cogs/music/music.py:5532
+#: cogs/music/music.py:5504 cogs/music/music.py:5555
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "{channel}に参加する権限がありません(接続と発言の権限が必要です)。24/7は有効になりませんでした。"
 
-#: cogs/music/music.py:5500
+#: cogs/music/music.py:5523
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Yasuho+の24/7は現在満員です({max}サーバー)。しばらくしてからもう一度お試しください。"
 
-#: cogs/music/music.py:5520
+#: cogs/music/music.py:5543
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "24/7を{channel}に設定しましたが、まだ参加できませんでした: {reason}"
 
-#: cogs/music/music.py:5541
+#: cogs/music/music.py:5564
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "{channel}で24/7をオンにしました。そこに接続し続けます。"
 
-#: cogs/music/music.py:5554
+#: cogs/music/music.py:5577
 msgid "24/7 is already off for this server."
 msgstr "このサーバーの24/7はすでにオフです。"
 
-#: cogs/music/music.py:5559
+#: cogs/music/music.py:5582
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "このサーバーの24/7をオフにしました。今後は通常どおり、無操作時や誰もいないときに退出します。"
 
-#: cogs/music/music.py:5620
+#: cogs/music/music.py:5643
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "24/7はまだ有効になっていません。先に /music alwayson enable を実行してください。"
 
-#: cogs/music/music.py:5625 cogs/music/playlists_shared.py:1111
+#: cogs/music/music.py:5648 cogs/music/playlists_shared.py:1111
 #: cogs/music/playlists_shared.py:1308 cogs/music/playlists_shared.py:1349
 #: cogs/music/playlists_shared.py:1737
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "**{name}** というサーバープレイリストはありません。"
 
-#: cogs/music/music.py:5632
+#: cogs/music/music.py:5655
 msgid "The 24/7 playlist is off."
 msgstr "24/7プレイリストはオフになりました。"
 
-#: cogs/music/music.py:5635
+#: cogs/music/music.py:5658
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "24/7プレイリストは **{name}** ({order}) になりました。"
 
-#: cogs/music/music.py:5652
+#: cogs/music/music.py:5675
 msgid "24/7 playlist: off"
 msgstr "24/7プレイリスト: オフ"
 
-#: cogs/music/music.py:5657
+#: cogs/music/music.py:5680
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "24/7プレイリスト: **{name}** ({order})"
 
-#: cogs/music/music.py:5675
+#: cogs/music/music.py:5698
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "このサーバーの24/7はオフです。オンにするには /premium をご覧ください。"
 
-#: cogs/music/music.py:5680
+#: cogs/music/music.py:5703
 msgid "an unknown channel"
 msgstr "不明なチャンネル"
 
-#: cogs/music/music.py:5687
+#: cogs/music/music.py:5710
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "24/7は{channel}に設定されています(無効 - Yasuho+が必要です)。"
 
-#: cogs/music/music.py:5697
+#: cogs/music/music.py:5720
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "24/7は{channel}に設定されていますが、次の/playまたは再起動まで一時停止中です(誰かに切断されました)。"
 
-#: cogs/music/music.py:5705
+#: cogs/music/music.py:5728
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "{channel}で24/7がオンになっています。"
 
-#: cogs/music/music.py:5727 tools/time.py:559
+#: cogs/music/music.py:5750 tools/time.py:559
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count}秒"
 
-#: cogs/music/music.py:5731 tools/duration_choices.py:32 tools/time.py:558
+#: cogs/music/music.py:5754 tools/duration_choices.py:32 tools/time.py:558
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count}分"
 
-#: cogs/music/music.py:5755 cogs/music/music.py:5873
+#: cogs/music/music.py:5778 cogs/music/music.py:5896
 msgid "That effect isn't available."
 msgstr "そのエフェクトは利用できません。"
 
-#: cogs/music/music.py:5764
+#: cogs/music/music.py:5787
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "エフェクトの変更が早すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:5769
+#: cogs/music/music.py:5792
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "現在多くのサーバーがエフェクトを使用中です。少し待ってからお試しください。"
 
-#: cogs/music/music.py:5772
+#: cogs/music/music.py:5795
 msgid "Something went wrong applying that effect."
 msgstr "エフェクトの適用中に問題が発生しました。"
 
-#: cogs/music/music.py:5783
+#: cogs/music/music.py:5806
 msgid "Effects cleared."
 msgstr "エフェクトを解除しました。"
 
-#: cogs/music/music.py:5784
+#: cogs/music/music.py:5807
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "エフェクトを {emoji} {label} に設定しました。"
 
-#: cogs/music/music.py:5847
+#: cogs/music/music.py:5870
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "サーバー管理の権限を持つメンバーか DJ ロールを持つメンバーだけが、サーバーの既定エフェクトを保存できます。"
 
-#: cogs/music/music.py:5854
+#: cogs/music/music.py:5877
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "既定エフェクトの保存は Yasuho+ の特典です。"
 
-#: cogs/music/music.py:5870
+#: cogs/music/music.py:5893
 msgid "Saved as this server's default effect."
 msgstr "このサーバーの既定エフェクトとして保存しました。"
 
-#: cogs/music/music.py:5872
+#: cogs/music/music.py:5895
 msgid "The server's default effect was cleared."
 msgstr "サーバーの既定エフェクトを消去しました。"
 
-#: cogs/music/music.py:5959
+#: cogs/music/music.py:5982
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "歌詞の検索が多すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:5970
+#: cogs/music/music.py:5993
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "このサーバーでは歌詞の検索が多すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:5985
+#: cogs/music/music.py:6008
 msgid "I couldn't find any lyrics for this track."
 msgstr "この曲の歌詞は見つかりませんでした。"
 
-#: cogs/music/music.py:6093 cogs/music/views.py:2591
+#: cogs/music/music.py:6116 cogs/music/views.py:2604
 msgid "You have no saved favourites yet."
 msgstr "保存されたお気に入りはまだありません。"
 
-#: cogs/music/music.py:6096
+#: cogs/music/music.py:6119
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} には保存されたお気に入りがまだありません。"
 
-#: cogs/music/music.py:6151
+#: cogs/music/music.py:6174
 msgid "You have no saved favourites to play."
 msgstr "再生できる保存済みのお気に入りがありません。"
 
-#: cogs/music/music.py:6184
+#: cogs/music/music.py:6207
 msgid "None of your favourites could be loaded right now."
 msgstr "現在、お気に入りを1つも読み込めませんでした。"
 
-#: cogs/music/music.py:6190 cogs/music/music.py:6249
+#: cogs/music/music.py:6213 cogs/music/music.py:6272
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " 古いお気に入りが{deferred}件残っています。もう一度実行すると追加されます。"
 
-#: cogs/music/music.py:6232
+#: cogs/music/music.py:6255
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "お気に入りから{count}曲をキューに追加しました。"
 
-#: cogs/music/music.py:6240 cogs/music/playlists_shared.py:1227
+#: cogs/music/music.py:6263 cogs/music/playlists_shared.py:1227
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
 msgid_plural " {skipped} tracks were skipped - they could not be loaded."
 msgstr[0] " {skipped}曲は読み込めなかったためスキップされました。"
 
-#: cogs/music/music.py:6271
+#: cogs/music/music.py:6294
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "再生中の曲がありません - 保存する曲名またはURLを指定してください。"
 
-#: cogs/music/music.py:6290
+#: cogs/music/music.py:6313
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "`{author}` の **{title}** をお気に入りに追加しました。"
 
-#: cogs/music/music.py:6300 cogs/music/views.py:1281
+#: cogs/music/music.py:6323 cogs/music/views.py:1281
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "お気に入りはすでに上限({max}件)に達しています。まずいくつか削除してください。"
 
-#: cogs/music/music.py:6332 cogs/music/views.py:1301
+#: cogs/music/music.py:6355 cogs/music/views.py:1301
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** はすでにお気に入りに入っています。"
 
-#: cogs/music/music.py:6350
+#: cogs/music/music.py:6373
 msgid "You have no saved favourites to remove."
 msgstr "削除できる保存済みのお気に入りがありません。"
 
-#: cogs/music/music.py:6354
+#: cogs/music/music.py:6377
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "1から {max} までの数を選んでください。"
 
-#: cogs/music/music.py:6361 cogs/music/views.py:2875
+#: cogs/music/music.py:6384 cogs/music/views.py:2888
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "**{title}** をお気に入りから削除しました。"
@@ -10903,11 +10913,11 @@ msgstr "曲をリクエスト"
 msgid "Music is unavailable right now."
 msgstr "現在、音楽機能は利用できません。"
 
-#: cogs/music/requests.py:129 cogs/music/views.py:258 cogs/music/views.py:2923
+#: cogs/music/requests.py:129 cogs/music/views.py:258 cogs/music/views.py:2936
 msgid "Song or URL"
 msgstr "曲名またはURL"
 
-#: cogs/music/requests.py:130 cogs/music/views.py:259 cogs/music/views.py:2924
+#: cogs/music/requests.py:130 cogs/music/views.py:259 cogs/music/views.py:2937
 msgid "A song name to search, or a full URL"
 msgstr "検索する曲名、または完全なURL"
 
@@ -10957,7 +10967,7 @@ msgstr "このリクエストパネルは一時停止中です。このサーバ
 msgid "You are requesting too fast - give it a moment."
 msgstr "リクエストが速すぎます - 少し待ってください。"
 
-#: cogs/music/requests.py:378 cogs/music/views.py:281 cogs/music/views.py:2936
+#: cogs/music/requests.py:378 cogs/music/views.py:281 cogs/music/views.py:2949
 msgid "Give me a song name or URL to add."
 msgstr "追加する曲名またはURLを指定してください。"
 
@@ -11064,7 +11074,7 @@ msgstr "アニメOPとJ-POP"
 msgid "**LIVE**"
 msgstr "**LIVE**"
 
-#: cogs/music/views.py:197 cogs/music/views.py:1447
+#: cogs/music/views.py:197 cogs/music/views.py:1454
 msgid "The player is no longer active."
 msgstr "プレイヤーはもうアクティブではありません。"
 
@@ -11086,7 +11096,7 @@ msgstr "曲を追加"
 msgid "Could not find anything for `{query}`."
 msgstr "`{query}` に該当するものが見つかりませんでした。"
 
-#: cogs/music/views.py:326 cogs/music/views.py:2401 cogs/music/views.py:2847
+#: cogs/music/views.py:326 cogs/music/views.py:2414 cogs/music/views.py:2860
 #, python-brace-format
 msgid "Queued **{title}**."
 msgstr "**{title}** をキューに追加しました。"
@@ -11213,7 +11223,7 @@ msgstr "音量 +"
 msgid "Loop"
 msgstr "ループ"
 
-#: cogs/music/views.py:703 cogs/music/views.py:1860
+#: cogs/music/views.py:703 cogs/music/views.py:1869
 #: locales/command_strings.py:358
 msgid "Shuffle"
 msgstr "シャッフル"
@@ -11242,8 +11252,8 @@ msgstr "切断"
 msgid "Play a song from the queue..."
 msgstr "キューの曲を再生..."
 
-#: cogs/music/views.py:869 cogs/music/views.py:1916 cogs/music/views.py:2302
-#: cogs/music/views.py:2669
+#: cogs/music/views.py:869 cogs/music/views.py:1925 cogs/music/views.py:2312
+#: cogs/music/views.py:2682
 msgid "Something went wrong handling that action."
 msgstr "そのアクションの処理中に問題が発生しました。"
 
@@ -11251,11 +11261,11 @@ msgstr "そのアクションの処理中に問題が発生しました。"
 msgid "There is nothing left to skip to."
 msgstr "スキップする曲が残っていません。"
 
-#: cogs/music/views.py:1155 cogs/music/views.py:1970
+#: cogs/music/views.py:1155 cogs/music/views.py:1979
 msgid "That track is no longer in the queue."
 msgstr "そのトラックはすでにキューにありません。"
 
-#: cogs/music/views.py:1226 cogs/music/views.py:2078
+#: cogs/music/views.py:1226 cogs/music/views.py:2088
 msgid "Add a few more tracks before shuffling."
 msgstr "シャッフルする前にもう少しトラックを追加してください。"
 
@@ -11268,79 +11278,79 @@ msgstr "現在お気に入りに追加できる再生中の曲はありません
 msgid "Added **{title}** to your favourites."
 msgstr "**{title}** をお気に入りに追加しました。"
 
-#: cogs/music/views.py:1386 cogs/music/views.py:3007
+#: cogs/music/views.py:1392 cogs/music/views.py:3020
 msgid "That vibe isn't available right now."
 msgstr "その気分は今は選べません。"
 
-#: cogs/music/views.py:1428
+#: cogs/music/views.py:1434
 msgid "Pick an effect..."
 msgstr "エフェクトを選択..."
 
-#: cogs/music/views.py:1480
+#: cogs/music/views.py:1487
 msgid "Save as server default"
 msgstr "サーバーの既定として保存"
 
-#: cogs/music/views.py:1567
+#: cogs/music/views.py:1576
 msgid "Pick a vibe..."
 msgstr "気分を選択..."
 
-#: cogs/music/views.py:1591
+#: cogs/music/views.py:1600
 msgid "You are changing the station too fast - give it a moment."
 msgstr "ステーションの変更が早すぎます。少し待ってくださいね。"
 
-#: cogs/music/views.py:1638 cogs/music/views.py:2158
+#: cogs/music/views.py:1647 cogs/music/views.py:2168
 #, python-brace-format
 msgid "by {author} - {duration}"
 msgstr "{author} - {duration}"
 
-#: cogs/music/views.py:1690
+#: cogs/music/views.py:1699
 msgid "Play now"
 msgstr "今すぐ再生"
 
-#: cogs/music/views.py:1698 cogs/music/views.py:2491
+#: cogs/music/views.py:1707 cogs/music/views.py:2504
 msgid "Remove"
 msgstr "削除"
 
-#: cogs/music/views.py:1777
+#: cogs/music/views.py:1786
 msgid "### 🎶 Queue"
 msgstr "### 🎶 キュー"
 
-#: cogs/music/views.py:1783
+#: cogs/music/views.py:1792
 #, python-brace-format
 msgid "**Now Playing:** {title} by `{author}` `{duration}`"
 msgstr "**再生中:** {title} - `{author}` `{duration}`"
 
-#: cogs/music/views.py:1792
+#: cogs/music/views.py:1801
 msgid "**Now Playing:** Nothing right now."
 msgstr "**再生中:** 今は何もありません。"
 
-#: cogs/music/views.py:1803
+#: cogs/music/views.py:1812
 msgid "The queue is empty. Add a track to keep the music going!"
 msgstr "キューは空です。曲を追加して音楽を続けましょう！"
 
-#: cogs/music/views.py:1808 cogs/music/views.py:2231
+#: cogs/music/views.py:1817 cogs/music/views.py:2241
 #, python-brace-format
 msgid "{index}. {title} by {author} ({duration})"
 msgstr "{index}. {title} - {author} ({duration})"
 
-#: cogs/music/views.py:1819 cogs/music/views.py:2242 cogs/music/views.py:2631
+#: cogs/music/views.py:1828 cogs/music/views.py:2252 cogs/music/views.py:2644
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {count} track(s)"
 msgstr "-# ページ {page}/{pages} - {count}曲"
 
-#: cogs/music/views.py:1835
+#: cogs/music/views.py:1844
 msgid "Manage a track..."
 msgstr "トラックを管理..."
 
-#: cogs/music/views.py:1867
+#: cogs/music/views.py:1876
 msgid "Add track"
 msgstr "曲を追加"
 
-#: cogs/music/views.py:1873
+#: cogs/music/views.py:1882
 msgid "Clear queue"
 msgstr "キューを空にする"
 
-#: cogs/music/views.py:1996
+#: cogs/music/views.py:2005
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11349,64 +11359,64 @@ msgstr ""
 "**{title}**\n"
 "このトラックにすぐジャンプするか、キューから削除できます。"
 
-#: cogs/music/views.py:2024
+#: cogs/music/views.py:2034
 #, python-brace-format
 msgid "Jumped to **{title}**."
 msgstr "**{title}** にジャンプしました。"
 
-#: cogs/music/views.py:2054
+#: cogs/music/views.py:2064
 #, python-brace-format
 msgid "Removed **{title}** from the queue."
 msgstr "**{title}** をキューから削除しました。"
 
-#: cogs/music/views.py:2166
+#: cogs/music/views.py:2176
 msgid "Play it again..."
 msgstr "もう一度再生する..."
 
-#: cogs/music/views.py:2216
+#: cogs/music/views.py:2226
 msgid "### 🕘 Recently played"
 msgstr "### 🕘 最近再生した曲"
 
-#: cogs/music/views.py:2363
+#: cogs/music/views.py:2373
 msgid "That track is no longer in the history."
 msgstr "そのトラックは履歴にありません。"
 
-#: cogs/music/views.py:2431 cogs/music/views.py:2602
+#: cogs/music/views.py:2444 cogs/music/views.py:2615
 msgid "Unknown artist"
 msgstr "不明なアーティスト"
 
-#: cogs/music/views.py:2440
+#: cogs/music/views.py:2453
 #, python-brace-format
 msgid "by {author}"
 msgstr "{author}"
 
-#: cogs/music/views.py:2445
+#: cogs/music/views.py:2458
 msgid "Manage a favourite..."
 msgstr "お気に入りを管理する..."
 
-#: cogs/music/views.py:2483
+#: cogs/music/views.py:2496
 msgid "Play"
 msgstr "再生"
 
-#: cogs/music/views.py:2573
+#: cogs/music/views.py:2586
 msgid "### ⭐ Your favourites"
 msgstr "### ⭐ あなたのお気に入り"
 
-#: cogs/music/views.py:2577
+#: cogs/music/views.py:2590
 #, python-brace-format
 msgid "### ⭐ {name}'s favourites"
 msgstr "### ⭐ {name} のお気に入り"
 
-#: cogs/music/views.py:2616
+#: cogs/music/views.py:2629
 #, python-brace-format
 msgid "`{index}.` {label} by `{author}`"
 msgstr "`{index}.` {label} by `{author}`"
 
-#: cogs/music/views.py:2698 cogs/music/views.py:2877
+#: cogs/music/views.py:2711 cogs/music/views.py:2890
 msgid "That favourite is no longer in your list."
 msgstr "そのお気に入りはもうリストにありません。"
 
-#: cogs/music/views.py:2734
+#: cogs/music/views.py:2747
 #, python-brace-format
 msgid ""
 "**{title}**\n"
@@ -11415,64 +11425,64 @@ msgstr ""
 "**{title}**\n"
 "このトラックをキューに追加するか、お気に入りから削除できます。"
 
-#: cogs/music/views.py:2763
+#: cogs/music/views.py:2776
 msgid "That favourite is archived - you are over your current favourites limit. It can be removed, but not played. See /premium for options."
 msgstr "このお気に入りはアーカイブされています - 現在のお気に入り上限を超えています。削除はできますが、再生はできません。詳しくは /premium をご覧ください。"
 
-#: cogs/music/views.py:2813
+#: cogs/music/views.py:2826
 msgid "That favourite could not be loaded right now."
 msgstr "そのお気に入りを読み込めませんでした。"
 
-#: cogs/music/views.py:2901
+#: cogs/music/views.py:2914
 msgid "Change station..."
 msgstr "ステーションを変更..."
 
-#: cogs/music/views.py:2919
+#: cogs/music/views.py:2932
 msgid "Search for music"
 msgstr "音楽を検索"
 
-#: cogs/music/views.py:2945
+#: cogs/music/views.py:2958
 msgid "Something went wrong searching for that."
 msgstr "検索中に問題が発生しました。"
 
-#: cogs/music/views.py:2955
+#: cogs/music/views.py:2968
 msgid "Search for music instead"
 msgstr "代わりに音楽を検索"
 
-#: cogs/music/views.py:2988 tests/cogs/test_onboarding.py:944
+#: cogs/music/views.py:3001 tests/cogs/test_onboarding.py:944
 msgid "## 🎧 Choose your vibe"
 msgstr "## 🎧 気分を選んでください"
 
-#: cogs/music/views.py:2991
+#: cogs/music/views.py:3004
 msgid "Pick a genre and I'll spin up a mix, or search for a track."
 msgstr "ジャンルを選ぶとミックスを用意します。曲を検索することもできます。"
 
-#: cogs/music/views.py:2999
+#: cogs/music/views.py:3012
 msgid "-# Only you can use this menu."
 msgstr "-# このメニューはあなただけが使用できます。"
 
-#: cogs/music/views.py:3074
+#: cogs/music/views.py:3087
 msgid "## 👋 Welcome"
 msgstr "## 👋 ウェルカム"
 
-#: cogs/music/views.py:3079
+#: cogs/music/views.py:3092
 msgid "I'm all set to bring the music - let's get you into a room first."
 msgstr "音楽を流す準備はできています。まずはボイスチャンネルに入ってください。"
 
-#: cogs/music/views.py:3082
+#: cogs/music/views.py:3095
 #, python-brace-format
 msgid "**{song}** will start when you join a voice channel. I will wait until {time}."
 msgstr "ボイスチャンネルに参加すると **{song}** を再生します。{time} まで待ちます。"
 
-#: cogs/music/views.py:3088
+#: cogs/music/views.py:3101
 msgid "To get started, join a voice channel:"
 msgstr "まずはボイスチャンネルに参加してください:"
 
-#: cogs/music/views.py:3094
+#: cogs/music/views.py:3107
 msgid "I couldn't find a voice channel here that we can both join."
 msgstr "二人とも参加できるボイスチャンネルが見つかりませんでした。"
 
-#: cogs/music/views.py:3102
+#: cogs/music/views.py:3115
 #, python-brace-format
 msgid "-# Join before {time} and this message will update by itself. Later than that, use `/play` again."
 msgstr "-# {time} までに参加すると、このメッセージは自動で更新されます。過ぎたらもう一度 `/play` を使ってください。"
@@ -15808,7 +15818,7 @@ msgid "🥁 Bass Boost"
 msgstr "🥁 ベースブースト"
 
 #: tests/test_view_locale_behaviour.py:233
-#: tests/test_view_locale_hygiene.py:529 tools/views.py:83
+#: tests/test_view_locale_hygiene.py:529 tools/views.py:82
 msgid "This menu isn't for you."
 msgstr "このメニューはあなた用ではありません。"
 
@@ -17066,15 +17076,15 @@ msgstr "{items}と{last}"
 msgid "{duration} ago"
 msgstr "{duration}前"
 
-#: tools/views.py:85
+#: tools/views.py:84
 msgid "This prompt isn't for you."
 msgstr "このプロンプトはあなた用ではありません。"
 
-#: tools/views.py:86
+#: tools/views.py:85
 msgid "This profile editor isn't for you."
 msgstr "このプロフィールエディタはあなた用ではありません。"
 
-#: tools/views.py:87
+#: tools/views.py:86
 msgid "This isn't your game, start your own with the command!"
 msgstr "これはあなたのゲームではありません。コマンドで自分のゲームを始めてください!"
 

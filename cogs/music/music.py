@@ -94,6 +94,8 @@ IDLE_TIMEOUT = 300
 # (the common 24/7 case: nobody turned it off before logging off) stops
 # costing real bandwidth well before morning.
 NO_LISTENER_STOP_SECONDS = 15 * 60
+# How long "added to the queue" stays under a panel that says it too.
+ADDED_SECONDS = 10.0
 
 # Only resume a persisted player younger than this (seconds). Scopes the
 # survive-restart behaviour to a quick restart, so the bot never rejoins a
@@ -931,6 +933,18 @@ async def refresh_panel(player: typing.Any, **options: typing.Any) -> None:
     except Exception:
         # The action itself worked: a panel that cannot be drawn must not say otherwise.
         log.exception("Failed to refresh the now-playing panel")
+
+
+def brief_if_shown(player: typing.Any, channel: typing.Any) -> typing.Dict[str, float]:
+    """``ctx.send`` options for "added to the queue": it goes away under a panel.
+
+    The panel in this channel says who added what, and each answer left below pushes
+    it further up. Without one the answer stays: nothing else would tell.
+    """
+    message = getattr(getattr(player, "controller", None), "message", None)
+    if message is None or message.channel.id != channel.id:
+        return {}
+    return {"delete_after": ADDED_SECONDS}
 
 
 async def start_now(player: typing.Any, track: typing.Any) -> None:
@@ -2048,6 +2062,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if plan is None:
             # Legacy shape: a lone track goes in as itself, a batch as a list.
             player.queue.put(accepted[0] if len(accepted) == 1 else accepted)
+            actions.note_added(player, actor, accepted)
             return fairqueue.Placed(
                 accepted, dropped=room_dropped, queue_cap=MAX_QUEUE_TRACKS
             )
@@ -2057,6 +2072,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 player.queue.tracks, accepted, actor.id, plan.member_cap
             )
         fairqueue.place(player.queue, accepted, actor.id, plan)
+        actions.note_added(player, actor, accepted)
         return fairqueue.Placed(
             accepted,
             capped,
@@ -4132,6 +4148,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             # accepted track, so "(1 tracks)" is now an ordinary outcome rather
             # than the edge case a 1-track playlist used to be. Same ngettext
             # shape the favourites path uses for the identical fact.
+            # What did not fit is said nowhere else: that answer stays.
+            whole = not (dropped or placed.dropped or placed.capped)
             await ctx.send(
                 ngettext(
                     "Added the playlist **{name}** ({count} track) to the queue.",
@@ -4139,7 +4157,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                     len(queued),
                 ).format(name=data.name, count=len(queued))
                 + queue_full_suffix(dropped)
-                + placed.suffix()
+                + placed.suffix(),
+                **(brief_if_shown(player, ctx.channel) if whole else {}),
             )
         else:
             # Re-checked at the put: the search above is an await, so a bulk load
@@ -4158,7 +4177,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 _("Added **{title}** by `{author}` to the queue.").format(
                     title=safetext.public_echo(track.title, limit=TITLE_ECHO_LIMIT),
                     author=safetext.code_span(track.author, limit=TITLE_ECHO_LIMIT),
-                )
+                ),
+                **brief_if_shown(player, ctx.channel),
             )
 
         # An explicit query ends radio mode: a station session becomes a normal

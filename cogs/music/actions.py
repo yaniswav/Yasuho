@@ -20,6 +20,8 @@ TEXTS = {
     "skip": N_("{user} skipped a song"),
     "vote": N_("The room voted to skip a song"),
     "back": N_("{user} went back to the previous song"),
+    "add": N_("{user} added {title}"),
+    "add_many": N_("{user} added {count} songs"),
     "jump": N_("{user} picked {title} from the queue"),
     "seek": N_("{user} moved to {position}"),
     "volume": N_("{user} set the volume to {volume}%"),
@@ -48,6 +50,16 @@ def note(player: typing.Any, actor: typing.Any, what: str, **values: typing.Any)
     whoever clicks may read another one.
     """
     player.last_action = (what, getattr(actor, "id", None), values, int(time.time()))
+
+
+def note_added(
+    player: typing.Any, actor: typing.Any, tracks: typing.Sequence[typing.Any]
+) -> None:
+    """:func:`note` for what a member just queued; nothing landed, nothing said."""
+    if len(tracks) == 1:
+        note(player, actor, "add", title=tracks[0].title)
+    elif tracks:
+        note(player, actor, "add_many", count=len(tracks))
 
 
 @contextlib.contextmanager

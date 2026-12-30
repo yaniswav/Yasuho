@@ -1231,3 +1231,74 @@ async def test_decode_blobs_returns_none_for_every_bad_blob():
 async def test_decode_blobs_raises_on_a_refused_password():
     with pytest.raises(sonolink.HTTPException):
         await ps.decode_blobs(_decoder(set(), status=401), ["a", "b"])
+
+
+# ---------------------------------------------------------------------------
+# "Added to the queue" goes away when the panel under it says the same.
+# ---------------------------------------------------------------------------
+
+
+def _with_panel(player, channel):
+    """``player`` with a live panel posted in ``channel``."""
+    async def rerender(**_options):
+        return None
+
+    player.controller = types.SimpleNamespace(
+        message=types.SimpleNamespace(channel=channel), _rerender=rerender
+    )
+
+
+async def _added(answer, *, panel_here=True, queued=0):
+    player = _Player(queued=queued, current=_Track("Now"))
+    cog = _cog(_SLClient(answer), player)
+    ctx = _ctx(player)
+    here = types.SimpleNamespace(id=1)
+    ctx.channel = player.home = here
+    if panel_here is not None:
+        _with_panel(player, here if panel_here else types.SimpleNamespace(id=2))
+    options = []
+    send = ctx.send
+
+    async def recording(*args, **kwargs):
+        options.append(kwargs)
+        await send(*args, **kwargs)
+
+    ctx.send = recording
+    await cog._play_query(ctx, "some song")
+    assert "Added" in _last_message(ctx)
+    return options[-1].get("delete_after"), player
+
+
+async def test_the_answer_goes_away_under_the_panel():
+    seconds, player = await _added([_Track("X")])
+    assert seconds == music.ADDED_SECONDS
+    assert player.last_action[:3] == ("add", 7, {"title": "X"})
+    seconds, player = await _added(_Playlist("Mix", [_Track("X"), _Track("Y")]))
+    assert seconds == music.ADDED_SECONDS
+    assert player.last_action[:3] == ("add_many", 7, {"count": 2})
+
+
+async def test_the_answer_stays_without_a_panel_here():
+    assert (await _added([_Track("X")], panel_here=None))[0] is None
+    assert (await _added([_Track("X")], panel_here=False))[0] is None
+
+
+async def test_the_answer_stays_when_a_playlist_was_cut_short():
+    tracks = [_Track("X"), _Track("Y")]
+    assert (await _added(_Playlist("Mix", tracks), queued=CAP - 1))[0] is None
+
+
+async def test_a_private_answer_drops_the_option_discord_does_not_take():
+    from cogs.music.views import _ModalPlayContext
+
+    sent = []
+
+    async def send(content, **kwargs):
+        sent.append(kwargs)
+
+    interaction = types.SimpleNamespace(
+        user=None, channel=None, guild=None,
+        followup=types.SimpleNamespace(send=send),
+    )
+    await _ModalPlayContext(interaction).send("x", delete_after=10.0)
+    assert sent == [{"ephemeral": True}]

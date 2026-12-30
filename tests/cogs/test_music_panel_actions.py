@@ -262,6 +262,7 @@ def test_every_action_has_its_sentence():
     playing = types.SimpleNamespace(identifier="x")
     values = {
         "title": "a", "position": "1:00", "volume": 50, "song": "x", "effect": "b",
+        "count": 2,
     }
     for what in actions.TEXTS:
         player = types.SimpleNamespace(
@@ -360,3 +361,28 @@ async def test_a_disconnect_whose_click_expired_still_corrects_the_panel(panel):
     interaction.edit_original_response = expired
     await panel.view._disconnect(interaction)
     assert edits == [panel.view]
+
+
+def test_the_panel_says_who_added_what():
+    player = types.SimpleNamespace(current=object())
+    member = types.SimpleNamespace(id=5)
+    actions.note_added(player, member, [])
+    assert actions.last_line(player) is None
+    actions.note_added(player, member, [_track("A")])
+    assert "<@5> added A <t:" in actions.last_line(player)
+    actions.note_added(player, member, [_track("A"), _track("B")])
+    assert "<@5> added 2 songs <t:" in actions.last_line(player)
+
+
+async def test_a_panel_deleted_by_hand_no_longer_counts_as_shown(panel):
+    channel = types.SimpleNamespace(id=1)
+
+    async def edit(**_kwargs):
+        response = types.SimpleNamespace(status=404, reason="Not Found")
+        raise discord.NotFound(response, "Unknown Message")
+
+    panel.view.message = types.SimpleNamespace(edit=edit, channel=channel)
+    panel.player.controller = panel.view
+    assert music.brief_if_shown(panel.player, channel)
+    await panel.view._rerender()
+    assert music.brief_if_shown(panel.player, channel) == {}
