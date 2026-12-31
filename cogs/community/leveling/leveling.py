@@ -12,7 +12,7 @@ from . import engine as leveling
 from . import gate as leveling_gate
 from . import rank_card
 from .rank_card_user import RankCardUserMixin, may_attach_files
-from tools import card_fonts, card_themes, i18n, rendering, settings
+from tools import card_fonts, card_themes, channel_access, i18n, rendering, settings
 from tools.cooldowns import Cooldowns
 from tools.formats import public_echo, random_colour
 from tools.i18n import N_, _, ngettext
@@ -554,6 +554,21 @@ class Leveling(RankCardUserMixin, commands.Cog):
             bool(enabled),
         )
         self._cache_config_row(guild_id, row)
+
+    async def enable_refusal(self, guild, member):
+        """Why ``member`` may not turn leveling on, or None when they may.
+
+        Level-ups may go to a fixed channel, where this person must be able to write.
+        Read from the table: the cached map only holds guilds that are already on.
+        """
+        row = await self.bot.db_pool.fetchrow(
+            "SELECT announce_mode, announce_channel_id FROM level_config "
+            "WHERE guild_id = $1;",
+            guild.id,
+        )
+        if row is None or row["announce_mode"] != "fixed":
+            return None
+        return channel_access.stored_refusal(guild, row["announce_channel_id"], member)
 
     async def refresh_guild_config(self, guild_id):
         """Reload one guild after a retention-grace rejoin."""

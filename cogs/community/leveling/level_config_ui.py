@@ -1280,6 +1280,10 @@ class LevelConfigUI(commands.Cog):
         leveling_cog = await self._require(ctx, "Leveling")
         if leveling_cog is None:
             return
+        problem = mode and await leveling_cog.enable_refusal(ctx.guild, ctx.author)
+        if problem:
+            await ctx.send(problem, ephemeral=True)
+            return
         await leveling_cog.set_enabled(ctx.guild.id, mode)
         embed = discord.Embed(
             title=_("Leveling"),

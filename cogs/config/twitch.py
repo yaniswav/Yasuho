@@ -345,8 +345,8 @@ class _EnableButton(discord.ui.Button):
     async def callback(self, interaction):
         try:
             enabled = bool(self.panel.config.get("enabled"))
-            problem = not enabled and channel_access.stored_refusal(
-                self.panel.guild, self.panel.config.get("channel_id"), interaction.user
+            problem = not enabled and await self.panel.cog.enable_refusal(
+                self.panel.guild, self.panel.config, interaction.user
             )
             if problem:
                 return await interactions.reply(interaction, problem)
@@ -562,6 +562,23 @@ class Twitch(commands.Cog):
         # write whose outcome the gate already knows, and dropping would make
         # the next presence update in this guild re-read the blob for nothing.
         self._acts_in[guild_id] = True
+
+    async def enable_refusal(self, guild, config, member):
+        """Why ``member`` may not turn the alerts on, or None when they may.
+
+        They must be able to write everywhere an alert may go: the server's channel
+        and those chosen for one watched member (0 means none).
+        """
+        rows = await self.bot.db_pool.fetch(
+            "SELECT DISTINCT channel_id FROM twitch_alert "
+            "WHERE guild_id = $1 AND channel_id <> 0 ORDER BY channel_id;",
+            guild.id,
+        )
+        for channel_id in (config.get("channel_id"), *(row["channel_id"] for row in rows)):
+            problem = channel_access.stored_refusal(guild, channel_id, member)
+            if problem:
+                return problem
+        return None
 
     # -- placeholder + embed building -----------------------------------
     def _apply(self, text, member, activity=None):
@@ -912,10 +929,15 @@ class Twitch(commands.Cog):
     ):
         """Add a member to the live-alert watchlist (channel is an optional override)."""
 
-        problem = channel and channel_access.refusal(
-            ctx.guild, channel, *_needs(await self.get_config(ctx.guild.id)),
-            actor=ctx.author,
-        )
+        config = await self.get_config(ctx.guild.id)
+        if channel:
+            problem = channel_access.refusal(
+                ctx.guild, channel, *_needs(config), actor=ctx.author
+            )
+        else:  # their alerts go to the server's channel
+            problem = channel_access.stored_refusal(
+                ctx.guild, config.get("channel_id"), ctx.author
+            )
         if problem:
             return await ctx.send(problem, ephemeral=True)
         override = channel.id if channel else 0
@@ -960,7 +982,10 @@ class Twitch(commands.Cog):
     @commands.has_permissions(manage_guild=True)
     @discord.app_commands.describe(member="The member to stop watching.")
     async def twitch_unwatch(
-        self, ctx: commands.Context, member: discord.Member
+        self,
+        ctx: commands.Context,
+        # A user too: somebody who left the server stays on the list until removed.
+        member: typing.Union[discord.Member, discord.User],
     ):
         """Remove a member from the live-alert watchlist."""
 

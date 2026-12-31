@@ -356,6 +356,14 @@ class ConfigPanel(AuthorLayoutView):
         try:
             current = self.state.get("leveling")
             new_value = True if current is _UNKNOWN else not bool(current)
+            leveling = self.cog.bot.get_cog("Leveling")
+            problem = (
+                new_value
+                and leveling is not None
+                and await leveling.enable_refusal(self.guild, interaction.user)
+            )
+            if problem:
+                return await reply(interaction, problem)
             await self.cog._set_leveling_enabled(self.guild.id, new_value)
             self.state["leveling"] = new_value
             await self._rerender(interaction)

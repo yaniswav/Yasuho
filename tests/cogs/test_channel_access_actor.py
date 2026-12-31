@@ -5,6 +5,7 @@ could speak through her in a channel closed to them.
 """
 
 import types
+import typing
 
 import discord
 import pytest
@@ -15,6 +16,7 @@ from cogs.anilist import feed, feed_views
 from cogs.community import reminders
 from cogs.community.birthdays import panel as birthdays
 from cogs.community.leveling import level_config_ui, seasons_views
+from cogs.community.leveling.leveling import Leveling
 from cogs.community.suggestions import panel as suggestions
 from cogs.config import (
     announcements,
@@ -23,6 +25,7 @@ from cogs.config import (
     milestones,
     reactionroles,
     rolemenus,
+    settings,
     starboard,
     twitch,
     verification,
@@ -183,8 +186,11 @@ def _switch(kind, enabled, where, done):
         save_and_rerender=note, save=note, _rerender=note, reload_and_refresh=note,
         _build=lambda: None, selected_feed={"enabled": enabled}, selected_channel_id=5,
         state={"season_announce": enabled, "announce_mode": "fixed", "announce_channel_id": 5},
-        cog=types.SimpleNamespace(save=note, set_season_announce=note, _set_enabled=nothing),
+        cog=types.SimpleNamespace(
+            save=note, set_season_announce=note, _set_enabled=nothing, bot=_answering([]),
+        ),
     )
+    panel.cog.enable_refusal = types.MethodType(twitch.Twitch.enable_refusal, panel.cog)
     if kind in ("welcome", "twitch", "feed"):
         module = {"welcome": welcome, "twitch": twitch, "feed": feed_views}[kind]
         return module._EnableButton(panel).callback
@@ -201,6 +207,18 @@ def _switch(kind, enabled, where, done):
 
 async def nothing(*_args, **_kwargs):
     return None
+
+
+def _answering(rows):
+    """A bot whose database gives ``rows``."""
+
+    async def fetch(_sql, _guild_id):
+        return rows
+
+    async def fetchrow(_sql, _guild_id):
+        return rows[0] if rows else None
+
+    return types.SimpleNamespace(db_pool=types.SimpleNamespace(fetch=fetch, fetchrow=fetchrow))
 
 
 SWITCHES = [
@@ -222,6 +240,103 @@ async def test_turning_back_on_asks_and_turning_off_does_not(kind, enabled, wher
         _told(interaction.sent)
     else:
         assert interaction.sent == []
+
+
+@pytest.mark.parametrize(
+    "main, own, refused",
+    [
+        (6, [5], True),
+        (None, [6, 5], True),
+        (6, [6], False),
+        (6, [404], False),  # deleted: nothing is posted there
+    ],
+)
+async def test_twitch_asks_about_the_channel_of_each_watched_member(main, own, refused):
+    cog = types.SimpleNamespace(bot=_answering([{"channel_id": each} for each in own]))
+    problem = await twitch.Twitch.enable_refusal(
+        cog, guild(CLOSED, OPEN), {"channel_id": main}, PERSON
+    )
+    if refused:
+        _told([problem])
+    else:
+        assert problem is None
+
+
+@pytest.mark.parametrize("main, refused", [(5, True), (6, False), (None, False)])
+async def test_watching_somebody_in_the_main_channel_asks_too(main, refused):
+    async def get_config(_guild_id):
+        return {"style": "text", "channel_id": main}
+
+    bot, ctx = _bot(), _Ctx(CLOSED)
+    ctx.guild = guild(CLOSED, OPEN)
+    cog = types.SimpleNamespace(bot=bot, get_config=get_config)
+    await twitch.Twitch.twitch_watch.callback(cog, ctx, ROLE, None)
+    if refused:
+        _told(ctx.sent)
+        assert bot.db_pool.calls == []
+    else:  # it goes on to the table, which this stand-in does not have
+        assert bot.db_pool.calls == ["acquire"]
+
+
+def test_somebody_who_left_can_be_taken_off_the_twitch_list():
+    """Their channel still counts above, so there must be a way to remove it."""
+    wanted = twitch.Twitch.twitch_unwatch.clean_params["member"].converter
+    assert set(typing.get_args(wanted)) == {discord.Member, discord.User}
+    (option,) = twitch.Twitch.twitch_unwatch.app_command.parameters
+    assert option.type is discord.AppCommandOptionType.user
+
+
+def _levels(row, done):
+    """The Leveling cog, with ``row`` stored and a note of each switch."""
+
+    async def set_enabled(_guild_id, enabled):
+        done.append(enabled)
+
+    cog = types.SimpleNamespace(
+        bot=_answering([row] if row else []), set_enabled=set_enabled
+    )
+    cog.enable_refusal = types.MethodType(Leveling.enable_refusal, cog)
+    return cog
+
+
+LEVELS = [
+    ({"announce_mode": "fixed", "announce_channel_id": 5}, True, True),
+    ({"announce_mode": "fixed", "announce_channel_id": 5}, False, False),
+    ({"announce_mode": "fixed", "announce_channel_id": 6}, True, False),
+    ({"announce_mode": "fixed", "announce_channel_id": 404}, True, False),
+    ({"announce_mode": "channel", "announce_channel_id": 5}, True, False),
+    (None, True, False),
+]
+
+
+@pytest.mark.parametrize("row, turn_on, refused", LEVELS)
+async def test_the_levels_command_asks_about_the_fixed_channel(row, turn_on, refused):
+    done, ctx = [], _Ctx(CLOSED)
+    ctx.guild = guild(CLOSED, OPEN)
+
+    async def require(_ctx, _name):
+        return _levels(row, done)
+
+    await level_config_ui.LevelConfigUI.levelconfig_enable.callback(
+        types.SimpleNamespace(_require=require), ctx, turn_on
+    )
+    assert done == ([] if refused else [turn_on])
+    if refused:
+        _told(ctx.sent)
+
+
+@pytest.mark.parametrize("row, turn_on, refused", LEVELS)
+async def test_the_levels_button_asks_about_the_fixed_channel(row, turn_on, refused):
+    done, interaction = [], _Interaction(CLOSED)
+    cog = settings.Settings(types.SimpleNamespace(get_cog=lambda _name: _levels(row, done)))
+    panel = types.SimpleNamespace(
+        guild=guild(CLOSED, OPEN), cog=cog, state={"leveling": not turn_on}, _rerender=nothing
+    )
+    await settings.ConfigPanel._toggle_leveling(panel, interaction)
+    assert done == ([] if refused else [turn_on])
+    assert panel.state["leveling"] is (turn_on if not refused else False)
+    if refused:
+        _told(interaction.sent)
 
 
 def test_a_deleted_channel_stops_nobody():
