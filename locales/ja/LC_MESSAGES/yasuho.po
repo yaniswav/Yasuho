@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 16:54+0000\n"
+"POT-Creation-Date: 2026-12-31 20:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -270,7 +270,7 @@ msgstr "通知ロールが設定されていません。`/anilist pingrole set` 
 #: cogs/anilist/feed_views.py:680 cogs/anilist/feed_views.py:975
 #: cogs/anilist/feed_views.py:1376 cogs/anilist/feed_views.py:1433
 #: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
-#: cogs/config/rooms.py:1377 cogs/config/rooms_config.py:433
+#: cogs/config/rooms.py:1378 cogs/config/rooms_config.py:438
 #: cogs/music/playlists_shared.py:396 cogs/music/views.py:2751
 msgid "(archived)"
 msgstr "(アーカイブ済み)"
@@ -635,13 +635,12 @@ msgstr "完了"
 msgid "Drop"
 msgstr "中止"
 
-#: cogs/anilist/collection.py:254 cogs/config/rooms_config.py:427
+#: cogs/anilist/collection.py:254 cogs/config/rooms_config.py:432
 msgid "Edit"
 msgstr "編集"
 
 #: cogs/anilist/collection.py:386 cogs/anilist/feed_views.py:1335
-#: cogs/anilist/hub.py:305 cogs/community/usersettings.py:479
-#: cogs/config/rooms_config.py:492 tools/views.py:83
+#: cogs/anilist/hub.py:305 cogs/community/usersettings.py:479 tools/views.py:83
 msgid "This panel isn't for you."
 msgstr "このパネルはあなた用ではありません。"
 
@@ -3143,7 +3142,7 @@ msgid "Level down"
 msgstr "レベルダウン"
 
 #: cogs/community/leveling/level_admin.py:294
-#: cogs/community/leveling/leveling.py:1848 cogs/utility/searchweb.py:292
+#: cogs/community/leveling/leveling.py:1863 cogs/utility/searchweb.py:292
 msgid "Level"
 msgstr "レベル"
 
@@ -3388,7 +3387,7 @@ msgid "Off - every card here uses this server's look. Nothing members set is del
 msgstr "オフ - ここではすべてのカードがこのサーバーの見た目を使用します。メンバーが設定した内容は削除されず、他の場所では引き続き適用されます。"
 
 #: cogs/community/leveling/level_config_ui.py:577
-#: cogs/community/leveling/level_config_ui.py:1950
+#: cogs/community/leveling/level_config_ui.py:1954
 msgid "Member card styles"
 msgstr "メンバーのカードスタイル"
 
@@ -3560,183 +3559,183 @@ msgstr ""
 "{summary}"
 
 #: cogs/community/leveling/level_config_ui.py:1173
-#: cogs/community/leveling/level_config_ui.py:1452
-#: cogs/community/leveling/level_config_ui.py:1478
-#: cogs/community/leveling/level_config_ui.py:1526
-#: cogs/community/leveling/level_config_ui.py:1575
+#: cogs/community/leveling/level_config_ui.py:1456
+#: cogs/community/leveling/level_config_ui.py:1482
+#: cogs/community/leveling/level_config_ui.py:1530
+#: cogs/community/leveling/level_config_ui.py:1579
 msgid "The leveling system isn't loaded right now."
 msgstr "レベルシステムは現在読み込まれていません。"
 
-#: cogs/community/leveling/level_config_ui.py:1285 cogs/config/settings.py:104
+#: cogs/community/leveling/level_config_ui.py:1289 cogs/config/settings.py:104
 #: cogs/config/settings.py:245
 msgid "Leveling"
 msgstr "レベリング"
 
-#: cogs/community/leveling/level_config_ui.py:1287
+#: cogs/community/leveling/level_config_ui.py:1291
 msgid "Leveling enabled for this server."
 msgstr "このサーバーでレベリングを有効にしました。"
 
-#: cogs/community/leveling/level_config_ui.py:1289
+#: cogs/community/leveling/level_config_ui.py:1293
 msgid "Leveling disabled for this server."
 msgstr "このサーバーでレベリングを無効にしました。"
 
-#: cogs/community/leveling/level_config_ui.py:1322
+#: cogs/community/leveling/level_config_ui.py:1326
 msgid "Give exactly one of a channel/category or a role."
 msgstr "チャンネル/カテゴリーかロールのどちらか一方だけを指定してください。"
 
-#: cogs/community/leveling/level_config_ui.py:1327
+#: cogs/community/leveling/level_config_ui.py:1331
 msgid "You can't use @everyone as a no-XP zone."
 msgstr "@everyone はXP対象外ゾーンに使用できません。"
 
-#: cogs/community/leveling/level_config_ui.py:1343
-#: cogs/community/leveling/level_config_ui.py:1380
+#: cogs/community/leveling/level_config_ui.py:1347
+#: cogs/community/leveling/level_config_ui.py:1384
 #, python-brace-format
 msgid "This server already has the maximum of {max} no-XP zones."
 msgstr "このサーバーはすでに上限の {max} 件のXP対象外ゾーンがあります。"
 
-#: cogs/community/leveling/level_config_ui.py:1372
+#: cogs/community/leveling/level_config_ui.py:1376
 #, python-brace-format
 msgid "{target} is already a no-XP zone."
 msgstr "{target} はすでにXP対象外ゾーンです。"
 
-#: cogs/community/leveling/level_config_ui.py:1389
+#: cogs/community/leveling/level_config_ui.py:1393
 msgid "No-XP zone added"
 msgstr "XP対象外ゾーンを追加しました"
 
-#: cogs/community/leveling/level_config_ui.py:1390
+#: cogs/community/leveling/level_config_ui.py:1394
 #, python-brace-format
 msgid "{target} will no longer earn XP."
 msgstr "{target} ではXPを獲得できなくなります。"
 
-#: cogs/community/leveling/level_config_ui.py:1404
+#: cogs/community/leveling/level_config_ui.py:1408
 msgid "This server has no no-XP zones configured yet."
 msgstr "このサーバーにはまだXP対象外ゾーンがありません。"
 
-#: cogs/community/leveling/level_config_ui.py:1408
+#: cogs/community/leveling/level_config_ui.py:1412
 msgid "Pick a no-XP zone to remove:"
 msgstr "削除するXP対象外ゾーンを選択:"
 
-#: cogs/community/leveling/level_config_ui.py:1442
+#: cogs/community/leveling/level_config_ui.py:1446
 msgid "Give a channel when setting the fixed mode."
 msgstr "固定モードにするときはチャンネルを指定してください。"
 
-#: cogs/community/leveling/level_config_ui.py:1460
+#: cogs/community/leveling/level_config_ui.py:1464
 msgid "Announce mode updated"
 msgstr "通知モードを更新しました"
 
-#: cogs/community/leveling/level_config_ui.py:1484
+#: cogs/community/leveling/level_config_ui.py:1488
 #, python-brace-format
 msgid "The level-up message was reset to the default: \"{template}\""
 msgstr "レベルアップメッセージをデフォルトに戻しました: \"{template}\""
 
-#: cogs/community/leveling/level_config_ui.py:1504
+#: cogs/community/leveling/level_config_ui.py:1508
 msgid "Level-up message updated"
 msgstr "レベルアップメッセージを更新しました"
 
-#: cogs/community/leveling/level_config_ui.py:1505
+#: cogs/community/leveling/level_config_ui.py:1509
 #, python-brace-format
 msgid "Preview: {preview}"
 msgstr "プレビュー: {preview}"
 
-#: cogs/community/leveling/level_config_ui.py:1530
+#: cogs/community/leveling/level_config_ui.py:1534
 msgid "Voice XP enabled"
 msgstr "ボイスXPを有効にしました"
 
-#: cogs/community/leveling/level_config_ui.py:1531
+#: cogs/community/leveling/level_config_ui.py:1535
 msgid "Members now earn XP for time spent together in voice."
 msgstr "メンバーはボイスで一緒に過ごした時間でXPを獲得するようになりました。"
 
-#: cogs/community/leveling/level_config_ui.py:1534
+#: cogs/community/leveling/level_config_ui.py:1538
 msgid "Heads up: server leveling is off, so no voice XP is granted until you turn leveling on."
 msgstr "ご注意：サーバーのレベルシステムがオフのため、オンにするまでボイスXPは付与されません。"
 
-#: cogs/community/leveling/level_config_ui.py:1538
+#: cogs/community/leveling/level_config_ui.py:1542
 msgid "Voice XP disabled"
 msgstr "ボイスXPを無効にしました"
 
-#: cogs/community/leveling/level_config_ui.py:1539
+#: cogs/community/leveling/level_config_ui.py:1543
 msgid "Members no longer earn XP for time in voice."
 msgstr "メンバーはボイスの滞在時間でXPを獲得しなくなりました。"
 
-#: cogs/community/leveling/level_config_ui.py:1566
+#: cogs/community/leveling/level_config_ui.py:1570
 #, python-brace-format
 msgid "The rate must be between {min} and {max} XP per minute."
 msgstr "レートは1分あたり {min} から {max} XP の間にしてください。"
 
-#: cogs/community/leveling/level_config_ui.py:1579
+#: cogs/community/leveling/level_config_ui.py:1583
 msgid "Voice XP rate updated"
 msgstr "ボイスXPレートを更新しました"
 
-#: cogs/community/leveling/level_config_ui.py:1581
+#: cogs/community/leveling/level_config_ui.py:1585
 #, python-brace-format
 msgid "Members now earn **{rate}** XP per eligible minute in voice."
 msgstr "メンバーはボイスの対象1分ごとに **{rate}** XPを獲得するようになりました。"
 
-#: cogs/community/leveling/level_config_ui.py:1617
+#: cogs/community/leveling/level_config_ui.py:1621
 msgid "Give at most one of a channel/category or a role - give neither for a server-wide boost."
 msgstr "チャンネル/カテゴリーかロールはどちらか一方まで。両方空欄でサーバー全体のブーストになります。"
 
-#: cogs/community/leveling/level_config_ui.py:1625
+#: cogs/community/leveling/level_config_ui.py:1629
 msgid "You can't target @everyone directly - leave both the channel and role empty for a server-wide boost instead."
 msgstr "@everyone を直接指定できません。チャンネルとロールを空欄にするとサーバー全体のブーストになります。"
 
-#: cogs/community/leveling/level_config_ui.py:1651
+#: cogs/community/leveling/level_config_ui.py:1655
 msgid "the whole server"
 msgstr "サーバー全体"
 
-#: cogs/community/leveling/level_config_ui.py:1682
+#: cogs/community/leveling/level_config_ui.py:1686
 #, python-brace-format
 msgid "This server already has the maximum of {max} XP boosts."
 msgstr "このサーバーはすでに上限の {max} 件のXPブーストがあります。"
 
-#: cogs/community/leveling/level_config_ui.py:1690
+#: cogs/community/leveling/level_config_ui.py:1694
 msgid "XP boost set"
 msgstr "XPブーストを設定しました"
 
-#: cogs/community/leveling/level_config_ui.py:1692
+#: cogs/community/leveling/level_config_ui.py:1696
 #, python-brace-format
 msgid "{target} now has a **{factor}x** XP multiplier."
 msgstr "{target} のXP倍率が **x{factor}** になりました。"
 
-#: cogs/community/leveling/level_config_ui.py:1705
+#: cogs/community/leveling/level_config_ui.py:1709
 msgid "This server has no XP boosts configured yet."
 msgstr "このサーバーにはまだXPブーストがありません。"
 
-#: cogs/community/leveling/level_config_ui.py:1708
+#: cogs/community/leveling/level_config_ui.py:1712
 msgid "Pick an XP boost to remove:"
 msgstr "削除するXPブーストを選択:"
 
-#: cogs/community/leveling/level_config_ui.py:1726
+#: cogs/community/leveling/level_config_ui.py:1730
 msgid "XP event"
 msgstr "XPイベント"
 
-#: cogs/community/leveling/level_config_ui.py:1800
+#: cogs/community/leveling/level_config_ui.py:1804
 msgid "XP event started"
 msgstr "XPイベントを開始しました"
 
-#: cogs/community/leveling/level_config_ui.py:1822
+#: cogs/community/leveling/level_config_ui.py:1826
 msgid "The XP event was stopped."
 msgstr "XPイベントを停止しました。"
 
-#: cogs/community/leveling/level_config_ui.py:1909
+#: cogs/community/leveling/level_config_ui.py:1913
 #: cogs/community/leveling/rank_card_user.py:569
 msgid "I couldn't download that attachment - try again."
 msgstr "その添付ファイルをダウンロードできませんでした - もう一度お試しください。"
 
-#: cogs/community/leveling/level_config_ui.py:1922
+#: cogs/community/leveling/level_config_ui.py:1926
 #: cogs/community/leveling/rank_card_user.py:584
 msgid "Rank card background updated"
 msgstr "ランクカードの背景を更新しました"
 
-#: cogs/community/leveling/level_config_ui.py:1924
+#: cogs/community/leveling/level_config_ui.py:1928
 msgid "This server's /rank cards now use the uploaded image as their background."
 msgstr "このサーバーの/rankカードは、アップロードされた画像を背景として使用するようになりました。"
 
-#: cogs/community/leveling/level_config_ui.py:1953
+#: cogs/community/leveling/level_config_ui.py:1957
 msgid "Members can use their own /rankcard background and accent on this server."
 msgstr "メンバーはこのサーバーで自分の /rankcard の背景とアクセントを使用できます。"
 
-#: cogs/community/leveling/level_config_ui.py:1958
+#: cogs/community/leveling/level_config_ui.py:1962
 msgid "Every /rank card here uses this server's look. Nothing members set was deleted."
 msgstr "ここではすべての /rank カードがこのサーバーの見た目を使用します。メンバーが設定した内容は削除されていません。"
 
@@ -3880,68 +3879,68 @@ msgstr[0] "{count}人"
 msgid "-# Page {page}/{pages} - {members}"
 msgstr "-# ページ {page}/{pages} - {members}"
 
-#: cogs/community/leveling/leveling.py:1415
+#: cogs/community/leveling/leveling.py:1430
 #, python-brace-format
 msgid "{base} ... and earned {roles}"
 msgstr "{base} ... さらに {roles} を獲得しました"
 
-#: cogs/community/leveling/leveling.py:1423
+#: cogs/community/leveling/leveling.py:1438
 #, python-brace-format
 msgid "{user} reached level **{level}**! ... and earned {roles}"
 msgstr "{user} がレベル **{level}** に到達しました！ ... さらに {roles} を獲得しました"
 
-#: cogs/community/leveling/leveling.py:1430
+#: cogs/community/leveling/leveling.py:1445
 #, python-brace-format
 msgid "{user} reached level **{level}**!"
 msgstr "{user} がレベル **{level}** に到達しました!"
 
-#: cogs/community/leveling/leveling.py:1843
+#: cogs/community/leveling/leveling.py:1858
 #, python-brace-format
 msgid "Rank | {name}"
 msgstr "ランク | {name}"
 
-#: cogs/community/leveling/leveling.py:1847 cogs/utility/searchweb.py:289
+#: cogs/community/leveling/leveling.py:1862 cogs/utility/searchweb.py:289
 msgid "Rank"
 msgstr "ランク"
 
-#: cogs/community/leveling/leveling.py:1849
+#: cogs/community/leveling/leveling.py:1864
 msgid "XP"
 msgstr "XP"
 
-#: cogs/community/leveling/leveling.py:1851
+#: cogs/community/leveling/leveling.py:1866
 msgid "XP for next level"
 msgstr "次のレベルまでのXP"
 
-#: cogs/community/leveling/leveling.py:1883
+#: cogs/community/leveling/leveling.py:1898
 #, python-brace-format
 msgid "Leaderboard | {guild}"
 msgstr "リーダーボード | {guild}"
 
-#: cogs/community/leveling/leveling.py:1888
+#: cogs/community/leveling/leveling.py:1903
 msgid "No one has earned any XP yet!"
 msgstr "まだ誰もXPを獲得していません!"
 
-#: cogs/community/leveling/leveling.py:1903
-#: cogs/community/leveling/leveling.py:1961
+#: cogs/community/leveling/leveling.py:1918
+#: cogs/community/leveling/leveling.py:1976
 #, python-brace-format
 msgid "User {uid}"
 msgstr "ユーザー {uid}"
 
-#: cogs/community/leveling/leveling.py:1937
+#: cogs/community/leveling/leveling.py:1952
 #, python-brace-format
 msgid "Weekly leaderboard | {guild}"
 msgstr "週間ランキング | {guild}"
 
-#: cogs/community/leveling/leveling.py:1938
+#: cogs/community/leveling/leveling.py:1953
 msgid "No one has earned any XP this week yet!"
 msgstr "今週はまだ誰もXPを獲得していません！"
 
-#: cogs/community/leveling/leveling.py:1940
+#: cogs/community/leveling/leveling.py:1955
 #, python-brace-format
 msgid "Monthly leaderboard | {guild}"
 msgstr "月間ランキング | {guild}"
 
-#: cogs/community/leveling/leveling.py:1943
+#: cogs/community/leveling/leveling.py:1958
 msgid "No one has earned any XP this month yet!"
 msgstr "今月はまだ誰もXPを獲得していません！"
 
@@ -6329,8 +6328,8 @@ msgstr "ロールはサーバー内でのみ設定できます。"
 msgid "Added: {roles}"
 msgstr "追加しました: {roles}"
 
-#: cogs/config/rolemenus.py:265 cogs/config/settings.py:574
-#: cogs/config/settings.py:631
+#: cogs/config/rolemenus.py:265 cogs/config/settings.py:582
+#: cogs/config/settings.py:639
 #, python-brace-format
 msgid "Removed: {roles}"
 msgstr "外したロール: {roles}"
@@ -6500,7 +6499,7 @@ msgstr "{channel} にロールメニューを投稿しました。"
 msgid "This server already has the maximum of {n} role menus."
 msgstr "このサーバーはすでに最大 {n} 個のロールメニューに達しています。"
 
-#: cogs/config/rooms.py:711 cogs/config/rooms_config.py:528
+#: cogs/config/rooms.py:711 cogs/config/rooms_config.py:512
 #, python-brace-format
 msgid "You already have the maximum of {max_hubs} hubs."
 msgstr "すでに最大 {max_hubs} 個のハブに達しています。"
@@ -6529,7 +6528,7 @@ msgid "Created the **{label}** hub. Members can join {channel} now."
 msgstr "**{label}** ハブを作成しました。メンバーは今すぐ {channel} に参加できます。"
 
 #: cogs/config/rooms.py:786 cogs/config/rooms.py:864 cogs/config/rooms.py:977
-#: cogs/config/rooms_config.py:562
+#: cogs/config/rooms_config.py:546
 msgid "That hub no longer exists."
 msgstr "そのハブはもう存在しません。"
 
@@ -6592,19 +6591,19 @@ msgstr "Discord から時間内に応答がなかったため、名前が変わ�
 msgid "Give at least one new name."
 msgstr "新しい名前を1つ以上入力してください。"
 
-#: cogs/config/rooms.py:1359
+#: cogs/config/rooms.py:1360
 msgid "There are no autoroom hubs set up in this server."
 msgstr "このサーバーには自動ルームハブが設定されていません。"
 
-#: cogs/config/rooms.py:1368
+#: cogs/config/rooms.py:1369
 msgid "Autoroom hubs"
 msgstr "自動ルームハブ"
 
-#: cogs/config/rooms.py:1372
+#: cogs/config/rooms.py:1373
 msgid "channel missing"
 msgstr "チャンネルなし"
 
-#: cogs/config/rooms.py:1380
+#: cogs/config/rooms.py:1381
 #, python-brace-format
 msgid ""
 "{location}\n"
@@ -6613,51 +6612,51 @@ msgstr ""
 "{location}\n"
 "{summary}"
 
-#: cogs/config/rooms.py:1397
+#: cogs/config/rooms.py:1398
 msgid "Saving is turned off for your rooms in this server."
 msgstr "このサーバーでは、あなたのルームの設定は保存されません。"
 
-#: cogs/config/rooms.py:1401
+#: cogs/config/rooms.py:1402
 #, python-brace-format
 msgid "Name: {name}"
 msgstr "名前: {name}"
 
-#: cogs/config/rooms.py:1403
+#: cogs/config/rooms.py:1404
 #, python-brace-format
 msgid "User limit: {n}"
 msgstr "人数上限: {n}"
 
-#: cogs/config/rooms.py:1405
+#: cogs/config/rooms.py:1406
 #, python-brace-format
 msgid "Locked: {state}"
 msgstr "ロック: {state}"
 
-#: cogs/config/rooms.py:1405 cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1406 cogs/config/rooms.py:1408
 msgid "yes"
 msgstr "はい"
 
-#: cogs/config/rooms.py:1405 cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1406 cogs/config/rooms.py:1408
 msgid "no"
 msgstr "いいえ"
 
-#: cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1408
 #, python-brace-format
 msgid "Hidden: {state}"
 msgstr "非表示: {state}"
 
-#: cogs/config/rooms.py:1411
+#: cogs/config/rooms.py:1412
 msgid "Nothing is remembered for your rooms in this server."
 msgstr "このサーバーでは、あなたのルームについて保存されている設定はありません。"
 
-#: cogs/config/rooms.py:1423
+#: cogs/config/rooms.py:1424
 msgid "Forgotten. Your next room starts from the defaults."
 msgstr "忘れました。次のルームは既定の設定で始まります。"
 
-#: cogs/config/rooms.py:1433
+#: cogs/config/rooms.py:1434
 msgid "Your room settings will be remembered."
 msgstr "ルームの設定は保存されます。"
 
-#: cogs/config/rooms.py:1435
+#: cogs/config/rooms.py:1436
 msgid "Your room settings are forgotten and will not be saved."
 msgstr "ルームの設定は忘れられ、保存されません。"
 
@@ -6669,76 +6668,76 @@ msgstr "ユーザー数制限..."
 msgid "Remove a hub..."
 msgstr "ハブを削除..."
 
-#: cogs/config/rooms_config.py:112
+#: cogs/config/rooms_config.py:114
 msgid "Add an autoroom hub"
 msgstr "自動ルームハブを追加"
 
-#: cogs/config/rooms_config.py:116 cogs/config/rooms_config.py:213
+#: cogs/config/rooms_config.py:118 cogs/config/rooms_config.py:217
 msgid "Hub label"
 msgstr "ハブのラベル"
 
-#: cogs/config/rooms_config.py:122 cogs/config/rooms_config.py:282
+#: cogs/config/rooms_config.py:124 cogs/config/rooms_config.py:288
 msgid "Category name"
 msgstr "カテゴリ名"
 
-#: cogs/config/rooms_config.py:128 cogs/config/rooms_config.py:288
+#: cogs/config/rooms_config.py:130 cogs/config/rooms_config.py:294
 msgid "Join-to-create channel name"
 msgstr "作成用チャンネル名"
 
-#: cogs/config/rooms_config.py:134 cogs/config/rooms_config.py:219
+#: cogs/config/rooms_config.py:136 cogs/config/rooms_config.py:223
 #, python-brace-format
 msgid "Room name template ({user}, {count})"
 msgstr "ルーム名テンプレート ({user}, {count})"
 
-#: cogs/config/rooms_config.py:149 cogs/config/rooms_config.py:243
+#: cogs/config/rooms_config.py:151 cogs/config/rooms_config.py:247
 msgid "User limit (0 = unlimited)"
 msgstr "ユーザー数制限 (0 = 無制限)"
 
-#: cogs/config/rooms_config.py:208
+#: cogs/config/rooms_config.py:212
 msgid "Edit autoroom hub"
 msgstr "自動ルームハブを編集"
 
-#: cogs/config/rooms_config.py:226
+#: cogs/config/rooms_config.py:230
 msgid "Max rooms (1-50)"
 msgstr "最大ルーム数 (1-50)"
 
-#: cogs/config/rooms_config.py:234
+#: cogs/config/rooms_config.py:238
 msgid "Private"
 msgstr "非公開"
 
-#: cogs/config/rooms_config.py:237
+#: cogs/config/rooms_config.py:241
 msgid "Public"
 msgstr "公開"
 
-#: cogs/config/rooms_config.py:248
+#: cogs/config/rooms_config.py:252
 msgid "Room privacy"
 msgstr "ルームのプライバシー"
 
-#: cogs/config/rooms_config.py:277
+#: cogs/config/rooms_config.py:283
 msgid "Rename hub channels"
 msgstr "ハブのチャンネル名を変更"
 
-#: cogs/config/rooms_config.py:324
+#: cogs/config/rooms_config.py:332
 msgid "Settings"
 msgstr "設定"
 
-#: cogs/config/rooms_config.py:332
+#: cogs/config/rooms_config.py:340
 msgid "Rename channels"
 msgstr "チャンネル名を変更"
 
-#: cogs/config/rooms_config.py:403
+#: cogs/config/rooms_config.py:408
 msgid "## Autoroom hubs"
 msgstr "## 自動ルームハブ"
 
-#: cogs/config/rooms_config.py:407
+#: cogs/config/rooms_config.py:412
 msgid "Join-to-create voice hubs. Members who join a hub get their own temp room, cleaned up when it empties."
 msgstr "参加で作成するボイスハブです。ハブに参加したメンバーは自分専用の一時ルームを取得し、空になると自動的に削除されます。"
 
-#: cogs/config/rooms_config.py:417
+#: cogs/config/rooms_config.py:422
 msgid "No hubs yet. Use **Add hub** to create your first one."
 msgstr "まだハブがありません。**ハブを追加** を使って最初のハブを作成してください。"
 
-#: cogs/config/rooms_config.py:437
+#: cogs/config/rooms_config.py:442
 #, python-brace-format
 msgid ""
 "**{label}**\n"
@@ -6747,25 +6746,25 @@ msgstr ""
 "**{label}**\n"
 "{summary}"
 
-#: cogs/config/rooms_config.py:450
+#: cogs/config/rooms_config.py:455
 msgid "Add hub"
 msgstr "ハブを追加"
 
-#: cogs/config/rooms_config.py:466
+#: cogs/config/rooms_config.py:471
 #, python-brace-format
 msgid "-# {count}/{max_hubs} hubs - ~{reserved} channels reserved - {used}/{budget} channels used"
 msgstr "-# {count}/{max_hubs} ハブ - ~{reserved} チャンネル予約 - {used}/{budget} チャンネル使用"
 
-#: cogs/config/rooms_config.py:554 cogs/config/rooms_config.py:574
+#: cogs/config/rooms_config.py:538 cogs/config/rooms_config.py:558
 msgid "Something went wrong opening that form."
 msgstr "そのフォームを開く際に問題が発生しました。"
 
-#: cogs/config/rooms_config.py:567
+#: cogs/config/rooms_config.py:551
 #, python-brace-format
 msgid "Manage the **{label}** hub:"
 msgstr "**{label}** ハブを管理:"
 
-#: cogs/config/rooms_config.py:591
+#: cogs/config/rooms_config.py:575
 msgid "Something went wrong removing that hub."
 msgstr "そのハブの削除中に問題が発生しました。"
 
@@ -7041,7 +7040,7 @@ msgid "Change the command prefix"
 msgstr "コマンドプレフィックスを変更"
 
 #: cogs/config/settings.py:116 cogs/config/settings.py:248
-#: cogs/config/settings.py:538
+#: cogs/config/settings.py:546
 msgid "Auto-roles"
 msgstr "オートロール"
 
@@ -7117,84 +7116,84 @@ msgstr "このサーバーのすべての機能の概要です。下のメニュ
 msgid "More leveling setup: `/levelconfig rewards add`, `/levelconfig card panel` and more."
 msgstr "レベリングの詳細設定: `/levelconfig rewards add`、`/levelconfig card panel` など。"
 
-#: cogs/config/settings.py:418
+#: cogs/config/settings.py:426
 msgid "The prefix can't be blank."
 msgstr "プレフィックスを空にすることはできません。"
 
-#: cogs/config/settings.py:421
+#: cogs/config/settings.py:429
 msgid "The prefix can't be longer than 10 characters."
 msgstr "プレフィックスは10文字を超えることはできません。"
 
-#: cogs/config/settings.py:435 cogs/config/settings.py:459
+#: cogs/config/settings.py:443 cogs/config/settings.py:467
 msgid "Server prefix"
 msgstr "サーバープレフィックス"
 
-#: cogs/config/settings.py:437
+#: cogs/config/settings.py:445
 msgid "Prefix has been set to:"
 msgstr "プレフィックスを次に設定しました:"
 
-#: cogs/config/settings.py:461
+#: cogs/config/settings.py:469
 msgid "Current server prefix"
 msgstr "現在のサーバープレフィックス"
 
-#: cogs/config/settings.py:490 cogs/moderation/temprole.py:228
+#: cogs/config/settings.py:498 cogs/moderation/temprole.py:228
 msgid "That role carries powerful permissions, so I won't hand it out automatically."
 msgstr "そのロールは強力な権限を持つため、自動では付与しません。"
 
-#: cogs/config/settings.py:527
+#: cogs/config/settings.py:535
 msgid "Deleted role"
 msgstr "削除されたロール"
 
-#: cogs/config/settings.py:529 cogs/config/youtube.py:424
+#: cogs/config/settings.py:537 cogs/config/youtube.py:424
 msgid "paused (over the limit)"
 msgstr "一時停止中（上限超過）"
 
-#: cogs/config/settings.py:535
+#: cogs/config/settings.py:543
 msgid "I can't give this role"
 msgstr "このロールは付与できません"
 
-#: cogs/config/settings.py:541
+#: cogs/config/settings.py:549
 msgid "New members receive"
 msgstr "新しいメンバーに付与されるロール"
 
-#: cogs/config/settings.py:542
+#: cogs/config/settings.py:550
 msgid "No role"
 msgstr "ロールなし"
 
-#: cogs/config/settings.py:548
+#: cogs/config/settings.py:556
 msgid "Bots"
 msgstr "Bot"
 
-#: cogs/config/settings.py:549
+#: cogs/config/settings.py:557
 msgid "Never receive them"
 msgstr "付与しない"
 
-#: cogs/config/settings.py:549
+#: cogs/config/settings.py:557
 msgid "Receive them too"
 msgstr "Botにも付与する"
 
-#: cogs/config/settings.py:602
+#: cogs/config/settings.py:610
 #, python-brace-format
 msgid "This server already has the maximum of {n} auto-roles."
 msgstr "このサーバーのオートロールは上限の{n}個に達しています。"
 
-#: cogs/config/settings.py:609
+#: cogs/config/settings.py:617
 msgid "This role is already in the list."
 msgstr "このロールはすでにリストにあります。"
 
-#: cogs/config/settings.py:629
+#: cogs/config/settings.py:637
 msgid "New members no longer receive any role."
 msgstr "新しいメンバーにはロールが付与されなくなりました。"
 
-#: cogs/config/settings.py:633
+#: cogs/config/settings.py:641
 msgid "This role is not in the list."
 msgstr "このロールはリストにありません。"
 
-#: cogs/config/settings.py:812
+#: cogs/config/settings.py:820
 msgid "The settings panel is unavailable here right now."
 msgstr "ここでは設定パネルを現在利用できません。"
 
-#: cogs/config/settings.py:815
+#: cogs/config/settings.py:823
 msgid "You need the Manage Server permission to open the settings panel."
 msgstr "設定パネルを開くには「サーバーの管理」権限が必要です。"
 
@@ -7444,81 +7443,81 @@ msgstr "**コンテンツ行:** {preview}"
 msgid "Edit the alert embed..."
 msgstr "通知の埋め込みを編集..."
 
-#: cogs/config/twitch.py:597
+#: cogs/config/twitch.py:614
 #, python-brace-format
 msgid "{mention} is now live! {url}"
 msgstr "{mention} が配信中です! {url}"
 
-#: cogs/config/twitch.py:619
+#: cogs/config/twitch.py:636
 msgid "Nothing to preview yet - add a message or some embed content."
 msgstr "まだプレビューする内容がありません - メッセージまたは埋め込みのコンテンツを追加してください。"
 
-#: cogs/config/twitch.py:945
+#: cogs/config/twitch.py:967
 msgid "Could not add that member to the watchlist."
 msgstr "そのメンバーを監視リストに追加できませんでした。"
 
-#: cogs/config/twitch.py:949
+#: cogs/config/twitch.py:971
 msgid "the configured alert channel"
 msgstr "設定された通知チャンネル"
 
-#: cogs/config/twitch.py:951 cogs/config/twitch.py:977
-#: cogs/config/twitch.py:1004
+#: cogs/config/twitch.py:973 cogs/config/twitch.py:1002
+#: cogs/config/twitch.py:1029
 msgid "Twitch watchlist"
 msgstr "Twitch監視リスト"
 
-#: cogs/config/twitch.py:952
+#: cogs/config/twitch.py:974
 msgid "Now watching"
 msgstr "現在監視中"
 
-#: cogs/config/twitch.py:953
+#: cogs/config/twitch.py:975
 msgid "Alerts in"
 msgstr "通知の送信先"
 
-#: cogs/config/twitch.py:954
+#: cogs/config/twitch.py:976
 msgid "Use /twitch panel to open the builder."
 msgstr "/twitch panel でビルダーを開けます。"
 
-#: cogs/config/twitch.py:975
+#: cogs/config/twitch.py:1000
 msgid "Could not remove that member."
 msgstr "そのメンバーを削除できませんでした。"
 
-#: cogs/config/twitch.py:978
+#: cogs/config/twitch.py:1003
 msgid "Removed"
 msgstr "削除しました"
 
-#: cogs/config/twitch.py:995
+#: cogs/config/twitch.py:1020
 msgid "Could not load the watchlist."
 msgstr "監視リストを読み込めませんでした。"
 
-#: cogs/config/twitch.py:1000
+#: cogs/config/twitch.py:1025
 msgid "default alert channel"
 msgstr "デフォルトの通知チャンネル"
 
-#: cogs/config/twitch.py:1023
+#: cogs/config/twitch.py:1048
 msgid "Your guild already has a Live streamer role - it is now linked."
 msgstr "あなたのサーバーにはすでにLive配信者ロールがあります - 連携しました。"
 
-#: cogs/config/twitch.py:1034
+#: cogs/config/twitch.py:1059
 msgid "Could not create the Live streamer role."
 msgstr "Live配信者ロールを作成できませんでした。"
 
-#: cogs/config/twitch.py:1042
+#: cogs/config/twitch.py:1067
 msgid "Live streamer role created and linked. Move it to your preferred position in the role list."
 msgstr "Live配信者ロールを作成して連携しました。ロールリストでお好みの位置に移動してください。"
 
-#: cogs/config/twitch.py:1057
+#: cogs/config/twitch.py:1082
 msgid "No Live streamer role is set up."
 msgstr "Live配信者ロールが設定されていません。"
 
-#: cogs/config/twitch.py:1075
+#: cogs/config/twitch.py:1100
 msgid "To just unlink it without deleting it, open `/twitch panel` and clear the Live role select."
 msgstr "削除せずに解除だけしたい場合は、`/twitch panel` を開いてLiveロールの選択を空にしてください。"
 
-#: cogs/config/twitch.py:1084
+#: cogs/config/twitch.py:1109
 msgid "Could not delete the Live streamer role."
 msgstr "Live配信者ロールを削除できませんでした。"
 
-#: cogs/config/twitch.py:1090
+#: cogs/config/twitch.py:1115
 msgid "Live streamer role removed."
 msgstr "Live配信者ロールを削除しました。"
 
@@ -17379,4 +17378,9 @@ msgstr "このプロフィールエディタはあなた用ではありません
 #: tools/views.py:86
 msgid "This isn't your game, start your own with the command!"
 msgstr "これはあなたのゲームではありません。コマンドで自分のゲームを始めてください!"
+
+#: tools/views.py:137
+#, python-brace-format
+msgid "You need the {permission} permission on this server to do that."
+msgstr "その操作には、このサーバーでの「{permission}」の権限が必要です。"
 

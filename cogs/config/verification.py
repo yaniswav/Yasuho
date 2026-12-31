@@ -156,7 +156,7 @@ class Verification(commands.Cog):
 
     @commands.hybrid_group(name="verify")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     async def verify(self, ctx):
         """Manage the verification gate: set it up or disable it."""
         if ctx.invoked_subcommand is None:
@@ -164,7 +164,7 @@ class Verification(commands.Cog):
 
     @verify.command(name="setup")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @commands.bot_has_permissions(manage_roles=True)
     @discord.app_commands.describe(
         role="The role granted on verification.",
@@ -221,7 +221,7 @@ class Verification(commands.Cog):
 
     @verify.command(name="disable")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     async def verify_disable(self, ctx):
         """Turn off verification (existing buttons will report it is off)."""
         await settings.set_guild(self.bot.db_pool, ctx.guild.id, "verify_role", None)
@@ -229,7 +229,7 @@ class Verification(commands.Cog):
 
     @verify.command(name="status")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     async def verify_status(self, ctx):
         """Show the current verification configuration."""
         role_id = coerce_id(

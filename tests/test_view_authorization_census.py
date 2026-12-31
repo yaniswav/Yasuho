@@ -908,38 +908,25 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     ),
     "cogs.config.rooms_config.AddHubModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from AutoroomPanel (rooms_config.py:495), which defines "
-        "its own interaction_check (rooms_config.py:449) restricted to its "
-        "author; accepted revocation-only residual.",
+        "Opened only from AutoroomPanel, which is restricted to its author. "
+        "Asks again for Manage Channels on the server when submitted (needs).",
     ),
     "cogs.config.rooms_config.EditHubModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from _HubManageView._on_settings (rooms_config.py:317) "
-        "- see that class's own GATED_FLOW_EPHEMERAL entry for why it needs "
-        "no gate: it is itself only ever shown, ephemeral, to AutoroomPanel's "
-        "already-gated author. Same accepted revocation-only residual as "
+        "Opened only from _HubManageView._on_settings, itself only shown to "
+        "AutoroomPanel's author. Asks again for Manage Channels like "
         "AddHubModal.",
     ),
     "cogs.config.rooms_config._RenameChannelsModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from _HubManageView._on_rename (rooms_config.py:339) - "
-        "same reach and residual as EditHubModal above.",
+        "Opened only from _HubManageView._on_rename - same reach and same "
+        "check as EditHubModal above.",
     ),
     "cogs.config.rooms_config._HubManageView": (
         "GATED_FLOW_EPHEMERAL",
-        "Sent only as an ephemeral followup to AutoroomPanel's author "
-        "(rooms_config.py:514, ephemeral=True, from _on_edit which "
-        "AutoroomPanel's own interaction_check already gated - "
-        "rooms_config.py:449-458) - no one else can ever see or click it, so "
-        "its own interaction_check only installs the locale (rooms_config.py:"
-        "311-313). The entitlement is 'being this AutoroomPanel's author', "
-        "which cannot move to someone ELSE the way the room-panel bug's "
-        "ownership could (it is not a claimable/transferable resource, just "
-        "whoever ran /autorooms); it can only be REVOKED (manage_guild taken "
-        "away between opening this view and submitting EditHubModal/"
-        "_RenameChannelsModal) - the same accepted residual every other "
-        "admin-panel modal in this file carries, not a transfer, so not a "
-        "FINDING.",
+        "Sent only as an ephemeral followup to AutoroomPanel's author, so no "
+        "one else can see or click it, and it asks again for Manage Channels "
+        "on the server at every press (needs).",
     ),
     "cogs.config.rooms_panels._RoomRenameModal": (
         "GATED_FLOW_MODAL",

@@ -1165,7 +1165,7 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command()
     @commands.guild_only()
-    @commands.has_permissions(manage_messages=True)
+    @commands.has_guild_permissions(manage_messages=True)
     @discord.app_commands.describe(
         user="The member to mute.",
         duration="How long, up to 28 days. Leave it empty for a mute without an end.",
@@ -1396,7 +1396,7 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command()
     @commands.guild_only()
-    @commands.has_permissions(manage_messages=True)
+    @commands.has_guild_permissions(manage_messages=True)
     @discord.app_commands.describe(user="The member to unmute.")
     async def unmute(self, ctx, user: discord.Member):
         """Unmute a member."""
@@ -1489,7 +1489,7 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command()
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @discord.app_commands.describe(
         member="The member to give the role to (or -all for everyone).",
         role="The role to give.",
@@ -1571,7 +1571,7 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command()
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @discord.app_commands.describe(
         member="The member to remove the role from (or -all for everyone).",
         role="The role to remove.",
@@ -1645,7 +1645,7 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command()
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @discord.app_commands.describe(
         role="The role to move.", pos="The position to move it to in the role hierarchy."
     )
@@ -1684,7 +1684,7 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command(name="case")
     @commands.guild_only()
-    @commands.has_permissions(manage_messages=True)
+    @commands.has_guild_permissions(manage_messages=True)
     @discord.app_commands.describe(number="The case number to look up.")
     async def case(self, ctx, number: int):
         """Show a single moderation case by its number."""
@@ -1703,7 +1703,7 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command(name="cases", aliases=["history"])
     @commands.guild_only()
-    @commands.has_permissions(manage_messages=True)
+    @commands.has_guild_permissions(manage_messages=True)
     @discord.app_commands.describe(member="Only show cases for this member (optional).")
     async def cases(self, ctx, member: discord.Member | discord.User = None):
         """Paginated moderation case history (optionally filtered to a member)."""
@@ -1749,7 +1749,7 @@ class Moderation(commands.Cog):
 
     @commands.hybrid_command(name="reason")
     @commands.guild_only()
-    @commands.has_permissions(manage_messages=True)
+    @commands.has_guild_permissions(manage_messages=True)
     @discord.app_commands.describe(
         case_number="The case to update.", new_reason="The new reason to record."
     )

@@ -941,7 +941,7 @@ class ButtonRoles(commands.Cog):
 
     @commands.hybrid_group(aliases=["br"])
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @commands.bot_has_permissions(manage_roles=True)
     async def buttonrole(self, ctx):
         """Open the interactive button-role builder."""
@@ -951,7 +951,7 @@ class ButtonRoles(commands.Cog):
 
     @buttonrole.command(name="add", aliases=["create"])
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @commands.bot_has_permissions(manage_roles=True)
     async def buttonrole_add(self, ctx):
         """Open the interactive button-role builder."""
@@ -960,7 +960,7 @@ class ButtonRoles(commands.Cog):
 
     @buttonrole.command(name="list")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     async def buttonrole_list(self, ctx):
         """List the button role panels of this server."""
 
@@ -1001,7 +1001,7 @@ class ButtonRoles(commands.Cog):
 
     @buttonrole.command(name="remove", aliases=["delete"])
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @discord.app_commands.describe(message_id="The ID of the button-role panel message.")
     async def buttonrole_remove(self, ctx, message_id: str):
         """Delete a button-role panel by its message ID (strips the buttons)."""

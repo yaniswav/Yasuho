@@ -1015,7 +1015,7 @@ class RoleMenus(commands.Cog):
 
     @commands.hybrid_command(name="rolemenu", aliases=["selfroles", "rolemenus"])
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @commands.bot_has_permissions(manage_roles=True)
     async def rolemenu(self, ctx):
         """Open the self-role menu builder."""

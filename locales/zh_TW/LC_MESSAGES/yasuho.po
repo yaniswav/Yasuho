@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 16:54+0000\n"
+"POT-Creation-Date: 2026-12-31 20:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_TW\n"
@@ -270,7 +270,7 @@ msgstr "尚未設定通知身分組。請使用 `/anilist pingrole set`。"
 #: cogs/anilist/feed_views.py:680 cogs/anilist/feed_views.py:975
 #: cogs/anilist/feed_views.py:1376 cogs/anilist/feed_views.py:1433
 #: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
-#: cogs/config/rooms.py:1377 cogs/config/rooms_config.py:433
+#: cogs/config/rooms.py:1378 cogs/config/rooms_config.py:438
 #: cogs/music/playlists_shared.py:396 cogs/music/views.py:2751
 msgid "(archived)"
 msgstr "（已封存）"
@@ -635,13 +635,12 @@ msgstr "標為看完"
 msgid "Drop"
 msgstr "棄番"
 
-#: cogs/anilist/collection.py:254 cogs/config/rooms_config.py:427
+#: cogs/anilist/collection.py:254 cogs/config/rooms_config.py:432
 msgid "Edit"
 msgstr "編輯"
 
 #: cogs/anilist/collection.py:386 cogs/anilist/feed_views.py:1335
-#: cogs/anilist/hub.py:305 cogs/community/usersettings.py:479
-#: cogs/config/rooms_config.py:492 tools/views.py:83
+#: cogs/anilist/hub.py:305 cogs/community/usersettings.py:479 tools/views.py:83
 msgid "This panel isn't for you."
 msgstr "這個面板不是給你用的。"
 
@@ -3143,7 +3142,7 @@ msgid "Level down"
 msgstr "降級"
 
 #: cogs/community/leveling/level_admin.py:294
-#: cogs/community/leveling/leveling.py:1848 cogs/utility/searchweb.py:292
+#: cogs/community/leveling/leveling.py:1863 cogs/utility/searchweb.py:292
 msgid "Level"
 msgstr "等級"
 
@@ -3388,7 +3387,7 @@ msgid "Off - every card here uses this server's look. Nothing members set is del
 msgstr "關閉 - 這裡的所有卡片都使用這個伺服器的外觀。成員的設定不會被刪除，在其他地方仍然有效。"
 
 #: cogs/community/leveling/level_config_ui.py:577
-#: cogs/community/leveling/level_config_ui.py:1950
+#: cogs/community/leveling/level_config_ui.py:1954
 msgid "Member card styles"
 msgstr "成員卡片樣式"
 
@@ -3560,183 +3559,183 @@ msgstr ""
 "{summary}"
 
 #: cogs/community/leveling/level_config_ui.py:1173
-#: cogs/community/leveling/level_config_ui.py:1452
-#: cogs/community/leveling/level_config_ui.py:1478
-#: cogs/community/leveling/level_config_ui.py:1526
-#: cogs/community/leveling/level_config_ui.py:1575
+#: cogs/community/leveling/level_config_ui.py:1456
+#: cogs/community/leveling/level_config_ui.py:1482
+#: cogs/community/leveling/level_config_ui.py:1530
+#: cogs/community/leveling/level_config_ui.py:1579
 msgid "The leveling system isn't loaded right now."
 msgstr "等級系統目前未載入。"
 
-#: cogs/community/leveling/level_config_ui.py:1285 cogs/config/settings.py:104
+#: cogs/community/leveling/level_config_ui.py:1289 cogs/config/settings.py:104
 #: cogs/config/settings.py:245
 msgid "Leveling"
 msgstr "等級系統"
 
-#: cogs/community/leveling/level_config_ui.py:1287
+#: cogs/community/leveling/level_config_ui.py:1291
 msgid "Leveling enabled for this server."
 msgstr "已為這個伺服器開啟等級系統。"
 
-#: cogs/community/leveling/level_config_ui.py:1289
+#: cogs/community/leveling/level_config_ui.py:1293
 msgid "Leveling disabled for this server."
 msgstr "已為這個伺服器關閉等級系統。"
 
-#: cogs/community/leveling/level_config_ui.py:1322
+#: cogs/community/leveling/level_config_ui.py:1326
 msgid "Give exactly one of a channel/category or a role."
 msgstr "請在頻道/類別和身分組之中只指定一項。"
 
-#: cogs/community/leveling/level_config_ui.py:1327
+#: cogs/community/leveling/level_config_ui.py:1331
 msgid "You can't use @everyone as a no-XP zone."
 msgstr "你不能將 @everyone 設為無 XP 區域。"
 
-#: cogs/community/leveling/level_config_ui.py:1343
-#: cogs/community/leveling/level_config_ui.py:1380
+#: cogs/community/leveling/level_config_ui.py:1347
+#: cogs/community/leveling/level_config_ui.py:1384
 #, python-brace-format
 msgid "This server already has the maximum of {max} no-XP zones."
 msgstr "這個伺服器的無 XP 區域已達上限（{max} 個）。"
 
-#: cogs/community/leveling/level_config_ui.py:1372
+#: cogs/community/leveling/level_config_ui.py:1376
 #, python-brace-format
 msgid "{target} is already a no-XP zone."
 msgstr "{target} 已經是無 XP 區域了。"
 
-#: cogs/community/leveling/level_config_ui.py:1389
+#: cogs/community/leveling/level_config_ui.py:1393
 msgid "No-XP zone added"
 msgstr "已新增無 XP 區域"
 
-#: cogs/community/leveling/level_config_ui.py:1390
+#: cogs/community/leveling/level_config_ui.py:1394
 #, python-brace-format
 msgid "{target} will no longer earn XP."
 msgstr "{target} 將不再獲得 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1404
+#: cogs/community/leveling/level_config_ui.py:1408
 msgid "This server has no no-XP zones configured yet."
 msgstr "這個伺服器還沒有設定無 XP 區域。"
 
-#: cogs/community/leveling/level_config_ui.py:1408
+#: cogs/community/leveling/level_config_ui.py:1412
 msgid "Pick a no-XP zone to remove:"
 msgstr "選擇要移除的無 XP 區域："
 
-#: cogs/community/leveling/level_config_ui.py:1442
+#: cogs/community/leveling/level_config_ui.py:1446
 msgid "Give a channel when setting the fixed mode."
 msgstr "使用固定模式時，請指定一個頻道。"
 
-#: cogs/community/leveling/level_config_ui.py:1460
+#: cogs/community/leveling/level_config_ui.py:1464
 msgid "Announce mode updated"
 msgstr "公布方式已更新"
 
-#: cogs/community/leveling/level_config_ui.py:1484
+#: cogs/community/leveling/level_config_ui.py:1488
 #, python-brace-format
 msgid "The level-up message was reset to the default: \"{template}\""
 msgstr "升級訊息已重設為預設：「{template}」"
 
-#: cogs/community/leveling/level_config_ui.py:1504
+#: cogs/community/leveling/level_config_ui.py:1508
 msgid "Level-up message updated"
 msgstr "升級訊息已更新"
 
-#: cogs/community/leveling/level_config_ui.py:1505
+#: cogs/community/leveling/level_config_ui.py:1509
 #, python-brace-format
 msgid "Preview: {preview}"
 msgstr "預覽：{preview}"
 
-#: cogs/community/leveling/level_config_ui.py:1530
+#: cogs/community/leveling/level_config_ui.py:1534
 msgid "Voice XP enabled"
 msgstr "語音 XP 已開啟"
 
-#: cogs/community/leveling/level_config_ui.py:1531
+#: cogs/community/leveling/level_config_ui.py:1535
 msgid "Members now earn XP for time spent together in voice."
 msgstr "成員現在一起待在語音頻道時也能獲得 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1534
+#: cogs/community/leveling/level_config_ui.py:1538
 msgid "Heads up: server leveling is off, so no voice XP is granted until you turn leveling on."
 msgstr "注意：伺服器的等級系統已關閉，在開啟之前不會發放語音 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1538
+#: cogs/community/leveling/level_config_ui.py:1542
 msgid "Voice XP disabled"
 msgstr "語音 XP 已關閉"
 
-#: cogs/community/leveling/level_config_ui.py:1539
+#: cogs/community/leveling/level_config_ui.py:1543
 msgid "Members no longer earn XP for time in voice."
 msgstr "成員待在語音頻道時不再獲得 XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1566
+#: cogs/community/leveling/level_config_ui.py:1570
 #, python-brace-format
 msgid "The rate must be between {min} and {max} XP per minute."
 msgstr "速率必須介於每分鐘 {min} 到 {max} XP 之間。"
 
-#: cogs/community/leveling/level_config_ui.py:1579
+#: cogs/community/leveling/level_config_ui.py:1583
 msgid "Voice XP rate updated"
 msgstr "語音 XP 速率已更新"
 
-#: cogs/community/leveling/level_config_ui.py:1581
+#: cogs/community/leveling/level_config_ui.py:1585
 #, python-brace-format
 msgid "Members now earn **{rate}** XP per eligible minute in voice."
 msgstr "成員在語音頻道中，現在每有效分鐘可獲得 **{rate}** XP。"
 
-#: cogs/community/leveling/level_config_ui.py:1617
+#: cogs/community/leveling/level_config_ui.py:1621
 msgid "Give at most one of a channel/category or a role - give neither for a server-wide boost."
 msgstr "頻道/類別和身分組最多指定一項 - 都不指定則為全伺服器加成。"
 
-#: cogs/community/leveling/level_config_ui.py:1625
+#: cogs/community/leveling/level_config_ui.py:1629
 msgid "You can't target @everyone directly - leave both the channel and role empty for a server-wide boost instead."
 msgstr "你不能直接指定 @everyone - 將頻道和身分組都留空，即可設定全伺服器加成。"
 
-#: cogs/community/leveling/level_config_ui.py:1651
+#: cogs/community/leveling/level_config_ui.py:1655
 msgid "the whole server"
 msgstr "整個伺服器"
 
-#: cogs/community/leveling/level_config_ui.py:1682
+#: cogs/community/leveling/level_config_ui.py:1686
 #, python-brace-format
 msgid "This server already has the maximum of {max} XP boosts."
 msgstr "這個伺服器的 XP 加成已達上限（{max} 個）。"
 
-#: cogs/community/leveling/level_config_ui.py:1690
+#: cogs/community/leveling/level_config_ui.py:1694
 msgid "XP boost set"
 msgstr "XP 加成已設定"
 
-#: cogs/community/leveling/level_config_ui.py:1692
+#: cogs/community/leveling/level_config_ui.py:1696
 #, python-brace-format
 msgid "{target} now has a **{factor}x** XP multiplier."
 msgstr "{target} 的 XP 倍率現在是 **{factor} 倍**。"
 
-#: cogs/community/leveling/level_config_ui.py:1705
+#: cogs/community/leveling/level_config_ui.py:1709
 msgid "This server has no XP boosts configured yet."
 msgstr "這個伺服器還沒有設定 XP 加成。"
 
-#: cogs/community/leveling/level_config_ui.py:1708
+#: cogs/community/leveling/level_config_ui.py:1712
 msgid "Pick an XP boost to remove:"
 msgstr "選擇要移除的 XP 加成："
 
-#: cogs/community/leveling/level_config_ui.py:1726
+#: cogs/community/leveling/level_config_ui.py:1730
 msgid "XP event"
 msgstr "XP 活動"
 
-#: cogs/community/leveling/level_config_ui.py:1800
+#: cogs/community/leveling/level_config_ui.py:1804
 msgid "XP event started"
 msgstr "XP 活動已開始"
 
-#: cogs/community/leveling/level_config_ui.py:1822
+#: cogs/community/leveling/level_config_ui.py:1826
 msgid "The XP event was stopped."
 msgstr "XP 活動已停止。"
 
-#: cogs/community/leveling/level_config_ui.py:1909
+#: cogs/community/leveling/level_config_ui.py:1913
 #: cogs/community/leveling/rank_card_user.py:569
 msgid "I couldn't download that attachment - try again."
 msgstr "我無法下載這個附件 - 請再試一次。"
 
-#: cogs/community/leveling/level_config_ui.py:1922
+#: cogs/community/leveling/level_config_ui.py:1926
 #: cogs/community/leveling/rank_card_user.py:584
 msgid "Rank card background updated"
 msgstr "等級卡片背景已更新"
 
-#: cogs/community/leveling/level_config_ui.py:1924
+#: cogs/community/leveling/level_config_ui.py:1928
 msgid "This server's /rank cards now use the uploaded image as their background."
 msgstr "這個伺服器的 /rank 卡片現在使用上傳的圖片作為背景。"
 
-#: cogs/community/leveling/level_config_ui.py:1953
+#: cogs/community/leveling/level_config_ui.py:1957
 msgid "Members can use their own /rankcard background and accent on this server."
 msgstr "成員可以在這個伺服器使用自己的 /rankcard 背景和強調色。"
 
-#: cogs/community/leveling/level_config_ui.py:1958
+#: cogs/community/leveling/level_config_ui.py:1962
 msgid "Every /rank card here uses this server's look. Nothing members set was deleted."
 msgstr "這裡的所有 /rank 卡片都使用這個伺服器的外觀。成員的設定沒有被刪除。"
 
@@ -3880,68 +3879,68 @@ msgstr[0] "{count} 位成員"
 msgid "-# Page {page}/{pages} - {members}"
 msgstr "-# 第 {page}/{pages} 頁 - {members}"
 
-#: cogs/community/leveling/leveling.py:1415
+#: cogs/community/leveling/leveling.py:1430
 #, python-brace-format
 msgid "{base} ... and earned {roles}"
 msgstr "{base} ...並獲得了 {roles}"
 
-#: cogs/community/leveling/leveling.py:1423
+#: cogs/community/leveling/leveling.py:1438
 #, python-brace-format
 msgid "{user} reached level **{level}**! ... and earned {roles}"
 msgstr "{user} 升到了 **{level}** 級！...並獲得了 {roles}"
 
-#: cogs/community/leveling/leveling.py:1430
+#: cogs/community/leveling/leveling.py:1445
 #, python-brace-format
 msgid "{user} reached level **{level}**!"
 msgstr "{user} 升到了 **{level}** 級！"
 
-#: cogs/community/leveling/leveling.py:1843
+#: cogs/community/leveling/leveling.py:1858
 #, python-brace-format
 msgid "Rank | {name}"
 msgstr "排名 | {name}"
 
-#: cogs/community/leveling/leveling.py:1847 cogs/utility/searchweb.py:289
+#: cogs/community/leveling/leveling.py:1862 cogs/utility/searchweb.py:289
 msgid "Rank"
 msgstr "排名"
 
-#: cogs/community/leveling/leveling.py:1849
+#: cogs/community/leveling/leveling.py:1864
 msgid "XP"
 msgstr "XP"
 
-#: cogs/community/leveling/leveling.py:1851
+#: cogs/community/leveling/leveling.py:1866
 msgid "XP for next level"
 msgstr "升級所需 XP"
 
-#: cogs/community/leveling/leveling.py:1883
+#: cogs/community/leveling/leveling.py:1898
 #, python-brace-format
 msgid "Leaderboard | {guild}"
 msgstr "排行榜 | {guild}"
 
-#: cogs/community/leveling/leveling.py:1888
+#: cogs/community/leveling/leveling.py:1903
 msgid "No one has earned any XP yet!"
 msgstr "還沒有人獲得 XP！"
 
-#: cogs/community/leveling/leveling.py:1903
-#: cogs/community/leveling/leveling.py:1961
+#: cogs/community/leveling/leveling.py:1918
+#: cogs/community/leveling/leveling.py:1976
 #, python-brace-format
 msgid "User {uid}"
 msgstr "使用者 {uid}"
 
-#: cogs/community/leveling/leveling.py:1937
+#: cogs/community/leveling/leveling.py:1952
 #, python-brace-format
 msgid "Weekly leaderboard | {guild}"
 msgstr "本週排行榜 | {guild}"
 
-#: cogs/community/leveling/leveling.py:1938
+#: cogs/community/leveling/leveling.py:1953
 msgid "No one has earned any XP this week yet!"
 msgstr "本週還沒有人獲得 XP！"
 
-#: cogs/community/leveling/leveling.py:1940
+#: cogs/community/leveling/leveling.py:1955
 #, python-brace-format
 msgid "Monthly leaderboard | {guild}"
 msgstr "本月排行榜 | {guild}"
 
-#: cogs/community/leveling/leveling.py:1943
+#: cogs/community/leveling/leveling.py:1958
 msgid "No one has earned any XP this month yet!"
 msgstr "本月還沒有人獲得 XP！"
 
@@ -6329,8 +6328,8 @@ msgstr "身分組只能在伺服器內設定。"
 msgid "Added: {roles}"
 msgstr "已新增：{roles}"
 
-#: cogs/config/rolemenus.py:265 cogs/config/settings.py:574
-#: cogs/config/settings.py:631
+#: cogs/config/rolemenus.py:265 cogs/config/settings.py:582
+#: cogs/config/settings.py:639
 #, python-brace-format
 msgid "Removed: {roles}"
 msgstr "已移除：{roles}"
@@ -6500,7 +6499,7 @@ msgstr "身分組選單已發布到 {channel}。"
 msgid "This server already has the maximum of {n} role menus."
 msgstr "這個伺服器的身分組選單已達到 {n} 個的上限。"
 
-#: cogs/config/rooms.py:711 cogs/config/rooms_config.py:528
+#: cogs/config/rooms.py:711 cogs/config/rooms_config.py:512
 #, python-brace-format
 msgid "You already have the maximum of {max_hubs} hubs."
 msgstr "你的入口頻道已達到 {max_hubs} 個的上限。"
@@ -6529,7 +6528,7 @@ msgid "Created the **{label}** hub. Members can join {channel} now."
 msgstr "已建立入口頻道 **{label}**。成員現在可以加入 {channel} 了。"
 
 #: cogs/config/rooms.py:786 cogs/config/rooms.py:864 cogs/config/rooms.py:977
-#: cogs/config/rooms_config.py:562
+#: cogs/config/rooms_config.py:546
 msgid "That hub no longer exists."
 msgstr "該入口頻道已經不存在。"
 
@@ -6592,19 +6591,19 @@ msgstr "Discord 沒有及時回應，所以名稱可能沒有改變：{targets}�
 msgid "Give at least one new name."
 msgstr "請至少填寫一個新名稱。"
 
-#: cogs/config/rooms.py:1359
+#: cogs/config/rooms.py:1360
 msgid "There are no autoroom hubs set up in this server."
 msgstr "這個伺服器還沒有設定臨時語音房間的入口頻道。"
 
-#: cogs/config/rooms.py:1368
+#: cogs/config/rooms.py:1369
 msgid "Autoroom hubs"
 msgstr "臨時語音房間入口頻道"
 
-#: cogs/config/rooms.py:1372
+#: cogs/config/rooms.py:1373
 msgid "channel missing"
 msgstr "頻道不存在"
 
-#: cogs/config/rooms.py:1380
+#: cogs/config/rooms.py:1381
 #, python-brace-format
 msgid ""
 "{location}\n"
@@ -6613,51 +6612,51 @@ msgstr ""
 "{location}\n"
 "{summary}"
 
-#: cogs/config/rooms.py:1397
+#: cogs/config/rooms.py:1398
 msgid "Saving is turned off for your rooms in this server."
 msgstr "你已關閉在這個伺服器儲存房間設定的功能。"
 
-#: cogs/config/rooms.py:1401
+#: cogs/config/rooms.py:1402
 #, python-brace-format
 msgid "Name: {name}"
 msgstr "名稱：{name}"
 
-#: cogs/config/rooms.py:1403
+#: cogs/config/rooms.py:1404
 #, python-brace-format
 msgid "User limit: {n}"
 msgstr "人數上限：{n}"
 
-#: cogs/config/rooms.py:1405
+#: cogs/config/rooms.py:1406
 #, python-brace-format
 msgid "Locked: {state}"
 msgstr "鎖定：{state}"
 
-#: cogs/config/rooms.py:1405 cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1406 cogs/config/rooms.py:1408
 msgid "yes"
 msgstr "是"
 
-#: cogs/config/rooms.py:1405 cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1406 cogs/config/rooms.py:1408
 msgid "no"
 msgstr "否"
 
-#: cogs/config/rooms.py:1407
+#: cogs/config/rooms.py:1408
 #, python-brace-format
 msgid "Hidden: {state}"
 msgstr "隱藏：{state}"
 
-#: cogs/config/rooms.py:1411
+#: cogs/config/rooms.py:1412
 msgid "Nothing is remembered for your rooms in this server."
 msgstr "我沒有記住你在這個伺服器的任何房間設定。"
 
-#: cogs/config/rooms.py:1423
+#: cogs/config/rooms.py:1424
 msgid "Forgotten. Your next room starts from the defaults."
 msgstr "已忘記。你的下一個房間會使用預設設定。"
 
-#: cogs/config/rooms.py:1433
+#: cogs/config/rooms.py:1434
 msgid "Your room settings will be remembered."
 msgstr "我會記住你的房間設定。"
 
-#: cogs/config/rooms.py:1435
+#: cogs/config/rooms.py:1436
 msgid "Your room settings are forgotten and will not be saved."
 msgstr "我已忘記你的房間設定，之後也不會再儲存。"
 
@@ -6669,76 +6668,76 @@ msgstr "人數上限..."
 msgid "Remove a hub..."
 msgstr "移除入口頻道..."
 
-#: cogs/config/rooms_config.py:112
+#: cogs/config/rooms_config.py:114
 msgid "Add an autoroom hub"
 msgstr "新增臨時語音房間入口頻道"
 
-#: cogs/config/rooms_config.py:116 cogs/config/rooms_config.py:213
+#: cogs/config/rooms_config.py:118 cogs/config/rooms_config.py:217
 msgid "Hub label"
 msgstr "入口名稱"
 
-#: cogs/config/rooms_config.py:122 cogs/config/rooms_config.py:282
+#: cogs/config/rooms_config.py:124 cogs/config/rooms_config.py:288
 msgid "Category name"
 msgstr "類別名稱"
 
-#: cogs/config/rooms_config.py:128 cogs/config/rooms_config.py:288
+#: cogs/config/rooms_config.py:130 cogs/config/rooms_config.py:294
 msgid "Join-to-create channel name"
 msgstr "加入即建立房間的頻道名稱"
 
-#: cogs/config/rooms_config.py:134 cogs/config/rooms_config.py:219
+#: cogs/config/rooms_config.py:136 cogs/config/rooms_config.py:223
 #, python-brace-format
 msgid "Room name template ({user}, {count})"
 msgstr "房間名稱範本（{user}、{count}）"
 
-#: cogs/config/rooms_config.py:149 cogs/config/rooms_config.py:243
+#: cogs/config/rooms_config.py:151 cogs/config/rooms_config.py:247
 msgid "User limit (0 = unlimited)"
 msgstr "人數上限（0 = 不限）"
 
-#: cogs/config/rooms_config.py:208
+#: cogs/config/rooms_config.py:212
 msgid "Edit autoroom hub"
 msgstr "編輯臨時語音房間入口頻道"
 
-#: cogs/config/rooms_config.py:226
+#: cogs/config/rooms_config.py:230
 msgid "Max rooms (1-50)"
 msgstr "房間數量上限（1-50）"
 
-#: cogs/config/rooms_config.py:234
+#: cogs/config/rooms_config.py:238
 msgid "Private"
 msgstr "私人"
 
-#: cogs/config/rooms_config.py:237
+#: cogs/config/rooms_config.py:241
 msgid "Public"
 msgstr "公開"
 
-#: cogs/config/rooms_config.py:248
+#: cogs/config/rooms_config.py:252
 msgid "Room privacy"
 msgstr "房間隱私"
 
-#: cogs/config/rooms_config.py:277
+#: cogs/config/rooms_config.py:283
 msgid "Rename hub channels"
 msgstr "重新命名入口的頻道"
 
-#: cogs/config/rooms_config.py:324
+#: cogs/config/rooms_config.py:332
 msgid "Settings"
 msgstr "設定"
 
-#: cogs/config/rooms_config.py:332
+#: cogs/config/rooms_config.py:340
 msgid "Rename channels"
 msgstr "重新命名頻道"
 
-#: cogs/config/rooms_config.py:403
+#: cogs/config/rooms_config.py:408
 msgid "## Autoroom hubs"
 msgstr "## 臨時語音房間入口頻道"
 
-#: cogs/config/rooms_config.py:407
+#: cogs/config/rooms_config.py:412
 msgid "Join-to-create voice hubs. Members who join a hub get their own temp room, cleaned up when it empties."
 msgstr "加入即建立的語音入口。成員加入入口頻道後會獲得自己的臨時房間，房間沒有人時會自動清除。"
 
-#: cogs/config/rooms_config.py:417
+#: cogs/config/rooms_config.py:422
 msgid "No hubs yet. Use **Add hub** to create your first one."
 msgstr "還沒有入口頻道。用**新增入口頻道**來建立第一個吧。"
 
-#: cogs/config/rooms_config.py:437
+#: cogs/config/rooms_config.py:442
 #, python-brace-format
 msgid ""
 "**{label}**\n"
@@ -6747,25 +6746,25 @@ msgstr ""
 "**{label}**\n"
 "{summary}"
 
-#: cogs/config/rooms_config.py:450
+#: cogs/config/rooms_config.py:455
 msgid "Add hub"
 msgstr "新增入口頻道"
 
-#: cogs/config/rooms_config.py:466
+#: cogs/config/rooms_config.py:471
 #, python-brace-format
 msgid "-# {count}/{max_hubs} hubs - ~{reserved} channels reserved - {used}/{budget} channels used"
 msgstr "-# {count}/{max_hubs} 個入口頻道 - 預留約 {reserved} 個頻道 - 已用 {used}/{budget} 個頻道"
 
-#: cogs/config/rooms_config.py:554 cogs/config/rooms_config.py:574
+#: cogs/config/rooms_config.py:538 cogs/config/rooms_config.py:558
 msgid "Something went wrong opening that form."
 msgstr "開啟該表單時發生問題了。"
 
-#: cogs/config/rooms_config.py:567
+#: cogs/config/rooms_config.py:551
 #, python-brace-format
 msgid "Manage the **{label}** hub:"
 msgstr "管理入口頻道 **{label}**："
 
-#: cogs/config/rooms_config.py:591
+#: cogs/config/rooms_config.py:575
 msgid "Something went wrong removing that hub."
 msgstr "移除該入口頻道時發生問題了。"
 
@@ -7041,7 +7040,7 @@ msgid "Change the command prefix"
 msgstr "變更指令前綴"
 
 #: cogs/config/settings.py:116 cogs/config/settings.py:248
-#: cogs/config/settings.py:538
+#: cogs/config/settings.py:546
 msgid "Auto-roles"
 msgstr "自動身分組"
 
@@ -7117,84 +7116,84 @@ msgstr "這個伺服器所有功能的總覽。用下方選單開啟或關閉**�
 msgid "More leveling setup: `/levelconfig rewards add`, `/levelconfig card panel` and more."
 msgstr "更多等級設定：`/levelconfig rewards add`、`/levelconfig card panel` 等。"
 
-#: cogs/config/settings.py:418
+#: cogs/config/settings.py:426
 msgid "The prefix can't be blank."
 msgstr "前綴不能留空。"
 
-#: cogs/config/settings.py:421
+#: cogs/config/settings.py:429
 msgid "The prefix can't be longer than 10 characters."
 msgstr "前綴不能超過 10 個字元。"
 
-#: cogs/config/settings.py:435 cogs/config/settings.py:459
+#: cogs/config/settings.py:443 cogs/config/settings.py:467
 msgid "Server prefix"
 msgstr "伺服器前綴"
 
-#: cogs/config/settings.py:437
+#: cogs/config/settings.py:445
 msgid "Prefix has been set to:"
 msgstr "前綴已設為："
 
-#: cogs/config/settings.py:461
+#: cogs/config/settings.py:469
 msgid "Current server prefix"
 msgstr "目前的伺服器前綴"
 
-#: cogs/config/settings.py:490 cogs/moderation/temprole.py:228
+#: cogs/config/settings.py:498 cogs/moderation/temprole.py:228
 msgid "That role carries powerful permissions, so I won't hand it out automatically."
 msgstr "該身分組擁有高風險權限，所以我不會自動授予它。"
 
-#: cogs/config/settings.py:527
+#: cogs/config/settings.py:535
 msgid "Deleted role"
 msgstr "已刪除的身分組"
 
-#: cogs/config/settings.py:529 cogs/config/youtube.py:424
+#: cogs/config/settings.py:537 cogs/config/youtube.py:424
 msgid "paused (over the limit)"
 msgstr "已暫停（超出上限）"
 
-#: cogs/config/settings.py:535
+#: cogs/config/settings.py:543
 msgid "I can't give this role"
 msgstr "我無法授予這個身分組"
 
-#: cogs/config/settings.py:541
+#: cogs/config/settings.py:549
 msgid "New members receive"
 msgstr "新成員會獲得"
 
-#: cogs/config/settings.py:542
+#: cogs/config/settings.py:550
 msgid "No role"
 msgstr "沒有身分組"
 
-#: cogs/config/settings.py:548
+#: cogs/config/settings.py:556
 msgid "Bots"
 msgstr "機器人"
 
-#: cogs/config/settings.py:549
+#: cogs/config/settings.py:557
 msgid "Never receive them"
 msgstr "一律不會獲得"
 
-#: cogs/config/settings.py:549
+#: cogs/config/settings.py:557
 msgid "Receive them too"
 msgstr "同樣會獲得"
 
-#: cogs/config/settings.py:602
+#: cogs/config/settings.py:610
 #, python-brace-format
 msgid "This server already has the maximum of {n} auto-roles."
 msgstr "這個伺服器的自動身分組已達到 {n} 個的上限。"
 
-#: cogs/config/settings.py:609
+#: cogs/config/settings.py:617
 msgid "This role is already in the list."
 msgstr "這個身分組已經在清單中。"
 
-#: cogs/config/settings.py:629
+#: cogs/config/settings.py:637
 msgid "New members no longer receive any role."
 msgstr "新成員不會再獲得任何身分組。"
 
-#: cogs/config/settings.py:633
+#: cogs/config/settings.py:641
 msgid "This role is not in the list."
 msgstr "這個身分組不在清單中。"
 
-#: cogs/config/settings.py:812
+#: cogs/config/settings.py:820
 msgid "The settings panel is unavailable here right now."
 msgstr "設定面板目前無法在這裡使用。"
 
-#: cogs/config/settings.py:815
+#: cogs/config/settings.py:823
 msgid "You need the Manage Server permission to open the settings panel."
 msgstr "你需要「管理伺服器」權限才能開啟設定面板。"
 
@@ -7444,81 +7443,81 @@ msgstr "**訊息內文：**{preview}"
 msgid "Edit the alert embed..."
 msgstr "編輯通知的嵌入內容..."
 
-#: cogs/config/twitch.py:597
+#: cogs/config/twitch.py:614
 #, python-brace-format
 msgid "{mention} is now live! {url}"
 msgstr "{mention} 開台了！{url}"
 
-#: cogs/config/twitch.py:619
+#: cogs/config/twitch.py:636
 msgid "Nothing to preview yet - add a message or some embed content."
 msgstr "還沒有可預覽的內容 - 請新增訊息或嵌入內容。"
 
-#: cogs/config/twitch.py:945
+#: cogs/config/twitch.py:967
 msgid "Could not add that member to the watchlist."
 msgstr "無法將該成員加入追蹤清單。"
 
-#: cogs/config/twitch.py:949
+#: cogs/config/twitch.py:971
 msgid "the configured alert channel"
 msgstr "已設定的通知頻道"
 
-#: cogs/config/twitch.py:951 cogs/config/twitch.py:977
-#: cogs/config/twitch.py:1004
+#: cogs/config/twitch.py:973 cogs/config/twitch.py:1002
+#: cogs/config/twitch.py:1029
 msgid "Twitch watchlist"
 msgstr "Twitch 追蹤清單"
 
-#: cogs/config/twitch.py:952
+#: cogs/config/twitch.py:974
 msgid "Now watching"
 msgstr "已追蹤"
 
-#: cogs/config/twitch.py:953
+#: cogs/config/twitch.py:975
 msgid "Alerts in"
 msgstr "通知傳送到"
 
-#: cogs/config/twitch.py:954
+#: cogs/config/twitch.py:976
 msgid "Use /twitch panel to open the builder."
 msgstr "使用 /twitch panel 開啟編輯器。"
 
-#: cogs/config/twitch.py:975
+#: cogs/config/twitch.py:1000
 msgid "Could not remove that member."
 msgstr "無法移除該成員。"
 
-#: cogs/config/twitch.py:978
+#: cogs/config/twitch.py:1003
 msgid "Removed"
 msgstr "已移除"
 
-#: cogs/config/twitch.py:995
+#: cogs/config/twitch.py:1020
 msgid "Could not load the watchlist."
 msgstr "無法載入追蹤清單。"
 
-#: cogs/config/twitch.py:1000
+#: cogs/config/twitch.py:1025
 msgid "default alert channel"
 msgstr "預設通知頻道"
 
-#: cogs/config/twitch.py:1023
+#: cogs/config/twitch.py:1048
 msgid "Your guild already has a Live streamer role - it is now linked."
 msgstr "你的伺服器已經有直播身分組了 - 現在已連結。"
 
-#: cogs/config/twitch.py:1034
+#: cogs/config/twitch.py:1059
 msgid "Could not create the Live streamer role."
 msgstr "無法建立直播身分組。"
 
-#: cogs/config/twitch.py:1042
+#: cogs/config/twitch.py:1067
 msgid "Live streamer role created and linked. Move it to your preferred position in the role list."
 msgstr "直播身分組已建立並連結。請在身分組清單中把它移到你想要的位置。"
 
-#: cogs/config/twitch.py:1057
+#: cogs/config/twitch.py:1082
 msgid "No Live streamer role is set up."
 msgstr "尚未設定直播身分組。"
 
-#: cogs/config/twitch.py:1075
+#: cogs/config/twitch.py:1100
 msgid "To just unlink it without deleting it, open `/twitch panel` and clear the Live role select."
 msgstr "如果只想取消連結而不刪除它，請開啟 `/twitch panel` 並清空直播身分組的選擇。"
 
-#: cogs/config/twitch.py:1084
+#: cogs/config/twitch.py:1109
 msgid "Could not delete the Live streamer role."
 msgstr "無法刪除直播身分組。"
 
-#: cogs/config/twitch.py:1090
+#: cogs/config/twitch.py:1115
 msgid "Live streamer role removed."
 msgstr "已刪除直播身分組。"
 
@@ -17379,4 +17378,9 @@ msgstr "這個個人資料編輯器不是給你用的。"
 #: tools/views.py:86
 msgid "This isn't your game, start your own with the command!"
 msgstr "這不是你的遊戲，用指令開一局自己的吧！"
+
+#: tools/views.py:137
+#, python-brace-format
+msgid "You need the {permission} permission on this server to do that."
+msgstr "你需要在此伺服器擁有「{permission}」權限才能這麼做。"
 

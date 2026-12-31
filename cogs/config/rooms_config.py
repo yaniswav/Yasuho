@@ -14,7 +14,7 @@ import logging
 import discord
 
 from .rooms_panels import _PanelButton
-from tools import i18n, interactions, premium, premium_upsell
+from tools import interactions, premium, premium_upsell
 from tools.autoroom import (
     DEFAULT_LABEL,
     DEFAULT_TEMPLATE,
@@ -27,7 +27,7 @@ from tools.autoroom import (
     summarise_hub,
 )
 from tools.i18n import _
-from tools.views import LocaleLayoutView, LocaleModal, PrivateView
+from tools.views import AuthorLayoutView, LocaleModal, PrivateView
 
 log = logging.getLogger(__name__)
 
@@ -107,6 +107,8 @@ class AddHubModal(LocaleModal):
     name, room template and user limit. ``max_rooms``/``private`` take sensible
     defaults and are tweaked later through the Edit modal.
     """
+
+    needs = "manage_channels"
 
     def __init__(self, cog, panel):
         super().__init__(title=_("Add an autoroom hub"))
@@ -204,6 +206,8 @@ class EditHubModal(LocaleModal):
     the Add modal has no room for.
     """
 
+    needs = "manage_channels"
+
     def __init__(self, cog, panel, hub):
         super().__init__(title=_("Edit autoroom hub"))
         self.cog = cog
@@ -273,6 +277,8 @@ class _RenameChannelsModal(LocaleModal):
     Only the Discord channels are renamed; the pure hub config is untouched.
     """
 
+    needs = "manage_channels"
+
     def __init__(self, cog, panel, hub, *, category_name, hub_name):
         super().__init__(title=_("Rename hub channels"))
         self.cog = cog
@@ -313,6 +319,8 @@ class _HubManageView(PrivateView):
     panel author, so no author gating beyond that is needed.
     """
 
+    needs = "manage_channels"
+
     def __init__(self, cog, panel, hub):
         super().__init__(timeout=120)
         self.cog = cog
@@ -334,10 +342,6 @@ class _HubManageView(PrivateView):
                 emoji="✏️",
             )
         )
-
-    async def interaction_check(self, interaction):
-        await i18n.apply_interaction_locale(interaction)
-        return True
 
     async def _on_settings(self, interaction):
         await interaction.response.send_modal(
@@ -373,19 +377,21 @@ class _HubManageView(PrivateView):
         )
 
 
-class AutoroomPanel(LocaleLayoutView):
+class AutoroomPanel(AuthorLayoutView):
     """Styled Components V2 panel for managing a guild's autoroom hubs.
 
     Follows the ``MusicController`` reference: a coloured Container lists each
     hub as a Section (label + summary) with an Edit accessory, plus an Add
     button, a Remove select and a footer showing the hub count and channel
-    budget. Restricted to the member who opened it.
+    budget. Restricted to the member who opened it, while they hold Manage Channels
+    on the server: the owner of a room holds it on that room only.
     """
 
+    needs = "manage_channels"
+
     def __init__(self, cog, author_id, guild_id, hubs, *, used_channels=0):
-        super().__init__(timeout=180)
+        super().__init__(author_id)
         self.cog = cog
-        self.author_id = author_id
         self.guild_id = guild_id
         self.hubs = hubs
         self.used_channels = used_channels
@@ -393,7 +399,6 @@ class AutoroomPanel(LocaleLayoutView):
         # fresh on every (re)build so a subscription change while the panel is
         # open is reflected on the next click - see tools.premium.resolve_guild_limits.
         self.max_hubs = cog.effective_max_hubs(guild_id)
-        self.message = None
         self._build()
 
     def _build(self):
@@ -482,27 +487,6 @@ class AutoroomPanel(LocaleLayoutView):
             await self._on_edit(interaction, hub_id)
 
         return handler
-
-    async def interaction_check(self, interaction):
-        # Component callbacks run in their own task where the locale was never
-        # set; resolve it here so this check AND the callbacks localise.
-        await i18n.apply_interaction_locale(interaction)
-        if interaction.user.id != self.author_id:
-            await interaction.response.send_message(
-                _("This panel isn't for you."), ephemeral=True
-            )
-            return False
-        return True
-
-    async def on_timeout(self):
-        for child in self.walk_children():
-            if isinstance(child, (discord.ui.Button, discord.ui.Select)):
-                child.disabled = True
-        if self.message is not None:
-            try:
-                await self.message.edit(view=self)
-            except discord.HTTPException:
-                pass
 
     async def _rerender(self):
         """Reload hubs and redraw the panel in place after a change."""

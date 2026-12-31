@@ -1325,7 +1325,8 @@ class TemporaryRooms(commands.Cog):
         invoke_without_command=True,
     )
     @commands.guild_only()
-    @commands.has_permissions(manage_channels=True)
+    # On the server, not in the current channel: this panel acts on the whole server.
+    @commands.has_guild_permissions(manage_channels=True)
     @commands.bot_has_permissions(manage_channels=True)
     async def autoroom(self, ctx):
         """Open the autoroom hub setup panel."""
@@ -1351,7 +1352,7 @@ class TemporaryRooms(commands.Cog):
     # checks never run for a subcommand (invoke_without_command is forced True,
     # and the slash path only reads the subcommand's own checks), so without
     # this any member could enumerate the guild's autoroom hub configuration.
-    @commands.has_permissions(manage_channels=True)
+    @commands.has_guild_permissions(manage_channels=True)
     async def list_autorooms(self, ctx):
         """List the configured autoroom hubs in this server."""
         hubs = await self._load_hubs(ctx.guild.id)

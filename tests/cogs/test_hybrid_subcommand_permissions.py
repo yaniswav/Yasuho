@@ -88,7 +88,7 @@ def _ctx(bot, *, guild=True, **perms):
         bot=bot,
         guild=types.SimpleNamespace(id=1) if guild else None,
         permissions=permissions,
-        author=types.SimpleNamespace(id=1234),
+        author=types.SimpleNamespace(id=1234, guild_permissions=permissions),
         command=None,
         interaction=None,
     )

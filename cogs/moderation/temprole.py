@@ -206,7 +206,7 @@ class TempRole(commands.Cog):
 
     @temprole.command(name="add")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @commands.bot_has_permissions(manage_roles=True)
     @discord.app_commands.describe(
         member="Who receives the role.",
@@ -290,7 +290,7 @@ class TempRole(commands.Cog):
 
     @temprole.command(name="remove")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @commands.bot_has_permissions(manage_roles=True)
     @discord.app_commands.describe(member="Who has the role.", role="The temporary role.")
     async def temprole_remove(self, ctx, member: discord.Member, role: discord.Role):
@@ -319,7 +319,7 @@ class TempRole(commands.Cog):
 
     @temprole.command(name="list")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     async def temprole_list(self, ctx):
         """List this server's active temporary roles."""
         await ctx.defer()

@@ -69,7 +69,7 @@ import typing
 
 import discord
 
-from tools import i18n, interactions
+from tools import i18n, interactions, permission_names
 from tools.i18n import N_, _
 
 log = logging.getLogger(__name__)
@@ -121,14 +121,36 @@ class _ReportsComponentErrors:
         await interactions.report_component_error(interaction, error, where=where)
 
 
+async def _still_allowed(view, interaction) -> bool:
+    """Whether the person has the server permission ``view`` needs. Says so when not.
+
+    Asked at every press: the command that opened the panel only asked once, and the
+    permissions of the current channel would not do for a panel that acts on the server.
+    """
+
+    if view.needs is None:
+        return True
+    perms = getattr(interaction.user, "guild_permissions", None)
+    if perms is not None and getattr(perms, view.needs):
+        return True
+    await interaction.response.send_message(
+        _("You need the {permission} permission on this server to do that.").format(
+            permission=permission_names.name(view.needs)
+        ),
+        ephemeral=True,
+    )
+    return False
+
+
 class LocaleView(_ReportsComponentErrors, discord.ui.View):
     """A plain View whose callbacks run in the clicker's locale.
 
     The single reason to exist: ``interaction_check`` resolves and installs the
     interaction's locale, so every ``_()`` in the item callbacks below it
     renders in the clicker's language instead of the gateway task's English
-    default. It adds no gate - it always returns ``True`` - so swapping
-    ``discord.ui.View`` for this base never changes who may click.
+    default. It adds no gate, so swapping ``discord.ui.View`` for this base never
+    changes who may click, unless the subclass sets ``needs`` to the name of a server
+    permission: it is then asked again at every press.
 
     Subclasses with a gate of their own override ``interaction_check`` and chain
     through ``super()``::
@@ -148,6 +170,8 @@ class LocaleView(_ReportsComponentErrors, discord.ui.View):
     the view is built in. ``tests/test_component_labels.py`` refuses a bare one.
     """
 
+    needs: str | None = None
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for item in self.children:
@@ -158,7 +182,7 @@ class LocaleView(_ReportsComponentErrors, discord.ui.View):
 
     async def interaction_check(self, interaction):
         await i18n.apply_interaction_locale(interaction)
-        return True
+        return await _still_allowed(self, interaction)
 
 
 class PrivateView(LocaleView):
@@ -232,10 +256,8 @@ class AuthorView(LocaleView):
         self._deny_message = deny_message
 
     async def interaction_check(self, interaction):
-        # LocaleView resolves the clicker's locale first, so this check AND the
-        # callback below it localize.
-        if not await super().interaction_check(interaction):
-            return False
+        # The clicker's locale first, so this check AND the callback below it localize.
+        await i18n.apply_interaction_locale(interaction)
         if interaction.user.id != self.author_id:
             # Translate in the clicker's locale (the stored wording is a
             # registered N_ literal, see _DENY_STRINGS).
@@ -243,7 +265,7 @@ class AuthorView(LocaleView):
                 _(self._deny_message), ephemeral=True
             )
             return False
-        return True
+        return await _still_allowed(self, interaction)
 
     async def on_timeout(self):
         for child in self.children:
@@ -275,17 +297,19 @@ class LocaleLayoutView(_ReportsComponentErrors, discord.ui.LayoutView):
     ``LayoutView`` is a sibling of ``View`` in discord.py (both inherit the
     private ``BaseView``), not a subclass, so the locale apply cannot simply be
     inherited from :class:`LocaleView` and is reimplemented here against the one
-    shared ``i18n.apply_interaction_locale``. Adds no gate: it always returns
-    ``True``, so re-basing a layout onto it never changes who may click.
+    shared ``i18n.apply_interaction_locale``. Adds no gate beyond ``needs``, so
+    re-basing a layout onto it never changes who may click.
 
     ``on_error`` is inherited from :class:`_ReportsComponentErrors` - the
     signature is identical to :class:`LocaleView`'s (both come from ``BaseView``)
     so the same mixin body serves this sibling too.
     """
 
+    needs: str | None = None
+
     async def interaction_check(self, interaction):
         await i18n.apply_interaction_locale(interaction)
-        return True
+        return await _still_allowed(self, interaction)
 
 
 class AuthorLayoutView(LocaleLayoutView):
@@ -309,10 +333,8 @@ class AuthorLayoutView(LocaleLayoutView):
         self._deny_message = deny_message
 
     async def interaction_check(self, interaction):
-        # LocaleLayoutView resolves the clicker's locale first, so this check
-        # AND the callback below it localize.
-        if not await super().interaction_check(interaction):
-            return False
+        # The clicker's locale first, so this check AND the callback below it localize.
+        await i18n.apply_interaction_locale(interaction)
         if interaction.user.id != self.author_id:
             # Translate in the clicker's locale (the stored wording is a
             # registered N_ literal, see _DENY_STRINGS). Overridable per view so
@@ -321,7 +343,7 @@ class AuthorLayoutView(LocaleLayoutView):
                 _(self._deny_message), ephemeral=True
             )
             return False
-        return True
+        return await _still_allowed(self, interaction)
 
     def _disable_all(self):
         """Disable every button/select in the layout (walks nested ActionRows)."""
@@ -376,9 +398,11 @@ class LocaleModal(discord.ui.Modal):
     description falls back to the modal's own ``custom_id``.
     """
 
+    needs: str | None = None
+
     async def interaction_check(self, interaction):
         await i18n.apply_interaction_locale(interaction)
-        return True
+        return await _still_allowed(self, interaction)
 
     async def on_error(self, interaction, error):
         where = f"{type(self).__name__} modal custom_id={getattr(self, 'custom_id', None)}"

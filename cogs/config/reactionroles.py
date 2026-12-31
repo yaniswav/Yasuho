@@ -189,7 +189,7 @@ class ReactionRoles(commands.Cog):
 
     @commands.hybrid_group(aliases=["rr"])
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     async def reactionrole(self, ctx):
         """Manage reaction roles: add, remove, list."""
 
@@ -304,7 +304,7 @@ class ReactionRoles(commands.Cog):
 
     @reactionrole.command(name="add")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @discord.app_commands.describe(
         message_id="The ID of the message to react to (blank opens a builder).",
         emoji="The emoji members react with.",
@@ -364,7 +364,7 @@ class ReactionRoles(commands.Cog):
 
     @reactionrole.command(name="remove")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     @discord.app_commands.describe(
         message_id="The message the mapping is on.",
         emoji="The emoji to unmap.",
@@ -405,7 +405,7 @@ class ReactionRoles(commands.Cog):
 
     @reactionrole.command(name="list")
     @commands.guild_only()
-    @commands.has_permissions(manage_roles=True)
+    @commands.has_guild_permissions(manage_roles=True)
     async def reactionrole_list(self, ctx):
         """List the reaction roles of this server."""
 
