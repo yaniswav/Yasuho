@@ -24,6 +24,7 @@ from cogs.music import (
     failures,
     fairqueue,
     guild_config,
+    links,
     lyrics,
     playerinfo,
     safetext,
@@ -857,6 +858,18 @@ def own_track(track: typing.Any) -> typing.Any:
     return clone
 
 
+def slow_down() -> str:
+    return _("Slow down a little, then try again in a few seconds.")
+
+
+def may_start(cog: typing.Any, player: typing.Any) -> bool:
+    """Whether a member may start another song now: skip, back or a jump in the queue.
+
+    A passed vote and the website do not count.
+    """
+    return cog.quotas.start_guild.hit(playerinfo.guild_id_of(player))
+
+
 def queue_full_message() -> str:
     """The refusal a SINGLE add gets when the queue already sits at the cap."""
     return _("The queue is full ({cap} tracks). Skip or clear a few first.").format(
@@ -1465,6 +1478,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # (cogs/system/dashboard_music_actions.py _MUSIC_LOCKS,
         # cogs/system/dashboard_actions.py _AUTOROOM_LOCKS).
         self._controller_locks: typing.Dict[int, asyncio.Lock] = {}
+        # The last caller to ask for a panel, per guild.
+        self._controller_turns: typing.Dict[int, object] = {}
         # Bounded, in-memory map of open "join a voice channel" cards awaiting the
         # invoker to join voice, so on_voice_state_update can swap each into the
         # vibe card exactly once. Lost on restart by design (the orphan card just
@@ -1479,6 +1494,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # wide filtered-players ceiling; lyrics/vote-skip lots read it too). One
         # instance per cog so its counters and bounded maps live for the process.
         self.quotas = QuotaRegistry()
+        self.open_links = links.OpenLinks()
         # Live synced-lyrics sessions (lot P5), one per guild, bounded by the
         # process-wide synced_lyrics ceiling. Lives on the cog so its loops and
         # its bounded map span the process; torn down in cog_unload.
@@ -1673,7 +1689,11 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         return False
 
     async def _search(
-        self, query: str, *, source: TrackSourceType = SEARCH_SOURCE
+        self,
+        query: str,
+        *,
+        source: TrackSourceType = SEARCH_SOURCE,
+        asker: typing.Any = None,
     ) -> typing.Optional[typing.Any]:
         """Run a sonolink track search, returning the result (or None on node loss).
 
@@ -1692,10 +1712,21 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             log.warning("Refused unsafe music URL (%s) at the search seam", reason)
             return None
         try:
-            return await self.bot.sl_client.search_track(query, source=source)
+            return await self._load(query, asker, source=source)
+        except links.NoAnswer:
+            return None
         except RuntimeError:
             log.exception("Track search failed: no node available")
             return None
+
+    async def _load(
+        self, query: str, asker: typing.Any, *, source: TrackSourceType = SEARCH_SOURCE
+    ) -> typing.Optional[typing.Any]:
+        """Ask Lavalink; ``asker`` is the id of the member who gave the link."""
+        search = self.bot.sl_client.search_track(query, source=source)
+        if links.is_unknown_site(query):
+            return await self.open_links.load(asker, search)
+        return await search
 
     # ------------------------------------------------------------------
     # Favourites (per-user playlist)
@@ -1968,7 +1999,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # previous controller (the cog registry catches ones attached to a
         # different Player instance), then post exactly one.
         lock = self._controller_locks.setdefault(guild_id, asyncio.Lock())
+        turn = self._controller_turns[guild_id] = object()
         async with lock:
+            if dedupe and self._controller_turns.get(guild_id) is not turn:
+                return  # a newer song is waiting for its turn: only that one is drawn
             existing = self._controllers.get(guild_id)
             incoming_id = getattr(track, "identifier", None)
             action = decide_controller_action(
@@ -4181,6 +4215,14 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             )
             return
 
+        # Before joining: a refusal must not leave the bot silent in the room.
+        if not replay and not self.quotas.search_user.hit(ctx.author.id):
+            await ctx.send(slow_down(), ephemeral=True)
+            return
+        if links.is_unknown_site(query) and not self.open_links.has_room(ctx.author.id):
+            await ctx.send(links.no_answer(), ephemeral=True)
+            return
+
         player = ctx.voice_client
         # The player, once THIS request opened its session: nobody else may end it.
         start = None
@@ -4249,9 +4291,10 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
 
         try:
             with music_usage.lavalink_errors(music_usage.ended, self.bot, start):
-                result = await self.bot.sl_client.search_track(
-                    query, source=SEARCH_SOURCE
-                )
+                result = await self._load(query, ctx.author.id)
+        except links.NoAnswer:
+            await ctx.send(links.no_answer(), ephemeral=True)
+            return
         except RuntimeError:
             log.exception("Track search failed: no node available")
             await ctx.send(
@@ -5162,6 +5205,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         if decision != voteskip.SKIP_INSTANT:
             await ctx.send(voteskip.skip_ack(decision), ephemeral=True)
             return
+        if not may_start(self, player):
+            await ctx.send(slow_down(), ephemeral=True)
+            return
         result, track = await self._execute_skip(player, ctx.author)
         if result == voteskip.SKIP_RESULT_NONE:
             if getattr(player, "current", None) is None:
@@ -5486,6 +5532,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # entry is no longer playable (mirrors skip's can_skip pre-check).
         if not can_go_previous(player):
             await ctx.send(_("There's no previous track to go back to."))
+            return
+        if not may_start(self, player):
+            await ctx.send(slow_down(), ephemeral=True)
             return
         track = await self._play_previous(player, ctx.author)
         if track is None:
@@ -6227,21 +6276,24 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await ctx.send(_("There's nothing playing right now."), ephemeral=True)
             return
 
-        refusal = self.count_lyrics_lookup(ctx.author.id, ctx.guild.id)
-        if refusal is not None:
-            await ctx.send(refusal, ephemeral=True)
-            return
-
-        await ctx.defer(ephemeral=True)
         track = player.current  # the next song may start during the search
-        result = await lyrics.fetch_lyrics(player)
+        result = lyrics.known(track)
+        if result is None:
+            refusal = self.count_lyrics_lookup(ctx.author.id, ctx.guild.id)
+            if refusal is not None:
+                await ctx.send(refusal, ephemeral=True)
+                return
+            await ctx.defer(ephemeral=True)
+            result = await lyrics.fetch_lyrics(player)
         if not result.has_lyrics:
             await ctx.send(
                 _("I couldn't find any lyrics for this track."), ephemeral=True
             )
             return
         await ctx.send(
-            view=lyrics.StaticLyricsCard(self, player, result, track), ephemeral=True
+            view=lyrics.StaticLyricsCard(self, player, result, track),
+            ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none(),
         )
 
     # ------------------------------------------------------------------
@@ -6536,7 +6588,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 )
                 return
             await ctx.defer()
-            track = _first_track(await self._search(query))
+            track = _first_track(await self._search(query, asker=ctx.author.id))
             if track is None:
                 await ctx.send(_("Could not find any tracks for that query."))
                 return

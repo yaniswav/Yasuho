@@ -106,6 +106,7 @@ class _Room:
         queue.put([_track(name, title=name) for name in ("old", "now", "a", "b")])
         queue.get(), queue.get()
         self.cog = object.__new__(music.Music)
+        self.cog.quotas = QuotaRegistry()
         self.cog._snapshot, self.cog._clear = AsyncMock(), AsyncMock()
         self.cog._show_ended = AsyncMock()
         self.cog.skip_votes = voteskip.SkipVotes()
@@ -133,7 +134,7 @@ class _Room:
 
     async def _send(self, **message):
         self.channel.sent.append(message)
-        return types.SimpleNamespace(edit=AsyncMock())
+        return types.SimpleNamespace(edit=AsyncMock(), delete=AsyncMock())
 
     def act(self, do, to=None, *, by=DJ, song=None):
         song = self.player.playback if song is None else song
@@ -158,6 +159,8 @@ class _Room:
 def room(monkeypatch):
     _MUSIC_LOCKS.clear()
     monkeypatch.setattr(activity_actions, "_searches", SlidingWindowQuota(2, 10.0))
+    monkeypatch.setattr(activity_actions, "_room_searches", SlidingWindowQuota(4, 10.0))
+    lyrics._known.clear()
     monkeypatch.setattr(
         activity_actions,
         "_all_searches",
@@ -482,7 +485,7 @@ async def test_a_search_gives_ten_songs_at_most(room):
     room.cog._search.return_value = _result(many)
     assert await room.search("words") == many[:10]
     assert activity_actions.count(many[:10]) == "10 tracks"
-    room.cog._search.assert_awaited_once_with("words")
+    room.cog._search.assert_awaited_once_with("words", asker=LISTENER)
     room.cog._search.return_value = None
     assert await room.search("words") == []
     assert "Could not find" in activity_actions.count([])
@@ -500,7 +503,23 @@ async def test_a_search_without_lavalink_says_so(room):
     room.cog._search.assert_not_awaited()
 
 
-async def test_searches_are_limited_for_one_member_and_for_everybody(room, caplog):
+async def test_one_room_does_not_take_every_search(room):
+    for uid in range(10, 13):
+        room.join(uid)
+    said = [await room.search("words", by=uid) for uid in (10, 10, 11, 11, 12)]
+    assert [type(one) for one in said] == [list] * 4 + [str] and "Slow down" in said[-1]
+
+
+async def test_the_page_stops_starting_songs_when_asked_too_often(room):
+    room.cog.quotas.start_guild = SlidingWindowQuota(0, 30.0)
+    assert "Slow down" in await room.act("next")
+    assert "Slow down" in await room.act("play", to="b")
+
+
+async def test_searches_are_limited_for_one_member_and_for_everybody(
+    room, caplog, monkeypatch
+):
+    monkeypatch.setattr(activity_actions, "_room_searches", SlidingWindowQuota(99, 10.0))
     assert [type(await room.search("words")) for _ in range(2)] == [list, list]
     assert "Slow down" in await room.search("words")
     for uid in range(10, 14):
@@ -516,7 +535,7 @@ async def test_searches_are_limited_for_one_member_and_for_everybody(room, caplo
 
 async def test_a_search_that_takes_too_long_is_cut(room, monkeypatch):
     monkeypatch.setattr(activity_actions, "SEARCH_SECONDS", 0.02)
-    room.cog._search = lambda _query: asyncio.sleep(5)
+    room.cog._search = lambda _query, **_asker: asyncio.sleep(5)
     with pytest.raises(TimeoutError):  # the page is told by activity._act
         await room.search("words")
 

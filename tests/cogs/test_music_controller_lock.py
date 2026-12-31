@@ -68,7 +68,7 @@ def _cog():
     cog = music.Music.__new__(music.Music)
     cog.bot = _Bot()
     cog._controllers = {}
-    cog._controller_locks = {}
+    cog._controller_locks, cog._controller_turns = {}, {}
     cog.quotas = _Quotas()
     cog.lyrics_sessions = _Sessions()
     cog.skip_votes = _Sessions()

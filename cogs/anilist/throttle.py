@@ -90,6 +90,11 @@ USER_WINDOW = 60.0
 GUILD_LIMIT = 10
 GUILD_WINDOW = 60.0
 
+# One member's lookup commands: each can take two requests, so one person never takes
+# more than two thirds of GLOBAL_LIMIT.
+LOOKUP_LIMIT = 4
+LOOKUP_WINDOW = 60.0
+
 # Single constant key for the process-wide window (one shared bucket).
 _GLOBAL_KEY = "anilist:interactive"
 
@@ -104,6 +109,7 @@ class AniListThrottle:
         self._global = SlidingWindowQuota(GLOBAL_LIMIT, GLOBAL_WINDOW, clock=clock)
         self._user = SlidingWindowQuota(USER_LIMIT, USER_WINDOW, clock=clock)
         self._guild = SlidingWindowQuota(GUILD_LIMIT, GUILD_WINDOW, clock=clock)
+        self._lookups = SlidingWindowQuota(LOOKUP_LIMIT, LOOKUP_WINDOW, clock=clock)
         self._throttled_429 = 0
 
     def allow_global(self, now: float | None = None) -> bool:
@@ -129,6 +135,10 @@ class AniListThrottle:
         :meth:`allow_global`.
         """
         return self._global.check(_GLOBAL_KEY, now)
+
+    def allow_lookup(self, user_id: typing.Any, now: float | None = None) -> bool:
+        """Consume one of the member's lookup commands; False when none is left."""
+        return self._lookups.hit(user_id, now)
 
     def allow_interactive(
         self, user_id: typing.Any, guild_id: typing.Any, now: float | None = None

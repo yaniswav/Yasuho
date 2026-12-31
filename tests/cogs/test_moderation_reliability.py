@@ -7,6 +7,7 @@ import discord
 import pytest
 
 from cogs.moderation import moderation
+from tools import members
 
 
 class _Guild:
@@ -306,6 +307,7 @@ class _MembersGuild(_Guild):
     def __init__(self, members, *, chunk_error=None):
         super().__init__()
         self.members = members
+        self.member_count = len(members)
         self.chunked = False
         self.chunk_error = chunk_error
         self.chunk_calls = 0
@@ -384,7 +386,7 @@ async def test_newusers_view_renders_the_listed_members(fake_pool):
 
 
 async def test_newusers_replies_when_the_member_chunk_hangs(fake_pool, monkeypatch):
-    monkeypatch.setattr(moderation, "NEWUSERS_CHUNK_TIMEOUT", 0.01)
+    monkeypatch.setattr(members, "LOAD_SECONDS", 0.01)
 
     class _Hanging(_MembersGuild):
         async def chunk(self):

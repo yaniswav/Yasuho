@@ -401,6 +401,7 @@ async def test_the_command_asks_the_channel_it_is_answering_in():
     """The gate is worthless if the caller never passes the channel's answer."""
 
     cog = _cog(candidates=[_media(1, adult=True)], media=[_media(1, adult=True)])
+    cog._throttle = types.SimpleNamespace(allow_lookup=lambda _user: True)
     ctx = _Ctx(nsfw=False)
 
     await cog._media_lookup(ctx, "search", "ANIME")

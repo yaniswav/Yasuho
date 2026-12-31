@@ -29,8 +29,10 @@ import pytest
 import sonolink
 
 from cogs.music import music, voteskip
+from cogs.music.links import OpenLinks
 from cogs.system import dashboard_music_actions as dma
 from tools import settings
+from tools.quotas import QuotaRegistry
 
 MANAGER = types.SimpleNamespace(
     guild_permissions=types.SimpleNamespace(manage_guild=True)
@@ -156,6 +158,7 @@ def _cog(sl_client=None, player=None):
     """A Music cog with no ``__init__`` side effects (it starts a task loop)."""
     cog = music.Music.__new__(music.Music)
     cog._controller_locks = {}
+    cog.quotas, cog.open_links = QuotaRegistry(), OpenLinks()
     cog.bot = types.SimpleNamespace(sl_client=sl_client or _SLClient(), db_pool=None)
     cog.snapshots = 0
     cog.cleared = []
@@ -322,6 +325,7 @@ async def test_skip_with_nothing_after_says_what_is_true(current, dj, said):
         return value
 
     cog = types.SimpleNamespace(
+        quotas=QuotaRegistry(),
         _require_player=lambda _ctx: answer(player),
         _request_skip=lambda *_a: answer(music.voteskip.SKIP_INSTANT),
         _execute_skip=lambda *_a: answer((music.voteskip.SKIP_RESULT_NONE, None)),

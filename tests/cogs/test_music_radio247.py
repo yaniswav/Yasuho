@@ -199,7 +199,7 @@ def _env(premium, *, tracks=None, radio=True, humans=1, current=None, paused=Fal
     cog._restore_done = True
     cog._refill_tasks = set()
     cog._controllers = {}
-    cog._controller_locks = {}
+    cog._controller_locks, cog._controller_turns = {}, {}
     cog._pending_watches = vibes.PendingVoiceWatches()
     cog.lyrics_sessions = types.SimpleNamespace(notify_track=_noop)
     cog.skip_votes = types.SimpleNamespace(notify_track=_noop)

@@ -466,7 +466,7 @@ async def fetch_lavasearch(node, prefixed_query: str) -> dict | None:
     return raw if isinstance(raw, dict) else None
 
 
-async def run_lavasearch(cog, query: str) -> SearchResults:
+async def run_lavasearch(cog, query: str, asker=None) -> SearchResults:
     """Fetch and parse LavaSearch for ``query``, degrading on a Spotify outage.
 
     Tries the all-types ``spsearch`` prefix first. If ``/loadsearch`` errors (a
@@ -486,12 +486,12 @@ async def run_lavasearch(cog, query: str) -> SearchResults:
 
     if decide_prefix(spsearch_error) == DEFAULT_SEARCH_PREFIX:
         return parse_search_results(raw)
-    return await _degraded_results(cog, query)
+    return await _degraded_results(cog, query, asker)
 
 
-async def _degraded_results(cog, query: str) -> SearchResults:
+async def _degraded_results(cog, query: str, asker) -> SearchResults:
     """Tracks-only ytsearch fallback via the plain loader (Spotify unavailable)."""
-    result = await cog._search(query)
+    result = await cog._search(query, asker=asker)
     tracks = tuple(top_track_choices(result, MAX_PER_TAB))
     return SearchResults(tracks=tracks, degraded=True)
 
@@ -519,7 +519,7 @@ async def run_search(cog, ctx, query: str) -> None:
         return
 
     await ctx.defer(ephemeral=True)
-    results = await run_lavasearch(cog, query)
+    results = await run_lavasearch(cog, query, ctx.author.id)
     if not results.has_any():
         await ctx.send(
             _("I couldn't find anything for **{query}**.").format(
@@ -564,6 +564,11 @@ async def maybe_play_picker(cog, ctx, query: str) -> bool:
     if not cog._nodes_available():
         # Let _play_query report node-unavailable exactly as it does today.
         return False
+    if not cog.quotas.search_user.hit(ctx.author.id):
+        from cogs.music.music import slow_down
+
+        await ctx.send(slow_down(), ephemeral=True)
+        return True
 
     await ctx.defer(ephemeral=True)
     with music_usage.lavalink_errors(music_usage.refused, cog.bot, ctx.voice_client):

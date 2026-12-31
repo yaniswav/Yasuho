@@ -62,6 +62,15 @@ LYRICS_USER_WINDOW = 3600.0  # 1 h
 LYRICS_GUILD_LIMIT = 60
 LYRICS_GUILD_WINDOW = 3600.0  # 1 h
 
+# Searches typed by a member (/play, "Add a song"): each one is a request to YouTube.
+# With the list of /play turned on, a song takes two: the list, then the pick.
+SEARCH_USER_LIMIT = 10
+SEARCH_USER_WINDOW = 30.0
+
+# Songs started by hand (skip, back, jump): each start asks YouTube for the song again.
+START_GUILD_LIMIT = 10
+START_GUILD_WINDOW = 30.0
+
 # Playlist import (V3b): every import is a Lavalink load (and, for Spotify, a
 # shared-app API call), so it is rate-limited per user and per guild - the
 # weekly resync has its own global cap (cogs/music/playlist_sync.py).
@@ -320,6 +329,12 @@ class QuotaRegistry:
         self.import_guild = SlidingWindowQuota(
             IMPORT_GUILD_LIMIT, IMPORT_GUILD_WINDOW, clock=clock
         )
+        self.search_user = SlidingWindowQuota(
+            SEARCH_USER_LIMIT, SEARCH_USER_WINDOW, clock=clock
+        )
+        self.start_guild = SlidingWindowQuota(
+            START_GUILD_LIMIT, START_GUILD_WINDOW, clock=clock
+        )
         self.filtered_players = GlobalCeiling(FILTERED_PLAYERS_CAP)
         self.synced_lyrics = GlobalCeiling(SYNCED_LYRICS_CAP)
 
@@ -331,6 +346,8 @@ class QuotaRegistry:
             "lyrics_guild": self.lyrics_guild.stats(),
             "import_user": self.import_user.stats(),
             "import_guild": self.import_guild.stats(),
+            "search_user": self.search_user.stats(),
+            "start_guild": self.start_guild.stats(),
             "filtered_players": self.filtered_players.stats(),
             "synced_lyrics": self.synced_lyrics.stats(),
         }

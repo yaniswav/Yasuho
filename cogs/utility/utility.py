@@ -12,9 +12,13 @@ from tools.formats import random_colour
 from tools.http import TIMEOUT, get_session
 from tools.i18n import _
 from tools.interactions import notify_failure
+from tools.quotas import SlidingWindowQuota
 from tools.views import AuthorView, LocaleModal
 
 log = logging.getLogger(__name__)
+
+# Google answers these for free and without a key: too many and it stops for everybody.
+_translations = SlidingWindowQuota(30, 60.0)
 
 # Native Discord poll limits (shared by the text path and the modal path).
 QUICKPOLL_MAX_QUESTION = 300
@@ -340,9 +344,11 @@ class Utility(commands.Cog):
 
         try:
             await ctx.send(poll=poll)
-        except (discord.HTTPException, ValueError):
+        except (discord.HTTPException, ValueError) as exc:
             log.exception("Failed to send native poll")
-            await ctx.send(_("I could not create that poll here."))
+            # Refused here: the same words would be refused too.
+            if ctx.interaction is not None or not isinstance(exc, discord.Forbidden):
+                await ctx.send(_("I could not create that poll here."))
 
     @poll.command(name="multi")
     @discord.app_commands.describe(
@@ -370,9 +376,11 @@ class Utility(commands.Cog):
 
         try:
             await ctx.send(poll=poll)
-        except (discord.HTTPException, ValueError):
+        except (discord.HTTPException, ValueError) as exc:
             log.exception("Failed to send native quickpoll")
-            await ctx.send(_("I could not create that poll here."))
+            # Refused here: the same words would be refused too.
+            if ctx.interaction is not None or not isinstance(exc, discord.Forbidden):
+                await ctx.send(_("I could not create that poll here."))
 
     # Prefix compatibility shim for the command folded into /poll. Prefix-only
     # (commands.command, never hybrid), so it registers no application command
@@ -395,6 +403,7 @@ class Utility(commands.Cog):
         return "".join(seg[0] for seg in data[0] if seg[0]), data[2] or ""
 
     @commands.hybrid_command(aliases=["tr"])
+    @commands.cooldown(1, 5, commands.BucketType.user)
     @discord.app_commands.describe(
         text="The text to translate.",
         to="The language you want it in (yours if you leave it empty).",
@@ -408,6 +417,10 @@ class Utility(commands.Cog):
     async def translate(self, ctx, *, text: str, to: str = None):
         """Translate a text into your language."""
 
+        if not _translations.hit(None):
+            return await ctx.send(
+                _("Slow down a little, then try again in a few seconds."), ephemeral=True
+            )
         # ``to`` comes after the consume-rest ``text``: a text command never reads it.
         async with ctx.typing():
             try:

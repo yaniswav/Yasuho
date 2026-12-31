@@ -33,7 +33,9 @@ import sonolink.models
 
 from cogs.music import music, views
 from cogs.music import playlists_shared as ps
+from cogs.music.links import OpenLinks
 from tools import premium
+from tools.quotas import QuotaRegistry
 
 CAP = music.MAX_QUEUE_TRACKS
 
@@ -176,6 +178,7 @@ class _SLClient:
 def _cog(sl_client=None, player=None):
     """A Music cog with no ``__init__`` side effects (it starts a task loop)."""
     cog = music.Music.__new__(music.Music)
+    cog.quotas, cog.open_links = QuotaRegistry(), OpenLinks()
     cog.bot = types.SimpleNamespace(
         sl_client=sl_client or _SLClient(),
         db_pool=None,
@@ -700,7 +703,7 @@ async def test_add_song_modal_refuses_a_full_queue_without_searching(
     cog = _cog()
     searched = []
 
-    async def search(query):
+    async def search(query, **_asker):
         searched.append(query)
         return _Result(_Track("New"))
 
@@ -724,7 +727,7 @@ async def test_add_song_modal_refuses_when_the_queue_filled_during_the_search(
     player = _Player(queued=CAP - 1, current=_Track("Now"))
     cog = _cog()
 
-    async def search(_query):
+    async def search(_query, **_asker):
         player.queue.put(_Track("Late"))  # a bulk load takes the last slot
         return _Result(_Track("New"))
 
@@ -744,7 +747,7 @@ async def test_add_song_modal_still_queues_with_one_slot_left(
     player = _Player(queued=CAP - 1, current=_Track("Now"))
     cog = _cog()
 
-    async def search(_query):
+    async def search(_query, **_asker):
         return _Result(_Track("New"))
 
     cog._search = search
@@ -1093,6 +1096,7 @@ def _restore_cog(player, monkeypatch):
             return [_Track(e.replace("enc-", ""), encoded=e) for e in encoded]
 
     cog = music.Music.__new__(music.Music)
+    cog.quotas, cog.open_links = QuotaRegistry(), OpenLinks()
     cog.bot = types.SimpleNamespace(
         get_guild=lambda _gid: guild, sl_client=_DecodingClient(), db_pool=None
     )

@@ -53,8 +53,9 @@ import urllib.parse
 import discord
 
 from . import blocks, playerinfo, safetext
-from tools.formats import random_colour
+from tools.formats import public_echo, random_colour
 from tools.i18n import _
+from tools.lru_cache import BoundedLRU
 from tools.views import LocaleLayoutView, PinnedRenderLocale
 
 if typing.TYPE_CHECKING:  # the cog type is only used in string annotations here
@@ -288,7 +289,7 @@ def format_offset(offset_ms: int) -> str:
 
 def _fmt_line(content: str, *, bold: bool) -> str:
     """Render one lyric line, substituting a marker for an instrumental gap."""
-    text = content.strip() or _INSTRUMENTAL
+    text = public_echo(content, limit=_MAX_READ) or _INSTRUMENTAL
     return f"**{text}**" if bold else text
 
 
@@ -560,6 +561,7 @@ async def fetch_lyrics(
     guild_id = playerinfo.guild_id_of(player)
     if guild_id is None:
         return _NONE_RESULT
+    answered = True
 
     # 1) Search-then-fetch off the track's own metadata (source-agnostic). Rank the
     # results by title similarity (deprioritising re-timed variants) before trying,
@@ -569,19 +571,22 @@ async def fetch_lyrics(
     if query:
         try:
             candidates = await node.send("GET", search_lyrics_path(query))
+            answered = answered and candidates is not None  # None: a lost connection
         except Exception as exc:
             log.debug("Lyrics search failed for guild %s (%s)", guild_id, exc)
-            candidates = None
+            answered, candidates = answered and _is_answer(exc), None
         playing_title = str(getattr(track, "title", "") or "")
         for candidate in rank_candidates(candidates, playing_title):
             video_id = candidate.get("videoId")  # ranker guarantees a truthy id
             try:
                 payload = await node.send("GET", video_lyrics_path(video_id))
-            except Exception:
+                answered = answered and payload is not None
+            except Exception as exc:
+                answered = answered and _is_answer(exc)
                 continue  # this candidate has no lyrics; try the next
             result = parse_lyrics(payload)
             if result.kind != KIND_NONE:
-                return result
+                return _remember(track, result)
 
     # 2) Last resort: the plugin's own per-player lookup (ISRC path can win for
     # non-youtube sources even when the name search found nothing).
@@ -595,8 +600,46 @@ async def fetch_lyrics(
         payload = await node.send("GET", path, params=params)
     except Exception as exc:
         log.debug("Lyrics fetch failed for guild %s (%s)", guild_id, exc)
+        if answered and _is_answer(exc) and not _changed(player, track):
+            return _remember(track, _NONE_RESULT)
         return _NONE_RESULT
-    return parse_lyrics(payload)
+    # Lavalink answers for the song of now, which may be the next one by then.
+    result = parse_lyrics(payload)
+    answered = answered and payload is not None
+    if _changed(player, track) or not (answered or result.has_lyrics):
+        return result
+    return _remember(track, result)
+
+
+def _is_answer(exc: Exception) -> bool:
+    """Whether a refusal says "no lyrics", rather than "ask again later"."""
+    status = getattr(exc, "status", None) or 0
+    return 400 <= status < 500 and status != 429
+
+
+def _changed(player: typing.Any, track: typing.Any) -> bool:
+    return getattr(player, "current", None) is not track
+
+
+# Lyrics already looked up: the song -> (the result, when to ask again).
+_known = BoundedLRU(200)
+FOUND_SECONDS = 3600.0
+NONE_SECONDS = 600.0
+MAX_KEPT = 30_000  # characters
+
+
+def _remember(track: typing.Any, result: LyricsResult) -> LyricsResult:
+    song = getattr(track, "identifier", None)
+    if song and len(result_as_text(result)) <= MAX_KEPT:
+        seconds = FOUND_SECONDS if result.has_lyrics else NONE_SECONDS
+        _known[song] = (result, time.monotonic() + seconds)
+    return result
+
+
+def known(track: typing.Any) -> typing.Optional[LyricsResult]:
+    """What was found for this song not long ago, "no lyrics" included, else None."""
+    result, until = _known.get(getattr(track, "identifier", None), (None, 0.0))
+    return result if time.monotonic() < until else None
 
 
 # ---------------------------------------------------------------------------
@@ -704,7 +747,11 @@ class StaticLyricsCard(LocaleLayoutView):
         self.player = player
         self.result = result
         self.track = track  # the song these words belong to, not the one playing now
-        self.pages = paginate_text(result_as_text(result))
+        # Anybody can publish lyrics: a line must not become a link or a title.
+        lines = result_as_text(result).split("\n")
+        self.pages = paginate_text(
+            "\n".join(public_echo(line, limit=PAGE_CHAR_LIMIT) for line in lines)
+        )
         self.index = 0
         # A one-shot notice shown after the Follow button is used (started, or a
         # clean refusal). Set it and rebuild to replace the button with feedback.
@@ -793,6 +840,9 @@ class StaticLyricsCard(LocaleLayoutView):
     async def _follow(self, interaction: discord.Interaction) -> None:
         if not await _may_drive(self.player, interaction):
             return
+        if self._followed:  # a second click, before the button went away
+            await interaction.response.defer()
+            return
         playing = getattr(getattr(self.player, "current", None), "identifier", None)
         if playing != getattr(self.track, "identifier", None):
             self._followed = True  # no second try from this card
@@ -803,11 +853,12 @@ class StaticLyricsCard(LocaleLayoutView):
             )
             await self._rerender(interaction)
             return
+        self._followed = True
         code = await self.cog._start_lyrics_follow(
             self.player, self.result, self.track
         )
+        self._followed = code == START_OK
         if code == START_OK:
-            self._followed = True
             channel = getattr(self.player, "home", None)
             mention = channel.mention if channel is not None else _("the music channel")
             self._notice = _("Now following the lyrics in {channel}.").format(
@@ -1284,7 +1335,8 @@ class LyricsSessions:
             await session.start()
         except Exception as exc:
             log.exception("Failed to start synced lyrics for guild %s", guild_id)
-            self._detach(guild_id)
+            if self._sessions.get(guild_id) is session:  # not the one that replaced it
+                self._detach(guild_id)
             raise LyricsPostFailed from exc
         return session
 

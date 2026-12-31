@@ -188,6 +188,13 @@ def discover_extensions():
     return sorted(found)
 
 
+# They act, or answer in private: worth running where the bot may not write.
+_USEFUL_IN_SILENCE = (
+    "cogs.moderation.", "cogs.music.", "cogs.config.", "cogs.anilist.account",
+    "cogs.community.profile.", "cogs.community.usersettings", "cogs.utility.extras",
+)
+
+
 class Yasuho(commands.Bot):
     """Main bot subclass wiring up intents, prefixes, and extensions."""
 
@@ -307,6 +314,21 @@ class Yasuho(commands.Bot):
                 i18n.current_locale.set(i18n.DEFAULT_LOCALE)
         return ctx
 
+    @staticmethod
+    def _must_stay_silent(ctx) -> bool:
+        """A text command where the bot may not write: every answer would be refused.
+
+        Discord cuts off a bot that keeps being refused.
+        """
+        if ctx.guild is None or ctx.interaction is not None:
+            return False
+        if ctx.command is not None and ctx.command.module.startswith(_USEFUL_IN_SILENCE):
+            return False
+        allowed = ctx.channel.permissions_for(ctx.guild.me)
+        if isinstance(ctx.channel, discord.Thread):
+            return not allowed.send_messages_in_threads
+        return not allowed.send_messages
+
     async def invoke(self, ctx, /):
         """Offer the subcommand a mistyped prefix group call meant.
 
@@ -323,6 +345,8 @@ class Yasuho(commands.Bot):
         refused typo falls through and super() refuses it as usual. Any
         failure here falls through to the normal invocation too.
         """
+        if self._must_stay_silent(ctx):
+            return
         try:
             typo = suggestions.mistyped_subcommand(ctx)
             if typo is not None and await self.can_run(ctx, call_once=True):

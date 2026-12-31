@@ -38,6 +38,7 @@ import discord
 import pytest
 
 from cogs.music import music, views
+from tools.quotas import QuotaRegistry
 
 # ---------------------------------------------------------------------------
 # Fakes: a queue shaped exactly like sonolink's (a ``_items`` deque behind a
@@ -126,6 +127,7 @@ class _Player:
 class _Cog:
     def __init__(self, allowed=True):
         self.allowed = allowed
+        self.quotas = QuotaRegistry()
         self.snapshots = []
 
     async def _can_control(self, player, actor):
@@ -307,7 +309,7 @@ def test_remove_queue_index_goes_through_the_public_remove_at():
 def test_queue_view_renders_one_option_per_listed_track():
     player = _Player(_tracks("A", "B", "C"))
     select = _select(_view(player))
-    assert [o.value for o in select.options] == ["0", "1", "2"]
+    assert [o.value.partition(":")[0] for o in select.options] == ["0", "1", "2"]
     assert [o.label for o in select.options] == ["1. A", "2. B", "3. C"]
 
 
@@ -316,7 +318,7 @@ def test_queue_view_select_values_are_absolute_indexes_on_a_later_page():
     # so an action never acts on the first page's tracks.
     player = _Player([_Track("T{0}".format(i)) for i in range(25)])
     select = _select(_view(player, page=1))
-    assert [o.value for o in select.options] == [str(i) for i in range(10, 20)]
+    assert [o.value.partition(":")[0] for o in select.options] == [str(i) for i in range(10, 20)]
     assert select.options[0].label == "11. T10"
 
 
@@ -682,7 +684,7 @@ async def test_select_callback_routes_the_absolute_index_and_track(
     monkeypatch.setattr(view, "_manage", _fake_manage)
     view._build()
     select = _select(view)
-    select._values = ["13"]
+    select._values = [select.options[3].value]
     await select.callback(make_interaction())
 
     assert calls == [(13, player.queue.tracks[13])]
@@ -696,7 +698,7 @@ def test_select_never_forks_the_pager(page):
     player = _Player([_Track("T{0}".format(i)) for i in range(25)])
     view = _view(player, page=page)
     clamped, _pages, start, end = music.queue_page(25, page)
-    assert [o.value for o in _select(view).options] == [
+    assert [o.value.partition(":")[0] for o in _select(view).options] == [
         str(i) for i in range(start, end)
     ]
     assert view.page == clamped

@@ -29,6 +29,7 @@ stub-sonolink dev box keeps importing this module.
 """
 
 
+import asyncio
 import datetime
 import logging
 import time
@@ -62,6 +63,7 @@ from cogs.music.music import (
     history_entries,
     history_entry_at,
     is_autoplay_track,
+    may_start,
     next_requested,
     play_queued,
     queue_full_message,
@@ -71,6 +73,7 @@ from cogs.music.music import (
     queued_track_count,
     refresh_panel,
     should_start_now,
+    slow_down,
     start_now,
     station_select_options,
 )
@@ -294,11 +297,17 @@ class AddSongModal(LocaleModal):
                 await interactions.reply(interaction, queue_full_message())
                 return
 
+            if not self.cog.quotas.search_user.hit(interaction.user.id):
+                await interactions.reply(interaction, slow_down())
+                return
+
             # A long playlist link takes more than the 3 seconds Discord allows.
             await interactions.defer(
                 interaction, ephemeral=True, thinking=True, surface="add a song"
             )
-            track = _first_track(await self.cog._search(query))
+            track = _first_track(
+                await self.cog._search(query, asker=interaction.user.id)
+            )
             if track is None:
                 await interactions.reply(
                     interaction,
@@ -356,6 +365,10 @@ def _cover_url(player: "Player", track: typing.Any) -> typing.Optional[str]:
 def _is_wide(cover: str) -> bool:
     """Whether a cover can be shown large: a square one would fill the screen."""
     return cover.startswith("https://i.ytimg.com/")
+
+
+# The buttons of the panel that mean the song on screen, and no other.
+_ON_THIS_SONG = frozenset({"_skip", "_back", "_favorite", "_rewind", "_forward"})
 
 
 class _ControllerButton(discord.ui.Button):
@@ -447,6 +460,10 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         # controller on a same-track re-fire (a reconnect re-fire arrives within
         # seconds), so a later same-track start (loop mode) still re-posts.
         self.created_at = time.monotonic()
+        # One edit at a time, and at most one redraw waiting behind it: Discord allows a
+        # few edits in five seconds, and every button asks for one.
+        self._edits = asyncio.Lock()
+        self._redraw_waits = self._redraw_keeps = False
         self._build()
 
     def _make_button(
@@ -456,7 +473,13 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         ],
         **kwargs: typing.Any,
     ) -> _ControllerButton:
-        return _ControllerButton(handler, **kwargs)
+        # The same name at every redraw: a list opened or a button pressed just before
+        # one would otherwise be unknown when it reaches the bot. What acts on the song
+        # itself is named after it: pressed too late, it must not act on the next one.
+        name = f"panel:{handler.__name__}"
+        if handler.__name__ in _ON_THIS_SONG:
+            name += f":{self._song}"
+        return _ControllerButton(handler, custom_id=name, **kwargs)
 
     def _row(self, *buttons: tuple) -> discord.ui.ActionRow:
         """A row of ``(handler, label, emoji[, style[, disabled]])`` buttons."""
@@ -523,6 +546,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         if current is None:
             current = self.player.current
         track = current if current is not None else self._track
+        self._song = playerinfo.song_id(track)
         # Record what this render actually shows so _send_controller can tell a
         # same-track re-fire from a genuine change without consulting the live
         # player.current (which advances ahead of the track_start event).
@@ -770,6 +794,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                         upcoming[:SELECT_OPTIONS_MAX],
                         0,
                         placeholder=_("Play a song from the queue..."),
+                        custom_id="panel:list",
                     )
                 )
             )
@@ -945,12 +970,20 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         ``keep_rendered_id`` is forwarded to :meth:`_build`; only the progress
         tick sets it, so a button-driven refresh keeps recording what it drew.
         """
-        if self.message is None:
+        if self.message is None or self.player.current is None:
             return
-        if self.player.current is None:
+        if self._redraw_waits:  # that one will draw what is true by then
+            self._redraw_keeps = self._redraw_keeps and keep_rendered_id
             return
-        self._build(keep_rendered_id=keep_rendered_id)
+        self._redraw_waits, self._redraw_keeps = True, keep_rendered_id
         try:
+            await self._edits.acquire()
+        finally:
+            self._redraw_waits = False
+        try:
+            if self.message is None or self.player.current is None:
+                return
+            self._build(keep_rendered_id=self._redraw_keeps)
             await self._edit_message()
         except discord.NotFound:
             # Deleted by hand: the next song posts a new one, and until then
@@ -959,6 +992,8 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             self.message = None
         except discord.HTTPException:
             log.exception("Failed to refresh the controller view")
+        finally:
+            self._edits.release()
 
     async def _repin_to_guild_locale(self) -> None:
         """Re-read the guild's language and move the panel's pin onto it.
@@ -1005,12 +1040,15 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             return False
         self._track = track
         await self._repin_to_guild_locale()
-        self._build()
-        try:
-            await self._edit_message()
-        except discord.HTTPException:
-            log.exception("Failed to re-render the controller for a new track")
-            return False
+        async with self._edits:
+            if self.message is None:  # deleted by hand during the wait
+                return False
+            self._build()
+            try:
+                await self._edit_message()
+            except discord.HTTPException:
+                log.exception("Failed to re-render the controller for a new track")
+                return False
         # This panel now shows a NEW track: restart the re-fire keep window from
         # here so a reconnect re-fire of THIS track (arriving seconds later) is
         # still kept without flicker, exactly as it would be for a freshly posted
@@ -1078,6 +1116,9 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                 return
             # With nothing queued, autoplay searches for the next song first.
             await interactions.defer(interaction, surface="controller skip")
+            if not may_start(self.cog, self.player):
+                await interactions.reply(interaction, slow_down())
+                return
             result, _track = await self.cog._execute_skip(
                 self.player, interaction.user
             )
@@ -1103,6 +1144,9 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                 )
                 return
             await interactions.defer(interaction, surface="controller back")
+            if not may_start(self.cog, self.player):
+                await interactions.reply(interaction, slow_down())
+                return
             track = await self.cog._play_previous(self.player, interaction.user)
             if track is None:
                 await interactions.reply(
@@ -1153,6 +1197,9 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return
             await interactions.defer(interaction, surface="controller jump")
+            if not may_start(self.cog, self.player):
+                await interactions.reply(interaction, slow_down())
+                return
             if (
                 await play_queued(self.cog, self.player, index, track, interaction.user)
                 is None
@@ -1690,6 +1737,7 @@ class _QueueTrackSelect(discord.ui.Select):
         start: int,
         *,
         placeholder: str,
+        custom_id: str = discord.utils.MISSING,
     ) -> None:
         self._picked = picked
         # value -> the exact track object this option was rendered from.
@@ -1697,7 +1745,8 @@ class _QueueTrackSelect(discord.ui.Select):
         options = []
         for offset, track in enumerate(tracks):
             index = start + offset
-            value = str(index)
+            # With the song: the list on somebody's screen can be older than this one.
+            value = f"{index}:{playerinfo.song_id(track)}"
             self._tracks[value] = track
             options.append(
                 discord.SelectOption(
@@ -1719,12 +1768,20 @@ class _QueueTrackSelect(discord.ui.Select):
             min_values=1,
             max_values=1,
             options=options,
+            custom_id=custom_id,
         )
 
     async def callback(self, interaction: discord.Interaction) -> None:
         try:
             value = self.values[0]
-            await self._picked(interaction, int(value), self._tracks.get(value))
+            if value not in self._tracks:  # that song moved up since, or is gone
+                song = value.partition(":")[2]
+                value = next(
+                    (each for each in self._tracks if each.partition(":")[2] == song),
+                    value,
+                )
+            index = int(value.partition(":")[0])
+            await self._picked(interaction, index, self._tracks.get(value))
         except Exception:
             log.exception("Queue track select failed")
             await interactions.notify_failure(interaction)
@@ -2085,6 +2142,9 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
             if not await _ensure_can_control(self.cog, self.player, interaction):
                 return False
             await interactions.defer(interaction, surface="queue jump")
+            if not may_start(self.cog, self.player):
+                await interactions.reply(interaction, slow_down())
+                return False
             # The index AND the track that sat there must both still be live, so a
             # shifted queue can never play a song the member did not pick.
             chosen = await play_queued(
@@ -2967,6 +3027,7 @@ class _StationSelect(discord.ui.Select):
             min_values=1,
             max_values=1,
             options=station_select_options(current_key),
+            custom_id="panel:station",
         )
 
     async def callback(self, interaction: discord.Interaction) -> None:

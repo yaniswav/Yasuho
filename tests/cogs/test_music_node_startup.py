@@ -32,6 +32,7 @@ import pytest
 from cogs.music import music, playlists_shared  # noqa: F401
 from cogs.music import player as player_module
 from tools import music_health
+from tools.quotas import QuotaRegistry
 
 NO_NODE = RuntimeError("No nodes are currently connected.")
 
@@ -270,6 +271,7 @@ async def test_play_query_answers_instead_of_raising():
         return True
 
     cog._guard_query = _guard_query
+    cog.quotas = QuotaRegistry()
     ctx = _Ctx(_Channel(error=NO_NODE))
 
     await cog._play_query(ctx, "a song")

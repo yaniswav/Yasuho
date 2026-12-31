@@ -1631,7 +1631,7 @@ class ServerPlaylistMixin:
         # still costs the node a round trip).
         quotas.import_user.hit(ctx.author.id)
         quotas.import_guild.hit(ctx.guild.id)
-        source = await self._fetch_source_tracks(url)
+        source = await self._fetch_source_tracks(url, ctx.author.id)
         refusal = {
             playlist_sync.BLOCKED: _(
                 "I can only play public links - I can't reach that one."

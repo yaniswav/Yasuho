@@ -29,8 +29,10 @@ from cogs.music.music import (
     add_song,
     can_go_previous,
     can_move_on,
+    may_start,
     play_queued,
     refresh_panel,
+    slow_down,
 )
 from cogs.music.player import _first_track, _normalize_result_tracks
 from cogs.music.search import is_url_query
@@ -66,6 +68,7 @@ SEARCH_SECONDS = 8  # less than a page waits (activity.ACTION_SECONDS)
 
 # One search every 5 seconds for one member, two in a row at most.
 _searches = SlidingWindowQuota(2, 10.0)
+_room_searches = SlidingWindowQuota(4, 10.0)  # so one room can't take them all
 # For everybody: they all reach YouTube from this one address. The window is longer than a
 # search can last, so this also limits how many run at the same time.
 _all_searches = FixedWindowRateLimiter(limit=10, window=10.0, capacity=1)
@@ -193,6 +196,8 @@ async def act(bot, user_id, do, song, to) -> str:
 
 
 async def _run(cog, player, member, do, to) -> typing.Optional[str]:
+    if do in ("previous", "next", "play") and not may_start(cog, player):
+        raise Refused(slow_down())
     if do in ("pause", "resume"):
         await controls.set_paused(cog, player, member, do == "pause")
     elif do == "volume":
@@ -263,12 +268,14 @@ async def find_lyrics(bot, user_id, song) -> typing.Union[str, typing.Dict[str, 
     try:
         async with asyncio.timeout(SEARCH_SECONDS):
             await _present(bot, player, user_id, song, personal=True)
-            _check_nodes(cog)
-            refusal = cog.count_lyrics_lookup(user_id, playerinfo.guild_id_of(player))
-            if refusal is not None:
-                raise Refused(refusal)
-            result = await lyrics.fetch_lyrics(player)
-            await _check_open(bot, player)
+            result = lyrics.known(player.current)
+            if result is None:
+                _check_nodes(cog)
+                refusal = cog.count_lyrics_lookup(user_id, playerinfo.guild_id_of(player))
+                if refusal is not None:
+                    raise Refused(refusal)
+                result = await lyrics.fetch_lyrics(player)
+                await _check_open(bot, player)
             _check(bot, player, user_id, song, personal=True)  # still that song
     except Refused as refusal:
         return str(refusal)
@@ -283,14 +290,17 @@ async def search(bot, user_id, query) -> typing.Union[str, typing.List[typing.An
         async with asyncio.timeout(SEARCH_SECONDS):
             await _present(bot, player, user_id, None)
             _check_nodes(cog)
-            if not _searches.hit(user_id):
-                raise Refused(_("Slow down a little, then try again in a few seconds."))
+            if not (
+                _searches.hit(user_id)
+                and _room_searches.hit(playerinfo.guild_id_of(player))
+            ):
+                raise Refused(slow_down())
             allowed, first = _all_searches.check("all")
             if not allowed:
                 if first:
                     log.warning("Player page: too many searches at once")
                 raise Refused(_unreachable())
-            result = await cog._search(query)
+            result = await cog._search(query, asker=user_id)
             await _check_open(bot, player)
     except Refused as refusal:
         return str(refusal)

@@ -26,6 +26,7 @@ EMPTY = {"data": {"Page": {"media": []}, "MediaListCollection": {"lists": []}}}
 
 def _cog(*answers):
     cog, left = AniList.__new__(AniList), list(answers)
+    cog._throttle = types.SimpleNamespace(allow_lookup=lambda _user: True)
 
     async def graphql(_query, _variables, token=None):
         return left.pop(0) if len(left) > 1 else left[0]

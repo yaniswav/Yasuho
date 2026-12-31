@@ -322,6 +322,8 @@ def test_registry_stats_folds_every_member():
         "lyrics_guild",
         "import_user",
         "import_guild",
+        "search_user",
+        "start_guild",
         "filtered_players",
         "synced_lyrics",
     }

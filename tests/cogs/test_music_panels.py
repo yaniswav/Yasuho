@@ -61,7 +61,7 @@ def _said(interaction):
 
 
 def _cog(player, *, found=None, during=None):
-    async def search(query):
+    async def search(query, **_asker):
         cog.searches.append(query)
         if during is not None:
             during()
@@ -76,7 +76,8 @@ def _cog(player, *, found=None, during=None):
         cog.snapshots += 1
 
     cog = types.SimpleNamespace(
-        searches=[], snapshots=0, _search=search, _put_requested=put, _snapshot=snapshot
+        searches=[], snapshots=0, _search=search, _put_requested=put, _snapshot=snapshot,
+        quotas=QuotaRegistry(),
     )
     return cog
 
@@ -204,7 +205,8 @@ async def test_skip_answers_before_it_skips(room, make_interaction, monkeypatch,
 
     panel = types.SimpleNamespace(
         cog=types.SimpleNamespace(
-            _request_skip=instantly, _show_ended=show_ended, _clear=clear
+            _request_skip=instantly, _show_ended=show_ended, _clear=clear,
+            quotas=QuotaRegistry(),
         ),
         player=player,
     )
@@ -342,6 +344,7 @@ def _labels(view):
 def _live_cog():
     cog = music.Music.__new__(music.Music)
     cog._controllers, cog._controller_locks = {}, {}
+    cog._controller_turns = {}
     return cog
 
 

@@ -38,7 +38,7 @@ import typing
 
 import discord
 
-from cogs.music import blocks, playerinfo
+from cogs.music import blocks, playerinfo, safetext
 from tools import i18n, interactions
 from tools.i18n import _
 from tools.views import LocaleView
@@ -51,6 +51,8 @@ log = logging.getLogger(__name__)
 # interaction), so an actively-voting room keeps the vote alive while a stalled
 # one finalises 30 s after the last click - no custom loop needed.
 VOTE_TTL = 30.0
+# How long the closing line of a vote stays before its message is deleted.
+ENDED_SECONDS = 10.0
 
 # A room of this many humans or fewer skips instantly instead of voting: a
 # threshold of 1 (a lone yes) is not a vote worth posting.
@@ -276,9 +278,8 @@ class SkipVote:
     identity of the track being voted on (so a vote for a track that has since
     changed self-cancels), and the one public message it edits in place. The
     threshold is recomputed against the CURRENT humans in the channel on every
-    vote, so a room that shrinks lowers the bar on the next click; voters who
-    leave keep their counted vote (a documented, deliberate simplicity - no
-    presence revalidation).
+    vote, so a room that shrinks lowers the bar on the next click, and the vote of
+    somebody who left does not count.
 
     All discord objects are created in :meth:`start`, so :meth:`record` and the
     decision maths stay loop-free and unit-testable without a running loop.
@@ -317,7 +318,7 @@ class SkipVote:
         self.channel = channel
         self.guild_id = guild_id
         self.track_id = getattr(track, "identifier", None)
-        self._track_title = (getattr(track, "title", "") or "")[:256]
+        self._track_title = safetext.public_echo(getattr(track, "title", ""), limit=120)
         self._initiator_mention = getattr(initiator, "mention", "")
         self.votes: typing.Set[int] = {getattr(initiator, "id", 0)}
         self._registry = registry
@@ -338,8 +339,9 @@ class SkipVote:
         return self._resolved
 
     def count(self) -> int:
-        """How many members have voted so far (O(1))."""
-        return len(self.votes)
+        """How many of the members still in the room have voted."""
+        here = {member.id for member in blocks.not_blocked(self.player)}
+        return len(self.votes & here)
 
     def required(self) -> int:
         """Votes needed right now, against the CURRENT human count in the channel."""
@@ -504,6 +506,8 @@ class SkipVote:
             await self.message.edit(
                 content=text, view=self._view, allowed_mentions=discord.AllowedMentions.none()
             )
+            # Read by then; one more line in the channel for every vote otherwise.
+            await self.message.delete(delay=ENDED_SECONDS)
         except discord.HTTPException:
             log.exception("Failed to finalise skip-vote message for guild %s", self.guild_id)
 

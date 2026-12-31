@@ -5,6 +5,7 @@ are stand-ins.
 """
 
 import types
+from unittest.mock import AsyncMock
 
 import discord
 import msgspec
@@ -21,6 +22,7 @@ from tests.cogs.test_music_panels import (  # noqa: F401 - fixtures
 
 from cogs.music import actions, controls, music, views
 from tools import i18n
+from tools.quotas import QuotaRegistry
 
 
 class _Message:
@@ -35,6 +37,7 @@ class _Cog(types.SimpleNamespace):
     def __init__(self, allowed=True):
         super().__init__(allowed=allowed, snapshots=0, bot=None, lyrics_sessions={})
         self.always_on = types.SimpleNamespace(suspend=lambda _guild_id: False)
+        self.quotas = QuotaRegistry()
 
     async def _can_control(self, player, actor):
         return self.allowed
@@ -206,8 +209,8 @@ async def test_picking_a_song_plays_it_even_during_a_pause(panel):
     panel.player._paused = True
     panel.view._build()
     picker = _picker(panel.view)
-    assert [o.value for o in picker.options] == ["0", "1", "2"]
-    await panel.click("_jump", 1, picker._tracks["1"])
+    assert [o.value.partition(":")[0] for o in picker.options] == ["0", "1", "2"]
+    await panel.click("_jump", 1, songs[1])
     assert panel.player.plays == [(songs[1], False)]
     assert [t.title for t in panel.player.queue.tracks] == ["A", "C"]
     panel.view._build()
@@ -217,7 +220,7 @@ async def test_picking_a_song_plays_it_even_during_a_pause(panel):
 async def test_a_song_that_moved_is_not_replaced_by_another(panel):
     panel.player.queue.put([_track(n) for n in "ABC"])
     panel.view._build()
-    asked = _picker(panel.view)._tracks["1"]
+    asked = list(_picker(panel.view)._tracks.values())[1]
     panel.player.queue.pop_at(0)
     said = await panel.click("_jump", 1, asked)
     assert _said(said) == ["That track is no longer in the queue."]
@@ -577,3 +580,43 @@ async def test_a_song_autoplay_just_found_is_shown_at_its_start(room):  # noqa: 
     assert "Autoplay" in shown[0]  # it says where the song comes from
     assert view._rendered_id == found.identifier
     assert player.current is found and player.starting is None
+
+
+async def test_a_control_seen_before_a_redraw_still_works(panel, monkeypatch):
+    """The real store of discord.py: what a click on an older screen still finds."""
+    view, player = panel.view, panel.player
+    store = discord.ui.view.ViewStore(types.SimpleNamespace())
+    first, second, third = (_track(name) for name in "abc")
+    player.queue.put([first, second, third])
+    view._build()
+    store.add_view(view, 7)
+    seen = {
+        item.custom_id: item for item in view.walk_children() if item.is_dispatchable()
+    }
+    assert len(seen) == sum(item.is_dispatchable() for item in view.walk_children())
+    old = seen["panel:list"].options[1].value  # "b"
+
+    playing = player.queue.current_track
+    player.queue.pop_at(0)
+    player.queue.current_track = playing  # "a" was removed, not played
+    view._build()
+    store.add_view(view, 7)
+    known = {name for _kind, name in store._views[7]}
+    assert {"panel:list", "panel:_pause", "panel:_loop_cycle"} <= known
+    skip = _buttons(view)["_skip"].custom_id
+    assert skip in seen and skip in known
+
+    # Pressed as the song changes, that one must not skip the next.
+    player.queue.current_track = _track("d")
+    view._build()
+    assert _buttons(view)["_skip"].custom_id != skip
+    assert _buttons(view)["_pause"].custom_id == "panel:_pause"
+
+    picked = []
+    menu = _picker(view)
+    menu._values, menu._picked = [old], AsyncMock(side_effect=lambda *a: picked.append(a))
+    await menu.callback(None)
+    assert picked == [(None, 0, second)]
+    menu._values = [seen["panel:list"].options[0].value]  # "a" is gone
+    await menu.callback(None)
+    assert picked[1][2] is None

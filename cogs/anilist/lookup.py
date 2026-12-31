@@ -224,6 +224,8 @@ class LookupMixin:
             if year is None:
                 year = current_year
 
+        if await self._turned_away(ctx):
+            return
         allow_adult = channel_allows_adult(ctx.channel)
         async with ctx.typing():
             kwargs, view = await self._seasonal_payload(
@@ -239,6 +241,8 @@ class LookupMixin:
     async def anilist_character(self, ctx, *, search: str):
         """Look up a character on AniList."""
 
+        if await self._turned_away(ctx):
+            return
         async with ctx.typing():
             data = await self._graphql(CHARACTER_QUERY, {"search": search})
             if no_answer(data):
@@ -255,6 +259,8 @@ class LookupMixin:
     async def anilist_studio(self, ctx, *, search: str):
         """Look up an animation studio on AniList."""
 
+        if await self._turned_away(ctx):
+            return
         async with ctx.typing():
             data = await self._graphql(STUDIO_QUERY, {"search": search})
             if no_answer(data):

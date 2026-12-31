@@ -18,6 +18,7 @@ import pytest
 
 import cogs.system.onboarding as onboarding
 from cogs.system.onboarding import OnboardingCardView, _marker_is_recent, _pick_channel
+from tools.quotas import QuotaRegistry
 
 
 # ---------------------------------------------------------------------------
@@ -980,6 +981,7 @@ async def test_a_failed_join_from_the_private_card_still_answers(
     cog.bot = types.SimpleNamespace()
     cog._nodes_available = lambda: True
     cog._guard_query = guard
+    cog.quotas = QuotaRegistry()
     cog._start_genre = types.MethodType(music_module.Music._start_genre, cog)
     cog._play_query = types.MethodType(music_module.Music._play_query, cog)
 

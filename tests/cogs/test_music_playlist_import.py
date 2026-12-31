@@ -103,7 +103,7 @@ class _Cog(ps.ServerPlaylistMixin, playlist_sync.PlaylistSyncMixin):
     def _format_retry_delay(seconds):
         return f"{int(seconds)}s"
 
-    async def _load_uncached(self, url):
+    async def _load_uncached(self, url, asker=None):
         self.client.queries.append(url)
         if self.client.raises:
             raise self.client.raises

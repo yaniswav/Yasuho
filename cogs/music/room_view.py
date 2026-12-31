@@ -10,11 +10,11 @@ from __future__ import annotations
 import re
 import typing
 import urllib.parse
-import zlib
 
 # ``music`` first: it and ``views`` import each other.
 from cogs.music import music, playerinfo, views
 from cogs.music.player import Player
+from cogs.music.playerinfo import song_id
 
 MAX_SONGS = 30
 MAX_TEXT = 200
@@ -89,11 +89,6 @@ def _song(player: typing.Optional[Player], track: typing.Any) -> typing.Dict[str
     }
 
 
-def song_id(track: typing.Any) -> int:
-    """What the page calls a waiting song. Two copies of one song share it."""
-    return zlib.crc32((track.encoded or "").encode())
-
-
 def state(
     player: Player,
     rights: typing.Optional[typing.Dict[str, typing.Any]] = None,
@@ -132,7 +127,7 @@ def lyrics(song: int, result: typing.Any) -> typing.Dict[str, typing.Any]:
             (round(line.start_ms / 1000, 2), line.content[:MAX_TEXT])
             for line in result.lines[:MAX_LINES]
         ],
-        "text": result.text[:MAX_LYRICS],
+        "text": "\n".join(result.text.split("\n")[:MAX_LINES])[:MAX_LYRICS],
         "source": (result.source or "")[:MAX_TEXT],
     }
 

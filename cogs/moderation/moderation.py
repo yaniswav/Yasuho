@@ -1,4 +1,3 @@
-import asyncio
 import datetime
 import logging
 import re
@@ -17,7 +16,7 @@ from tools.config_loader import config_loader
 from tools.formats import random_colour, unquoted
 from tools.i18n import N_, _, ngettext
 from tools.interactions import notify_failure
-from tools.members import MemberConverter
+from tools.members import MemberConverter, load_all
 from tools.paginator import Paginator, paginate_lines
 from tools.time import ShortTime
 from tools.views import AuthorView, LocaleLayoutView, LocaleModal
@@ -30,9 +29,6 @@ NOT_IN_VOICE = 40032
 MAX_MUTE = datetime.timedelta(days=28)
 # "1.5h spam", "for 2 days": maybe a duration, which was not read as one.
 A_NUMBER_FIRST = re.compile(r"\W*(?:\w+\s+)?\d")
-
-# Seconds /newusers waits for a member chunk before giving up.
-NEWUSERS_CHUNK_TIMEOUT = 30
 
 E_VERIF = config_loader.getstr("Emojis", "verif")
 CASE_HISTORY_CAP = 250
@@ -416,13 +412,9 @@ class Moderation(commands.Cog):
             count = max(1, min(count, NewUsersView.MAX_MEMBERS))
 
             async with ctx.typing():
-                if not ctx.guild.chunked:
-                    # discord.py waits on a chunk request with no timeout (only
-                    # a new READY ends a lost one): bound it so the command
-                    # always answers.
-                    await asyncio.wait_for(
-                        ctx.guild.chunk(), timeout=NEWUSERS_CHUNK_TIMEOUT
-                    )
+                if not await load_all(ctx.guild):
+                    await ctx.send(_("Sorry, I couldn't load the newest members."))
+                    return
 
                 # joined_at can be None (members cached from a partial payload):
                 # they have no join date to rank, and the view renders it.
@@ -1526,8 +1518,17 @@ class Moderation(commands.Cog):
 
             # Chunk first so we see every member (guilds are not chunked at
             # startup), and never let one failure abort the whole sweep.
-            if not ctx.guild.chunked:
-                await ctx.guild.chunk()
+            if not await load_all(ctx.guild):
+                await self._edit_confirm(
+                    ctx,
+                    content=_(
+                        "I couldn't load every member of this server, so nothing "
+                        "was changed. Give the name of a member instead of `-all`."
+                    ),
+                    embed=None,
+                    view=None,
+                )
+                return
             done, failed = 0, 0
             async with ctx.typing():
                 for m in ctx.guild.members:
@@ -1599,8 +1600,17 @@ class Moderation(commands.Cog):
 
             # Chunk first so we see every member (guilds are not chunked at
             # startup), and never let one failure abort the whole sweep.
-            if not ctx.guild.chunked:
-                await ctx.guild.chunk()
+            if not await load_all(ctx.guild):
+                await self._edit_confirm(
+                    ctx,
+                    content=_(
+                        "I couldn't load every member of this server, so nothing "
+                        "was changed. Give the name of a member instead of `-all`."
+                    ),
+                    embed=None,
+                    view=None,
+                )
+                return
             done, failed = 0, 0
             async with ctx.typing():
                 for m in ctx.guild.members:

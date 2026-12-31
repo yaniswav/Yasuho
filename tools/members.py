@@ -1,5 +1,6 @@
 """Find members the bot has not seen yet (it starts without the member lists)."""
 
+import asyncio
 import logging
 
 import discord
@@ -18,6 +19,25 @@ _asked_by_member = SlidingWindowQuota(6, 30.0)
 _names_for_all = SlidingWindowQuota(40, 60.0)
 _lists_by_guild = SlidingWindowQuota(5, 60.0)
 _lists_for_all = SlidingWindowQuota(30, 60.0)
+
+
+# Loading the members of a server keeps about a kilobyte for each of them.
+MAX_LOADED = 20_000
+LOAD_SECONDS = 30
+
+
+async def load_all(guild) -> bool:
+    """Make sure every member of ``guild`` is known; False when that can't be done."""
+    if guild.chunked:
+        return True
+    if (guild.member_count or 0) > MAX_LOADED:
+        return False
+    try:
+        # discord.py waits for this with no limit, and an answer can be lost.
+        await asyncio.wait_for(guild.chunk(), timeout=LOAD_SECONDS)
+    except TimeoutError:
+        return False
+    return True
 
 
 class MemberConverter(commands.MemberConverter):

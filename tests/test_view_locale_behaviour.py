@@ -531,7 +531,7 @@ class _Message:
     async def edit(self, **kwargs):
         self.edits += 1
 
-    async def delete(self):
+    async def delete(self, *, delay=None):
         return None
 
 
@@ -818,7 +818,7 @@ async def _post_controller(preferred_locale, guild_id, *, detached=False):
     cog = music.Music.__new__(music.Music)
     cog.bot = _Bot(guild)
     cog._controllers = {}
-    cog._controller_locks = {}
+    cog._controller_locks, cog._controller_turns = {}, {}
 
     i18n.current_locale.set(i18n.DEFAULT_LOCALE)
     await cog._send_controller(player)

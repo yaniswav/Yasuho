@@ -58,7 +58,7 @@ import discord
 from discord.ext import commands
 from sonolink.models import SearchResult
 
-from cogs.music import urlguard
+from cogs.music import links, urlguard
 from cogs.music.player import fits
 
 log = logging.getLogger(__name__)
@@ -291,7 +291,7 @@ class PlaylistSyncMixin:
     _sync_lock: typing.Optional[asyncio.Lock] = None
     _last_sync_ensure: float = float("-inf")
 
-    async def _load_uncached(self, url: str):
+    async def _load_uncached(self, url: str, asker=None):
         """One Lavalink load that bypasses sonolink's per-node result cache.
 
         ``Node.search_track`` caches EVERY result forever (errors included) by
@@ -302,10 +302,14 @@ class PlaylistSyncMixin:
         returns. Raises ``RuntimeError`` when no node is up.
         """
         node = self.bot.sl_client.get_best_node()
-        data = await node._manager.load_track(url)
+        load = node._manager.load_track(url)
+        if links.is_unknown_site(url):
+            data = await self.open_links.load(asker, load)
+        else:
+            data = await load
         return SearchResult(client=node._ensure_client(), data=data)
 
-    async def _fetch_source_tracks(self, url: str) -> SourceResult:
+    async def _fetch_source_tracks(self, url: str, asker=None) -> SourceResult:
         """Load ``url`` as a playlist through the URL guard, uncached.
 
         Never raises: every failure is a status code. A bare track or a text
@@ -328,9 +332,11 @@ class PlaylistSyncMixin:
                 return SourceResult(TRANSIENT)
             return SourceResult(BLOCKED)
         try:
-            result = await self._load_uncached(text)
+            result = await self._load_uncached(text, asker)
         except RuntimeError:
             return SourceResult(UNAVAILABLE)
+        except links.NoAnswer:
+            return SourceResult(TRANSIENT)
         except Exception:
             log.exception("Playlist source load failed")
             return SourceResult(TRANSIENT)

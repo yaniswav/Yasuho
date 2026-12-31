@@ -12,6 +12,8 @@ import pytest
 import sonolink
 
 from cogs.music import blocks, fairqueue, lyrics, music, views, voteskip
+from cogs.music.links import OpenLinks
+from tools.quotas import QuotaRegistry
 
 REFUSED = "blocked you from the music"
 
@@ -64,6 +66,7 @@ class _Room:
         self.guild.voice_client = self.player
         self.cog = object.__new__(music.Music)
         self.cog._snapshot = AsyncMock()
+        self.cog.quotas, self.cog.open_links = QuotaRegistry(), OpenLinks()
         self.cog.skip_votes = voteskip.SkipVotes()
         self.cog.bot = types.SimpleNamespace(
             db_pool=None, user=types.SimpleNamespace(id=999)

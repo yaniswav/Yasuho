@@ -36,8 +36,14 @@ Always compare to ``None`` instead: ``player.current is None`` /
 from __future__ import annotations
 
 import typing
+import zlib
 
-__all__ = ["guild_id_of"]
+__all__ = ["guild_id_of", "song_id"]
+
+
+def song_id(track: typing.Any) -> int:
+    """A short name for a song. Two copies of one song share it."""
+    return zlib.crc32((getattr(track, "encoded", None) or "").encode())
 
 
 def guild_id_of(player: typing.Any) -> typing.Optional[int]:

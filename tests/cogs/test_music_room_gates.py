@@ -33,6 +33,8 @@ import discord
 import sonolink
 
 from cogs.music import music
+from cogs.music.links import OpenLinks
+from tools.quotas import QuotaRegistry
 
 # ---------------------------------------------------------------------------
 # Fakes
@@ -153,6 +155,7 @@ def _cog(*, manager=False, sl_client=None):
     configured DJ role) are stubbed, exactly as ``test_music_gate`` does.
     """
     cog = music.Music.__new__(music.Music)
+    cog.quotas, cog.open_links = QuotaRegistry(), OpenLinks()
     cog.bot = types.SimpleNamespace(sl_client=sl_client or _SLClient(), db_pool=None)
     cog._has_manage_guild = lambda actor: manager
     cog._settings_pool = lambda: None

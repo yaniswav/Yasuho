@@ -721,9 +721,21 @@ class AniListBase:
             "view": view,
         }, view
 
+    async def _turned_away(self, ctx) -> bool:
+        """Count one lookup command of the member; True (and said) past their limit."""
+        if self._throttle.allow_lookup(ctx.author.id):
+            return False
+        await ctx.send(
+            _("That's a lot of AniList searches. Try again in a minute."),
+            ephemeral=True,
+        )
+        return True
+
     async def _media_lookup(self, ctx, search, media_type):
         """Search AniList and present results via the interactive flow."""
 
+        if await self._turned_away(ctx):
+            return
         allow_adult = channel_allows_adult(ctx.channel)
         async with ctx.typing():
             kwargs, view = await self._lookup_payload(
@@ -765,6 +777,8 @@ class AniListBase:
     async def _browse(self, ctx, variables, media_type, label):
         """Run a PAGE_QUERY browse and offer the results as a picker."""
 
+        if await self._turned_away(ctx):
+            return
         allow_adult = channel_allows_adult(ctx.channel)
         async with ctx.typing():
             kwargs, view = await self._browse_payload(

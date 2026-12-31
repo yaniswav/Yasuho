@@ -55,6 +55,7 @@ import pytest
 import sonolink
 
 from cogs.music import music, views, voteskip
+from tools.quotas import QuotaRegistry
 
 # ---------------------------------------------------------------------------
 # Fakes
@@ -175,6 +176,9 @@ class FakeSkipCog:
     """Minimal stand-in for Music - only what the controller's _skip touches."""
 
     _execute_skip = music.Music._execute_skip
+
+    def __init__(self):
+        self.quotas = QuotaRegistry()
 
     async def _request_skip(self, player, actor, channel):
         return voteskip.SKIP_INSTANT

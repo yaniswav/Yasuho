@@ -82,6 +82,9 @@ def twemoji_codepoints(emoji: str) -> str:
 KEYCAP = "\u20e3"
 
 
+MAX_DRAWN = 200
+
+
 def drawable(text):
     """``text`` with the letters the ascii font knows: "ete" for "\u00e9t\u00e9".
 
@@ -481,6 +484,9 @@ class Fun(commands.Cog):
         if not (ctx.invoked_subcommand):
             if msg:
                 plain = drawable(msg.strip())
+                # One sign can stand for eighteen letters, and drawing takes seconds.
+                if len(plain) > MAX_DRAWN:
+                    return await ctx.send(_("*Message too long.*"))
                 art = str(
                     await rendering.run_image_job(
                         self.bot, figlet_format, plain, font="big"

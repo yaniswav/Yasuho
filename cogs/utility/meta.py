@@ -84,6 +84,7 @@ class Meta(commands.Cog):
         self.bot = bot
 
     @commands.command(name="apod")
+    @commands.cooldown(1, 5, commands.BucketType.user)
     async def apod(self, ctx):
         """
         Show NASA's Astronomy Picture of the Day.
@@ -92,6 +93,7 @@ class Meta(commands.Cog):
         await self.cmd_apod(ctx)
 
     @commands.command(name="weather")
+    @commands.cooldown(1, 5, commands.BucketType.user)
     @commands.guild_only()
     async def weather(self, ctx, *, city: str):
         """Show the current weather for a given city."""

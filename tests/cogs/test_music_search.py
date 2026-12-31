@@ -14,12 +14,14 @@ are duck-typed to the tiny surface :mod:`cogs.music.search` reads.
 """
 
 import types
+from unittest.mock import AsyncMock
 
 import pytest
 
 from cogs.community import usersettings
 from cogs.music import search
 from tools import settings
+from tools.quotas import QuotaRegistry
 
 # ---------------------------------------------------------------------------
 # Recorded + scrubbed live LavaSearch fixture (spsearch:daft punk, trimmed to 2
@@ -498,6 +500,7 @@ class _FakeCtx:
 class _FakeCog:
     def __init__(self, pool, *, result=None, nodes=True):
         self.bot = types.SimpleNamespace(db_pool=pool)
+        self.quotas = QuotaRegistry()
         self._result = result
         self._nodes = nodes
         self.searched = []
@@ -591,3 +594,15 @@ def test_search_command_has_per_user_cooldown():
     assert cooldown.rate == 1
     assert cooldown.per == 5.0
     assert cmd._buckets._type is commands.BucketType.user
+
+
+async def test_the_picker_counts_as_a_search(fake_pool, monkeypatch):
+    monkeypatch.setattr(search.settings, "get_user", AsyncMock(return_value=True))
+    cog, sent = _FakeCog(fake_pool), AsyncMock()
+    ctx = types.SimpleNamespace(
+        interaction=object(), author=types.SimpleNamespace(id=5), send=sent
+    )
+    while cog.quotas.search_user.hit(5):
+        pass
+    assert await search.maybe_play_picker(cog, ctx, "words")
+    assert cog.searched == [] and "Slow down" in sent.await_args.args[0]

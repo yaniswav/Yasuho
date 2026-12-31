@@ -339,8 +339,13 @@ async def test_a_vote_that_ends_while_its_message_is_sent_is_closed():
         await vote.cancel(voteskip.FINAL_TRACK_ENDED)
         return message
 
+    async def delete(*, delay):
+        message.edits.append(delay)
+
     message.edit, vote.channel = edit, types.SimpleNamespace(send=send)
+    message.delete = delete
     await vote.start()
-    (closing,) = message.edits
+    closing, delay = message.edits
+    assert delay == voteskip.ENDED_SECONDS  # read by then, and no trail of votes
     assert closing["content"] == "This track already ended."
     assert all(button.disabled for button in closing["view"].children)
