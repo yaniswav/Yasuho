@@ -114,9 +114,10 @@ see it, for example your last action and the songs you asked for on the music
 panel, or the message of a vote you start to skip a song. To prevent abuse, the
 bot also counts recent requests by user ID and by the network address they come
 from; these counters stay in memory only and are gone at the latest when the bot
-restarts. The page sets no cookie. Apart from the music session described above,
-nothing you do there is written to our database. Our web server keeps no access
-log for this page. Server managers can turn the player off with `/music player`.
+restarts. The page sets no cookie. Apart from the music session described above
+and the songs you put in your favorites with the heart, nothing you do there is
+written to our database. Our web server keeps no access log for this page. Server
+managers can turn the player off with `/music player`.
 
 **User preferences**: language, time zone (only if you choose one with
 `/language timezone`; `/language timezone auto` removes it), privacy toggles, and similar settings you set yourself.
