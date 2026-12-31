@@ -33,7 +33,7 @@ from __future__ import annotations
 import dataclasses
 import typing
 
-from tools.i18n import ngettext
+from tools.i18n import _, ngettext
 
 DJ_FLAG = "dj_priority"
 
@@ -87,9 +87,17 @@ class Placed:
     # Tracks the queue-room re-check dropped after the caller's own check.
     dropped: int = 0
     queue_cap: int = 0
+    # Tracks too heavy to keep (player.fits).
+    unfit: int = 0
 
     def refusal(self) -> str:
-        """Ephemeral text when NOTHING landed because of the cap."""
+        """Ephemeral text when NOTHING landed."""
+        if not self.capped:
+            if self.unfit and not self.dropped:
+                return _("Could not find any tracks for that query.")
+            return _(
+                "The queue is full ({cap} tracks). Skip or clear a few first."
+            ).format(cap=self.queue_cap)
         return ngettext(
             "You already have the maximum of {cap} track in the queue. Wait for"
             " one to play first.",
@@ -113,6 +121,12 @@ class Placed:
                 " {dropped} tracks were not added - the limit is {cap} per member.",
                 self.capped,
             ).format(dropped=self.capped, cap=self.cap)
+        if self.unfit > 0:
+            out += ngettext(
+                " {skipped} track was skipped - it could not be loaded.",
+                " {skipped} tracks were skipped - they could not be loaded.",
+                self.unfit,
+            ).format(skipped=self.unfit)
         return out
 
 

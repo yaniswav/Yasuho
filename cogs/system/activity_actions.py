@@ -30,7 +30,6 @@ from cogs.music.music import (
     can_go_previous,
     can_move_on,
     play_queued,
-    queue_full_message,
     refresh_panel,
 )
 from cogs.music.player import _first_track, _normalize_result_tracks
@@ -222,7 +221,7 @@ async def _run(cog, player, member, do, to) -> typing.Optional[str]:
     elif do == "add":
         placed = await add_song(cog, player, to, member)
         if not placed.accepted:
-            raise Refused(placed.refusal() if placed.capped else queue_full_message())
+            raise Refused(placed.refusal())
         # Where it is now: the turns of each member decide its place, not the order of adds.
         for position, track in enumerate(player.queue.tracks, 1):
             if track is placed.accepted[0]:

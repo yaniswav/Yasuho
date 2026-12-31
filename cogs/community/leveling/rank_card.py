@@ -51,6 +51,8 @@ by tests/cogs/test_dashboard_sync.py.
 from __future__ import annotations
 
 import io
+import re
+import threading
 
 from PIL import Image, UnidentifiedImageError
 
@@ -77,9 +79,15 @@ MAX_SOURCE_BYTES = 8 * 1024 * 1024
 # Largest DECODED source we will allocate. The byte cap alone is not a memory
 # bound: a highly compressible 8 MiB PNG can expand to tens of megapixels, and
 # Pillow's own default ceiling (~89 MP) would let that become a ~270 MB RGB
-# buffer in the render executor. 40 MP is comfortably above any real wallpaper
-# (an 8K image is 33 MP) and caps the decode at roughly 120 MB.
-MAX_SOURCE_PIXELS = 40_000_000
+# buffer in the render executor. 12.5 MP takes the ordinary photo of a phone (12.2)
+# and any 4K wallpaper (8.3). A WebP costs the most to open, about 17 bytes a pixel:
+# 200 MB here, which the bot has room for once, not twice.
+MAX_SOURCE_PIXELS = 12_500_000
+# A real progressive JPEG has about ten. The whole header is matched: the two bytes of
+# the marker alone turn up by chance in the film that a phone adds to its photos.
+MAX_JPEG_SCANS = 50
+_JPEG_SCAN = re.compile(rb"\xff\xda\x00(?:\x08\x01|\x0a\x02|\x0c\x03|\x0e\x04)")
+_one_decode = threading.Lock()
 # Hard ceiling on what we are willing to STORE (and therefore re-read on every
 # render): a full-width card at quality 80 lands around 60-120 KiB, so 512 KiB
 # only ever bites on pathological noise images.
@@ -189,6 +197,37 @@ def _cover_box(source_width, source_height):
     return (0.0, top, float(source_width), top + crop_height)
 
 
+def _open_and_crop(data):
+    """The picture at :data:`CARD_SIZE`. Its pixels are free again on return."""
+    with Image.open(io.BytesIO(data)) as source:
+        # Format comes from the decoder that claimed the header - not from
+        # an extension, and not from the caller.
+        image_format = (source.format or "").upper()
+        if image_format not in ACCEPTED_FORMATS:
+            raise UnsupportedFormat("unsupported image format %r" % image_format)
+        # A JPEG can ask for the whole picture to be drawn again and again.
+        if image_format == "JPEG" and len(_JPEG_SCAN.findall(data)) > MAX_JPEG_SCANS:
+            raise DecodeFailed("too many scans")
+        # Dimensions are known from the header alone, so this refuses a
+        # decompression bomb BEFORE load() allocates its pixels.
+        ceiling = _pixel_ceiling()
+        width, height = source.size
+        if width < 1 or height < 1:
+            raise DecodeFailed("degenerate image dimensions")
+        if width * height > ceiling:
+            raise ImageTooLarge(
+                "image is %dx%d pixels, ceiling is %d" % (width, height, ceiling)
+            )
+        source.load()
+        # Animated sources (APNG / animated WebP) keep only their first
+        # frame: a rank-card background is a still, and load() above has
+        # already landed on frame 0.
+        pixels = source if source.mode == "RGB" else source.convert("RGB")
+        return pixels.resize(
+            CARD_SIZE, Image.Resampling.LANCZOS, box=_cover_box(width, height)
+        )
+
+
 def validate_and_downscale(data, content_type=None):
     """Normalise an uploaded background into ``(webp_bytes, 'webp')``.
 
@@ -229,38 +268,19 @@ def validate_and_downscale(data, content_type=None):
         if declared and declared not in ACCEPTED_CONTENT_TYPES:
             raise UnsupportedFormat("unsupported content type %r" % declared)
 
+    refusal = None
     try:
-        with Image.open(io.BytesIO(data)) as source:
-            # Format comes from the decoder that claimed the header - not from
-            # an extension, and not from the caller.
-            image_format = (source.format or "").upper()
-            if image_format not in ACCEPTED_FORMATS:
-                raise UnsupportedFormat("unsupported image format %r" % image_format)
-            # Dimensions are known from the header alone, so this refuses a
-            # decompression bomb BEFORE load() allocates its pixels.
-            ceiling = _pixel_ceiling()
-            width, height = source.size
-            if width < 1 or height < 1:
-                raise DecodeFailed("degenerate image dimensions")
-            if width * height > ceiling:
-                raise ImageTooLarge(
-                    "image is %dx%d pixels, ceiling is %d" % (width, height, ceiling)
-                )
-            source.load()
-            # Animated sources (APNG / animated WebP) keep only their first
-            # frame: a rank-card background is a still, and load() above has
-            # already landed on frame 0.
-            resized = source.convert("RGB").resize(
-                CARD_SIZE,
-                Image.Resampling.LANCZOS,
-                box=_cover_box(width, height),
-            )
+        with _one_decode:
+            resized = _open_and_crop(data)
     except RankCardError:
         raise
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError) as exc:
-        raise DecodeFailed("could not decode the image: %s" % exc) from exc
+        refusal = DecodeFailed("could not decode the image: %s" % exc)
     except Image.DecompressionBombError as exc:  # pragma: no cover - belt and braces
-        raise ImageTooLarge(str(exc)) from exc
+        refusal = ImageTooLarge(str(exc))
+    if refusal is not None:
+        # Out here: raised from the error, it would keep the pixels in memory.
+        raise refusal
 
     for quality in (WEBP_QUALITY, WEBP_QUALITY_FALLBACK):
         buffer = io.BytesIO()

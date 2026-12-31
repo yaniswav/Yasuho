@@ -42,6 +42,7 @@ from cogs.music.player import (
     _YouTubeSeedAutoPlayHandler,  # noqa: F401
     claim_home,
     connect_player,
+    fits,
     home_is_free,
     join_refusal,
     resolve_voice_channel,  # noqa: F401
@@ -2159,7 +2160,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         have awaited since the caller's own check.
         """
         plan = await self._queue_plan(player, actor)
-        accepted, room_dropped = fit_queue_additions(player.queue, tracks)
+        light = [track for track in tracks if fits(track)]
+        unfit = len(tracks) - len(light)
+        accepted, room_dropped = fit_queue_additions(player.queue, light)
         accepted = [own_track(track) for track in accepted]
         for track in accepted:
             track.extras.requester = actor.id
@@ -2170,7 +2173,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             player.queue.put(accepted[0] if len(accepted) == 1 else accepted)
             actions.note_added(player, actor, accepted)
             return fairqueue.Placed(
-                accepted, dropped=room_dropped, queue_cap=MAX_QUEUE_TRACKS
+                accepted, dropped=room_dropped, queue_cap=MAX_QUEUE_TRACKS, unfit=unfit
             )
         capped = 0
         if plan.member_cap is not None and not plan.manager:
@@ -2185,6 +2188,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             plan.member_cap,
             dropped=room_dropped,
             queue_cap=MAX_QUEUE_TRACKS,
+            unfit=unfit,
         )
 
     async def _init_autoplay(
@@ -4280,7 +4284,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             queued = placed.accepted
             if not queued:
                 await ctx.send(
-                    placed.refusal() if placed.capped else queue_full_message()
+                    placed.refusal()
                 )
                 return
             # Plural-aware: the cap can truncate a playlist down to exactly ONE
@@ -4309,7 +4313,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             placed = await self._put_requested(player, [track], ctx.author)
             if not placed.accepted:
                 await ctx.send(
-                    placed.refusal() if placed.capped else queue_full_message()
+                    placed.refusal()
                 )
                 return
             await ctx.send(
@@ -6465,7 +6469,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         placed = await self._put_requested(player, tracks, ctx.author)
         tracks = placed.accepted
         if not tracks:
-            await ctx.send(placed.refusal() if placed.capped else queue_full_message())
+            await ctx.send(placed.refusal())
             return
 
         # Playing favourites is an explicit choice: it ends any radio session.

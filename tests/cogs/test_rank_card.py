@@ -19,6 +19,8 @@ transaction during RC1; this suite is the offline half.
 from __future__ import annotations
 
 import io
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from PIL import Image
@@ -468,3 +470,42 @@ async def test_every_statement_is_a_single_statement():
 def test_queries_target_the_rank_cards_table_only():
     for query in (rank_card.CONFIG_QUERY, rank_card.BACKGROUND_QUERY):
         assert "FROM rank_cards WHERE guild_id = $1" in query
+
+
+def test_a_photo_passes_and_a_wall_of_pixels_does_not():
+    encoded, _ = rank_card.validate_and_downscale(_solid(size=(4032, 3024)))
+    assert encoded
+    with pytest.raises(rank_card.ImageTooLarge):
+        rank_card.validate_and_downscale(_solid(size=(6320, 6320)))
+
+
+def test_large_pictures_are_opened_one_at_a_time(monkeypatch):
+    """Two at once would not fit in the memory the bot has left."""
+    inside, most = [], []
+    real = rank_card._cover_box
+
+    def slow(*size):
+        inside.append(1)
+        most.append(len(inside))
+        time.sleep(0.05)
+        inside.pop()
+        return real(*size)
+
+    monkeypatch.setattr(rank_card, "_cover_box", slow)
+    data = _solid(size=(400, 400))
+    with ThreadPoolExecutor(3) as pool:
+        assert all(pool.map(rank_card.validate_and_downscale, [data] * 3))
+    assert most == [1, 1, 1]
+
+
+def test_a_jpeg_drawn_again_and_again_is_refused():
+    buffer = io.BytesIO()
+    Image.new("RGB", (64, 64), "red").save(buffer, "JPEG", progressive=True)
+    data = buffer.getvalue()
+    assert rank_card.validate_and_downscale(data)[0]
+    # A phone adds a film to its photo, where the marker turns up by chance.
+    assert rank_card.validate_and_downscale(data + b"\xff\xda\x12\x34" * 200)[0]
+    last = data.rindex(b"\xff\xda")
+    scan = data[last:-2]
+    with pytest.raises(rank_card.DecodeFailed):
+        rank_card.validate_and_downscale(data[:-2] + scan * 60 + data[-2:])

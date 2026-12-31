@@ -18,6 +18,7 @@ from tools import autoroles as autorole_store
 from tools import backup, fixups, i18n, music_state, premium, tree_sync
 from tools.config_loader import config_loader
 from tools.http import TIMEOUT
+from tools.members import MemberConverter
 from tools.mobile_status import enable_mobile_status
 from tools.translator import YasuhoTranslator
 
@@ -228,6 +229,8 @@ class Yasuho(commands.Bot):
             case_insensitive=True,
         )
 
+        # Every ``member: discord.Member`` of a text command goes through ours.
+        commands.converter.CONVERTER_MAPPING[discord.Member] = MemberConverter
         self.db_pool = db_pool
         self.http_session = None
         self.image_render_semaphore = asyncio.Semaphore(2)

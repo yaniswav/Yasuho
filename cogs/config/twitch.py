@@ -882,6 +882,7 @@ class Twitch(commands.Cog):
 
     @twitch.command(name="watch", aliases=["add"])
     @commands.guild_only()
+    @commands.cooldown(1, 5, commands.BucketType.user)
     @commands.has_permissions(manage_guild=True)
     @discord.app_commands.describe(
         member="The member to watch for going live.",

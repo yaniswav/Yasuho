@@ -59,6 +59,7 @@ from discord.ext import commands
 from sonolink.models import SearchResult
 
 from cogs.music import urlguard
+from cogs.music.player import fits
 
 log = logging.getLogger(__name__)
 
@@ -348,7 +349,7 @@ class PlaylistSyncMixin:
         lengths: typing.List[int] = []
         for track in tracks:
             blob = getattr(track, "encoded", None)
-            if blob:
+            if blob and fits(track):
                 blobs.append(blob)
                 lengths.append(int(getattr(track, "length", 0) or 0))
         if not blobs:

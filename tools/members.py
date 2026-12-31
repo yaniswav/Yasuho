@@ -3,10 +3,47 @@
 import logging
 
 import discord
+from discord.ext import commands
+
+from tools.quotas import SlidingWindowQuota
 
 log = logging.getLogger(__name__)
 
 MEMBER_CHUNK = 100  # REQUEST_GUILD_MEMBERS accepts at most 100 ids
+
+# Discord is asked about members on the same line as joining a voice channel, 110
+# questions a minute for the whole bot: without limits of their own, names made up in
+# commands and lists opened again and again keep everybody's music waiting.
+_asked_by_member = SlidingWindowQuota(6, 30.0)
+_names_for_all = SlidingWindowQuota(40, 60.0)
+_lists_by_guild = SlidingWindowQuota(5, 60.0)
+_lists_for_all = SlidingWindowQuota(30, 60.0)
+
+
+class MemberConverter(commands.MemberConverter):
+    """discord.py's, which stops asking Discord past a limit: "member not found"."""
+
+    _asker = None
+
+    async def convert(self, ctx, argument):
+        self._asker = ctx.author.id
+        return await super().convert(ctx, argument)
+
+    async def query_member_named(self, guild, argument):
+        if not (_asked_by_member.hit(self._asker) and _names_for_all.hit(None)):
+            return None
+        return await super().query_member_named(guild, argument)
+
+    async def query_member_by_id(self, bot, guild, user_id):
+        # Not on that line: a moderator with the id always gets their answer.
+        if not _asked_by_member.hit(self._asker):
+            return None
+        try:
+            member = await guild.fetch_member(user_id)
+        except discord.HTTPException:
+            return None
+        guild._add_member(member)  # as discord.py does: the next command knows them
+        return member
 
 
 async def lookup_members(guild, user_ids):
@@ -70,5 +107,11 @@ async def load_presences(guild, user_ids):
 
 
 async def resolve_members(guild, user_ids):
-    """id -> Member for the ids still in the guild, as far as Discord answered."""
-    return (await lookup_members(guild, user_ids))[0]
+    """id -> Member for the ids still in the guild, for a list a member opened.
+
+    Only the members already known once lists were opened too often.
+    """
+    found = {uid: guild.get_member(uid) for uid in user_ids}
+    if None in found.values() and _lists_by_guild.hit(guild.id) and _lists_for_all.hit(None):
+        return (await lookup_members(guild, user_ids))[0]
+    return {uid: member for uid, member in found.items() if member is not None}

@@ -318,7 +318,7 @@ class AddSongModal(LocaleModal):
             if not placed.accepted:
                 await interactions.reply(
                     interaction,
-                    placed.refusal() if placed.capped else queue_full_message(),
+                    placed.refusal(),
                 )
                 return
 
@@ -2449,7 +2449,7 @@ class HistoryCard(PinnedRenderLocale, LocaleLayoutView):
             if not placed.accepted:
                 await interactions.reply(
                     interaction,
-                    placed.refusal() if placed.capped else queue_full_message(),
+                    placed.refusal(),
                 )
                 return
             # An explicit add turns a radio session into a normal one, exactly as
@@ -2894,7 +2894,7 @@ class FavouritesCard(AuthorLayoutView):
             placed = await self.cog._put_requested(player, [track], interaction.user)
             if not placed.accepted:
                 await interaction.followup.send(
-                    placed.refusal() if placed.capped else queue_full_message(),
+                    placed.refusal(),
                     ephemeral=True,
                 )
                 return False

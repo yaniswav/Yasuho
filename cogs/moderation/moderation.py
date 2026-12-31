@@ -6,7 +6,6 @@ import typing
 
 import discord
 from discord.ext import commands
-from discord.ext.commands import MemberConverter
 
 from . import modactions, mute_perms
 from cogs.moderation.warns import (  # noqa: F401  (WarningsView re-exported for back-compat)
@@ -18,6 +17,7 @@ from tools.config_loader import config_loader
 from tools.formats import random_colour, unquoted
 from tools.i18n import N_, _, ngettext
 from tools.interactions import notify_failure
+from tools.members import MemberConverter
 from tools.paginator import Paginator, paginate_lines
 from tools.time import ShortTime
 from tools.views import AuthorView, LocaleLayoutView, LocaleModal

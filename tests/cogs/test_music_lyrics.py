@@ -1198,3 +1198,13 @@ def test_fetch_ranks_studio_before_live_variant():
     assert result.kind == lyrics.KIND_TIMED
     # The non-variant studio cut is fetched first; the live variant is never tried.
     assert node.calls == ["/lyrics/search/A7%20SCH", "/lyrics/studio"]
+
+
+def test_a_title_of_any_length_is_read_at_once():
+    """These expressions take time as the cube of the length: seconds, then hours."""
+    track = types.SimpleNamespace(title="(clip" * 4000, author=" " * 50_000 + "x")
+    started = time.perf_counter()
+    lyrics.search_query_for(track)
+    lyrics.rank_candidates([{"videoId": "v", "title": track.title}] * 20, track.title)
+    lyrics.title_similarity(track.title, track.title)
+    assert time.perf_counter() - started < 1

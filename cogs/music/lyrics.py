@@ -439,6 +439,9 @@ _TITLE_NOISE = re.compile(
     r"visuali[sz]er|\bmv\b)[^)\]]*[\)\]]",
     re.IGNORECASE,
 )
+# How much of a title or an author these expressions read. A file can carry a title of
+# any length, and the first expression takes time as the cube of it.
+_MAX_READ = 200
 # The " - Topic" suffix of auto-generated YouTube artist channels.
 _TOPIC_SUFFIX = re.compile(r"\s*-\s*Topic\s*$", re.IGNORECASE)
 
@@ -451,10 +454,11 @@ def search_query_for(track: typing.Any) -> str:
     empty string when the track carries no usable title (caller skips the
     search).
     """
-    title = _TITLE_NOISE.sub(" ", str(getattr(track, "title", "") or ""))
+    title = _TITLE_NOISE.sub(" ", str(getattr(track, "title", "") or "")[:_MAX_READ])
     if not title.strip():
         return ""  # no usable title -> nothing to search on
-    author = _TOPIC_SUFFIX.sub("", str(getattr(track, "author", "") or ""))
+    author = str(getattr(track, "author", "") or "")[:_MAX_READ]
+    author = _TOPIC_SUFFIX.sub("", author)
     return " ".join(f"{title} {author}".split())
 
 
@@ -475,12 +479,12 @@ _VARIANT_MARKERS = re.compile(
 
 def _has_variant_marker(title: str) -> bool:
     """True when a title names a re-timed variant (pure)."""
-    return bool(_VARIANT_MARKERS.search(title or ""))
+    return bool(_VARIANT_MARKERS.search((title or "")[:_MAX_READ]))
 
 
 def _title_tokens(title: str) -> typing.Set[str]:
     """Casefolded alphanumeric token set of a title, upload noise stripped (pure)."""
-    cleaned = _TITLE_NOISE.sub(" ", title or "")
+    cleaned = _TITLE_NOISE.sub(" ", (title or "")[:_MAX_READ])
     cleaned = _TOPIC_SUFFIX.sub("", cleaned)
     return {tok for tok in re.split(r"[^0-9a-z]+", cleaned.casefold()) if tok}
 

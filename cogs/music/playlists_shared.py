@@ -66,7 +66,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.music import always_on, blocks, playlist_sync, safetext
-from cogs.music.player import VoiceConnectFailed, connect_player
+from cogs.music.player import MAX_ENCODED, VoiceConnectFailed, connect_player
 from tools import music_usage, premium, premium_upsell
 from tools.formats import random_colour
 from tools.i18n import _, ngettext
@@ -264,8 +264,12 @@ async def decode_blobs(
     the load. RuntimeError (no node at all) propagates: that is a retry-later,
     not a bad blob.
     """
-    if not blobs:
-        return []
+    light = [blob for blob in blobs if len(blob) <= MAX_ENCODED]
+    if not light:
+        return [None] * len(blobs)
+    if len(light) < len(blobs):  # stored before there was a limit
+        songs = iter(await decode_blobs(client, light))
+        return [next(songs) if len(blob) <= MAX_ENCODED else None for blob in blobs]
     try:
         return list(await client.decode_tracks(*blobs))
     except sonolink.HTTPException as exc:
@@ -1206,7 +1210,7 @@ class ServerPlaylistMixin:
         placed = await self._put_requested(player, usable, ctx.author)
         usable = placed.accepted
         if not usable:
-            await ctx.send(placed.refusal() if placed.capped else queue_full_message())
+            await ctx.send(placed.refusal())
             return
 
         # Loading a playlist is an explicit choice: it ends any radio session.

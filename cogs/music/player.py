@@ -492,6 +492,17 @@ async def connect_player(
     return player
 
 
+# A song takes about 270 characters; one with a long signed address, a few thousand. The
+# title of a file has no limit of its own, and each song waiting is kept in memory and
+# written again with every save of the queue.
+MAX_ENCODED = 8_000
+
+
+def fits(track: typing.Any) -> bool:
+    """Whether a track is light enough to be queued or saved."""
+    return len(getattr(track, "encoded", None) or "") <= MAX_ENCODED
+
+
 def _first_track(
     result: typing.Optional[typing.Any],
 ) -> typing.Optional[sonolink.models.Playable]:
@@ -506,10 +517,12 @@ def _first_track(
     if isinstance(data, sonolink.models.Playlist):
         # A song's link can name the list it comes from: that song, not the first one.
         chosen = data.selected if 0 <= data.selected < len(data.tracks) else 0
-        return data.tracks[chosen] if data.tracks else None
-    if isinstance(data, list):
-        return data[0] if data else None
-    return data
+        track = data.tracks[chosen] if data.tracks else None
+    elif isinstance(data, list):
+        track = data[0] if data else None
+    else:
+        track = data
+    return track if fits(track) else None
 
 
 def _normalize_result_tracks(

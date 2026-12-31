@@ -305,7 +305,7 @@ class Birthdays(commands.Cog):
         )
         role = guild.get_role(config["role_id"] or 0)
         holders = {m.id for m in role.members} if role is not None else set()
-        members = await resolve_members(guild, [*today_ids, *yesterday_ids, *holders])
+        members, _unknown = await lookup_members(guild, [*today_ids, *yesterday_ids, *holders])
         celebrating = [members[i] for i in today_ids if i in members]
         await self._sync_role(guild, role, members, celebrating)
         if not celebrating:

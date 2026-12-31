@@ -14,6 +14,8 @@ import pytest
 
 import cogs.music.music as music_mod
 from cogs.music import fairqueue, guild_config
+from cogs.music.player import MAX_ENCODED, _first_track
+from cogs.music.playlists_shared import decode_blobs
 from tools import settings
 
 GID = 7
@@ -525,3 +527,47 @@ async def test_the_command_says_which_limit_applies(
     await music_mod.Music.fairshare_cmd.callback(_cog(), ctx, enabled)
     assert saved == [(GID, guild_config.KEY_FAIR_SHARE, enabled)]
     assert said in sent[0]
+
+
+# -- a song too heavy to keep (the title of a file has no limit of its own) --------
+async def test_a_heavy_song_never_enters_the_queue(blob, plus):
+    light, heavy = _Track("A1"), _Track("A2")
+    light.encoded, heavy.encoded = "x" * MAX_ENCODED, "x" * (MAX_ENCODED + 1)
+    player = _player()
+    cog = _cog(manager=False)
+    placed = await cog._put_requested(player, [heavy, light], _actor(1))
+    assert placed.accepted and _names(player.queue) == ["A1"]
+    assert placed.suffix() == " 1 track was skipped - it could not be loaded."
+    refused = await cog._put_requested(player, [heavy], _actor(1))
+    assert refused.accepted == [] and _names(player.queue) == ["A1"]
+    assert refused.refusal() == "Could not find any tracks for that query."
+
+
+def test_what_is_said_when_nothing_landed():
+    assert "maximum of 1 track" in fairqueue.Placed([], capped=1, cap=1, unfit=1).refusal()
+    assert "queue is full (500" in fairqueue.Placed([], dropped=1, queue_cap=500).refusal()
+
+
+def test_a_heavy_song_is_not_found():
+    def found(size):
+        track = types.SimpleNamespace(encoded="x" * size)
+        return types.SimpleNamespace(
+            is_error=lambda: False, is_empty=lambda: False, result=[track]
+        )
+
+    assert _first_track(found(MAX_ENCODED)) is not None
+    assert _first_track(found(MAX_ENCODED + 1)) is None
+
+
+async def test_a_heavy_song_stored_before_the_limit_is_skipped():
+    asked = []
+
+    async def decode_tracks(*blobs):
+        asked.append(blobs)
+        return [f"song {blob}" for blob in blobs]
+
+    client = types.SimpleNamespace(decode_tracks=decode_tracks)
+    heavy = "x" * (MAX_ENCODED + 1)
+    assert await decode_blobs(client, ["a", heavy, "b"]) == ["song a", None, "song b"]
+    assert await decode_blobs(client, [heavy]) == [None]
+    assert asked == [("a", "b")]
