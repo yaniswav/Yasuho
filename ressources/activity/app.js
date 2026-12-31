@@ -76,7 +76,7 @@ function notice(title, text = '', { retry = false, busy = false, add = false } =
   $('add-idle').hidden = !add;
   if (!add) adding = false;
   view();
-  $('glow').style.backgroundImage = 'none';
+  document.body.style.removeProperty('--cover');
 }
 
 function online(yes) {
@@ -320,9 +320,9 @@ function draw(img, path, large = false) {
     if (path.startsWith('/ytimg') && img.naturalWidth <= 120) return next();
     img.hidden = false;
     if (large) img.parentElement.classList.toggle('square', img.naturalWidth < img.naturalHeight * 1.2);
-    if (large) $('glow').style.backgroundImage = `url("${img.src}")`;
+    if (large) document.body.style.setProperty('--cover', `url("${img.src}")`);
   };
-  if (large) $('glow').style.backgroundImage = 'none';
+  if (large) document.body.style.removeProperty('--cover');
   img.hidden = true;
   next();
 }
