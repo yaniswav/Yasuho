@@ -71,7 +71,7 @@ class FakeChannel:
         self.sent = []
 
     def permissions_for(self, member):
-        return types.SimpleNamespace(send_messages=True)
+        return types.SimpleNamespace(view_channel=True, send_messages=True)
 
     async def send(self, *args, **kwargs):
         self.sent.append((args, kwargs))

@@ -9,7 +9,7 @@ Typography rule: ASCII '-' and '...' only.
 import discord
 
 from . import store
-from tools import embed_creator, premium, premium_upsell, settings
+from tools import channel_access, embed_creator, premium, premium_upsell, settings
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.views import AuthorView, LocaleModal
@@ -244,6 +244,9 @@ class SuggestionsPanel(AuthorView):
                 ),
                 ephemeral=True,
             )
+        problem = channel_access.actor_refusal(channel, interaction.user)
+        if problem:
+            return await interaction.response.send_message(problem, ephemeral=True)
         self.config["channel_id"] = channel.id
         await self.save_and_rerender(interaction)
 
@@ -260,6 +263,11 @@ class SuggestionsPanel(AuthorView):
             return await interaction.response.send_message(
                 _("Pick a suggestions channel first."), ephemeral=True
             )
+        problem = not self.config["enabled"] and channel_access.stored_refusal(
+            self.guild, self.config["channel_id"], interaction.user
+        )
+        if problem:
+            return await interaction.response.send_message(problem, ephemeral=True)
         self.config["enabled"] = not self.config["enabled"]
         await self.save_and_rerender(interaction)
 

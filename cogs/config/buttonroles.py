@@ -27,7 +27,7 @@ from discord.ext import commands
 
 from .message_ref import parse_message_ref
 from .rolemenus import valid_emoji
-from tools import embed_creator, i18n, interactions, modchecks
+from tools import channel_access, embed_creator, i18n, interactions, modchecks
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.paginator import Paginator, paginate_lines
@@ -673,6 +673,11 @@ class BuilderView(AuthorLayoutView):
             )
             return
 
+        problem = channel_access.actor_refusal(channel, interaction.user)
+        if problem:
+            await interaction.response.send_message(problem, ephemeral=True)
+            return
+
         rows = self._rows(assignable)
         embed = self._render_panel_embed(assignable)
         try:
@@ -734,10 +739,16 @@ class BuilderView(AuthorLayoutView):
             return
 
         channel = self.guild.get_channel_or_thread(channel_id)
-        if channel is None:
+        # A channel they cannot see is answered like one that does not exist.
+        if channel is None or not channel_access.can_view(channel, interaction.user):
             await interaction.response.send_message(
                 _("I can't find that channel in this server."), ephemeral=True
             )
+            return
+
+        problem = channel_access.actor_refusal(channel, interaction.user)
+        if problem:
+            await interaction.response.send_message(problem, ephemeral=True)
             return
 
         try:

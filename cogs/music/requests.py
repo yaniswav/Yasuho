@@ -33,7 +33,7 @@ import discord
 
 from cogs.music import guild_config
 from cogs.music.player import home_is_free
-from tools import interactions, premium_upsell, settings
+from tools import channel_access, interactions, premium_upsell, settings
 from tools.cooldowns import Cooldowns
 from tools.i18n import _, ngettext
 from tools.premium import GUILD_PREMIUM, resolve_guild_limits
@@ -225,6 +225,10 @@ class RequestPanelMixin:
             await ctx.send(
                 _("Pick a text channel for the request panel."), ephemeral=True
             )
+            return
+        problem = channel_access.actor_refusal(channel, ctx.author)
+        if problem:
+            await ctx.send(problem, ephemeral=True)
             return
         perms = channel.permissions_for(guild.me)
         if not (perms.view_channel and perms.send_messages):

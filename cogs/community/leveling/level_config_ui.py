@@ -44,7 +44,15 @@ from . import engine as leveling
 from . import rank_card
 from .rank_card_user import MAX_SOURCE_MB as _MAX_SOURCE_MB
 from .rank_card_user import rank_card_error_message as _rank_card_error_message
-from tools import card_fonts, card_themes, duration_choices, i18n, interactions, rendering
+from tools import (
+    card_fonts,
+    card_themes,
+    channel_access,
+    duration_choices,
+    i18n,
+    interactions,
+    rendering,
+)
 from tools.cooldowns import Cooldowns
 from tools.formats import format_dt, random_colour
 from tools.i18n import N_, _
@@ -1433,6 +1441,11 @@ class LevelConfigUI(commands.Cog):
         if mode == "fixed" and channel is None:
             await ctx.send(_("Give a channel when setting the fixed mode."))
             return
+        if mode == "fixed":
+            problem = channel_access.refusal(ctx.guild, channel, actor=ctx.author)
+            if problem:
+                await ctx.send(problem, ephemeral=True)
+                return
 
         leveling_cog = self.bot.get_cog("Leveling")
         if leveling_cog is None:

@@ -317,6 +317,14 @@ async def test_no_panel_where_the_person_may_not_write():
     assert channel.sent == [] and guild_config.KEY_PANEL_CHANNEL not in pool.blob
 
 
+async def test_no_youtube_follow_where_the_person_may_not_write():
+    actor = object()
+    result = await ca.EXECUTORS["youtube_follow_add"](
+        _Bot(_Guild(_Channel(silent=[actor])), _Pool()), GID, _follow(), actor
+    )
+    assert result == {"ok": False, "error": "actor_cannot_post"}
+
+
 @pytest.mark.parametrize("name", preflight.SETUP_PERMISSIONS)
 async def test_every_permission_of_ticket_setup_is_needed(name, locale):
     channel, pool = _Channel(denied=[name]), _Pool()

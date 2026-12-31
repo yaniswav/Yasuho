@@ -59,7 +59,7 @@ from collections import defaultdict
 import discord
 from discord.ext import commands
 
-from tools import i18n, interactions, modchecks, premium, premium_upsell, role_menus
+from tools import channel_access, i18n, interactions, modchecks, premium, premium_upsell, role_menus
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.premium_archive import classify as classify_archival
@@ -761,6 +761,9 @@ class RoleMenuBuilder(AuthorLayoutView):
             return await interaction.response.send_message(
                 _("Pick a channel to post the menu in first."), ephemeral=True
             )
+        problem = channel_access.actor_refusal(channel, interaction.user)
+        if problem:
+            return await interaction.response.send_message(problem, ephemeral=True)
         if not channel.permissions_for(self.guild.me).send_messages:
             return await interaction.response.send_message(
                 _("I can't send messages in {channel}.").format(channel=channel.mention),

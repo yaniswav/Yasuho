@@ -24,13 +24,20 @@ from tools import channel_access
 ALL = discord.Permissions.all()
 
 
-def channel(channel_id=5, **perms):
-    """A text channel where Yasuho has everything, except what ``perms`` turns off."""
+PERSON = types.SimpleNamespace(id=2)  # who runs the command
+
+
+def channel(channel_id=5, person=ALL, **perms):
+    """A text channel where Yasuho has everything, except what ``perms`` turns off.
+
+    ``person`` is what the one who runs the command may do there.
+    """
 
     granted = discord.Permissions(ALL.value)
     granted.update(**perms)
     return types.SimpleNamespace(
-        id=channel_id, mention=f"<#{channel_id}>", permissions_for=lambda me: granted
+        id=channel_id, mention=f"<#{channel_id}>",
+        permissions_for=lambda who: person if who is PERSON else granted,
     )
 
 
@@ -66,7 +73,7 @@ class _Ctx:
     def __init__(self, where, here=None):
         self.guild = guild(where)
         self.channel = here or where
-        self.author = types.SimpleNamespace(id=2)
+        self.author = PERSON
         self.sent = []
 
     async def send(self, content=None, **kwargs):
@@ -79,7 +86,7 @@ class _Ctx:
 class _Interaction:
     def __init__(self, where=MUTE):
         self.guild = guild(where)
-        self.user = types.SimpleNamespace(id=2)
+        self.user = PERSON
         self.sent = []
         self.done = False
         self.response = types.SimpleNamespace(

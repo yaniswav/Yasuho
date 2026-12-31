@@ -313,7 +313,8 @@ class WelcomeChannelSelect(discord.ui.ChannelSelect):
     async def callback(self, interaction):
         try:
             problem = channel_access.refusal(
-                self.panel.guild, self.values[0].id, *self.panel.channel_needs()
+                self.panel.guild, self.values[0].id, *self.panel.channel_needs(),
+                actor=interaction.user,
             )
             if problem:
                 return await interactions.reply(interaction, problem)
@@ -478,9 +479,13 @@ class _EnableButton(discord.ui.Button):
 
     async def callback(self, interaction):
         try:
-            self.panel.config["enabled"] = not bool(
-                self.panel.config.get("enabled")
+            enabled = bool(self.panel.config.get("enabled"))
+            problem = not enabled and channel_access.stored_refusal(
+                self.panel.guild, self.panel.config.get("channel_id"), interaction.user
             )
+            if problem:
+                return await interactions.reply(interaction, problem)
+            self.panel.config["enabled"] = not enabled
             await self.panel.save()
             await self.panel._rerender(interaction)
         except Exception:
@@ -1208,7 +1213,7 @@ class Welcome(PanelStore, commands.Cog):
         Placeholders: {mention}, {user}, {server}, {count}, {membercount}.
         """
 
-        problem = channel_access.refusal(ctx.guild, channel)
+        problem = channel_access.refusal(ctx.guild, channel, actor=ctx.author)
         if problem:
             return await ctx.send(problem, ephemeral=True)
         config = await self.get_config(ctx.guild.id)

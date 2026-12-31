@@ -60,7 +60,7 @@ from discord.ext import commands
 
 from . import guild_config, preflight, stats, stats_render, storage
 from .open import TicketPanelView
-from tools import forumsolved, i18n, interactions, premium, premium_upsell
+from tools import channel_access, forumsolved, i18n, interactions, premium, premium_upsell
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
 from tools.i18n import _
@@ -671,6 +671,8 @@ class TicketConfigPanel(AuthorLayoutView):
             # ``missing_permissions`` reads as "everything is missing" - the safe
             # direction, and the same one it takes for a DM context.
             resolved = self.guild.get_channel(channel.id)
+            if await self._refused_to(interaction, resolved):
+                return
             missing = preflight.missing_permissions(
                 resolved.permissions_for(self.guild.me) if resolved else None,
                 preflight.SETUP_PERMISSIONS,
@@ -702,7 +704,19 @@ class TicketConfigPanel(AuthorLayoutView):
             role.id if role is not None else None,
         )
 
+    async def _refused_to(self, interaction, channel):
+        """Say so when the person may not write in ``channel``, and redraw the select."""
+        problem = channel and channel_access.actor_refusal(channel, interaction.user)
+        if problem:
+            await interaction.response.send_message(problem, ephemeral=True)
+            await self._rerender(interaction)
+        return bool(problem)
+
     async def set_log_channel(self, interaction, channel):
+        if channel is not None and await self._refused_to(
+            interaction, self.guild.get_channel(channel.id)
+        ):
+            return
         await self._write(
             interaction,
             guild_config.KEY_LOG_CHANNEL,
@@ -846,6 +860,10 @@ class Tickets(commands.Cog):
         # Preflight BEFORE writing anything: a configuration the bot cannot act
         # on is worse than no configuration, because the panel looks fine and
         # only fails in front of the member who needed help.
+        for each in filter(None, (channel, log_channel)):
+            problem = channel_access.actor_refusal(each, ctx.author)
+            if problem:
+                return await ctx.send(problem, ephemeral=True)
         missing = preflight.missing_permissions(
             channel.permissions_for(ctx.guild.me), preflight.SETUP_PERMISSIONS
         )

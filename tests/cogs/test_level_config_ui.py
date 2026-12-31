@@ -44,6 +44,9 @@ class _FakeChannel:
         self.name = name
         self.mention = f"<#{channel_id}>"
 
+    def permissions_for(self, _who):
+        return discord.Permissions.all()
+
 
 class _FakeRole:
     def __init__(self, role_id, name="Muted", default=False):
@@ -60,6 +63,7 @@ class _FakeGuild:
     def __init__(self, guild_id=1, name="guild", channels=(), roles=()):
         self.id = guild_id
         self.name = name
+        self.me = object()
         self._channels = {c.id: c for c in channels}
         self._roles = {r.id: r for r in roles}
 

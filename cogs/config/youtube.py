@@ -43,7 +43,7 @@ import time
 import discord
 from discord.ext import commands, tasks
 
-from tools import premium, premium_upsell, settings
+from tools import channel_access, premium, premium_upsell, settings
 from tools.cooldowns import Cooldowns
 from tools.http import get_session
 from tools.i18n import _, resolve_guild_locale
@@ -317,6 +317,9 @@ class YouTubeAlerts(commands.Cog):
 
         await ctx.defer()
         none = discord.AllowedMentions.none()
+        refused = channel_access.actor_refusal(post_in, ctx.author)
+        if refused:
+            return await ctx.send(refused, allowed_mentions=none)
         parsed = parse_channel_input(channel)
         if parsed is None:
             return await ctx.send(

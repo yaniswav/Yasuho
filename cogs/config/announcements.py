@@ -677,10 +677,25 @@ class ScheduledPanel(AuthorView):
             interaction, self.message, embed=new.build_embed(), view=new
         )
 
+    def _resume_problem(self, row, member):
+        """Resuming is asking for the post again: same rules as sending it."""
+        channel = self.guild.get_channel(row["channel_id"])
+        if channel is not None and not can_post_embeds(channel, member):
+            return _("You need View Channel, Send Messages and Embed Links in {channel}.").format(
+                channel=channel.mention
+            )
+        role = self.guild.get_role(row["role_id"] or 0)
+        if role is not None and not _role_pingable(role, member, self.guild.me):
+            return _("You can't ping that role.")
+        return None
+
     async def _toggle(self, interaction):
         row, store = self._selected_row(), self.store
         if row is None or store is None:
             return await self.rerender(interaction)
+        problem = None if row["enabled"] else self._resume_problem(row, interaction.user)
+        if problem:
+            return await interaction.response.send_message(problem, ephemeral=True)
         try:
             await store.set_enabled(self.guild.id, row["id"], not row["enabled"])
         except AnnouncementArchived:

@@ -211,7 +211,9 @@ class _FeedChannelSelect(discord.ui.ChannelSelect):
     async def callback(self, interaction):
         try:
             target = self.values[0]
-            problem = channel_access.refusal(self._owner.guild, target.id)
+            problem = channel_access.refusal(
+                self._owner.guild, target.id, actor=interaction.user
+            )
             if problem:
                 return await interactions.reply(interaction, problem)
             cog = self._owner.cog
@@ -1059,6 +1061,11 @@ class _EnableButton(discord.ui.Button):
     async def callback(self, interaction):
         try:
             enabled = bool(self._owner.selected_feed["enabled"])
+            problem = not enabled and channel_access.stored_refusal(
+                self._owner.guild, self._owner.selected_channel_id, interaction.user
+            )
+            if problem:
+                return await interactions.reply(interaction, problem)
             error = await self._owner.cog._set_enabled(
                 self._owner.guild.id,
                 self._owner.selected_channel_id,

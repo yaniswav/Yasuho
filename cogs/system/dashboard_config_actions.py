@@ -28,9 +28,9 @@ Snowflakes travel as strings, both ways.
   Success: ``{"ok": true, "status": "new" | "updated", "yt_channel_id", "title"}``;
   ``title`` is empty when YouTube did not give the feed yet. Errors:
   ``bad_youtube_channel``, ``bad_channel_id``, ``channel_not_found``,
-  ``not_text_channel``, ``missing_permissions``, ``cooldown`` (one try per server
-  every 20 seconds, shared with the command), ``youtube_channel_not_found``,
-  ``youtube_unreachable``, ``limit_reached`` (free 3 / Yasuho+ 25).
+  ``not_text_channel``, ``missing_permissions``, ``actor_cannot_post`` (the person may
+  not write there), ``cooldown`` (one try per server every 20 seconds, shared with
+  the command), ``youtube_channel_not_found``, ``youtube_unreachable``, ``limit_reached`` (free 3 / Yasuho+ 25).
   Replay: finds the follow already there and answers ``updated``.
 * ``birthday_role_strip``: ``{}``. Takes the SAVED birthday role off its holders. Save
   another role, or turn birthdays off, only once this action is DONE, and check that
@@ -151,6 +151,8 @@ async def _exec_youtube_follow_add(bot, guild_id, payload, actor):
         return _error("engine_unavailable")
     if not channel.permissions_for(guild.me).send_messages:
         return _error("missing_permissions")
+    if not channel_access.can_write(channel, actor):
+        return _error("actor_cannot_post")
 
     problem, yt_channel_id, feed = await cog.resolve_new(guild_id, parsed)
     if problem is not None:

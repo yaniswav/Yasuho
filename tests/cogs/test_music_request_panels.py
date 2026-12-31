@@ -43,7 +43,8 @@ class _Text(discord.TextChannel):
         return "<#{0}>".format(self.id)
 
     def permissions_for(self, member):
-        return types.SimpleNamespace(view_channel=self.can_send, send_messages=self.can_send)
+        allowed = self.can_send or getattr(member, "is_person", False)
+        return types.SimpleNamespace(view_channel=allowed, send_messages=allowed)
 
     async def send(self, content=None, **kwargs):
         msg = _Msg(1000 + self.id + len(self.sent))
@@ -82,7 +83,7 @@ class _Ctx:
     def __init__(self, guild, channel):
         self.guild = guild
         self.channel = channel
-        self.author = types.SimpleNamespace(id=5)
+        self.author = types.SimpleNamespace(id=5, is_person=True)
         self.interaction = object()
         self.out = []
         self.deferred = []

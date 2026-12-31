@@ -31,7 +31,7 @@ untrusted input. So:
 * a role is dropped when it has dangerous permissions
   (``role_audit.refuse_dangerous_role``) or fails the feature's own rule
   (@everyone, a birthday role Yasuho cannot hand out, a ping role nobody can
-  ping); a channel whose permissions Yasuho (or the manager's own view) lacks
+  ping); a channel where Yasuho or the manager may not post
   makes its whole section SKIPPED with the reason;
 * the plan is rebuilt from scratch at the confirm click, so everything above is
   re-validated against the guild as it is THEN, and written section by section
@@ -148,7 +148,8 @@ class Ref:
     kind: str  # "channel" | "role"
     channel_types: tuple = _TEXT
     perms: tuple = _SEND  # what Yasuho needs in the channel
-    member_perms: tuple = ("view_channel",)  # what the importing manager needs there
+    # What the importing manager needs there: Yasuho posts only where they may write.
+    member_perms: tuple = stats_digest.CONFIGURER_PERMISSIONS
     usable: object = _role_usable  # (guild, role, member) -> bool
     # True only for a role Yasuho HANDS OUT: that is what refuse_dangerous_role
     # guards. A pinged or privilege role (ticket support, DJ, suggestion staff)
@@ -447,10 +448,8 @@ SECTIONS = {
             "serverstats",
             N_("Server statistics"),
             _clean_stats,
-            # /serverstats digest|daily set hold the manager to CONFIGURER_PERMISSIONS
-            # in the channel (a recurring post is still their post): mirrored here.
             refs=tuple(
-                Ref(key, "channel", perms=_POST, member_perms=stats_digest.CONFIGURER_PERMISSIONS)
+                Ref(key, "channel", perms=_POST)
                 for key in _STATS_KEYS
             ),
             keys=_STATS_KEYS,

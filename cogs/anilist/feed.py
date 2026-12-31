@@ -2557,7 +2557,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
         """Create or re-enable an AniList feed on a channel (default: here)."""
 
         target = channel or ctx.channel
-        problem = channel_access.refusal(ctx.guild, target)
+        problem = channel_access.refusal(ctx.guild, target, actor=ctx.author)
         if problem:
             return await ctx.send(problem, ephemeral=True)
         row = await self.bot.db_pool.fetchrow(

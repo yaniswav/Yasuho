@@ -262,7 +262,7 @@ class StarboardSetModal(LocaleModal):
                 )
             channel = values[0]
             problem = channel_access.refusal(
-                interaction.guild, channel.id, "embed_links"
+                interaction.guild, channel.id, "embed_links", actor=interaction.user
             )
             if problem:
                 return await embed_creator.notify_failure(interaction, problem)
@@ -451,7 +451,9 @@ class Starboard(commands.Cog):
 
         if not _valid_threshold(threshold):
             return await ctx.send(_("The star threshold must be a positive whole number."))
-        problem = channel_access.refusal(ctx.guild, channel, "embed_links")
+        problem = channel_access.refusal(
+            ctx.guild, channel, "embed_links", actor=ctx.author
+        )
         if problem:
             return await ctx.send(problem, ephemeral=True)
         await self._apply_set(ctx.guild.id, channel.id, threshold)
@@ -548,7 +550,9 @@ class Starboard(commands.Cog):
             return await ctx.send(
                 _("Pick a different emoji: a real emoji that is not {star}.").format(star=STAR)
             )
-        problem = channel_access.refusal(ctx.guild, channel, "embed_links")
+        problem = channel_access.refusal(
+            ctx.guild, channel, "embed_links", actor=ctx.author
+        )
         if problem:
             return await ctx.send(problem, ephemeral=True)
         if not await self.get_config(ctx.guild.id):

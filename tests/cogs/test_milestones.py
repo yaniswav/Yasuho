@@ -161,13 +161,17 @@ async def test_enabling_from_the_panel_arms_the_high_water_mark():
     cog = _cog(pool)
     guild, channel = _guild(3000)
     guild.get_channel = lambda cid: discord.Object(cid, type=discord.abc.GuildChannel)
+    guild.get_channel_or_thread = lambda _cid: types.SimpleNamespace(
+        permissions_for=lambda _who: discord.Permissions.all()
+    )
     config = ms.normalise({"channel_id": 9})
     panel = MilestonePanel(cog, guild, 7, config)
     panel.message = None
     interaction = types.SimpleNamespace(
+        user=object(),
         response=types.SimpleNamespace(
             is_done=lambda: False, edit_message=AsyncMock(), defer=AsyncMock()
-        )
+        ),
     )
     await panel._toggle(interaction)
     assert pool.blobs[1]["milestones"]["enabled"] is True

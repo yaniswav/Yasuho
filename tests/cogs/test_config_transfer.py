@@ -482,8 +482,8 @@ async def test_export_omits_the_names_of_channels_the_exporter_cannot_see():
     assert document["sections"]["tickets"][tickets_config.KEY_LOG_CHANNEL]["name"] == "ticket-logs"
 
 
-async def test_serverstats_holds_the_manager_to_its_configurer_rule():
-    """Review P2: /serverstats digest set needs Send Messages from the MANAGER too."""
+async def test_an_import_never_posts_where_the_manager_may_not_write():
+    """The commands ask the MANAGER for Send Messages too: a file is no way around."""
     pool = SettingsPool()
     announcements = Channel(60, "announcements", member=perms(send_messages=False))
     guild = Guild(1, channels=[announcements])
@@ -492,9 +492,8 @@ async def test_serverstats_holds_the_manager_to_its_configurer_rule():
     plans = await ct.build_plan(pool, guild, member(), ct.parse_document(raw))
     assert plans[0].status == ct.SKIPPED and plans[0].problem == ("member", announcements, ["send_messages"])
     assert "you need Send Messages in <#60>" in ct.render_preview(plans)
-    # The other channel refs keep the plain "can see it" rule of their own setters.
     assert {ref.member_perms for spec in ct.SECTIONS.values() for ref in spec.refs
-            if ref.kind == "channel" and spec.name != "serverstats"} == {("view_channel",)}
+            if ref.kind == "channel"} == {("view_channel", "send_messages")}
 
 
 async def test_a_failing_section_does_not_stop_the_others(monkeypatch):

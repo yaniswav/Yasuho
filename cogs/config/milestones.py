@@ -34,7 +34,7 @@ import types
 import discord
 from discord.ext import commands
 
-from tools import embed_creator, i18n, premium, premium_upsell, settings
+from tools import channel_access, embed_creator, i18n, premium, premium_upsell, settings
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.snowflake import coerce_id
@@ -296,6 +296,9 @@ class MilestonePanel(AuthorView):
                 ),
                 ephemeral=True,
             )
+        problem = channel_access.actor_refusal(channel, interaction.user)
+        if problem:
+            return await interaction.response.send_message(problem, ephemeral=True)
         self.config["channel_id"] = channel.id
         await self.save_and_rerender(interaction)
 
@@ -304,6 +307,11 @@ class MilestonePanel(AuthorView):
             return await interaction.response.send_message(
                 _("Pick a celebration channel first."), ephemeral=True
             )
+        problem = not self.config["enabled"] and channel_access.stored_refusal(
+            self.guild, self.config["channel_id"], interaction.user
+        )
+        if problem:
+            return await interaction.response.send_message(problem, ephemeral=True)
         self.config["enabled"] = not self.config["enabled"]
         await self.save_and_rerender(interaction)
 

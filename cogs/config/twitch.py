@@ -181,7 +181,8 @@ class TwitchChannelSelect(discord.ui.ChannelSelect):
     async def callback(self, interaction):
         try:
             problem = channel_access.refusal(
-                self.panel.guild, self.values[0].id, *_needs(self.panel.config)
+                self.panel.guild, self.values[0].id, *_needs(self.panel.config),
+                actor=interaction.user,
             )
             if problem:
                 return await interactions.reply(interaction, problem)
@@ -343,9 +344,13 @@ class _EnableButton(discord.ui.Button):
 
     async def callback(self, interaction):
         try:
-            self.panel.config["enabled"] = not bool(
-                self.panel.config.get("enabled")
+            enabled = bool(self.panel.config.get("enabled"))
+            problem = not enabled and channel_access.stored_refusal(
+                self.panel.guild, self.panel.config.get("channel_id"), interaction.user
             )
+            if problem:
+                return await interactions.reply(interaction, problem)
+            self.panel.config["enabled"] = not enabled
             await self.panel.cog.save(self.panel.guild.id, self.panel.config)
             await self.panel._rerender(interaction)
         except Exception:
@@ -908,7 +913,8 @@ class Twitch(commands.Cog):
         """Add a member to the live-alert watchlist (channel is an optional override)."""
 
         problem = channel and channel_access.refusal(
-            ctx.guild, channel, *_needs(await self.get_config(ctx.guild.id))
+            ctx.guild, channel, *_needs(await self.get_config(ctx.guild.id)),
+            actor=ctx.author,
         )
         if problem:
             return await ctx.send(problem, ephemeral=True)

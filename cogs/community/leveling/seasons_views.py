@@ -28,7 +28,7 @@ import logging
 import discord
 
 from . import engine as leveling
-from tools import interactions, modchecks
+from tools import channel_access, interactions, modchecks
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.views import AuthorLayoutView
@@ -489,6 +489,11 @@ class SeasonsPanel(AuthorLayoutView):
                         "season announce on."
                     ),
                 )
+            problem = target and channel_access.stored_refusal(
+                self.guild, self.state["announce_channel_id"], interaction.user
+            )
+            if problem:
+                return await interactions.notify_failure(interaction, problem)
             await self.cog.set_season_announce(self.guild.id, target)
             self.state["season_announce"] = target
             self._build()

@@ -15,7 +15,7 @@ import logging
 import discord
 from discord.ext import commands
 
-from tools import i18n, modchecks, role_audit, settings
+from tools import channel_access, i18n, modchecks, role_audit, settings
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.snowflake import coerce_id
@@ -192,6 +192,9 @@ class Verification(commands.Cog):
             return await ctx.send(err)
 
         channel = channel or ctx.channel
+        problem = channel_access.actor_refusal(channel, ctx.author)
+        if problem:
+            return await ctx.send(problem, ephemeral=True)
         if not channel.permissions_for(ctx.guild.me).send_messages:
             return await ctx.send(
                 _("I can't send messages in {channel}.").format(channel=channel.mention)

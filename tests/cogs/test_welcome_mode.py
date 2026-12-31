@@ -286,7 +286,7 @@ async def test_welcome_set_never_leaves_its_message_unseen(mode, after):
 
     guild = _Guild()
     guild.me = object()
-    ctx = types.SimpleNamespace(guild=guild, send=_send)
+    ctx = types.SimpleNamespace(guild=guild, send=_send, author=object())
     await Welcome.welcome_set.callback(cog, ctx, open_channel(5), message="Hello")
     assert saved[0]["mode"] == after and saved[0]["embed"]["description"] == "Hello"
 

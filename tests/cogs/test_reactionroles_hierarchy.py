@@ -13,6 +13,7 @@ a refusal, which is the property that matters (a refused mapping must not exist)
 
 import types
 
+import discord
 import pytest
 
 from cogs.config.reactionroles import AddReactionRoleModal, ReactionRoles
@@ -74,6 +75,9 @@ class FakeChannel:
     def __init__(self, channel_id=555):
         self.id = channel_id
         self.message = FakeMessage()
+
+    def permissions_for(self, _who):
+        return discord.Permissions(view_channel=True)
 
     async def fetch_message(self, mid):
         return self.message

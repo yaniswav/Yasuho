@@ -290,12 +290,13 @@ class _Channel:
     id = 6
     mention = "<#6>"
 
-    def __init__(self, perms, type=discord.ChannelType.text):
+    def __init__(self, perms, type=discord.ChannelType.text, person=None):
         self._perms = perms
+        self._person = person or perms
         self.type = type
 
-    def permissions_for(self, me):
-        return self._perms
+    def permissions_for(self, who):
+        return self._person if getattr(who, "id", None) == 9 else self._perms
 
 
 def _interaction(*, manage=True):
@@ -314,13 +315,24 @@ def _interaction(*, manage=True):
 async def test_missing_bot_permissions_create_nothing_and_name_them():
     cog = _FeedCog(feed=None)
     perms = discord.Permissions(view_channel=True, send_messages=False, embed_links=False)
-    wizard = _wizard(_titles(3), channel_id=6, guild=_Guild([_Channel(perms)]), cog=cog)
+    where = _Channel(perms, person=discord.Permissions.all())
+    wizard = _wizard(_titles(3), channel_id=6, guild=_Guild([where]), cog=cog)
     wizard.selected = {1}
     await wizard.create(_interaction())
     assert cog.created == 0 and cog.added == []
     assert wizard.result is None
     assert _("Send Messages") in wizard.note and _("Embed Links") in wizard.note
     assert _("View Channel") not in wizard.note
+
+
+async def test_a_person_who_cannot_write_there_creates_nothing():
+    cog = _FeedCog(feed=None)
+    where = _Channel(discord.Permissions.all(), person=discord.Permissions(view_channel=True))
+    wizard = _wizard(_titles(3), channel_id=6, guild=_Guild([where]), cog=cog)
+    wizard.selected = {1}
+    await wizard.create(_interaction())
+    assert cog.created == 0 and cog.added == [] and wizard.result is None
+    assert "where you can write yourself" in wizard.note
 
 
 async def test_create_with_good_permissions_applies_and_shows_the_result():

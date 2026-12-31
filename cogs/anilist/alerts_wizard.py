@@ -39,7 +39,7 @@ from .feed_delivery import _FetchError, _RateLimited, _throttle_for
 from .queries import AIRING_NOW_QUERY
 from .replies import NO_PINGS
 from tools import i18n, interactions
-from tools.channel_access import missing_permissions
+from tools.channel_access import actor_refusal, missing_permissions
 from tools.i18n import _, ngettext
 from tools.views import AuthorLayoutView
 
@@ -485,6 +485,9 @@ class AnimeAlertsWizard(AuthorLayoutView):
                 "That channel can't host alerts: pick a text or announcement "
                 "channel you can see."
             )
+            return await self._finish(interaction)
+        self.note = actor_refusal(channel, interaction.user)
+        if self.note:
             return await self._finish(interaction)
         missing = missing_permissions(channel, self.guild.me, "embed_links")
         if missing:

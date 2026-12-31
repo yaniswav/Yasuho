@@ -6,7 +6,7 @@ from discord.ext import commands
 from .message_ref import parse_message_ref
 from .rolemenus import valid_emoji
 from .starboard import emoji_key
-from tools import modchecks
+from tools import channel_access, modchecks
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.interactions import notify_failure
@@ -110,7 +110,8 @@ class AddReactionRoleModal(LocaleModal):
             return
 
         channel = self.guild.get_channel_or_thread(channel_id)
-        if channel is None:
+        # A channel they cannot see is answered like one that does not exist.
+        if channel is None or not channel_access.can_view(channel, interaction.user):
             await interaction.response.send_message(
                 _("I can't find that channel in this server."), ephemeral=True
             )

@@ -2019,7 +2019,9 @@ class Reminder(commands.Cog):
         # A slash answer needs no permission, the reminder itself will. Checked
         # before the form opens too: it posts in this same channel.
         if ctx.guild is not None:
-            problem = channel_access.refusal(ctx.guild, ctx.channel)
+            problem = channel_access.refusal(
+                ctx.guild, ctx.channel, actor=ctx.author
+            )
             if problem:
                 return await ctx.send(problem, ephemeral=True)
 

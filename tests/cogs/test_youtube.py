@@ -493,6 +493,7 @@ def test_template_is_filled_in_one_pass_and_names_are_escaped():
 class _Ctx:
     def __init__(self, guild_id=1):
         self.guild = types.SimpleNamespace(id=guild_id)
+        self.author = object()
         self.sent = []
 
     async def defer(self):
@@ -502,22 +503,26 @@ class _Ctx:
         self.sent.append(text)
 
 
+def _open_channel():
+    return types.SimpleNamespace(
+        id=9,
+        mention="<#9>",
+        permissions_for=lambda who: types.SimpleNamespace(view_channel=True, send_messages=True),
+    )
+
+
 async def test_add_has_a_per_guild_cooldown(monkeypatch):
     cog = build(monkeypatch, FakePool(), FakeSession({}), {})
     cog._add_cooldown.touch(1)
     ctx = _Ctx()
-    await youtube.YouTubeAlerts.youtube_add.callback(cog, ctx, UC_A, object())
+    await youtube.YouTubeAlerts.youtube_add.callback(cog, ctx, UC_A, _open_channel())
     assert len(ctx.sent) == 1 and "Slow down" in ctx.sent[0]
 
 
 async def test_add_answers_each_outcome_and_spends_the_cooldown(monkeypatch):
     pool = _AcquirePool()
     monkeypatch.setattr(youtube, "get_session", lambda bot: None)
-    post_in = types.SimpleNamespace(
-        id=9,
-        mention="<#9>",
-        permissions_for=lambda me: types.SimpleNamespace(send_messages=True),
-    )
+    post_in = _open_channel()
     outcomes = [
         (yt.FeedError("503"), "could not reach YouTube"),
         ((None, None), "could not find that YouTube channel"),

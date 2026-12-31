@@ -73,6 +73,9 @@ class _FakeGuild:
         self._roles = {r.id: r for r in roles}
         self.me = types.SimpleNamespace(top_role=_FakeRole(0, position=bot_top_position))
 
+    def get_channel_or_thread(self, _channel_id):
+        return types.SimpleNamespace(permissions_for=lambda _who: discord.Permissions.all())
+
     def get_role(self, role_id):
         return self._roles.get(role_id)
 

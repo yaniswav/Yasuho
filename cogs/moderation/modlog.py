@@ -116,7 +116,7 @@ class LogChannelSelect(discord.ui.ChannelSelect):
         try:
             channel = self.values[0]
             problem = channel_access.refusal(
-                interaction.guild, channel.id, "embed_links"
+                interaction.guild, channel.id, "embed_links", actor=interaction.user
             )
             if problem:
                 return await interactions.reply(interaction, problem)
@@ -453,7 +453,9 @@ class ModLog(commands.Cog):
     async def modlog_set(self, ctx, channel: discord.TextChannel):
         """Set the channel where moderation logs are sent."""
 
-        problem = channel_access.refusal(ctx.guild, channel, "embed_links")
+        problem = channel_access.refusal(
+            ctx.guild, channel, "embed_links", actor=ctx.author
+        )
         if problem:
             return await ctx.send(problem, ephemeral=True)
         await self._set_channel(ctx.guild.id, channel.id)
