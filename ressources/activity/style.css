@@ -50,6 +50,7 @@ h2 { font-size: 1rem; font-weight: 600; }
 .cover.square { aspect-ratio: 1; width: min(56.25%, 46vh); }
 .info { display: grid; gap: 6px; min-width: 0; }
 /* A title can be 200 characters long: the buttons have to stay on screen. */
+.head, .head > div { display: contents; }
 #title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #status { color: var(--peach); font-weight: 600; font-size: .9rem; }
 #author { color: var(--dim); overflow-wrap: anywhere; }
@@ -86,6 +87,9 @@ input[type=range]:disabled::-moz-range-thumb { visibility: hidden; }
 .answer p { grid-area: 1 / 1; }
 #why { color: var(--dim); }
 #said { color: var(--peach); }
+
+/* For a phone held upright only: see below. */
+.line, .controls .line, #lyrics { display: none; }
 
 .queue { align-self: stretch; display: flex; flex-direction: column; gap: 12px; height: 0; min-height: 100%; transition: opacity .2s; }
 .offline .queue { opacity: .45; }
@@ -135,6 +139,43 @@ input[type=range]:disabled::-moz-range-thumb { visibility: hidden; }
   .controls { justify-content: center; gap: 12px 20px; }
   #volume { width: 100%; margin: 0; }
   #level { flex: 1; }
+}
+/* A phone held upright: the big buttons of a music app, and the lyrics. */
+@media (max-width: 760px) and (min-height: 301px) {
+  #player { gap: 24px; }
+  #status { display: none; }
+  .paused #status { display: block; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 12px; align-items: center; }
+  .head > div { display: grid; gap: 4px; }
+  #title { -webkit-line-clamp: 2; font-size: 1.45rem; }
+  .line, .controls .line { display: grid; }
+  .line { place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--dim); cursor: pointer; touch-action: manipulation; }
+  .line svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  #favorite { color: var(--coral); margin-right: -9px; }
+  #favorite[aria-pressed=true] svg { fill: currentColor; }
+  #favorite[aria-disabled=true] { opacity: .45; cursor: default; }
+  .controls { justify-content: space-between; gap: 14px 0; margin-top: 4px; }
+  .controls button { width: 52px; height: 52px; background: none; }
+  #previous svg, #next svg { width: 36px; height: 36px; }
+  .controls .line { width: 44px; height: 44px; margin: 0 -9px; }
+  .controls #toggle { width: 72px; height: 72px; background: var(--coral); }
+  .controls #toggle[aria-disabled=true] { background: var(--line); }
+  #toggle svg { width: 32px; height: 32px; }
+  #loop { position: relative; }
+  #loop.on { color: var(--coral); }
+  #loop.on::after { content: ""; position: absolute; bottom: 4px; left: calc(50% - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  #lyrics { position: relative; display: block; overflow: hidden; isolation: isolate; border-radius: 14px; padding: 8px 18px; background: var(--bg-2); }
+  .adding #lyrics { display: none; }
+  #lyrics::before { content: ""; position: absolute; inset: -40px; z-index: -1; background: linear-gradient(rgba(23,20,37,.78), rgba(23,20,37,.78)), var(--cover) center / cover; filter: blur(40px) saturate(1.5); }
+  #lyrics header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
+  #lines { position: relative; max-height: 15.5rem; margin: 4px 0 10px; overflow-y: auto; scrollbar-width: none; }
+  #lines.timed { overflow: hidden; }
+  #lines p { min-height: .6em; font-size: 1.4rem; font-weight: 700; line-height: 1.25; margin-bottom: 12px; color: rgba(247,239,232,.7); overflow-wrap: anywhere; text-wrap: balance; transition: color .2s; }
+  #lines:not(.timed) p { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  #lines .sung { color: #fff; }
+  #lyrics-none, #lyrics-source { color: rgba(247,239,232,.84); font-size: .85rem; }
+  #lyrics-none:not(:empty), #lyrics-source { padding-bottom: 8px; }
 }
 @media (max-height: 480px) { .cover { max-height: 38vh; } .cover.square { width: min(56.25%, 38vh); } }
 /* A phone on its side: the picture makes room for the buttons. */

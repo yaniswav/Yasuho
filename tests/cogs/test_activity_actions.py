@@ -14,12 +14,12 @@ import sonolink
 
 from tests.cogs.test_music_radio247 import _track
 
-from cogs.music import music, room_view, voteskip
+from cogs.music import lyrics, music, room_view, voteskip
 from cogs.music.player import Player
 from cogs.system import activity_actions
 from cogs.system.dashboard_music_actions import _MUSIC_LOCKS
 from tools import i18n
-from tools.quotas import SlidingWindowQuota
+from tools.quotas import QuotaRegistry, SlidingWindowQuota
 from tools.rate_limit import FixedWindowRateLimiter
 
 DJ, LISTENER, OTHER = 1, 3, 4
@@ -349,11 +349,14 @@ async def test_what_the_page_offers(room):
     )
     assert await rights(DJ) == {
         "why": "",
-        "can": {"control": True, "next": True, "previous": True, "add": True},
+        "can": {
+            "control": True, "next": True, "previous": True, "add": True, "shuffle": True
+        },
+        "loop": 0,
     }
     listener = await rights(LISTENER)
     assert listener["can"] == {
-        "control": False, "next": True, "previous": False, "add": True
+        "control": False, "next": True, "previous": False, "add": True, "shuffle": False
     }
     assert "Only a DJ" in listener["why"]
     room.player.blocked.add(LISTENER)
@@ -628,3 +631,122 @@ async def test_turned_off_during_a_search(room, monkeypatch):
     monkeypatch.setattr(activity_actions.guild_config, "player_page_enabled", enabled)
     assert "turned off" in await room.search("words")
     room.cog._search.assert_awaited_once()
+
+
+# -- loop, shuffle, favourites, lyrics ---------------------------------------
+@pytest.mark.parametrize("to, mode, noted", [(1, "LOOP_ALL", "loop_all"), (2, "LOOP", "loop_track"), (0, "NORMAL", "loop_off")])
+async def test_the_loop_goes_where_it_is_asked(room, to, mode, noted):
+    assert await room.act("loop", to) == ""
+    assert room.player.queue.mode == getattr(sonolink.QueueMode, mode)
+    assert room.player.last_action[0] == noted
+    rights = await activity_actions.rights(room.cog, room.player, room.members[DJ])
+    assert rights["loop"] == to
+
+
+async def test_shuffle_needs_two_songs(room):
+    assert await room.act("shuffle") == ""
+    assert sorted(room.waiting()) == ["a", "b"] and room.player.last_action[0] == "shuffle"
+    room.player.queue.get()
+    rights = await activity_actions.rights(room.cog, room.player, room.members[DJ])
+    assert rights["can"]["shuffle"] is False
+    assert "before shuffling" in await room.act("shuffle")
+
+
+@pytest.mark.parametrize("do, to", [("shuffle", None), ("loop", 1)])
+async def test_loop_and_shuffle_are_for_the_dj(room, do, to):
+    assert "Only a DJ" in await room.act(do, to, by=LISTENER)
+    assert room.player.queue.mode == sonolink.QueueMode.NORMAL
+    assert room.waiting() == ["a", "b"] and room.player.last_action is None
+
+
+async def test_a_favourite_is_personal(room, monkeypatch):
+    room.cog.add_favourite = AsyncMock(return_value="added")
+    room.cog.delete_favourite = AsyncMock(return_value=True)
+    room.player.blocked.add(LISTENER)  # it changes nothing for the others
+    song = room.player.playback
+    assert await activity_actions.favorite(room.bot, LISTENER, song, 1) == ""
+    room.cog.add_favourite.assert_awaited_once_with(LISTENER, room.player.current)
+    assert await activity_actions.favorite(room.bot, LISTENER, song, 0) == ""
+    room.cog.delete_favourite.assert_awaited_once_with(LISTENER, room.player.current.identifier)
+    assert "already ended" in await activity_actions.favorite(room.bot, LISTENER, song + 1, 1)
+    assert "my voice channel" in await activity_actions.favorite(room.bot, OTHER, song, 1)
+    room.cog.add_favourite.return_value = "full"
+    monkeypatch.setattr(activity_actions.views, "favourites_full", lambda *_a: "full!")
+    assert await activity_actions.favorite(room.bot, LISTENER, song, 1) == "full!"
+    assert room.player.last_action is None
+
+
+def _lyrics(monkeypatch, result, before=lambda: None):
+    asked = []
+
+    async def fetch(player):
+        asked.append(player)
+        before()
+        return result
+
+    monkeypatch.setattr(activity_actions.lyrics, "fetch_lyrics", fetch)
+    return asked
+
+
+async def test_the_lyrics_of_the_song(room, monkeypatch):
+    room.cog.quotas = QuotaRegistry()
+    timed = lyrics.parse_lyrics({"source": "S", "lines": [{"timestamp": 1500, "line": "la"}]})
+    asked, song = _lyrics(monkeypatch, timed), room.player.playback
+    message = await activity_actions.find_lyrics(room.bot, LISTENER, song)
+    assert message == {"t": "lyrics", "n": song, "lines": [(1.5, "la")], "text": "", "source": "S"}
+    _lyrics(monkeypatch, lyrics.parse_lyrics({"text": "words"}))
+    assert (await activity_actions.find_lyrics(room.bot, DJ, song))["text"] == "words"
+    _lyrics(monkeypatch, lyrics.parse_lyrics(None))
+    nothing = await activity_actions.find_lyrics(room.bot, DJ, song)
+    assert nothing["lines"] == [] and nothing["text"] == ""
+    assert len(asked) == 1
+
+
+async def test_lyrics_that_come_too_late_or_too_often(room, monkeypatch):
+    room.cog.quotas = QuotaRegistry()
+    song = room.player.playback
+
+    def next_song():
+        room.player.queue.get()
+
+    _lyrics(monkeypatch, lyrics.parse_lyrics({"text": "old"}), next_song)
+    assert "already ended" in await activity_actions.find_lyrics(room.bot, LISTENER, song)
+    asked = _lyrics(monkeypatch, lyrics.parse_lyrics(None))
+    room.cog.quotas.lyrics_guild = SlidingWindowQuota(1, 60.0)
+    room.cog.quotas.lyrics_guild.hit(9)
+    now = room.player.playback
+    assert "too many lyrics" in await activity_actions.find_lyrics(room.bot, LISTENER, now)
+    assert asked == []
+
+
+@pytest.mark.parametrize(
+    "text, order",
+    [
+        ('{"do":"loop","n":1,"to":2}', ("loop", 1, 2)),
+        ('{"do":"loop","n":1,"to":3}', None),
+        ('{"do":"favorite","n":1,"to":0}', ("favorite", 1, 0)),
+        ('{"do":"favorite","n":1}', None),
+        ('{"do":"lyrics","n":1}', ("lyrics", 1, None)),
+        ('{"do":"shuffle","n":1,"to":1}', None),
+    ],
+)
+def test_the_new_orders_are_read_strictly(text, order):
+    assert activity_actions.read(text) == order
+
+
+async def test_the_lyrics_cost_nothing_while_music_is_down(room, monkeypatch):
+    room.cog.quotas = QuotaRegistry()
+    asked, song = _lyrics(monkeypatch, lyrics.parse_lyrics(None)), room.player.playback
+    room.cog._nodes_connected = lambda: False
+    assert "unavailable" in await activity_actions.find_lyrics(room.bot, LISTENER, song)
+    assert asked == [] and room.cog.quotas.lyrics_user.remaining(LISTENER) > 0
+
+
+async def test_one_member_cannot_look_up_lyrics_for_ever(room, monkeypatch):
+    room.cog.quotas = QuotaRegistry()
+    room.cog.quotas.lyrics_user = SlidingWindowQuota(1, 60.0)
+    asked, song = _lyrics(monkeypatch, lyrics.parse_lyrics(None)), room.player.playback
+    await activity_actions.find_lyrics(room.bot, LISTENER, song)
+    assert "too many times" in await activity_actions.find_lyrics(room.bot, LISTENER, song)
+    assert isinstance(await activity_actions.find_lyrics(room.bot, DJ, song), dict)
+    assert len(asked) == 2

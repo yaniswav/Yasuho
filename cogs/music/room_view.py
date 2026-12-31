@@ -18,6 +18,8 @@ from cogs.music.player import Player
 
 MAX_SONGS = 30
 MAX_TEXT = 200
+MAX_LINES = 500
+MAX_LYRICS = 20_000
 # A position further than this from where it should be is a jump to tell the page.
 JUMP_SECONDS = 1.5
 
@@ -119,6 +121,20 @@ def state(
 def found(tracks: typing.Iterable[typing.Any]) -> typing.Dict[str, typing.Any]:
     """The message with the songs a search found; the page asks for one by its place."""
     return {"t": "found", "songs": [_song(None, track) for track in tracks]}
+
+
+def lyrics(song: int, result: typing.Any) -> typing.Dict[str, typing.Any]:
+    """The message with a song's lyrics: timed lines, else a text, else nothing."""
+    return {
+        "t": "lyrics",
+        "n": song,
+        "lines": [
+            (round(line.start_ms / 1000, 2), line.content[:MAX_TEXT])
+            for line in result.lines[:MAX_LINES]
+        ],
+        "text": result.text[:MAX_LYRICS],
+        "source": (result.source or "")[:MAX_TEXT],
+    }
 
 
 def differs(

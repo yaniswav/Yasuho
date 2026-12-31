@@ -20,7 +20,9 @@ let asking = 0;  // the timer of an action waiting for the bot's answer
 let reconnect = null;
 let adding = false;  // the search is open
 let answer = 'said';  // the line the bot's answer goes to
-let searching = false, later = null;  // what was pressed during a search
+let slow = '', later = [];  // a search or a lookup of lyrics, and what was pressed during it
+let verses = null;  // the lyrics on screen: their song, their lines, the one being sung
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 // Low because of its keyboard, not because it is the small tile.
 const keyboard = matchMedia('(pointer: coarse) and (min-width: 480px), (pointer: coarse) and (max-aspect-ratio: 3/2)');
 
@@ -95,6 +97,9 @@ function enable() {
   $('previous').setAttribute('aria-disabled', !(on && can.previous));
   $('toggle').setAttribute('aria-disabled', !(on && can.control));
   $('next').setAttribute('aria-disabled', !(on && can.next));
+  $('shuffle').setAttribute('aria-disabled', !(on && can.shuffle));
+  $('loop').setAttribute('aria-disabled', !(on && can.control));
+  $('favorite').setAttribute('aria-disabled', !on);
   for (const [slider, input] of [[seek, $('bar')], [volume, $('level')]]) {
     const off = !(on && can.control);
     // Greying a slider takes the keyboard away from it: give it back after a short cut.
@@ -111,19 +116,20 @@ function enable() {
 function send(what, to, n = state?.n ?? 0) {
   if (asking || !(state || adding) || document.body.classList.contains('offline') || socket.readyState !== WebSocket.OPEN) return false;
   asking = setTimeout(lost, 15000);  // the bot answers within 10 s
-  searching = what === 'search';
-  answer = searching || what === 'add' ? 'add-said' : 'said';
+  slow = what === 'search' || what === 'lyrics' ? what : '';
+  answer = what === 'search' || what === 'add' ? 'add-said' : 'said';
   socket.send(JSON.stringify({ do: what, n, to }));
   return true;
 }
 
 function press(button, what, to) {
-  // A search can take seconds. A control pressed meanwhile goes right after it, for the
-  // song it was pressed on; a second search or an add would aim at the old list.
-  if (asking && searching && what !== 'search' && what !== 'add') {
-    document.querySelector('.later')?.classList.remove('later', 'waiting');
-    button.classList.add('later', 'waiting');
-    later = [button, what, to, state?.n];
+  // These two can take seconds. What is pressed meanwhile goes right after, in order, for
+  // the song it was pressed on; an add would aim at the list the search is replacing.
+  if (asking && (slow || later.length)) {
+    const searching = slow === 'search' || later.some(([, one]) => one === 'search');
+    if (what === slow || (what === 'add' && searching)) return false;
+    later = [...later.filter(([one]) => one !== button), [button, what, to, state?.n]];
+    button.classList.add('waiting');
     return false;
   }
   if (!send(what, to)) return false;
@@ -145,8 +151,8 @@ function lost() {
 function settle() {
   clearTimeout(asking);
   asking = 0;
-  later = null;
-  for (const button of document.querySelectorAll('.waiting')) button.classList.remove('later', 'waiting');
+  later = [];
+  for (const button of document.querySelectorAll('.waiting')) button.classList.remove('waiting');
 }
 
 // The answer takes the place of the lasting reason: they are often the same sentence.
@@ -277,15 +283,19 @@ function connect(ticket) {
 
 function receive(message) {
   if (message.t === 'said') {
-    const next = later;
+    const [next, ...rest] = later;
     settle();
     if (message.text) tell(message.text);  // first: what is sent next changes its line
-    if (next && send(...next.slice(1))) next[0].classList.add('waiting');
+    if (next && send(...next.slice(1))) {
+      later = rest;
+      for (const [button] of [next, ...rest]) button.classList.add('waiting');
+    }
     seek.answered();
     volume.answered();
     return redraw();
   }
   if (message.t === 'found') return results(message.songs);
+  if (message.t === 'lyrics') return sing(message);
   // The bot has lost Discord for a moment: keep what is on screen.
   if (message.t === 'offline') return state || adding ? online(false) : notice(words.reconnecting, '', { busy: true });
   online(true);
@@ -346,6 +356,11 @@ function show(next) {
   document.body.classList.toggle('paused', next.paused);
   $('toggle-icon').setAttribute('d', next.paused ? PLAY : PAUSE);
   name($('toggle'), next.paused ? words.resume : words.pause);
+  name($('loop'), `${words.loop}: ${[words.loop_0, words.loop_1, words.loop_2][next.loop]}`);
+  $('loop').classList.toggle('on', next.loop > 0);
+  $('loop-one').toggleAttribute('hidden', next.loop !== 2);
+  $('favorite').setAttribute('aria-pressed', next.liked);
+  if (verses && verses.n !== next.n) sing(null);
   $('why').textContent = next.why;
   $('why').hidden = !next.why || $('said').textContent !== '';
   enable();
@@ -421,6 +436,48 @@ function ask() {
   if (press($('search-go'), 'search', text) && !mouse.matches) $('add-title').focus({ preventScroll: true });
 }
 
+// The lyrics of this song, or null to go back to the button: they are only looked up on demand.
+function sing(found) {
+  if (found && found.n !== state?.n) return;
+  const inside = document.activeElement === $('lyrics-show');
+  verses = found && { n: found.n, lines: found.lines, at: null };
+  const lines = found ? (found.lines.length ? found.lines.map(([, text]) => text) : found.text.split('\n')) : [];
+  $('lines').replaceChildren(...lines.map((text) => {
+    const line = document.createElement('p');
+    line.textContent = text.trim() || (found.lines.length ? '♪' : '');
+    return line;
+  }));
+  const none = !lines.some((text) => text.trim());
+  $('lines').hidden = none;
+  $('lines').scrollTop = 0;
+  // Timed lines follow the song by themselves; a plain text is scrolled by hand.
+  $('lines').classList.toggle('timed', Boolean(found?.lines.length));
+  $('lines').tabIndex = found?.lines.length ? -1 : 0;
+  $('lyrics-none').textContent = found && none ? words.no_lyrics : '';
+  $('lyrics-source').hidden = none || !found.source;
+  $('lyrics-source').textContent = words.lyrics_from.replace('{source}', found?.source ?? '');
+  // Nothing found can also be a service that did not answer: the button stays.
+  $('lyrics-show').hidden = !none;
+  if (!none && inside) $('lyrics-title').focus({ preventScroll: true });
+  follow(true);
+}
+
+function follow(jump = false) {
+  if (!verses?.lines.length || !state) return;
+  const now = elapsed();
+  let at = verses.lines.length - 1;
+  while (at >= 0 && verses.lines[at][0] > now) at--;
+  if (at === verses.at) return;
+  const box = $('lines');
+  box.children[verses.at]?.classList.remove('sung');
+  verses.at = at;
+  const line = box.children[Math.max(at, 0)];
+  if (at >= 0) line.classList.add('sung');
+  // The line before stays in sight.
+  const top = line.offsetTop - (line.previousElementSibling?.offsetHeight ?? 0) - 12;
+  box.scrollTo({ top, behavior: jump || still.matches ? 'auto' : 'smooth' });
+}
+
 function fill(input, value) {
   input.value = value;
   input.style.setProperty('--at', input.value / input.max);
@@ -441,10 +498,15 @@ function loudness(percent) {
   $('volume-text').textContent = `${words.volume} ${String(percent).padStart(3, '\u2007')}%`;
 }
 
-function progress(spoken) {
-  if (!state || seek.held || document.body.classList.contains('offline')) return;
+function elapsed() {
   const moved = state.paused ? 0 : (performance.now() - receivedAt) / 1000;
-  place(Math.min(state.position + moved, state.now.length ?? Infinity), spoken);
+  return Math.min(state.position + moved, state.now.length ?? Infinity);
+}
+
+function progress(spoken) {
+  if (!state || document.body.classList.contains('offline')) return;
+  follow();
+  if (!seek.held) place(elapsed(), spoken);
 }
 
 function redraw() {
@@ -457,6 +519,10 @@ const volume = slider($('level'), 'volume', loudness);
 $('previous').addEventListener('click', () => press($('previous'), 'previous'));
 $('toggle').addEventListener('click', () => press($('toggle'), state.paused ? 'resume' : 'pause'));
 $('next').addEventListener('click', () => press($('next'), 'next'));
+$('shuffle').addEventListener('click', () => press($('shuffle'), 'shuffle'));
+$('loop').addEventListener('click', () => press($('loop'), 'loop', (state.loop + 1) % 3));  // as the panel does
+$('favorite').addEventListener('click', () => press($('favorite'), 'favorite', state.liked ? 0 : 1));
+$('lyrics-show').addEventListener('click', () => press($('lyrics-show'), 'lyrics'));
 for (const button of ['add-open', 'add-idle']) $(button).addEventListener('click', () => openAdd(true));
 $('add-close').addEventListener('click', () => openAdd(false));
 $('search-go').addEventListener('click', ask);

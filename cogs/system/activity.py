@@ -29,6 +29,7 @@ import time
 import types
 
 import aiohttp
+import asyncpg
 import sonolink
 from aiohttp import WSCloseCode, web
 from discord.ext import commands
@@ -96,6 +97,11 @@ ACTIONS_SECONDS = 5.0
 TOO_FAST_SECONDS = 1.0
 # How long a page waits for its action. The action itself is never cut.
 ACTION_SECONDS = 10
+# Their text can hold an address (Lavalink's, the database's), an id or a title.
+PRIVATE_ERRORS = (
+    sonolink.SonoLinkException, aiohttp.ClientError, asyncpg.PostgresError,
+    asyncpg.InterfaceError, OSError,  # a timeout is one of these
+)
 
 # Why a connection was closed, for the page.
 CLOSE_TICKET = 4001  # unknown or too old: sign in again
@@ -162,6 +168,17 @@ def words(locale: str) -> dict[str, str]:
             "song": _("Song or URL"),
             "search": _("Search"),
             "back": _("Back"),
+            "shuffle": _("Shuffle"),
+            "loop": _("Loop"),
+            "loop_0": _("Off"),
+            "loop_1": _("On (queue)"),
+            "loop_2": _("On (track)"),
+            "favorite": _("Favorite"),
+            "lyrics": _("Lyrics"),
+            "show_lyrics": _("Show lyrics"),
+            "no_lyrics": _("I couldn't find any lyrics for this track."),
+            # The panel's sentence, without its Discord mark for small text.
+            "lyrics_from": _("-# Lyrics from {source}").removeprefix("-# "),
         }
 
 
@@ -403,9 +420,10 @@ class Activity(commands.Cog):
 
     async def _show_until(self, socket, user_id, end):
         shown, sent_at, answered_at, said = None, 0.0, 0.0, None
+        liked = {}  # number of the song -> whether it is one of the member's favourites
         found = []  # the songs of this page's last search
         while (now := time.monotonic()) < end:
-            fresh = await self._state_for(user_id)
+            fresh = await self._state_for(user_id, liked)
             if fresh is not None and (
                 shown is None or room_view.differs(shown, fresh, now - sent_at)
             ):
@@ -434,6 +452,11 @@ class Activity(commands.Cog):
                         found = said
                         await socket.send_json(room_view.found(found))
                         said = activity_actions.count(found)
+                    elif isinstance(said, dict):  # the lyrics
+                        await socket.send_json(said)
+                        said = ""
+                    if order[0] == "favorite":
+                        liked.clear()  # read it again
                     shown = None  # a small move is no news, but this page is waiting for it
                     continue
             await socket.close(code=WSCloseCode.POLICY_VIOLATION)  # nothing if it left
@@ -441,7 +464,7 @@ class Activity(commands.Cog):
         await socket.close(code=CLOSE_TICKET)
 
     async def _do(self, user_id, order):
-        """Run one action; what to tell the member, or the songs a search found."""
+        """Run one action; what to tell the member, the songs a search found or the lyrics."""
         if not self._actions.hit(user_id):
             await asyncio.sleep(TOO_FAST_SECONDS)  # for a page that never waits
             return _("You are clicking too fast - give it a moment.")
@@ -456,15 +479,18 @@ class Activity(commands.Cog):
         try:
             if order[0] == "search":
                 return await activity_actions.search(self.bot, user_id, order[2])
+            if order[0] == "lyrics":
+                return await activity_actions.find_lyrics(self.bot, user_id, order[1])
+            if order[0] == "favorite":
+                return await activity_actions.favorite(self.bot, user_id, *order[1:])
             return await activity_actions.act(self.bot, user_id, *order)
-        except (sonolink.SonoLinkException, aiohttp.ClientError, TimeoutError) as error:
-            # Their text can hold Lavalink's address or a server's id.
+        except PRIVATE_ERRORS as error:
             log.warning("Player page: %s failed (%s)", order[0], type(error).__name__)
         except Exception:
             log.exception("Player page: %s failed", order[0])
         return _("That didn't work")
 
-    async def _state_for(self, user_id):
+    async def _state_for(self, user_id, liked):
         """What this member sees now, None to leave their page as it is."""
         # Without Discord's gateway nobody knows who left the room: show nothing new.
         webstats, music = self.bot.get_cog("Webstats"), self.bot.get_cog("Music")
@@ -481,7 +507,22 @@ class Activity(commands.Cog):
             return {"t": "closed"}
         rights = await activity_actions.rights(music, player, member)
         # While Autoplay looks for a song, the one that ended would show again at 0:00.
-        return None if player.choosing else room_view.state(player, rights)
+        if player.choosing:
+            return None
+        state, track = room_view.state(player, rights), player.current
+        if track is not None:
+            if state["n"] not in liked:
+                liked.clear()
+                liked[state["n"]] = await self._likes(music, user_id, track)
+            state["liked"] = liked[state["n"]]
+        return state
+
+    async def _likes(self, music, user_id, track):
+        try:
+            return await music.is_favourite(user_id, track)
+        except Exception as error:  # the music shows without it
+            log.warning("Player page: favourites failed (%s)", type(error).__name__)
+            return False
 
     async def _close_all(self, _app):
         sockets = [socket for mine in self._open.values() for socket in mine]

@@ -1746,12 +1746,18 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         # conflict OR when the cap guard skipped the insert).
         if status.rsplit(" ", 1)[-1] == "1":
             return "added"
-        exists = await self.bot.db_pool.fetchval(
-            "SELECT 1 FROM music_favorites WHERE user_id = $1 AND identifier = $2",
-            user_id,
-            track.identifier,
+        return "exists" if await self.is_favourite(user_id, track) else "full"
+
+    async def is_favourite(
+        self, user_id: int, track: sonolink.models.Playable
+    ) -> bool:
+        return bool(
+            await self.bot.db_pool.fetchval(
+                "SELECT 1 FROM music_favorites WHERE user_id = $1 AND identifier = $2",
+                user_id,
+                track.identifier,
+            )
         )
-        return "exists" if exists else "full"
 
     async def _fetch_favourites(self, user_id: int) -> list:
         """Return a user's favourites, newest first.
@@ -6183,6 +6189,27 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             return lyrics.START_UNAVAILABLE
         return lyrics.START_OK if session is not None else lyrics.START_CEILING_FULL
 
+    def count_lyrics_lookup(self, user_id: int, guild_id: int) -> typing.Optional[str]:
+        """Charge one lookup of lyrics, or say why there can't be one now.
+
+        Once per lookup, whatever it finds: per member (stop one person hammering the
+        provider) and per server (stop a whole one).
+        """
+        quotas = self.quotas
+        if not quotas.lyrics_user.check(user_id):
+            delay = self._format_retry_delay(quotas.lyrics_user.retry_after(user_id))
+            return _(
+                "You've looked up lyrics too many times. Try again in {delay}."
+            ).format(delay=delay)
+        if not quotas.lyrics_guild.check(guild_id):
+            delay = self._format_retry_delay(quotas.lyrics_guild.retry_after(guild_id))
+            return _(
+                "This server has looked up too many lyrics. Try again in {delay}."
+            ).format(delay=delay)
+        quotas.lyrics_user.hit(user_id)
+        quotas.lyrics_guild.hit(guild_id)
+        return None
+
     @music.command(name="lyrics")
     @commands.guild_only()
     async def lyrics_command(self, ctx: commands.Context) -> None:
@@ -6196,40 +6223,12 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             await ctx.send(_("There's nothing playing right now."), ephemeral=True)
             return
 
-        # Two-axis rate limit, charged once PER FETCH (never per synced edit):
-        # per user (stop one person hammering) and per guild (stop a whole guild
-        # hammering the provider). Check both before touching the node; refuse
-        # cleanly with a localised retry delay.
-        user_id = ctx.author.id
-        guild_id = ctx.guild.id
-        if not self.quotas.lyrics_user.check(user_id):
-            delay = self._format_retry_delay(
-                self.quotas.lyrics_user.retry_after(user_id)
-            )
-            await ctx.send(
-                _(
-                    "You've looked up lyrics too many times. Try again in {delay}."
-                ).format(delay=delay),
-                ephemeral=True,
-            )
-            return
-        if not self.quotas.lyrics_guild.check(guild_id):
-            delay = self._format_retry_delay(
-                self.quotas.lyrics_guild.retry_after(guild_id)
-            )
-            await ctx.send(
-                _(
-                    "This server has looked up too many lyrics. Try again in {delay}."
-                ).format(delay=delay),
-                ephemeral=True,
-            )
+        refusal = self.count_lyrics_lookup(ctx.author.id, ctx.guild.id)
+        if refusal is not None:
+            await ctx.send(refusal, ephemeral=True)
             return
 
         await ctx.defer(ephemeral=True)
-        # Charge both axes for the fetch we are about to make: the provider is hit
-        # regardless of whether any lyrics come back.
-        self.quotas.lyrics_user.hit(user_id)
-        self.quotas.lyrics_guild.hit(guild_id)
         track = player.current  # the next song may start during the search
         result = await lyrics.fetch_lyrics(player)
         if not result.has_lyrics:

@@ -1281,12 +1281,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                     title=track.title
                 )
             elif result == "full":
-                max_favourites = premium.resolve_user_limits(
-                    self.cog.bot, interaction.user.id
-                ).max_favourites
-                message = _(
-                    "Your favourites are full (max {max}). Remove some first."
-                ).format(max=max_favourites)
+                message = favourites_full(self.cog.bot, interaction.user.id)
                 upsell = await premium_upsell.for_user_refusal(
                     self.cog.bot,
                     limit_key="favourites",
@@ -1469,6 +1464,11 @@ class _EffectsSelect(discord.ui.Select):
         except Exception:
             log.exception("Effect select failed")
             await interactions.notify_failure(interaction)
+
+
+def favourites_full(bot: typing.Any, user_id: int) -> str:
+    most = premium.resolve_user_limits(bot, user_id).max_favourites
+    return _("Your favourites are full (max {max}). Remove some first.").format(max=most)
 
 
 class _LeaveView(PrivateView):

@@ -46,6 +46,11 @@ async def set_volume(player: typing.Any, actor: typing.Any, volume: int) -> None
     actions.note(player, actor, "volume", volume=volume)
 
 
+def loop_of(player: typing.Any) -> str:
+    """The key of :data:`LOOP_MODES` that is on."""
+    return next(key for key, mode in LOOP_MODES.items() if mode == player.queue.mode)
+
+
 def set_loop(player: typing.Any, actor: typing.Any, mode: str) -> None:
     """``mode`` is a key of :data:`LOOP_MODES`."""
     player.queue.mode = LOOP_MODES[mode]

@@ -10,6 +10,7 @@ import json
 import logging
 import re
 import types
+from unittest.mock import AsyncMock
 
 import aiohttp
 import discord
@@ -107,7 +108,10 @@ class _World:
         self.discord = _Discord()
         self.webstats = types.SimpleNamespace(gateway_connected=True)
         self.dj = True
-        self.music = types.SimpleNamespace(_can_control=self._can_control)
+        self.likes = AsyncMock(return_value=False)
+        self.music = types.SimpleNamespace(
+            _can_control=self._can_control, is_favourite=self.likes
+        )
         self.bot = types.SimpleNamespace(
             blacklist=set(),
             voice_clients=[self.player],
@@ -673,7 +677,7 @@ async def test_what_a_member_may_do_comes_with_the_state(world):
     state = await socket.receive_json(timeout=2)
     assert state["why"] == ""
     assert state["can"] == {
-        "control": True, "next": False, "previous": False, "add": True
+        "control": True, "next": False, "previous": False, "add": True, "shuffle": False
     }
     world.dj = False
     state = await socket.receive_json(timeout=2)
@@ -837,3 +841,57 @@ def test_time_passing_is_not_news():
     assert room_view.differs(shown, {**shown, "volume": 70}, 0.0)
     assert room_view.differs(shown, {"t": "idle"}, 0.0)
     assert not room_view.differs({"t": "idle"}, {"t": "idle"}, 60.0)
+
+
+# -- favourites and lyrics ------------------------------------------------------
+async def test_the_heart_is_read_once_per_song_and_after_a_click(world, monkeypatch):
+    async def favorite(_bot, user_id, _song, wanted):
+        world.likes.return_value = bool(wanted)
+        return ""
+
+    monkeypatch.setattr(activity_actions, "favorite", favorite)
+    socket = await world.page()
+    first = await socket.receive_json(timeout=2)
+    assert first["liked"] is False
+    await asyncio.sleep(0.1)
+    world.likes.assert_awaited_once_with(3, world.player.current)
+    await socket.send_json({"do": "favorite", "n": first["n"], "to": 1})
+    text, before = await _said(socket)
+    assert text == "" and before[-1]["liked"] is True
+    assert world.likes.await_count == 2
+
+
+async def test_the_player_shows_without_the_favourites(world, caplog):
+    world.likes.side_effect = OSError("a database address")
+    socket = await world.page()
+    assert (await socket.receive_json(timeout=2))["liked"] is False
+    await asyncio.sleep(0.1)
+    assert world.likes.await_count == 1  # not again at each tick
+    assert "favourites failed" in caplog.text and "address" not in caplog.text
+
+
+async def test_the_lyrics_come_before_the_end_of_the_wait(world, monkeypatch):
+    answers = iter([{"t": "lyrics", "n": 1, "lines": []}, "Not now"])
+
+    async def find(_bot, _user_id, _song):
+        return next(answers)
+
+    monkeypatch.setattr(activity_actions, "find_lyrics", find)
+    socket = await world.page()
+    await socket.receive_json(timeout=2)
+    for expected, kinds in (("", ["lyrics", "state"]), ("Not now", ["state"])):
+        await socket.send_json({"do": "lyrics", "n": 1})
+        text, before = await _said(socket)
+        assert text == expected and [m["t"] for m in before] == kinds
+
+
+async def test_a_favourite_that_fails_logs_no_address(world, monkeypatch, caplog):
+    monkeypatch.setattr(
+        activity_actions, "favorite", AsyncMock(side_effect=OSError("a database address"))
+    )
+    world.discord.member = {"id": "3", "locale": "en-US"}
+    socket = await world.page()
+    await socket.receive_json(timeout=2)
+    await socket.send_json({"do": "favorite", "n": 1, "to": 1})
+    assert (await _said(socket))[0] == "That didn't work"
+    assert "favorite failed" in caplog.text and "address" not in caplog.text

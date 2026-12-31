@@ -18,6 +18,7 @@ from cogs.music import (
     blocks,
     controls,
     guild_config,
+    lyrics,
     playerinfo,
     room_view,
     vibes,
@@ -54,7 +55,12 @@ ORDERS = {
     "play": 2**32 - 1,  # room_view.song_id
     "add": RESULTS - 1,  # its place in the last search of that page
     "search": MAX_QUERY,
+    "shuffle": None,
+    "loop": 2,  # its place in LOOPS
+    "favorite": 1,  # 0: no longer one
+    "lyrics": None,
 }
+LOOPS = tuple(controls.LOOP_MODES)  # off, the whole queue, this song
 LOCK_SECONDS = 5
 PANEL_SECONDS = 1.0
 SEARCH_SECONDS = 8  # less than a page waits (activity.ACTION_SECONDS)
@@ -104,12 +110,16 @@ async def rights(cog, player, member) -> typing.Dict[str, typing.Any]:
             "next": not blocked and can_move_on(player),
             "previous": control and can_go_previous(player),
             "add": not blocked,
+            "shuffle": control and len(player.queue.tracks) > 1,
         },
+        "loop": LOOPS.index(controls.loop_of(player)),
     }
 
 
-def _check(bot, player, user_id, song):
+def _check(bot, player, user_id, song, *, personal=False):
     """The member, if they may still act on that song (None: on no song in particular).
+
+    ``personal``: it changes nothing for the others, so a blocked member may do it.
 
     No await in here, nor between it and the action: nothing can change meanwhile. Only
     an add reads the server's settings once more, as /play does.
@@ -117,7 +127,7 @@ def _check(bot, player, user_id, song):
     current, member = room_view.seat(bot, user_id)
     if current is None or current is not player:
         raise Refused(_("You must be in my voice channel to use these controls."))
-    if blocks.is_blocked(player, member):
+    if not personal and blocks.is_blocked(player, member):
         raise Refused(blocks.refusal())
     if song is not None and (
         player.current is None or player.choosing or player.playback != song
@@ -140,13 +150,13 @@ async def _check_open(bot, player):
         raise Refused(_("The player is turned off on this server."))
 
 
-async def _present(bot, player, user_id, song):
+async def _present(bot, player, user_id, song, *, personal=False):
     """:func:`_check`, once Discord has confirmed who is in the room."""
-    _check(bot, player, user_id, song)
+    _check(bot, player, user_id, song, personal=personal)
     await _check_open(bot, player)
     if not await bot.get_cog("Webstats").gateway_answers(player.channel.guild):
         raise Refused(_unreachable())
-    return _check(bot, player, user_id, song)
+    return _check(bot, player, user_id, song, personal=personal)
 
 
 async def act(bot, user_id, do, song, to) -> str:
@@ -178,7 +188,7 @@ async def act(bot, user_id, do, song, to) -> str:
     except Refused as refusal:
         return str(refusal)
     # The start of a song draws the panel by itself.
-    if do in ("pause", "resume", "seek", "volume", "add"):
+    if do in ("pause", "resume", "seek", "volume", "add", "shuffle", "loop"):
         _redraw_soon(player)
     return said or ""
 
@@ -193,6 +203,11 @@ async def _run(cog, player, member, do, to) -> typing.Optional[str]:
             raise Refused(_("I can't seek within a live stream."))
         target = vibes.SeekTarget(relative=False, milliseconds=to * 1000)
         await controls.seek(cog, player, member, target)
+    elif do == "loop":
+        controls.set_loop(player, member, LOOPS[to])
+    elif do == "shuffle":
+        if not await controls.shuffle(cog, player, member):
+            raise Refused(_("Add a few more tracks before shuffling."))
     elif do == "previous":
         if not can_go_previous(player):
             raise Refused(_("There's no previous track to go back to."))
@@ -223,6 +238,44 @@ async def _run(cog, player, member, do, to) -> typing.Optional[str]:
         raise Refused(_("That track is no longer in the queue."))
 
 
+def _check_nodes(cog) -> None:
+    if not cog._nodes_connected():
+        raise Refused(_("Music is unavailable right now. Try again in a few minutes."))
+
+
+async def favorite(bot, user_id, song, wanted) -> str:
+    """Put the song in the member's favourites, or take it out."""
+    cog, player = bot.get_cog("Music"), room_view.seat(bot, user_id)[0]
+    try:
+        await _present(bot, player, user_id, song, personal=True)
+        track = player.current
+        if not wanted:
+            await cog.delete_favourite(user_id, track.identifier)
+        elif await cog.add_favourite(user_id, track) == "full":
+            raise Refused(views.favourites_full(bot, user_id))
+    except Refused as refusal:
+        return str(refusal)
+    return ""
+
+
+async def find_lyrics(bot, user_id, song) -> typing.Union[str, typing.Dict[str, typing.Any]]:
+    """The message with the lyrics of the song, or the text saying why there is none."""
+    cog, player = bot.get_cog("Music"), room_view.seat(bot, user_id)[0]
+    try:
+        async with asyncio.timeout(SEARCH_SECONDS):
+            await _present(bot, player, user_id, song, personal=True)
+            _check_nodes(cog)
+            refusal = cog.count_lyrics_lookup(user_id, playerinfo.guild_id_of(player))
+            if refusal is not None:
+                raise Refused(refusal)
+            result = await lyrics.fetch_lyrics(player)
+            await _check_open(bot, player)
+            _check(bot, player, user_id, song, personal=True)  # still that song
+    except Refused as refusal:
+        return str(refusal)
+    return room_view.lyrics(song, result)
+
+
 async def search(bot, user_id, query) -> typing.Union[str, typing.List[typing.Any]]:
     """The songs found, the best first, or the text saying why there is no answer."""
     cog, player = bot.get_cog("Music"), room_view.seat(bot, user_id)[0]
@@ -230,10 +283,7 @@ async def search(bot, user_id, query) -> typing.Union[str, typing.List[typing.An
         # It changes nothing, so it can be cut.
         async with asyncio.timeout(SEARCH_SECONDS):
             await _present(bot, player, user_id, None)
-            if not cog._nodes_connected():
-                raise Refused(
-                    _("Music is unavailable right now. Try again in a few minutes.")
-                )
+            _check_nodes(cog)
             if not _searches.hit(user_id):
                 raise Refused(_("Slow down a little, then try again in a few seconds."))
             allowed, first = _all_searches.check("all")

@@ -6,6 +6,7 @@ opened for; a restart brings back what was saved. Each test pins one of those mo
 
 import types
 from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock
 
 import discord
 import pytest
@@ -17,6 +18,7 @@ from tests.cogs.test_music_lyrics import _duncte_timed
 from tests.test_view_locale_behaviour import _Listener
 
 from cogs.music import lyrics, music, views
+from tools.quotas import QuotaRegistry, SlidingWindowQuota
 
 NOW = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
 GONE = "The player is no longer active."
@@ -268,6 +270,23 @@ async def test_the_lyrics_keep_the_name_of_their_song(room):
     card._build()
 
     assert "Now" in _texts(card) and "Next" not in _texts(card)
+
+
+async def test_the_lyrics_command_counts_each_lookup(monkeypatch):
+    fetch = AsyncMock(return_value=lyrics.parse_lyrics(None))
+    monkeypatch.setattr(lyrics, "fetch_lyrics", fetch)
+    cog = music.Music.__new__(music.Music)
+    cog.quotas = QuotaRegistry()
+    cog.quotas.lyrics_user = SlidingWindowQuota(1, 60.0)
+    cog._require_player = AsyncMock(return_value=types.SimpleNamespace(current=object()))
+    ctx = types.SimpleNamespace(
+        author=types.SimpleNamespace(id=5), guild=types.SimpleNamespace(id=9),
+        send=AsyncMock(), defer=AsyncMock(),
+    )
+    for words in ("couldn't find any lyrics", "too many times"):
+        await music.Music.lyrics_command.callback(cog, ctx)
+        assert words in ctx.send.await_args.args[0]
+    fetch.assert_awaited_once()
 
 
 @pytest.mark.parametrize("now_playing", ["Now", "Next", None])
