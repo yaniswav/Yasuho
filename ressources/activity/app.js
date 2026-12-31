@@ -56,6 +56,7 @@ function openAdd(open) {
     scrollTo(0, 0);
     // With a finger, the keyboard only comes up when the field is touched.
     $(mouse.matches ? 'search' : 'add-title').focus({ preventScroll: true });
+    if (mouse.matches) $('search').select();  // the next words replace the last ones
     return;
   }
   answer = 'said';  // one still on its way shows there
@@ -311,13 +312,14 @@ function draw(img, path, large = false) {
   const next = () => {
     const source = left.shift();
     if (source) img.src = prefix + source;
-    else { img.hidden = true; img.removeAttribute('src'); }
+    else { img.hidden = true; img.removeAttribute('src'); if (large) img.parentElement.classList.remove('square'); }
   };
   img.onerror = next;
   img.onload = () => {
     // Without that picture, YouTube answers with a small grey one.
     if (path.startsWith('/ytimg') && img.naturalWidth <= 120) return next();
     img.hidden = false;
+    if (large) img.parentElement.classList.toggle('square', img.naturalWidth < img.naturalHeight * 1.2);
     if (large) $('glow').style.backgroundImage = `url("${img.src}")`;
   };
   if (large) $('glow').style.backgroundImage = 'none';
