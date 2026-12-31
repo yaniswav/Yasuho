@@ -31,6 +31,7 @@ that failed to load, rather than crashing the loop.
 """
 
 import asyncio
+import faulthandler
 import logging
 
 from discord.ext import commands, tasks
@@ -48,6 +49,10 @@ log = logging.getLogger(__name__)
 # heartbeats (music's idle/quota check, retention's daily pass) in spirit:
 # cheap, bounded, no external scheduler.
 LOAD_LOG_INTERVAL = 60  # seconds
+
+# A bot that does nothing at all for this long is stopped, and Docker starts it again.
+FROZEN_SECONDS = 120
+ALIVE_SECONDS = 5
 
 
 def _format_kv(stats: dict) -> str:
@@ -122,9 +127,28 @@ class Health(commands.Cog):
         self.gw_resumes = 0
         self.gw_disconnects = 0
         self.load_line.start()
+        self.alive.start()
 
     def cog_unload(self):
         self.load_line.cancel()
+        self.alive.cancel()
+
+    @tasks.loop(seconds=ALIVE_SECONDS)
+    async def alive(self):
+        """Put off the end of the process, which comes if this stops being called.
+
+        faulthandler waits outside Python: it also works when one long computation keeps
+        every Python thread from running. It writes where the bot was stuck, no values.
+        """
+        faulthandler.dump_traceback_later(FROZEN_SECONDS, exit=True)
+
+    @alive.before_loop
+    async def _before_alive(self):
+        await self.bot.wait_until_ready()
+
+    @alive.after_loop
+    async def _after_alive(self):
+        faulthandler.cancel_dump_traceback_later()
 
     @commands.Cog.listener()
     async def on_resumed(self):
