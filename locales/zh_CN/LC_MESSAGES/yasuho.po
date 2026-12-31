@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 15:48+0000\n"
+"POT-Creation-Date: 2026-12-31 15:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -297,7 +297,7 @@ msgstr "选择你在追的动画..."
 msgid "Create alerts"
 msgstr "创建通知"
 
-#: cogs/anilist/alerts_wizard.py:360 cogs/config/settings.py:97
+#: cogs/anilist/alerts_wizard.py:360 cogs/config/settings.py:98
 msgid "Anime alerts"
 msgstr "动画通知"
 
@@ -639,7 +639,7 @@ msgid "Edit"
 msgstr "编辑"
 
 #: cogs/anilist/collection.py:386 cogs/anilist/feed_views.py:1328
-#: cogs/anilist/hub.py:305 cogs/community/usersettings.py:472
+#: cogs/anilist/hub.py:305 cogs/community/usersettings.py:479
 #: cogs/config/rooms_config.py:492 tools/views.py:83
 msgid "This panel isn't for you."
 msgstr "这个面板不是给你用的。"
@@ -1268,7 +1268,7 @@ msgid "Pick a channel to create a feed..."
 msgstr "选择一个频道来创建动态频道..."
 
 #: cogs/anilist/feed_views.py:244
-#: tests/cogs/test_anime_alerts_entry_points.py:80
+#: tests/cogs/test_anime_alerts_entry_points.py:92
 msgid "Quick setup (anime alerts)"
 msgstr "快速设置（动画通知）"
 
@@ -1452,9 +1452,9 @@ msgstr "删除"
 #: cogs/anilist/feed_views.py:1085 cogs/anilist/feed_views.py:1113
 #: cogs/community/leveling/level_admin.py:68
 #: cogs/community/leveling/level_admin.py:176 cogs/community/profile/cog.py:253
-#: cogs/community/profile/cog.py:299 cogs/community/usersettings.py:237
-#: cogs/community/usersettings.py:324 cogs/community/usersettings.py:352
-#: cogs/community/usersettings.py:387 cogs/config/buttonroles.py:431
+#: cogs/community/profile/cog.py:299 cogs/community/usersettings.py:244
+#: cogs/community/usersettings.py:331 cogs/community/usersettings.py:359
+#: cogs/community/usersettings.py:394 cogs/config/buttonroles.py:431
 #: cogs/config/config_transfer.py:931 cogs/config/config_transfer.py:959
 #: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:155
 #: cogs/music/playlists_shared.py:440 cogs/music/views.py:1536
@@ -1522,7 +1522,7 @@ msgstr "动态频道会发布你关注的 AniList 用户的近况，以及你追
 #: cogs/anilist/feed_views.py:1418 cogs/community/birthdays/panel.py:170
 #: cogs/community/suggestions/panel.py:195 cogs/config/event_reminders.py:260
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
-#: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
+#: cogs/config/settings.py:62 cogs/config/tickets/panel.py:98
 #: cogs/config/tickets/panel.py:495 cogs/config/twitch.py:436
 #: cogs/config/verification.py:111 cogs/config/welcome.py:701
 #: cogs/config/welcome.py:839 cogs/moderation/modlog.py:295
@@ -1532,7 +1532,7 @@ msgstr "已开启"
 #: cogs/anilist/feed_views.py:1418 cogs/community/birthdays/panel.py:170
 #: cogs/community/suggestions/panel.py:195 cogs/config/event_reminders.py:260
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:247
-#: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
+#: cogs/config/settings.py:62 cogs/config/tickets/panel.py:100
 #: cogs/config/tickets/panel.py:497 cogs/config/twitch.py:438
 #: cogs/config/verification.py:113 cogs/config/welcome.py:703
 #: cogs/config/welcome.py:841 cogs/config/welcome.py:1252
@@ -1776,9 +1776,9 @@ msgstr "输入代码"
 msgid "Could not open the code form."
 msgstr "无法打开代码输入窗口。"
 
-#: cogs/anilist/lookup.py:42 cogs/config/settings.py:60
-#: cogs/config/settings.py:192 cogs/config/settings.py:201
-#: cogs/config/settings.py:215 cogs/config/settings.py:223
+#: cogs/anilist/lookup.py:42 cogs/config/settings.py:61
+#: cogs/config/settings.py:203 cogs/config/settings.py:212
+#: cogs/config/settings.py:226 cogs/config/settings.py:234
 #: cogs/system/help.py:722 cogs/utility/info.py:36 cogs/utility/info.py:148
 #: cogs/utility/meta.py:144
 msgid "Unknown"
@@ -2552,106 +2552,115 @@ msgstr "再次投票提醒"
 msgid "DM you once you can vote for Yasuho again (about 12h after your last vote)."
 msgstr "当你可以再次在 top.gg 为 Yasuho 投票时私信通知你（距上次投票约 12 小时）。"
 
-#: cogs/community/usersettings.py:181
+#: cogs/community/usersettings.py:173 cogs/config/settings.py:146
+#: cogs/config/settings.py:263
+msgid "Vote suggestions"
+msgstr "投票建议"
+
+#: cogs/community/usersettings.py:175
+msgid "Suggest that you vote for Yasuho, at most once a day."
+msgstr "建议你为 Yasuho 投票，每天最多一次。"
+
+#: cogs/community/usersettings.py:188
 msgid "Chapter alert language"
 msgstr "新话通知语言"
 
-#: cogs/community/usersettings.py:184
+#: cogs/community/usersettings.py:191
 msgid "Which translation your new-chapter DMs link to, when it is out. Server posts follow the server language."
 msgstr "新话私信会附上这个语言译本的链接（译本发布后）。服务器里的消息则使用服务器的语言。"
 
-#: cogs/community/usersettings.py:189
+#: cogs/community/usersettings.py:196
 msgid "Pick a chapter language..."
 msgstr "选择新话的语言..."
 
-#: cogs/community/usersettings.py:236 cogs/community/usersettings.py:239
+#: cogs/community/usersettings.py:243 cogs/community/usersettings.py:246
 msgid "Delete my profile"
 msgstr "删除我的个人资料"
 
-#: cogs/community/usersettings.py:283
+#: cogs/community/usersettings.py:290
 msgid "Your profile is gone: fields, gaming IDs and every visibility choice."
 msgstr "你的个人资料已删除：包括各个字段、游戏 ID 和所有可见范围设置。"
 
-#: cogs/community/usersettings.py:287
+#: cogs/community/usersettings.py:294
 msgid "Your scheduled announcements and their pending deliveries are gone."
 msgstr "你的定时公告及其待发送的内容已删除。"
 
-#: cogs/community/usersettings.py:289
+#: cogs/community/usersettings.py:296
 msgid "Your suggestions and votes are gone, and I removed what I could of the posted messages."
 msgstr "你的建议和投票已删除，已发布的消息我也尽可能移除了。"
 
-#: cogs/community/usersettings.py:291
+#: cogs/community/usersettings.py:298
 msgid "Your shared birthdays are gone, in every server."
 msgstr "你在所有服务器分享的生日已删除。"
 
-#: cogs/community/usersettings.py:293
+#: cogs/community/usersettings.py:300
 msgid "Your temporary-role records are gone."
 msgstr "你的临时身份组记录已删除。"
 
-#: cogs/community/usersettings.py:295
+#: cogs/community/usersettings.py:302
 msgid "Your remembered voice room settings are gone."
 msgstr "我为你记住的语音房间设置已删除。"
 
-#: cogs/community/usersettings.py:297
+#: cogs/community/usersettings.py:304
 msgid "Your ticket ratings and comments are gone."
 msgstr "你的工单评分和评论已删除。"
 
-#: cogs/community/usersettings.py:299
+#: cogs/community/usersettings.py:306
 msgid "Your top.gg vote record is gone too."
 msgstr "你的 top.gg 投票记录也已删除。"
 
-#: cogs/community/usersettings.py:301
+#: cogs/community/usersettings.py:308
 msgid "So is your personal rank card."
 msgstr "你的个人等级卡片也一并删除了。"
 
-#: cogs/community/usersettings.py:304
+#: cogs/community/usersettings.py:311
 msgid "Your AniList link is gone as well, and your episode and chapter alert opt-ins with it."
 msgstr "你的 AniList 绑定也已删除，你开启的播出通知和新话通知也随之取消。"
 
-#: cogs/community/usersettings.py:309
+#: cogs/community/usersettings.py:316
 msgid "Your Pack Confort purchase record is gone from our database too (it comes back automatically if you still hold that purchase), and so is the note of your last premium offer reminder."
 msgstr "你的 Pack Confort 购买记录也已从我们的数据库中删除（如果你仍持有该商品，记录会自动恢复），上次向你显示 Premium 方案提醒的记录也已删除。"
 
-#: cogs/community/usersettings.py:320
+#: cogs/community/usersettings.py:327
 msgid "Something went wrong deleting your profile."
 msgstr "删除你的个人资料时出错了。"
 
-#: cogs/community/usersettings.py:330
+#: cogs/community/usersettings.py:337
 msgid "Profile deletion cancelled."
 msgstr "已取消删除个人资料。"
 
-#: cogs/community/usersettings.py:351 cogs/community/usersettings.py:355
+#: cogs/community/usersettings.py:358 cogs/community/usersettings.py:362
 msgid "Delete my avatar history"
 msgstr "删除我的头像历史"
 
-#: cogs/community/usersettings.py:372
+#: cogs/community/usersettings.py:379
 #, python-brace-format
 msgid "Deleted {count} saved image(s) ({size}). Future avatar tracking is now turned off."
 msgstr "已删除 {count} 张保存的图片（{size}）。今后的头像记录已关闭。"
 
-#: cogs/community/usersettings.py:383
+#: cogs/community/usersettings.py:390
 msgid "Something went wrong deleting your avatar history."
 msgstr "删除你的头像历史时出错了。"
 
-#: cogs/community/usersettings.py:393
+#: cogs/community/usersettings.py:400
 msgid "Avatar history deletion cancelled."
 msgstr "已取消删除头像历史。"
 
 #: cogs/community/leveling/seasons_views.py:323
-#: cogs/community/usersettings.py:408
+#: cogs/community/usersettings.py:415
 msgid "Turn off"
 msgstr "关闭"
 
 #: cogs/community/leveling/seasons_views.py:323
-#: cogs/community/usersettings.py:408
+#: cogs/community/usersettings.py:415
 msgid "Turn on"
 msgstr "开启"
 
-#: cogs/community/usersettings.py:492
+#: cogs/community/usersettings.py:499
 msgid "## Your preferences"
 msgstr "## 你的偏好设置"
 
-#: cogs/community/usersettings.py:496
+#: cogs/community/usersettings.py:503
 msgid ""
 "These settings only affect **you**, everywhere I'm used.\n"
 "Use the button beside a preference to toggle it on or off."
@@ -2659,15 +2668,15 @@ msgstr ""
 "这些设置只影响**你**自己，无论在哪里使用我都有效。\n"
 "点击偏好旁边的按钮即可开启或关闭。"
 
-#: cogs/community/usersettings.py:506
+#: cogs/community/usersettings.py:513
 msgid "ON"
 msgstr "开"
 
-#: cogs/community/usersettings.py:506
+#: cogs/community/usersettings.py:513
 msgid "OFF"
 msgstr "关"
 
-#: cogs/community/usersettings.py:507
+#: cogs/community/usersettings.py:514
 #, python-brace-format
 msgid ""
 "{emoji} **{label}** - {badge} {state}\n"
@@ -2676,7 +2685,7 @@ msgstr ""
 "{emoji} **{label}** - {badge} {state}\n"
 "{description}"
 
-#: cogs/community/usersettings.py:529
+#: cogs/community/usersettings.py:536
 #, python-brace-format
 msgid ""
 "{emoji} **{label}** - {value}\n"
@@ -2685,129 +2694,172 @@ msgstr ""
 "{emoji} **{label}** - {value}\n"
 "{description}"
 
-#: cogs/community/usersettings.py:545
+#: cogs/community/usersettings.py:552
 msgid "-# Your time zone, for reminders: `/language timezone`."
 msgstr "-# 用于提醒的时区：`/language timezone`。"
 
-#: cogs/community/usersettings.py:547
+#: cogs/community/usersettings.py:554
 msgid "-# Only you can use these controls."
 msgstr "-# 只有你可以使用这些控件。"
 
-#: cogs/community/usersettings.py:574 cogs/community/usersettings.py:594
-#: cogs/community/usersettings.py:614
+#: cogs/community/usersettings.py:581 cogs/community/usersettings.py:601
+#: cogs/community/usersettings.py:621
 msgid "Something went wrong updating that setting."
 msgstr "更新该设置时出错了。"
 
-#: cogs/community/usersettings.py:673
+#: cogs/community/usersettings.py:680
 #, python-brace-format
 msgid "Use `{prefix}mydata export` to receive your data, `{prefix}mydata deleteprofile` to erase your profile, or `{prefix}mydata deleteavatars` to erase saved avatars."
 msgstr "使用 `{prefix}mydata export` 获取你的数据，`{prefix}mydata deleteprofile` 清除你的个人资料，或 `{prefix}mydata deleteavatars` 清除保存的头像。"
 
-#: cogs/community/usersettings.py:746
+#: cogs/community/usersettings.py:753
 msgid "I sent your data export to you by direct message."
 msgstr "我已经把你的数据导出文件私信发给你了。"
 
 #: cogs/community/profile/connectors/cog.py:280
-#: cogs/community/usersettings.py:750
+#: cogs/community/usersettings.py:757
 msgid "I couldn't send you a direct message. Please enable DMs."
 msgstr "我无法给你发送私信。请开启私信功能。"
 
-#: cogs/community/usersettings.py:755
+#: cogs/community/usersettings.py:762
 msgid "Something went wrong building your data export."
 msgstr "生成数据导出文件时出错了。"
 
-#: cogs/community/usersettings.py:778
+#: cogs/community/usersettings.py:785
 msgid "This permanently deletes your bio, pronouns, accent colour, custom fields, gaming IDs and every choice you made about who could see them. This cannot be undone."
 msgstr "这会永久删除你的个人简介、人称代词、强调色、自定义字段、游戏 ID，以及你为它们选择的所有可见范围。此操作无法撤销。"
 
-#: cogs/community/usersettings.py:784
+#: cogs/community/usersettings.py:791
 msgid "It also deletes your top.gg vote record: your vote streak and your lifetime vote count start over from zero."
 msgstr "你的 top.gg 投票记录也会被删除：连续天数和累计投票数都会从零开始。"
 
-#: cogs/community/usersettings.py:789
+#: cogs/community/usersettings.py:796
 msgid "Your scheduled announcements and their pending deliveries will be deleted."
 msgstr "你的定时公告及其待发送的内容将被删除。"
 
-#: cogs/community/usersettings.py:793
+#: cogs/community/usersettings.py:800
 msgid "It also deletes your suggestions and your votes, and removes the posted suggestion messages where I can. Their discussion threads stay for the other members, renamed and locked."
 msgstr "你的建议和投票也会被删除，已发布的建议消息我会尽可能移除。相关的讨论子区会为其他成员保留，但会改名并锁定。"
 
-#: cogs/community/usersettings.py:798
+#: cogs/community/usersettings.py:805
 msgid "It also deletes your shared birthdays, in every server."
 msgstr "你在所有服务器分享的生日也会被删除。"
 
-#: cogs/community/usersettings.py:801
+#: cogs/community/usersettings.py:808
 msgid "It also forgets your temporary roles; the scheduled removal is kept until it runs (at most 90 days)."
 msgstr "你的临时身份组记录也会被删除；预定的移除任务会保留到执行为止（最多 90 天）。"
 
-#: cogs/community/usersettings.py:805
+#: cogs/community/usersettings.py:812
 msgid "It also forgets your remembered voice room settings, in every server."
 msgstr "我为你记住的语音房间设置也会在所有服务器中删除。"
 
-#: cogs/community/usersettings.py:807
+#: cogs/community/usersettings.py:814
 msgid "It also erases the ratings and comments you left on support tickets, in every server."
 msgstr "你在所有服务器的客服工单中留下的评分和评论也会被清除。"
 
-#: cogs/community/usersettings.py:810
+#: cogs/community/usersettings.py:817
 msgid "And your personal rank card: the background image you uploaded and the accent colour you picked."
 msgstr "还有你的个人等级卡片：你上传的背景图片和选择的强调色。"
 
-#: cogs/community/usersettings.py:815
+#: cogs/community/usersettings.py:822
 msgid "And your AniList link: the stored login is deleted, so relinking needs a fresh sign-in with AniList. Your episode and chapter alert opt-ins go with it."
 msgstr "还有你的 AniList 绑定：保存的登录信息会被删除，因此重新绑定时需要再次登录 AniList。你开启的播出通知和新话通知也会随之取消。"
 
-#: cogs/community/usersettings.py:821
+#: cogs/community/usersettings.py:828
 msgid "And your Pack Confort purchase record: it comes back on its own if you still hold that purchase, the next time we check with Discord. Also the note of when you last saw a premium offer reminder, so you may see one again sooner than usual."
 msgstr "还有你的 Pack Confort 购买记录：如果你仍持有该商品，下次我们向 Discord 核对时它会自动恢复。你上次看到 Premium 方案提醒的时间记录也会删除，所以你可能会比平时更早再次看到它。"
 
-#: cogs/community/usersettings.py:838
+#: cogs/community/usersettings.py:845
 msgid "This permanently deletes every saved global avatar, server avatar and banner for your account. It also turns future tracking off. This cannot be undone."
 msgstr "这会永久删除你的账号保存的所有全局头像、服务器头像和横幅，并关闭今后的记录。此操作无法撤销。"
 
-#: cogs/community/votes.py:555
-#, python-brace-format
-msgid "Thanks for voting for Yasuho! Your XP is boosted x1.5 until {when}, and your streak is now {streak}."
-msgstr "感谢你在 top.gg 为 Yasuho 投票！你已获得 x1.5 的 XP 加成，将在 {when} 到期，连续天数现在是 {streak}。"
+#: cogs/community/vote_ask.py:68
+msgid "Don't ask me again"
+msgstr "不再询问我"
 
-#: cogs/community/votes.py:693
+#: cogs/community/vote_ask.py:80
+msgid "Done, I won't ask you again. To change your mind: `/preferences`."
+msgstr "好的，我不会再问你了。如果改变主意：`/preferences`。"
+
+#: cogs/community/vote_ask.py:90 cogs/community/votes.py:1017
+msgid "Vote on top.gg"
+msgstr "在 top.gg 投票"
+
+#: cogs/community/vote_ask.py:94
+msgid "Do you like Yasuho? A vote helps other people find it, and gives you x1.5 XP for 12 hours."
+msgstr "喜欢 Yasuho 吗？投票能让更多人发现它，还能让你在 12 小时内获得 1.5 倍 XP。"
+
+#: cogs/community/vote_ask.py:124
+msgid "Do you like Yasuho? Vote for it with /vote. To hide this line: /preferences"
+msgstr "喜欢 Yasuho 吗？用 /vote 投票。要隐藏这一行：/preferences"
+
+#: cogs/community/votes.py:574
+msgid "Thanks for your vote!"
+msgstr "感谢你的投票！"
+
+#: cogs/community/votes.py:576
+#, python-brace-format
+msgid "x1.5 XP for {n} hour"
+msgid_plural "x1.5 XP for {n} hours"
+msgstr[0] "{n} 小时内 XP x1.5"
+
+#: cogs/community/votes.py:578
+msgid "vote in a row"
+msgid_plural "votes in a row"
+msgstr[0] "次连续投票"
+
+#: cogs/community/votes.py:727
 #, python-brace-format
 msgid "You can vote for Yasuho again! Every vote keeps your XP boost and streak going: {url}"
 msgstr "你又可以在 top.gg 为 Yasuho 投票了！每次投票都能延续你的 XP 加成和连续天数：{url}"
 
-#: cogs/community/votes.py:846
+#: cogs/community/votes.py:880
+msgid "See my votes"
+msgstr "查看我的投票"
+
+#: cogs/community/votes.py:900
+msgid "Remind me in 12 hours"
+msgstr "12 小时后提醒我"
+
+#: cogs/community/votes.py:912
+msgid "Done, I'll write to you each time you can vote again. To stop: `/preferences`."
+msgstr "好了，每次你可以再次投票时，我都会给你发私信。要停止：`/preferences`。"
+
+#: cogs/community/votes.py:941
+#, python-brace-format
+msgid "XP bonus until {when}."
+msgstr "XP 加成持续到 {when}。"
+
+#: cogs/community/votes.py:962
 msgid "**Boost:** none yet - vote below to start one!"
 msgstr "**加成：**还没有 - 在下方投票来获得吧！"
 
-#: cogs/community/votes.py:847 cogs/community/votes.py:861
+#: cogs/community/votes.py:963 cogs/community/votes.py:977
 #, python-brace-format
 msgid "**Streak:** {streak}"
 msgstr "**连续天数：**{streak}"
 
-#: cogs/community/votes.py:848 cogs/community/votes.py:862
+#: cogs/community/votes.py:964 cogs/community/votes.py:978
 #, python-brace-format
 msgid "**Lifetime votes:** {total}"
 msgstr "**累计投票：**{total}"
 
-#: cogs/community/votes.py:853
+#: cogs/community/votes.py:969
 #, python-brace-format
 msgid "**Boost:** active until {when}"
 msgstr "**加成：**生效中，将在 {when} 到期"
 
-#: cogs/community/votes.py:857
+#: cogs/community/votes.py:973
 msgid "**Boost:** none right now - vote again to renew it!"
 msgstr "**加成：**目前没有 - 再次投票来续上吧！"
 
-#: cogs/community/votes.py:884
+#: cogs/community/votes.py:1000
 msgid "Vote for Yasuho"
 msgstr "为 Yasuho 投票"
 
-#: cogs/community/votes.py:892
+#: cogs/community/votes.py:1008
 msgid "Voting gives you x1.5 XP for 12 hours (24 hours on weekends)."
 msgstr "投票可获得 x1.5 XP，持续 12 小时（周末 24 小时）。"
-
-#: cogs/community/votes.py:901
-msgid "Vote on top.gg"
-msgstr "在 top.gg 投票"
 
 #: cogs/community/birthdays/cog.py:46 locales/command_strings.py:153
 msgid "January"
@@ -3343,7 +3395,7 @@ msgstr "成员卡片样式"
 #: cogs/community/leveling/seasons_views.py:185
 #: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:766
-#: cogs/config/settings.py:287 cogs/config/tickets/panel.py:609
+#: cogs/config/settings.py:301 cogs/config/tickets/panel.py:609
 #: cogs/moderation/automod_panel.py:411 cogs/moderation/warn_config.py:471
 msgid "Only you can use these controls"
 msgstr "只有你可以使用这些控件"
@@ -3352,7 +3404,7 @@ msgstr "只有你可以使用这些控件"
 #: cogs/community/leveling/seasons_views.py:187
 #: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:768
-#: cogs/config/settings.py:289 cogs/config/tickets/panel.py:611
+#: cogs/config/settings.py:303 cogs/config/tickets/panel.py:611
 #: cogs/moderation/automod_panel.py:413 cogs/moderation/warn_config.py:473
 msgid "times out after 3 min"
 msgstr "3 分钟后失效"
@@ -3514,8 +3566,8 @@ msgstr ""
 msgid "The leveling system isn't loaded right now."
 msgstr "等级系统目前未加载。"
 
-#: cogs/community/leveling/level_config_ui.py:1277 cogs/config/settings.py:103
-#: cogs/config/settings.py:234
+#: cogs/community/leveling/level_config_ui.py:1277 cogs/config/settings.py:104
+#: cogs/config/settings.py:245
 msgid "Leveling"
 msgstr "等级系统"
 
@@ -5532,8 +5584,8 @@ msgstr "已移除消息 `{mid}` 的 `{count}` 个身份组按钮。"
 msgid "Language"
 msgstr "语言"
 
-#: cogs/config/config_transfer.py:338 cogs/config/settings.py:139
-#: cogs/config/settings.py:249
+#: cogs/config/config_transfer.py:338 cogs/config/settings.py:140
+#: cogs/config/settings.py:260
 msgid "Welcome"
 msgstr "欢迎"
 
@@ -6276,8 +6328,8 @@ msgstr "身份组只能在服务器内设置。"
 msgid "Added: {roles}"
 msgstr "已添加：{roles}"
 
-#: cogs/config/rolemenus.py:265 cogs/config/settings.py:545
-#: cogs/config/settings.py:602
+#: cogs/config/rolemenus.py:265 cogs/config/settings.py:574
+#: cogs/config/settings.py:631
 #, python-brace-format
 msgid "Removed: {roles}"
 msgstr "已移除：{roles}"
@@ -6939,209 +6991,209 @@ msgstr "已将房主转让给 {name}。"
 msgid "Could not complete that action."
 msgstr "无法完成该操作。"
 
-#: cogs/config/settings.py:33
+#: cogs/config/settings.py:34
 msgid "Use `/prefix set <prefix>` to change the command prefix for this server."
 msgstr "使用 `/prefix set <prefix>` 更改这个服务器的命令前缀。"
 
-#: cogs/config/settings.py:37
+#: cogs/config/settings.py:38
 msgid "Use `/autorole add <role>` to choose the roles new members receive on join."
 msgstr "使用 `/autorole add <role>` 选择新成员加入时获得的身份组。"
 
-#: cogs/config/settings.py:41
+#: cogs/config/settings.py:42
 msgid "Use `/automod panel` to open the interactive AutoMod control panel (custom + native filters)."
 msgstr "使用 `/automod panel` 打开 AutoMod 交互式控制面板（自定义 + 原生过滤器）。"
 
-#: cogs/config/settings.py:45
+#: cogs/config/settings.py:46
 msgid "Use `/modlog panel` to choose the log channel and what is logged."
 msgstr "使用 `/modlog panel` 选择日志频道和要记录的内容。"
 
-#: cogs/config/settings.py:48
+#: cogs/config/settings.py:49
 msgid "Use `/starboard set <channel> [threshold]` to set up the starboard."
 msgstr "使用 `/starboard set <channel> [threshold]` 设置星标板。"
 
-#: cogs/config/settings.py:51
+#: cogs/config/settings.py:52
 msgid "Use `/welcome panel` to choose the channel and write the welcome message."
 msgstr "使用 `/welcome panel` 选择频道并编写欢迎消息。"
 
-#: cogs/config/settings.py:89
+#: cogs/config/settings.py:90
 msgid "Current state unknown"
 msgstr "当前状态未知"
 
-#: cogs/config/settings.py:91
+#: cogs/config/settings.py:92 cogs/config/settings.py:150
 msgid "Currently enabled - select to disable"
 msgstr "当前已开启 - 选择即可关闭"
 
-#: cogs/config/settings.py:93
+#: cogs/config/settings.py:94 cogs/config/settings.py:152
 msgid "Currently disabled - select to enable"
 msgstr "当前已关闭 - 选择即可开启"
 
-#: cogs/config/settings.py:100
+#: cogs/config/settings.py:101
 msgid "Episode alerts for the shows you follow"
 msgstr "你关注的作品的新集通知"
 
-#: cogs/config/settings.py:109 cogs/config/settings.py:231
+#: cogs/config/settings.py:110 cogs/config/settings.py:242
 msgid "Prefix"
 msgstr "前缀"
 
-#: cogs/config/settings.py:112
+#: cogs/config/settings.py:113
 msgid "Change the command prefix"
 msgstr "更改命令前缀"
 
-#: cogs/config/settings.py:115 cogs/config/settings.py:237
-#: cogs/config/settings.py:509
+#: cogs/config/settings.py:116 cogs/config/settings.py:248
+#: cogs/config/settings.py:538
 msgid "Auto-roles"
 msgstr "自动身份组"
 
-#: cogs/config/settings.py:118
+#: cogs/config/settings.py:119
 msgid "Roles granted to new members"
 msgstr "授予新成员的身份组"
 
-#: cogs/config/settings.py:121 cogs/config/settings.py:243
+#: cogs/config/settings.py:122 cogs/config/settings.py:254
 #: cogs/moderation/automod.py:309
 msgid "AutoMod"
 msgstr "AutoMod"
 
-#: cogs/config/settings.py:124
+#: cogs/config/settings.py:125
 msgid "Filter links, invites and spam"
 msgstr "过滤链接、邀请和刷屏"
 
-#: cogs/config/settings.py:127 cogs/config/settings.py:246
+#: cogs/config/settings.py:128 cogs/config/settings.py:257
 msgid "Mod-log"
 msgstr "管理日志"
 
-#: cogs/config/settings.py:130
+#: cogs/config/settings.py:131
 msgid "Keep a record of moderation in a channel"
 msgstr "在频道中保留管理操作的记录"
 
-#: cogs/config/settings.py:133 cogs/config/settings.py:240
+#: cogs/config/settings.py:134 cogs/config/settings.py:251
 #: cogs/config/starboard.py:404 cogs/config/starboard.py:441
 #: cogs/config/starboard.py:488 cogs/config/starboard.py:513
 #: tools/botstats_features.py:80
 msgid "Starboard"
 msgstr "星标板"
 
-#: cogs/config/settings.py:136 cogs/config/starboard.py:216
+#: cogs/config/settings.py:137 cogs/config/starboard.py:216
 #: cogs/config/starboard.py:303
 msgid "Configure the starboard"
 msgstr "配置星标板"
 
-#: cogs/config/settings.py:142
+#: cogs/config/settings.py:143
 msgid "Configure welcome messages"
 msgstr "配置欢迎消息"
 
-#: cogs/config/settings.py:146
+#: cogs/config/settings.py:157
 msgid "Configure a feature..."
 msgstr "配置功能..."
 
-#: cogs/config/settings.py:184
+#: cogs/config/settings.py:195
 #, python-brace-format
 msgid "{n} paused"
 msgstr "{n} 个已暂停"
 
-#: cogs/config/settings.py:188 cogs/config/settings.py:194
-#: cogs/config/settings.py:203 cogs/config/settings.py:219
-#: cogs/config/settings.py:227
+#: cogs/config/settings.py:199 cogs/config/settings.py:205
+#: cogs/config/settings.py:214 cogs/config/settings.py:230
+#: cogs/config/settings.py:238
 msgid "Not set up"
 msgstr "未设置"
 
-#: cogs/config/settings.py:207
+#: cogs/config/settings.py:218
 msgid "Anti-link"
 msgstr "防链接"
 
-#: cogs/config/settings.py:209
+#: cogs/config/settings.py:220
 msgid "Anti-spam"
 msgstr "防刷屏"
 
-#: cogs/config/settings.py:255
+#: cogs/config/settings.py:269
 msgid "Configuration"
 msgstr "配置"
 
-#: cogs/config/settings.py:259
+#: cogs/config/settings.py:273
 msgid "An overview of every feature for this server. Use the menu below to toggle **Leveling** or jump to a feature's setup command."
 msgstr "这个服务器所有功能的概览。用下方菜单开启或关闭**等级系统**，或查看某个功能的设置命令。"
 
-#: cogs/config/settings.py:265
+#: cogs/config/settings.py:279
 msgid "More leveling setup: `/levelconfig rewards add`, `/levelconfig card panel` and more."
 msgstr "更多等级设置：`/levelconfig rewards add`、`/levelconfig card panel` 等。"
 
-#: cogs/config/settings.py:389
+#: cogs/config/settings.py:418
 msgid "The prefix can't be blank."
 msgstr "前缀不能为空。"
 
-#: cogs/config/settings.py:392
+#: cogs/config/settings.py:421
 msgid "The prefix can't be longer than 10 characters."
 msgstr "前缀不能超过 10 个字符。"
 
-#: cogs/config/settings.py:406 cogs/config/settings.py:430
+#: cogs/config/settings.py:435 cogs/config/settings.py:459
 msgid "Server prefix"
 msgstr "服务器前缀"
 
-#: cogs/config/settings.py:408
+#: cogs/config/settings.py:437
 msgid "Prefix has been set to:"
 msgstr "前缀已设为："
 
-#: cogs/config/settings.py:432
+#: cogs/config/settings.py:461
 msgid "Current server prefix"
 msgstr "当前服务器前缀"
 
-#: cogs/config/settings.py:461 cogs/moderation/temprole.py:228
+#: cogs/config/settings.py:490 cogs/moderation/temprole.py:228
 msgid "That role carries powerful permissions, so I won't hand it out automatically."
 msgstr "该身份组拥有高风险权限，所以我不会自动授予它。"
 
-#: cogs/config/settings.py:498
+#: cogs/config/settings.py:527
 msgid "Deleted role"
 msgstr "已删除的身份组"
 
-#: cogs/config/settings.py:500 cogs/config/youtube.py:421
+#: cogs/config/settings.py:529 cogs/config/youtube.py:421
 msgid "paused (over the limit)"
 msgstr "已暂停（超出上限）"
 
-#: cogs/config/settings.py:506
+#: cogs/config/settings.py:535
 msgid "I can't give this role"
 msgstr "我无法授予这个身份组"
 
-#: cogs/config/settings.py:512
+#: cogs/config/settings.py:541
 msgid "New members receive"
 msgstr "新成员会获得"
 
-#: cogs/config/settings.py:513
+#: cogs/config/settings.py:542
 msgid "No role"
 msgstr "没有身份组"
 
-#: cogs/config/settings.py:519
+#: cogs/config/settings.py:548
 msgid "Bots"
 msgstr "机器人"
 
-#: cogs/config/settings.py:520
+#: cogs/config/settings.py:549
 msgid "Never receive them"
 msgstr "始终不会获得"
 
-#: cogs/config/settings.py:520
+#: cogs/config/settings.py:549
 msgid "Receive them too"
 msgstr "同样会获得"
 
-#: cogs/config/settings.py:573
+#: cogs/config/settings.py:602
 #, python-brace-format
 msgid "This server already has the maximum of {n} auto-roles."
 msgstr "这个服务器的自动身份组已达到 {n} 个的上限。"
 
-#: cogs/config/settings.py:580
+#: cogs/config/settings.py:609
 msgid "This role is already in the list."
 msgstr "这个身份组已在列表中。"
 
-#: cogs/config/settings.py:600
+#: cogs/config/settings.py:629
 msgid "New members no longer receive any role."
 msgstr "新成员不会再获得任何身份组。"
 
-#: cogs/config/settings.py:604
+#: cogs/config/settings.py:633
 msgid "This role is not in the list."
 msgstr "这个身份组不在列表中。"
 
-#: cogs/config/settings.py:775
+#: cogs/config/settings.py:812
 msgid "The settings panel is unavailable here right now."
 msgstr "设置面板目前无法在这里使用。"
 
-#: cogs/config/settings.py:778
+#: cogs/config/settings.py:815
 msgid "You need the Manage Server permission to open the settings panel."
 msgstr "你需要「管理服务器」权限才能打开设置面板。"
 

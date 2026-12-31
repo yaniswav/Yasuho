@@ -18,6 +18,7 @@ it:
   ``/vote`` open, and the pure ``is_recent_supporter`` badge window.
 """
 
+import asyncio
 import datetime
 import logging
 import re
@@ -25,8 +26,9 @@ import types
 
 import discord
 import pytest
+from PIL import Image
 
-from cogs.community import votes
+from cogs.community import vote_card, votes
 from cogs.community.votes import Votes
 from tools import settings
 
@@ -86,7 +88,7 @@ class _FakeUser:
     async def send(self, content=None, **kwargs):
         if self.raise_on_send is not None:
             raise self.raise_on_send
-        self.sent.append(content)
+        self.sent.append(content if content is not None else kwargs)
 
 
 def _forbidden():
@@ -152,6 +154,7 @@ def _make_rich_bot(
         get_user=lambda user_id: user if (user and user.id == user_id) else None,
         fetch_user=fetch_user,
         user=types.SimpleNamespace(id=bot_id),
+        loop=asyncio.get_event_loop(),
     )
     return bot
 
@@ -529,8 +532,72 @@ async def test_a_real_vote_gets_a_thank_you_dm(fake_pool):
 
     await Votes(bot).on_dbl_vote(_vote(user="4242"))
 
-    assert len(user.sent) == 1
-    assert "3" in user.sent[0]  # the streak is named in the message
+    (message,) = user.sent
+    with Image.open(message["file"].fp) as picture:
+        assert picture.size == vote_card.SIZE
+    parts = list(message["view"].walk_children())
+    picture = next(p for p in parts if isinstance(p, discord.ui.MediaGallery)).items[0]
+    assert picture.media.url == "attachment://vote.png"
+    # The words of the picture, for who cannot see it.
+    assert picture.description == (
+        "Thanks for your vote!\nx1.5 XP for 12 hours\n3 votes in a row"
+    )
+    assert [p.item.label for p in parts if isinstance(p, discord.ui.DynamicItem)] == [
+        "See my votes", "Remind me in 12 hours"
+    ]
+
+
+async def test_a_thank_you_without_its_picture_says_it_in_words(fake_pool, monkeypatch):
+    def broken(*_args):
+        raise OSError
+
+    monkeypatch.setattr(votes.vote_card, "render", broken)
+    user = _FakeUser(4242)
+    bot = _make_rich_bot(fake_pool, leveling=_FakeLeveling(), user=user)
+    fake_pool.fetchrow_return = _row(streak=3)
+    fake_pool.fetchval_return = {"vote_reminder": True}
+
+    await Votes(bot).on_dbl_vote(_vote(user="4242"))
+
+    (message,) = user.sent
+    parts = list(message["view"].walk_children())
+    text = "\n".join(p.content for p in parts if isinstance(p, discord.ui.TextDisplay))
+    assert "file" not in message and "3 votes in a row" in text and "x1.5 XP" in text
+    # The reminder is on already: no button for it.
+    assert [p.item.label for p in parts if isinstance(p, discord.ui.DynamicItem)] == [
+        "See my votes"
+    ]
+
+
+async def test_the_button_for_the_reminder_covers_this_vote(fake_pool, make_interaction):
+    reminder, voted = _FakeReminder(), datetime.datetime.now(UTC)
+    bot = _make_rich_bot(fake_pool, reminder=reminder)
+    cog, others = Votes(bot), bot.get_cog
+    bot.get_cog = lambda name: cog if name == "Votes" else others(name)
+    interaction = make_interaction()
+    interaction.client = bot
+
+    fake_pool.fetchrow_return = _row(last_vote_at=voted)
+    await votes.RemindMe().callback(interaction)
+    assert interaction.sent[0][1]["ephemeral"] and "Done" in interaction.sent[0][0][0]
+    assert [when for when, _event, _extra in reminder.created] == [
+        voted + datetime.timedelta(hours=12)
+    ]
+    assert any(c[0] == "execute" and "vote_reminder" in c[2] for c in fake_pool.calls)
+
+    # Pressed days later: there is nothing to wait for.
+    fake_pool.fetchrow_return = _row(last_vote_at=voted - datetime.timedelta(days=2))
+    await votes.RemindMe().callback(interaction)
+    assert len(reminder.created) == 1
+
+
+async def test_the_button_for_the_votes_opens_the_card(fake_pool, make_interaction):
+    interaction = make_interaction()
+    interaction.client = _make_rich_bot(fake_pool)
+    fake_pool.fetchrow_return = _row(streak=5)
+    await votes.SeeVotes().callback(interaction)
+    ((_args, kwargs),) = interaction.sent
+    assert kwargs["ephemeral"] and isinstance(kwargs["view"], votes.VoteStatusView)
 
 
 async def test_a_replayed_vote_gets_no_second_thank_you(fake_pool):

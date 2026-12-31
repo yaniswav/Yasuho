@@ -46,17 +46,20 @@ instead of as a ledger quietly filling with nothing.
 """
 
 import datetime
+import io
 import logging
 
 import discord
 from discord.ext import commands
 
-from tools import i18n, settings
+from cogs.community import vote_ask, vote_card
+from cogs.community.vote_ask import vote_url
+from tools import i18n, rendering, settings
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
-from tools.i18n import _
+from tools.i18n import _, ngettext
 from tools.quotas import SlidingWindowQuota
-from tools.views import LocaleLayoutView
+from tools.views import LocaleDynamicItem, LocaleLayoutView
 
 log = logging.getLogger(__name__)
 
@@ -272,6 +275,8 @@ VOTE_REMINDER_PREF_KEY = "vote_reminder"
 # worth retrying, so it takes the same at-most-once path as a normal reminder.
 VOTE_REMINDER_EVENT = "vote_reminder"
 
+PICTURE_NAME = "vote.png"
+
 
 def is_recent_supporter(last_vote_at, now):
     """True when ``last_vote_at`` falls inside the "Supporter" badge window.
@@ -297,11 +302,6 @@ async def get_last_vote_at(pool, user_id):
     return await pool.fetchval(
         "SELECT last_vote_at FROM topgg_votes WHERE user_id = $1", user_id
     )
-
-
-def vote_url(bot_id):
-    """The member-facing top.gg vote link for this bot."""
-    return "https://top.gg/bot/{bot_id}/vote".format(bot_id=bot_id)
 
 
 def forget_vote_boost(bot, user_id):
@@ -359,6 +359,18 @@ class Votes(commands.Cog):
         self._catchup_budget = SlidingWindowQuota(
             CATCHUP_GLOBAL_LIMIT, CATCHUP_GLOBAL_WINDOW
         )
+        self.asker = vote_ask.Asker(bot)
+
+    async def cog_load(self):
+        self.bot.add_dynamic_items(vote_ask.StopAsking, SeeVotes, RemindMe)
+        self.bot.before_invoke(self.asker.before)
+
+    async def cog_unload(self):
+        self.bot._before_invoke = None  # before_invoke() refuses None
+
+    @commands.Cog.listener()
+    async def on_command_completion(self, ctx):
+        await self.asker.after(ctx)
 
     @commands.Cog.listener()
     async def on_dbl_vote(self, data):
@@ -498,9 +510,9 @@ class Votes(commands.Cog):
         "vote again" nudge go through it, so they share one failure contract
         and one locale seam and can never drift apart.
 
-        ``render`` is called INSIDE the resolved locale context and returns the
-        text, which is what lets a caller keep its own ``_()`` string while the
-        locale plumbing lives here once. That plumbing is the SAME one the
+        ``render`` is awaited INSIDE the resolved locale context and returns what
+        to pass to ``send``, which is what lets a caller keep its own ``_()``
+        strings while the locale plumbing lives here once. That plumbing is the SAME one the
         dashboard's export DM uses (see
         ``cogs/system/dashboard_user_actions._export_note``):
         ``i18n.resolve_locale`` + ``i18n.locale``, because neither a webhook
@@ -537,8 +549,8 @@ class Votes(commands.Cog):
             # still has work to do after the DM (see _apply_vote_row, which
             # schedules the reminder next).
             with i18n.locale(loc):
-                text = render()
-            await user.send(text)
+                message = await render()
+            await user.send(**message)
         except discord.Forbidden:
             pass  # closed DMs / no shared server: the one failure a member chose
         except Exception:
@@ -548,17 +560,38 @@ class Votes(commands.Cog):
 
     async def _send_thank_you(self, user_id, row):
         """Best-effort thank-you DM for a genuine, non-replayed vote."""
-        await self._dm(
-            user_id,
-            "the thank-you DM",
-            lambda: _(
-                "Thanks for voting for Yasuho! Your XP is boosted x1.5 until "
-                "{when}, and your streak is now {streak}."
-            ).format(
-                when=discord.utils.format_dt(row["boost_expires_at"], "R"),
-                streak=row["streak"],
-            ),
-        )
+        async def render():
+            try:
+                reminded = await settings.get_user(
+                    self.bot.db_pool, user_id, VOTE_REMINDER_PREF_KEY, False
+                )
+            except Exception:
+                log.warning("votes: preference lookup failed for %s", user_id)
+                reminded = False
+            left = row["boost_expires_at"] - discord.utils.utcnow()
+            hours = max(1, round(left.total_seconds() / 3600))
+            streak = row["streak"]
+            title = _("Thanks for your vote!")
+            boost = ngettext(
+                "x1.5 XP for {n} hour", "x1.5 XP for {n} hours", hours
+            ).format(n=hours)
+            in_a_row = ngettext("vote in a row", "votes in a row", streak)
+            try:
+                picture = await rendering.run_image_job(
+                    self.bot, vote_card.render, title, boost, streak, in_a_row
+                )
+            except Exception:
+                log.exception("votes: the thank-you picture could not be drawn")
+                picture = None
+            lines = [title, boost]
+            if streak > 1:
+                lines.append(f"{streak} {in_a_row}")
+            card = {"view": ThankYouCard(row, lines, bool(picture), reminded)}
+            if picture:
+                card["file"] = discord.File(io.BytesIO(picture), PICTURE_NAME)
+            return card
+
+        await self._dm(user_id, "the thank-you DM", render)
 
     async def _schedule_reminder(self, user_id, last_vote_at):
         """(Re)schedule the opt-in "vote again" reminder, 12h out.
@@ -608,6 +641,9 @@ class Votes(commands.Cog):
             return
 
         voted_at = last_vote_at or discord.utils.utcnow()
+        when = voted_at + datetime.timedelta(hours=REMINDER_DELAY_HOURS)
+        if when <= discord.utils.utcnow():
+            return  # asked for with the button of an old message
         try:
             await self.bot.db_pool.execute(
                 "DELETE FROM timers WHERE event = $1 "
@@ -616,8 +652,7 @@ class Votes(commands.Cog):
                 str(user_id),
             )
             await reminder.create_timer(
-                discord.utils.utcnow()
-                + datetime.timedelta(hours=REMINDER_DELAY_HOURS),
+                when,
                 VOTE_REMINDER_EVENT,
                 user_id=user_id,
                 voted_at=voted_at.isoformat(),
@@ -686,14 +721,15 @@ class Votes(commands.Cog):
                 # already (re)scheduled its own, so this firing is stale.
                 return
 
-        await self._dm(
-            user_id,
-            "the vote-again reminder",
-            lambda: _(
-                "You can vote for Yasuho again! Every vote keeps your XP "
-                "boost and streak going: {url}"
-            ).format(url=vote_url(self.bot.user.id)),
-        )
+        async def render():
+            return {
+                "content": _(
+                    "You can vote for Yasuho again! Every vote keeps your XP "
+                    "boost and streak going: {url}"
+                ).format(url=vote_url(self.bot.user.id))
+            }
+
+        await self._dm(user_id, "the vote-again reminder", render)
 
     async def _maybe_catch_up(self, user_id, row):
         """Lazy top.gg poll for a vote our own webhook may have missed.
@@ -818,11 +854,7 @@ class Votes(commands.Cog):
         # On a prefix invocation there is no interaction, so the flag is ignored
         # and this is a normal typing indicator.
         async with ctx.typing(ephemeral=True):
-            row = await self.bot.db_pool.fetchrow(
-                "SELECT last_vote_at, streak, total_votes, boost_expires_at "
-                "FROM topgg_votes WHERE user_id = $1",
-                ctx.author.id,
-            )
+            row = await _read_row(self.bot.db_pool, ctx.author.id)
             row = await self._maybe_catch_up(ctx.author.id, row)
             view = VoteStatusView(self.bot.user.id, row)
             await ctx.send(
@@ -830,6 +862,90 @@ class Votes(commands.Cog):
                 ephemeral=True,
                 allowed_mentions=discord.AllowedMentions.none(),
             )
+
+
+async def _read_row(pool, user_id):
+    return await pool.fetchrow(
+        "SELECT last_vote_at, streak, total_votes, boost_expires_at "
+        "FROM topgg_votes WHERE user_id = $1",
+        user_id,
+    )
+
+
+class SeeVotes(LocaleDynamicItem[discord.ui.Button], template="vote:status"):
+    """Opens the /vote card from the thank-you message."""
+
+    def __init__(self):
+        super().__init__(
+            discord.ui.Button(label=_("See my votes"), custom_id="vote:status")
+        )
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match, /):
+        return cls()
+
+    async def callback(self, interaction):
+        bot = interaction.client
+        row = await _read_row(bot.db_pool, interaction.user.id)
+        await interaction.response.send_message(
+            view=VoteStatusView(bot.user.id, row), ephemeral=True
+        )
+
+
+class RemindMe(LocaleDynamicItem[discord.ui.Button], template="vote:remind"):
+    """Turns on the "you can vote again" message, for this vote already."""
+
+    def __init__(self):
+        super().__init__(
+            discord.ui.Button(label=_("Remind me in 12 hours"), custom_id="vote:remind")
+        )
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match, /):
+        return cls()
+
+    async def callback(self, interaction):
+        bot, member = interaction.client, interaction.user.id
+        await settings.set_user(bot.db_pool, member, VOTE_REMINDER_PREF_KEY, True)
+        await interaction.response.send_message(
+            _(
+                "Done, I'll write to you each time you can vote again. "
+                "To stop: `/preferences`."
+            ),
+            ephemeral=True,
+        )
+        cog, row = bot.get_cog("Votes"), await _read_row(bot.db_pool, member)
+        if cog is not None and row is not None:
+            await cog._schedule_reminder(member, row["last_vote_at"])
+
+
+class ThankYouCard(LocaleLayoutView):
+    """The thank-you message: its picture, or its words when it could not be drawn."""
+
+    def __init__(self, row, lines, has_picture, reminded):
+        super().__init__(timeout=None)
+        container = discord.ui.Container(accent_colour=0xFF9A8B)
+        if has_picture:
+            gallery = discord.ui.MediaGallery()
+            gallery.add_item(
+                media=f"attachment://{PICTURE_NAME}", description="\n".join(lines)
+            )
+            container.add_item(gallery)
+        else:
+            title, *others = lines
+            container.add_item(
+                discord.ui.TextDisplay("\n".join([f"### {title}", *others]))
+            )
+        container.add_item(
+            discord.ui.TextDisplay(
+                _("XP bonus until {when}.").format(
+                    when=discord.utils.format_dt(row["boost_expires_at"], "f")
+                )
+            )
+        )
+        buttons = [SeeVotes()] if reminded else [SeeVotes(), RemindMe()]
+        container.add_item(discord.ui.ActionRow(*buttons))
+        self.add_item(container)
 
 
 def _status_lines(row):

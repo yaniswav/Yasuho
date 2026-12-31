@@ -3,6 +3,7 @@ import logging
 import discord
 from discord.ext import commands
 
+from cogs.community import vote_ask
 from cogs.config import config_transfer
 from cogs.system.events import autorole_skips_bots, can_give_autorole
 from tools import (
@@ -141,6 +142,16 @@ class ConfigSelect(discord.ui.Select):
                 emoji="👋",
                 description=_("Configure welcome messages"),
             ),
+            discord.SelectOption(
+                label=_("Vote suggestions"),
+                value="vote_ask",
+                emoji="🗳️",
+                description=(
+                    _("Currently enabled - select to disable")
+                    if panel.state["vote_ask"]
+                    else _("Currently disabled - select to enable")
+                )[:100],
+            ),
         ]
         super().__init__(
             placeholder=_("Configure a feature..."),
@@ -248,6 +259,9 @@ class ConfigPanel(AuthorLayoutView):
             "**👋 {label}:** {value}".format(
                 label=_("Welcome"), value=welcome_value
             ),
+            "**🗳️ {label}:** {value}".format(
+                label=_("Vote suggestions"), value=_onoff(state["vote_ask"])
+            ),
         ]
 
         header_text = discord.ui.TextDisplay(
@@ -306,6 +320,9 @@ class ConfigPanel(AuthorLayoutView):
         if key == "leveling":
             await self._toggle_leveling(interaction)
             return
+        if key == "vote_ask":
+            await self._toggle_vote_ask(interaction)
+            return
         if key == "anime":
             await self._open_anime_alerts(interaction)
             return
@@ -344,6 +361,18 @@ class ConfigPanel(AuthorLayoutView):
             await self._rerender(interaction)
         except Exception:
             log.exception("Config panel leveling toggle failed")
+            await notify_failure(interaction)
+
+    async def _toggle_vote_ask(self, interaction):
+        try:
+            wanted = not self.state["vote_ask"]
+            await settings.set_guild(
+                self.cog.bot.db_pool, self.guild.id, vote_ask.PREF_KEY, wanted
+            )
+            self.state["vote_ask"] = wanted
+            await self._rerender(interaction)
+        except Exception:
+            log.exception("Config panel vote suggestions toggle failed")
             await notify_failure(interaction)
 
 
@@ -687,6 +716,14 @@ class Settings(commands.Cog):
         except Exception:
             log.exception("Config panel: failed to read welcome config")
             state["welcome"] = _UNKNOWN
+
+        try:
+            state["vote_ask"] = await settings.get_guild(
+                pool, gid, vote_ask.PREF_KEY, True
+            )
+        except Exception:
+            log.exception("Config panel: failed to read the vote suggestions")
+            state["vote_ask"] = True
 
         return state
 

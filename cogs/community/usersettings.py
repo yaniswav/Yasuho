@@ -3,7 +3,7 @@ import logging
 import discord
 from discord.ext import commands
 
-from cogs.community import votes
+from cogs.community import vote_ask, votes
 from cogs.community.profile import presence
 from cogs.community.suggestions import store as suggestion_store
 from tools import i18n, privacy, rendering, settings
@@ -167,6 +167,13 @@ PREFS = [
             "last vote)."
         ),
         default=False,
+    ),
+    Preference(
+        key=vote_ask.PREF_KEY,
+        label=N_("Vote suggestions"),
+        emoji="⭐",
+        description=N_("Suggest that you vote for Yasuho, at most once a day."),
+        default=True,
     ),
 ]
 

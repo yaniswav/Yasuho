@@ -17,6 +17,7 @@ from cogs.system import suggestions
 from tools import autoroles as autorole_store
 from tools import backup, fixups, i18n, music_state, premium, tree_sync
 from tools.config_loader import config_loader
+from tools.context import Context
 from tools.http import TIMEOUT
 from tools.members import MemberConverter
 from tools.mobile_status import enable_mobile_status
@@ -299,6 +300,7 @@ class Yasuho(commands.Bot):
         runs in the same task that then executes the command body, so the
         ContextVar that _() reads is correct for the whole invocation.
         """
+        kwargs.setdefault("cls", Context)
         ctx = await super().get_context(*args, **kwargs)
         if ctx.command is not None:
             try:

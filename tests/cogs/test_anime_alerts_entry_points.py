@@ -32,10 +32,22 @@ def _texts(view):
 def _panel(monkeypatch=None):
     state = {
         "prefix": "?", "autorole": None, "leveling": False, "starboard": None,
-        "automod": None, "modlog": None, "welcome": None,
+        "automod": None, "modlog": None, "welcome": None, "vote_ask": True,
     }
     guild = types.SimpleNamespace(name="G", id=1, icon=None)
-    return config_settings.ConfigPanel(types.SimpleNamespace(), 9, guild, state)
+    bot = types.SimpleNamespace(db_pool=object())
+    return config_settings.ConfigPanel(types.SimpleNamespace(bot=bot), 9, guild, state)
+
+
+async def test_a_server_turns_the_vote_suggestions_off_and_on(monkeypatch):
+    saved = mock.AsyncMock()
+    monkeypatch.setattr(config_settings.settings, "set_guild", saved)
+    panel = _panel()
+    panel._rerender = mock.AsyncMock()
+    for wanted in (False, True):
+        await panel.handle_select(object(), "vote_ask")
+        assert saved.await_args.args[1:] == (1, "vote_ask", wanted)
+        assert panel.state["vote_ask"] is wanted
 
 
 def test_config_select_lists_anime_alerts_first_or_second():

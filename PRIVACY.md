@@ -121,6 +121,8 @@ managers can turn the player off with `/music player`.
 
 **User preferences**: language, time zone (only if you choose one with
 `/language timezone`; `/language timezone auto` removes it), privacy toggles, and similar settings you set yourself.
+With them we keep the time the bot last suggested that you vote for it, so that
+it does so at most once a day. `/preferences` turns these suggestions off.
 
 **Social profile** (entirely user-created): bio, pronouns, gaming IDs and
 external account usernames (AniList, Steam, osu!, Last.fm, Backloggd) that you
@@ -150,8 +152,11 @@ tracking for you.
 **Top.gg votes**: if you vote for the bot on top.gg, top.gg tells us that you
 did. We store your user ID with the time of your latest vote, your consecutive
 vote streak and your lifetime vote count, which is what lets a vote grant a
-temporary XP bonus. Nothing else about the vote is stored, and we never poll
-top.gg to find out who has voted.
+temporary XP bonus. If you turn the vote reminder on, your user ID and the time of
+your vote are also kept until it is sent, 12 hours after the vote at the latest.
+Nothing else about the vote is stored. When you open `/vote`
+and we know of no vote from you in the last 12 hours, we ask top.gg, with your
+user ID, whether you have voted. We never ask it for a list of voters.
 
 **Premium purchases**: premium perks (Yasuho+ for a server, Pack Confort for
 you) are bought through Discord, which tells us about each purchase. We keep a

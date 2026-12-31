@@ -585,6 +585,24 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
         "riding in the custom_id are public content ids, not another user's "
         "identity.",
     ),
+    "cogs.community.vote_ask.StopAsking": (
+        "PUBLIC",
+        "callback writes one preference of the CLICKER (interaction.user); the id in "
+        "the custom_id only says whose message it is, to edit it or leave it.",
+    ),
+    "cogs.community.votes.RemindMe": (
+        "PUBLIC",
+        "callback turns on the CLICKER's own reminder (interaction.user).",
+    ),
+    "cogs.community.votes.SeeVotes": (
+        "PUBLIC",
+        "callback shows the CLICKER's own votes (interaction.user), to them only.",
+    ),
+    "cogs.community.votes.ThankYouCard": (
+        "DISPLAY_ONLY",
+        "Its only controls are SeeVotes and RemindMe, two DynamicItems with their "
+        "own entries.",
+    ),
     "cogs.anilist.chapters.ChapterCard": (
         "DISPLAY_ONLY",
         "Same shape as AiringCard: _build adds only a link Button plus a "
