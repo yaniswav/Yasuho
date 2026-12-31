@@ -31,8 +31,8 @@ Design:
   (the vote-skip exemption) unconditionally. A
   ``music_skip`` is therefore a privileged DIRECT skip, exactly like a DJ's
   ``/skip``, and never opens a public vote. Same-voice - the other half of the
-  in-Discord gate - is inapplicable: the actor is not in the voice channel at
-  all, which is the whole point of a remote control.
+  in-Discord gate - is inapplicable: a remote control is used from outside the
+  voice channel. They must be ABLE to join it though (``actor_cannot_join``).
 * The payload is NEVER trusted. Only ``guild_id`` is authoritative (it comes
   from the claimed row); the volume is re-validated against the BOT's own
   command bounds, and liveness is re-read from the live player on every run -
@@ -192,6 +192,20 @@ def _is_manager(actor):
     return actor.guild_permissions.manage_guild
 
 
+_CANNOT_JOIN = {"ok": False, "reason": "actor_cannot_join"}
+
+
+def _may_join(channel, actor):
+    """Whether ``actor`` is in this voice channel, or could join it.
+
+    The remote works from outside the channel, not on a channel closed to them.
+    """
+    if actor.voice is not None and actor.voice.channel == channel:
+        return True
+    perms = channel.permissions_for(actor)
+    return perms.view_channel and perms.connect
+
+
 def _controls():
     """``cogs.music.controls``, what the buttons and commands run too; lazy likewise."""
     from cogs.music import controls
@@ -253,6 +267,8 @@ async def _exec_music_pause(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, cog = session
+        if not _may_join(player.channel, actor):
+            return dict(_CANNOT_JOIN)
         if not await _controls().set_paused(cog, player, actor, True):
             return {"ok": True, "paused": True}
     await _refresh_controller(bot, guild_id, player)
@@ -276,6 +292,8 @@ async def _exec_music_resume(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, cog = session
+        if not _may_join(player.channel, actor):
+            return dict(_CANNOT_JOIN)
         if not await _controls().set_paused(cog, player, actor, False):
             return {"ok": True, "paused": False}
     await _refresh_controller(bot, guild_id, player)
@@ -331,6 +349,8 @@ async def _exec_music_skip(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, cog = session
+        if not _may_join(player.channel, actor):
+            return dict(_CANNOT_JOIN)
         with i18n.locale(loc):
             result, track = await cog._execute_skip(player, actor)
 
@@ -427,6 +447,8 @@ async def _exec_music_volume(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, _cog = session
+        if not _may_join(player.channel, actor):
+            return dict(_CANNOT_JOIN)
         await _controls().set_volume(player, actor, volume)
     await _refresh_controller(bot, guild_id, player)
     return {"ok": True, "volume": volume}
@@ -464,6 +486,8 @@ async def _exec_music_stop(bot, guild_id, payload, actor):
         if session is None:
             return {"ok": False, "reason": "no_session"}
         player, cog = session
+        if not _may_join(player.channel, actor):
+            return dict(_CANNOT_JOIN)
         with i18n.locale(loc):
             await _controls().stop(cog, player, actor)
     await cog._show_ended(player)

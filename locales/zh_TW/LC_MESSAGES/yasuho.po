@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 20:27+0000\n"
+"POT-Creation-Date: 2026-12-31 21:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_TW\n"
@@ -269,7 +269,7 @@ msgstr "尚未設定通知身分組。請使用 `/anilist pingrole set`。"
 #: cogs/anilist/airing_roles.py:353 cogs/anilist/feed.py:3084
 #: cogs/anilist/feed_views.py:685 cogs/anilist/feed_views.py:982
 #: cogs/anilist/feed_views.py:1356 cogs/anilist/feed_views.py:1413
-#: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:764
+#: cogs/anilist/watchalong.py:500 cogs/community/reminders.py:765
 #: cogs/config/rooms.py:1378 cogs/config/rooms_config.py:438
 #: cogs/music/playlists_shared.py:396 cogs/music/views.py:2751
 msgid "(archived)"
@@ -315,7 +315,7 @@ msgstr[0] "這個頻道已在追蹤 {count} 部作品。"
 #: cogs/anilist/alerts_wizard.py:384 cogs/anilist/feed_views.py:435
 #: cogs/anilist/feed_views.py:717 cogs/anilist/feed_views.py:1018
 #: cogs/anilist/feed_views.py:1394 cogs/anilist/feed_views.py:1488
-#: cogs/anilist/hub.py:353 cogs/config/buttonroles.py:586
+#: cogs/anilist/hub.py:353 cogs/config/buttonroles.py:596
 #: cogs/moderation/modlog.py:263
 msgid "Only you can use these controls."
 msgstr "只有你可以使用這些控制項。"
@@ -738,7 +738,7 @@ msgstr "保留目前狀態"
 #: cogs/community/suggestions/panel.py:187
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:248
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:237
-#: cogs/config/twitch.py:463 cogs/config/welcome.py:726
+#: cogs/config/twitch.py:464 cogs/config/welcome.py:726
 #: cogs/config/welcome.py:865 cogs/config/welcome.py:1350
 #: cogs/config/welcome.py:1383
 msgid "Status"
@@ -783,7 +783,7 @@ msgstr "找不到這個類型的相關作品。"
 #: cogs/community/leveling/seasons_views.py:214
 #: cogs/community/leveling/seasons_views.py:236
 #: cogs/community/serverstats/views.py:675 cogs/config/announcements.py:368
-#: cogs/config/rolemenus.py:753 cogs/config/welcome.py:232
+#: cogs/config/rolemenus.py:763 cogs/config/welcome.py:232
 #: cogs/config/welcome.py:292 cogs/config/welcome.py:536
 #: cogs/config/welcome.py:825 cogs/music/playlists_shared.py:456
 #: cogs/system/botstats.py:1648 tools/interactions.py:41
@@ -980,11 +980,11 @@ msgstr "這個伺服器還沒有 AniList 動態頻道。使用 `/anilistfeed set
 msgid "none"
 msgstr "無"
 
-#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:300
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:294
 msgid "enabled"
 msgstr "已開啟"
 
-#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:300
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:294
 msgid "disabled"
 msgstr "已關閉"
 
@@ -1339,7 +1339,7 @@ msgstr "停止追蹤作品..."
 
 #: cogs/anilist/feed_views.py:587 cogs/anilist/feed_views.py:868
 #: cogs/community/leveling/leveling.py:245
-#: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:864
+#: cogs/community/leveling/seasons_views.py:170 cogs/community/reminders.py:865
 #: cogs/music/views.py:1982 cogs/music/views.py:2386 cogs/music/views.py:2782
 msgid "Next"
 msgstr "下一頁"
@@ -1432,14 +1432,14 @@ msgstr "已在此隱藏（{count}）"
 
 #: cogs/anilist/feed_views.py:1062 cogs/community/birthdays/panel.py:132
 #: cogs/community/suggestions/panel.py:142 cogs/config/event_reminders.py:206
-#: cogs/config/milestones.py:205 cogs/config/twitch.py:339
+#: cogs/config/milestones.py:205 cogs/config/twitch.py:340
 #: cogs/config/welcome.py:476
 msgid "Disable"
 msgstr "關閉"
 
 #: cogs/anilist/feed_views.py:1062 cogs/community/birthdays/panel.py:132
 #: cogs/community/suggestions/panel.py:142 cogs/config/event_reminders.py:206
-#: cogs/config/milestones.py:205 cogs/config/twitch.py:339
+#: cogs/config/milestones.py:205 cogs/config/twitch.py:340
 #: cogs/config/welcome.py:476
 msgid "Enable"
 msgstr "開啟"
@@ -1454,7 +1454,7 @@ msgstr "刪除"
 #: cogs/community/leveling/level_admin.py:182 cogs/community/profile/cog.py:253
 #: cogs/community/profile/cog.py:299 cogs/community/usersettings.py:244
 #: cogs/community/usersettings.py:331 cogs/community/usersettings.py:359
-#: cogs/community/usersettings.py:394 cogs/config/buttonroles.py:435
+#: cogs/community/usersettings.py:394 cogs/config/buttonroles.py:445
 #: cogs/config/config_transfer.py:932 cogs/config/config_transfer.py:956
 #: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:156
 #: cogs/music/playlists_shared.py:440 cogs/music/views.py:1536
@@ -1523,7 +1523,7 @@ msgstr "動態頻道會發布你追蹤的 AniList 使用者的近況，以及你
 #: cogs/community/suggestions/panel.py:187 cogs/config/event_reminders.py:249
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:238
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
-#: cogs/config/tickets/panel.py:499 cogs/config/twitch.py:448
+#: cogs/config/tickets/panel.py:499 cogs/config/twitch.py:449
 #: cogs/config/verification.py:111 cogs/config/welcome.py:714
 #: cogs/config/welcome.py:852 cogs/moderation/modlog.py:297
 msgid "Enabled"
@@ -1533,7 +1533,7 @@ msgstr "已開啟"
 #: cogs/community/suggestions/panel.py:187 cogs/config/event_reminders.py:249
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:238
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
-#: cogs/config/tickets/panel.py:501 cogs/config/twitch.py:450
+#: cogs/config/tickets/panel.py:501 cogs/config/twitch.py:451
 #: cogs/config/verification.py:113 cogs/config/welcome.py:716
 #: cogs/config/welcome.py:854 cogs/config/welcome.py:1265
 #: cogs/moderation/modlog.py:299
@@ -1552,8 +1552,8 @@ msgstr "設定如何將 AniList 動態同步到這個伺服器。每項變更都
 #: cogs/anilist/feed_views.py:1421 cogs/community/birthdays/panel.py:166
 #: cogs/community/suggestions/panel.py:189 cogs/config/announcements.py:338
 #: cogs/config/event_reminders.py:253 cogs/config/goodbye.py:64
-#: cogs/config/milestones.py:242 cogs/config/rolemenus.py:707
-#: cogs/config/starboard.py:409 cogs/config/twitch.py:465
+#: cogs/config/milestones.py:242 cogs/config/rolemenus.py:717
+#: cogs/config/starboard.py:409 cogs/config/twitch.py:466
 #: cogs/config/welcome.py:728 cogs/config/welcome.py:867
 #: cogs/config/welcome.py:1238 cogs/moderation/modlog.py:659
 #: cogs/moderation/modlog.py:777
@@ -2180,17 +2180,21 @@ msgstr "還沒有追番討論。請使用 `/anilist watchalong start`。"
 msgid "That AFK message is too long - keep it to {limit} characters or fewer."
 msgstr "這則 AFK 留言太長了 - 請控制在 {limit} 個字元以內。"
 
-#: cogs/community/afk.py:106
+#: cogs/community/afk.py:93
+msgid "Your AFK message can't contain a link."
+msgstr "你的 AFK 訊息不能包含連結。"
+
+#: cogs/community/afk.py:111
 #, python-brace-format
 msgid "{user} you are now AFK: {message}"
 msgstr "{user} 你現在處於 AFK 狀態：{message}"
 
-#: cogs/community/afk.py:136
+#: cogs/community/afk.py:141
 #, python-brace-format
 msgid "Welcome back {user}, you were AFK for {duration}."
 msgstr "歡迎回來，{user}！你 AFK 了 {duration}。"
 
-#: cogs/community/afk.py:191
+#: cogs/community/afk.py:198
 #, python-brace-format
 msgid "{name} is AFK: {message} ({duration})"
 msgstr "{name} 正在 AFK：{message}（{duration}）"
@@ -2307,199 +2311,199 @@ msgstr "不支援這個語言。可用語言：{options}"
 msgid "Server default language set to **{lang}**."
 msgstr "伺服器預設語言已設為 **{lang}**。"
 
-#: cogs/community/reminders.py:279
+#: cogs/community/reminders.py:280
 #, python-brace-format
 msgid "every week"
 msgid_plural "every {count} weeks"
 msgstr[0] "每 {count} 週"
 
-#: cogs/community/reminders.py:281
+#: cogs/community/reminders.py:282
 #, python-brace-format
 msgid "every day"
 msgid_plural "every {count} days"
 msgstr[0] "每 {count} 天"
 
-#: cogs/community/reminders.py:283
+#: cogs/community/reminders.py:284
 #, python-brace-format
 msgid "every hour"
 msgid_plural "every {count} hours"
 msgstr[0] "每 {count} 小時"
 
-#: cogs/community/reminders.py:286
+#: cogs/community/reminders.py:287
 #, python-brace-format
 msgid "every minute"
 msgid_plural "every {count} minutes"
 msgstr[0] "每 {count} 分鐘"
 
-#: cogs/community/reminders.py:289
+#: cogs/community/reminders.py:290
 #, python-brace-format
 msgid "every second"
 msgid_plural "every {count} seconds"
 msgstr[0] "每 {count} 秒"
 
-#: cogs/community/reminders.py:301
+#: cogs/community/reminders.py:302
 msgid "I can only repeat a reminder once an hour at most. Try `hourly` or something longer like `2d`."
 msgstr "重複提醒最多每小時一次。試試 `hourly`，或更長的間隔，例如 `2d`。"
 
-#: cogs/community/reminders.py:305
+#: cogs/community/reminders.py:306
 msgid "I can only repeat a reminder for up to a year - try `365d` or less."
 msgstr "重複提醒的間隔最長為一年 - 試試 `365d` 或更短的間隔。"
 
-#: cogs/community/reminders.py:307
+#: cogs/community/reminders.py:308
 msgid "I couldn't understand that repeat interval. Try `hourly`, `daily`, `weekly`, or a duration like `2d` or `12h`."
 msgstr "我看不懂這個重複間隔。試試 `hourly`、`daily`、`weekly`，或 `2d`、`12h` 這樣的時間長度。"
 
-#: cogs/community/reminders.py:321
+#: cogs/community/reminders.py:322
 #, python-brace-format
 msgid "You already have {count} repeating reminders - cancel one with `/reminders` before adding another."
 msgstr "你已經有 {count} 個重複提醒了 - 請先用 `/reminders` 取消一個，再新增其他提醒。"
 
-#: cogs/community/reminders.py:351
+#: cogs/community/reminders.py:352
 #, python-brace-format
 msgid "Okay, reminding you {when}: {message}"
 msgstr "好的，我會在 {when} 提醒你：{message}"
 
-#: cogs/community/reminders.py:355
+#: cogs/community/reminders.py:356
 #, python-brace-format
 msgid "Okay, reminding you {when} and then {interval}: {message}"
 msgstr "好的，我會在 {when} 提醒你，之後 {interval} 提醒一次：{message}"
 
-#: cogs/community/reminders.py:360
+#: cogs/community/reminders.py:361
 #, python-brace-format
 msgid "-# Set for {time} ({offset}). Not your time zone? Use `/language timezone`."
 msgstr "-# 已設為 {time}（{offset}）。時區不對？請使用 `/language timezone`。"
 
-#: cogs/community/reminders.py:386 cogs/community/reminders.py:559
+#: cogs/community/reminders.py:387 cogs/community/reminders.py:560
 msgid "Set a reminder"
 msgstr "設定提醒"
 
-#: cogs/community/reminders.py:396 cogs/config/announcements.py:198
+#: cogs/community/reminders.py:397 cogs/config/announcements.py:198
 msgid "When"
 msgstr "時間"
 
-#: cogs/community/reminders.py:397
+#: cogs/community/reminders.py:398
 msgid "e.g. 10m, tomorrow at 6pm, or a <t:...> tag"
 msgstr "例如 10m、明天下午6點，或 <t:...> 標籤"
 
-#: cogs/community/birthdays/panel.py:177 cogs/community/reminders.py:405
+#: cogs/community/birthdays/panel.py:177 cogs/community/reminders.py:406
 #: cogs/config/milestones.py:253 cogs/config/reactionroles.py:279
 #: cogs/config/reactionroles.py:406 cogs/config/twitch.py:41
-#: cogs/config/twitch.py:482 cogs/config/welcome.py:1240
+#: cogs/config/twitch.py:483 cogs/config/welcome.py:1240
 #: cogs/config/youtube.py:483
 msgid "Message"
 msgstr "訊息"
 
-#: cogs/community/reminders.py:406
+#: cogs/community/reminders.py:407
 msgid "What should I remind you about?"
 msgstr "要我提醒你什麼？"
 
-#: cogs/community/reminders.py:417
+#: cogs/community/reminders.py:418
 msgid "Repeat (optional)"
 msgstr "重複（選填）"
 
-#: cogs/community/reminders.py:418
+#: cogs/community/reminders.py:419
 msgid "hourly, daily, weekly, or e.g. 2d - blank for once"
 msgstr "hourly、daily、weekly，或例如 2d - 留空則只提醒一次"
 
-#: cogs/community/reminders.py:458
+#: cogs/community/reminders.py:459
 msgid "I couldn't understand that time. Try something like `10m`, `tomorrow at 6pm`, or `in 3 days`."
 msgstr "我看不懂這個時間。試試 `10m`、`明天下午6點` 或 `3天後` 這樣的寫法。"
 
-#: cogs/community/reminders.py:467 cogs/community/reminders.py:2065
+#: cogs/community/reminders.py:468 cogs/community/reminders.py:2073
 #: cogs/config/announcements.py:255 tools/time.py:90
 msgid "That time is in the past. Give me a moment in the future."
 msgstr "這個時間已經過了。請給我一個未來的時間。"
 
-#: cogs/community/reminders.py:483 cogs/community/reminders.py:2105
+#: cogs/community/reminders.py:484 cogs/community/reminders.py:2113
 #, python-brace-format
 msgid "You already have {count} reminders pending - wait for some to fire before adding more."
 msgstr "你已經有 {count} 個待傳送的提醒了 - 等其中幾個發出後再新增吧。"
 
-#: cogs/community/reminders.py:610 cogs/community/reminders.py:687
-#: cogs/community/reminders.py:744 cogs/utility/extras.py:92
+#: cogs/community/reminders.py:611 cogs/community/reminders.py:688
+#: cogs/community/reminders.py:745 cogs/utility/extras.py:92
 msgid "(no text)"
 msgstr "（沒有文字）"
 
-#: cogs/community/reminders.py:616
+#: cogs/community/reminders.py:617
 #, python-brace-format
 msgid "in {when}"
 msgstr "還有 {when}"
 
-#: cogs/community/reminders.py:622
+#: cogs/community/reminders.py:623
 msgid "Cancel a reminder..."
 msgstr "取消提醒..."
 
-#: cogs/community/reminders.py:624
+#: cogs/community/reminders.py:625
 msgid "(nothing to cancel)"
 msgstr "（沒有可取消的提醒）"
 
-#: cogs/community/reminders.py:697
+#: cogs/community/reminders.py:698
 msgid "Choose which stay active..."
 msgstr "選擇哪些保持啟用..."
 
-#: cogs/community/reminders.py:745
+#: cogs/community/reminders.py:746
 #, python-brace-format
 msgid "{when} - {text}"
 msgstr "{when} - {text}"
 
-#: cogs/community/reminders.py:751
+#: cogs/community/reminders.py:752
 #, python-brace-format
 msgid "in <#{channel}>"
 msgstr "在 <#{channel}>"
 
-#: cogs/community/reminders.py:779
+#: cogs/community/reminders.py:780
 msgid "Your reminders"
 msgstr "你的提醒"
 
-#: cogs/community/reminders.py:786
+#: cogs/community/reminders.py:787
 msgid "You have no reminders set. Use `/remind` to add one."
 msgstr "你還沒有設定提醒。用 `/remind` 新增一個吧。"
 
-#: cogs/community/reminders.py:811
+#: cogs/community/reminders.py:812
 msgid "Recurring reminders marked (archived) are over your current limit: they are paused, not deleted. You can still cancel them, and they resume at their next time if your limit goes back up."
 msgstr "標有（已封存）的重複提醒超出了你目前的上限：它們只是暫停，並沒有刪除。你仍然可以取消它們；如果上限恢復，它們會從下一次的時間繼續提醒。"
 
-#: cogs/community/reminders.py:827
+#: cogs/community/reminders.py:828
 msgid "Pick below which recurring reminders stay active within your current limit."
 msgstr "在下方選擇哪些重複提醒要在目前的上限內保持啟用。"
 
-#: cogs/community/reminders.py:841
+#: cogs/community/reminders.py:842
 #, python-brace-format
 msgid "-# {count} pending"
 msgstr "-# {count} 個待傳送"
 
-#: cogs/community/reminders.py:845
+#: cogs/community/reminders.py:846
 #, python-brace-format
 msgid "-# Page {page}/{pages} - {count} pending"
 msgstr "-# 第 {page}/{pages} 頁 - {count} 個待傳送"
 
 #: cogs/community/leveling/leveling.py:238
-#: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:857
+#: cogs/community/leveling/seasons_views.py:163 cogs/community/reminders.py:858
 #: cogs/music/views.py:1975 cogs/music/views.py:2379 cogs/music/views.py:2775
 msgid "Prev"
 msgstr "上一頁"
 
-#: cogs/community/reminders.py:1784
+#: cogs/community/reminders.py:1785
 #, python-brace-format
 msgid "I was offline, so {count} occurrence was missed."
 msgid_plural "I was offline, so {count} occurrences were missed."
 msgstr[0] "我之前離線了，所以錯過了 {count} 次提醒。"
 
-#: cogs/community/reminders.py:1797
+#: cogs/community/reminders.py:1798
 #, python-brace-format
 msgid "Repeats {interval} - next {when}"
 msgstr "重複：{interval} - 下次：{when}"
 
-#: cogs/community/reminders.py:1934
+#: cogs/community/reminders.py:1942
 #, python-brace-format
 msgid "<@{author_id}>, {when}: {message}"
 msgstr "<@{author_id}>，{when}：{message}"
 
-#: cogs/community/reminders.py:2050
+#: cogs/community/reminders.py:2058
 msgid "Tap the button below to set a reminder."
 msgstr "點擊下方按鈕來設定提醒。"
 
-#: cogs/community/reminders.py:2089
+#: cogs/community/reminders.py:2097
 #, python-brace-format
 msgid "That reminder is too long - keep it to {limit} characters or fewer."
 msgstr "這則提醒太長了 - 請控制在 {limit} 個字元以內。"
@@ -3003,10 +3007,10 @@ msgstr "成員使用 /birthday set 分享生日，我會在這裡為大家慶祝
 
 #: cogs/community/birthdays/panel.py:167
 #: cogs/community/suggestions/panel.py:190 cogs/config/announcements.py:339
-#: cogs/config/buttonroles.py:564 cogs/config/event_reminders.py:254
+#: cogs/config/buttonroles.py:574 cogs/config/event_reminders.py:254
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:243
-#: cogs/config/rolemenus.py:700 cogs/config/tickets/panel.py:163
-#: cogs/config/twitch.py:444 cogs/config/verification.py:118
+#: cogs/config/rolemenus.py:710 cogs/config/tickets/panel.py:163
+#: cogs/config/twitch.py:445 cogs/config/verification.py:118
 #: cogs/config/welcome.py:712 cogs/config/welcome.py:850
 #: cogs/config/welcome.py:900 cogs/moderation/modlog.py:295
 msgid "*Not set.*"
@@ -3014,7 +3018,7 @@ msgstr "*未設定。*"
 
 #: cogs/community/birthdays/panel.py:170
 #: cogs/community/leveling/level_config_ui.py:767
-#: cogs/config/buttonroles.py:221 cogs/config/reactionroles.py:69
+#: cogs/config/buttonroles.py:231 cogs/config/reactionroles.py:69
 #: cogs/config/reactionroles.py:281
 msgid "Role"
 msgstr "身分組"
@@ -3387,7 +3391,7 @@ msgstr "成員卡片樣式"
 
 #: cogs/community/leveling/level_config_ui.py:596
 #: cogs/community/leveling/seasons_views.py:185
-#: cogs/community/leveling/seasons_views.py:433
+#: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:766
 #: cogs/config/settings.py:302 cogs/config/tickets/panel.py:613
 #: cogs/moderation/automod_panel.py:415 cogs/moderation/warn_config.py:483
@@ -3396,7 +3400,7 @@ msgstr "只有你可以使用這些控制項"
 
 #: cogs/community/leveling/level_config_ui.py:598
 #: cogs/community/leveling/seasons_views.py:187
-#: cogs/community/leveling/seasons_views.py:435
+#: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:768
 #: cogs/config/settings.py:304 cogs/config/tickets/panel.py:615
 #: cogs/moderation/automod_panel.py:417 cogs/moderation/warn_config.py:485
@@ -4088,31 +4092,31 @@ msgstr "選擇賽季冠軍身分組..."
 msgid "Clear role"
 msgstr "清除身分組"
 
-#: cogs/community/leveling/seasons_views.py:380
+#: cogs/community/leveling/seasons_views.py:378
 #, python-brace-format
 msgid "Seasons - {guild}"
 msgstr "賽季 - {guild}"
 
-#: cogs/community/leveling/seasons_views.py:383
+#: cogs/community/leveling/seasons_views.py:381
 msgid "Configure the role handed to each season's champion and whether the podium is announced when a season closes."
 msgstr "設定每個賽季冠軍獲得的身分組，以及賽季結束時是否公布頒獎台。"
 
-#: cogs/community/leveling/seasons_views.py:393
+#: cogs/community/leveling/seasons_views.py:391
 msgid "Season champion role"
 msgstr "賽季冠軍身分組"
 
-#: cogs/community/leveling/seasons_views.py:418
+#: cogs/community/leveling/seasons_views.py:416
 msgid "Season announce"
 msgstr "賽季結果公布"
 
-#: cogs/community/leveling/seasons_views.py:464
-#: cogs/community/leveling/seasons_views.py:476
-#: cogs/community/leveling/seasons_views.py:506
+#: cogs/community/leveling/seasons_views.py:465
+#: cogs/community/leveling/seasons_views.py:477
+#: cogs/community/leveling/seasons_views.py:507
 #: cogs/moderation/automod_panel.py:442 cogs/moderation/warn_config.py:502
 msgid "Something went wrong updating the panel."
 msgstr "更新面板時發生問題了。"
 
-#: cogs/community/leveling/seasons_views.py:489
+#: cogs/community/leveling/seasons_views.py:490
 msgid "Set a fixed announce channel first with `/levelconfig announce mode` before turning the season announce on."
 msgstr "開啟賽季結果公布之前，請先使用 `/levelconfig announce mode` 設定固定的公布頻道。"
 
@@ -5079,7 +5083,7 @@ msgstr "原因（選填）"
 msgid "New suggestion"
 msgstr "新建議"
 
-#: cogs/community/suggestions/views.py:178 cogs/config/rolemenus.py:328
+#: cogs/community/suggestions/views.py:178 cogs/config/rolemenus.py:338
 #: tools/embed_creator.py:82 tools/embed_creator.py:444
 msgid "Title"
 msgstr "標題"
@@ -5108,9 +5112,9 @@ msgstr "目標頻道..."
 msgid "Ping a role (optional)..."
 msgstr "提及身分組（選填）..."
 
-#: cogs/config/announcements.py:147 cogs/config/buttonroles.py:418
+#: cogs/config/announcements.py:147 cogs/config/buttonroles.py:428
 #: cogs/config/event_reminders.py:214 cogs/config/milestones.py:213
-#: cogs/config/twitch.py:321 cogs/config/welcome.py:418
+#: cogs/config/twitch.py:322 cogs/config/welcome.py:418
 msgid "Preview"
 msgstr "預覽"
 
@@ -5119,7 +5123,7 @@ msgstr "預覽"
 msgid "Add some content to the embed first."
 msgstr "請先在嵌入內容中加入一些內容。"
 
-#: cogs/config/announcements.py:160 cogs/config/twitch.py:330
+#: cogs/config/announcements.py:160 cogs/config/twitch.py:331
 #: cogs/config/welcome.py:427
 msgid "Could not render the preview."
 msgstr "無法顯示預覽。"
@@ -5199,9 +5203,9 @@ msgstr "提及"
 msgid "None"
 msgstr "無"
 
-#: cogs/config/announcements.py:348 cogs/config/buttonroles.py:557
-#: cogs/config/goodbye.py:75 cogs/config/twitch.py:452
-#: cogs/config/twitch.py:495 cogs/config/welcome.py:130
+#: cogs/config/announcements.py:348 cogs/config/buttonroles.py:567
+#: cogs/config/goodbye.py:75 cogs/config/twitch.py:453
+#: cogs/config/twitch.py:496 cogs/config/welcome.py:130
 #: cogs/config/welcome.py:756 cogs/config/welcome.py:894
 msgid "Embed"
 msgstr "嵌入內容"
@@ -5215,8 +5219,8 @@ msgstr "只有你可以使用。可用變數：{placeholders}"
 msgid "Pick a target channel first."
 msgstr "請先選擇目標頻道。"
 
-#: cogs/config/announcements.py:386 cogs/config/buttonroles.py:698
-#: cogs/config/rolemenus.py:779 cogs/config/verification.py:200
+#: cogs/config/announcements.py:386 cogs/config/buttonroles.py:708
+#: cogs/config/rolemenus.py:789 cogs/config/verification.py:200
 #, python-brace-format
 msgid "I can't send messages in {channel}."
 msgstr "我無法在 {channel} 傳送訊息。"
@@ -5350,238 +5354,242 @@ msgstr "該身分組已經不存在。"
 msgid "Removed {role} from you."
 msgstr "已移除你的 {role}。"
 
-#: cogs/config/buttonroles.py:133
+#: cogs/config/buttonroles.py:137 cogs/config/rolemenus.py:282
+msgid "This panel was deleted, so it no longer gives roles."
+msgstr "此面板已被刪除，因此不再提供身分組。"
+
+#: cogs/config/buttonroles.py:143
 #, python-brace-format
 msgid "Gave you {role}."
 msgstr "已授予你 {role}。"
 
-#: cogs/config/buttonroles.py:140
+#: cogs/config/buttonroles.py:150
 msgid "I don't have permission to manage that role. It may be above my highest role."
 msgstr "我沒有權限管理該身分組。它可能高於我的最高身分組。"
 
-#: cogs/config/buttonroles.py:148
+#: cogs/config/buttonroles.py:158
 msgid "Something went wrong toggling that role."
 msgstr "領取或移除該身分組時發生問題了。"
 
-#: cogs/config/buttonroles.py:183
+#: cogs/config/buttonroles.py:193
 msgid "Add a role as a button..."
 msgstr "以按鈕形式新增身分組..."
 
-#: cogs/config/buttonroles.py:200
+#: cogs/config/buttonroles.py:210
 msgid "Channel to post the panel in..."
 msgstr "發布面板的頻道..."
 
-#: cogs/config/buttonroles.py:227
+#: cogs/config/buttonroles.py:237
 msgid "Remove a role button..."
 msgstr "移除身分組按鈕..."
 
-#: cogs/config/buttonroles.py:251
+#: cogs/config/buttonroles.py:261
 msgid "Add role button"
 msgstr "新增身分組按鈕"
 
-#: cogs/config/buttonroles.py:255
+#: cogs/config/buttonroles.py:265
 msgid "Button label"
 msgstr "按鈕文字"
 
-#: cogs/config/buttonroles.py:261 cogs/config/rolemenus.py:367
+#: cogs/config/buttonroles.py:271 cogs/config/rolemenus.py:377
 msgid "Emoji (optional)"
 msgstr "表情符號（選填）"
 
-#: cogs/config/buttonroles.py:264
+#: cogs/config/buttonroles.py:274
 msgid "Paste an emoji, or leave blank"
 msgstr "貼上一個表情符號，或留空"
 
-#: cogs/config/buttonroles.py:267 cogs/config/twitch.py:467
+#: cogs/config/buttonroles.py:277 cogs/config/twitch.py:468
 msgid "Style"
 msgstr "樣式"
 
-#: cogs/config/buttonroles.py:282
+#: cogs/config/buttonroles.py:292
 #, python-brace-format
 msgid "A panel can have at most {max} buttons."
 msgstr "一個面板最多可以有 {max} 個按鈕。"
 
-#: cogs/config/buttonroles.py:290 cogs/config/buttonroles.py:626
+#: cogs/config/buttonroles.py:300 cogs/config/buttonroles.py:636
 #, python-brace-format
 msgid "{role} already has a button on this panel."
 msgstr "{role} 在這個面板上已經有按鈕了。"
 
-#: cogs/config/buttonroles.py:300 cogs/config/rolemenus.py:412
+#: cogs/config/buttonroles.py:310 cogs/config/rolemenus.py:422
 msgid "That emoji isn't valid. Use a single emoji, or leave it blank."
 msgstr "這個表情符號無效。請只使用一個表情符號，或留空。"
 
-#: cogs/config/buttonroles.py:324
+#: cogs/config/buttonroles.py:334
 msgid "Attach to a message"
 msgstr "附加到訊息"
 
-#: cogs/config/buttonroles.py:327 cogs/config/reactionroles.py:51
+#: cogs/config/buttonroles.py:337 cogs/config/reactionroles.py:51
 msgid "Message ID or link"
 msgstr "訊息 ID 或連結"
 
-#: cogs/config/buttonroles.py:386
+#: cogs/config/buttonroles.py:396
 msgid "Post panel"
 msgstr "發布面板"
 
-#: cogs/config/buttonroles.py:399
+#: cogs/config/buttonroles.py:409
 msgid "Attach to message"
 msgstr "附加到訊息"
 
-#: cogs/config/buttonroles.py:405 cogs/config/buttonroles.py:754
+#: cogs/config/buttonroles.py:415 cogs/config/buttonroles.py:764
 msgid "Add at least one assignable role button before attaching."
 msgstr "附加之前，請至少新增一個我可以指派的身分組按鈕。"
 
-#: cogs/config/buttonroles.py:523
+#: cogs/config/buttonroles.py:533
 msgid "Button role builder"
 msgstr "按鈕身分組編輯器"
 
-#: cogs/config/buttonroles.py:525
+#: cogs/config/buttonroles.py:535
 msgid "Design the panel below. Edit the embed, add role buttons, then **Post panel** to a channel or **Attach to message** to drop the buttons onto a message I already sent. Every change is kept until you post."
 msgstr "在下方設計面板。編輯嵌入內容，新增身分組按鈕，然後用**發布面板**發布到頻道，或用**附加到訊息**把按鈕放到我已經傳送的訊息上。發布之前，所有變更都會保留。"
 
-#: cogs/config/buttonroles.py:545
+#: cogs/config/buttonroles.py:555
 msgid "*No buttons yet. Pick a role below to add one.*"
 msgstr "*還沒有按鈕。在下方選擇一個身分組來新增。*"
 
-#: cogs/config/buttonroles.py:549
+#: cogs/config/buttonroles.py:559
 #, python-brace-format
 msgid "Buttons ({count})"
 msgstr "按鈕（{count}）"
 
-#: cogs/config/buttonroles.py:567
+#: cogs/config/buttonroles.py:577
 msgid "Post target"
 msgstr "發布位置"
 
-#: cogs/config/buttonroles.py:595
+#: cogs/config/buttonroles.py:605
 msgid "Self-assignable roles"
 msgstr "自助領取身分組"
 
-#: cogs/config/buttonroles.py:598
+#: cogs/config/buttonroles.py:608
 msgid "Click a button below to give yourself a role, or click it again to remove it:"
 msgstr "點擊下方按鈕即可領取身分組，再點一次則移除："
 
-#: cogs/config/buttonroles.py:651
+#: cogs/config/buttonroles.py:661
 msgid "Cancelled"
 msgstr "已取消"
 
-#: cogs/config/buttonroles.py:651
+#: cogs/config/buttonroles.py:661
 msgid "Panel building was cancelled."
 msgstr "已取消建立面板。"
 
-#: cogs/config/buttonroles.py:661
+#: cogs/config/buttonroles.py:671
 msgid "Add at least one role button before posting."
 msgstr "發布之前，請至少新增一個身分組按鈕。"
 
-#: cogs/config/buttonroles.py:667
+#: cogs/config/buttonroles.py:677
 msgid "None of those roles can be assigned by me - they're either managed by an integration or above my highest role."
 msgstr "這些身分組我都無法指派 - 它們不是由整合管理，就是高於我的最高身分組。"
 
-#: cogs/config/buttonroles.py:678
+#: cogs/config/buttonroles.py:688
 msgid "Pick a valid text channel to post the panel in."
 msgstr "請選擇有效的文字頻道來發布面板。"
 
-#: cogs/config/buttonroles.py:707
+#: cogs/config/buttonroles.py:717
 msgid "Something went wrong posting the panel."
 msgstr "發布面板時發生問題了。"
 
-#: cogs/config/buttonroles.py:714
+#: cogs/config/buttonroles.py:724
 #, python-brace-format
 msgid "Your button-role panel is live in {channel}."
 msgstr "你的按鈕身分組面板已在 {channel} 上線。"
 
-#: cogs/config/buttonroles.py:720 cogs/config/youtube.py:480
+#: cogs/config/buttonroles.py:730 cogs/config/youtube.py:480
 #: cogs/moderation/moderation.py:973
 msgid "Skipped"
 msgstr "已略過"
 
-#: cogs/config/buttonroles.py:722
+#: cogs/config/buttonroles.py:732
 #, python-brace-format
 msgid "{count} role(s) I can't assign were left off."
 msgstr "有 {count} 個我無法指派的身分組未加入。"
 
-#: cogs/config/buttonroles.py:726
+#: cogs/config/buttonroles.py:736
 msgid "Panel posted"
 msgstr "面板已發布"
 
-#: cogs/config/buttonroles.py:737
+#: cogs/config/buttonroles.py:747
 msgid "That message belongs to another of my features, and it would stop working. Use **Post panel** instead."
 msgstr "那則訊息屬於我的另一個功能，變更後它就無法使用了。請改用 **發布面板**。"
 
-#: cogs/config/buttonroles.py:742
+#: cogs/config/buttonroles.py:752
 msgid "I don't change my moderation log. Use **Post panel** instead."
 msgstr "我不會變更管理日誌裡的訊息。請改用 **發布面板**。"
 
-#: cogs/config/buttonroles.py:745
+#: cogs/config/buttonroles.py:755
 msgid "Replacing the text of that message takes the Manage Server permission. Use **Post panel** to publish your embed."
 msgstr "取代那則訊息的內容需要「管理伺服器」權限。請用 **發布面板** 來發布你的嵌入內容。"
 
-#: cogs/config/buttonroles.py:762 cogs/config/reactionroles.py:102
+#: cogs/config/buttonroles.py:772 cogs/config/reactionroles.py:102
 msgid "That doesn't look like a message ID or a Discord message link."
 msgstr "這看起來不像訊息 ID 或 Discord 訊息連結。"
 
-#: cogs/config/buttonroles.py:769 cogs/config/reactionroles.py:109
+#: cogs/config/buttonroles.py:779 cogs/config/reactionroles.py:109
 msgid "That message link points to a different server."
 msgstr "這個訊息連結指向另一個伺服器。"
 
-#: cogs/config/buttonroles.py:778 cogs/config/reactionroles.py:118
+#: cogs/config/buttonroles.py:788 cogs/config/reactionroles.py:118
 msgid "I can't find that channel in this server."
 msgstr "我在這個伺服器裡找不到該頻道。"
 
-#: cogs/config/buttonroles.py:795
+#: cogs/config/buttonroles.py:805
 msgid "I couldn't find a message with that ID in that channel."
 msgstr "我在該頻道裡找不到使用這個 ID 的訊息。"
 
-#: cogs/config/buttonroles.py:801
+#: cogs/config/buttonroles.py:811
 #, python-brace-format
 msgid "I can't read messages in {channel}."
 msgstr "我無法讀取 {channel} 中的訊息。"
 
-#: cogs/config/buttonroles.py:810
+#: cogs/config/buttonroles.py:820
 msgid "Something went wrong fetching that message."
 msgstr "取得該訊息時發生問題了。"
 
-#: cogs/config/buttonroles.py:818
+#: cogs/config/buttonroles.py:828
 msgid "I can only add role buttons to a message I posted myself - Discord won't let a bot edit buttons onto someone else's message. Use **Post panel** to publish a fresh panel instead (I'll happily recreate the same embed and buttons there)."
 msgstr "我只能把身分組按鈕加到我自己發布的訊息上 - Discord 不允許機器人在別人的訊息上新增按鈕。請改用**發布面板**來發布新面板（我很樂意在那裡重新建立同樣的嵌入內容和按鈕）。"
 
-#: cogs/config/buttonroles.py:843
+#: cogs/config/buttonroles.py:853
 msgid "I'm not allowed to edit that message."
 msgstr "我沒有權限編輯該訊息。"
 
-#: cogs/config/buttonroles.py:849
+#: cogs/config/buttonroles.py:859
 msgid "Something went wrong attaching the buttons."
 msgstr "附加按鈕時發生問題了。"
 
-#: cogs/config/buttonroles.py:856
+#: cogs/config/buttonroles.py:866
 #, python-brace-format
 msgid "Added the role button(s) to [that message]({link}) in {channel}."
 msgstr "已將身分組按鈕加到 {channel} 的[這則訊息]({link})。"
 
-#: cogs/config/buttonroles.py:858
+#: cogs/config/buttonroles.py:868
 msgid "Buttons attached"
 msgstr "按鈕已附加"
 
-#: cogs/config/buttonroles.py:1019 cogs/config/buttonroles.py:1041
+#: cogs/config/buttonroles.py:1029 cogs/config/buttonroles.py:1051
 #: tools/botstats_features.py:84
 msgid "Button roles"
 msgstr "按鈕身分組"
 
-#: cogs/config/buttonroles.py:1021
+#: cogs/config/buttonroles.py:1031
 msgid "No button-role panels have been set up for this guild."
 msgstr "這個伺服器還沒有設定按鈕身分組面板。"
 
-#: cogs/config/buttonroles.py:1054 cogs/config/reactionroles.py:338
+#: cogs/config/buttonroles.py:1064 cogs/config/reactionroles.py:338
 #: cogs/config/reactionroles.py:382
 msgid "That doesn't look like a valid message ID."
 msgstr "這看起來不像有效的訊息 ID。"
 
-#: cogs/config/buttonroles.py:1065
+#: cogs/config/buttonroles.py:1075
 msgid "No button-role panel found with that message ID."
 msgstr "找不到使用該訊息 ID 的按鈕身分組面板。"
 
-#: cogs/config/buttonroles.py:1079
+#: cogs/config/buttonroles.py:1089
 msgid "Button-role panel deleted"
 msgstr "按鈕身分組面板已刪除"
 
-#: cogs/config/buttonroles.py:1081
+#: cogs/config/buttonroles.py:1091
 #, python-brace-format
 msgid "Removed `{count}` role button(s) for message `{mid}`."
 msgstr "已移除訊息 `{mid}` 的 `{count}` 個身分組按鈕。"
@@ -5832,7 +5840,7 @@ msgstr "自訂秒數"
 msgid "Cooldown seconds (optional)"
 msgstr "冷卻秒數（選填）"
 
-#: cogs/config/customcommands.py:120 cogs/config/rolemenus.py:402
+#: cogs/config/customcommands.py:120 cogs/config/rolemenus.py:412
 msgid "Pick one, or type a custom value below to override."
 msgstr "選擇一項，或在下方輸入自訂數值來覆蓋。"
 
@@ -6161,7 +6169,7 @@ msgstr "編輯道別嵌入內容..."
 msgid "Skip kicks and bans"
 msgstr "略過踢出和停權"
 
-#: cogs/config/goodbye.py:115 cogs/config/twitch.py:522
+#: cogs/config/goodbye.py:115 cogs/config/twitch.py:523
 #: cogs/config/welcome.py:789
 #, python-brace-format
 msgid "Only you can use these controls. Placeholders: {placeholders}"
@@ -6329,178 +6337,178 @@ msgstr "（沒有身分組）"
 msgid "Roles can only be set inside a server."
 msgstr "身分組只能在伺服器內設定。"
 
-#: cogs/config/rolemenus.py:261
+#: cogs/config/rolemenus.py:269
 #, python-brace-format
 msgid "Added: {roles}"
 msgstr "已新增：{roles}"
 
-#: cogs/config/rolemenus.py:265 cogs/config/settings.py:575
+#: cogs/config/rolemenus.py:273 cogs/config/settings.py:575
 #: cogs/config/settings.py:632
 #, python-brace-format
 msgid "Removed: {roles}"
 msgstr "已移除：{roles}"
 
-#: cogs/config/rolemenus.py:271
+#: cogs/config/rolemenus.py:279
 msgid "I couldn't manage those roles - they may be above my highest role."
 msgstr "我無法管理這些身分組 - 它們可能高於我的最高身分組。"
 
-#: cogs/config/rolemenus.py:277
+#: cogs/config/rolemenus.py:287
 msgid "This menu is archived - this server is over its current role menu limit, so no new role can be granted from it. See /premium for options."
 msgstr "這個選單已封存 - 這個伺服器超出了目前的身分組選單上限，所以無法再透過它領取新的身分組。可用方案請見 /premium。"
 
-#: cogs/config/rolemenus.py:300
+#: cogs/config/rolemenus.py:310
 msgid "No changes."
 msgstr "沒有變更。"
 
-#: cogs/config/rolemenus.py:325
+#: cogs/config/rolemenus.py:335
 msgid "Menu header"
 msgstr "選單標題區"
 
-#: cogs/config/rolemenus.py:334 tools/embed_creator.py:83
+#: cogs/config/rolemenus.py:344 tools/embed_creator.py:83
 #: tools/embed_creator.py:468
 msgid "Description"
 msgstr "描述"
 
-#: cogs/config/rolemenus.py:359
+#: cogs/config/rolemenus.py:369
 msgid "Role option"
 msgstr "身分組選項"
 
-#: cogs/config/rolemenus.py:371
+#: cogs/config/rolemenus.py:381
 msgid "A single emoji, or leave blank"
 msgstr "一個表情符號，或留空"
 
-#: cogs/config/rolemenus.py:374
+#: cogs/config/rolemenus.py:384
 msgid "Short description (optional)"
 msgstr "簡短描述（選填）"
 
-#: cogs/config/rolemenus.py:390
+#: cogs/config/rolemenus.py:400
 msgid "Custom duration"
 msgstr "自訂時間長度"
 
-#: cogs/config/rolemenus.py:391
+#: cogs/config/rolemenus.py:401
 msgid "e.g. 2h, 30m, 1d"
 msgstr "例如 2h、30m、1d"
 
-#: cogs/config/rolemenus.py:400
+#: cogs/config/rolemenus.py:410
 msgid "Temporary? (optional)"
 msgstr "臨時？（選填）"
 
-#: cogs/config/rolemenus.py:447
+#: cogs/config/rolemenus.py:457
 #, python-brace-format
 msgid "temporary {dur}"
 msgstr "臨時 {dur}"
 
-#: cogs/config/rolemenus.py:454
+#: cogs/config/rolemenus.py:464
 msgid "no emoji/description yet"
 msgstr "還沒有表情符號和描述"
 
-#: cogs/config/rolemenus.py:458
+#: cogs/config/rolemenus.py:468
 msgid "Customize a role (emoji + description)..."
 msgstr "自訂身分組（表情符號 + 描述）..."
 
-#: cogs/config/rolemenus.py:459
+#: cogs/config/rolemenus.py:469
 msgid "(pick roles first)"
 msgstr "（請先選擇身分組）"
 
-#: cogs/config/rolemenus.py:485
+#: cogs/config/rolemenus.py:495
 msgid "Pick the roles to offer..."
 msgstr "選擇要提供的身分組..."
 
-#: cogs/config/rolemenus.py:537
+#: cogs/config/rolemenus.py:547
 #, python-brace-format
 msgid "Left out {roles}: a self-assignable role must sit below both your highest role and mine, and can't be managed by an integration."
 msgstr "未加入 {roles}：可自助領取的身分組必須同時低於你和我的最高身分組，且不能由整合管理。"
 
-#: cogs/config/rolemenus.py:557
+#: cogs/config/rolemenus.py:567
 msgid "Members can pick any"
 msgstr "成員可任選多個"
 
-#: cogs/config/rolemenus.py:563
+#: cogs/config/rolemenus.py:573
 msgid "Members pick exactly one"
 msgstr "成員只能選一個"
 
-#: cogs/config/rolemenus.py:569
+#: cogs/config/rolemenus.py:579
 msgid "Selection rule..."
 msgstr "選擇規則..."
 
-#: cogs/config/rolemenus.py:591
+#: cogs/config/rolemenus.py:601
 msgid "Channel to post the menu in..."
 msgstr "發布選單的頻道..."
 
-#: cogs/config/rolemenus.py:609
+#: cogs/config/rolemenus.py:619
 msgid "Edit header"
 msgstr "編輯標題區"
 
-#: cogs/config/rolemenus.py:618
+#: cogs/config/rolemenus.py:628
 msgid "Post menu"
 msgstr "發布選單"
 
-#: cogs/config/rolemenus.py:675
+#: cogs/config/rolemenus.py:685
 msgid "Role menu builder"
 msgstr "身分組選單編輯器"
 
-#: cogs/config/rolemenus.py:677
+#: cogs/config/rolemenus.py:687
 msgid "Pick the roles to offer, choose the rule, set a channel, then **Post menu**. Members set their roles from a single dropdown."
 msgstr "選擇要提供的身分組，設定規則和頻道，然後點選**發布選單**。成員透過一個下拉式選單就能設定自己的身分組。"
 
-#: cogs/config/rolemenus.py:685
+#: cogs/config/rolemenus.py:695
 msgid "*None yet.*"
 msgstr "*還沒有。*"
 
-#: cogs/config/rolemenus.py:690
+#: cogs/config/rolemenus.py:700
 #, python-brace-format
 msgid "Roles ({count})"
 msgstr "身分組（{count}）"
 
-#: cogs/config/rolemenus.py:697
+#: cogs/config/rolemenus.py:707
 msgid "Pick exactly one"
 msgstr "只選一個"
 
-#: cogs/config/rolemenus.py:697
+#: cogs/config/rolemenus.py:707
 msgid "Pick any"
 msgstr "任選多個"
 
-#: cogs/config/rolemenus.py:705
+#: cogs/config/rolemenus.py:715
 msgid "Rule"
 msgstr "規則"
 
-#: cogs/config/rolemenus.py:713
+#: cogs/config/rolemenus.py:723
 msgid "*default*"
 msgstr "*預設*"
 
-#: cogs/config/rolemenus.py:715
+#: cogs/config/rolemenus.py:725
 msgid "Header"
 msgstr "標題區"
 
-#: cogs/config/rolemenus.py:732 cogs/config/rolemenus.py:1041
-#: cogs/system/dashboard_actions.py:1438
+#: cogs/config/rolemenus.py:742 cogs/config/rolemenus.py:1051
+#: cogs/system/dashboard_actions.py:1439
 #: tests/cogs/test_dashboard_role_menu_edit.py:213
 msgid "Pick your roles"
 msgstr "選擇你的身分組"
 
-#: cogs/config/rolemenus.py:739 cogs/system/dashboard_actions.py:1443
+#: cogs/config/rolemenus.py:749 cogs/system/dashboard_actions.py:1444
 #: cogs/utility/info.py:158
 msgid "Roles"
 msgstr "身分組"
 
-#: cogs/config/rolemenus.py:762
+#: cogs/config/rolemenus.py:772
 msgid "Pick at least one role first."
 msgstr "請先選擇至少一個身分組。"
 
-#: cogs/config/rolemenus.py:768
+#: cogs/config/rolemenus.py:778
 msgid "Pick a channel to post the menu in first."
 msgstr "請先選擇發布選單的頻道。"
 
-#: cogs/config/rolemenus.py:805
+#: cogs/config/rolemenus.py:815
 msgid "Posting failed, please try again."
 msgstr "發布失敗，請再試一次。"
 
-#: cogs/config/rolemenus.py:817
+#: cogs/config/rolemenus.py:827
 #, python-brace-format
 msgid "Posted the role menu in {channel}."
 msgstr "身分組選單已發布到 {channel}。"
 
-#: cogs/config/rolemenus.py:1036
+#: cogs/config/rolemenus.py:1046
 #, python-brace-format
 msgid "This server already has the maximum of {n} role menus."
 msgstr "這個伺服器的身分組選單已達到 {n} 個的上限。"
@@ -6783,12 +6791,12 @@ msgid "Could not change the owner of this room. A server admin can check that I 
 msgstr "無法更換這個房間的房主。請伺服器管理員確認我擁有「管理身分組」權限。"
 
 #: cogs/config/rooms_panels.py:157 cogs/config/rooms_panels.py:246
-#: cogs/config/rooms_panels.py:478 cogs/config/rooms_panels.py:718
+#: cogs/config/rooms_panels.py:469 cogs/config/rooms_panels.py:709
 msgid "Only the room owner can use these controls."
 msgstr "只有房主可以使用這些控制項。"
 
 #: cogs/config/rooms_panels.py:163 cogs/config/rooms_panels.py:251
-#: cogs/config/rooms_panels.py:458 cogs/config/rooms_panels.py:724
+#: cogs/config/rooms_panels.py:449 cogs/config/rooms_panels.py:715
 msgid "This room no longer exists."
 msgstr "這個房間已經不存在。"
 
@@ -6837,167 +6845,167 @@ msgstr "無法重新命名房間。"
 msgid "Renamed the room to **{name}**."
 msgstr "房間已重新命名為 **{name}**。"
 
-#: cogs/config/rooms_panels.py:359
+#: cogs/config/rooms_panels.py:352
 msgid "## Room controls"
 msgstr "## 房間控制"
 
-#: cogs/config/rooms_panels.py:363
+#: cogs/config/rooms_panels.py:356
 #, python-brace-format
 msgid "Owner: <@{owner_id}> - use the buttons below to manage the room."
 msgstr "房主：<@{owner_id}> - 用下方按鈕來管理房間。"
 
-#: cogs/config/rooms_panels.py:367
+#: cogs/config/rooms_panels.py:360
 msgid "No owner right now - anyone in the room can Claim it below."
 msgstr "目前沒有房主 - 房間裡的任何人都可以在下方認領。"
 
-#: cogs/config/rooms_panels.py:377
+#: cogs/config/rooms_panels.py:370
 msgid "Slots"
 msgstr "人數上限"
 
-#: cogs/config/rooms_panels.py:383
+#: cogs/config/rooms_panels.py:376
 msgid "Rename"
 msgstr "重新命名"
 
-#: cogs/config/rooms_panels.py:389
+#: cogs/config/rooms_panels.py:382
 msgid "Unlock"
 msgstr "解除鎖定"
 
-#: cogs/config/rooms_panels.py:389
+#: cogs/config/rooms_panels.py:382
 msgid "Lock"
 msgstr "鎖定"
 
-#: cogs/config/rooms_panels.py:396
+#: cogs/config/rooms_panels.py:388
 msgid "Unhide"
 msgstr "取消隱藏"
 
-#: cogs/config/rooms_panels.py:396
+#: cogs/config/rooms_panels.py:388
 msgid "Hide"
 msgstr "隱藏"
 
-#: cogs/config/rooms_panels.py:403
+#: cogs/config/rooms_panels.py:394
 msgid "Kick + blacklist"
 msgstr "踢出並加入黑名單"
 
-#: cogs/config/rooms_panels.py:411
+#: cogs/config/rooms_panels.py:402
 msgid "Remove from blacklist"
 msgstr "移出黑名單"
 
-#: cogs/config/rooms_panels.py:417
+#: cogs/config/rooms_panels.py:408
 msgid "Transfer lead"
 msgstr "轉讓房主"
 
-#: cogs/config/rooms_panels.py:423
+#: cogs/config/rooms_panels.py:414
 msgid "Bump to top"
 msgstr "移到最上方"
 
-#: cogs/config/rooms_panels.py:429 cogs/config/tickets/lifecycle.py:229
+#: cogs/config/rooms_panels.py:420 cogs/config/tickets/lifecycle.py:229
 msgid "Claim"
 msgstr "認領"
 
-#: cogs/config/rooms_panels.py:440
+#: cogs/config/rooms_panels.py:431
 msgid "-# Only the room owner can use these controls (except Claim)."
 msgstr "-# 只有房主可以使用這些控制項（認領除外）。"
 
-#: cogs/config/rooms_panels.py:496 cogs/config/rooms_panels.py:767
+#: cogs/config/rooms_panels.py:487 cogs/config/rooms_panels.py:758
 msgid "Unknown action."
 msgstr "未知的操作。"
 
-#: cogs/config/rooms_panels.py:503
+#: cogs/config/rooms_panels.py:494
 msgid "Something went wrong with that action."
 msgstr "執行該操作時發生問題了。"
 
-#: cogs/config/rooms_panels.py:513
+#: cogs/config/rooms_panels.py:504
 msgid "Choose a user limit for the room:"
 msgstr "選擇房間的人數上限："
 
-#: cogs/config/rooms_panels.py:544
+#: cogs/config/rooms_panels.py:535
 msgid "Could not change the lock."
 msgstr "無法變更鎖定狀態。"
 
-#: cogs/config/rooms_panels.py:549
+#: cogs/config/rooms_panels.py:540
 msgid "Unlocked the room - anyone can join."
 msgstr "房間已解除鎖定 - 任何人都可以加入。"
 
-#: cogs/config/rooms_panels.py:551
+#: cogs/config/rooms_panels.py:542
 msgid "Locked the room - no one new can join."
 msgstr "房間已鎖定 - 其他人無法再加入。"
 
-#: cogs/config/rooms_panels.py:579
+#: cogs/config/rooms_panels.py:570
 msgid "Could not change visibility."
 msgstr "無法變更可見狀態。"
 
-#: cogs/config/rooms_panels.py:584
+#: cogs/config/rooms_panels.py:575
 msgid "The room is visible again."
 msgstr "房間已取消隱藏。"
 
-#: cogs/config/rooms_panels.py:586
+#: cogs/config/rooms_panels.py:577
 msgid "Hid the room from everyone else."
 msgstr "已對其他所有人隱藏房間。"
 
-#: cogs/config/rooms_panels.py:605
+#: cogs/config/rooms_panels.py:596
 msgid "There's no one else in the room to remove."
 msgstr "房間裡沒有其他人可以移出。"
 
-#: cogs/config/rooms_panels.py:609
+#: cogs/config/rooms_panels.py:600
 msgid "Pick who to kick and blacklist:"
 msgstr "選擇要踢出並加入黑名單的成員："
 
-#: cogs/config/rooms_panels.py:625
+#: cogs/config/rooms_panels.py:616
 msgid "No one is blacklisted here."
 msgstr "這裡的黑名單是空的。"
 
-#: cogs/config/rooms_panels.py:630
+#: cogs/config/rooms_panels.py:621
 msgid "Pick who to remove from the blacklist:"
 msgstr "選擇要移出黑名單的成員："
 
-#: cogs/config/rooms_panels.py:645
+#: cogs/config/rooms_panels.py:636
 msgid "There's no one else here to hand the room to."
 msgstr "這裡沒有其他人可以接手房間。"
 
-#: cogs/config/rooms_panels.py:649
+#: cogs/config/rooms_panels.py:640
 msgid "Pick the new room owner:"
 msgstr "選擇新的房主："
 
-#: cogs/config/rooms_panels.py:674
+#: cogs/config/rooms_panels.py:665
 msgid "Could not bump the room."
 msgstr "無法將房間移到最上方。"
 
-#: cogs/config/rooms_panels.py:677
+#: cogs/config/rooms_panels.py:668
 msgid "Bumped the room to the top."
 msgstr "已將房間移到最上方。"
 
-#: cogs/config/rooms_panels.py:688
+#: cogs/config/rooms_panels.py:679
 msgid "The room already has an owner who's still here."
 msgstr "房間已有房主，而且房主還在這裡。"
 
-#: cogs/config/rooms_panels.py:693
+#: cogs/config/rooms_panels.py:684
 msgid "Join the room first to claim it."
 msgstr "請先加入房間再認領。"
 
-#: cogs/config/rooms_panels.py:708
+#: cogs/config/rooms_panels.py:699
 msgid "You're now the owner of this room."
 msgstr "你現在是這個房間的房主了。"
 
-#: cogs/config/rooms_panels.py:730
+#: cogs/config/rooms_panels.py:721
 msgid "That member is no longer here."
 msgstr "該成員已經不在這裡了。"
 
-#: cogs/config/rooms_panels.py:744
+#: cogs/config/rooms_panels.py:735
 #, python-brace-format
 msgid "Removed and blacklisted {name}."
 msgstr "已將 {name} 移出並加入黑名單。"
 
-#: cogs/config/rooms_panels.py:755
+#: cogs/config/rooms_panels.py:746
 #, python-brace-format
 msgid "Removed {name} from the blacklist."
 msgstr "已將 {name} 移出黑名單。"
 
-#: cogs/config/rooms_panels.py:761
+#: cogs/config/rooms_panels.py:752
 #, python-brace-format
 msgid "Transferred room ownership to {name}."
 msgstr "已將房主轉讓給 {name}。"
 
-#: cogs/config/rooms_panels.py:770
+#: cogs/config/rooms_panels.py:761
 msgid "Could not complete that action."
 msgstr "無法完成該操作。"
 
@@ -7059,7 +7067,7 @@ msgid "Roles granted to new members"
 msgstr "授予新成員的身分組"
 
 #: cogs/config/settings.py:121 cogs/config/settings.py:255
-#: cogs/moderation/automod.py:309
+#: cogs/moderation/automod.py:303
 msgid "AutoMod"
 msgstr "AutoMod"
 
@@ -7395,135 +7403,135 @@ msgstr "選擇通知頻道..."
 msgid "Select the Live role (optional)..."
 msgstr "選擇直播身分組（選填）..."
 
-#: cogs/config/twitch.py:255
+#: cogs/config/twitch.py:256
 msgid "Edit the alert message..."
 msgstr "編輯通知訊息..."
 
-#: cogs/config/twitch.py:276
+#: cogs/config/twitch.py:277
 msgid "Style: Embed"
 msgstr "樣式：嵌入內容"
 
-#: cogs/config/twitch.py:276
+#: cogs/config/twitch.py:277
 msgid "Style: Classic"
 msgstr "樣式：經典"
 
-#: cogs/config/twitch.py:296 tools/embed_creator.py:792
+#: cogs/config/twitch.py:297 tools/embed_creator.py:792
 #: tools/embed_creator.py:804
 msgid "Placeholders"
 msgstr "變數"
 
-#: cogs/config/twitch.py:307
+#: cogs/config/twitch.py:308
 msgid "Twitch alert placeholders"
 msgstr "Twitch 通知變數"
 
-#: cogs/config/twitch.py:446
+#: cogs/config/twitch.py:447
 msgid "*None (legacy lookup).*"
 msgstr "*無（以舊方式尋找）。*"
 
-#: cogs/config/twitch.py:452
+#: cogs/config/twitch.py:453
 msgid "Classic message"
 msgstr "經典訊息"
 
-#: cogs/config/twitch.py:455
+#: cogs/config/twitch.py:456
 msgid "Twitch live alerts"
 msgstr "Twitch 直播通知"
 
-#: cogs/config/twitch.py:457
+#: cogs/config/twitch.py:458
 msgid "Design the alert that fires when a watched member goes live on Twitch. Every change saves instantly - hit **Preview** to see it, and add streamers with `/twitch watch`."
 msgstr "設計追蹤清單中的成員在 Twitch 開台時傳送的通知。每項變更都會立即儲存 - 點選**預覽**查看效果，並用 `/twitch watch` 新增實況主。"
 
-#: cogs/config/twitch.py:471
+#: cogs/config/twitch.py:472
 msgid "Live role"
 msgstr "直播身分組"
 
-#: cogs/config/twitch.py:478
+#: cogs/config/twitch.py:479
 msgid "*none*"
 msgstr "*無*"
 
-#: cogs/config/twitch.py:491
+#: cogs/config/twitch.py:492
 #, python-brace-format
 msgid "**Content line:** {preview}"
 msgstr "**訊息內文：**{preview}"
 
-#: cogs/config/twitch.py:507
+#: cogs/config/twitch.py:508
 msgid "Edit the alert embed..."
 msgstr "編輯通知的嵌入內容..."
 
-#: cogs/config/twitch.py:618
+#: cogs/config/twitch.py:619
 #, python-brace-format
 msgid "{mention} is now live! {url}"
 msgstr "{mention} 開台了！{url}"
 
-#: cogs/config/twitch.py:640
+#: cogs/config/twitch.py:641
 msgid "Nothing to preview yet - add a message or some embed content."
 msgstr "還沒有可預覽的內容 - 請新增訊息或嵌入內容。"
 
-#: cogs/config/twitch.py:971
+#: cogs/config/twitch.py:972
 msgid "Could not add that member to the watchlist."
 msgstr "無法將該成員加入追蹤清單。"
 
-#: cogs/config/twitch.py:975
+#: cogs/config/twitch.py:976
 msgid "the configured alert channel"
 msgstr "已設定的通知頻道"
 
-#: cogs/config/twitch.py:977 cogs/config/twitch.py:1006
-#: cogs/config/twitch.py:1033
+#: cogs/config/twitch.py:978 cogs/config/twitch.py:1007
+#: cogs/config/twitch.py:1034
 msgid "Twitch watchlist"
 msgstr "Twitch 追蹤清單"
 
-#: cogs/config/twitch.py:978
+#: cogs/config/twitch.py:979
 msgid "Now watching"
 msgstr "已追蹤"
 
-#: cogs/config/twitch.py:979
+#: cogs/config/twitch.py:980
 msgid "Alerts in"
 msgstr "通知傳送到"
 
-#: cogs/config/twitch.py:980
+#: cogs/config/twitch.py:981
 msgid "Use /twitch panel to open the builder."
 msgstr "使用 /twitch panel 開啟編輯器。"
 
-#: cogs/config/twitch.py:1004
+#: cogs/config/twitch.py:1005
 msgid "Could not remove that member."
 msgstr "無法移除該成員。"
 
-#: cogs/config/twitch.py:1007
+#: cogs/config/twitch.py:1008
 msgid "Removed"
 msgstr "已移除"
 
-#: cogs/config/twitch.py:1024
+#: cogs/config/twitch.py:1025
 msgid "Could not load the watchlist."
 msgstr "無法載入追蹤清單。"
 
-#: cogs/config/twitch.py:1029
+#: cogs/config/twitch.py:1030
 msgid "default alert channel"
 msgstr "預設通知頻道"
 
-#: cogs/config/twitch.py:1052
+#: cogs/config/twitch.py:1061
 msgid "Your guild already has a Live streamer role - it is now linked."
 msgstr "你的伺服器已經有直播身分組了 - 現在已連結。"
 
-#: cogs/config/twitch.py:1063
+#: cogs/config/twitch.py:1072
 msgid "Could not create the Live streamer role."
 msgstr "無法建立直播身分組。"
 
-#: cogs/config/twitch.py:1071
+#: cogs/config/twitch.py:1080
 msgid "Live streamer role created and linked. Move it to your preferred position in the role list."
 msgstr "直播身分組已建立並連結。請在身分組清單中把它移到你想要的位置。"
 
-#: cogs/config/twitch.py:1086
+#: cogs/config/twitch.py:1095
 msgid "No Live streamer role is set up."
 msgstr "尚未設定直播身分組。"
 
-#: cogs/config/twitch.py:1107
+#: cogs/config/twitch.py:1116
 msgid "To just unlink it without deleting it, open `/twitch panel` and clear the Live role select."
 msgstr "如果只想取消連結而不刪除它，請開啟 `/twitch panel` 並清空直播身分組的選擇。"
 
-#: cogs/config/twitch.py:1116
+#: cogs/config/twitch.py:1125
 msgid "Could not delete the Live streamer role."
 msgstr "無法刪除直播身分組。"
 
-#: cogs/config/twitch.py:1122
+#: cogs/config/twitch.py:1131
 msgid "Live streamer role removed."
 msgstr "已刪除直播身分組。"
 
@@ -7583,12 +7591,12 @@ msgstr ""
 msgid "Use `/verify setup` to turn on verification."
 msgstr "使用 `/verify setup` 開啟驗證。"
 
-#: cogs/config/verification.py:207 cogs/system/dashboard_actions.py:628
+#: cogs/config/verification.py:207 cogs/system/dashboard_actions.py:629
 #: cogs/system/help.py:196
 msgid "Verification"
 msgstr "驗證"
 
-#: cogs/config/verification.py:210 cogs/system/dashboard_actions.py:631
+#: cogs/config/verification.py:210 cogs/system/dashboard_actions.py:632
 msgid "Click the button below to verify and unlock the server."
 msgstr "點擊下方按鈕完成驗證，解鎖伺服器。"
 
@@ -8462,35 +8470,35 @@ msgstr "認領最多"
 msgid "Only the most recent {n} tickets are counted."
 msgstr "只統計最近的 {n} 張客服單。"
 
-#: cogs/fun/fun.py:161 cogs/fun/games.py:74
+#: cogs/fun/fun.py:123 cogs/fun/games.py:74
 msgid "Something went wrong with that move."
 msgstr "這一步發生問題了。"
 
-#: cogs/fun/fun.py:175
+#: cogs/fun/fun.py:137
 msgid "Rock"
 msgstr "石頭"
 
-#: cogs/fun/fun.py:176
+#: cogs/fun/fun.py:138
 msgid "Paper"
 msgstr "布"
 
-#: cogs/fun/fun.py:177
+#: cogs/fun/fun.py:139
 msgid "Scissors"
 msgstr "剪刀"
 
-#: cogs/fun/fun.py:188
+#: cogs/fun/fun.py:150
 msgid "Draw"
 msgstr "平手"
 
-#: cogs/fun/fun.py:191
+#: cogs/fun/fun.py:153
 msgid "You won"
 msgstr "你贏了"
 
-#: cogs/fun/fun.py:191
+#: cogs/fun/fun.py:153
 msgid "You lost"
 msgstr "你輸了"
 
-#: cogs/fun/fun.py:195
+#: cogs/fun/fun.py:157
 #, python-brace-format
 msgid ""
 "I choose {bot_choice}\n"
@@ -8503,39 +8511,39 @@ msgstr ""
 "\n"
 "結果：`{result}`"
 
-#: cogs/fun/fun.py:201 cogs/fun/fun.py:216 cogs/fun/fun.py:654
+#: cogs/fun/fun.py:163 cogs/fun/fun.py:178 cogs/fun/fun.py:618
 msgid "RPS Game"
 msgstr "剪刀石頭布"
 
-#: cogs/fun/fun.py:204
+#: cogs/fun/fun.py:166
 msgid "Thanks for playing!"
 msgstr "謝謝你陪我玩！"
 
-#: cogs/fun/fun.py:217
+#: cogs/fun/fun.py:179
 msgid "Game timed out! Please try again."
 msgstr "遊戲逾時了！請再試一次。"
 
-#: cogs/fun/fun.py:244
+#: cogs/fun/fun.py:206
 msgid "You can't hug the air..."
 msgstr "你沒辦法擁抱空氣..."
 
-#: cogs/fun/fun.py:252
+#: cogs/fun/fun.py:214
 msgid "One hug at a time please, give me a few seconds."
 msgstr "一次只能抱一下喔，給我幾秒鐘。"
 
-#: cogs/fun/fun.py:301
+#: cogs/fun/fun.py:263
 msgid "Sorry, I couldn't make the hug image."
 msgstr "抱歉，我沒能做出擁抱圖片。"
 
-#: cogs/fun/fun.py:321 cogs/fun/fun.py:338 cogs/fun/fun.py:356
+#: cogs/fun/fun.py:283 cogs/fun/fun.py:300 cogs/fun/fun.py:318
 msgid ":warning: **ERROR !**"
 msgstr ":warning: **發生錯誤！**"
 
-#: cogs/fun/fun.py:393
+#: cogs/fun/fun.py:355
 msgid ":warning: Warning!"
 msgstr ":warning: 注意！"
 
-#: cogs/fun/fun.py:412
+#: cogs/fun/fun.py:374
 #, python-brace-format
 msgid ""
 "Don't mention everyone {author}\n"
@@ -8544,7 +8552,7 @@ msgstr ""
 "請不要提及所有人 {author}\n"
 " 訊息：{message}"
 
-#: cogs/fun/fun.py:421
+#: cogs/fun/fun.py:383
 #, python-brace-format
 msgid ""
 "Please, don't send links {author}\n"
@@ -8553,98 +8561,98 @@ msgstr ""
 "請不要傳送連結 {author}\n"
 " 訊息：{message}"
 
-#: cogs/fun/fun.py:428
+#: cogs/fun/fun.py:390
 msgid "Yes, we know."
 msgstr "對，我們知道。"
 
-#: cogs/fun/fun.py:450 cogs/fun/fun.py:456
+#: cogs/fun/fun.py:412 cogs/fun/fun.py:418
 msgid "That doesn't look like an emoji I can enlarge."
 msgstr "這看起來不是我能放大的表情符號。"
 
-#: cogs/fun/fun.py:468
+#: cogs/fun/fun.py:430
 msgid "**Download link**"
 msgstr "**下載連結**"
 
-#: cogs/fun/fun.py:469
+#: cogs/fun/fun.py:431
 #, python-brace-format
 msgid "**[➡️ URL]({url})**"
 msgstr "**[➡️ URL]({url})**"
 
-#: cogs/fun/fun.py:473 cogs/fun/fun.py:544
+#: cogs/fun/fun.py:435 cogs/fun/fun.py:508
 #, python-brace-format
 msgid "Requested by: {user}"
 msgstr "請求者：{user}"
 
-#: cogs/fun/fun.py:489 cogs/fun/fun.py:501
+#: cogs/fun/fun.py:451 cogs/fun/fun.py:463
 msgid "*Message too long.*"
 msgstr "*訊息太長了。*"
 
-#: cogs/fun/fun.py:498
+#: cogs/fun/fun.py:460
 msgid "I can only draw plain letters, digits and punctuation."
 msgstr "我只會畫一般的英文字母、數字和標點符號。"
 
-#: cogs/fun/fun.py:510
+#: cogs/fun/fun.py:472
 msgid "**Please input text to convert to ascii art. Ex: ``<prefix> ascii stuff``**"
 msgstr "**請輸入要轉換成 ASCII 藝術字的文字。例如：``<prefix> ascii stuff``**"
 
-#: cogs/fun/fun.py:521
+#: cogs/fun/fun.py:483
 msgid "Ask me a question..."
 msgstr "問我一個問題吧..."
 
-#: cogs/fun/fun.py:540
+#: cogs/fun/fun.py:502
 msgid "Reversed:"
 msgstr "反轉後："
 
-#: cogs/fun/fun.py:562
+#: cogs/fun/fun.py:526
 #, python-brace-format
 msgid "I'd rate {thing} a **{num}.{deci}/ 100**"
 msgstr "我給 {thing} 打 **{num}.{deci}/ 100** 分"
 
-#: cogs/fun/fun.py:577
+#: cogs/fun/fun.py:541
 #, python-brace-format
 msgid "**{user}** is **1000%** hot :heart_eyes: :lips:"
 msgstr "**{user}** 的火辣指數是 **1000%** :heart_eyes: :lips:"
 
-#: cogs/fun/fun.py:586
+#: cogs/fun/fun.py:550
 #, python-brace-format
 msgid "{user} is hot like a pineapple :pineapple:"
 msgstr "{user} 像鳳梨一樣火辣 :pineapple:"
 
-#: cogs/fun/fun.py:602
+#: cogs/fun/fun.py:566
 #, python-brace-format
 msgid "**{user}** is **{hot:.2f}%** hot {emoji}"
 msgstr "**{user}** 的火辣指數是 **{hot:.2f}%** {emoji}"
 
-#: cogs/fun/fun.py:619
+#: cogs/fun/fun.py:583
 #, python-brace-format
 msgid "{member} is **0%** gay 👑"
 msgstr "{member} 的 gay 指數是 **0%** 👑"
 
-#: cogs/fun/fun.py:623
+#: cogs/fun/fun.py:587
 #, python-brace-format
 msgid "{member} is **{y}.{rand}%** gay {emj}"
 msgstr "{member} 的 gay 指數是 **{y}.{rand}%** {emj}"
 
-#: cogs/fun/fun.py:640
+#: cogs/fun/fun.py:604
 #, python-brace-format
 msgid "{slot} All matching, you won! 🎉"
 msgstr "{slot} 全部相同，你贏了！🎉"
 
-#: cogs/fun/fun.py:642
+#: cogs/fun/fun.py:606
 #, python-brace-format
 msgid "{slot} 2 in a row, you won! 🎉"
 msgstr "{slot} 有 2 個相同，你贏了！🎉"
 
-#: cogs/fun/fun.py:644
+#: cogs/fun/fun.py:608
 #, python-brace-format
 msgid "{slot} No match, you lost 😢"
 msgstr "{slot} 沒有相同的，你輸了 😢"
 
-#: cogs/fun/fun.py:655
+#: cogs/fun/fun.py:619
 msgid "Pick your move below: Rock, Paper or Scissors!"
 msgstr "在下方選擇你要出的：剪刀、石頭還是布！"
 
-#: cogs/fun/fun.py:657
+#: cogs/fun/fun.py:621
 msgid "I'm waiting for you!"
 msgstr "我在等你喔！"
 
@@ -8746,54 +8754,54 @@ msgstr "你有 60 秒。按下按鈕，開始打字吧！"
 msgid "Time's up! Nobody managed to finish the sentence in time."
 msgstr "時間到！沒有人在時限內打完句子。"
 
-#: cogs/moderation/automod.py:48
+#: cogs/moderation/automod.py:47
 msgid "I couldn't time this member out: check my Timeout Members permission and my role position."
 msgstr "我無法禁言該成員：請檢查我的「禁言成員」權限和我的身分組位置。"
 
-#: cogs/moderation/automod.py:52
+#: cogs/moderation/automod.py:51
 msgid "I couldn't kick this member: check my Kick Members permission and my role position."
 msgstr "我無法踢出該成員：請檢查我的「踢出成員」權限和我的身分組位置。"
 
-#: cogs/moderation/automod.py:55
+#: cogs/moderation/automod.py:54
 msgid "Discord didn't answer: only the message was removed."
 msgstr "Discord 沒有回應：只刪除了訊息。"
 
-#: cogs/moderation/automod.py:299
+#: cogs/moderation/automod.py:293
 #, python-brace-format
 msgid "{feature} is now {state}."
 msgstr "{feature}：{state}。"
 
-#: cogs/moderation/automod.py:304 cogs/moderation/automod_panel.py:133
+#: cogs/moderation/automod.py:298 cogs/moderation/automod_panel.py:133
 msgid "Saved, but Discord's rule could not be updated: Yasuho needs the **Manage Server** permission, and the server can have at most 6 keyword rules (or 20 exempt roles)."
 msgstr "已儲存，但無法更新 Discord 的規則：Yasuho 需要**管理伺服器**權限，且伺服器最多只能有 6 條關鍵字規則（或 20 個豁免身分組）。"
 
-#: cogs/moderation/automod.py:323
+#: cogs/moderation/automod.py:317
 msgid "Link filtering"
 msgstr "連結過濾"
 
-#: cogs/moderation/automod.py:336
+#: cogs/moderation/automod.py:330
 msgid "Invite filtering"
 msgstr "邀請過濾"
 
-#: cogs/moderation/automod.py:349
+#: cogs/moderation/automod.py:343
 msgid "Spam filtering"
 msgstr "洗版過濾"
 
-#: cogs/moderation/automod.py:802
+#: cogs/moderation/automod.py:796
 #, python-brace-format
 msgid "{user} Discord invite links aren't allowed here."
 msgstr "{user} 這裡不允許傳送 Discord 邀請連結。"
 
-#: cogs/moderation/automod.py:804
+#: cogs/moderation/automod.py:798
 #, python-brace-format
 msgid "{user} links aren't allowed here."
 msgstr "{user} 這裡不允許傳送連結。"
 
-#: cogs/moderation/automod.py:869 cogs/moderation/warns.py:392
+#: cogs/moderation/automod.py:863 cogs/moderation/warns.py:392
 msgid "Auto-action"
 msgstr "自動處分"
 
-#: cogs/moderation/automod.py:1102
+#: cogs/moderation/automod.py:1096
 #, python-brace-format
 msgid "{user} slow down - you're sending messages too fast."
 msgstr "{user} 慢一點 - 你傳訊息太快了。"
@@ -9078,7 +9086,7 @@ msgid "The reason can't be empty."
 msgstr "原因不能是空白。"
 
 #: cogs/moderation/moderation.py:213 cogs/moderation/moderation.py:1703
-#: cogs/moderation/moderation.py:1774 cogs/moderation/moderation.py:1800
+#: cogs/moderation/moderation.py:1794 cogs/moderation/moderation.py:1819
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "在這個伺服器中找不到處分紀錄 #{number}。"
@@ -9450,6 +9458,10 @@ msgstr "處分歷史 - {member}"
 #: cogs/moderation/moderation.py:1735
 msgid "No cases on record."
 msgstr "沒有任何處分紀錄。"
+
+#: cogs/moderation/moderation.py:1763
+msgid "You can't change the reason of your own case."
+msgstr "你不能變更針對自己的處分紀錄的原因。"
 
 #: cogs/moderation/modlog.py:52
 msgid "Member joins"

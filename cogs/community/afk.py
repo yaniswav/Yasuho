@@ -29,7 +29,7 @@ from discord.ext import commands
 
 from tools import i18n
 from tools.cooldowns import Cooldowns
-from tools.formats import random_colour
+from tools.formats import contains_link, public_echo, random_colour
 from tools.i18n import _
 from tools.time import human_timedelta
 
@@ -86,6 +86,11 @@ class AFK(commands.Cog):
                     "characters or fewer."
                 ).format(limit=MAX_AFK_MESSAGE)
             )
+
+        # Yasuho says it again each time somebody mentions them, where the link
+        # filter of the server does not look.
+        if contains_link(message):
+            return await ctx.send(_("Your AFK message can't contain a link."), ephemeral=True)
 
         # guild_id travels with the text: this status was written for THIS
         # server and is announced in no other (see _notify_one_mention).
@@ -187,9 +192,14 @@ class AFK(commands.Cog):
             status = r["message"]
             if isinstance(status, str) and len(status) > MAX_AFK_MESSAGE:
                 status = status[: MAX_AFK_MESSAGE - 3] + "..."
+            if contains_link(status):  # stored before /afk refused them
+                status = "AFK"
+            name = user.display_name
+            if contains_link(name):
+                name = user.name
             with i18n.locale(await i18n.resolve_guild_locale(self.bot, message.guild)):
                 text = _("{name} is AFK: {message} ({duration})").format(
-                    name=user.display_name,
+                    name=public_echo(name),
                     message=status,
                     duration=human_timedelta(r["since"]),
                 )

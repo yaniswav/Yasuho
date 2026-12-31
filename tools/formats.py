@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import random
+import re
 import unicodedata
 from typing import Any, Optional, Sequence
 
@@ -111,6 +112,25 @@ def link_label(text: Any, *, limit: int | None = None) -> str:
     if limit is not None and len(flattened) > limit:
         flattened = flattened[: max(0, limit - 3)] + "..."
     return flattened.translate(_LABEL_SAFE)
+
+
+# What counts as a link in what Yasuho repeats in her own name. A bare "example.com" is not clickable in Discord. Not anchored, and read with
+# .search(): a link counts wherever it stands in the text.
+LINK_RE = re.compile(r"https?://\S+|discord\.gg/\S+", re.IGNORECASE)
+INVITE_RE = re.compile(
+    r"(?:https?://)?(?:www\.)?"
+    r"(?:discord(?:\.gg|app\.com/invite|\.com/invite)|discord\.me|discord\.io)"
+    r"/[\w-]+",
+    re.IGNORECASE,
+)
+
+
+def contains_link(text) -> bool:
+    """True when a link or a Discord invite appears ANYWHERE inside ``text``."""
+
+    # A backslash is not shown, and the link behind it may still open.
+    text = str(text).replace("\\", "")
+    return bool(LINK_RE.search(text) or INVITE_RE.search(text))
 
 
 def public_echo(text: Any, *, limit: int = ECHO_LIMIT, links: bool = True) -> str:

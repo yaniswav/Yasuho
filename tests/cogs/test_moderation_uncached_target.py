@@ -486,3 +486,51 @@ async def test_reason_edit_refuses_an_over_long_reason_before_updating(
 
     assert fake_pool.calls == []
     assert "too long" in _last_text(ctx)
+
+
+@pytest.mark.parametrize(
+    "case, author, saved",
+    [
+        ({"user_id": 1, "moderator_id": 9}, (1, 10), False),  # their own sanction
+        ({"user_id": 1, "moderator_id": 1}, (1, 10), False),
+        ({"user_id": 42, "moderator_id": 9}, (1, 10), True),
+        ({"user_id": 42, "moderator_id": 9}, (1, 3), False),  # ranked higher
+        ({"user_id": 42, "moderator_id": 1}, (1, 3), True),  # they filed it
+        ({"user_id": 404, "moderator_id": 9}, (1, 3), True),  # left the server
+    ],
+)
+@pytest.mark.parametrize("typed", [True, False])
+async def test_who_may_rewrite_the_reason_of_a_case(fake_pool, case, author, saved, typed):
+    uid, top = author
+    person = _author(top_pos=top)
+    person.id = uid
+    guild = _Guild(cached=(_Member(42, top_pos=5),))
+    ctx = _Ctx(person, guild)
+    fake_pool.fetchrow_return = {"id": 70, "case_number": 4, "reason": "old", **case}
+    cog, forms, shown = _cog(fake_pool), [], []
+
+    async def send_modal(form):
+        forms.append(form)
+
+    async def card(*_args):
+        shown.append(True)
+
+    cog._updated_case_embed = card
+    ctx.interaction = None if typed else types.SimpleNamespace(
+        response=types.SimpleNamespace(send_modal=send_modal)
+    )
+    await moderation.Moderation.reason.callback(
+        cog, ctx, 4, new_reason="new" if typed else None
+    )
+    updates = [call for call in fake_pool.calls if "UPDATE cases" in call[1]]
+    assert bool(updates) is (saved and typed)
+    assert all("AND id = $4" in call[1] and call[2][3] == 70 for call in updates)
+    assert bool(forms) is (saved and not typed)
+
+
+async def test_the_owner_may_rewrite_any_case(fake_pool):
+    owner = _author(top_pos=1)
+    guild = _Guild()
+    guild.owner_id = owner.id
+    row = {"user_id": owner.id, "moderator_id": 9}
+    assert await _cog(fake_pool)._case_locked(_Ctx(owner, guild), row) is None

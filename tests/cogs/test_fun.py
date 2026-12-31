@@ -346,19 +346,6 @@ async def test_say_echo_can_never_ping():
     assert mentions.users is False
 
 
-def test_say_patterns_are_the_automod_patterns_verbatim():
-    """Drift guard: the ?say filter is automod's, copied rather than imported.
-
-    Byte-identical sources, so 'links' means one thing bot-wide. If either side
-    is ever tuned, this test turns red and the other side has to follow.
-    """
-
-    from cogs.moderation.automod import AutoMod
-
-    assert fun_module.LINK_RE.pattern == AutoMod.url_re.pattern
-    assert fun_module.INVITE_RE.pattern == AutoMod.invite_re.pattern
-
-
 async def test_say_warning_defuses_the_quoted_message():
     """The warning embed quotes the offending text back under Yasuho's name, so
     it must be inert: unescaped, a rejected markdown link became a bot-authored
@@ -475,3 +462,14 @@ async def test_reverse_fits_a_long_text():
     ((_args, kwargs),) = ctx.sends
     assert kwargs["embed"].description == f"```{'ba' * 1000}```"
     assert not kwargs["embed"].fields
+
+
+async def test_reverse_keeps_everything_in_the_block():
+    cog, ctx = _make_cog(), _Ctx()
+    ctx.author.display_avatar = types.SimpleNamespace(url="https://x/a.png")
+    typed = "a``` [label](https://example.com)"[::-1]
+    await cog.reverse.callback(cog, ctx, text=typed)
+    ((_args, kwargs),) = ctx.sends
+    text = kwargs["embed"].description
+    assert text.count("`") == 6 and text.startswith("```") and text.endswith("```")
+    assert "https://example.com" in text

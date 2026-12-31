@@ -239,7 +239,8 @@ class ReminderAudienceGone(ReminderUndeliverable):
 
 
 class ReminderChannelHidden(ReminderUndeliverable):
-    """The author cannot currently SEE the channel this reminder is posted in.
+    """The author cannot currently SEE the channel this reminder is posted in, or,
+    for a repeating one, WRITE there.
 
     NOT terminal, and that is the whole point of the class existing. Losing
     ``view_channel`` is not losing your membership: a moderator locking a channel
@@ -1813,7 +1814,8 @@ class Reminder(commands.Cog):
 
         * no longer a member of the guild -> :class:`ReminderAudienceGone`,
           terminal: nobody will ever receive this series again;
-        * still a member, cannot currently see the channel ->
+        * still a member, cannot currently see the channel (or, for a repeating
+          reminder, write in it) ->
           :class:`ReminderChannelHidden`, NOT terminal: this occurrence is
           skipped and the series survives, because a channel being closed is
           routinely temporary and a moderator must not be able to delete
@@ -1861,9 +1863,27 @@ class Reminder(commands.Cog):
         try:
             if not channel.permissions_for(member).view_channel:
                 return ReminderChannelHidden("cannot currently see the channel")
+            # Muted, in timeout, or the channel is locked: a series prepared before
+            # must not go on speaking for them. A one-shot has no next time: it goes.
+            if (
+                reminders_tool.recurrence_seconds(extra) is not None
+                and not self._may_write(channel, member)
+            ):
+                return ReminderChannelHidden("cannot currently write in the channel")
         except Exception:
             log.debug("Could not read reminder channel permissions", exc_info=True)
         return None
+
+    @staticmethod
+    def _may_write(channel, member):
+        """Whether ``member`` may write in ``channel``. Yes when it cannot be known."""
+        voice = isinstance(channel, (discord.VoiceChannel, discord.StageChannel))
+        if channel_access.missing_permissions(channel, member, *(["connect"] if voice else [])):
+            return False
+        return (
+            not getattr(channel, "locked", False)
+            or channel.permissions_for(member).manage_threads
+        )
 
     def _left_guild(self, extra):
         """Whether the bot is provably no longer in the reminder's guild.

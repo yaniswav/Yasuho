@@ -35,7 +35,7 @@ from tools import settings
 from tools.quotas import QuotaRegistry
 
 MANAGER = types.SimpleNamespace(
-    guild_permissions=types.SimpleNamespace(manage_guild=True)
+    guild_permissions=types.SimpleNamespace(manage_guild=True), voice=None
 )
 
 # ---------------------------------------------------------------------------
@@ -98,7 +98,8 @@ class _Player(sonolink.Player):
         self._current = current
         self._queue = _Queue(queued)
         self.channel = types.SimpleNamespace(
-            name="General", guild=types.SimpleNamespace(id=99)
+            name="General", guild=types.SimpleNamespace(id=99),
+            permissions_for=lambda _who: discord.Permissions.all(),
         )
         self.home = types.SimpleNamespace(
             id=77,

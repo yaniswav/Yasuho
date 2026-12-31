@@ -11,8 +11,12 @@ Fakes only: no Discord, no DB.
 """
 
 import types
+from unittest import mock
 
-from cogs.config.buttonroles import BuilderView
+import discord
+import pytest
+
+from cogs.config.buttonroles import BuilderView, ButtonRoleButton
 
 
 class FakeRole:
@@ -132,3 +136,27 @@ async def test_add_role_still_refuses_a_managed_role_the_configurer_outranks(
 
     assert interaction.modals == []
     assert "managed by an" in interaction.sent[0][0][0]
+
+
+@pytest.mark.parametrize("on_record", [True, False])
+@pytest.mark.parametrize("held", [True, False])
+async def test_the_button_of_a_deleted_panel_gives_nothing(on_record, held, make_interaction):
+    role, moves = FakeRole(888), []
+
+    async def move(role, reason):
+        moves.append(role.id)
+
+    async def fetchval(_query, *args):
+        assert args == (4,)
+        return 1 if on_record else None
+
+    member = mock.MagicMock(spec=discord.Member)
+    member.roles = [role] if held else []
+    member.add_roles = member.remove_roles = move
+    click = make_interaction()
+    click.user, click.message = member, types.SimpleNamespace(id=4)
+    click.guild = types.SimpleNamespace(id=1, get_role=lambda _rid: role)
+    click.client = types.SimpleNamespace(db_pool=types.SimpleNamespace(fetchval=fetchval))
+    await ButtonRoleButton(888, "Colour").callback(click)
+    assert bool(moves) is (on_record or held)
+    assert ("deleted" in click.sent[0][0][0]) is not (on_record or held)

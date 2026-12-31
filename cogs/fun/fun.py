@@ -13,50 +13,12 @@ from pyfiglet import figlet_format
 from tools import card_fonts, interactions, rendering
 from tools.config_loader import config_loader
 from tools.cooldowns import Cooldowns
-from tools.formats import public_echo, random_colour
+from tools.formats import contains_link, public_echo, random_colour
 from tools.http import TIMEOUT, get_session
 from tools.i18n import _
 from tools.views import AuthorView
 
 log = logging.getLogger(__name__)
-
-# ---------------------------------------------------------------------------
-# Link / invite detection for ?say
-# ---------------------------------------------------------------------------
-# BYTE-IDENTICAL to the two grounded patterns the AutoMod engine scans every
-# message with (cogs/moderation/automod.py: AutoMod.url_re, AutoMod.invite_re).
-# What is a link for automod is a link here, and nothing else is: a bare
-# "example.com" is not clickable in a Discord client, so it is not the
-# impersonation vector this filter exists for.
-#
-# COPIED, NOT IMPORTED, on purpose. Every cross-package import in this repo
-# reaches for a small leaf helper (cogs/system/events.py -> mute_perms,
-# profile's connectors -> cogs.anilist.helpers); these two are class attributes
-# of the moderation ENGINE cog, so importing them would drag that cog's whole
-# import chain - its DB layer, the Components V2 panel, the warn-escalation
-# ladder - behind a ?say, and would take ?say down the day that chain breaks.
-# tests/cogs/test_fun.py asserts the pattern SOURCES stay byte-identical with
-# automod's, so a divergence is a red test rather than a silent one.
-#
-# The pattern these replace was anchored ``^...$`` and consulted with
-# ``re.match``, i.e. it only ever fired when the WHOLE argument was one bare
-# URL. A single leading character ("hi ", ".", a space) defeated it and any
-# member could publish arbitrary links UNDER YASUHO'S NAME. Both are unanchored
-# and consulted with .search() below.
-LINK_RE = re.compile(r"https?://\S+|discord\.gg/\S+", re.IGNORECASE)
-INVITE_RE = re.compile(
-    r"(?:https?://)?(?:www\.)?"
-    r"(?:discord(?:\.gg|app\.com/invite|\.com/invite)|discord\.me|discord\.io)"
-    r"/[\w-]+",
-    re.IGNORECASE,
-)
-
-
-def contains_link(text) -> bool:
-    """True when a link or a Discord invite appears ANYWHERE inside ``text``."""
-
-    return bool(LINK_RE.search(str(text)) or INVITE_RE.search(str(text)))
-
 
 # Twemoji (jsdelivr "jdecked/twemoji") file naming for ?bigmoji.
 #
@@ -538,7 +500,9 @@ class Fun(commands.Cog):
         embed = discord.Embed(
             color=random_colour(),
             title=_("Reversed:"),
-            description=f"```{text[::-1]}```",
+            # A look-alike of the backtick: a real one would end the block, and what
+            # follows, a link for example, would be formatted.
+            description="```{}```".format(text[::-1].replace("`", "\u02cb")),
         )
         embed.set_footer(
             text=_("Requested by: {user}").format(user=ctx.author),

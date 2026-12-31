@@ -522,3 +522,19 @@ async def test_delete_removes_the_menu_from_the_archival_cache(fake_pool):
 
     assert cog.is_menu_archived(1, 500) is False  # unseen id -> fail open
     assert 500 not in cog._guild_menus[1]
+
+
+@pytest.mark.parametrize(
+    "picked, held, taken", [(["10"], [], []), ([], [20], [20]), (["10"], [20], [])]
+)
+async def test_a_deleted_menu_gives_nothing_and_still_takes_back(
+    fake_pool, patched_select_values, picked, held, taken
+):
+    cog = RoleMenus(_bot(fake_pool))  # 500 is not on record any more
+    added, removed = [], []
+    member = _fake_member([_Role(role_id) for role_id in held], added, removed)
+    select = _select(500, {"options": [{"role_id": 10}, {"role_id": 20}]}, picked)
+    interaction = _interaction(cog, _guild(), member)
+    await RoleMenuSelect.callback(select, interaction)
+    assert added == [] and removed == taken
+    assert ("deleted" in interaction.followups[0][0][0]) is bool(picked)

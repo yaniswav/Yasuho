@@ -19,6 +19,7 @@ import datetime
 import json
 import logging
 import types
+from unittest import mock
 
 import discord
 import pytest
@@ -48,8 +49,9 @@ def _http_error(cls, status):
 
 
 class _Perms:
-    def __init__(self, view_channel=True):
+    def __init__(self, view_channel=True, send_messages=True):
         self.view_channel = view_channel
+        self.send_messages = send_messages
 
 
 class _Guild:
@@ -388,3 +390,41 @@ def test_the_family_splits_permanent_causes_from_temporary_ones():
     assert ReminderChannelGone(CHANNEL_ID).terminal is True
     assert ReminderAudienceGone("left").terminal is True
     assert ReminderChannelHidden("hidden").terminal is False
+
+
+@pytest.mark.parametrize("repeat, delivered", [({"repeat_seconds": 86400}, False), ({}, True)])
+async def test_only_a_series_waits_for_somebody_who_may_not_write(repeat, delivered):
+    """Muted or in timeout. A one-shot has no next time, so it still goes."""
+    channel = _Channel(_Guild(member=_member()), perms=_Perms(send_messages=False))
+    cog = _cog(channel)
+    if delivered:
+        await cog.call_timer(_row(**repeat))
+    else:
+        with pytest.raises(ReminderChannelHidden) as caught:
+            await cog.call_timer(_row(**repeat))
+        assert not caught.value.terminal
+    assert bool(channel.sent) is delivered
+
+
+@pytest.mark.parametrize("helper", [True, False])
+async def test_a_series_waits_while_its_thread_is_locked(helper):
+    perms = _Perms()
+    perms.manage_threads = helper
+    channel = _Channel(_Guild(member=_member()), perms=perms)
+    channel.locked = True
+    if helper:
+        await _cog(channel).call_timer(_row(repeat_seconds=86400))
+    else:
+        with pytest.raises(ReminderChannelHidden):
+            await _cog(channel).call_timer(_row(repeat_seconds=86400))
+    assert bool(channel.sent) is helper
+
+
+@pytest.mark.parametrize("connect", [True, False])
+async def test_the_chat_of_a_voice_channel_takes_connect(connect):
+    channel = mock.MagicMock(spec=discord.VoiceChannel)
+    channel.permissions_for.return_value = discord.Permissions(
+        view_channel=True, send_messages=True, connect=connect
+    )
+    channel.locked = False
+    assert Reminder._may_write(channel, _member()) is connect

@@ -1025,6 +1025,11 @@ ACCEPTED = {
         "_confirm has already answered",
         1,
     ),
+    "cogs.moderation.moderation:Moderation.reason": (
+        "the same cache-miss member fetch, for a case about somebody else; no defer "
+        "is possible, since the answer may be a modal",
+        1,
+    ),
     "cogs.moderation.moderation:Moderation._kick": (
         "the same cache-miss member fetch, then guild.kick - two bounded REST "
         "calls on a command already rate-limited to one per five seconds",

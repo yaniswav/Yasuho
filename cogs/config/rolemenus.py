@@ -202,6 +202,14 @@ class RoleMenuSelect(discord.ui.Select):
         if to_add and cog is not None and cog.is_menu_archived(guild.id, self.message_id):
             blocked = True
             to_add = set()
+        # The menu was deleted, but its message could not be edited.
+        deleted = bool(
+            to_add
+            and cog is not None
+            and self.message_id not in cog._guild_menus.get(guild.id, ())
+        )
+        if deleted:
+            to_add = to_remove = set()  # a swap would take a role and give none
 
         bot_top = guild.me.top_role
         added, removed, skipped = [], [], []
@@ -270,6 +278,8 @@ class RoleMenuSelect(discord.ui.Select):
             parts.append(
                 _("I couldn't manage those roles - they may be above my highest role.")
             )
+        if deleted:
+            parts.append(_("This panel was deleted, so it no longer gives roles."))
         upsell_view = None
         if blocked:
             parts.append(

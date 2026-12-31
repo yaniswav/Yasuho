@@ -17,7 +17,6 @@ import asyncio
 import datetime
 import functools
 import logging
-import re
 import time
 from typing import Literal
 
@@ -197,17 +196,6 @@ class _SettingsCache(dict):
 
 class AutoMod(commands.Cog):
     """Hybrid auto-moderation: Yasuho's message scanning plus Discord's native AutoMod."""
-
-    # Generic links and Discord invites. Enforcement uses the native patterns
-    # in FILTER_PATTERNS; these Python twins stay the reference cogs/fun/fun.py
-    # mirrors (and tests compare against).
-    url_re = re.compile(r"https?://\S+|discord\.gg/\S+", re.IGNORECASE)
-    invite_re = re.compile(
-        r"(?:https?://)?(?:www\.)?"
-        r"(?:discord(?:\.gg|app\.com/invite|\.com/invite)|discord\.me|discord\.io)"
-        r"/[\w-]+",
-        re.IGNORECASE,
-    )
 
     # Our managed native rules: panel key -> the rule name we own in the guild.
     NATIVE_RULE_NAMES = {

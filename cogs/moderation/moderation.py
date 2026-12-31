@@ -201,11 +201,13 @@ class ReasonEditModal(LocaleModal):
 
         try:
             row = await self.cog.bot.db_pool.fetchrow(
+                # By id too: the number of a removed warn is given to the next case.
                 "UPDATE cases SET reason = $3 "
-                "WHERE guild_id = $1 AND case_number = $2 RETURNING *;",
+                "WHERE guild_id = $1 AND case_number = $2 AND id = $4 RETURNING *;",
                 self.guild.id,
                 self.row["case_number"],
                 new_reason,
+                self.row["id"],
             )
             if row is None:
                 return await notify_failure(
@@ -1751,6 +1753,22 @@ class Moderation(commands.Cog):
         )
         await Paginator(embeds, author_id=ctx.author.id).start(ctx)
 
+    async def _case_locked(self, ctx, row):
+        """Why ``ctx.author`` may not rewrite the reason of this case, or None.
+
+        Not one's own sanction, nor that of somebody ranked as high or higher, unless
+        they filed the case themselves (the person may have been promoted since).
+        """
+        if ctx.author.id == ctx.guild.owner_id:
+            return None
+        if row["user_id"] == ctx.author.id:
+            return _("You can't change the reason of your own case.")
+        if row["moderator_id"] == ctx.author.id:
+            return None
+        return await modchecks.hierarchy_error_resolved(
+            ctx, discord.Object(row["user_id"]), check_bot=False
+        )
+
     @commands.hybrid_command(name="reason")
     @commands.guild_only()
     @commands.has_guild_permissions(manage_messages=True)
@@ -1760,40 +1778,44 @@ class Moderation(commands.Cog):
     async def reason(self, ctx, case_number: int, *, new_reason: str = None):
         """Update the reason recorded on an existing case."""
 
-        # Interactive path: no reason supplied via the slash command. Resolve the
-        # case row first, then open a modal prefilled with its current reason so
-        # the moderator can edit it in place (persisted on submit).
-        if new_reason is None and ctx.interaction is not None:
-            row = await self.bot.db_pool.fetchrow(
-                "SELECT * FROM cases WHERE guild_id = $1 AND case_number = $2;",
-                ctx.guild.id,
-                case_number,
-            )
-            if row is None:
-                return await ctx.send(
-                    _("No case #{number} found in this server.").format(
-                        number=case_number
-                    )
+        # Text path with no reason: nothing to update, show usage.
+        if new_reason is None and ctx.interaction is None:
+            return await ctx.send_help(ctx.command)
+
+        err = new_reason is not None and modchecks.reason_error(new_reason)
+        if err:
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
+
+        row = await self.bot.db_pool.fetchrow(
+            "SELECT * FROM cases WHERE guild_id = $1 AND case_number = $2;",
+            ctx.guild.id,
+            case_number,
+        )
+        if row is None:
+            return await ctx.send(
+                _("No case #{number} found in this server.").format(
+                    number=case_number
                 )
+            )
+        err = await self._case_locked(ctx, row)
+        if err:
+            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
+
+        # Interactive path: no reason supplied via the slash command. A modal
+        # prefilled with the current reason, persisted on submit.
+        if new_reason is None:
             await ctx.interaction.response.send_modal(
                 ReasonEditModal(self, ctx.guild, row)
             )
             return
 
-        # Text path with no reason: nothing to update, show usage.
-        if new_reason is None:
-            return await ctx.send_help(ctx.command)
-
-        err = modchecks.reason_error(new_reason)
-        if err:
-            return await ctx.send(err, delete_after=modchecks.REFUSAL_SECONDS)
-
         row = await self.bot.db_pool.fetchrow(
             "UPDATE cases SET reason = $3 "
-            "WHERE guild_id = $1 AND case_number = $2 RETURNING *;",
+            "WHERE guild_id = $1 AND case_number = $2 AND id = $4 RETURNING *;",
             ctx.guild.id,
             case_number,
             new_reason,
+            row["id"],
         )
         if row is None:
             return await ctx.send(

@@ -127,6 +127,16 @@ class ButtonRoleButton(discord.ui.Button):
                     ephemeral=True,
                     allowed_mentions=none,
                 )
+            elif not await interaction.client.db_pool.fetchval(
+                # The message alone: the website saves a new button after it is shown.
+                "SELECT 1 FROM button_roles WHERE message_id = $1 LIMIT 1;",
+                interaction.message.id,
+            ):
+                # The panel was deleted, but its message could not be edited.
+                await interaction.response.send_message(
+                    _("This panel was deleted, so it no longer gives roles."),
+                    ephemeral=True,
+                )
             else:
                 await member.add_roles(role, reason="Button role")
                 await interaction.response.send_message(

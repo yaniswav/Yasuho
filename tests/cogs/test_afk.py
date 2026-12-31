@@ -492,3 +492,46 @@ async def test_a_legacy_row_clears_the_first_time_its_author_speaks_anywhere():
     assert len(channel.sent) == 1
     assert cog.afk_users == {}
     assert pool.rows == {}
+
+
+# ---------------------------------------------------------------------------
+# Links: Yasuho repeats the status in her own name
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text, refused",
+    [
+        ("[free](https://example.com)", True),
+        ("see discord.gg/abc", True),
+        ("[free](https:\\/\\/example.com)", True),
+        ("lunch, back at 2", False),
+        ("**example.com** later", False),
+    ],
+)
+async def test_afk_refuses_a_link(text, refused):
+    pool, sent = _Pool(), []
+
+    async def send(*args, **kwargs):
+        sent.append((args, kwargs))
+
+    ctx = types.SimpleNamespace(
+        author=_user(AFK_ID), guild=types.SimpleNamespace(id=GUILD_ID), send=send
+    )
+    cog = _make_cog(pool, {})
+    await AFK.afk.callback(cog, ctx, message=text)
+    assert (pool.calls == [] and cog.afk_users == {}) is refused
+    assert len(sent) == 1 and ("link" in str(sent[0][0])) is refused
+
+
+@pytest.mark.parametrize("nick", ["[a](https://x.co)", "discord.gg/abc"])
+async def test_an_old_status_with_a_link_and_a_link_in_the_name_are_not_repeated(nick):
+    pool = _Pool({(AFK_ID, GUILD_ID): {"message": "discord.gg/abc", "since": _SINCE}})
+    channel = _Channel()
+    user = _user(AFK_ID, nick)
+    user.name = "ami"
+    await _make_cog(pool, {AFK_ID: GUILD_ID}).on_message(
+        _message(_user(5), [user], channel)
+    )
+    ((text, _kwargs),) = channel.sent
+    assert text.startswith("ami is AFK: AFK (")

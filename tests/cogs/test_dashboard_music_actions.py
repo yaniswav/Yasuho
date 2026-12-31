@@ -23,6 +23,7 @@ import asyncio
 import json
 import types
 
+import discord
 import pytest
 
 from cogs.music import voteskip
@@ -35,7 +36,7 @@ ACTOR_ID = 7
 
 # The person who asked, resolved by the queue before an executor runs.
 MANAGER = types.SimpleNamespace(
-    guild_permissions=types.SimpleNamespace(manage_guild=True)
+    guild_permissions=types.SimpleNamespace(manage_guild=True), voice=None
 )
 
 
@@ -78,7 +79,10 @@ class FakePlayer:
         *,
         paused=False,
         current=_UNSET,
-        channel=types.SimpleNamespace(guild=types.SimpleNamespace(id=GUILD_ID)),
+        channel=types.SimpleNamespace(
+            guild=types.SimpleNamespace(id=GUILD_ID),
+            permissions_for=lambda _member: discord.Permissions.all(),
+        ),
         controller=None,
         volume=100,
     ):
@@ -896,8 +900,38 @@ async def test_music_results_are_json_safe():
 
 async def test_the_panel_names_the_member_behind_a_dashboard_action():
     bot, player, cog = _env()
-    manager = types.SimpleNamespace(id=77, guild_permissions=MANAGER.guild_permissions)
+    manager = types.SimpleNamespace(id=77, guild_permissions=MANAGER.guild_permissions, voice=None)
     await dma._exec_music_volume(bot, GUILD_ID, {"volume": 40}, manager)
     assert player.last_action[:3] == ("volume", 77, {"volume": 40})
     await dma._exec_music_skip(bot, GUILD_ID, {}, manager)
     assert cog.skippers == [manager]
+
+
+_LIVE = ("music_pause", "music_resume", "music_skip", "music_volume", "music_stop")
+
+
+@pytest.mark.parametrize("kind", _LIVE)
+@pytest.mark.parametrize(
+    "perms, inside, allowed",
+    [
+        ({"connect": True}, False, False),
+        ({"view_channel": True}, False, False),
+        ({"view_channel": True, "connect": True}, False, True),
+        ({}, True, True),  # a moderator moved them in
+    ],
+)
+async def test_the_remote_does_not_reach_a_closed_voice_channel(kind, perms, inside, allowed):
+    channel = types.SimpleNamespace(
+        guild=types.SimpleNamespace(id=GUILD_ID),
+        permissions_for=lambda _member: discord.Permissions(**perms),
+    )
+    bot, player, cog = _env(FakePlayer(channel=channel, paused=kind == "music_resume"))
+    actor = types.SimpleNamespace(
+        guild_permissions=types.SimpleNamespace(manage_guild=True),
+        voice=types.SimpleNamespace(channel=channel) if inside else None,
+    )
+    result = await dma.EXECUTORS[kind](bot, GUILD_ID, {"volume": 50}, actor)
+    assert result["ok"] is allowed
+    if not allowed:
+        assert result == {"ok": False, "reason": "actor_cannot_join"}
+        assert player.calls == [] and cog.skips == [] and cog.cleared == []
