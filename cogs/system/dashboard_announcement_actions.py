@@ -25,8 +25,8 @@ Payloads (all ids are snowflake strings):
 Success: ``{"ok": true, "announcement_id", "next_run_at": ISO-8601 | null}``.
 Error codes: ``bad_payload``, ``guild_unavailable``, ``engine_unavailable``,
 ``channel_not_found``, ``not_text_channel``, ``missing_permissions`` (the bot
-can't post there), ``actor_cannot_post`` (the person can't: create, or an update
-that moves the announcement to another channel),
+can't post there), ``actor_cannot_post`` (the person can't: create, any update and
+resuming; pausing and deleting need no such right),
 ``role_not_found``, ``role_not_mentionable``, ``not_found``,
 ``limit_reached`` (free 3 / Yasuho+ 25 rows, paused ones count),
 ``announcement_archived`` (resume/edit-while-enabled of a row over the limit
@@ -82,11 +82,8 @@ def _error(exc):
     return {"ok": False, "error": "invalid_announcement", "detail": text[:200]}
 
 
-def _changes(guild, payload, actor, current_channel_id=None):
+def _changes(guild, payload, actor):
     """Validate the create/update fields present in ``payload``.
-
-    ``current_channel_id`` is where an existing announcement already posts: the
-    site resends the channel on every edit, and keeping it needs no new right.
 
     Returns ``(changes, error)``; ``changes`` holds store-ready values.
     """
@@ -101,7 +98,7 @@ def _changes(guild, payload, actor, current_channel_id=None):
             return None, {"ok": False, "error": "missing_permissions"}
         # The bot posts on the actor's behalf: only where they could themselves,
         # as the Discord command requires.
-        if channel.id != current_channel_id and not can_post_embeds(channel, actor):
+        if not can_post_embeds(channel, actor):
             return None, {"ok": False, "error": "actor_cannot_post"}
         changes["channel_id"] = channel.id
     if "local_time" in payload:
@@ -138,6 +135,21 @@ def _changes(guild, payload, actor, current_channel_id=None):
                 return None, {"ok": False, "error": "role_not_mentionable"}
             changes["role_id"] = role.id
     return changes, None
+
+
+def _whole_changes(guild, stored, sent, actor):
+    """:func:`_changes` for an existing announcement.
+
+    Whoever changes one field or resumes it answers for the whole message: its channel
+    and the role it pings are checked again, sent or not.
+    """
+    whole = {"channel_id": stored["channel_id"], **sent}
+    if guild.get_role(stored["role_id"] or 0) is not None:
+        whole.setdefault("role_id", stored["role_id"])
+    changes, error = _changes(guild, whole, actor)
+    if error is not None:
+        return None, error
+    return {k: value for k, value in changes.items() if k in sent}, None
 
 
 async def _exec_create(bot, guild_id, payload, actor):
@@ -177,15 +189,11 @@ async def _exec_update(bot, guild_id, payload, actor):
     announcement_id = _id(payload.get("announcement_id"))
     if announcement_id is None:
         return {"ok": False, "error": "bad_payload"}
-    current_channel_id = None
-    if "channel_id" in payload:
-        stored = await store.get(guild.id, announcement_id)
-        if stored is None:
-            return {"ok": False, "error": "not_found"}
-        current_channel_id = stored["channel_id"]
-    changes, error = _changes(
-        guild, {k: payload[k] for k in _FIELDS if k in payload}, actor, current_channel_id
-    )
+    stored = await store.get(guild.id, announcement_id)
+    if stored is None:
+        return {"ok": False, "error": "not_found"}
+    sent = {k: payload[k] for k in _FIELDS if k in payload}
+    changes, error = _whole_changes(guild, stored, sent, actor)
     if error is not None:
         return error
     try:
@@ -205,6 +213,16 @@ async def _exec_set_enabled(bot, guild_id, payload, actor):
     enabled = payload.get("enabled")
     if announcement_id is None or not isinstance(enabled, bool):
         return {"ok": False, "error": "bad_payload"}
+    if enabled:
+        guild = bot.get_guild(guild_id)
+        if guild is None:
+            return {"ok": False, "error": "guild_unavailable"}
+        stored = await store.get(guild_id, announcement_id)
+        if stored is None:
+            return {"ok": False, "error": "not_found"}
+        _none, error = _whole_changes(guild, stored, {}, actor)
+        if error is not None:
+            return error
     try:
         row = await store.set_enabled(guild_id, announcement_id, enabled)
     except ValueError as exc:

@@ -96,13 +96,16 @@ async def wake_thread(thread):
     return True
 
 
-async def open_channel(bot, channel_id):
-    """The channel to post in, its thread reopened if need be, or None.
+async def open_channel(bot, channel_id, guild_id):
+    """The channel of that server to post in, its thread reopened if need be, or None.
 
     A thread that cannot be reopened is returned as it is: the send then says why.
     """
 
     channel = await find_channel(bot, channel_id)
+    if channel is not None and getattr(getattr(channel, "guild", None), "id", None) != guild_id:
+        log.warning("AniList: channel %s is not in server %s", channel_id, guild_id)
+        return None
     await reopen(channel)
     return channel
 

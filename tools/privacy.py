@@ -124,7 +124,12 @@ EXPORT_COOLDOWN_SECONDS = 3600
 # where saving is turned off), erased on request.
 # v20 adds the satisfaction rating, the optional comment and the rating time to each
 # `tickets_opened` row (the comment is text the user wrote), erased on request.
-EXPORT_VERSION = 20
+# v21 adds what still named the user without being shown: servers where they are muted
+# (`muted_in_servers`), scheduled actions about them (`pending_actions`: end of a ban or of
+# a role, vote reminder), tickets they took or closed as staff (`tickets_handled`, their
+# half only), Twitch watch lists (`twitch_watch_lists`) and the AniList follows and titles
+# they added to a server's feeds (`anilist_feed_follows_added`, `anilist_feed_titles_added`).
+EXPORT_VERSION = 21
 
 # THE list of tables a profile lives in, deleted together. This mirrors
 # retention.GUILD_DELETE_QUERIES for the USER side: profile data is keyed by
@@ -266,6 +271,12 @@ USER_DELETE_QUERIES = PROFILE_DELETE_QUERIES + (
     # the Leveling cog, dropped by cogs/community/votes.forget_vote_boost at the
     # one call site of delete_user_data.
     ("topgg_votes", "DELETE FROM topgg_votes WHERE user_id = $1"),
+    # ... and the reminder that vote scheduled.
+    (
+        "vote_reminders",
+        "DELETE FROM timers WHERE event = 'vote_reminder' "
+        "AND extra->>'user_id' = ($1::bigint)::text",
+    ),
     # The personal /rank card style (lot U1): the accent colour a member chose
     # and the BACKGROUND IMAGE they uploaded. Here and not on the narrow list
     # above, for two independent reasons:
@@ -645,6 +656,44 @@ async def collect_user_export(pool, user_id):
         "ORDER BY created",
         user_id,
     )
+    pending_actions = await pool.fetch(
+        "SELECT event, expires, created, extra FROM timers "
+        "WHERE event <> 'reminder' "
+        "AND extra->>'user_id' = ($1::bigint)::text "
+        "ORDER BY created",
+        user_id,
+    )
+    muted = await pool.fetch(
+        "SELECT mguild_id AS guild_id FROM mutedmembers "
+        "WHERE member_id = $1 ORDER BY mguild_id",
+        user_id,
+    )
+    # Tickets this user took or closed AS STAFF: their own half, as for the cases above.
+    # Never who opened the ticket, the rating or the comment.
+    tickets_handled = await pool.fetch(
+        "SELECT guild_id, ticket_number, claimed_by IS NOT DISTINCT FROM $1 AS claimed, "
+        "closed_by IS NOT DISTINCT FROM $1 AS closed, "
+        "CASE WHEN closed_by = $1 THEN closed_at END AS closed_at "
+        "FROM tickets WHERE claimed_by = $1 OR closed_by = $1 "
+        "ORDER BY guild_id, ticket_number",
+        user_id,
+    )
+    twitch_watch_lists = await pool.fetch(
+        "SELECT guild_id, channel_id FROM twitch_alert "
+        "WHERE user_id = $1 ORDER BY guild_id, channel_id",
+        user_id,
+    )
+    # Not the AniList account that is followed: it may be somebody else's.
+    follows_added = await pool.fetch(
+        "SELECT guild_id, channel_id, added_at FROM anilist_follows "
+        "WHERE added_by = $1 ORDER BY added_at",
+        user_id,
+    )
+    titles_added = await pool.fetch(
+        "SELECT guild_id, channel_id, media_id, media_type, title, created_at "
+        "FROM anilist_channel_subs WHERE added_by = $1 ORDER BY created_at",
+        user_id,
+    )
     playlists = await pool.fetch(
         "SELECT guild_id, name, track_count, total_ms, created_at "
         "FROM guild_playlists WHERE creator_id = $1 ORDER BY created_at",
@@ -768,6 +817,11 @@ async def collect_user_export(pool, user_id):
         "moderation_cases_as_target": _records(cases),
         "moderation_cases_as_moderator": _records(moderated_cases),
         "tickets_opened": _records(tickets),
+        "tickets_handled": _records(tickets_handled),
+        "muted_in_servers": _records(muted),
+        "twitch_watch_lists": _records(twitch_watch_lists),
+        "anilist_feed_follows_added": _records(follows_added),
+        "anilist_feed_titles_added": _records(titles_added),
         "scheduled_announcements": [
             {**dict(row), "embed": _json_value(row["embed"], None)}
             for row in announcements
@@ -779,6 +833,9 @@ async def collect_user_export(pool, user_id):
         "room_prefs_saved": _records(room_prefs),
         "room_prefs_opted_out": _records(room_prefs_off),
         "pending_reminders": _records(reminders),
+        "pending_actions": [
+            {**dict(row), "extra": _json_value(row["extra"], {})} for row in pending_actions
+        ],
         "guild_playlists_created": _records(playlists),
         "custom_commands_created": _records(custom_commands),
         "premium_entitlements": _records(premium_entitlements),

@@ -328,23 +328,20 @@ class TemporaryRooms(commands.Cog):
         async with _rebuild_lock(self):
             before = dict(self._hub_index)
             rows = await self.bot.db_pool.fetch(
-                "SELECT guild_id, settings FROM guild_settings"
+                "SELECT guild_id, settings->'autorooms' AS hubs FROM guild_settings "
+                "WHERE settings ? 'autorooms'"
             )
             index = {}
             configured = set()
             for row in rows:
-                raw = row["settings"]
+                raw = row["hubs"]
                 try:
-                    data = json.loads(raw) if isinstance(raw, str) else dict(raw)
-                except (TypeError, ValueError):
-                    continue
-                if "autorooms" not in data:
+                    hubs = json.loads(raw) if isinstance(raw, str) else raw
+                except ValueError:
                     continue
                 configured.add(int(row["guild_id"]))
                 mapping = _hub_mapping(
-                    normalize_hubs(
-                        data.get("autorooms"), max_hubs=premium.GUILD_CEILINGS["max_hubs"]
-                    )
+                    normalize_hubs(hubs, max_hubs=premium.GUILD_CEILINGS["max_hubs"])
                 )
                 if mapping:
                     index[int(row["guild_id"])] = mapping

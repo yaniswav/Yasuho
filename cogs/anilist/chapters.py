@@ -1983,7 +1983,7 @@ class AniListChapters(NoPingReplies, commands.Cog):
         (:func:`~cogs.anilist.helpers.record_release_post`).
         """
 
-        channel = await open_channel(self.bot, channel_id)
+        channel = await open_channel(self.bot, channel_id, guild_id)
         if channel is None:
             log.warning(
                 "AniList chapters: feed channel %s is unresolvable", channel_id

@@ -464,3 +464,24 @@ async def test_a_dashboard_twitch_write_without_the_cog_is_a_clean_no_op():
     )
 
     assert handled == "twitch"
+
+
+async def test_a_stream_title_is_neither_a_template_nor_a_way_to_ping():
+    channel = _Channel(CHANNEL)
+    guild = _Guild(GUILD, channel=channel)
+    _seed_blob(
+        {
+            "enabled": True, "channel_id": CHANNEL, "style": "text",
+            "text": "{mention} {title}" + " <@111111111111111111>" * 2,
+        }
+    )
+    title = "<@222222222222222222> {server} @everyone"
+    member = _Member(guild, [discord.Streaming(name=title, url="https://twitch.tv/x")])
+    cog = _cog(watch_row={"channel_id": CHANNEL})
+    await cog.on_presence_update(_Member(guild), member)
+
+    [sent] = channel.sends
+    assert title in sent["content"]
+    allowed = sent["allowed_mentions"]
+    assert [each.id for each in allowed.users] == [MEMBER, 111111111111111111]
+    assert allowed.everyone is False and allowed.roles is False

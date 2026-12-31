@@ -40,6 +40,12 @@ remove button on the warn list), and every moderation record is kept until the
 server removes the bot, after which that server's data is purged on the schedule
 below.
 
+**Twitch alerts and AniList feeds** (per server): when a server manager adds you
+to the server's Twitch watch list, we store your user ID and the channel where
+your streams are announced. When you add an AniList account or a title to a
+server's feed, we store your user ID with it. Both are kept until they are taken
+off the list or the server's data is purged, and are part of your data export.
+
 **Dashboard change log** (per server): if a server manager uses the web
 dashboard, each configuration change made there is recorded - which setting was
 changed, the acting manager's user ID, and when. This is the server's audit
@@ -153,7 +159,8 @@ tracking for you.
 did. We store your user ID with the time of your latest vote, your consecutive
 vote streak and your lifetime vote count, which is what lets a vote grant a
 temporary XP bonus. If you turn the vote reminder on, your user ID and the time of
-your vote are also kept until it is sent, 12 hours after the vote at the latest.
+your vote are also kept until it is sent, 12 hours after the vote at the latest,
+or until you use `/mydata deleteprofile`.
 Nothing else about the vote is stored. When you open `/vote`
 and we know of no vote from you in the last 12 hours, we ask top.gg, with your
 user ID, whether you have voted. We never ask it for a list of voters.
@@ -381,7 +388,8 @@ in a channel with the prefix `y!`, or the one your server chose:
   the web dashboard. Records that involve someone else are limited to your own
   half of them: if you moderated a member, the export states which server, which
   case number, what action you took and when, never who the member was or what
-  reason was written about them.
+  reason was written about them. The same goes for the tickets you took or closed
+  as staff: the server, the ticket number and what you did, never who opened it.
 - `/mydata deleteprofile` - permanently delete your profile, gaming IDs, linked
   accounts, visibility choices, collected presence data, your top.gg vote
   record, your personal rank card, your AniList link (the stored OAuth token),

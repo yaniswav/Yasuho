@@ -36,6 +36,21 @@ def missing_permissions(channel, me, *extra) -> list[str]:
     return [permission_names.name(each) for each in wanted if not getattr(perms, each)]
 
 
+def can_view(channel, member) -> bool:
+    """Whether ``member`` sees ``channel``. No when it cannot be known."""
+
+    try:
+        return channel.permissions_for(member).view_channel
+    except discord.ClientException:  # a thread whose parent is not cached
+        return False
+
+
+def can_write(channel, member) -> bool:
+    """Whether ``member`` may write in ``channel``, where Yasuho would post for them."""
+
+    return can_view(channel, member) and not missing_permissions(channel, member)
+
+
 def refusal(guild, channel, *extra) -> str | None:
     """Why Yasuho cannot post in ``channel`` of ``guild``, or None when she can.
 

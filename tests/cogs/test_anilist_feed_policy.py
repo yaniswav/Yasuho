@@ -6,6 +6,11 @@ routing/filtering, burst coalescing and progress normalisation, focusing on the
 edges that bite in production.
 """
 
+import re
+import time
+
+import pytest
+
 from cogs.anilist import feed_policy as af
 
 # ---------------------------------------------------------------------------
@@ -534,3 +539,55 @@ def test_cursor_holds_at_current_when_only_boundary_fetched():
     # A single fetched row equal to the cursor (should not happen with a strict
     # filter, but stay total): no regression, no spurious advance.
     assert af.advance_airing_cursor(1000, [1000]) == 1000
+
+
+@pytest.mark.parametrize("piece", ["<", "~~~a", "~!a", "__a", " ", "img(", "~~~!"])
+def test_a_long_text_does_not_take_a_time_that_grows_with_its_square(piece):
+    started = time.perf_counter()
+    text, _image = af.convert_text(piece * 100_000)
+    assert time.perf_counter() - started < 2
+    assert len(text) <= af.TEXT_LIMIT + 10  # what closes it
+
+
+@pytest.mark.parametrize("before", ["", "~!~ ", "~!one!~ ", "~~~centred~~~ ", "<b>x</b> "])
+def test_a_spoiler_that_ends_after_the_part_read_stays_hidden(before):
+    # The tags disappear, so the whole part read would fit under the limit.
+    raw = before + "~!the killer is Bob" + "<br/>" * af.RAW_LIMIT + "!~ end"
+    text, _image = af.convert_text(raw)
+    start = text.index("the killer")
+    assert text[:start].count("||") % 2 == 1 and text.count("||") % 2 == 0
+    assert text.endswith("...")
+
+
+def test_a_centred_block_cut_inside_a_spoiler_does_not_end_it():
+    raw = "~!He is alive!~~~Bob killed her " + "lorem ipsum " * 900 + "~~~ the end!~"
+    text, _image = af.convert_text(raw)
+    assert text.startswith("||He is alive!Bob killed her") and text.count("||") == 2
+
+
+@pytest.mark.parametrize(
+    "raw", ["~!secret img(x !~ (foo)", "img(~!x) secret!~"]
+)
+def test_an_image_never_takes_a_bar_of_a_spoiler_with_it(raw):
+    text, image = af.convert_text(raw)
+    assert text.count("||") == 2 and image is None
+    assert text.index("||") < text.index("secret") < text.rindex("||")
+
+
+def _shown(text):
+    """What Discord shows in clear: its rule wants one character between the bars."""
+    return re.sub(r"\\.|\|\|(?:[\s\S]+?)\|\|", "", text)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "~!img(http://x/y.png)!~ then ~!secret!~",
+        "~! img(http://x/y.png) !~ then ~!secret!~",
+        "a \\~!secret!~ b",
+        "x" * (af.TEXT_LIMIT - 1) + "~!secret!~ ~!secret!~",
+    ],
+)
+def test_nothing_shifts_the_bars_of_the_next_spoiler(raw):
+    text, _image = af.convert_text(raw)
+    assert "secret" not in _shown(text) and "||||" not in text

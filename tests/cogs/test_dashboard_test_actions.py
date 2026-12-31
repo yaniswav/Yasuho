@@ -26,14 +26,15 @@ def _http(cls=discord.HTTPException, status=500):
 
 
 class _Channel:
-    def __init__(self, *, denied=(), error=None):
+    def __init__(self, *, denied=(), error=None, actor_denied=()):
         self.id = CID
+        self.actor_denied = set(actor_denied)
         self.denied = set(denied)
         self.error = error
         self.sent = []
 
     def permissions_for(self, member):
-        denied = self.denied
+        denied = self.denied if member is self.guild.me else self.actor_denied
         return type("P", (), {"__getattr__": lambda _s, name: name not in denied})()
 
     async def send(self, **kwargs):
@@ -412,3 +413,13 @@ async def test_feed_test_cooldown_is_per_feed():
 
 async def test_feed_test_reports_an_error_from_discord():
     assert (await _feed(_Channel(error=_http(status=400))))["error"] == "discord_error"
+
+
+@pytest.mark.parametrize("denied", ["view_channel", "send_messages"])
+async def test_no_test_is_posted_where_the_person_may_not_write(denied):
+    refused = {"ok": False, "error": "actor_cannot_post"}
+    channels = [_Channel(actor_denied=[denied]) for _ in range(3)]
+    assert (await _welcome(channels[0]))[0] == refused
+    assert await _goodbye(channels[1]) == refused
+    assert await _feed(channels[2]) == refused
+    assert not any(each.sent for each in channels) and not ta._cooldown._seen

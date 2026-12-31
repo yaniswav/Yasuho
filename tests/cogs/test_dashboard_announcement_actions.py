@@ -12,6 +12,8 @@ from cogs.system import dashboard_announcement_actions as actions
 
 
 class _Store:
+    role_id = None
+
     def __init__(self):
         self.calls = []
 
@@ -20,7 +22,9 @@ class _Store:
         return {"id": 7, "next_run_at": datetime.datetime(2030, 1, 1, tzinfo=datetime.timezone.utc)}
 
     async def get(self, _guild_id, announcement_id):
-        return None if announcement_id == 404 else {"id": announcement_id, "channel_id": 9}
+        return None if announcement_id == 404 else {
+            "id": announcement_id, "channel_id": 9, "role_id": self.role_id
+        }
 
     async def update(self, guild_id, announcement_id, **changes):
         self.calls.append(("update", guild_id, announcement_id, changes))
@@ -130,18 +134,19 @@ async def test_create_needs_an_actor_who_can_post_there(missing):
     assert store.calls == []
 
 
-async def test_update_checks_the_actor_only_when_the_channel_changes():
+async def test_any_update_needs_an_actor_who_can_post_there():
     # Announcement 8 already posts in channel 9.
     bot, store, actor = _split_world(discord.Permissions.none(), channel_id=10)
     moved = {"announcement_id": "8", "channel_id": "10"}
     assert (await actions._exec_update(bot, 3, moved, actor))["error"] == "actor_cannot_post"
-    assert store.calls == []
 
     bot, store, actor = _split_world(discord.Permissions.none())
     kept = {"announcement_id": "8", "channel_id": "9", "content": "new"}
-    assert (await actions._exec_update(bot, 3, kept, actor))["ok"] is True
     without = {"announcement_id": "8", "content": "new"}
-    assert (await actions._exec_update(bot, 3, without, actor))["ok"] is True
+    for payload in (kept, without):
+        result = await actions._exec_update(bot, 3, payload, actor)
+        assert result["error"] == "actor_cannot_post"
+    assert store.calls == []
     assert (await actions._exec_delete(bot, 3, {"announcement_id": "8"}, actor))["ok"] is True
 
     gone = {"announcement_id": "404", "channel_id": "9"}
@@ -149,6 +154,36 @@ async def test_update_checks_the_actor_only_when_the_channel_changes():
 
     bot, store, actor = _split_world(CAN_POST, channel_id=10)
     assert (await actions._exec_update(bot, 3, moved, actor))["ok"] is True
+
+
+async def test_the_stored_role_is_checked_again_and_only_what_was_sent_is_written():
+    new_text = {"announcement_id": "8", "content": "new"}
+    bot, store, actor = _world(mentionable=False)
+    store.role_id = 5
+    result = await actions._exec_update(bot, 3, new_text, actor)
+    assert result["error"] == "role_not_mentionable" and store.calls == []
+    # Without that ping, or by somebody who may ping: accepted.
+    assert (await actions._exec_update(bot, 3, {**new_text, "role_id": None}, actor))["ok"]
+    bot, store, actor = _world(mentionable=False, actor_can_mention=True)
+    store.role_id = 5
+    assert (await actions._exec_update(bot, 3, new_text, actor))["ok"]
+    assert store.calls == [("update", 3, 8, {"content": "new"})]
+    # A role deleted since then does not lock the text.
+    store.role_id = 6
+    assert (await actions._exec_update(bot, 3, new_text, actor))["ok"]
+
+
+async def test_resuming_needs_the_same_rights_and_pausing_none():
+    def switch(enabled):
+        return {"announcement_id": "8", "enabled": enabled}
+
+    bot, _store, actor = _split_world(discord.Permissions.none())
+    assert (await actions._exec_set_enabled(bot, 3, switch(True), actor))["error"] == "actor_cannot_post"
+    # The store answers: the pause got through to it.
+    assert (await actions._exec_set_enabled(bot, 3, switch(False), actor))["error"] == "invalid_announcement"
+    bot, store, actor = _world(mentionable=False)
+    store.role_id = 5
+    assert (await actions._exec_set_enabled(bot, 3, switch(True), actor))["error"] == "role_not_mentionable"
 
 
 def test_owner_and_administrators_can_post_anywhere():

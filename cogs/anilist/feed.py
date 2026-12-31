@@ -1234,7 +1234,7 @@ class AniListFeed(NoPingReplies, commands.Cog):
         wants.
         """
 
-        channel = await open_channel(self.bot, channel_id)
+        channel = await open_channel(self.bot, channel_id, feed["guild_id"])
         if channel is None:
             await self._record_failure(feed)
             return

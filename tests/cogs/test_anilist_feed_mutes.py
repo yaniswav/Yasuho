@@ -49,9 +49,7 @@ class _FakeMessage:
 class _FakeChannel:
     def __init__(self, channel_id):
         self.id = channel_id
-        # resolve_guild_locale returns the default locale for a None guild, so
-        # delivery needs no locale DB access here.
-        self.guild = None
+        self.guild = types.SimpleNamespace(id=GUILD)
         self.sends = []
         self._next_message_id = 5000
 

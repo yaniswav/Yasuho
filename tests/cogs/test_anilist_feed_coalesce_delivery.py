@@ -15,6 +15,7 @@ The cog is built with ``__new__`` (no bot/db/Discord) and fed hand-rolled fakes
 for the pool, channel and messages; nothing here touches the network or a DB.
 """
 
+import types
 from datetime import datetime, timedelta, timezone
 
 import discord
@@ -56,9 +57,7 @@ class _FakePartialMessage:
 class _FakeChannel:
     def __init__(self, channel_id=100, *, gone=()):
         self.id = channel_id
-        # resolve_guild_locale returns the default locale for a None guild, so
-        # _deliver_channel needs no locale DB access in these tests.
-        self.guild = None
+        self.guild = types.SimpleNamespace(id=1)
         self.sends = []
         self.edits = []
         self.gone = set(gone)
@@ -374,3 +373,18 @@ async def test_prune_uses_bounded_delete_past_age_cap_plus_grace():
 
     assert args[0] == afc.AGE_CAP + afc.PRUNE_GRACE
     assert args[1] == feed_mod.COALESCE_PRUNE_BATCH
+
+
+async def test_nothing_is_posted_in_a_channel_of_another_server():
+    channel = _FakeChannel(channel_id=100)
+    channel.guild.id = 2
+    cog = _cog(_FakePool(row=None), channel)
+    failures = []
+
+    async def record(feed):
+        failures.append(feed)
+
+    cog._record_failure = record
+    feed = {"guild_id": 1, "channel_id": 100, "fail_count": 0}
+    await cog._deliver_channel(feed, 100, [_text_activity()])
+    assert channel.sends == [] and failures == [feed]

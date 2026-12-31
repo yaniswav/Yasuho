@@ -24,6 +24,7 @@ import inspect
 import json
 import logging
 import types
+import weakref
 
 import discord
 import pytest
@@ -621,17 +622,22 @@ def test_no_guild_kind_is_listed_as_user_scoped():
 
 
 class FakePermissions:
-    def __init__(self, send_messages):
+    def __init__(self, send_messages, view_channel=True):
         self.send_messages = send_messages
+        self.view_channel = view_channel
 
 
 class FakeTextChannel:
+    actor_can_send = actor_can_view = True
+
     def __init__(self, channel_id=555, can_send=True):
         self.id = channel_id
         self._can_send = can_send
         self.sent = []
 
     def permissions_for(self, member):
+        if isinstance(member, FakeActor):
+            return FakePermissions(self.actor_can_send, self.actor_can_view)
         return FakePermissions(self._can_send)
 
     async def send(self, *args, **kwargs):
@@ -881,6 +887,11 @@ class FakeMessage:
 
 
 class FakeReactionChannel:
+    actor_can_view = True
+
+    def permissions_for(self, member):
+        return FakePermissions(True, self.actor_can_view)
+
     def __init__(self, channel_id=555, message=None, fail_fetch=False):
         self.id = channel_id
         self.message = message
@@ -2907,6 +2918,8 @@ class FakeRMMessage:
 
 
 class FakeRMChannel:
+    actor_can_send = actor_can_view = True
+
     def __init__(self, channel_id=555, can_send=True, message=None, fail_edit=False):
         self.id = channel_id
         self._can_send = can_send
@@ -2914,6 +2927,8 @@ class FakeRMChannel:
         self.sent = []
 
     def permissions_for(self, member):
+        if isinstance(member, FakeActor):
+            return FakePermissions(self.actor_can_send, self.actor_can_view)
         return FakePermissions(self._can_send)
 
     async def send(self, *args, **kwargs):
@@ -5679,3 +5694,101 @@ async def test_verify_button_post_still_posts_when_no_role_is_configured(verify_
 
     assert result["ok"] is True
     assert len(channel.sent) == 1
+
+
+# ---------------------------------------------------------------------------
+# Yasuho posts for a person only where that person may write
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("denied", ["actor_can_send", "actor_can_view"])
+async def test_nothing_is_posted_where_the_actor_may_not_write(
+    denied, verify_env, button_env, monkeypatch
+):
+    post = dashboard_actions
+    roles = {888: BRRole(888, "Gamer")}
+    channel = FakeTextChannel(channel_id=555)
+    setattr(channel, denied, False)
+    refused = {"ok": False, "error": "actor_cannot_post"}
+
+    verify = FakeBot(ActionsPool(), guilds={100: FakeGuild(channels={555: channel})})
+    assert await post._exec_verify_button_post(
+        verify, 100, {"channel_id": "555"}, _verify_actor()
+    ) == refused
+
+    pool = BRPool()
+    panel = _br_bot(pool, BRGuild(channels={555: channel}, roles=roles))
+    assert await post._exec_button_panel_post(
+        panel, 100, _panel_payload(buttons=[{"role_id": "888", "style": 1}]), _br_actor()
+    ) == refused
+    assert channel.sent == [] and pool.inserted == []
+
+
+@pytest.mark.parametrize("denied", ["actor_can_send", "actor_can_view"])
+async def test_no_role_menu_is_posted_where_the_actor_may_not_write(denied, rolemenu_env):
+    channel = FakeRMChannel(555)
+    setattr(channel, denied, False)
+    guild = RMGuild(channels={555: channel}, roles={888: FakeRole(888)})
+    result = await dashboard_actions._exec_role_menu_post(
+        _rm_bot(RMPool(count=0), guild, FakeRMCog()),
+        100,
+        _menu_payload(options=[{"role_id": "888", "label": "Blue"}]),
+        _role_actor(),
+    )
+    assert result == {"ok": False, "error": "actor_cannot_post"} and channel.sent == []
+
+
+async def test_no_reaction_role_in_a_channel_the_actor_cannot_see():
+    channel = FakeReactionChannel(555, message=FakeMessage(777))
+    channel.actor_can_view = False
+    guild = FakeReactionGuild(channels={555: channel}, roles={888: FakeRole(888)})
+    pool = RRPool()
+    result = await dashboard_actions._exec_reaction_role_add(
+        _rr_bot(pool, guild, FakeCog()),
+        100,
+        {"channel_id": "555", "message_id": "777", "emoji": "X", "role_id": "888"},
+        _role_actor(),
+    )
+    assert result == {"ok": False, "error": "actor_cannot_view"}
+    assert channel.message.reactions == [] and pool.executed == []
+
+
+async def test_no_panel_is_edited_where_the_actor_may_not_write(button_env):
+    channel, message, _pool, actor, bot = _edit_env(
+        rows=[_panel_row(888)], roles={888: BRRole(888, "Gamer")}
+    )
+    channel.actor_can_send = False
+    result = await dashboard_actions._exec_button_panel_edit(
+        bot, 100, _edit_payload(buttons=[_edit_button("888", "Gamers", None, 1)]), actor
+    )
+    assert result == {"ok": False, "error": "actor_cannot_post"}
+    assert channel.fetched == [] and bot.added_views == []
+
+
+async def test_a_server_that_queues_many_actions_waits_alone(monkeypatch):
+    cog = dashboard_actions.DashboardActions.__new__(dashboard_actions.DashboardActions)
+    cog._slots = weakref.WeakValueDictionary()
+    servers = {each: 7 for each in range(1, 21)} | {21: 8, 22: None}
+
+    async def fetchval(_query, action_id):
+        return servers[action_id]
+
+    cog.bot = types.SimpleNamespace(db_pool=types.SimpleNamespace(fetchval=fetchval))
+    go, running, done = asyncio.Event(), set(), []
+
+    async def handle(_bot, action_id):
+        running.add(action_id)
+        await go.wait()
+        running.discard(action_id)
+        done.append(action_id)
+        if action_id == 1:
+            raise RuntimeError  # its place is given back
+
+    monkeypatch.setattr(dashboard_actions, "handle_action", handle)
+    tasks = [asyncio.ensure_future(cog._handle(str(each))) for each in servers]
+    for _ in range(5):
+        await asyncio.sleep(0)
+    assert running == {1, 2, 3, 21, 22}
+    go.set()
+    await asyncio.gather(*tasks)
+    assert sorted(done) == list(servers)

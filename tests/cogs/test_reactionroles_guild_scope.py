@@ -127,6 +127,9 @@ class FakeChannel:
         self.id = 555
         self.message = FakeMessage()
 
+    def permissions_for(self, _member):
+        return types.SimpleNamespace(view_channel=True)
+
     async def fetch_message(self, mid):
         return self.message
 

@@ -23,6 +23,7 @@ the real clock on purpose).
 
 import asyncio
 import time
+import types
 
 import pytest
 
@@ -51,11 +52,9 @@ class _FakeMessage:
 class _FakeChannel:
     """Records sends with the monotonic-ish timestamp the fake clock had."""
 
-    def __init__(self, channel_id=100, clock=None):
+    def __init__(self, channel_id=100, clock=None, guild_id=1):
         self.id = channel_id
-        # resolve_guild_locale returns the default locale for a None guild, so
-        # delivery needs no locale DB access here.
-        self.guild = None
+        self.guild = types.SimpleNamespace(id=guild_id)
         self.sends = []
         self._clock = clock
         self._next_message_id = 5000
@@ -321,7 +320,7 @@ async def test_fan_out_across_forty_guilds_is_not_paced(monkeypatch):
     monkeypatch.setattr(feed_mod.asyncio, "sleep", clock.sleep)
 
     channel_ids = list(range(100, 140))
-    channels = {cid: _FakeChannel(cid, clock) for cid in channel_ids}
+    channels = {cid: _FakeChannel(cid, clock, guild_id=cid) for cid in channel_ids}
     cog = _cog(channels)
 
     feeds = [_feed_row(cid, guild_id=cid) for cid in channel_ids]
@@ -344,7 +343,7 @@ async def test_an_ordinary_channel_is_not_paced_beside_a_bursting_one(monkeypatc
     clock = _Clock()
     monkeypatch.setattr(feed_mod.asyncio, "sleep", clock.sleep)
 
-    channels = {100: _FakeChannel(100, clock), 101: _FakeChannel(101, clock)}
+    channels = {100: _FakeChannel(100, clock), 101: _FakeChannel(101, clock, guild_id=2)}
     cog = _cog(channels)
     # User 7 is followed by both channels, user 8 only by channel 100.
     items = [_text_activity(1, user_id=7)] + [
@@ -371,7 +370,7 @@ async def test_many_bursting_channels_share_one_budget(monkeypatch):
     monkeypatch.setattr(feed_mod.asyncio, "sleep", clock.sleep)
 
     channel_ids = list(range(100, 110))
-    channels = {cid: _FakeChannel(cid, clock) for cid in channel_ids}
+    channels = {cid: _FakeChannel(cid, clock, guild_id=cid) for cid in channel_ids}
     cog = _cog(channels)
 
     items = [_text_activity(i) for i in range(1, 31)]

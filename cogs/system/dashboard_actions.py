@@ -105,6 +105,9 @@ role.
   kinds and those of ``dashboard_config_actions``.
   Refused as ``actor_missing_manage_guild``, then
   ``actor_missing_manage_roles``.
+* The channel, by the executors that post or edit in one (``channel_access.can_write``): only where the
+  actor may write themselves, refused as ``actor_cannot_post``. A reaction role needs a
+  channel they can see (``actor_cannot_view``).
 * Checked by their own executors: Manage Channels for the autoroom kinds, the
   permission ``/autoroom`` asks for (:func:`_autoroom_gate`, refused as
   ``actor_missing_manage_channels``), and Manage Server for the music (code under
@@ -300,7 +303,7 @@ from cogs.system.dashboard_music_actions import EXECUTORS as _MUSIC_EXECUTORS
 from cogs.system.dashboard_test_actions import ACTOR_KINDS as _TEST_ACTOR_KINDS
 from cogs.system.dashboard_test_actions import EXECUTORS as _TEST_EXECUTORS
 from cogs.system.dashboard_user_actions import EXECUTORS as _USER_EXECUTORS
-from tools import autoroom, i18n, modchecks, premium, role_menus, settings
+from tools import autoroom, channel_access, i18n, modchecks, premium, role_menus, settings
 from tools.config_loader import config_loader
 from tools.formats import random_colour
 from tools.i18n import _
@@ -592,6 +595,8 @@ async def _exec_verify_button_post(bot, guild_id, payload, actor):
         return {"ok": False, "error": "guild_unavailable"}
     if not channel.permissions_for(me).send_messages:
         return {"ok": False, "error": "missing_send_permission"}
+    if not channel_access.can_write(channel, actor):
+        return {"ok": False, "error": "actor_cannot_post"}
 
     # The configurer gate, on the role this button will hand out. coerce_id
     # because the dashboard writes snowflakes as STRINGS (the VerifyView button
@@ -690,6 +695,8 @@ async def _exec_reaction_role_add(bot, guild_id, payload, actor):
     me = guild.me
     if me is None:
         return {"ok": False, "error": "guild_unavailable"}
+    if not channel_access.can_view(channel, actor):
+        return {"ok": False, "error": "actor_cannot_view"}
 
     role = guild.get_role(role_id)
     if role is None:
@@ -926,6 +933,8 @@ async def _exec_button_panel_post(bot, guild_id, payload, actor):
         return {"ok": False, "error": "guild_unavailable"}
     if not channel.permissions_for(me).send_messages:
         return {"ok": False, "error": "missing_send_permission"}
+    if not channel_access.can_write(channel, actor):
+        return {"ok": False, "error": "actor_cannot_post"}
 
     br = _button_roles_module()
     max_buttons = getattr(br, "MAX_BUTTONS", 25)
@@ -1296,6 +1305,8 @@ async def _exec_button_panel_edit(bot, guild_id, payload, actor):
     channel = guild.get_channel_or_thread(stored_channel_id)
     if channel is None:
         return {"ok": False, "error": "channel_not_found"}
+    if not channel_access.can_write(channel, actor):
+        return {"ok": False, "error": "actor_cannot_post"}
     try:
         message = await channel.fetch_message(message_id)
     except Exception:
@@ -1519,6 +1530,8 @@ async def _exec_role_menu_post(bot, guild_id, payload, actor):
         return {"ok": False, "error": "guild_unavailable"}
     if not channel.permissions_for(me).send_messages:
         return {"ok": False, "error": "missing_send_permission"}
+    if not channel_access.can_write(channel, actor):
+        return {"ok": False, "error": "actor_cannot_post"}
 
     rm = _role_menus_module()
     # EFFECTIVE cap (M4a-3: FREE unless this guild has Yasuho+), resolved the
@@ -1640,7 +1653,8 @@ async def _exec_role_menu_edit(bot, guild_id, payload, actor):
     Success: ``{"ok": true, "message_id", "channel_id", "options": <count>}``.
     Errors: ``message_not_found``, ``guild_unavailable``, ``no_options``,
     ``too_many_options``, ``menu_not_found``, ``menu_archived``,
-    ``channel_not_found``, ``edit_failed``, and the role refusals below.
+    ``channel_not_found``, ``actor_cannot_post``, ``edit_failed``, and the role refusals
+    below.
 
     The BOT writes the row, unlike ``button_panel_edit``: the dashboard writes
     nothing. The row, looked up in the authoritative guild, is what proves that the
@@ -1705,6 +1719,8 @@ async def _exec_role_menu_edit(bot, guild_id, payload, actor):
     channel = guild.get_channel_or_thread(row["channel_id"])
     if channel is None:
         return {"ok": False, "error": "channel_not_found"}
+    if not channel_access.can_write(channel, actor):
+        return {"ok": False, "error": "actor_cannot_post"}
     config = _menu_config(raw_config, options)
     loc = await i18n.resolve_guild_locale(bot, guild)
     view_cls = _role_menus_module().RoleMenuView
@@ -2750,6 +2766,9 @@ async def reconcile(bot):
 # ---------------------------------------------------------------------------
 
 
+MAX_RUNNING = 3  # actions of one server carried out at the same time
+
+
 class DashboardActions(commands.Cog):
     """LISTENs for dashboard action ids and drives each to completion."""
 
@@ -2769,6 +2788,8 @@ class DashboardActions(commands.Cog):
         # Strong refs to per-notification / reconcile tasks so the loop can't GC
         # one mid-run (the dashboard_sync / sponsorblock pattern).
         self._handlers = set()
+        # One server that queues many must not send them all to Discord at once.
+        self._slots = weakref.WeakValueDictionary()
 
         self._dsn = config_loader.get("Database", "PostgreSQL", fallback=None)
         if not self._dsn:
@@ -2836,7 +2857,15 @@ class DashboardActions(commands.Cog):
         if action_id is None:
             return
         try:
-            await handle_action(self.bot, action_id)
+            guild_id = await self.bot.db_pool.fetchval(
+                "SELECT guild_id FROM dashboard_actions WHERE id = $1", action_id
+            )
+            # A person's own action has no server: it waits for nobody.
+            slots = self._slots.setdefault(
+                guild_id or -action_id, asyncio.Semaphore(MAX_RUNNING)
+            )
+            async with slots:
+                await handle_action(self.bot, action_id)
         except Exception:
             log.exception("dashboard_actions: handler crashed")
 

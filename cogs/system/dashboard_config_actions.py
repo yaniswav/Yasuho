@@ -15,7 +15,7 @@ Snowflakes travel as strings, both ways.
   what turns tickets on. If the channel cannot be stored, the panel is taken down.
   Success: ``{"ok": true, "channel_id", "message_id"}``. Errors: ``bad_channel_id``,
   ``channel_not_found``, ``not_text_channel``, ``missing_permissions``,
-  ``send_failed``.
+  ``actor_cannot_post`` (the person may not write there), ``send_failed``.
   Replay: posts a second panel; both work.
 * ``ticket_disable``: ``{}``. Does what ``/ticket disable`` does: forgets the panel
   channel and nothing else, so the support role, the log channel and the panel
@@ -56,7 +56,7 @@ import discord
 from cogs.config import youtube
 from cogs.config.tickets import guild_config, preflight
 from cogs.config.tickets.panel import send_panel
-from tools import premium, settings
+from tools import channel_access, premium, settings
 from tools.snowflake import coerce_id
 from tools.youtube import parse_channel_input
 
@@ -95,6 +95,8 @@ async def _exec_ticket_panel_post(bot, guild_id, payload, actor):
         channel.permissions_for(guild.me), preflight.SETUP_PERMISSIONS
     ):
         return _error("missing_permissions")
+    if not channel_access.can_write(channel, actor):
+        return _error("actor_cannot_post")
 
     # The save this panel follows may not have been notified yet.
     settings.invalidate_guild(guild_id)

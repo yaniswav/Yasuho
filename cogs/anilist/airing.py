@@ -1364,7 +1364,7 @@ class AniListAiring(NoPingReplies, commands.Cog):
         Returns True when the post went out pinging that role, else False.
         """
 
-        channel = await open_channel(self.bot, channel_id)
+        channel = await open_channel(self.bot, channel_id, guild_id)
         if channel is None:
             log.warning(
                 "AniList airing: feed channel %s is unresolvable", channel_id

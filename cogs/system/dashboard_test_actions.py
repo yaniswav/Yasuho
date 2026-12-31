@@ -34,6 +34,7 @@ Error codes (under ``error``):
 * ``wrong_type``: nobody can post directly in it (a forum, a category);
 * ``forbidden``, always with ``missing``: the permission names Yasuho lacks there,
   empty when Discord refused without one of them being missing;
+* ``actor_cannot_post``: the person may not write in that channel themselves;
 * ``cooldown``: one test per server (``welcome_test``, ``goodbye_test``) or per feed
   (``anilist_feed_test``) every :data:`COOLDOWN_SECONDS`, counted from the last test
   that got past every check above;
@@ -55,7 +56,7 @@ import discord
 from cogs.anilist.airing import sample_airing_card
 from cogs.anilist.helpers import find_channel, reopen
 from cogs.config import arrivals, welcome
-from tools import i18n, settings
+from tools import channel_access, i18n, settings
 from tools.cooldowns import Cooldowns
 from tools.i18n import _
 from tools.snowflake import coerce_id
@@ -70,8 +71,8 @@ def _error(code, **extra):
     return {"ok": False, "error": code, **extra}
 
 
-def _channel_refusal(channel, me, needed):
-    """Why Yasuho cannot post in ``channel``, as an error result, or None."""
+def _channel_refusal(channel, me, needed, actor):
+    """Why Yasuho may not post in ``channel`` for ``actor``, as an error, or None."""
 
     if channel is None:
         return _error("channel_missing")
@@ -80,7 +81,9 @@ def _channel_refusal(channel, me, needed):
         return _error("wrong_type")
     perms = channel.permissions_for(me)
     missing = [name for name in needed if not getattr(perms, name)]
-    return _error("forbidden", missing=missing) if missing else None
+    if missing:
+        return _error("forbidden", missing=missing)
+    return None if channel_access.can_write(channel, actor) else _error("actor_cannot_post")
 
 
 def _claim_cooldown(key):
@@ -137,7 +140,7 @@ async def _exec_welcome_test(bot, guild_id, payload, actor):
         needed.append("embed_links")
     if welcome.wants_card(config):
         needed.append("attach_files")
-    refusal = _channel_refusal(channel, guild.me, needed)
+    refusal = _channel_refusal(channel, guild.me, needed, actor)
     if refusal is not None:
         return refusal
     if not _claim_cooldown(("welcome", guild_id)):
@@ -172,7 +175,7 @@ async def _exec_goodbye_test(bot, guild_id, payload, actor):
     needed = ["view_channel", "send_messages"]
     if config["mode"] == arrivals.MODE_EMBED:
         needed.append("embed_links")
-    refusal = _channel_refusal(channel, guild.me, needed)
+    refusal = _channel_refusal(channel, guild.me, needed, actor)
     if refusal is not None:
         return refusal
     if not _claim_cooldown(("goodbye", guild_id)):
@@ -211,7 +214,7 @@ async def _exec_anilist_feed_test(bot, guild_id, payload, actor):
         needed[1] = "send_messages_in_threads"
         if channel.archived and channel.locked:
             needed.append("manage_threads")
-    refusal = _channel_refusal(channel, guild.me, needed)
+    refusal = _channel_refusal(channel, guild.me, needed, actor)
     if refusal is not None:
         return refusal
     if not _claim_cooldown(("anilist", guild_id, channel_id)):

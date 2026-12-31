@@ -130,7 +130,7 @@ def _hub(channel_id):
 
 
 def _row(guild_id, hubs):
-    return {"guild_id": guild_id, "settings": {"autorooms": hubs}}
+    return {"guild_id": guild_id, "hubs": hubs}
 
 
 class _GatedPool:

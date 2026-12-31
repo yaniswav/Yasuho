@@ -613,15 +613,8 @@ class Votes(commands.Cog):
         fire-time check (:meth:`on_vote_reminder_timer_complete`) can tell
         "still the vote that scheduled me" from "already voted again since".
 
-        RETENTION NOTE: a pending row here can outlive an erasure. Every query
-        in ``privacy.USER_DELETE_QUERIES`` is keyed ``WHERE user_id = $1`` (a
-        guard its tests enforce repo-wide) and a timer keys the id INSIDE its
-        JSONB ``extra``, so `?mydata deleteprofile` does not reach it - exactly
-        as it does not reach a user's pending reminders or a tempban. It is at
-        most one row naming a user id and a timestamp, for at most
-        :data:`REMINDER_DELAY_HOURS`, and the fire-time check treats a missing
-        ledger row as "erased, say nothing", so the erasure still wins where it
-        counts: nothing is ever sent.
+        `?mydata deleteprofile` deletes the pending row with the vote record
+        (``privacy.USER_DELETE_QUERIES``).
         """
         reminder = self.bot.get_cog("Reminder")
         if reminder is None:
@@ -673,9 +666,8 @@ class Votes(commands.Cog):
 
         Three live checks, all required, because a lot can change in 12h: the
         preference may have been turned off since it was scheduled, the ledger
-        row may have been ERASED since (``?mydata deleteprofile`` deletes
-        topgg_votes but not this pending timer, and an erasure must always win
-        over a nudge scheduled before it), and the user may already have voted
+        row may have been ERASED since (an erasure must always win over a nudge
+        already claimed when it ran), and the user may already have voted
         again (in which case that newer vote already rescheduled its own
         reminder - see :meth:`_schedule_reminder` - so firing this one too would
         be a duplicate nag). Never raises: a failure here costs one missed

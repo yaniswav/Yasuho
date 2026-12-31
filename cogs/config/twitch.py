@@ -1,4 +1,5 @@
 import logging
+import re
 import types
 import typing
 
@@ -26,6 +27,8 @@ LEGACY_ROLE_NAME = "Live \U0001F534"
 # Hint shown in modals so admins know what they can interpolate.
 PLACEHOLDER_HINT = "{streamer} {mention} {url} {game} {title} {server}"
 ASSET_HINT = "https://... or {avatar}"
+_PLACEHOLDER_RE = re.compile(r"\{(streamer|mention|url|game|title|server|avatar)\}")
+_USER_MENTION_RE = re.compile(r"<@!?(\d{15,20})>")
 
 # Twitch's own colour palette (brand purple, aliased as "twitch" and "purple")
 # lives on TwitchPanel.colour_names below, so the shared embed_creator palette
@@ -561,17 +564,16 @@ class Twitch(commands.Cog):
             return text
         guild = member.guild if member else None
         replacements = {
-            "{streamer}": member.display_name if member else "",
-            "{mention}": member.mention if member else "",
-            "{url}": (getattr(activity, "url", "") or "") if activity else "",
-            "{game}": (getattr(activity, "game", "") or "") if activity else "",
-            "{title}": (getattr(activity, "name", "") or "") if activity else "",
-            "{server}": guild.name if guild else "",
-            "{avatar}": member.display_avatar.url if member else "",
+            "streamer": member.display_name if member else "",
+            "mention": member.mention if member else "",
+            "url": (getattr(activity, "url", "") or "") if activity else "",
+            "game": (getattr(activity, "game", "") or "") if activity else "",
+            "title": (getattr(activity, "name", "") or "") if activity else "",
+            "server": guild.name if guild else "",
+            "avatar": member.display_avatar.url if member else "",
         }
-        for key, value in replacements.items():
-            text = text.replace(key, value)
-        return text
+        # In one pass: a stream title is not a template.
+        return _PLACEHOLDER_RE.sub(lambda match: replacements[match[1]], text)
 
     def _compose(self, config, member, activity=None):
         """Build (content, embed) exactly as a real go-live would render."""
@@ -859,7 +861,16 @@ class Twitch(commands.Cog):
                 if embed is not None:
                     kwargs["embed"] = embed
                 if kwargs:
-                    await channel.send(**kwargs)
+                    # The member and whoever the template names, nobody the title names.
+                    named = map(int, _USER_MENTION_RE.findall(config.get("text") or ""))
+                    ids = list(dict.fromkeys((member.id, *named)))[:100]  # Discord's limit
+                    users = [discord.Object(each) for each in ids]
+                    await channel.send(
+                        **kwargs,
+                        allowed_mentions=discord.AllowedMentions(
+                            everyone=False, roles=False, users=users
+                        ),
+                    )
             except Exception:
                 self._told.forget((guild.id, member.id))
                 log.exception("Twitch alert send failed")

@@ -49,16 +49,17 @@ class _Message:
 
 
 class _Channel(discord.TextChannel):
-    def __init__(self, *, denied=(), error=None, delete_error=None, on_send=None):
+    def __init__(self, *, denied=(), error=None, delete_error=None, on_send=None, silent=()):
         self.id = CID
         self.denied = set(denied)
+        self.silent = silent  # who may not write there
         self.error = error
         self.message = _Message(delete_error)
         self.on_send = on_send
         self.sent = []
 
     def permissions_for(self, member):
-        denied = self.denied
+        denied = self.denied | ({"send_messages"} if member in self.silent else set())
         return type("P", (), {"__getattr__": lambda _s, name: name not in denied})()
 
     async def send(self, **kwargs):
@@ -304,6 +305,16 @@ async def test_the_panel_is_the_one_of_ticket_setup_and_turns_tickets_on(monkeyp
     # Not on yet when the panel goes out, on once it is there.
     assert guild_config.KEY_PANEL_CHANNEL not in seen[0]
     assert pool.blob[guild_config.KEY_PANEL_CHANNEL] == CID
+
+
+async def test_no_panel_where_the_person_may_not_write():
+    actor = object()
+    channel, pool = _Channel(silent=[actor]), _Pool()
+    result = await ca.EXECUTORS["ticket_panel_post"](
+        _Bot(_Guild(channel), pool), GID, {"channel_id": str(CID)}, actor
+    )
+    assert result == {"ok": False, "error": "actor_cannot_post"}
+    assert channel.sent == [] and guild_config.KEY_PANEL_CHANNEL not in pool.blob
 
 
 @pytest.mark.parametrize("name", preflight.SETUP_PERMISSIONS)

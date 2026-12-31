@@ -287,6 +287,7 @@ _ACTOR_COLUMNS = (
     "requested_by",
     "owner_id",
     "author_id",
+    "added_by",
 )
 # ... and the same lesson on the other side of the test. ``mutedmembers`` spells
 # its guild column ``mguild_id``, so a scope test keyed on the literal
@@ -294,6 +295,30 @@ _ACTOR_COLUMNS = (
 # a false positive, because those rows die with their guild like every other
 # guild record (retention.GUILD_DELETE_QUERIES deletes it WHERE mguild_id).
 _GUILD_COLUMNS = ("guild_id", "mguild_id")
+
+
+def _tables_naming_a_person():
+    """Every table with a BIGINT column that names a person, a server's rows included."""
+    with open(_SCHEMA_PATH, encoding="utf-8") as handle:
+        ddl = re.sub(r"--[^\n]*", "", handle.read())
+    actor = "|".join(_ACTOR_COLUMNS)
+    tables = re.findall(
+        r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)\s*\((.*?)\n\s*\)\s*;", ddl, re.S | re.I
+    )
+    return {
+        name for name, body in tables if re.search(rf"^\s*(?:{actor})\s+BIGINT\b", body, re.M)
+    }
+
+
+def test_every_table_naming_a_person_is_exported_or_says_why_not():
+    exempt = {
+        "anilist_feed_posts",  # its user_id is an AniList account, not a Discord one
+    }
+    source = inspect.getsource(privacy.collect_user_export)
+    tables = _tables_naming_a_person()
+    assert {"mutedmembers", "twitch_alert", "anilist_follows", "tickets"} <= tables
+    missing = {name for name in tables if not re.search(rf"FROM {name}\b", source)}
+    assert missing == exempt
 
 
 def _user_scoped_tables():
@@ -505,7 +530,7 @@ class _ProfileExportPool(_ExportPool):
 async def test_export_carries_the_profile_its_visibilities_and_the_legacy_row():
     data, _avatars = await privacy.collect_user_export(_ProfileExportPool(), 42)
 
-    assert data["export_version"] == privacy.EXPORT_VERSION == 20
+    assert data["export_version"] == privacy.EXPORT_VERSION == 21
     assert data["profile"]["bio"] == "hello"
     assert data["profile"]["accent"] == 0x5865F2
     # Decoded, not a JSON string.
@@ -595,12 +620,13 @@ async def test_the_wide_erasure_adds_the_vote_ledger_to_the_same_transaction():
         "premium_entitlements",
         "premium_upsells",
         "topgg_votes",
+        "vote_reminders",
         "user_rank_cards",
         "anilist_tokens",
         "anilist_airing_optins",
         "anilist_chapter_optins",
     ]
-    assert len(executed) == 18
+    assert len(executed) == 19
     assert counts["premium_entitlements"] == 1
     assert counts["premium_upsells"] == 1
     assert counts["topgg_votes"] == 1
@@ -690,6 +716,11 @@ def test_forget_never_widens_beyond_the_owner():
         if _table == "tickets_ratings":
             # The one UPDATE (clears what the opener wrote, keeps the server's row).
             assert query.endswith("WHERE opener_id = $1 AND rating IS NOT NULL")
+            continue
+        if _table == "vote_reminders":
+            # A timer keeps the id inside its JSON.
+            assert "event = 'vote_reminder'" in query
+            assert query.endswith("AND extra->>'user_id' = ($1::bigint)::text")
             continue
         assert query.endswith(f"WHERE {column} = $1")
 
@@ -1221,7 +1252,7 @@ async def test_the_export_carries_the_actors_own_journal_entries_only():
     pool = _AuditPool()
     data, _avatars = await privacy.collect_user_export(pool, 42)
 
-    assert data["export_version"] == privacy.EXPORT_VERSION == 20
+    assert data["export_version"] == privacy.EXPORT_VERSION == 21
     assert data["dashboard_audit"] == [
         {
             "guild_id": 7,
@@ -1520,6 +1551,7 @@ _WIDE_ONLY_PROMPT_PHRASES = {
     "room_prefs": "remembered voice room settings",
     "tickets_ratings": "ratings and comments you left on support tickets",
     "topgg_votes": "top.gg vote record",
+    "vote_reminders": "top.gg vote record",
     "user_rank_cards": "background image you",
     "anilist_tokens": "AniList link",
     "anilist_airing_optins": "alert opt-in",
@@ -1536,6 +1568,7 @@ _WIDE_ONLY_RESULT_PHRASES = {
     "room_prefs": "remembered voice room settings are gone",
     "tickets_ratings": "ticket ratings and comments are gone",
     "topgg_votes": "top.gg vote record is gone",
+    "vote_reminders": "top.gg vote record is gone",
     "user_rank_cards": "personal rank card",
     "anilist_tokens": "AniList link is gone",
     "anilist_airing_optins": "alert opt-in",

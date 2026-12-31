@@ -134,6 +134,10 @@ def passes_filters(activity, filters):
 # limit, leaving room for the spoiler-safe truncation suffix.
 TEXT_LIMIT = 2048
 
+# How much of a text is read: what follows would be cut anyway, and the patterns below
+# take a time that grows with the square of its length.
+RAW_LIMIT = 4 * TEXT_LIMIT
+
 
 # --- AniList markdown -> Discord markdown -----------------------------------
 # AniList text activities use an AniList-flavoured markdown that differs from
@@ -166,6 +170,7 @@ _SPOILER_RE = re.compile(r"~!(.+?)!~", re.DOTALL)
 # Discord's positional '||' pairing.
 _SPOILER_OPEN = "\x00"
 _SPOILER_CLOSE = "\x01"
+_EMPTY_SPOILER_RE = re.compile(r"\x00\s*\x01")
 
 # __text__ is BOLD on AniList, but Discord renders __ as underline -> **text**.
 _BOLD_RE = re.compile(r"__(.+?)__", re.DOTALL)
@@ -209,6 +214,9 @@ def convert_text(raw, limit=TEXT_LIMIT):
     # 0. Drop any stray sentinel characters so user text cannot forge a spoiler
     #    boundary the converter relies on below.
     text = text.replace(_SPOILER_OPEN, "").replace(_SPOILER_CLOSE, "")
+    shortened = len(text) > RAW_LIMIT
+    unread = text[RAW_LIMIT - 2 :]  # with a marker cut in two
+    text = text[:RAW_LIMIT]
 
     # 0b. Escape every user-typed literal '|'. Sentinels keep the CONVERTER's own
     #     spoiler bars internally consistent, but the final string still mixes
@@ -226,7 +234,15 @@ def convert_text(raw, limit=TEXT_LIMIT):
     text = _TAG_RE.sub("", text)
 
     # 2. Centered blocks BEFORE spoilers (so ~~~...~~~ wins over a stray ~!...!~).
+    #    One that ends in the unread part is closed here: left open after a "!", its
+    #    "~~~" would read as the end of a spoiler.
+    if shortened and "~~~" in unread and "~~~" in _CENTER_RE.sub("", text):
+        text += "~~~"
     text = _CENTER_RE.sub(r"\1", text)
+
+    # 2b. The end of a spoiler may be in the part that was not read: hide the rest.
+    if shortened and "~!" in _SPOILER_RE.sub("", text):
+        text += "!~"
 
     # 3. Spoilers -> sentinel-marked spans (converted to Discord '||' at the end).
     text = _SPOILER_RE.sub(_SPOILER_OPEN + r"\1" + _SPOILER_CLOSE, text)
@@ -243,20 +259,30 @@ def convert_text(raw, limit=TEXT_LIMIT):
         url = (match.group(1) or "").strip()
         before = match.string[: match.start()]
         inside_spoiler = before.count(_SPOILER_OPEN) > before.count(_SPOILER_CLOSE)
-        if not inside_spoiler and url.lower().startswith(("http://", "https://")):
+        # A spoiler may begin or end between the brackets: keep its bars.
+        bars = "".join(c for c in match[0] if c in (_SPOILER_OPEN, _SPOILER_CLOSE))
+        if not (inside_spoiler or bars) and url.lower().startswith(("http://", "https://")):
             image_urls.append(url)
-        return ""
+        return bars
 
     text = _IMAGE_RE.sub(_strip_image, text)
 
     # 6. Video embeds -> the bare (clickable) url.
     text = _VIDEO_RE.sub(lambda m: (m.group(1) or "").strip(), text)
 
+    # 6b. A spoiler that held only an image is empty now. Discord wants something between
+    #     the bars: it would pair "||||" with the next spoiler and show that one.
+    text = _EMPTY_SPOILER_RE.sub("", text)
+    #     A backslash before a bar would cancel it.
+    text = text.replace("\\" + _SPOILER_OPEN, "\\ " + _SPOILER_OPEN)
+
     # 7. Tidy the whitespace the removals may have left behind.
     text = _TRAILING_WS_RE.sub("\n", text)
     text = _BLANK_LINES_RE.sub("\n\n", text)
     text = text.strip()
 
+    if shortened and len(text) <= limit:
+        text += "..."
     text = _truncate(text, limit)
 
     # 8. Now that image extraction and truncation have placed every boundary,
@@ -283,6 +309,7 @@ def _truncate(text, limit):
     cut = text[:limit].rstrip()
     if cut.endswith("|") and not cut.endswith("||"):
         cut = cut[:-1].rstrip()
+    cut = cut.removesuffix(_SPOILER_OPEN)  # nothing after it: no empty pair of bars
     if cut.count(_SPOILER_OPEN) > cut.count(_SPOILER_CLOSE):
         cut += _SPOILER_CLOSE
     return cut + "..."

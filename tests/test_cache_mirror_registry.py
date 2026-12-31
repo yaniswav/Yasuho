@@ -720,8 +720,9 @@ class MirrorPool:
             ]
         if "FROM guild_settings" in query:
             return [
-                {"guild_id": gid, "settings": blob}
+                {"guild_id": gid, "hubs": blob["autorooms"]}
                 for gid, blob in self.guild_settings.items()
+                if "autorooms" in blob
             ]
         raise AssertionError("unexpected fetch: {!r}".format(query))
 

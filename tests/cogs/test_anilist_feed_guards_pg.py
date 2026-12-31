@@ -116,7 +116,7 @@ async def test_moving_a_feed_keeps_its_filters_and_its_age(pool):
 
 
 class _Channel:
-    guild = None
+    guild = types.SimpleNamespace(id=G)
 
     def __init__(self, error=None):
         self.error = error
@@ -170,7 +170,7 @@ def _no_guild_locale(monkeypatch):
     "channel, reason",
     [
         (None, "unreachable"),
-        (types.SimpleNamespace(guild=None), "wrong_type"),
+        (types.SimpleNamespace(guild=types.SimpleNamespace(id=G)), "wrong_type"),
         (_Channel(_http(discord.Forbidden, 403)), "forbidden"),
         (_Channel(_http(discord.NotFound, 404)), "not_found"),
         (_Channel(_http(discord.HTTPException, 500)), "http_error"),

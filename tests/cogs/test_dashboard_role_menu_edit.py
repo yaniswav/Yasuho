@@ -110,7 +110,12 @@ class _Env:
         self.cog = None
         roles = [_Role(BLUE, 1), _Role(RED, 2), _Role(HIGH, 7), _Role(TOP, 50)]
         self.roles = {role.id: role for role in roles}
-        self.channels = {CID: types.SimpleNamespace(id=CID, fetch_message=self._fetch)}
+        self.rights = discord.Permissions(view_channel=True, send_messages=True)
+        self.channels = {
+            CID: types.SimpleNamespace(
+                id=CID, fetch_message=self._fetch, permissions_for=lambda _member: self.rights
+            )
+        }
         self.guild = types.SimpleNamespace(
             id=GID,
             owner_id=1,
@@ -299,6 +304,13 @@ async def test_a_missing_config_is_refused(config):
         env, GID, {"message_id": str(MID), "config": config}, env.actor
     )
     assert result == {"ok": False, "error": "no_options"}
+
+
+async def test_a_menu_is_not_edited_where_the_person_may_not_write():
+    env = _Env()
+    env.rights = discord.Permissions(view_channel=True)
+    assert await env.edit() == {"ok": False, "error": "actor_cannot_post"}
+    assert env.message.edits == [] and env.db_pool.writes == 0
 
 
 async def test_only_a_menu_of_this_server_can_be_edited():

@@ -183,13 +183,13 @@ def _bot(found):
 
 async def test_an_archived_thread_is_reopened():
     thread = Thread(Guild(), archived=True)
-    assert await helpers.open_channel(_bot(thread), 1) is thread
+    assert await helpers.open_channel(_bot(thread), 1, thread.guild.id) is thread
     assert thread.events == [("edit", {"archived": False})]
 
 
 async def test_a_locked_thread_is_left_to_the_send_to_refuse():
     thread = Thread(Guild(), archived=True, locked=True)
-    assert await helpers.open_channel(_bot(thread), 1) is thread
+    assert await helpers.open_channel(_bot(thread), 1, thread.guild.id) is thread
     assert thread.events == []
 
 
@@ -197,7 +197,7 @@ async def test_a_locked_thread_is_left_to_the_send_to_refuse():
 async def test_a_channel_that_cannot_be_found_is_none(error):
     """Raising here would stop the round before its cursor is saved, and the next
     one would post everything again."""
-    assert await helpers.open_channel(_bot(error), 1) is None
+    assert await helpers.open_channel(_bot(error), 1, 1) is None
 
 
 async def test_a_thread_that_cannot_be_reopened_does_not_stop_the_round():
@@ -207,7 +207,7 @@ async def test_a_thread_that_cannot_be_reopened_does_not_stop_the_round():
         raise TimeoutError
 
     thread.edit = edit
-    assert await helpers.open_channel(_bot(thread), 1) is thread
+    assert await helpers.open_channel(_bot(thread), 1, thread.guild.id) is thread
 
 
 @pytest.mark.parametrize("adult", [True, False])
@@ -230,3 +230,9 @@ async def test_the_feed_asks_for_an_archived_thread_only_when_it_matters(adult):
     await cog._dispatch([feed], {(1, 9): {7}}, [activity])
     assert delivered == [activity]
     assert len(cog.bot.asked) == int(adult)
+
+
+async def test_a_thread_of_another_server_is_not_even_reopened():
+    thread = Thread(Guild(), archived=True)
+    assert await helpers.open_channel(_bot(thread), 1, thread.guild.id + 1) is None
+    assert thread.events == []
