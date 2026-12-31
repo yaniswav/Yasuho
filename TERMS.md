@@ -1,12 +1,12 @@
 # Yasuho - Terms of Service
 
-_Last updated: October 7, 2026_
+_Last updated: December 31, 2026_
 
 These terms govern your use of Yasuho ("the bot"), a Discord community bot, and
-of its web dashboard. Yasuho is operated by **Horizon Vista**, a sole
-proprietorship (micro-entreprise) based in France ("we", "us"). By adding the bot
-to a server, using its commands, or using the dashboard, you agree to these
-terms. If you do not agree, do not use the bot.
+of its web dashboard and voice channel player. Yasuho is operated by **Horizon
+Vista**, a sole proprietorship (micro-entreprise) based in France ("we", "us").
+By adding the bot to a server, using its commands, the dashboard or the player,
+you agree to these terms. If you do not agree, do not use the bot.
 
 ## 1. Who can use the bot
 
@@ -28,7 +28,7 @@ You agree not to use the bot to:
 - harass, spam or harm other users, including through reminders, custom
   commands, music requests or any feature that posts content;
 - try to disrupt, overload, reverse-engineer or gain unauthorised access to the
-  bot, its dashboard, its servers or other users' data;
+  bot, its dashboard, its player, its servers or other users' data;
 - abuse rate limits, quotas or anti-abuse protections, or work around them.
 
 We may limit, suspend or block any user or server that breaks these rules, in

@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: December 30, 2026_
+_Last updated: December 31, 2026_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -101,6 +101,22 @@ current track (including its title and author), the queue, the voice and text
 channels, the playback settings and the user ID of the member who controls the
 session, so that playback can resume after a restart. This is deleted when the
 bot leaves the voice channel, or when the server's data is purged.
+
+**Voice channel player** (the page you can open inside Discord to see and control
+the music): when you open it, the page signs you in through Discord. Discord
+gives the bot your basic profile (such as your username and avatar); the bot uses
+only your user ID and your Discord language, and discards the rest and the login
+token at once. A random sign-in ticket, tied to your user ID and language, stays
+in memory for one hour at most. While the page is open, the bot checks which
+voice channel you are in, to show you the music of that channel and nothing else.
+What you do there works like the commands and buttons: others in the server can
+see it, for example your last action and the songs you asked for on the music
+panel, or the message of a vote you start to skip a song. To prevent abuse, the
+bot also counts recent requests by user ID and by the network address they come
+from; these counters stay in memory only and are gone at the latest when the bot
+restarts. The page sets no cookie. Apart from the music session described above,
+nothing you do there is written to our database. Our web server keeps no access
+log for this page. Server managers can turn the player off with `/music player`.
 
 **User preferences**: language, time zone (only if you choose one with
 `/language timezone`; `/language timezone auto` removes it), privacy toggles, and similar settings you set yourself.
@@ -328,6 +344,7 @@ European Union, in Sweden.
 - Anonymous command-error counters: 30 days.
 - Anonymous music-start counters: 400 days.
 - Anonymous bot join/leave log: 400 days.
+- Voice channel player sign-in tickets: one hour at most, in memory only.
 - Technical logs: the bot's logs and the dashboard's service logs, 30 days; the
   dashboard's web access logs (IP address, browser user-agent, requested page,
   date), 15 days. Logs never contain message text, and Discord IDs appear in
