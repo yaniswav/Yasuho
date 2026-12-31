@@ -274,7 +274,10 @@ class _Commands:
         )
         self.bot = bot
         self.cog = settings_cog.Settings(bot)
-        author = types.SimpleNamespace(id=1, top_role=_Role(5, position=40))
+        author = types.SimpleNamespace(
+            id=1, top_role=_Role(5, position=40),
+            guild_permissions=discord.Permissions(manage_roles=True),
+        )
         self.ctx = types.SimpleNamespace(
             guild=_guild(*roles), author=author, send=self._send, defer=self._defer
         )

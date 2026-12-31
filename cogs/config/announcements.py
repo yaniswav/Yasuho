@@ -189,6 +189,8 @@ class ScheduleModal(LocaleModal):
     scheduled-announcement engine, which posts it exactly once per occurrence
     even across a restart."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel, zone="UTC"):
         super().__init__(title=_("Schedule the announcement"))
         self.panel = panel
@@ -275,6 +277,8 @@ class AnnouncePanel(AuthorView):
     Exposes ``embed_config`` (the draft embed the shared modals mutate) and
     ``on_embed_changed`` (re-render in place, no persistence).
     """
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, draft, timeout=600):
         super().__init__(
@@ -601,6 +605,8 @@ def _summary_plain(row):
 class ScheduledPanel(AuthorView):
     """List this server's scheduled announcements; pause, resume or delete one."""
 
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, author_id, rows, selected=None):
         super().__init__(author_id, deny_message="This panel isn't for you.")
         self.cog = cog
@@ -648,19 +654,6 @@ class ScheduledPanel(AuthorView):
             )
             embed.description = text if len(text) <= 4000 else text[:3997] + "..."
         return embed
-
-    async def interaction_check(self, interaction):
-        # Authority is re-checked on every click, not only when /announcements
-        # opened the panel: a manager who lost Manage Server loses the panel.
-        if not await super().interaction_check(interaction):
-            return False
-        perms = getattr(interaction.user, "guild_permissions", None)
-        if perms is None or not perms.manage_guild:
-            await interaction.response.send_message(
-                _("You need the Manage Server permission for this."), ephemeral=True
-            )
-            return False
-        return True
 
     @property
     def store(self):

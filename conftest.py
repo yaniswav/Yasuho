@@ -29,6 +29,7 @@ import shutil
 import sys
 import types
 
+import discord
 import pytest
 
 # ---------------------------------------------------------------------------
@@ -265,6 +266,7 @@ class _FakeUser:
     def __init__(self, user_id):
         self.id = user_id
         self.mention = f"<@{user_id}>"
+        self.guild_permissions = discord.Permissions.all()
 
 
 class FakeInteraction:

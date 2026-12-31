@@ -24,6 +24,7 @@ written and nothing is deleted. Pure fakes - no Discord, no DB.
 import types
 
 import discord
+import pytest
 
 from cogs.community.leveling.level_rewards import LevelRewards
 from cogs.config import settings as settings_cog
@@ -61,7 +62,9 @@ class FakeMember:
     def __init__(self, member_id, top_position, administrator=False):
         self.id = member_id
         self.top_role = FakeRole(1, position=top_position)
-        self.guild_permissions = types.SimpleNamespace(administrator=administrator)
+        self.guild_permissions = discord.Permissions(
+            administrator=administrator, manage_roles=True
+        )
 
 
 class FakeChannel:
@@ -368,7 +371,7 @@ async def test_twitch_live_role_refuses_a_role_above_the_configurer(make_interac
 
     assert saves == [], "the Live role must not be stored"
     assert panel.config["role_id"] is None
-    assert panel.rerendered == 0 and panel.errors == 0
+    assert panel.rerendered == 1 and panel.errors == 0, "the menu shows the stored role again"
     assert "equal to or above your highest role" in interaction.sent[0][0][0]
     assert interaction.sent[0][1]["ephemeral"] is True
 
@@ -462,3 +465,68 @@ async def test_twitch_removerole_allows_a_role_below_both():
 
     assert role.deleted, "the legitimate admin still removes the role"
     assert cog.saves and cog.saves[0][1]["role_id"] is None
+
+
+# -- Manage Server alone chooses none of these roles ---------------------------
+
+
+def _manager_only():
+    member = FakeMember(7, top_position=40)
+    member.guild_permissions = discord.Permissions(manage_guild=True)
+    return member
+
+
+async def test_a_manager_without_manage_roles_chooses_no_automatic_role(
+    fake_pool, make_interaction
+):
+    role = FakeRole(888, position=5)
+    guild = FakeGuild(bot_top=50, roles=[role])
+    role.guild = types.SimpleNamespace(id=guild.id)
+    ctx = FakeCtx(_manager_only(), guild)
+    bot = _AutoBot(fake_pool)
+
+    await settings_cog.Settings.autorole_set.callback(settings_cog.Settings(bot), ctx, role=role)
+    assert "Manage Roles" in _text(ctx)
+    ctx = FakeCtx(_manager_only(), guild)
+    await _rewards_cog(fake_pool).cmd_add(ctx, 1, role)
+    assert "Manage Roles" in _text(ctx)
+    assert fake_pool.calls == [] and bot.autoroles == {}
+
+    saves = []
+    panel = _FakePanel(guild, {"role_id": None}, saves)
+    click = make_interaction()
+    click.user = _manager_only()
+    await _role_select(panel, [role]).callback(click)
+    assert "Manage Roles" in click.sent[0][0][0] and saves == []
+
+
+async def test_a_manager_without_manage_roles_may_still_clear_the_live_role(make_interaction):
+    saves = []
+    panel = _FakePanel(FakeGuild(), {"role_id": 888}, saves)
+    click = make_interaction()
+    click.user = _manager_only()
+    await _role_select(panel, []).callback(click)
+    assert panel.config["role_id"] is None and saves and click.sent == []
+
+
+@pytest.mark.parametrize("command", ["twitch_addrole", "twitch_removerole"])
+async def test_a_manager_without_manage_roles_makes_and_deletes_no_live_role(command):
+    role = FakeRole(888, position=5)
+    guild = FakeGuild(bot_top=50, roles=[role])
+    guild.create_role = None  # calling it would raise
+    ctx = FakeCtx(_manager_only(), guild)
+    cog = _twitch_cog_with({"role_id": 888}, role)
+    await getattr(twitch_cog.Twitch, command).callback(cog, ctx)
+    assert "Manage Roles" in _text(ctx) and cog.saves == [] and role.deleted == []
+
+
+@pytest.mark.parametrize("position, linked", [(5, True), (45, False)])
+async def test_addrole_links_only_a_role_the_person_could_give(position, linked):
+    role = FakeRole(888, position=position)
+    role.name = twitch_cog.LEGACY_ROLE_NAME
+    guild = FakeGuild(bot_top=50)
+    guild.roles = [role]
+    cog = _twitch_cog_with({}, role)
+    ctx = FakeCtx(FakeMember(7, top_position=40), guild)
+    await twitch_cog.Twitch.twitch_addrole.callback(cog, ctx)
+    assert bool(cog.saves) is linked

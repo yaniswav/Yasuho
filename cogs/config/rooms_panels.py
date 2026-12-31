@@ -100,6 +100,21 @@ async def keep_access(channel, owner):
             await channel.set_permissions(target, overwrite=overwrite)
 
 
+def category_rule(channel, target, permission):
+    """What the category of ``channel`` says of ``permission`` for ``target``.
+
+    A room is created with the rules of its category: a refusal found there was put by
+    an admin, and the owner of the room may not lift it.
+    """
+    if channel.category is None:
+        return None
+    return getattr(channel.category.overwrites_for(target), permission)
+
+
+def _held_by_category():
+    return _("An admin closed the whole category of this room, so I can't change that here.")
+
+
 def _ownership_refused():
     """The answer when the owner grant of a claim or a transfer failed."""
     return _(
@@ -504,7 +519,11 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
         everyone = channel.guild.default_role
         overwrite = channel.overwrites_for(everyone)
         locked = overwrite.connect is False
-        overwrite.connect = None if locked else False
+        rule = category_rule(channel, everyone, "connect")
+        if locked and rule is False:
+            await interactions.reply(interaction, _held_by_category())
+            return
+        overwrite.connect = rule if locked else False
         # Up to three requests: acknowledge first, the reply is then a follow-up.
         await interactions.defer(interaction, surface="room access")
         try:
@@ -535,7 +554,11 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
         everyone = channel.guild.default_role
         overwrite = channel.overwrites_for(everyone)
         hidden = overwrite.view_channel is False
-        overwrite.view_channel = None if hidden else False
+        rule = category_rule(channel, everyone, "view_channel")
+        if hidden and rule is False:
+            await interactions.reply(interaction, _held_by_category())
+            return
+        overwrite.view_channel = rule if hidden else False
         # Up to three requests: acknowledge first, the reply is then a follow-up.
         await interactions.defer(interaction, surface="room access")
         try:
@@ -586,6 +609,7 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
             (target, overwrite.connect)
             for target, overwrite in channel.overwrites.items()
             if isinstance(target, discord.Member)
+            and category_rule(channel, target, "connect") is not False
         ]
         blocked = blacklisted_targets(pairs)
         if not blocked:
@@ -699,10 +723,12 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
             return
         try:
             if action == _ACTION_KICK:
-                try:
-                    await member.move_to(None)
-                except discord.HTTPException:
-                    log.debug("Could not move member out of room", exc_info=True)
+                # They may have left for another voice channel since the menu opened.
+                if member.voice is not None and member.voice.channel == channel:
+                    try:
+                        await member.move_to(None)
+                    except discord.HTTPException:
+                        log.debug("Could not move member out of room", exc_info=True)
                 overwrite = channel.overwrites_for(member)
                 overwrite.connect = False
                 await channel.set_permissions(member, overwrite=overwrite)
@@ -710,12 +736,16 @@ class RoomControlView(PinnedRenderLocale, LocaleLayoutView):
                     name=member.display_name
                 )
             elif action == _ACTION_UNBLACKLIST:
-                overwrite = channel.overwrites_for(member)
-                overwrite.connect = None
-                await channel.set_permissions(member, overwrite=overwrite)
-                content = _("Removed {name} from the blacklist.").format(
-                    name=member.display_name
-                )
+                rule = category_rule(channel, member, "connect")
+                if rule is False:
+                    content = _held_by_category()
+                else:
+                    overwrite = channel.overwrites_for(member)
+                    overwrite.connect = rule
+                    await channel.set_permissions(member, overwrite=overwrite)
+                    content = _("Removed {name} from the blacklist.").format(
+                        name=member.display_name
+                    )
             elif action == _ACTION_TRANSFER:
                 # Move the channel-backed ownership marker to the new owner.
                 if await self.cog._transfer_room(channel, member):

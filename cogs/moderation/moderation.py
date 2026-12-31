@@ -131,10 +131,11 @@ class ConfirmView(AuthorView):
     ``self.value`` (``True`` confirmed, ``False``/``None`` aborted).
     """
 
-    def __init__(self, author_id, *, timeout=30):
+    def __init__(self, author_id, *, needs, timeout=30):
         super().__init__(
             author_id, timeout=timeout, deny_message="This menu isn't for you."
         )
+        self.needs = needs
         self.value = None
 
     async def _finish(self, interaction, value):
@@ -164,6 +165,8 @@ class ReasonEditModal(LocaleModal):
     been resolved. On submit it reuses the cog's UPDATE + case-embed + mod-log
     plumbing so both the text and interactive paths persist identically.
     """
+
+    needs = "manage_messages"
 
     def __init__(self, cog, guild, row):
         super().__init__(
@@ -334,15 +337,16 @@ class Moderation(commands.Cog):
         except discord.HTTPException:
             pass
 
-    async def _confirm(self, ctx, embed, *, timeout=30):
+    async def _confirm(self, ctx, embed, *, needs, timeout=30):
         """Send a danger-action confirm prompt and wait for the author's choice.
 
         Builds a ConfirmView locked to the invoker, sends ``embed`` with it, then
-        waits and returns True only if Confirm was pressed. The prompt message is
+        waits and returns True only if Confirm was pressed by somebody who still has
+        the server permission ``needs``. The prompt message is
         stored on ``ctx`` as ``confirm_message`` so callers can edit it in place
         to show the cancelled/result embed exactly as before.
         """
-        view = ConfirmView(ctx.author.id, timeout=timeout)
+        view = ConfirmView(ctx.author.id, needs=needs, timeout=timeout)
         view.message = await ctx.send(embed=embed, view=view)
         ctx.confirm_message = view.message
         await view.wait()
@@ -616,7 +620,7 @@ class Moderation(commands.Cog):
         confirm.add_field(name=_("Reason"), value=trim_reason(modactions.shown_reason(reason)), inline=False)
         confirm.set_thumbnail(url=target.display_avatar.url)
 
-        if not await self._confirm(ctx, confirm):
+        if not await self._confirm(ctx, confirm, needs="ban_members"):
             aborted = discord.Embed(
                 title=_("Ban cancelled"),
                 description=_("No action taken against {target}.").format(
@@ -877,7 +881,7 @@ class Moderation(commands.Cog):
             colour=modactions.action_colour("ban"),
         )
         confirm.add_field(name=_("Reason"), value=trim_reason(modactions.shown_reason(reason)), inline=False)
-        if not await self._confirm(ctx, confirm):
+        if not await self._confirm(ctx, confirm, needs="ban_members"):
             aborted = discord.Embed(
                 title=_("Mass ban cancelled"),
                 description=_("No action taken."),
@@ -1510,7 +1514,7 @@ class Moderation(commands.Cog):
                 ).format(role=role.name),
                 colour=modactions.action_colour("note"),
             )
-            if not await self._confirm(ctx, confirm):
+            if not await self._confirm(ctx, confirm, needs="manage_roles"):
                 await self._edit_confirm(
                     ctx, content=_("Cancelled."), embed=None, view=None
                 )
@@ -1592,7 +1596,7 @@ class Moderation(commands.Cog):
                 ).format(role=role.name),
                 colour=modactions.action_colour("note"),
             )
-            if not await self._confirm(ctx, confirm):
+            if not await self._confirm(ctx, confirm, needs="manage_roles"):
                 await self._edit_confirm(
                     ctx, content=_("Cancelled."), embed=None, view=None
                 )

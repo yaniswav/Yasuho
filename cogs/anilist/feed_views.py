@@ -18,11 +18,10 @@ import discord
 from . import feed_policy as af
 from .alerts_wizard import open_anime_alerts_wizard
 from .feed_delivery import _run_add, _run_like, _run_reply
-from tools import channel_access, i18n, interactions, premium, premium_upsell
+from tools import channel_access, interactions, premium, premium_upsell
 from tools.i18n import N_, _, ngettext
 from tools.premium_archive import classify as classify_archival
 from tools.views import (
-    _DISABLEABLE,
     AuthorLayoutView,
     AuthorView,
     LocaleDynamicItem,
@@ -410,6 +409,8 @@ class _SubsConfirmView(AuthorLayoutView):
     cog/guild/channel so it can rebuild it in place on the SAME ephemeral message.
     """
 
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, author_id, channel_id, candidates, timeout=180):
         super().__init__(author_id, timeout=timeout)
         self.cog = cog
@@ -468,6 +469,8 @@ class _SubsConfirmView(AuthorLayoutView):
 
 class _TrackTitleModal(LocaleModal):
     """Ask for a title, search AniList (unauthenticated), then show the matches."""
+
+    needs = "manage_guild"
 
     def __init__(self, manager):
         super().__init__(title=_("Track a title"))
@@ -615,6 +618,8 @@ class _SubsManagerView(AuthorLayoutView):
     ephemeral message from fresh DB state, so the list can never drift from what
     is stored.
     """
+
+    needs = "manage_guild"
 
     PAGE_SIZE = 25
 
@@ -903,6 +908,8 @@ class _MuteManagerView(AuthorLayoutView):
     cap (50) already pages.
     """
 
+    needs = "manage_guild"
+
     # Discord's hard ceiling on select options, NOT a tuned page size.
     PAGE_SIZE = 25
 
@@ -1083,6 +1090,8 @@ class _EnableButton(discord.ui.Button):
 class _DeleteConfirmView(AuthorView):
     """Ephemeral Confirm/Cancel prompt for deleting the selected feed."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel, timeout=30):
         super().__init__(
             panel.author_id, timeout=timeout, deny_message="This panel isn't for you."
@@ -1149,6 +1158,8 @@ class _DeleteButton(discord.ui.Button):
 
 class AddFollowModal(LocaleModal):
     """Ask for an AniList username, resolve it, then follow it on the feed."""
+
+    needs = "manage_guild"
 
     def __init__(self, panel):
         super().__init__(title=_("Add a follow"))
@@ -1273,7 +1284,7 @@ async def _refresh_layout(interaction, message, view):
     )
 
 
-class AniListFeedPanel(LocaleLayoutView):
+class AniListFeedPanel(AuthorLayoutView):
     """Author-restricted AniList feed control panel (the panel entry point).
 
     A single Components V2 :class:`~discord.ui.Container` whose accent tracks the
@@ -1284,12 +1295,9 @@ class AniListFeedPanel(LocaleLayoutView):
     creation ChannelSelect is shown. Every mutation persists through a cog helper
     and the panel reloads fresh state from the DB before re-rendering, so it can
     never drift from what is actually stored.
-
-    LayoutView cannot subclass :class:`~tools.views.AuthorView` (that is a plain
-    ``discord.ui.View``), so the author gate and locale resolution are
-    reimplemented here in :meth:`interaction_check` exactly as AuthorView does
-    them, and :meth:`on_timeout` disables every control and edits the message.
     """
+
+    needs = "manage_guild"
 
     def __init__(
         self,
@@ -1303,11 +1311,9 @@ class AniListFeedPanel(LocaleLayoutView):
         mutes_count=0,
         timeout=180,
     ):
-        super().__init__(timeout=timeout)
+        super().__init__(author_id, timeout=timeout)
         self.cog = cog
         self.guild = guild
-        self.author_id = author_id
-        self.message = None
         self.feeds = list(feeds)
         self.selected_channel_id = selected_channel_id
         self.follows = list(follows)
@@ -1325,32 +1331,6 @@ class AniListFeedPanel(LocaleLayoutView):
             self.limits.max_feeds_per_guild,
         )
         self._build()
-
-    async def interaction_check(self, interaction):
-        # Component callbacks run in their own task where get_context never set
-        # the locale; resolve it here so this check AND the callback localize.
-        await i18n.apply_interaction_locale(interaction)
-        if interaction.user.id != self.author_id:
-            await interaction.response.send_message(
-                _("This panel isn't for you."), ephemeral=True
-            )
-            return False
-        return True
-
-    def _disable_all(self):
-        """Disable every button/select in the layout (walks nested ActionRows)."""
-
-        for child in self.walk_children():
-            if isinstance(child, _DISABLEABLE):
-                child.disabled = True
-
-    async def on_timeout(self):
-        self._disable_all()
-        if self.message is not None:
-            try:
-                await self.message.edit(view=self)
-            except discord.HTTPException:
-                pass
 
     @property
     def selected_feed(self):

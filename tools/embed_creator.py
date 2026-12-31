@@ -414,6 +414,11 @@ class _EmbedModal(LocaleModal):
         self.host = host
 
     @property
+    def needs(self):
+        """What the panel that opened this form needs."""
+        return getattr(self.host, "needs", None)
+
+    @property
     def embed_config(self) -> dict:
         return self.host.embed_config
 

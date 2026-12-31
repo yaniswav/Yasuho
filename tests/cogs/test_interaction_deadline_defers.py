@@ -444,7 +444,8 @@ async def test_the_mass_role_path_is_untouched(log, monkeypatch):
     monkeypatch.setattr(moderation.modchecks, "role_hierarchy_error", lambda ctx, role: None)
     ctx = _Ctx(log)
 
-    async def _confirm(_ctx, _embed):
+    async def _confirm(_ctx, _embed, *, needs):
+        assert needs == "manage_roles"
         log.add("confirm")
         return False
 

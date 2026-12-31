@@ -23,7 +23,7 @@ import logging
 
 import discord
 
-from tools import interactions, settings
+from tools import interactions, modchecks, settings
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.views import AuthorLayoutView
@@ -100,6 +100,8 @@ ACTION_CHOICES = [
 
 VALID_ACTIONS = {value for value, *_rest in ACTION_CHOICES}
 DEFAULT_ACTION = "delete"
+# What Discord asks to do it by hand: choosing it here takes the same.
+_ACTION_PERMISSIONS = {"mute": "moderate_members", "kick": "kick_members"}
 NATIVE_REFUSED = "refused"  # AutoMod.set_native_rule: Discord said no, not a permission
 _ACTION_LABELS = {value: label for value, label, _emoji, _desc in ACTION_CHOICES}
 
@@ -264,6 +266,8 @@ class AutoModPanel(AuthorLayoutView):
     The deny wording matches AuthorLayoutView's default ("This panel isn't for
     you.", the wording the pre-CV2 panel used), so it is left unset here.
     """
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, state, timeout=180):
         super().__init__(author_id, timeout=timeout)
@@ -482,6 +486,11 @@ class AutoModPanel(AuthorLayoutView):
         try:
             if value not in VALID_ACTIONS:
                 value = DEFAULT_ACTION
+            needed = _ACTION_PERMISSIONS.get(value)
+            problem = needed and modchecks.permission_error(interaction.user, needed)
+            if problem:
+                await self._rerender(interaction)  # the menu shows the stored action again
+                return await interactions.reply(interaction, problem)
             await settings.set_guild(
                 self.cog.bot.db_pool, self.guild.id, "automod_action", value
             )

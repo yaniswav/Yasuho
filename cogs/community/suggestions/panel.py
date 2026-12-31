@@ -90,6 +90,8 @@ class _WeekdaySelect(discord.ui.Select):
 class AddStatusModal(LocaleModal):
     """Yasuho+: one custom status (label and colour)."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel):
         super().__init__(title=_("Add a custom status"))
         self.panel = panel
@@ -126,6 +128,8 @@ class AddStatusModal(LocaleModal):
 
 class SuggestionsPanel(AuthorView):
     """The ephemeral manager."""
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, config, *, custom_open=False):
         super().__init__(author_id, deny_message="This panel isn't for you.")
@@ -171,18 +175,6 @@ class SuggestionsPanel(AuthorView):
     @property
     def custom_allowed(self):
         return premium.resolve_guild_limits(self.cog.bot, self.guild.id).suggestions_custom
-
-    async def interaction_check(self, interaction):
-        # Authority is re-checked on every click, not only when the command opened it.
-        if not await super().interaction_check(interaction):
-            return False
-        perms = getattr(interaction.user, "guild_permissions", None)
-        if perms is None or not perms.manage_guild:
-            await interaction.response.send_message(
-                _("You need the Manage Server permission for this."), ephemeral=True
-            )
-            return False
-        return True
 
     def build_embed(self):
         config = self.config

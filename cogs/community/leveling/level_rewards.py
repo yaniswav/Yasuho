@@ -113,6 +113,8 @@ class _RemoveRewardSelect(discord.ui.Select):
 
 
 class _RemoveRewardView(AuthorView):
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, author_id, rules, timeout=120):
         super().__init__(
             author_id, timeout=timeout, deny_message="This panel isn't for you."
@@ -406,7 +408,9 @@ class LevelRewards(commands.Cog):
         # helper. Refusing an ungrantable role here also replaces the old "I can
         # add it, but that role is above me" warning: that stored a rule which
         # then 403'd forever, silently, every time somebody hit the level.
-        err = modchecks.self_assignable_role_error(ctx.author, ctx.guild, role)
+        err = role_audit.automatic_role_error(
+            ctx.author, ctx.guild, role, surface="level_reward_add"
+        )
         if err:
             await ctx.send(err)
             return
@@ -503,6 +507,13 @@ class LevelRewards(commands.Cog):
 
     async def cmd_mode(self, ctx, mode: Literal["stack", "replace"]):
         """Set whether members keep every earned reward, or only the latest."""
+        # "replace" is what makes Yasuho take roles away.
+        problem = mode == level_rewards.REPLACE and modchecks.permission_error(
+            ctx.author, "manage_roles"
+        )
+        if problem:
+            await ctx.send(problem, ephemeral=True)
+            return
         # rewards_mode shares level_config with the leveling on/off flag. Creating
         # that row here for a guild that enabled leveling ONLY through the legacy
         # guild_settings.leveling_enabled JSONB (no level_config row yet) would

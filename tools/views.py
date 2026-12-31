@@ -69,7 +69,7 @@ import typing
 
 import discord
 
-from tools import i18n, interactions, permission_names
+from tools import i18n, interactions, modchecks
 from tools.i18n import N_, _
 
 log = logging.getLogger(__name__)
@@ -128,18 +128,10 @@ async def _still_allowed(view, interaction) -> bool:
     permissions of the current channel would not do for a panel that acts on the server.
     """
 
-    if view.needs is None:
-        return True
-    perms = getattr(interaction.user, "guild_permissions", None)
-    if perms is not None and getattr(perms, view.needs):
-        return True
-    await interaction.response.send_message(
-        _("You need the {permission} permission on this server to do that.").format(
-            permission=permission_names.name(view.needs)
-        ),
-        ephemeral=True,
-    )
-    return False
+    problem = view.needs and modchecks.permission_error(interaction.user, view.needs)
+    if problem:
+        await interaction.response.send_message(problem, ephemeral=True)
+    return not problem
 
 
 class LocaleView(_ReportsComponentErrors, discord.ui.View):

@@ -193,6 +193,8 @@ class _RoleSelect(discord.ui.RoleSelect):
 class EventReminderPanel(AuthorView):
     """The ephemeral manager: channel, on/off, preview, Yasuho+ offsets and role."""
 
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, author_id, config, *, custom_open=False):
         super().__init__(author_id, deny_message="This panel isn't for you.")
         self.cog = cog
@@ -231,19 +233,6 @@ class EventReminderPanel(AuthorView):
     @property
     def custom_allowed(self):
         return premium.resolve_guild_limits(self.cog.bot, self.guild.id).event_reminders_custom
-
-    async def interaction_check(self, interaction):
-        # Authority is re-checked on every click, not only when the command
-        # opened the panel: a manager who lost Manage Server loses the panel.
-        if not await super().interaction_check(interaction):
-            return False
-        perms = getattr(interaction.user, "guild_permissions", None)
-        if perms is None or not perms.manage_guild:
-            await interaction.response.send_message(
-                _("You need the Manage Server permission for this."), ephemeral=True
-            )
-            return False
-        return True
 
     def build_embed(self):
         config = self.config

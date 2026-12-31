@@ -70,7 +70,7 @@ from dataclasses import dataclass, field
 
 import discord
 
-from tools import autoroles
+from tools import autoroles, modchecks
 from tools.formats import one_line
 from tools.i18n import _
 from tools.snowflake import coerce_id
@@ -386,6 +386,23 @@ def refuse_dangerous_role(role, *, surface, guild_id):
             ",".join(flags),
         )
     return True
+
+
+def automatic_role_error(member, guild, role, *, surface):
+    """Why ``member`` may not choose ``role`` as one Yasuho gives by herself, or None.
+
+    A level reward, an auto-role, the season champion, the Live role: it takes what
+    giving the role by hand would take, and a role she will agree to give.
+    """
+    problem = modchecks.permission_error(
+        member, "manage_roles"
+    ) or modchecks.self_assignable_role_error(member, guild, role)
+    if problem is None and refuse_dangerous_role(role, surface=surface, guild_id=guild.id):
+        problem = _(
+            "That role carries powerful permissions, so I won't hand it out "
+            "automatically."
+        )
+    return problem
 
 
 def role_is_below(facts, bot_top):

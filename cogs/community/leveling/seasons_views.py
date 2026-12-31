@@ -28,7 +28,7 @@ import logging
 import discord
 
 from . import engine as leveling
-from tools import channel_access, interactions, modchecks
+from tools import channel_access, interactions, role_audit
 from tools.formats import random_colour
 from tools.i18n import _
 from tools.views import AuthorLayoutView
@@ -339,16 +339,14 @@ class SeasonsPanel(AuthorLayoutView):
     :class:`~cogs.community.leveling.seasons.Seasons` cog (``self.cog``), never the DB
     directly - this module owns no query, only the layout and the callbacks.
 
-    The champion-role write is guarded by :func:`tools.modchecks.
-    self_assignable_role_error`, the same both-halves check the reaction-role
-    and button-role publishers use. The bot half is the one the engine itself
+    The champion-role write is guarded by :func:`tools.role_audit.
+    automatic_role_error`, like every role Yasuho hands out by herself. The bot half is the one the engine itself
     applies at role-move time (see Seasons._apply_champion_role): picking a
     role Yasuho could never actually hand out is refused here, before it is
     ever written, rather than silently accepted and failing a month later. The
-    configurer half is what stops this panel from being a self-grant
-    primitive: the panel only asks for Manage Server, so without it a non-admin
-    moderator could name any role below Yasuho - including one above their own
-    head - and collect it at the next rollover.
+    configurer half (Manage Roles, and outranking the role) is what stops this
+    panel from being a self-grant primitive: opening it and clearing the role
+    only take Manage Server.
 
     The announce toggle enforces the S1 rule: turning it ON while
     announce_mode is not "fixed" (or the fixed channel is unset) would create
@@ -359,6 +357,8 @@ class SeasonsPanel(AuthorLayoutView):
     The deny wording matches AuthorLayoutView's default ("This panel isn't for
     you."), so it is left unset here (same note as AutoModPanel's).
     """
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, state, *, timeout=180):
         super().__init__(author_id, timeout=timeout)
@@ -447,11 +447,14 @@ class SeasonsPanel(AuthorLayoutView):
             # self-grant primitive /autorole set and /levelconfig rewards add
             # were just fixed for - and this callback, unlike the automatic
             # grant sites, has the actor right there in interaction.user.
-            err = modchecks.self_assignable_role_error(
-                interaction.user, self.guild, role
+            err = role_audit.automatic_role_error(
+                interaction.user, self.guild, role, surface="season_champion_set"
             )
             if err:
-                return await interactions.notify_failure(interaction, err)
+                # Drawn again first: the menu would keep showing the refused role.
+                self._build()
+                await self._rerender(interaction)
+                return await interactions.reply(interaction, err)
             await self.cog.set_champion_role(self.guild.id, role.id)
             self.state["champion_role_id"] = role.id
             self._build()

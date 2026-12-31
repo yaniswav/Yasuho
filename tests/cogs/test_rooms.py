@@ -290,6 +290,7 @@ class _FakeChannel:
         self.edited = []
         self.permissions_set = []
         self._overwrites = {}
+        self.category = None
         self.guild = types.SimpleNamespace(get_member=self._get_member)
 
     async def _move_to(self, _channel):
@@ -298,6 +299,7 @@ class _FakeChannel:
     def _get_member(self, uid):
         member = types.SimpleNamespace(id=uid, display_name=f"member-{uid}")
         member.move_to = self._move_to
+        member.voice = types.SimpleNamespace(channel=self)
         return member
 
     async def edit(self, **kwargs):
@@ -576,12 +578,14 @@ class _OwnedChannel(discord.VoiceChannel):
 
     def __init__(self, overwrites, cached=()):
         self.id = 77
+        self.category_id = None
         self._ows = dict(overwrites)
         self.permissions_set = []
         self.edited = []
         members = {m.id: m for m in cached}
         self.guild = types.SimpleNamespace(
-            get_member=members.get, default_role=types.SimpleNamespace(id=1)
+            get_member=members.get, default_role=types.SimpleNamespace(id=1),
+            get_channel=lambda _cid: None,
         )
 
     @property
@@ -910,3 +914,83 @@ async def test_the_new_owner_of_a_hidden_room_can_see_it(hidden):
     new = _CachedMember(NEW_OWNER_B)
     assert await rooms.TemporaryRooms._grant_room_owner(None, channel, new)
     assert channel.permissions_set[-1][1].view_channel is (True if hidden else None)
+
+
+# -- What an admin closed on the category stays closed ------------------------
+
+
+def _in_category(channel, target, **rule):
+    """Put ``channel`` in a category with this rule for ``target``."""
+    rules = {target.id: discord.PermissionOverwrite(**rule)}
+    category = types.SimpleNamespace(
+        overwrites_for=lambda who: rules.get(who.id, discord.PermissionOverwrite())
+    )
+    channel.category_id = 5
+    channel.guild.get_channel = lambda _cid: category
+
+
+def _owner_click(channel, owner):
+    cog = _FakeRoomsCog(owner_id=OWNER_A)
+    view = _control_view(cog, channel)
+    view._rerender = mock.AsyncMock()
+    interaction = _FakeInteraction(OWNER_A)
+    interaction.user = owner
+    return cog, view, interaction
+
+
+@pytest.mark.parametrize("action, bit", [("lock", "connect"), ("hide", "view_channel")])
+async def test_the_owner_cannot_reopen_what_the_category_closes(action, bit):
+    channel, owner = _open_room()
+    everyone = channel.guild.default_role
+    _in_category(channel, everyone, **{bit: False})
+    channel._ows[everyone] = discord.PermissionOverwrite(**{bit: False})
+    cog, view, interaction = _owner_click(channel, owner)
+    await getattr(view, f"_do_{action}")(interaction)
+    assert channel.permissions_set == [] and cog.remembered == []
+    assert "category" in interaction.response.sent[0][0][0]
+
+
+@pytest.mark.parametrize("action, bit", [("lock", "connect"), ("hide", "view_channel")])
+async def test_reopening_gives_back_the_rule_of_the_category(action, bit):
+    channel, owner = _open_room()
+    everyone = channel.guild.default_role
+    _in_category(channel, everyone, **{bit: True})
+    channel._ows[everyone] = discord.PermissionOverwrite(**{bit: False})
+    _cog, view, interaction = _owner_click(channel, owner)
+    await getattr(view, f"_do_{action}")(interaction)
+    assert getattr(channel.permissions_set[-1][1], bit) is True
+
+
+@pytest.mark.parametrize("barred", [True, False])
+async def test_the_owner_cannot_let_in_somebody_the_category_bars(barred):
+    channel, owner = _open_room()
+    member = _CachedMember(TARGET_MEMBER)
+    member.nick = "x"
+    channel.guild.get_member = {TARGET_MEMBER: member, OWNER_A: owner}.get
+    channel._ows[member] = discord.PermissionOverwrite(connect=False)
+    if barred:
+        _in_category(channel, member, connect=False)
+    _cog, view, interaction = _owner_click(channel, owner)
+    await view._handle_member_action(interaction, rooms._ACTION_UNBLACKLIST, TARGET_MEMBER)
+    assert bool(channel.permissions_set) is not barred
+    assert ("category" in interaction.response.edited[0]["content"]) is barred
+
+
+@pytest.mark.parametrize("here", [True, False])
+async def test_a_kick_leaves_alone_who_is_in_another_channel(here):
+    channel = _FakeChannel()
+    moved = []
+
+    async def move_to(where):
+        moved.append(where)
+
+    member = types.SimpleNamespace(
+        id=TARGET_MEMBER, display_name="x", move_to=move_to,
+        voice=types.SimpleNamespace(channel=channel if here else object()),
+    )
+    channel.guild.get_member = lambda _uid: member
+    view = _control_view(_FakeRoomsCog(owner_id=OWNER_A), channel)
+    await view._handle_member_action(
+        _FakeInteraction(OWNER_A), rooms._ACTION_KICK, TARGET_MEMBER
+    )
+    assert moved == ([None] if here else []) and len(channel.permissions_set) == 1

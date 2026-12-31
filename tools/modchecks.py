@@ -22,6 +22,7 @@ import logging
 
 import discord
 
+from tools import permission_names
 from tools.i18n import _
 
 log = logging.getLogger(__name__)
@@ -275,6 +276,16 @@ def role_hierarchy_error(ctx, role):
     return role_hierarchy_error_for(ctx.author, ctx.guild, role)
 
 
+def permission_error(member, permission):
+    """Why ``member`` may not go on without ``permission`` on the server, or None."""
+    perms = getattr(member, "guild_permissions", None)
+    if perms is not None and getattr(perms, permission):
+        return None
+    return _("You need the {permission} permission on this server to do that.").format(
+        permission=permission_names.name(permission)
+    )
+
+
 def self_assignable_role_error(author, guild, role):
     """Return a reason string if ``role`` may not be PUBLISHED as self-assignable.
 
@@ -304,6 +315,16 @@ def self_assignable_role_error(author, guild, role):
             "integration or above my highest role."
         )
 
+    return None
+
+
+def published_roles_error(member, guild, role_ids):
+    """Why ``member`` may not publish these roles now, naming the first one, or None."""
+    for role_id in role_ids:
+        role = guild.get_role(role_id)
+        problem = role and self_assignable_role_error(member, guild, role)
+        if problem:
+            return f"<@&{role_id}>: {problem}"
     return None
 
 

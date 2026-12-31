@@ -342,6 +342,8 @@ class _RankAccentModal(LocaleModal):
     submitting unchanged is a no-op write.
     """
 
+    needs = "manage_guild"
+
     def __init__(self, panel):
         super().__init__(title=_("Set rank card accent"))
         self.panel = panel
@@ -474,6 +476,8 @@ class RankCardPanel(AuthorLayoutView):
     so it is carried separately rather than smuggled into the dict
     :func:`card_panel_state` builds from that row.
     """
+
+    needs = "manage_guild"
 
     def __init__(
         self,
@@ -806,6 +810,8 @@ class _RemoveNoXpSelect(discord.ui.Select):
 
 
 class _RemoveNoXpView(AuthorView):
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, author_id, rows, timeout=120):
         super().__init__(
             author_id, timeout=timeout, deny_message="This panel isn't for you."
@@ -884,6 +890,8 @@ class _RemoveMultiplierSelect(discord.ui.Select):
 
 
 class _RemoveMultiplierView(AuthorView):
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, author_id, rows, timeout=120):
         super().__init__(
             author_id, timeout=timeout, deny_message="This panel isn't for you."

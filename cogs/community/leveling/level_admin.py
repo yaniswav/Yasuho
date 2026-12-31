@@ -54,6 +54,8 @@ class _ResetConfirmView(AuthorView):
     ``@discord.ui.button`` decorator whose label is frozen at import.
     """
 
+    needs = "manage_guild"
+
     def __init__(self, cog, author_id, member, *, timeout=60):
         super().__init__(
             author_id, timeout=timeout, deny_message="This prompt isn't for you."
@@ -111,6 +113,8 @@ class _ResetAllModal(LocaleModal):
     guild's XP.
     """
 
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, owner):
         super().__init__(title=_("Confirm full XP reset"))
         self.cog = cog
@@ -161,6 +165,8 @@ class _ResetAllModal(LocaleModal):
 
 class _ResetAllView(AuthorView):
     """First gate for ``/levelconfig xp resetall``: a danger button that opens the modal."""
+
+    needs = "manage_guild"
 
     def __init__(self, cog, author_id, guild, *, timeout=60):
         super().__init__(

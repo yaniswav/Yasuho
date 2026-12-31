@@ -575,7 +575,7 @@ async def test_confirm_applies_after_rechecking_and_only_once():
 async def test_confirm_refused_when_the_manager_lost_manage_server():
     pool, bot, target, view = await _view_for_cross_import()
     click = interaction(target, member(7, manage_guild=False))
-    await view.apply_button.callback(click)
+    assert not await view.interaction_check(click)
     assert pool.writes == [] and click.response.sent
 
 

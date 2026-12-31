@@ -653,12 +653,10 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     ),
     "cogs.anilist.feed_views.AddFollowModal": (
         "GATED_FLOW_MODAL",
-        "Opened only by _AddFollowButton.callback (feed_views.py:1104), a "
-        "child Button of AniListFeedPanel whose own interaction_check "
-        "(feed_views.py:1196-1204) gates to the panel's author_id and runs "
-        "BEFORE a plain Button's callback; the residual (author's admin "
-        "permission revoked between click and submit) is accepted, not a "
-        "transfer of entitlement.",
+        "Opened only by _AddFollowButton.callback (feed_views.py:1104), a child "
+        "Button of AniListFeedPanel, an AuthorLayoutView, whose check gates to the "
+        "panel's author_id and runs BEFORE a plain Button's callback; the "
+        "permission is asked again at each click (needs).",
     ),
     "cogs.anilist.feed_views.FeedAddButton": (
         "PUBLIC",
@@ -724,8 +722,7 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     "cogs.community.leveling.level_admin._ResetAllModal": (
         "GATED_FLOW_MODAL",
         "Opened only from _ResetAllView's danger button (level_admin.py), an "
-        "AuthorView; the residual (admin permission revoked in the 15-minute "
-        "window) is accepted, matching the task brief's own carve-out.",
+        "AuthorView; both ask for Manage Server again at each click (needs).",
     ),
     "cogs.community.leveling.level_config_ui.LevelConfigOverviewView": (
         "DISPLAY_ONLY",
@@ -742,8 +739,7 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     "cogs.community.leveling.level_config_ui._RankAccentModal": (
         "GATED_FLOW_MODAL",
         "Opened only from RankCardPanel (level_config_ui.py:390), an "
-        "AuthorLayoutView; same accepted residual as the other admin-panel "
-        "modals (permission revocation, not an ownership transfer).",
+        "AuthorLayoutView; the permission is asked again at each click (needs).",
     ),
     "cogs.community.leveling.level_rewards.LevelRewardsListView": (
         "DISPLAY_ONLY",
@@ -778,7 +774,8 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
         "GATED_FLOW_MODAL",
         "Opened only from SuggestionsPanel._add_status, an AuthorView that "
         "re-checks Manage Server on every click; on_submit re-checks Yasuho+ "
-        "(custom_allowed) before saving; accepted revocation-only residual.",
+        "(custom_allowed) before saving; the permission is asked again at each "
+        "click (needs).",
     ),
     "cogs.community.suggestions.views.ReasonModal": (
         "GATED_FLOW_MODAL",
@@ -818,35 +815,36 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     ),
     "cogs.config.announcements.ScheduleModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from AnnouncePanel (announcements.py:206), an "
-        "AuthorView; accepted revocation-only residual.",
+        "Opened only from AnnouncePanel (announcements.py:206), an AuthorView; the "
+        "permission is asked again at each click (needs).",
     ),
     "cogs.community.birthdays.panel.MessageModal": (
         "GATED_FLOW_MODAL",
         "Opened only from BirthdayPanel._customize, an AuthorView that re-checks "
-        "Manage Server on every click; on_submit re-checks Yasuho+ "
-        "(custom_allowed) before saving; accepted revocation-only residual.",
+        "Manage Server on every click; on_submit re-checks Yasuho+ (custom_allowed) "
+        "before saving; the permission is asked again at each click (needs).",
     ),
     "cogs.community.birthdays.panel.TimezoneModal": (
         "GATED_FLOW_MODAL",
         "Opened only from BirthdayPanel._timezone, an AuthorView that re-checks "
-        "Manage Server on every click; accepted revocation-only residual.",
+        "Manage Server on every click; the permission is asked again at each click "
+        "(needs).",
     ),
     "cogs.config.milestones.MilestoneModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from MilestonePanel._customize (milestones.py), an "
-        "AuthorView that re-checks Manage Server on every click, and only "
-        "while the guild has Yasuho+; accepted revocation-only residual.",
+        "Opened only from MilestonePanel._customize (milestones.py), an AuthorView "
+        "that re-checks Manage Server on every click, and only while the guild has "
+        "Yasuho+; the permission is asked again at each click (needs).",
     ),
     "cogs.config.buttonroles.AddButtonModal": (
         "GATED_FLOW_MODAL",
         "Opened only from BuilderView (buttonroles.py:437,619), an "
-        "AuthorLayoutView; accepted revocation-only residual.",
+        "AuthorLayoutView; the permission is asked again at each click (needs).",
     ),
     "cogs.config.buttonroles.AttachModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from BuilderView (buttonroles.py:398); same residual as "
-        "AddButtonModal.",
+        "Opened only from BuilderView (buttonroles.py:398); the permission is asked "
+        "again at each click (needs).",
     ),
     "cogs.config.buttonroles.ButtonRoleView": (
         "PUBLIC",
@@ -862,22 +860,22 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     "cogs.config.customcommands.AddEmbedNameModal": (
         "GATED_FLOW_MODAL",
         "Opened only from CustomCommandsPanel (customcommands.py:456,519), an "
-        "AuthorView; accepted revocation-only residual.",
+        "AuthorView; the permission is asked again at each click (needs).",
     ),
     "cogs.config.customcommands.AddTextModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from CustomCommandsPanel (customcommands.py:440); same "
-        "residual as AddEmbedNameModal.",
+        "Opened only from CustomCommandsPanel (customcommands.py:440); the "
+        "permission is asked again at each click (needs).",
     ),
     "cogs.config.customcommands.ButtonsModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from CustomCommandsPanel (an AuthorView) after re-reading "
-        "the entitlement; same residual as AddEmbedNameModal.",
+        "Opened only from CustomCommandsPanel (an AuthorView) after re-reading the "
+        "entitlement; the permission is asked again at each click (needs).",
     ),
     "cogs.config.customcommands.EditTextModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from CustomCommandsPanel (customcommands.py:494); same "
-        "residual as AddEmbedNameModal.",
+        "Opened only from CustomCommandsPanel (customcommands.py:494); the "
+        "permission is asked again at each click (needs).",
     ),
     "cogs.config.reactionroles.AddReactionRoleModal": (
         "GATED_FLOW_MODAL",
@@ -892,7 +890,7 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     "cogs.config.rolemenus.HeaderModal": (
         "GATED_FLOW_MODAL",
         "Opened only from RoleMenuBuilder (rolemenus.py:510,543), an "
-        "AuthorLayoutView; accepted revocation-only residual.",
+        "AuthorLayoutView; the permission is asked again at each click (needs).",
     ),
     "cogs.config.rolemenus.RoleMenuView": (
         "PUBLIC",
@@ -903,8 +901,8 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     ),
     "cogs.config.rolemenus.RoleOptionModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from RoleMenuBuilder (rolemenus.py:370); same residual "
-        "as HeaderModal.",
+        "Opened only from RoleMenuBuilder (rolemenus.py:370); the permission is "
+        "asked again at each click (needs).",
     ),
     "cogs.config.rooms_config.AddHubModal": (
         "GATED_FLOW_MODAL",
@@ -953,9 +951,10 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     ),
     "cogs.config.starboard.StarboardSetModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from StarboardSetView (an AuthorView, starboard.py:224) "
-        "or directly from the manage_guild-gated /starboard set command "
-        "(starboard.py:298-314); accepted revocation-only residual.",
+        "Opened only from StarboardSetView (an AuthorView, starboard.py:224) or "
+        "directly from the manage_guild-gated /starboard set command "
+        "(starboard.py:298-314); the permission is asked again at each click "
+        "(needs).",
     ),
     "cogs.config.tickets.lifecycle.TicketClaimButton": (
         "CALLBACK_CHECKS",
@@ -1024,12 +1023,12 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     "cogs.config.tickets.panel._PanelMessageModal": (
         "GATED_FLOW_MODAL",
         "Opened only from TicketConfigPanel (panel.py:403,419), an "
-        "AuthorLayoutView; accepted revocation-only residual.",
+        "AuthorLayoutView; the permission is asked again at each click (needs).",
     ),
     "cogs.config.twitch.MessageModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from TwitchPanel (twitch.py:246,361), an "
-        "AuthorLayoutView; accepted revocation-only residual.",
+        "Opened only from TwitchPanel (twitch.py:246,361), an AuthorLayoutView; the "
+        "permission is asked again at each click (needs).",
     ),
     "cogs.config.verification.VerifyStatusView": (
         "DISPLAY_ONLY",
@@ -1043,13 +1042,14 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     ),
     "cogs.config.welcome.AddGifModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from ManageGifsView (welcome.py:274,282), an "
-        "AuthorLayoutView; accepted revocation-only residual.",
+        "Opened only from ManageGifsView (welcome.py:274,282), an AuthorLayoutView; "
+        "the permission is asked again at each click (needs).",
     ),
     "cogs.config.welcome.CardModal": (
         "GATED_FLOW_MODAL",
-        "Opened only from _CardButton on WelcomePanel, an AuthorLayoutView, "
-        "and only with Yasuho+ active; accepted revocation-only residual.",
+        "Opened only from _CardButton on WelcomePanel, an AuthorLayoutView, and "
+        "only with Yasuho+ active; the permission is asked again at each click "
+        "(needs).",
     ),
     "cogs.config.welcome.WelcomeStatusView": (
         "DISPLAY_ONLY",
@@ -1064,8 +1064,8 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     "cogs.moderation.moderation.ReasonEditModal": (
         "GATED_FLOW_MODAL",
         "Opened only from the manage_messages-gated 'reason' command "
-        "(moderation.py:1340,1363, @commands.has_permissions); accepted "
-        "revocation-only residual.",
+        "(moderation.py:1340,1363, @commands.has_permissions); the permission is "
+        "asked again at each click (needs).",
     ),
     "cogs.moderation.modlog.ModLogStatusView": (
         "DISPLAY_ONLY",
@@ -1074,7 +1074,7 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
     "cogs.moderation.warn_config._AddRuleModal": (
         "GATED_FLOW_MODAL",
         "Opened only from WarnConfigPanel (warn_config.py:220,343), an "
-        "AuthorLayoutView; accepted revocation-only residual.",
+        "AuthorLayoutView; the permission is asked again at each click (needs).",
     ),
     # ---- Music --------------------------------------------------------------
     "cogs.music.lyrics.StaticLyricsCard": (
@@ -1213,7 +1213,7 @@ CLASSIFIED: dict[str, tuple[str, str]] = {
         "AuthorView/AuthorLayoutView-gated (CustomEmbedPanel, "
         "CustomCommandsPanel, BuilderView, TwitchPanel, AnnouncePanel, "
         "WelcomePanel - verified via grep for every make_edit_select/"
-        "_EditSelect call site in cogs/); accepted revocation-only residual.",
+        "_EditSelect call site in cogs/); asks what its panel asks (needs).",
     ),
     "tools.embed_creator.AssetModal": (
         "GATED_FLOW_MODAL",

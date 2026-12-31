@@ -138,6 +138,8 @@ def resolve_cooldown(radio, custom):
 class AddTextModal(LocaleModal):
     """Create a text custom command (name + content)."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel):
         super().__init__(title=_("New text command"))
         self.panel = panel
@@ -198,6 +200,8 @@ class AddTextModal(LocaleModal):
 class EditTextModal(LocaleModal):
     """Edit an existing text command's response (the name is kept)."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel, name, response):
         super().__init__(title=_("Edit: {name}").format(name=name)[:45])
         self.panel = panel
@@ -255,6 +259,8 @@ class EditTextModal(LocaleModal):
 
 class AddEmbedNameModal(LocaleModal):
     """Ask for the name, then open the embed editor sub-panel."""
+
+    needs = "manage_guild"
 
     def __init__(self, panel):
         super().__init__(title=_("New embed command"))
@@ -322,6 +328,8 @@ class _SaveEmbedButton(discord.ui.Button):
 
 class CustomEmbedPanel(AuthorView):
     """Compose the embed body of an embed custom command, then save it."""
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, draft, timeout=600):
         super().__init__(author_id, timeout=timeout, deny_message="This panel isn't for you.")
@@ -530,6 +538,8 @@ _BUTTON_ERRORS = {
 class ButtonsModal(LocaleModal):
     """Set the link buttons shown under a command's reply (Yasuho+)."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel, name, response, limit):
         super().__init__(title=_("Buttons: {name}").format(name=name)[:45])
         self.panel = panel
@@ -628,6 +638,8 @@ class _DeleteButton(discord.ui.Button):
 
 class CustomCommandsPanel(AuthorView):
     """Author-restricted list/add/delete panel for a guild's custom commands."""
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, commands_map, selected=None, timeout=300):
         super().__init__(author_id, timeout=timeout, deny_message="This panel isn't for you.")

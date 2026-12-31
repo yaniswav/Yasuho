@@ -39,6 +39,8 @@ class AddReactionRoleModal(LocaleModal):
     modal). Resolution and persistence run through the cog's shared add logic.
     """
 
+    needs = "manage_roles"
+
     def __init__(self, cog, guild, default_channel_id):
         super().__init__(title=_("Add reaction role"))
         self.cog = cog
@@ -140,6 +142,8 @@ class AddReactionRoleModal(LocaleModal):
 
 class AddReactionRoleView(AuthorView):
     """One-button opener for the guided add modal (used on the prefix path)."""
+
+    needs = "manage_roles"
 
     def __init__(self, cog, guild, default_channel_id, author_id, timeout=180):
         super().__init__(

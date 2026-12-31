@@ -245,6 +245,8 @@ class _RemoveButtonSelect(discord.ui.Select):
 class AddButtonModal(LocaleModal):
     """Customise a new role button: label, emoji and ButtonStyle."""
 
+    needs = "manage_roles"
+
     def __init__(self, builder, role):
         super().__init__(title=_("Add role button"))
         self.builder = builder
@@ -315,6 +317,8 @@ class AddButtonModal(LocaleModal):
 
 class AttachModal(LocaleModal):
     """Collect a message ID or jump link to attach the role buttons to."""
+
+    needs = "manage_roles"
 
     def __init__(self, builder):
         super().__init__(title=_("Attach to a message"))
@@ -455,6 +459,8 @@ class BuilderView(AuthorLayoutView):
     so it is left unset here.
     """
 
+    needs = "manage_roles"
+
     # No interpolation tokens for button-role panels.
     placeholder_hint = ""
 
@@ -472,6 +478,7 @@ class BuilderView(AuthorLayoutView):
         return self.config["embed"]
 
     async def on_embed_changed(self, interaction):
+        self.config["embed_edited"] = True
         await self._rerender(interaction)
 
     # ---- role helpers ----
@@ -673,7 +680,11 @@ class BuilderView(AuthorLayoutView):
             )
             return
 
-        problem = channel_access.actor_refusal(channel, interaction.user)
+        problem = channel_access.actor_refusal(
+            channel, interaction.user
+        ) or modchecks.published_roles_error(
+            interaction.user, self.guild, [b["role_id"] for b in assignable]
+        )
         if problem:
             await interaction.response.send_message(problem, ephemeral=True)
             return
@@ -714,6 +725,28 @@ class BuilderView(AuthorLayoutView):
             )
         await self._finish(interaction, _("Panel posted"), body)
 
+    async def _attach_problem(self, member, channel, target):
+        """Why ``member`` may not change ``target``, a message of Yasuho's, or None."""
+
+        if not all(
+            (getattr(item, "custom_id", None) or "").startswith("br:")
+            for row in target.components
+            for item in getattr(row, "children", None) or [row]
+        ):
+            return _(
+                "That message belongs to another of my features, and it would stop "
+                "working. Use **Post panel** instead."
+            )
+        modlog = self.cog.bot.get_cog("ModLog")
+        if modlog is not None and await modlog.get_log_channel(self.guild) == channel:
+            return _("I don't change my moderation log. Use **Post panel** instead.")
+        if self.config.get("embed_edited") and not member.guild_permissions.manage_guild:
+            return _(
+                "Replacing the text of that message takes the Manage Server permission. "
+                "Use **Post panel** to publish your embed."
+            )
+        return None
+
     async def _do_attach(self, interaction, raw):
         assignable = self._assignable_buttons()
         if not assignable:
@@ -746,7 +779,11 @@ class BuilderView(AuthorLayoutView):
             )
             return
 
-        problem = channel_access.actor_refusal(channel, interaction.user)
+        problem = channel_access.actor_refusal(
+            channel, interaction.user
+        ) or modchecks.published_roles_error(
+            interaction.user, self.guild, [b["role_id"] for b in assignable]
+        )
         if problem:
             await interaction.response.send_message(problem, ephemeral=True)
             return
@@ -787,12 +824,17 @@ class BuilderView(AuthorLayoutView):
             )
             return
 
+        problem = await self._attach_problem(interaction.user, channel, target)
+        if problem:
+            await interaction.response.send_message(problem, ephemeral=True)
+            return
+
         rows = self._rows(assignable)
         # Apply the builder's embed only when the admin actually customised one;
         # otherwise keep the existing message content and just add the buttons.
         built = embed_creator.render(self.config["embed"])
         edit_kwargs = {"view": ButtonRoleView(rows)}
-        if embed_creator.embed_has_content(built):
+        if self.config.get("embed_edited") and embed_creator.embed_has_content(built):
             edit_kwargs["embed"] = built
         try:
             await target.edit(**edit_kwargs)

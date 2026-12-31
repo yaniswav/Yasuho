@@ -129,6 +129,8 @@ def _merge_defaults(blob):
 class MessageModal(LocaleModal):
     """Edit the classic-text alert message (used when style == 'text')."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel):
         super().__init__(title=_("Edit message"))
         self.panel = panel
@@ -222,12 +224,13 @@ class TwitchRoleSelect(discord.ui.RoleSelect):
                 # Same shared helper as the reaction-role / autorole publishers -
                 # the configurer must outrank it and Yasuho must be able to
                 # assign it, or every go-live grant would 403 in silence.
-                err = modchecks.self_assignable_role_error(
-                    interaction.user, self.panel.guild, role
+                err = role_audit.automatic_role_error(
+                    interaction.user, self.panel.guild, role, surface="twitch_live_set"
                 )
                 if err:
-                    await interaction.response.send_message(err, ephemeral=True)
-                    return
+                    # Drawn again first: the menu would keep showing the refused role.
+                    await self.panel._rerender(interaction)
+                    return await interactions.reply(interaction, err)
             self.panel.config["role_id"] = role.id if role is not None else None
             await self.panel.cog.save(self.panel.guild.id, self.panel.config)
             await self.panel._rerender(interaction)
@@ -389,6 +392,8 @@ class TwitchPanel(AuthorLayoutView):
     async ``on_embed_changed`` that persists and refreshes. ``placeholder_hint``
     and ``asset_hint`` are read by the shared modals via getattr.
     """
+
+    needs = "manage_guild"
 
     # Surfaced to the shared embed_creator modals (read via getattr).
     placeholder_hint = PLACEHOLDER_HINT
@@ -1037,10 +1042,18 @@ class Twitch(commands.Cog):
     async def twitch_addrole(self, ctx: commands.Context):
         """Create a Live streamer role and link it to the alert config."""
 
+        problem = modchecks.permission_error(ctx.author, "manage_roles")
+        if problem:
+            return await ctx.send(problem)
         existing = discord.utils.get(ctx.guild.roles, name=LEGACY_ROLE_NAME)
         if existing is not None:
             config = await self.get_config(ctx.guild.id)
             if not config.get("role_id"):
+                problem = role_audit.automatic_role_error(
+                    ctx.author, ctx.guild, existing, surface="twitch_live_set"
+                )
+                if problem:
+                    return await ctx.send(problem)
                 config["role_id"] = existing.id
                 await self.save(ctx.guild.id, config)
             return await ctx.send(
@@ -1085,8 +1098,11 @@ class Twitch(commands.Cog):
         # config names - which may have been set long ago, or resolved from the
         # legacy name. manage_guild is not a licence to destroy a role above the
         # invoker's own head, so run the shared role-management guard (invoker
-        # outranks it, Yasuho outranks it) before touching Discord.
-        err = modchecks.role_hierarchy_error(ctx, role)
+        # outranks it, Yasuho outranks it) before touching Discord. Discord also
+        # asks for Manage Roles to delete one.
+        err = modchecks.permission_error(
+            ctx.author, "manage_roles"
+        ) or modchecks.role_hierarchy_error(ctx, role)
         if err:
             # The refusal covers the DELETION only, but this command also
             # unlinks, so a flat "no" would leave someone unable to do either.

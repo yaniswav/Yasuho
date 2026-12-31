@@ -212,6 +212,8 @@ class StarboardSetModal(LocaleModal):
     existing ``_apply_set``.
     """
 
+    needs = "manage_guild"
+
     def __init__(self, cog, *, threshold=3, panel=None):
         super().__init__(title=_("Configure the starboard"))
         self.cog = cog
@@ -293,6 +295,8 @@ class StarboardSetModal(LocaleModal):
 
 class StarboardSetView(AuthorView):
     """Author-restricted prompt that opens the starboard configuration form."""
+
+    needs = "manage_guild"
 
     def __init__(self, cog, author_id, *, threshold, timeout=120):
         super().__init__(

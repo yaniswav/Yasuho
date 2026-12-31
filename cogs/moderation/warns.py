@@ -69,6 +69,8 @@ class WarningsView(AuthorView):
     it (deletes the case row and decrements the member's ``warns_count``).
     """
 
+    needs = "kick_members"
+
     def __init__(self, cog, guild, member, warns, author_id, *, per_page=10, timeout=120):
         super().__init__(
             author_id, timeout=timeout, deny_message="This menu isn't for you."

@@ -920,6 +920,8 @@ async def _refuse_interaction(bot, interaction, limit_key):
 class ImportConfirmView(AuthorView):
     """Apply / Cancel under a preview. Everything is re-checked at the click."""
 
+    needs = "manage_guild"
+
     def __init__(self, bot, guild, author_id, parsed):
         super().__init__(author_id, timeout=CONFIRM_TIMEOUT)
         self.bot = bot
@@ -941,10 +943,6 @@ class ImportConfirmView(AuthorView):
             return await interaction.response.defer()
         if interaction.guild is None or interaction.guild.id != self.guild.id:
             return await interaction.response.defer()
-        if not interaction.user.guild_permissions.manage_guild:
-            return await interaction.response.send_message(
-                _("You need the Manage Server permission to do that."), ephemeral=True
-            )
         if not import_allowed(self.bot, self.guild.id):
             return await _refuse_interaction(self.bot, interaction, "config_import")
         self._close()

@@ -319,6 +319,8 @@ class RoleMenuView(LocaleView):
 class HeaderModal(LocaleModal):
     """Edit the menu's header title + description."""
 
+    needs = "manage_roles"
+
     def __init__(self, builder):
         super().__init__(title=_("Menu header"))
         self.builder = builder
@@ -350,6 +352,8 @@ class HeaderModal(LocaleModal):
 
 class RoleOptionModal(LocaleModal):
     """Set the emoji + description shown for one role option."""
+
+    needs = "manage_roles"
 
     def __init__(self, builder, role_id):
         super().__init__(title=_("Role option"))
@@ -651,6 +655,8 @@ class RoleMenuBuilder(AuthorLayoutView):
     admin control surface.
     """
 
+    needs = "manage_roles"
+
     def __init__(self, cog, guild, author_id, draft, timeout=600):
         super().__init__(author_id, timeout=timeout)
         self.cog = cog
@@ -761,7 +767,11 @@ class RoleMenuBuilder(AuthorLayoutView):
             return await interaction.response.send_message(
                 _("Pick a channel to post the menu in first."), ephemeral=True
             )
-        problem = channel_access.actor_refusal(channel, interaction.user)
+        problem = channel_access.actor_refusal(
+            channel, interaction.user
+        ) or modchecks.published_roles_error(
+            interaction.user, self.guild, [o["role_id"] for o in options]
+        )
         if problem:
             return await interaction.response.send_message(problem, ephemeral=True)
         if not channel.permissions_for(self.guild.me).send_messages:

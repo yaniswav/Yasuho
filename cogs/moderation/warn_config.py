@@ -26,7 +26,7 @@ import logging
 
 import discord
 
-from tools import interactions, settings, warn_escalation
+from tools import interactions, modchecks, settings, warn_escalation
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.time import ShortTime
@@ -298,6 +298,14 @@ class _RemoveRuleSelect(discord.ui.Select):
         await self.panel.remove_rule(interaction, int(self.values[0]))
 
 
+# What Discord asks to do each action by hand: choosing it here takes the same.
+_PERMISSIONS = {
+    warn_escalation.TIMEOUT: "moderate_members",
+    warn_escalation.KICK: "kick_members",
+    warn_escalation.BAN: "ban_members",
+}
+
+
 class _AddRuleModal(LocaleModal):
     """Collect the threshold (and, for a timeout, the duration) for a new rule.
 
@@ -305,6 +313,8 @@ class _AddRuleModal(LocaleModal):
     opens (Discord modals take text inputs, not selects), so the modal only
     needs the number of warns and an optional timeout duration.
     """
+
+    needs = "manage_guild"
 
     def __init__(self, panel):
         super().__init__(title=_("Add or update a warn rule")[:45])
@@ -393,6 +403,8 @@ class WarnConfigPanel(AuthorLayoutView):
     Components V2 message carries its content inside the view and Discord rejects
     an ``embed=`` on such an edit).
     """
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, state, timeout=180):
         super().__init__(author_id, timeout=timeout)
@@ -513,6 +525,9 @@ class WarnConfigPanel(AuthorLayoutView):
 
     async def add_rule(self, interaction, threshold, action, duration):
         try:
+            problem = modchecks.permission_error(interaction.user, _PERMISSIONS[action])
+            if problem:
+                return await interactions.reply(interaction, problem)
             try:
                 new_policy = warn_escalation.upsert_rule(
                     self.state["policy"], threshold, action, duration
@@ -547,6 +562,12 @@ class WarnConfigPanel(AuthorLayoutView):
 
     async def reset_default(self, interaction):
         try:
+            for rule in warn_escalation.default_policy():
+                problem = modchecks.permission_error(
+                    interaction.user, _PERMISSIONS[rule["action"]]
+                )
+                if problem:
+                    return await interactions.reply(interaction, problem)
             await self._persist(warn_escalation.default_policy())
             await self._rerender(interaction)
         except Exception:

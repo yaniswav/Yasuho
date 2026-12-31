@@ -90,8 +90,8 @@ def _configurer(interaction, top_position=500, administrator=False):
     the bot, which is the boring, allowed case.
     """
     interaction.user.top_role = _FakeRole(1, position=top_position)
-    interaction.user.guild_permissions = types.SimpleNamespace(
-        administrator=administrator
+    interaction.user.guild_permissions = discord.Permissions(
+        administrator=administrator, manage_roles=True
     )
     return interaction
 
@@ -572,3 +572,19 @@ def test_the_pager_failure_reuses_an_existing_msgid():
     ) == 2
     po = (repo_root / "locales/fr/LC_MESSAGES/yasuho.po").read_text(encoding="utf-8")
     assert 'msgid "Something went wrong."' in po
+
+
+async def test_the_champion_role_takes_manage_roles_to_choose_not_to_clear(
+    fake_pool, make_interaction
+):
+    panel = SeasonsPanel(_make_cog(fake_pool), _FakeGuild(5), 1, _panel_state(champion_role_id=9))
+    panel.message = types.SimpleNamespace()
+    click = _configurer(make_interaction())
+    click.user.guild_permissions = discord.Permissions(manage_guild=True)
+
+    await panel.set_champion_role(click, _FakeRole(50, position=10))
+    assert panel.state["champion_role_id"] == 9 and len(click.edits) == 1
+    assert "Manage Roles" in (click.sent + click.followups)[0][0][0]
+
+    await panel.clear_champion_role(click)
+    assert panel.state["champion_role_id"] is None

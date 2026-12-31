@@ -203,6 +203,8 @@ def _merge_defaults(blob):
 class AddGifModal(LocaleModal):
     """Add a single GIF/image URL to the random pool."""
 
+    needs = "manage_guild"
+
     def __init__(self, manage_view):
         super().__init__(title=_("Add a GIF"))
         self.manage_view = manage_view
@@ -232,6 +234,8 @@ class AddGifModal(LocaleModal):
 
 class CardModal(LocaleModal):
     """Yasuho+: the custom greeting, subtitle and text colour of the card."""
+
+    needs = "manage_guild"
 
     def __init__(self, panel):
         super().__init__(title=_("Customize card"))
@@ -550,6 +554,8 @@ class _AddGifButton(discord.ui.Button):
 class ManageGifsView(AuthorLayoutView):
     """Small ephemeral Components V2 flow to add/remove GIFs in the random pool."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel, timeout=180):
         super().__init__(panel.author_id, timeout=timeout)
         self.panel = panel
@@ -646,6 +652,8 @@ class WelcomePanel(AuthorLayoutView):
     mutate) and ``on_embed_changed`` (persist + refresh). ``placeholder_hint``
     and ``asset_hint`` feed the shared modals' input placeholders.
     """
+
+    needs = "manage_guild"
 
     # Read by the embed_creator modals via getattr.
     placeholder_hint = PLACEHOLDER_HINT

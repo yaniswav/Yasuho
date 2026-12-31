@@ -239,8 +239,9 @@ belongs in it:
 
 ``dashboard_sync`` only invalidates a cache when any of them changes, so the bot
 never sees the write, has no actor and no before/after, and cannot refuse
-anything: for the first five, the ``modchecks.self_assignable_role_error`` guard
-the Discord surface carries is simply bypassed by writing the row directly.
+anything: for the first five, the guard the Discord surface carries
+(``role_audit.automatic_role_error``; ``modchecks.self_assignable_role_error`` for
+``verify_role``) is simply bypassed by writing the row directly.
 
 ``muterole`` is WORSE than bypassable. There is no ``/muterole`` command: the row
 is only ever written by ``Moderation._ensure_mute_role``

@@ -66,6 +66,8 @@ class _HourSelect(discord.ui.Select):
 
 
 class TimezoneModal(LocaleModal):
+    needs = "manage_guild"
+
     def __init__(self, panel):
         super().__init__(title=_("Timezone"))
         self.panel = panel
@@ -91,6 +93,8 @@ class TimezoneModal(LocaleModal):
 class MessageModal(LocaleModal):
     """Yasuho+: the custom celebration message."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel):
         super().__init__(title=_("Custom message"))
         self.panel = panel
@@ -113,6 +117,8 @@ class MessageModal(LocaleModal):
 
 class BirthdayPanel(AuthorView):
     """The ephemeral manager."""
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, config):
         super().__init__(author_id, deny_message="This panel isn't for you.")
@@ -145,18 +151,6 @@ class BirthdayPanel(AuthorView):
     @property
     def custom_allowed(self):
         return premium.resolve_guild_limits(self.cog.bot, self.guild.id).birthdays_custom
-
-    async def interaction_check(self, interaction):
-        # Authority is re-checked on every click, not only when the command opened it.
-        if not await super().interaction_check(interaction):
-            return False
-        perms = getattr(interaction.user, "guild_permissions", None)
-        if perms is None or not perms.manage_guild:
-            await interaction.response.send_message(
-                _("You need the Manage Server permission for this."), ephemeral=True
-            )
-            return False
-        return True
 
     def build_embed(self):
         config = self.config

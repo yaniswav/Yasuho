@@ -376,6 +376,8 @@ class _InactivitySelect(discord.ui.Select):
 class _PanelMessageModal(LocaleModal):
     """Edit the blurb shown above the panel button. Blank submit = reset."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel):
         super().__init__(title=_("Panel message"))
         self.panel = panel
@@ -450,6 +452,8 @@ class TicketConfigPanel(AuthorLayoutView):
     The deny wording matches AuthorLayoutView's default ("This panel isn't for
     you."), so it is left unset here (same note as AutoModPanel's).
     """
+
+    needs = "manage_guild"
 
     def __init__(self, cog, guild, author_id, raw, *, timeout=180):
         super().__init__(author_id, timeout=timeout)

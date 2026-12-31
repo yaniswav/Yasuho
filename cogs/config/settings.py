@@ -9,7 +9,6 @@ from cogs.system.events import autorole_skips_bots, can_give_autorole
 from tools import (
     autoroles,
     db,
-    modchecks,
     premium,
     premium_upsell,
     role_audit,
@@ -175,6 +174,8 @@ class ConfigPanel(AuthorLayoutView):
     ("This panel isn't for you.", the same wording the old AuthorView-based
     panel used explicitly), so it is left unset here.
     """
+
+    needs = "manage_guild"
 
     def __init__(self, cog, author_id, guild, state, timeout=180):
         super().__init__(author_id, timeout=timeout)
@@ -488,17 +489,9 @@ class Settings(commands.Cog):
         # publishers use - the configurer must outrank the role AND Yasuho must
         # be able to grant it at all, or on_member_join would skip it forever
         # with nobody ever told.
-        err = modchecks.self_assignable_role_error(ctx.author, ctx.guild, role)
-        # The grant (cogs/system/events.py) skips a role carrying one of these
-        # permissions, so storing it would look like success and never apply.
-        if err is None and role_audit.refuse_dangerous_role(
-            role, surface="autorole_set", guild_id=ctx.guild.id
-        ):
-            err = _(
-                "That role carries powerful permissions, so I won't hand it out "
-                "automatically."
-            )
-        return err
+        return role_audit.automatic_role_error(
+            ctx.author, ctx.guild, role, surface="autorole_set"
+        )
 
     async def _change_autoroles(self, ctx, change):
         """Store ``change(current ids)``; return the ids before and after.

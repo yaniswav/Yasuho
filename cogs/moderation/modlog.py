@@ -202,6 +202,8 @@ class ModLogPanel(AuthorLayoutView):
     unset here.
     """
 
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, author_id, *, channel_id, events, timeout=180):
         super().__init__(author_id, timeout=timeout)
         self.cog = cog

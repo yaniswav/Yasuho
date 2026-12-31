@@ -71,7 +71,9 @@ def _configurer(member_id=5, top_position=90, administrator=False):
     return types.SimpleNamespace(
         id=member_id,
         top_role=_FakeRole(1, position=top_position),
-        guild_permissions=types.SimpleNamespace(administrator=administrator),
+        guild_permissions=discord.Permissions(
+            administrator=administrator, manage_roles=True
+        ),
     )
 
 

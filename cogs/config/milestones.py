@@ -133,6 +133,8 @@ def render_message(guild, member, milestone, template=None):
 class MilestoneModal(LocaleModal):
     """Yasuho+: the custom milestone list and message template."""
 
+    needs = "manage_guild"
+
     def __init__(self, panel):
         super().__init__(title=_("Custom milestones"))
         self.panel = panel
@@ -190,6 +192,8 @@ class _ChannelSelect(discord.ui.ChannelSelect):
 class MilestonePanel(AuthorView):
     """The ephemeral manager: channel, on/off, preview, Yasuho+ customisation."""
 
+    needs = "manage_guild"
+
     def __init__(self, cog, guild, author_id, config):
         super().__init__(author_id, deny_message="This panel isn't for you.")
         self.cog = cog
@@ -219,19 +223,6 @@ class MilestonePanel(AuthorView):
     @property
     def custom_allowed(self):
         return premium.resolve_guild_limits(self.cog.bot, self.guild.id).milestones_custom
-
-    async def interaction_check(self, interaction):
-        # Authority is re-checked on every click, not only when /milestones
-        # opened the panel: a manager who lost Manage Server loses the panel.
-        if not await super().interaction_check(interaction):
-            return False
-        perms = getattr(interaction.user, "guild_permissions", None)
-        if perms is None or not perms.manage_guild:
-            await interaction.response.send_message(
-                _("You need the Manage Server permission for this."), ephemeral=True
-            )
-            return False
-        return True
 
     def build_embed(self):
         config = self.config
