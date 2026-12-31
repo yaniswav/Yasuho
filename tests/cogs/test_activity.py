@@ -120,6 +120,7 @@ class _World:
             get_cog={"Webstats": self.webstats, "Music": self.music}.get,
             http_session=self.discord,
             db_pool=None,
+            application=None,
         )
         self.cog = activity.Activity(self.bot)
         self.cog.client_id, self.cog._secret = "123", SECRET
@@ -263,7 +264,9 @@ async def test_a_sign_in_gives_a_ticket_and_keeps_nothing_of_discord(world, capl
      b'{"code": "' + b"a" * 201 + b'"}', b"[" * 4000, b"\xff\xfe"],
 )
 async def test_a_malformed_sign_in_never_reaches_discord(world, body):
-    answer = await world.client.post("/api/session", data=body)
+    answer = await world.client.post(
+        "/api/session", data=body, headers={"Content-Type": "application/json"}
+    )
     assert answer.status == 400 and world.discord.asked == []
 
 
@@ -317,11 +320,11 @@ async def test_junk_sent_all_at_once_is_stopped_as_well(world):
 async def test_a_sign_in_already_waiting_stops_too(world):
     """The pause is read once a slot is free: Discord may have said stop meanwhile."""
     for _ in range(activity.LOGINS_AT_ONCE):
-        await world.cog._login_slots.acquire()
+        await world.cog._login_slots[False].acquire()
     waiting = asyncio.create_task(world.sign_in())
     await asyncio.sleep(0.05)
     world.cog._login_after = float("inf")
-    world.cog._login_slots.release()
+    world.cog._login_slots[False].release()
     assert (await waiting).status == 503 and world.discord.asked == []
 
 
@@ -347,8 +350,10 @@ async def test_one_source_cannot_ask_forever(world):
     world.cog._sources._limit = 1
     assert (await world.sign_in()).status == 200
     assert (await world.sign_in()).status == 429
-    for path in ("/", "/api/config", "/api/ws"):
-        assert (await world.client.get(path)).status == 429
+    assert (await world.client.get("/api/ws")).status == 429
+    # Many people share the address of Discord's proxy: the page itself always opens.
+    for path in ("/", "/api/config"):
+        assert (await world.client.get(path)).status == 200
 
 
 async def test_a_blacklisted_member_does_not_sign_in(world):
@@ -747,8 +752,8 @@ async def test_a_third_page_replaces_the_oldest(world):
 async def test_the_limits_on_connections(world, monkeypatch):
     monkeypatch.setattr(activity, "MAX_PAGES", 0)
     assert await _closed(await world.page()) == activity.CLOSE_FULL
-    # One source holds half of the places at most: the others can still come in.
-    monkeypatch.setattr(activity, "MAX_WAITING", 4)
+    # One address holds a part of the places: the others can still come in.
+    monkeypatch.setattr(activity, "ADDRESS_WAITING", 2)
     silent = [await world.client.ws_connect("/api/ws") for _ in range(2)]
     assert (await world.client.get("/api/ws")).status == 503
     for socket in silent:

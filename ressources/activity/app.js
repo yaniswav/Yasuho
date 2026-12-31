@@ -18,6 +18,7 @@ let state = null, receivedAt = 0, retries = 0;
 let queueShown = '';
 let asking = 0;  // the timer of an action waiting for the bot's answer
 let reconnect = null;
+let tries = 0, again = 0;  // sign-ins the bot had no time for, and the next one
 let adding = false;  // the search is open
 let answer = 'said';  // the line the bot's answer goes to
 let slow = '', later = [];  // a search or a lookup of lyrics, and what was pressed during it
@@ -232,12 +233,13 @@ async function signIn() {
   const answer = await fetch(`${prefix}/api/session`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
   });
-  if (!answer.ok) throw new Error(`refused: ${answer.status}`);
+  if (!answer.ok) throw Object.assign(new Error(`refused: ${answer.status}`), { busy: [429, 502, 503].includes(answer.status) });
   return answer.json();
 }
 
 async function start() {
   $('retry').hidden = true;  // one sign-in at a time
+  clearTimeout(again);
   try {
     if (!config) {
       config = await findConfig();
@@ -247,11 +249,14 @@ async function start() {
     if (!state && !adding) notice(words.connecting, '', { busy: true });
     sdk ??= await openSdk();
     const session = await signIn();
+    tries = 0;
     speak(session.words);
     connect(session.ticket);
   } catch (error) {
     console.warn('Yasuho:', error?.message ?? error);
     notice(words.failed, words.failed_text, { retry: true });
+    // Too many at once, as after a restart of the bot: come back alone, not all together.
+    if (error?.busy && tries++ < 3) again = setTimeout(start, 10000 + Math.random() * 50000);
   }
 }
 
@@ -276,8 +281,9 @@ function connect(ticket) {
     if (code === 4004) return notice(words.elsewhere, '', { retry: true });
     receive({ t: 'offline' });
     // A ticket refused at once would be again: leave a pause before a new sign-in.
-    if (code === 4001) return setTimeout(start, performance.now() - opened < 10000 ? 5000 : 0);
-    setTimeout(reconnect, Math.min(1000 * 2 ** retries++, 10000));
+    // Every wait is partly by chance: all the pages lose the bot at the same moment.
+    if (code === 4001) return setTimeout(start, performance.now() - opened < 10000 ? 5000 + Math.random() * 10000 : 0);
+    setTimeout(reconnect, Math.min(1000 * 2 ** retries++, 10000) * (0.5 + Math.random()));
   };
 }
 
@@ -313,6 +319,9 @@ function clock(seconds) {
 
 // The addresses to try for a picture, the best first.
 function sources(path, large) {
+  // Spotify's pictures say their size: 640, 300 or 64 pixels wide.
+  const spotify = /^\/scdn\/image\/ab67616d0000b273/;
+  if (!large && spotify.test(path ?? '')) return [path.replace('0000b273', '00001e02'), path];
   const video = /^\/ytimg\/vi\/([\w-]+)\//.exec(path ?? '')?.[1];
   if (!video) return path ? [path] : [];
   return (large ? ['hq720', 'mqdefault'] : ['mqdefault']).map((size) => `/ytimg/vi/${video}/${size}.jpg`);
@@ -537,7 +546,7 @@ addEventListener('resize', () => {
   const typing = keyboard.matches && $('add').contains(document.activeElement);
   if (matchMedia('(max-height: 300px)').matches && !typing) openAdd(false);
 });
-$('retry').addEventListener('click', start);
+$('retry').addEventListener('click', () => { tries = 0; start(); });
 // A screen reader reads the slider it is on at each change: not for the clock alone.
 setInterval(() => progress(document.activeElement !== $('bar')), 250);
 start();

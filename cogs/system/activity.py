@@ -11,7 +11,8 @@ there it receives what ``cogs/music/room_view.py`` says that member may see and 
 the actions and the searches of ``cogs/system/activity_actions.py``, a few per second at
 most. Anything else it sends closes the connection.
 
-No address, id, code, ticket or searched word is ever logged.
+No address, id, code, ticket or searched word is ever logged: once an hour, one line says
+how many pages were opened, signed in and refused.
 """
 
 from __future__ import annotations
@@ -32,10 +33,10 @@ import aiohttp
 import asyncpg
 import sonolink
 from aiohttp import WSCloseCode, web
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from cogs.music import playerinfo, room_view
-from cogs.system import activity_actions
+from cogs.system import activity_actions, activity_guard
 from cogs.system.webstats import (
     WEBHOOK_TRUSTED_PROXIES,
     ScannerNoiseFilter,
@@ -79,17 +80,24 @@ HELLO_SECONDS = 5
 TICK_SECONDS = 1.0
 HEARTBEAT_SECONDS = 20
 # Sign-ins per minute for everybody: each one is a call to Discord from this address,
-# and Discord blocks an address that sends it too many bad ones.
+# and Discord blocks an address that sends it too many bad ones. Those Discord's proxy
+# puts a name on have their own: nobody else can use them up.
 LOGINS_PER_MINUTE = 60
 LOGINS_AT_ONCE = 3
 LOGIN_PAUSE_SECONDS = 60
-# For one source. Discord's own proxy is a single source for many people, so the first
-# one is wide and only the sign-ins Discord refuses are counted closely.
+# For one source: a member when Discord's proxy names them, an address otherwise. That
+# proxy is a single address for many people, so an address may ask a lot, and only the
+# sign-ins Discord refuses are counted closely.
 REQUESTS_PER_MINUTE = 300
+MEMBER_REQUESTS_PER_MINUTE = 30
 FAILURES_PER_MINUTE = 10
-# Connections that have not shown a ticket yet, half of them at most for one source.
-MAX_WAITING = 50
+# Connections that have not shown a ticket yet: for everybody, an address and a member.
+MAX_WAITING = 500
+ADDRESS_WAITING = 50
+MEMBER_WAITING = 5
 MAX_PAGES = 200
+SEND_SECONDS = 10  # for a page to take what it is sent
+CLOSE_SECONDS = 3
 PAGES_PER_MEMBER = 2
 # One action per second for one member, five of them at once at most.
 ACTIONS = 5
@@ -201,13 +209,25 @@ class Activity(commands.Cog):
             limit=FAILURES_PER_MINUTE, window=60.0, capacity=1024
         )
         self._refused = BoundedLRU(1024)  # source -> when it may sign in again
-        self._logins = FixedWindowRateLimiter(
-            limit=LOGINS_PER_MINUTE, window=60.0, capacity=1
+        self._files = FixedWindowRateLimiter(
+            limit=REQUESTS_PER_MINUTE, window=60.0, capacity=1024
         )
-        self._login_slots = asyncio.Semaphore(LOGINS_AT_ONCE)
+        self._members = FixedWindowRateLimiter(
+            limit=MEMBER_REQUESTS_PER_MINUTE, window=60.0, capacity=1024
+        )
+        self._signatures = activity_guard.Signatures()
+        # By whether the proxy named the member.
+        self._logins = FixedWindowRateLimiter(
+            limit=LOGINS_PER_MINUTE, window=60.0, capacity=2
+        )
+        self._login_slots = {
+            named: asyncio.Semaphore(LOGINS_AT_ONCE) for named in (True, False)
+        }
         self._login_after = 0.0
         self._actions = SlidingWindowQuota(ACTIONS, ACTIONS_SECONDS)  # by member
         self._acting: set[asyncio.Task] = set()
+        self._idle: set[web.WebSocketResponse] = set()  # their member is in no room
+        self._counts = collections.Counter()  # since the last line about them
 
     @property
     def opens(self) -> bool:
@@ -231,8 +251,19 @@ class Activity(commands.Cog):
             await self.cog_unload()
             return
         log.info("Player page listening on %s:%d", host, PORT)
+        self._tell_counts.start()
+
+    @tasks.loop(hours=1)
+    async def _tell_counts(self):
+        counts, self._counts = self._counts, collections.Counter()
+        if counts:
+            log.info(
+                "Player page, last hour: %s",
+                ", ".join(f"{what} {count}" for what, count in sorted(counts.items())),
+            )
 
     async def cog_unload(self):
+        self._tell_counts.cancel()
         runner, self._runner = self._runner, None
         if runner is not None:
             await runner.cleanup()
@@ -241,18 +272,21 @@ class Activity(commands.Cog):
         app = web.Application(client_max_size=4096)
         files = page_files()
         for path, (name, kind) in PAGES.items():
-            app.router.add_get(path, self._file(files[name], kind))
+            # Discord's proxy keeps all of them but the page itself: only that one is asked
+            # for by many people from one address.
+            app.router.add_get(path, self._file(files[name], kind, counted=path != "/"))
         app.router.add_get("/api/config", self._config)
         app.router.add_post("/api/session", self._session)
         app.router.add_get("/api/ws", self._socket)
         app.on_shutdown.append(self._close_all)
         return app
 
-    def _file(self, body, kind):
+    def _file(self, body, kind, counted):
         tag = _tag(body)
 
         async def send(request):
-            self._check_source(request)
+            if counted and not self._files.check(self._address(request))[0]:
+                raise web.HTTPTooManyRequests()
             headers = {**PAGE_HEADERS, "ETag": f'"{tag}"'}
             if any(known.value == tag for known in request.if_none_match or ()):
                 return web.Response(status=304, headers=headers)
@@ -263,18 +297,34 @@ class Activity(commands.Cog):
         return send
 
     def _check_source(self, request):
-        """The address asking, or a refusal when it asks too much."""
-        forwarded = ",".join(request.headers.getall("X-Forwarded-For", ())) or None
-        source = resolve_client_key(
-            request.remote or "?", forwarded, WEBHOOK_TRUSTED_PROXIES
+        """Who is asking, or a refusal when they ask too much.
+
+        A member's id when Discord's proxy names them, an address otherwise. Not for the
+        page and its words: a refusal costs as much as they do, and many people share the
+        address of that proxy.
+        """
+        application = self.bot.application
+        member = self._signatures.member(
+            request.headers, self.client_id, application and application.verify_key
         )
+        if member is not None:
+            if not self._members.check(member)[0]:
+                raise web.HTTPTooManyRequests()
+            return member
+        source = self._address(request)
         if not self._sources.check(source)[0]:
             raise web.HTTPTooManyRequests()
         return source
 
+    @staticmethod
+    def _address(request):
+        forwarded = ",".join(request.headers.getall("X-Forwarded-For", ())) or None
+        return resolve_client_key(
+            request.remote or "?", forwarded, WEBHOOK_TRUSTED_PROXIES
+        )
+
     async def _config(self, request):
         """What the page needs before it knows who is looking."""
-        self._check_source(request)
         locale = i18n.normalize(request.query.get("lang", "")[:20])
         return web.json_response(
             {"client_id": self.client_id, "words": words(locale or i18n.DEFAULT_LOCALE)},
@@ -283,23 +333,31 @@ class Activity(commands.Cog):
 
     # -- sign-in ----------------------------------------------------------
     async def _session(self, request):
+        # Another site cannot make its visitors send this type without our consent.
+        if request.content_type != "application/json":
+            raise web.HTTPUnsupportedMediaType()
         source = self._check_source(request)
+        named = isinstance(source, int)
+        self._counts["sign-ins named by the proxy" if named else "sign-ins not named"] += 1
         try:
             code = (await request.json())["code"]
         except (LookupError, ValueError, TypeError, RecursionError, web.RequestPayloadError):
             raise web.HTTPBadRequest() from None
         if not isinstance(code, str) or not re.fullmatch(r"[\w.-]{10,200}", code, re.ASCII):
             raise web.HTTPBadRequest()
-        async with self._login_slots:
+        async with self._login_slots[named]:
             # Read once it is this one's turn: those before it may have changed them.
             now = time.monotonic()
             if now < self._refused.get(source, 0.0):
                 raise web.HTTPTooManyRequests()
-            if now < self._login_after or not self._logins.check("all")[0]:
+            if now < self._login_after or not self._logins.check(named)[0]:
+                self._counts["sign-ins turned away"] += 1
                 raise web.HTTPServiceUnavailable()
             who = await self._who(code, source)
         if who is None or who[0] in self.bot.blacklist:
+            self._counts["sign-ins refused"] += 1
             raise web.HTTPForbidden()
+        self._counts["sign-ins accepted"] += 1
         user_id, client_locale = who
         # The stand-in carries what an interaction would: Discord's own language.
         locale = await i18n.resolve_locale(
@@ -359,10 +417,16 @@ class Activity(commands.Cog):
     # -- live connection --------------------------------------------------
     async def _socket(self, request):
         source = self._check_source(request)
+        named = isinstance(source, int)
+        # Each kind has its places: silent lines without a name do not take the others'.
+        waiting = sum(
+            count for each, count in self._waiting.items() if isinstance(each, int) == named
+        )
         if (
-            self._waiting.total() >= MAX_WAITING
-            or self._waiting[source] >= MAX_WAITING // 2
+            waiting >= MAX_WAITING
+            or self._waiting[source] >= (MEMBER_WAITING if named else ADDRESS_WAITING)
         ):
+            self._counts["connections turned away"] += 1
             raise web.HTTPServiceUnavailable()
         if "Sec-WebSocket-Protocol" in request.headers:
             raise web.HTTPBadRequest()  # aiohttp would log what it says
@@ -371,6 +435,14 @@ class Activity(commands.Cog):
         socket = web.WebSocketResponse(
             autoping=False, heartbeat=HEARTBEAT_SECONDS, timeout=2, max_msg_size=1024
         )
+        # Counted before it is enforced: nothing says what Discord's proxy sends here.
+        ours = f"https://{self.client_id}.discordsays.com"
+        if request.headers.get("Origin") != ours:
+            self._counts["connections from another origin"] += 1
+        line = request.transport
+        if line is None:  # gone already
+            raise web.HTTPBadRequest()
+        line.set_protocol(activity_guard.Meter(request.protocol, line, self._note_flood))
         self._waiting[source] += 1
         try:
             await socket.prepare(request)
@@ -379,14 +451,44 @@ class Activity(commands.Cog):
             self._waiting[source] -= 1
             self._waiting += collections.Counter()  # drops the sources at zero
         if end <= time.monotonic():
-            await socket.close(code=CLOSE_TICKET)
-        elif sum(map(len, self._open.values())) >= MAX_PAGES:
-            await socket.close(code=CLOSE_FULL)
+            await self._close(socket, CLOSE_TICKET)
+        elif not await self._make_room(user_id):
+            await self._close(socket, CLOSE_FULL)
         else:
             # What the bot says, and a vote started from here, are in the member's language.
             with i18n.locale(locale):
-                await self._watch(socket, user_id, end)
+                await self._watch(socket, functools.partial(self._say, socket, line), user_id, end)
         return socket
+
+    def _note_flood(self):
+        self._counts["connections cut for a flood"] += 1
+
+    async def _make_room(self, user_id) -> bool:
+        """Whether one more page fits, at the price of one that shows no music."""
+        if sum(map(len, self._open.values())) < MAX_PAGES:
+            return True
+        if len(self._open.get(user_id, ())) >= PAGES_PER_MEMBER:
+            return True  # it takes the place of their oldest one
+        if not self._idle:
+            return False
+        await self._close(self._idle.pop(), CLOSE_FULL)
+        return True
+
+    @staticmethod
+    async def _close(socket, code):
+        """Close a page, without waiting for one that reads nothing."""
+        with contextlib.suppress(TimeoutError):
+            async with asyncio.timeout(CLOSE_SECONDS):
+                await socket.close(code=code, drain=False)
+
+    @staticmethod
+    async def _say(socket, line, message):
+        try:
+            async with asyncio.timeout(SEND_SECONDS):
+                await socket.send_json(message)
+        except TimeoutError:  # it reads nothing: it must not keep its place
+            line.abort()
+            raise ConnectionResetError from None
 
     async def _hello(self, socket):
         """What the ticket shown first says; an end of 0 without one."""
@@ -396,17 +498,20 @@ class Activity(commands.Cog):
         except (TimeoutError, TypeError, ValueError, KeyError, RecursionError):
             return 0, None, 0.0
 
-    async def _watch(self, socket, user_id, end):
+    async def _watch(self, socket, say, user_id, end):
         """Keep one page up to date until it leaves or its ticket ends."""
         mine = self._open.setdefault(user_id, [])
         mine.append(socket)
         began = time.monotonic()
         try:
+            if user_id not in self._owners():
+                self._counts["pages opened"] += 1  # by others than whoever tries it
             for oldest in mine[:-PAGES_PER_MEMBER]:
-                await oldest.close(code=CLOSE_ELSEWHERE)
+                await self._close(oldest, CLOSE_ELSEWHERE)
             with contextlib.suppress(ConnectionError):
-                await self._show_until(socket, user_id, end)
+                await self._show_until(socket, say, user_id, end)
         finally:
+            self._idle.discard(socket)
             mine.remove(socket)
             if not mine:
                 self._open.pop(user_id, None)
@@ -418,7 +523,14 @@ class Activity(commands.Cog):
                 time.monotonic() - began,
             )
 
-    async def _show_until(self, socket, user_id, end):
+    def _owners(self):
+        application = self.bot.application
+        if application is None:
+            return ()
+        team = application.team
+        return {each.id for each in (team.members if team else [application.owner])}
+
+    async def _show_until(self, socket, say, user_id, end):
         shown, sent_at, answered_at, said = None, 0.0, 0.0, None
         liked = {}  # number of the song -> whether it is one of the member's favourites
         found = []  # the songs of this page's last search
@@ -427,10 +539,11 @@ class Activity(commands.Cog):
             if fresh is not None and (
                 shown is None or room_view.differs(shown, fresh, now - sent_at)
             ):
-                await socket.send_json(fresh)
+                await say(fresh)
                 shown, sent_at = fresh, now
+                (self._idle.add if fresh["t"] == "nowhere" else self._idle.discard)(socket)
             if said is not None:
-                await socket.send_json({"t": "said", "text": said})
+                await say({"t": "said", "text": said})
                 said = None
             try:
                 message = await socket.receive(timeout=TICK_SECONDS)
@@ -450,18 +563,18 @@ class Activity(commands.Cog):
                     said = await self._do(user_id, order)
                     if isinstance(said, list):
                         found = said
-                        await socket.send_json(room_view.found(found))
+                        await say(room_view.found(found))
                         said = activity_actions.count(found)
                     elif isinstance(said, dict):  # the lyrics
-                        await socket.send_json(said)
+                        await say(said)
                         said = ""
                     if order[0] == "favorite":
                         liked.clear()  # read it again
                     shown = None  # a small move is no news, but this page is waiting for it
                     continue
-            await socket.close(code=WSCloseCode.POLICY_VIOLATION)  # nothing if it left
+            await self._close(socket, WSCloseCode.POLICY_VIOLATION)  # nothing if it left
             return
-        await socket.close(code=CLOSE_TICKET)
+        await self._close(socket, CLOSE_TICKET)
 
     async def _do(self, user_id, order):
         """Run one action; what to tell the member, the songs a search found or the lyrics."""
@@ -527,7 +640,7 @@ class Activity(commands.Cog):
     async def _close_all(self, _app):
         sockets = [socket for mine in self._open.values() for socket in mine]
         await asyncio.gather(
-            *(socket.close(code=WSCloseCode.GOING_AWAY) for socket in sockets),
+            *(self._close(socket, WSCloseCode.GOING_AWAY) for socket in sockets),
             return_exceptions=True,
         )
 
