@@ -11,6 +11,7 @@ from tests.cogs.test_music_panels import room  # noqa: F401 - fixture
 
 from cogs.config import config_transfer
 from cogs.music import bar, guild_config, music, views
+from cogs.system import dashboard_sync
 from tools import settings
 
 WIDE = "https://i.ytimg.com/vi/abc/maxresdefault.jpg"
@@ -148,3 +149,85 @@ async def test_the_choice_is_read_strictly_and_copied(monkeypatch):
         assert await guild_config.large_cover_enabled(object(), 7) is large
     cleaned = config_transfer._clean_music({guild_config.KEY_LARGE_COVER: False})
     assert cleaned[guild_config.KEY_LARGE_COVER] is False
+
+
+# -- the button and the server's switch for the voice-channel player ----------------
+def _page_button(view):
+    return [item for item in view.walk_children() if getattr(item, "label", "") == "Player"]
+
+
+async def test_the_player_button_opens_the_page(panel, make_interaction):  # noqa: F811
+    assert _page_button(panel.view) == []  # never where the page can't open
+    panel.player.player_page = True
+    panel.view._build()
+    assert panel.view.to_components()
+    [button] = _page_button(panel.view)
+    opened = []
+
+    async def launch():
+        opened.append(True)
+
+    interaction = make_interaction(user_id=7)
+    interaction.response.launch_activity = launch
+    await button.callback(interaction)
+    assert opened == [True]
+
+
+@pytest.mark.parametrize("opens", [True, False])
+@pytest.mark.parametrize("enabled", [True, False])
+async def test_a_server_turns_the_player_on_or_off(
+    panel, monkeypatch, enabled, opens  # noqa: F811
+):
+    saved, sent = [], []
+
+    async def save(_pool, *args):
+        saved.append(args)
+
+    async def send(text, **_kwargs):
+        sent.append(text)
+
+    monkeypatch.setattr(settings, "set_guild", save)
+    panel.player.controller = panel.view
+    panel.player.player_page = not enabled
+    ctx = types.SimpleNamespace(
+        guild=types.SimpleNamespace(id=7), voice_client=panel.player, send=send
+    )
+    cog = types.SimpleNamespace(
+        bot=types.SimpleNamespace(db_pool=None), _page_opens=lambda: opens
+    )
+    await music.Music.player_cmd.callback(cog, ctx, enabled)
+    assert saved == [(7, guild_config.KEY_PLAYER_PAGE, enabled)]
+    assert ("is on" if enabled else "is off") in sent[0]
+    assert ("available" in sent[0]) == (enabled and not opens)
+    assert len(_page_button(panel.view)) == (enabled and opens)
+    cleaned = config_transfer._clean_music({guild_config.KEY_PLAYER_PAGE: False})
+    assert cleaned[guild_config.KEY_PLAYER_PAGE] is False
+
+
+async def test_a_change_on_the_dashboard_shows_on_the_panel(panel, monkeypatch):  # noqa: F811
+    stored, page = {}, types.SimpleNamespace(opens=True)
+    panel.player.large_cover, panel.player.player_page = True, False
+
+    async def read(_pool, _guild_id, key):
+        return stored.get(key)
+
+    monkeypatch.setattr(settings, "get_guild", read)
+    panel.player.controller = panel.view
+    cog = object.__new__(music.Music)
+    guild = types.SimpleNamespace(voice_client=panel.player)
+    cog.bot = types.SimpleNamespace(
+        db_pool=object(), get_guild={7: guild}.get, get_cog={"Activity": page, "Music": cog}.get
+    )
+    changed = dashboard_sync._INVALIDATORS["music_config"]
+    await changed(cog.bot, 7)
+    assert len(_page_button(panel.view)) == 1 and panel.view.message.edits == 1
+    await changed(cog.bot, 7)  # another music setting: nothing to draw
+    assert panel.view.message.edits == 1
+    stored["music_player_page"] = False
+    await changed(cog.bot, 7)
+    assert _page_button(panel.view) == [] and panel.view.message.edits == 2
+    stored.clear()
+    page.opens = False
+    await changed(cog.bot, 7)
+    assert _page_button(panel.view) == []
+    await changed(cog.bot, 8)  # a server the bot has left

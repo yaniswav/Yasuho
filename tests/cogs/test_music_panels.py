@@ -531,7 +531,9 @@ def channel(room, monkeypatch):
     """A cog and a home channel that refuses what ``refuses(covers)`` names."""
     guild, player = room
     cog = _live_cog()
-    cog.bot = types.SimpleNamespace(db_pool=None, get_guild=lambda _gid: None)
+    cog.bot = types.SimpleNamespace(
+        db_pool=None, get_guild=lambda _gid: None, get_cog=lambda _name: None
+    )
     seen = types.SimpleNamespace(cog=cog, posts=[], edits=[], refuses=lambda _c: None)
 
     def check(view, into):

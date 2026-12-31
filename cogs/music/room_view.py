@@ -55,17 +55,17 @@ def seat(bot: typing.Any, user_id: int) -> typing.Tuple[typing.Any, typing.Any]:
     return None, None
 
 
-def without_player(bot: typing.Any, user_id: int) -> typing.Dict[str, typing.Any]:
-    """What to tell a member :func:`seat` has no player for.
+def without_player(bot: typing.Any, user_id: int) -> typing.Any:
+    """The server where a member :func:`seat` has no player for only needs a song.
 
-    Somebody already in a voice channel, on a server where the bot is in none, needs a
-    song and not a channel.
+    They are already in a voice channel there and the bot is in none. None: they need
+    a channel first.
     """
     for guild in bot.guilds:
         voice = getattr(guild.get_member(user_id), "voice", None)
         if voice is not None and voice.channel is not None and guild.voice_client is None:
-            return {"t": "idle"}
-    return {"t": "nowhere"}
+            return guild
+    return None
 
 
 def _cover(player: typing.Optional[Player], track: typing.Any) -> typing.Optional[str]:

@@ -219,6 +219,7 @@ class Player(sonolink.Player):
         self.refused_covers: typing.Set[str] = set()
         # The server's choice for the panel, read again at each song.
         self.large_cover: bool = True
+        self.player_page: bool = False
         # The server's saved default effect is applied ONCE per player (first
         # track start); a cold restore sets this so the row's own effect wins.
         self.default_effect_done = False

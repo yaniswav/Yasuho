@@ -633,12 +633,13 @@ async def _invalidate_music_config(bot, gid):
     modlog_events / warn_escalation, served from the SAME ``tools.settings`` LRU.
     Evicting the blob is therefore enough for all five keys at once.
 
-    There is deliberately NO derived music cache to refresh alongside it: the cog
-    reads through ``tools.settings`` at decision points that run at command /
-    player-birth frequency (never per message), so the LRU is the only cache in
-    the path and a second one could only ever drift from it.
+    The cog reads through ``tools.settings`` at each decision. Only the panel on screen
+    keeps what it was drawn with, hence the word to the cog.
     """
     settings.invalidate_guild(gid)
+    cog = bot.get_cog("Music")
+    if cog is not None:
+        await cog.panel_settings_changed(gid)
 
 
 async def _invalidate_tickets_config(bot, gid):

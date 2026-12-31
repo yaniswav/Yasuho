@@ -775,6 +775,9 @@ class _Bot:
         self.db_pool = _SendPool()
         self._guild = guild
 
+    def get_cog(self, _name):
+        return None  # no player page
+
     def get_guild(self, guild_id):
         return self._guild if guild_id == getattr(self._guild, "id", None) else None
 

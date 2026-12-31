@@ -100,6 +100,10 @@ KEY_FAIR_SHARE = "music_fair_share"
 # Large cover on the player panel (bool, default True, free); off = a small one.
 KEY_LARGE_COVER = "music_large_cover"
 
+# The player people open in a voice channel (bool, default True, free); off = its page
+# shows nothing of this server and does nothing there.
+KEY_PLAYER_PAGE = "music_player_page"
+
 # Request panels posted by /music requests post: list of {"c": channel_id,
 # "m": message_id}, creation order. Deliberately NOT in KEYS: a panel only exists
 # if the bot actually posted its message, so only the bot writes the list (the
@@ -120,6 +124,7 @@ KEYS = frozenset(
         KEY_MEMBER_CAP,
         KEY_FAIR_SHARE,
         KEY_LARGE_COVER,
+        KEY_PLAYER_PAGE,
     }
 )
 
@@ -356,6 +361,11 @@ async def fair_share_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:
 async def large_cover_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:
     """Whether the player panel shows a large cover (default: yes)."""
     return bool(coerce_bool(await _read(pool, guild_id, KEY_LARGE_COVER), True))
+
+
+async def player_page_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:
+    """Whether the voice-channel player works on this server (default: yes)."""
+    return bool(coerce_bool(await _read(pool, guild_id, KEY_PLAYER_PAGE), True))
 
 
 async def dj_priority_enabled(pool: typing.Any, guild_id: typing.Any) -> bool:

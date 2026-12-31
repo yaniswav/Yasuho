@@ -290,6 +290,7 @@ function receive(message) {
   if (message.t === 'offline') return state || adding ? online(false) : notice(words.reconnecting, '', { busy: true });
   online(true);
   if (message.t === 'nowhere') return notice(words.nowhere, words.nowhere_text);
+  if (message.t === 'closed') return notice(words.closed, words.closed_text);
   if (message.t === 'idle') return notice(words.idle, words.idle_text, { add: message.can?.add });
   show(message);
 }

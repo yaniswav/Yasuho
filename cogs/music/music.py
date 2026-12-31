@@ -1953,9 +1953,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         guild_id = playerinfo.guild_id_of(player)
         if guild_id is None:
             return
-        player.large_cover = await guild_config.large_cover_enabled(
-            self._settings_pool(), guild_id
-        )
+        await self._read_panel_settings(player, guild_id)
 
         # Serialise per guild: two concurrent posters (explicit restore post +
         # a track_start, or a reconnect re-fire) would otherwise both read "no
@@ -5335,6 +5333,60 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             else _("The player now shows a small cover."),
             ephemeral=True,
         )
+
+    async def _read_panel_settings(self, player, guild_id) -> None:
+        """Give the panel its server's choices."""
+        pool = self._settings_pool()
+        player.large_cover = await guild_config.large_cover_enabled(pool, guild_id)
+        player.player_page = self._page_opens() and await (
+            guild_config.player_page_enabled(pool, guild_id)
+        )
+
+    async def panel_settings_changed(self, guild_id: int) -> None:
+        """The dashboard wrote this server's music settings: show them now."""
+        guild = self.bot.get_guild(guild_id)
+        player = guild.voice_client if guild is not None else None
+        if player is None:
+            return
+        before = player.large_cover, player.player_page
+        await self._read_panel_settings(player, guild_id)
+        if before != (player.large_cover, player.player_page):
+            await refresh_panel(player, keep_rendered_id=True)
+
+    def _page_opens(self) -> bool:
+        """Whether a button of this bot can open the player page."""
+        page = self.bot.get_cog("Activity")
+        return page is not None and page.opens
+
+    @music.command(name="player")
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    @app_commands.describe(enabled="Whether members can open it on this server.")
+    async def player_cmd(self, ctx: commands.Context, enabled: bool) -> None:
+        """Turn the player people open in a voice channel on or off."""
+        await settings.set_guild(
+            self.bot.db_pool, ctx.guild.id, guild_config.KEY_PLAYER_PAGE, bool(enabled)
+        )
+        player, opens = ctx.voice_client, self._page_opens()
+        if player is not None:
+            player.player_page = enabled and opens
+            await refresh_panel(player)
+        if not enabled:
+            text = _(
+                "The voice channel player is off on this server. The panel and the"
+                " commands still work."
+            )
+        elif opens:
+            text = _(
+                "The voice channel player is on: members can open it from the panel or"
+                " from the voice channel's activities."
+            )
+        else:
+            text = _(
+                "The voice channel player is on for this server, but it isn't available"
+                " right now."
+            )
+        await ctx.send(text, ephemeral=True)
 
     @music.command(name="block")
     @commands.guild_only()

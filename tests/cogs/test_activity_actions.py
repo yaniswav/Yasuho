@@ -587,3 +587,44 @@ async def test_a_malformed_link_says_nothing_found_and_logs_no_word(room, caplog
     room.bot.sl_client = None  # never reached
     assert await room.search("http://[abc]/my-private-words") == []
     assert "private" not in caplog.text and "Traceback" not in caplog.text
+
+
+async def test_nothing_is_done_on_a_server_that_turned_the_page_off(room, monkeypatch):
+    monkeypatch.setattr(
+        activity_actions.guild_config, "player_page_enabled", AsyncMock(return_value=False)
+    )
+    assert "turned off" in await room.act("pause")
+    assert "turned off" in await room.add(_track("x"))
+    assert "turned off" in await room.search("words")
+    room.cog._search.assert_not_awaited()
+    assert room.player.sent == [] and room.waiting() == ["a", "b"]
+
+
+@pytest.mark.parametrize("do, to", [("pause", None), ("add", _track("x"))])
+async def test_turned_off_while_an_order_waits_for_the_lock(room, monkeypatch, do, to):
+    on = {9: True}
+
+    async def enabled(_pool, guild_id):
+        return on[guild_id]
+
+    monkeypatch.setattr(activity_actions.guild_config, "player_page_enabled", enabled)
+    song = None if do == "add" else room.player.playback
+    async with _MUSIC_LOCKS[9]:
+        asked = asyncio.create_task(
+            activity_actions.act(room.bot, DJ, do, song, to)
+        )
+        await asyncio.sleep(0.01)
+        on[9] = False
+    assert "turned off" in await asked
+    assert room.player.sent == [] and room.waiting() == ["a", "b"]
+
+
+async def test_turned_off_during_a_search(room, monkeypatch):
+    answers = iter([True, False])
+
+    async def enabled(_pool, _guild_id):
+        return next(answers)
+
+    monkeypatch.setattr(activity_actions.guild_config, "player_page_enabled", enabled)
+    assert "turned off" in await room.search("words")
+    room.cog._search.assert_awaited_once()

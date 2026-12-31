@@ -14,7 +14,16 @@ import logging
 import typing
 
 # ``room_view`` first: the music modules import each other in that order.
-from cogs.music import blocks, controls, playerinfo, room_view, vibes, views, voteskip
+from cogs.music import (
+    blocks,
+    controls,
+    guild_config,
+    playerinfo,
+    room_view,
+    vibes,
+    views,
+    voteskip,
+)
 from cogs.music.music import (
     add_song,
     can_go_previous,
@@ -121,9 +130,20 @@ def _unreachable() -> str:
     return _("The player can't be reached right now. Try again in a moment.")
 
 
+async def is_open(bot, guild_id) -> bool:
+    """Whether this server lets its members use the page."""
+    return await guild_config.player_page_enabled(bot.db_pool, guild_id)
+
+
+async def _check_open(bot, player):
+    if not await is_open(bot, playerinfo.guild_id_of(player)):
+        raise Refused(_("The player is turned off on this server."))
+
+
 async def _present(bot, player, user_id, song):
     """:func:`_check`, once Discord has confirmed who is in the room."""
     _check(bot, player, user_id, song)
+    await _check_open(bot, player)
     if not await bot.get_cog("Webstats").gateway_answers(player.channel.guild):
         raise Refused(_unreachable())
     return _check(bot, player, user_id, song)
@@ -152,6 +172,7 @@ async def act(bot, user_id, do, song, to) -> str:
             waiting.reschedule(None)  # only for the lock: the action takes what it takes
             if do not in ("next", "add") and not await cog._can_control(player, member):
                 raise Refused(_not_a_dj())
+            await _check_open(bot, player)  # it may have been turned off while waiting
             member = _check(bot, player, user_id, song)
             said = await _run(cog, player, member, do, to)
     except Refused as refusal:
@@ -221,6 +242,7 @@ async def search(bot, user_id, query) -> typing.Union[str, typing.List[typing.An
                     log.warning("Player page: too many searches at once")
                 raise Refused(_unreachable())
             result = await cog._search(query)
+            await _check_open(bot, player)
     except Refused as refusal:
         return str(refusal)
     if not is_url_query(query):

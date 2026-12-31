@@ -279,6 +279,7 @@ _MUSIC_BOOLS = (
     music_config.KEY_FAIR_QUEUE,
     music_config.KEY_FAIR_SHARE,
     music_config.KEY_LARGE_COVER,
+    music_config.KEY_PLAYER_PAGE,
     music_config.KEY_DJ_PRIORITY,
 )
 

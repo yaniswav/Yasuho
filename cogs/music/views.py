@@ -654,7 +654,16 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
                     emoji=preset.emoji, label=preset.label
                 )
             )
-        container.add_item(discord.ui.TextDisplay(f"{state}\n{' · '.join(meta)}"))
+        about = discord.ui.TextDisplay(f"{state}\n{' · '.join(meta)}")
+        if getattr(self.player, "player_page", False):
+            # Beside the text: the three rows of buttons are full.
+            about = discord.ui.Section(
+                about,
+                accessory=self._make_button(
+                    self._open_page, label=_("Player"), emoji="📺", style=_GREY
+                ),
+            )
+        container.add_item(about)
 
         container.add_item(discord.ui.Separator())
 
@@ -1248,6 +1257,14 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
             await interaction.response.send_modal(AddSongModal(self.cog, self))
         except Exception:
             log.exception("Controller add-song failed")
+            await self._report_failure(interaction)
+
+    async def _open_page(self, interaction: discord.Interaction) -> None:
+        # The page checks everything by itself, the server's choice included.
+        try:
+            await interaction.response.launch_activity()
+        except Exception:
+            log.exception("Controller player page failed")
             await self._report_failure(interaction)
 
     async def _favorite(self, interaction: discord.Interaction) -> None:

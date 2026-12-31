@@ -33,7 +33,7 @@ import sonolink
 from aiohttp import WSCloseCode, web
 from discord.ext import commands
 
-from cogs.music import room_view
+from cogs.music import playerinfo, room_view
 from cogs.system import activity_actions
 from cogs.system.webstats import (
     WEBHOOK_TRUSTED_PROXIES,
@@ -140,6 +140,8 @@ def words(locale: str) -> dict[str, str]:
             ),
             "idle": _("Nothing is playing right now."),
             "idle_text": _("Use /play in the server to start the music."),
+            "closed": _("The player is turned off on this server."),
+            "closed_text": _("Use the music panel or the commands in the server."),
             "full": _("Too many people are watching the player right now."),
             "elsewhere": _("You opened the player somewhere else."),
             "now": _("Now Playing"),
@@ -189,6 +191,11 @@ class Activity(commands.Cog):
         self._login_after = 0.0
         self._actions = SlidingWindowQuota(ACTIONS, ACTIONS_SECONDS)  # by member
         self._acting: set[asyncio.Task] = set()
+
+    @property
+    def opens(self) -> bool:
+        """Whether Discord opens this page for this bot, and not for a test application."""
+        return self._runner is not None and self.client_id == str(self.bot.application_id)
 
     async def cog_load(self):
         if not self.client_id or not self._secret:
@@ -326,10 +333,10 @@ class Activity(commands.Cog):
         return False
 
     def _ticket(self, user_id, locale):
-        now = time.monotonic()
-        self._tickets = {k: v for k, v in self._tickets.items() if v[2] > now}
         ticket = secrets.token_urlsafe(32)
-        self._tickets[ticket] = (user_id, locale, now + TICKET_SECONDS)
+        self._tickets[ticket] = (user_id, locale, time.monotonic() + TICKET_SECONDS)
+        # Forgotten on time, as the privacy policy says, even if nobody else signs in.
+        asyncio.get_running_loop().call_later(TICKET_SECONDS, self._tickets.pop, ticket, None)
         return ticket
 
     # -- live connection --------------------------------------------------
@@ -465,7 +472,13 @@ class Activity(commands.Cog):
             return {"t": "offline"}
         player, member = room_view.seat(self.bot, user_id)
         if player is None:
-            return room_view.without_player(self.bot, user_id)
+            guild = room_view.without_player(self.bot, user_id)
+            if guild is None:
+                return {"t": "nowhere"}
+            open_there = await activity_actions.is_open(self.bot, guild.id)
+            return {"t": "idle" if open_there else "closed"}
+        if not await activity_actions.is_open(self.bot, playerinfo.guild_id_of(player)):
+            return {"t": "closed"}
         rights = await activity_actions.rights(music, player, member)
         # While Autoplay looks for a song, the one that ended would show again at 0:00.
         return None if player.choosing else room_view.state(player, rights)

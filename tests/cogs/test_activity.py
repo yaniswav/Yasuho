@@ -391,6 +391,47 @@ async def test_somebody_in_a_voice_channel_without_the_bot_is_told_to_play(world
     assert await _quiet(socket) is None
 
 
+async def test_a_server_can_turn_the_page_off(world, monkeypatch):
+    open_there = {9: True}
+
+    async def enabled(_pool, guild_id):
+        return open_there[guild_id]
+
+    monkeypatch.setattr(activity_actions.guild_config, "player_page_enabled", enabled)
+    socket = await world.page()
+    assert (await socket.receive_json(timeout=2))["t"] == "state"
+    open_there[9] = False
+    assert await socket.receive_json(timeout=2) == {"t": "closed"}
+    open_there[9] = True
+    assert (await socket.receive_json(timeout=2))["t"] == "state"
+
+
+async def test_a_server_without_music_says_it_is_off_too(world, monkeypatch):
+    world.guild.voice_client = None
+    world.bot.voice_clients.clear()
+    stored = {}
+
+    async def read(_pool, _guild_id, key):
+        return stored.get(key)
+
+    monkeypatch.setattr(activity_actions.guild_config.settings, "get_guild", read)
+    world.bot.db_pool = object()
+    socket = await world.page()
+    assert await socket.receive_json(timeout=2) == {"t": "idle"}  # on unless told otherwise
+    stored["music_player_page"] = False
+    assert await socket.receive_json(timeout=2) == {"t": "closed"}
+
+
+async def test_the_page_opens_for_its_own_application_only(world):
+    world.bot.application_id = 123
+    assert world.cog.opens is False  # nothing listens
+    world.cog._runner = object()
+    assert world.cog.opens is True
+    world.bot.application_id = 124
+    assert world.cog.opens is False
+    world.cog._runner = None
+
+
 async def test_nothing_is_shown_while_discord_is_unreachable(world):
     """Whoever left or was banned meanwhile would still be in the caches."""
     socket = await world.page()
@@ -688,6 +729,7 @@ async def test_a_silent_connection_is_closed(world, monkeypatch):
 async def test_the_ticket_ends_an_open_page_too(world, monkeypatch):
     monkeypatch.setattr(activity, "TICKET_SECONDS", 0.2)
     assert await _closed(await world.page()) == activity.CLOSE_TICKET
+    assert world.cog._tickets == {}  # forgotten, with nobody else signing in
 
 
 async def test_a_third_page_replaces_the_oldest(world):
