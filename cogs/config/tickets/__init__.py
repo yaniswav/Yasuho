@@ -36,8 +36,8 @@ configured one - transcripts.py has no pool and writes no file, so the guarantee
 is structural rather than a promise. Note what that upload means, because it is
 the one place ticket content outlives its thread: the file then lives in that
 SERVER's channel, under that server's control. PRIVACY.md says so, and both
-configuration surfaces name the transcript and warn when the chosen log channel
-is one everybody can read.
+configuration surfaces name the transcript and warn when somebody outside the
+ticket team can read the chosen log channel, where no transcript is then sent.
 
 Both of T1's hand-offs are answered in lifecycle.py: the sweep closes rows whose
 THREAD IS GONE (a cache miss past the guild's window, which covers the committed

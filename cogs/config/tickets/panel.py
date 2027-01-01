@@ -23,10 +23,10 @@ where a CLOSED ticket is logged, and that log line carries the thread's
 conversation as an uploaded text file (lifecycle.py). "Ticket activity" would be
 a comfortable label for a control that copies a private conversation into a
 channel of the manager's choosing, so the copy names the file - and both
-surfaces WARN when the chosen channel is readable by everyone, because that
-choice publishes the transcript to the whole server. Warned, never refused: a
-server is allowed to keep a public ticket log, it is just not allowed to do so
-without being told.
+surfaces WARN when somebody outside the ticket team can read the chosen channel,
+because closed tickets are then logged there without the file. Warned, never
+refused: a server is allowed to keep a public ticket log, it is just not allowed
+to do so without being told.
 
 Division of labour between ``setup`` and ``config``: ``setup`` is the one that
 POSTS a panel message in a channel, ``config`` only edits stored keys. Pointing
@@ -64,7 +64,7 @@ from tools import channel_access, forumsolved, i18n, interactions, premium, prem
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
 from tools.i18n import _
-from tools.modchecks import everyone_can_read
+from tools.modchecks import everyone_can_read, outside_reader
 from tools.snowflake import coerce_id
 from tools.views import AuthorLayoutView, LocaleLayoutView, LocaleModal
 
@@ -129,12 +129,10 @@ class TicketStatusView(LocaleLayoutView):
         notes = []
         if log_channel is not None:
             notes.append(
-                _("Closed tickets are logged in {channel}, transcript attached.")
+                _log_caution(log_channel, channel, config["support_role"])
+                or _("Closed tickets are logged in {channel}, transcript attached.")
                 .format(channel=log_channel.mention)
             )
-            caution = _log_caution(log_channel)
-            if caution:
-                notes.append(caution)
         if not enabled:
             notes.append(_("Use `/ticket setup` to turn tickets on."))
         if notes:
@@ -172,20 +170,32 @@ def _is_public(channel):
     return everyone_can_read(channel, unknown=False)
 
 
-def _log_caution(channel):
+def _log_caution(channel, panel_channel, support_role):
     """The one warning a log channel can earn, or ``None``.
 
     Never a refusal. A server is allowed to log its tickets in public; it is not
     allowed to do so without being told, because the transcript is somebody
-    else's conversation.
+    else's conversation. ``panel_channel`` is where tickets open: its Manage
+    Threads and ``support_role`` (an id) are the ticket team.
     """
-    if not _is_public(channel):
+    if _is_public(channel):
+        return _(
+            "Heads up: everyone can read {channel}, so closed tickets are logged "
+            "there WITHOUT their transcript. Pick a staff-only channel to keep "
+            "transcripts."
+        ).format(channel=channel.mention)
+    if channel is None or panel_channel is None:
+        return None
+    outsider = outside_reader(
+        channel, panel_channel, private=True, team=(coerce_id(support_role),)
+    )
+    if not outsider:
         return None
     return _(
-        "Heads up: everyone can read {channel}, so closed tickets are logged "
-        "there WITHOUT their transcript. Pick a staff-only channel to keep "
-        "transcripts."
-    ).format(channel=channel.mention)
+        "Heads up: `{name}` can read {channel} but is not in the ticket team (the "
+        "support role, and roles with Manage Threads in the ticket channel), so "
+        "closed tickets are logged there WITHOUT their transcript."
+    ).format(name=outsider.replace("`", "'"), channel=channel.mention)
 
 
 # ---------------------------------------------------------------------------
@@ -268,10 +278,10 @@ class _LogChannelSelect(discord.ui.ChannelSelect):
     Optional: clearing resets the key, and a server with no log channel gets no
     transcript at all. The placeholder says "transcripts" rather than "activity"
     because that is what this control really decides - a private conversation
-    gets copied into the channel picked here, so picking a public one publishes
-    it. The card above the picker warns when the chosen channel is one everybody
-    can read; it never refuses, because a server may well want its ticket log
-    where its members can see it.
+    gets copied into the channel picked here. The card above the picker warns when
+    somebody outside the ticket team can read the chosen channel, where no
+    transcript is sent; it never refuses, because a server may well want its
+    ticket log where its members can see it.
     """
 
     def __init__(self, panel, defaults):
@@ -598,14 +608,16 @@ class TicketConfigPanel(AuthorLayoutView):
                 "Changing the panel channel here does not post a panel there "
                 "- run `/ticket setup` for that."
             ),
-            _(
+            _log_caution(
+                _resolve(self.guild.get_channel, state["log_channel"]),
+                _resolve(self.guild.get_channel, state["panel_channel"]),
+                state["support_role"],
+            )
+            or _(
                 "A closed ticket is logged with the full transcript of its "
                 "thread; with no log channel, no transcript is kept at all."
             ),
         ]
-        caution = _log_caution(_resolve(self.guild.get_channel, state["log_channel"]))
-        if caution:
-            footer.append(caution)
         container.add_item(
             discord.ui.TextDisplay(
                 "\n".join("-# " + line for line in footer)
@@ -968,12 +980,12 @@ class Tickets(commands.Cog):
         if log_channel is not None:
             notes.append(
                 "-# "
-                + _("Closed tickets are logged in {channel}, transcript attached.")
-                .format(channel=log_channel.mention)
+                + (
+                    _log_caution(log_channel, channel, role_id)
+                    or _("Closed tickets are logged in {channel}, transcript attached.")
+                    .format(channel=log_channel.mention)
+                )
             )
-            caution = _log_caution(log_channel)
-            if caution:
-                notes.append(caution)
         if role is None:
             return notes
 

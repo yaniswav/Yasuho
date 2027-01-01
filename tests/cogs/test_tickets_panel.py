@@ -28,6 +28,7 @@ import json
 import pathlib
 import re
 import types
+from unittest import mock
 
 import discord
 import pytest
@@ -167,6 +168,7 @@ class _Guild:
         self.default_role = types.SimpleNamespace(id=GUILD_ID)
         self._channels = {c.id: c for c in channels}
         self._roles = {r.id: r for r in roles}
+        self.roles = list(roles)
 
     def get_channel(self, ident):
         return self._channels.get(ident)
@@ -1609,6 +1611,36 @@ def test_a_staff_only_log_channel_is_not_nagged_about():
 
     assert "everyone can read" not in _card_text(card)
     assert "everyone can read" not in _panel_text(view)
+
+
+@pytest.mark.parametrize("team", ["support role", "manage threads", None])
+async def test_a_log_channel_open_beyond_the_ticket_team_is_warned_about(team):
+    guild, channel, _log = _log_world(public=False)
+    role = mock.MagicMock(spec=discord.Role, id=8, mention="<@&8>")
+    role.name = "Hel`pers"
+    role.is_bot_managed.return_value = False
+    role.permissions = discord.Permissions()
+    guild.roles, guild._roles = [role], {8: role}
+    channel.set_permissions_for(role, _Perms(manage_threads=team == "manage threads"))
+    support = 8 if team == "support role" else None
+    card = panel.TicketStatusView(
+        guild,
+        _config(panel_channel=CHANNEL_ID, log_channel=LOG_ID, support_role=support),
+    )
+    blob = {
+        guild_config.KEY_PANEL_CHANNEL: CHANNEL_ID,
+        guild_config.KEY_LOG_CHANNEL: LOG_ID,
+        guild_config.KEY_SUPPORT_ROLE: support,
+    }
+    _seed(blob)
+    ctx = _Ctx(guild)
+    await _cog(_Pool()).ticket_setup.callback(_cog(_Pool()), ctx, channel)
+
+    config_panel = _panel(_Pool(), blob, guild=guild)
+    for text in (_card_text(card), _panel_text(config_panel), ctx.texts[-1]):
+        assert ("`Hel'pers` can read" in text) is (team is None)
+        attached = "transcript attached" in text or "full transcript" in text
+        assert attached is (team is not None)  # one or the other, never both
 
 
 async def test_setup_warns_when_the_log_channel_it_kept_is_public():

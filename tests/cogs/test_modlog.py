@@ -12,6 +12,7 @@ import shutil
 import types
 
 import discord
+import pytest
 
 from tests.cogs.test_channel_access import channel as open_channel
 
@@ -189,7 +190,7 @@ class _EditChannel:
         self.mention = f"<#{cid}>"
         self.sent = []
         self.public = public
-        self.guild = types.SimpleNamespace(default_role=object())
+        self.guild = types.SimpleNamespace(default_role=object(), roles=[])
 
     def permissions_for(self, _target):
         return types.SimpleNamespace(view_channel=self.public)
@@ -561,6 +562,45 @@ async def test_a_public_log_channel_never_receives_edited_text(monkeypatch):
     assert all("secret words" not in (f.value or "") for f in embed.fields)
     after_field = next(f for f in embed.fields if f.name == _("After"))
     assert "staff-only" in after_field.value
+
+
+@pytest.mark.parametrize("reads_source", [True, False])
+@pytest.mark.parametrize("event", ["edit", "delete"])
+async def test_text_from_a_channel_the_log_readers_cannot_see_is_hidden(
+    monkeypatch, event, reads_source
+):
+    mods = types.SimpleNamespace(
+        id=5, name="Mo`ds", is_bot_managed=lambda: False, permissions=discord.Permissions()
+    )
+    log, source = _EditChannel(), _EditChannel(cid=77)
+    log.guild.roles = [mods]
+    log.permissions_for = lambda who: types.SimpleNamespace(view_channel=who is mods)
+    source.public = reads_source
+    cog = _edit_cog(monkeypatch, channel_id=log.id)
+    guild = _EditGuild(channel=log)
+    old, new = (
+        _EditMessage(_EditAuthor(), text, guild=guild, channel=source, edited=_fresh())
+        for text in ("old secret", "new secret")
+    )
+    if event == "edit":
+        await cog.on_raw_message_edit(_EditPayload(new, cached=old))
+        names = [_("Before"), _("After")]
+    else:
+        await cog.on_message_delete(old)
+        names = [_("Content")]
+
+    fields = {field.name: field.value for field in log.sent[0].fields}
+    for name in names:
+        assert ("secret" in fields[name]) is reads_source
+        assert ("`Mo'ds` can read this log channel" in fields[name]) is not reads_source
+    assert fields[_("Channel")] == "<#77>"  # the event itself is still logged
+
+
+def test_text_is_hidden_when_the_readers_cannot_be_compared():
+    log = _EditChannel()
+    log.guild.roles = None
+    text = modlog._logged_text(log, _EditChannel(cid=77), "secret", 100)
+    assert "could not check" in text
 
 
 # ---------------------------------------------------------------------------

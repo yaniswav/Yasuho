@@ -10,7 +10,7 @@ from cogs.moderation import modactions
 from tools import channel_access, db, embed_creator, i18n, interactions, settings
 from tools.i18n import N_, _
 from tools.lru_cache import BoundedLRU
-from tools.modchecks import everyone_can_read
+from tools.modchecks import everyone_can_read, outside_reader
 from tools.views import AuthorLayoutView, LocaleLayoutView
 
 log = logging.getLogger(__name__)
@@ -337,18 +337,29 @@ class ModLogStatusView(LocaleLayoutView):
         self.add_item(container)
 
 
-def _logged_text(channel, text, limit):
+def _logged_text(channel, source, text, limit):
     """The message text for a mod-log field, or a notice when it is withheld.
 
     Copied message text is moderation evidence, the one use the Message
     Content intent is requested for: it only goes into a log channel that
-    @everyone cannot read (an unverifiable channel counts as readable).
+    @everyone cannot read (an unverifiable channel counts as readable), and
+    whose readers can all read ``source``, where it was written.
     """
     if everyone_can_read(channel, unknown=True):
         return _(
             "*Hidden: everyone can read this log channel. Make it staff-only "
             "to see message text here.*"
         )
+    outsider = outside_reader(channel, source)
+    if outsider == "":
+        return _(
+            "*Hidden: I could not check who can read the channel of this message.*"
+        )
+    if outsider is not None:
+        return _(
+            "*Hidden: `{name}` can read this log channel, but not the channel of "
+            "this message.*"
+        ).format(name=outsider.replace("`", "'"))
     return text[:limit] or "\u200b"
 
 
@@ -659,7 +670,7 @@ class ModLog(commands.Cog):
             embed.add_field(name=_("Channel"), value=message.channel.mention)
             embed.add_field(
                 name=_("Content"),
-                value=_logged_text(channel, message.content, 1024),
+                value=_logged_text(channel, message.channel, message.content, 1024),
                 inline=False,
             )
             jump = getattr(message, "jump_url", None)
@@ -759,7 +770,7 @@ class ModLog(commands.Cog):
 
         with i18n.locale(await i18n.resolve_guild_locale(self.bot, after.guild)):
             if before is not None:
-                before_value = _logged_text(channel, before.content, 512)
+                before_value = _logged_text(channel, after.channel, before.content, 512)
             else:
                 before_value = _(
                     "*Not in the bot's cache - previous content unknown.*"
@@ -778,7 +789,7 @@ class ModLog(commands.Cog):
             embed.add_field(name=_("Before"), value=before_value, inline=False)
             embed.add_field(
                 name=_("After"),
-                value=_logged_text(channel, after.content, 512),
+                value=_logged_text(channel, after.channel, after.content, 512),
                 inline=False,
             )
             jump = getattr(after, "jump_url", None)

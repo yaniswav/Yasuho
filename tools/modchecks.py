@@ -345,3 +345,42 @@ def everyone_can_read(channel, *, unknown):
         return bool(channel.permissions_for(everyone).view_channel)
     except Exception:
         return unknown
+
+
+def outside_reader(channel, source, *, private=False, team=()):
+    """The name of a role that reads ``channel`` but not ``source``, or None.
+
+    Empty when it cannot be known: the copy stays out then too.
+
+    Asked before somebody's words are copied from ``source`` into a log channel: the
+    copy may not reach people the original was closed to. Roles are compared one by
+    one: a member let in by name is not seen (members are rarely cached), nor one whose
+    second role closes ``source`` to them. The role of a bot is not asked: it needs the
+    channel to write in it. ``team`` holds role ids that may read the copy anyway.
+
+    A private thread, or a ``source`` announced as ``private``, is read by those who
+    have Manage Threads, and the chat of a voice channel takes Connect.
+    """
+    try:
+        private = private or (isinstance(source, discord.Thread) and source.is_private())
+        needed = ["view_channel"]
+        if private:
+            needed.append("manage_threads")
+        if isinstance(source, (discord.VoiceChannel, discord.StageChannel)):
+            needed.append("connect")
+        for role in channel.guild.roles:
+            if role.is_bot_managed() or role.id in team:
+                continue
+            if role.permissions.administrator:  # reads everything
+                continue
+            if not channel.permissions_for(role).view_channel:
+                continue
+            if isinstance(source, discord.PartialMessageable):
+                return ""  # a thread that is not cached: it refuses everybody
+            perms = source.permissions_for(role)
+            if not all(getattr(perms, each) for each in needed):
+                return role.name
+        return None
+    except Exception:
+        log.debug("Could not compare the readers of two channels", exc_info=True)
+        return ""

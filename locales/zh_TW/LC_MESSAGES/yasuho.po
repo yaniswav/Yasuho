@@ -1,14 +1,14 @@
 # Chinese (Traditional, Taiwan) translations for PROJECT.
-# Copyright (C) 2026 ORGANIZATION
+# Copyright (C) 2027 ORGANIZATION
 # This file is distributed under the same license as the PROJECT project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2027.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 21:00+0000\n"
+"POT-Creation-Date: 2027-01-01 01:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_TW\n"
@@ -980,11 +980,11 @@ msgstr "這個伺服器還沒有 AniList 動態頻道。使用 `/anilistfeed set
 msgid "none"
 msgstr "無"
 
-#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:294
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:288
 msgid "enabled"
 msgstr "已開啟"
 
-#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:294
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:288
 msgid "disabled"
 msgstr "已關閉"
 
@@ -1456,7 +1456,7 @@ msgstr "刪除"
 #: cogs/community/usersettings.py:331 cogs/community/usersettings.py:359
 #: cogs/community/usersettings.py:394 cogs/config/buttonroles.py:445
 #: cogs/config/config_transfer.py:932 cogs/config/config_transfer.py:956
-#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:156
+#: cogs/config/tickets/lifecycle.py:281 cogs/moderation/moderation.py:156
 #: cogs/music/playlists_shared.py:440 cogs/music/views.py:1536
 #: cogs/system/arg_completion.py:576 tests/test_component_labels.py:164
 msgid "Cancel"
@@ -1475,8 +1475,8 @@ msgstr "這會永久刪除 {channel} 的 AniList 動態推送及其追蹤名單�
 msgid "Feed deleted."
 msgstr "已刪除動態推送。"
 
-#: cogs/anilist/feed_views.py:1135 cogs/moderation/moderation.py:1519
-#: cogs/moderation/moderation.py:1601 cogs/music/views.py:1570
+#: cogs/anilist/feed_views.py:1135 cogs/moderation/moderation.py:1521
+#: cogs/moderation/moderation.py:1603 cogs/music/views.py:1570
 #: cogs/system/arg_completion.py:1026
 msgid "Cancelled."
 msgstr "已取消。"
@@ -1523,7 +1523,7 @@ msgstr "動態頻道會發布你追蹤的 AniList 使用者的近況，以及你
 #: cogs/community/suggestions/panel.py:187 cogs/config/event_reminders.py:249
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:238
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
-#: cogs/config/tickets/panel.py:499 cogs/config/twitch.py:449
+#: cogs/config/tickets/panel.py:509 cogs/config/twitch.py:449
 #: cogs/config/verification.py:111 cogs/config/welcome.py:714
 #: cogs/config/welcome.py:852 cogs/moderation/modlog.py:297
 msgid "Enabled"
@@ -1533,7 +1533,7 @@ msgstr "已開啟"
 #: cogs/community/suggestions/panel.py:187 cogs/config/event_reminders.py:249
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:238
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
-#: cogs/config/tickets/panel.py:501 cogs/config/twitch.py:451
+#: cogs/config/tickets/panel.py:511 cogs/config/twitch.py:451
 #: cogs/config/verification.py:113 cogs/config/welcome.py:716
 #: cogs/config/welcome.py:854 cogs/config/welcome.py:1265
 #: cogs/moderation/modlog.py:299
@@ -1555,8 +1555,8 @@ msgstr "設定如何將 AniList 動態同步到這個伺服器。每項變更都
 #: cogs/config/milestones.py:242 cogs/config/rolemenus.py:717
 #: cogs/config/starboard.py:409 cogs/config/twitch.py:466
 #: cogs/config/welcome.py:728 cogs/config/welcome.py:867
-#: cogs/config/welcome.py:1238 cogs/moderation/modlog.py:659
-#: cogs/moderation/modlog.py:777
+#: cogs/config/welcome.py:1238 cogs/moderation/modlog.py:670
+#: cogs/moderation/modlog.py:788 tests/cogs/test_modlog.py:596
 msgid "Channel"
 msgstr "頻道"
 
@@ -2194,7 +2194,7 @@ msgstr "{user} 你現在處於 AFK 狀態：{message}"
 msgid "Welcome back {user}, you were AFK for {duration}."
 msgstr "歡迎回來，{user}！你 AFK 了 {duration}。"
 
-#: cogs/community/afk.py:198
+#: cogs/community/afk.py:201
 #, python-brace-format
 msgid "{name} is AFK: {message} ({duration})"
 msgstr "{name} 正在 AFK：{message}（{duration}）"
@@ -2409,12 +2409,12 @@ msgstr "hourly、daily、weekly，或例如 2d - 留空則只提醒一次"
 msgid "I couldn't understand that time. Try something like `10m`, `tomorrow at 6pm`, or `in 3 days`."
 msgstr "我看不懂這個時間。試試 `10m`、`明天下午6點` 或 `3天後` 這樣的寫法。"
 
-#: cogs/community/reminders.py:468 cogs/community/reminders.py:2073
+#: cogs/community/reminders.py:468 cogs/community/reminders.py:2085
 #: cogs/config/announcements.py:255 tools/time.py:90
 msgid "That time is in the past. Give me a moment in the future."
 msgstr "這個時間已經過了。請給我一個未來的時間。"
 
-#: cogs/community/reminders.py:484 cogs/community/reminders.py:2113
+#: cogs/community/reminders.py:484 cogs/community/reminders.py:2125
 #, python-brace-format
 msgid "You already have {count} reminders pending - wait for some to fire before adding more."
 msgstr "你已經有 {count} 個待傳送的提醒了 - 等其中幾個發出後再新增吧。"
@@ -2494,16 +2494,16 @@ msgstr[0] "我之前離線了，所以錯過了 {count} 次提醒。"
 msgid "Repeats {interval} - next {when}"
 msgstr "重複：{interval} - 下次：{when}"
 
-#: cogs/community/reminders.py:1942
+#: cogs/community/reminders.py:1954
 #, python-brace-format
 msgid "<@{author_id}>, {when}: {message}"
 msgstr "<@{author_id}>，{when}：{message}"
 
-#: cogs/community/reminders.py:2058
+#: cogs/community/reminders.py:2070
 msgid "Tap the button below to set a reminder."
 msgstr "點擊下方按鈕來設定提醒。"
 
-#: cogs/community/reminders.py:2097
+#: cogs/community/reminders.py:2109
 #, python-brace-format
 msgid "That reminder is too long - keep it to {limit} characters or fewer."
 msgstr "這則提醒太長了 - 請控制在 {limit} 個字元以內。"
@@ -3009,7 +3009,7 @@ msgstr "成員使用 /birthday set 分享生日，我會在這裡為大家慶祝
 #: cogs/community/suggestions/panel.py:190 cogs/config/announcements.py:339
 #: cogs/config/buttonroles.py:574 cogs/config/event_reminders.py:254
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:243
-#: cogs/config/rolemenus.py:710 cogs/config/tickets/panel.py:163
+#: cogs/config/rolemenus.py:710 cogs/config/tickets/panel.py:161
 #: cogs/config/twitch.py:445 cogs/config/verification.py:118
 #: cogs/config/welcome.py:712 cogs/config/welcome.py:850
 #: cogs/config/welcome.py:900 cogs/moderation/modlog.py:295
@@ -3288,7 +3288,7 @@ msgstr "全伺服器：**{factor} 倍**"
 #: cogs/community/leveling/level_config_ui.py:187
 #: cogs/community/leveling/level_config_ui.py:917
 #: cogs/community/leveling/level_config_ui.py:923
-#: cogs/config/tickets/panel.py:162 cogs/config/verification.py:116
+#: cogs/config/tickets/panel.py:160 cogs/config/verification.py:116
 msgid "(deleted)"
 msgstr "（已刪除）"
 
@@ -3393,7 +3393,7 @@ msgstr "成員卡片樣式"
 #: cogs/community/leveling/seasons_views.py:185
 #: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:766
-#: cogs/config/settings.py:302 cogs/config/tickets/panel.py:613
+#: cogs/config/settings.py:302 cogs/config/tickets/panel.py:625
 #: cogs/moderation/automod_panel.py:415 cogs/moderation/warn_config.py:483
 msgid "Only you can use these controls"
 msgstr "只有你可以使用這些控制項"
@@ -3402,7 +3402,7 @@ msgstr "只有你可以使用這些控制項"
 #: cogs/community/leveling/seasons_views.py:187
 #: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:768
-#: cogs/config/settings.py:304 cogs/config/tickets/panel.py:615
+#: cogs/config/settings.py:304 cogs/config/tickets/panel.py:627
 #: cogs/moderation/automod_panel.py:417 cogs/moderation/warn_config.py:485
 msgid "times out after 3 min"
 msgstr "3 分鐘後失效"
@@ -4580,7 +4580,7 @@ msgid "You need these permissions in {channel} yourself before you can schedule 
 msgstr "你自己需要先擁有 {channel} 的這些權限，才能在那裡安排每週摘要：{permissions}。"
 
 #: cogs/community/serverstats/cog.py:956 cogs/community/serverstats/cog.py:1054
-#: cogs/config/tickets/panel.py:687 cogs/config/tickets/panel.py:877
+#: cogs/config/tickets/panel.py:699 cogs/config/tickets/panel.py:889
 #, python-brace-format
 msgid "I need these permissions in {channel} first: {permissions}."
 msgstr "我需要先擁有 {channel} 的這些權限：{permissions}。"
@@ -5057,8 +5057,8 @@ msgid "Votes"
 msgstr "投票"
 
 #: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:317
-#: cogs/moderation/moderation.py:620 cogs/moderation/moderation.py:883
-#: cogs/moderation/moderation.py:975 tests/cogs/test_server_language.py:328
+#: cogs/moderation/moderation.py:622 cogs/moderation/moderation.py:885
+#: cogs/moderation/moderation.py:977 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "原因"
 
@@ -5240,7 +5240,7 @@ msgid "Announcement sent to {channel}."
 msgstr "公告已傳送到 {channel}。"
 
 #: cogs/config/announcements.py:450 cogs/config/announcements.py:745
-#: cogs/moderation/moderation.py:748
+#: cogs/moderation/moderation.py:750
 msgid "Scheduling is unavailable right now."
 msgstr "排程功能目前無法使用。"
 
@@ -5496,7 +5496,7 @@ msgid "Your button-role panel is live in {channel}."
 msgstr "你的按鈕身分組面板已在 {channel} 上線。"
 
 #: cogs/config/buttonroles.py:730 cogs/config/youtube.py:480
-#: cogs/moderation/moderation.py:973
+#: cogs/moderation/moderation.py:975
 msgid "Skipped"
 msgstr "已略過"
 
@@ -6898,7 +6898,7 @@ msgstr "轉讓房主"
 msgid "Bump to top"
 msgstr "移到最上方"
 
-#: cogs/config/rooms_panels.py:420 cogs/config/tickets/lifecycle.py:229
+#: cogs/config/rooms_panels.py:420 cogs/config/tickets/lifecycle.py:230
 msgid "Claim"
 msgstr "認領"
 
@@ -7067,7 +7067,7 @@ msgid "Roles granted to new members"
 msgstr "授予新成員的身分組"
 
 #: cogs/config/settings.py:121 cogs/config/settings.py:255
-#: cogs/moderation/automod.py:303
+#: cogs/moderation/automod.py:297
 msgid "AutoMod"
 msgstr "AutoMod"
 
@@ -7559,12 +7559,12 @@ msgstr "我無法指派該身分組 - 它可能高於我的最高身分組。"
 msgid "I can't give you that role: it carries permissions I won't hand out automatically. Please tell a server admin."
 msgstr "我不能給你這個身分組：它帶有我不會自動授予的權限。請告訴伺服器管理員。"
 
-#: cogs/config/tickets/lifecycle.py:373 cogs/config/tickets/lifecycle.py:463
-#: cogs/config/tickets/lifecycle.py:520 cogs/config/tickets/open.py:230
+#: cogs/config/tickets/lifecycle.py:374 cogs/config/tickets/lifecycle.py:464
+#: cogs/config/tickets/lifecycle.py:521 cogs/config/tickets/open.py:230
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:323 cogs/moderation/moderation.py:1014
+#: cogs/moderation/moderation.py:325 cogs/moderation/moderation.py:1016
 #: cogs/system/arg_completion.py:970
 msgid "Something went wrong, please try again."
 msgstr "發生問題了，請再試一次。"
@@ -7897,174 +7897,187 @@ msgstr "發布"
 msgid "Default"
 msgstr "預設"
 
-#: cogs/config/tickets/lifecycle.py:204 cogs/config/tickets/lifecycle.py:276
+#: cogs/config/tickets/lifecycle.py:205 cogs/config/tickets/lifecycle.py:277
 msgid "Close ticket"
 msgstr "關閉客服單"
 
-#: cogs/config/tickets/lifecycle.py:293
+#: cogs/config/tickets/lifecycle.py:294
 #, python-brace-format
 msgid "Closing ticket #{number}..."
 msgstr "正在關閉客服單 #{number}..."
 
-#: cogs/config/tickets/lifecycle.py:304
+#: cogs/config/tickets/lifecycle.py:305
 msgid "The ticket stays open."
 msgstr "客服單會保持開啟。"
 
-#: cogs/config/tickets/lifecycle.py:359 cogs/config/tickets/lifecycle.py:454
+#: cogs/config/tickets/lifecycle.py:360 cogs/config/tickets/lifecycle.py:455
 #: cogs/config/tickets/open.py:187 cogs/config/tickets/open.py:316
 msgid "Tickets only work inside a server."
 msgstr "客服單只能在伺服器內使用。"
 
-#: cogs/config/tickets/lifecycle.py:365
+#: cogs/config/tickets/lifecycle.py:366
 msgid "Only the support team can claim a ticket."
 msgstr "只有客服團隊可以認領客服單。"
 
-#: cogs/config/tickets/lifecycle.py:378 cogs/config/tickets/lifecycle.py:468
+#: cogs/config/tickets/lifecycle.py:379 cogs/config/tickets/lifecycle.py:469
 msgid "This thread is not a ticket."
 msgstr "這個討論串不是客服單。"
 
-#: cogs/config/tickets/lifecycle.py:387 cogs/config/tickets/lifecycle.py:473
+#: cogs/config/tickets/lifecycle.py:388 cogs/config/tickets/lifecycle.py:474
 #, python-brace-format
 msgid "Ticket #{number} is already closed."
 msgstr "客服單 #{number} 已經關閉了。"
 
-#: cogs/config/tickets/lifecycle.py:394
+#: cogs/config/tickets/lifecycle.py:395
 #, python-brace-format
 msgid "Ticket #{number} is already claimed by {user}."
 msgstr "客服單 #{number} 已由 {user} 認領。"
 
-#: cogs/config/tickets/lifecycle.py:399
+#: cogs/config/tickets/lifecycle.py:400
 msgid "You cannot claim your own ticket."
 msgstr "你不能認領自己的客服單。"
 
-#: cogs/config/tickets/lifecycle.py:410
+#: cogs/config/tickets/lifecycle.py:411
 #, python-brace-format
 msgid "Ticket #{number} is yours."
 msgstr "客服單 #{number} 由你處理了。"
 
-#: cogs/config/tickets/lifecycle.py:418
+#: cogs/config/tickets/lifecycle.py:419
 #, python-brace-format
 msgid "{user} is taking care of this ticket."
 msgstr "{user} 正在處理這張客服單。"
 
-#: cogs/config/tickets/lifecycle.py:482
+#: cogs/config/tickets/lifecycle.py:483
 msgid "Only the member who opened this ticket, or the support team, can close it."
 msgstr "只有建立這張客服單的成員或客服團隊可以關閉它。"
 
-#: cogs/config/tickets/lifecycle.py:498
+#: cogs/config/tickets/lifecycle.py:499
 #, python-brace-format
 msgid "Close ticket #{number}? The thread will be archived and locked."
 msgstr "要關閉客服單 #{number} 嗎？討論串會被封存並鎖定。"
 
-#: cogs/config/tickets/lifecycle.py:524 cogs/config/tickets/lifecycle.py:545
+#: cogs/config/tickets/lifecycle.py:525 cogs/config/tickets/lifecycle.py:546
 msgid "This ticket is already closed."
 msgstr "這張客服單已經關閉了。"
 
-#: cogs/config/tickets/lifecycle.py:539
+#: cogs/config/tickets/lifecycle.py:540
 #, python-brace-format
 msgid "I could not close ticket #{number}. Nothing has changed, so please try again."
 msgstr "我無法關閉客服單 #{number}。沒有任何變更，請再試一次。"
 
-#: cogs/config/tickets/lifecycle.py:549
+#: cogs/config/tickets/lifecycle.py:550
 #, python-brace-format
 msgid "Ticket #{number} is closed."
 msgstr "客服單 #{number} 已關閉。"
 
-#: cogs/config/tickets/lifecycle.py:685
+#: cogs/config/tickets/lifecycle.py:692
 #, python-brace-format
 msgid "Ticket #{number} is closed. Thanks for reaching out."
 msgstr "客服單 #{number} 已關閉。謝謝你與我們聯絡。"
 
-#: cogs/config/tickets/lifecycle.py:690
+#: cogs/config/tickets/lifecycle.py:697
 msgid "This server has no ticket log channel, so no transcript was saved."
 msgstr "這個伺服器沒有客服單日誌頻道，所以沒有儲存對話紀錄。"
 
-#: cogs/config/tickets/lifecycle.py:699
+#: cogs/config/tickets/lifecycle.py:706
 msgid "A transcript of this conversation was saved to this server's ticket log channel, where its staff team keeps it."
 msgstr "這次對話的紀錄已儲存到這個伺服器的客服單日誌頻道，由伺服器管理團隊保管。"
 
-#: cogs/config/tickets/lifecycle.py:703
+#: cogs/config/tickets/lifecycle.py:710
+msgid "No transcript of this conversation was saved."
+msgstr "這段對話沒有儲存紀錄。"
+
+#: cogs/config/tickets/lifecycle.py:712
 msgid "Check your DMs to rate this ticket."
 msgstr "請查看私訊，為這張客服單評分。"
 
-#: cogs/config/tickets/lifecycle.py:721
+#: cogs/config/tickets/lifecycle.py:730
 #, python-brace-format
 msgid "Transcript of ticket #{number}"
 msgstr "客服單 #{number} 的對話紀錄"
 
-#: cogs/config/tickets/lifecycle.py:722
+#: cogs/config/tickets/lifecycle.py:731
 #, python-brace-format
 msgid "Server: {guild}"
 msgstr "伺服器：{guild}"
 
-#: cogs/config/tickets/lifecycle.py:723
+#: cogs/config/tickets/lifecycle.py:732
 #, python-brace-format
 msgid "Opened by {user} on {date}"
 msgstr "由 {user} 建立於 {date}"
 
-#: cogs/config/tickets/lifecycle.py:727
+#: cogs/config/tickets/lifecycle.py:736
 #, python-brace-format
 msgid "Taken on {date}"
 msgstr "紀錄產生於 {date}"
 
-#: cogs/config/tickets/lifecycle.py:730
+#: cogs/config/tickets/lifecycle.py:739
 msgid "Attachment links are Discord CDN links and stop working after a while."
 msgstr "附件連結是 Discord 的 CDN 連結，過一段時間後會失效。"
 
-#: cogs/config/tickets/lifecycle.py:779
+#: cogs/config/tickets/lifecycle.py:787
 #, python-brace-format
 msgid "Ticket #{number} closed"
 msgstr "客服單 #{number} 已關閉"
 
-#: cogs/config/tickets/lifecycle.py:783
+#: cogs/config/tickets/lifecycle.py:791
 msgid "Opened by"
 msgstr "建立者"
 
-#: cogs/config/tickets/lifecycle.py:786
+#: cogs/config/tickets/lifecycle.py:794
 msgid "Claimed by"
 msgstr "認領者"
 
-#: cogs/config/tickets/lifecycle.py:790
+#: cogs/config/tickets/lifecycle.py:798
 msgid "Nobody"
 msgstr "無人"
 
-#: cogs/config/tickets/lifecycle.py:794
+#: cogs/config/tickets/lifecycle.py:802
 msgid "Ended by"
 msgstr "關閉者"
 
-#: cogs/config/tickets/lifecycle.py:796
+#: cogs/config/tickets/lifecycle.py:804
 msgid "Opened"
 msgstr "建立時間"
 
-#: cogs/config/tickets/lifecycle.py:799
+#: cogs/config/tickets/lifecycle.py:807
 msgid "Closed"
 msgstr "關閉時間"
 
-#: cogs/config/tickets/lifecycle.py:818
+#: cogs/config/tickets/lifecycle.py:826
 msgid "Transcript attached: what was said in the ticket thread. It stays in this channel."
 msgstr "已附上對話紀錄：客服單討論串中的對話內容。它只會留在這個頻道。"
 
-#: cogs/config/tickets/lifecycle.py:842
+#: cogs/config/tickets/lifecycle.py:850
 msgid "The thread was deleted."
 msgstr "討論串已被刪除。"
 
-#: cogs/config/tickets/lifecycle.py:845
+#: cogs/config/tickets/lifecycle.py:853
 msgid "Auto-closed after inactivity."
 msgstr "因長時間無人發言而自動關閉。"
 
-#: cogs/config/tickets/lifecycle.py:859
+#: cogs/config/tickets/lifecycle.py:867
 msgid "No transcript: the thread was already gone."
 msgstr "沒有對話紀錄：討論串已經不存在了。"
 
-#: cogs/config/tickets/lifecycle.py:862
+#: cogs/config/tickets/lifecycle.py:870
 msgid "No transcript: everyone can read this channel. Use a staff-only log channel to keep transcripts."
 msgstr "沒有對話紀錄：所有人都能檢視這個頻道。請使用僅限管理團隊的日誌頻道來保留對話紀錄。"
 
-#: cogs/config/tickets/lifecycle.py:866
+#: cogs/config/tickets/lifecycle.py:874
 msgid "No transcript: I cannot attach files in this channel."
 msgstr "沒有對話紀錄：我無法在這個頻道附加檔案。"
 
-#: cogs/config/tickets/lifecycle.py:868
+#: cogs/config/tickets/lifecycle.py:876
+msgid "No transcript: I could not check who can read this channel."
+msgstr "沒有對話紀錄：我無法確認誰能檢視這個頻道。"
+
+#: cogs/config/tickets/lifecycle.py:879
+#, python-brace-format
+msgid "No transcript: {name} can read this channel but is not in the ticket team (the support role, and roles with Manage Threads where tickets open)."
+msgstr "沒有對話紀錄：{name} 能檢視這個頻道，但不屬於客服單團隊（客服身分組，以及在開啟客服單的頻道中擁有「管理討論串」權限的身分組）。"
+
+#: cogs/config/tickets/lifecycle.py:884
 msgid "No transcript: I could not read the thread."
 msgstr "沒有對話紀錄：我無法讀取討論串。"
 
@@ -8162,85 +8175,90 @@ msgstr ""
 "**每位成員的未關閉客服單上限：**{cap}\n"
 "**無人發言時限：**{hours} 小時"
 
-#: cogs/config/tickets/panel.py:132 cogs/config/tickets/panel.py:971
+#: cogs/config/tickets/panel.py:133 cogs/config/tickets/panel.py:985
 #, python-brace-format
 msgid "Closed tickets are logged in {channel}, transcript attached."
 msgstr "已關閉的客服單會記錄在 {channel}，並附上對話紀錄。"
 
-#: cogs/config/tickets/panel.py:139
+#: cogs/config/tickets/panel.py:137
 msgid "Use `/ticket setup` to turn tickets on."
 msgstr "使用 `/ticket setup` 開啟客服單功能。"
 
-#: cogs/config/tickets/panel.py:185
+#: cogs/config/tickets/panel.py:183
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so closed tickets are logged there WITHOUT their transcript. Pick a staff-only channel to keep transcripts."
 msgstr "注意：所有人都能檢視 {channel}，所以已關閉的客服單記錄在那裡時不會附上對話紀錄。請選擇僅限管理團隊的頻道來保留對話紀錄。"
 
-#: cogs/config/tickets/panel.py:235
+#: cogs/config/tickets/panel.py:195
+#, python-brace-format
+msgid "Heads up: `{name}` can read {channel} but is not in the ticket team (the support role, and roles with Manage Threads in the ticket channel), so closed tickets are logged there WITHOUT their transcript."
+msgstr "注意：`{name}` 能檢視 {channel}，但不屬於客服單團隊（客服身分組，以及在客服單頻道中擁有「管理討論串」權限的身分組），所以已關閉的客服單記錄在那裡時不會附上對話紀錄。"
+
+#: cogs/config/tickets/panel.py:245
 msgid "Panel channel (clear to turn tickets off)..."
 msgstr "面板頻道（清空則關閉客服單功能）..."
 
-#: cogs/config/tickets/panel.py:253
+#: cogs/config/tickets/panel.py:263
 msgid "Support role (clear for none)..."
 msgstr "客服身分組（清空則不設定）..."
 
-#: cogs/config/tickets/panel.py:281
+#: cogs/config/tickets/panel.py:291
 msgid "Log channel: closed tickets + transcripts..."
 msgstr "日誌頻道：已關閉的客服單 + 對話紀錄..."
 
-#: cogs/config/tickets/panel.py:298
+#: cogs/config/tickets/panel.py:308
 msgid "Clears the setting and follows the bot default."
 msgstr "清除這項設定，使用機器人的預設值。"
 
-#: cogs/config/tickets/panel.py:315
+#: cogs/config/tickets/panel.py:325
 #, python-brace-format
 msgid "Default ({count})"
 msgstr "預設（{count}）"
 
-#: cogs/config/tickets/panel.py:324
+#: cogs/config/tickets/panel.py:334
 #, python-brace-format
 msgid "{count} at a time"
 msgstr "同時 {count} 張"
 
-#: cogs/config/tickets/panel.py:330
+#: cogs/config/tickets/panel.py:340
 msgid "Open tickets per member..."
 msgstr "每位成員的未關閉客服單上限..."
 
-#: cogs/config/tickets/panel.py:349
+#: cogs/config/tickets/panel.py:359
 #, python-brace-format
 msgid "Default ({hours}h)"
 msgstr "預設（{hours} 小時）"
 
-#: cogs/config/tickets/panel.py:358 cogs/config/tickets/panel.py:510
+#: cogs/config/tickets/panel.py:368 cogs/config/tickets/panel.py:520
 #, python-brace-format
 msgid "{hours}h"
 msgstr "{hours} 小時"
 
-#: cogs/config/tickets/panel.py:364
+#: cogs/config/tickets/panel.py:374
 msgid "Close a ticket after this much silence..."
 msgstr "多久無人發言後關閉客服單..."
 
-#: cogs/config/tickets/panel.py:382
+#: cogs/config/tickets/panel.py:392
 msgid "Panel message"
 msgstr "面板訊息"
 
-#: cogs/config/tickets/panel.py:385
+#: cogs/config/tickets/panel.py:395
 msgid "Shown above the ticket button"
 msgstr "顯示在客服單按鈕上方"
 
-#: cogs/config/tickets/panel.py:390
+#: cogs/config/tickets/panel.py:400
 msgid "Leave empty to use the default wording."
 msgstr "留空則使用預設文字。"
 
-#: cogs/config/tickets/panel.py:401
+#: cogs/config/tickets/panel.py:411
 msgid "Edit panel message"
 msgstr "編輯面板訊息"
 
-#: cogs/config/tickets/panel.py:412
+#: cogs/config/tickets/panel.py:422
 msgid "Reset message"
 msgstr "重設訊息"
 
-#: cogs/config/tickets/panel.py:490
+#: cogs/config/tickets/panel.py:500
 #, python-brace-format
 msgid ""
 "**Status:** {status}\n"
@@ -8259,87 +8277,87 @@ msgstr ""
 "**無人發言時限：**{hours}\n"
 "**面板訊息：**{message}"
 
-#: cogs/config/tickets/panel.py:514
+#: cogs/config/tickets/panel.py:524
 msgid "*Default wording.*"
 msgstr "*預設文字。*"
 
-#: cogs/config/tickets/panel.py:522
+#: cogs/config/tickets/panel.py:532
 #, python-brace-format
 msgid "{value} (default)"
 msgstr "{value}（預設）"
 
-#: cogs/config/tickets/panel.py:532
+#: cogs/config/tickets/panel.py:542
 #, python-brace-format
 msgid "Support tickets - {guild}"
 msgstr "客服單 - {guild}"
 
-#: cogs/config/tickets/panel.py:535
+#: cogs/config/tickets/panel.py:545
 msgid "Every setting below is optional: clear a picker, or choose Default, and Yasuho goes back to her own default for it."
 msgstr "下面的每項設定都是選填的：清空選擇或選「預設」，Yasuho 就會改用她自己的預設值。"
 
-#: cogs/config/tickets/panel.py:598
+#: cogs/config/tickets/panel.py:608
 msgid "Changing the panel channel here does not post a panel there - run `/ticket setup` for that."
 msgstr "在這裡變更面板頻道不會在新頻道發布面板 - 要發布請使用 `/ticket setup`。"
 
-#: cogs/config/tickets/panel.py:602
+#: cogs/config/tickets/panel.py:617
 msgid "A closed ticket is logged with the full transcript of its thread; with no log channel, no transcript is kept at all."
 msgstr "客服單關閉後，會連同討論串的完整對話紀錄一起寫入日誌；如果沒有日誌頻道，則不會保留任何對話紀錄。"
 
-#: cogs/config/tickets/panel.py:645
+#: cogs/config/tickets/panel.py:657
 msgid "Something went wrong saving that setting."
 msgstr "儲存這項設定時發生問題了。"
 
-#: cogs/config/tickets/panel.py:799
+#: cogs/config/tickets/panel.py:811
 #: tests/cogs/test_dashboard_config_actions.py:304
 msgid "Support tickets"
 msgstr "客服單"
 
-#: cogs/config/tickets/panel.py:803
+#: cogs/config/tickets/panel.py:815
 msgid "Need a hand? Click below and I will open a private thread for you and the staff team."
 msgstr "需要幫忙嗎？點擊下方按鈕，我會為你和管理團隊建立一個私人討論串。"
 
-#: cogs/config/tickets/panel.py:928
+#: cogs/config/tickets/panel.py:940
 #, python-brace-format
 msgid "I could not post the panel in {channel}."
 msgstr "我無法在 {channel} 中發布面板。"
 
-#: cogs/config/tickets/panel.py:934
+#: cogs/config/tickets/panel.py:946
 #, python-brace-format
 msgid "Tickets are on - the panel is up in {channel}. {jump}"
 msgstr "客服單功能已開啟 - 面板已發布到 {channel}。{jump}"
 
-#: cogs/config/tickets/panel.py:964
+#: cogs/config/tickets/panel.py:976
 #, python-brace-format
 msgid "Support role: {role} | Log channel: {log} | setup only changes the options you name."
 msgstr "客服身分組：{role} | 日誌頻道：{log} | setup 只會變更你填寫的選項。"
 
-#: cogs/config/tickets/panel.py:986
+#: cogs/config/tickets/panel.py:998
 #, python-brace-format
 msgid "Heads up: {role} is missing {permissions} in {channel}. A ticket is a private thread, so staff can only see it with Manage Threads on the channel - without it they will be pinged into tickets they cannot open."
 msgstr "注意：{role} 在 {channel} 中缺少 {permissions}。客服單是私人討論串，管理團隊需要擁有該頻道的「管理討論串」權限才能看到 - 沒有這項權限，就會在打不開的客服單裡被提及。"
 
-#: cogs/config/tickets/panel.py:1041
+#: cogs/config/tickets/panel.py:1053
 msgid "Ratings are on. When a ticket closes, the member who opened it can rate the support from 1 to 5 stars and add a short comment."
 msgstr "評分已開啟。客服單關閉後，建立客服單的成員可以為客服評 1 到 5 顆星，並加上一段簡短評論。"
 
-#: cogs/config/tickets/panel.py:1047
+#: cogs/config/tickets/panel.py:1059
 msgid "Ratings are off. Ratings already given are kept."
 msgstr "評分已關閉。已有的評分會保留。"
 
-#: cogs/config/tickets/panel.py:1066
+#: cogs/config/tickets/panel.py:1078
 #, python-brace-format
 msgid "Ticket statistics go back {n} days on the free plan."
 msgstr "免費方案的客服單統計最多可回溯 {n} 天。"
 
-#: cogs/config/tickets/panel.py:1077
+#: cogs/config/tickets/panel.py:1089
 msgid "The ticket CSV export is a Yasuho+ feature."
 msgstr "客服單 CSV 匯出是 Yasuho+ 的功能。"
 
-#: cogs/config/tickets/panel.py:1084
+#: cogs/config/tickets/panel.py:1096
 msgid "Please wait a moment before asking for statistics again."
 msgstr "請稍等一下再查看統計。"
 
-#: cogs/config/tickets/panel.py:1156
+#: cogs/config/tickets/panel.py:1168
 msgid "Tickets are off. Threads that are already open stay where they are, and the panel button will say tickets are not set up."
 msgstr "客服單功能已關閉。已建立的討論串會原樣保留，面板按鈕會提示尚未設定客服單。"
 
@@ -8766,42 +8784,42 @@ msgstr "我無法踢出該成員：請檢查我的「踢出成員」權限和我
 msgid "Discord didn't answer: only the message was removed."
 msgstr "Discord 沒有回應：只刪除了訊息。"
 
-#: cogs/moderation/automod.py:293
+#: cogs/moderation/automod.py:287
 #, python-brace-format
 msgid "{feature} is now {state}."
 msgstr "{feature}：{state}。"
 
-#: cogs/moderation/automod.py:298 cogs/moderation/automod_panel.py:133
+#: cogs/moderation/automod.py:292 cogs/moderation/automod_panel.py:133
 msgid "Saved, but Discord's rule could not be updated: Yasuho needs the **Manage Server** permission, and the server can have at most 6 keyword rules (or 20 exempt roles)."
 msgstr "已儲存，但無法更新 Discord 的規則：Yasuho 需要**管理伺服器**權限，且伺服器最多只能有 6 條關鍵字規則（或 20 個豁免身分組）。"
 
-#: cogs/moderation/automod.py:317
+#: cogs/moderation/automod.py:311
 msgid "Link filtering"
 msgstr "連結過濾"
 
-#: cogs/moderation/automod.py:330
+#: cogs/moderation/automod.py:324
 msgid "Invite filtering"
 msgstr "邀請過濾"
 
-#: cogs/moderation/automod.py:343
+#: cogs/moderation/automod.py:337
 msgid "Spam filtering"
 msgstr "洗版過濾"
 
-#: cogs/moderation/automod.py:796
+#: cogs/moderation/automod.py:790
 #, python-brace-format
 msgid "{user} Discord invite links aren't allowed here."
 msgstr "{user} 這裡不允許傳送 Discord 邀請連結。"
 
-#: cogs/moderation/automod.py:798
+#: cogs/moderation/automod.py:792
 #, python-brace-format
 msgid "{user} links aren't allowed here."
 msgstr "{user} 這裡不允許傳送連結。"
 
-#: cogs/moderation/automod.py:863 cogs/moderation/warns.py:392
+#: cogs/moderation/automod.py:857 cogs/moderation/warns.py:392
 msgid "Auto-action"
 msgstr "自動處分"
 
-#: cogs/moderation/automod.py:1096
+#: cogs/moderation/automod.py:1090
 #, python-brace-format
 msgid "{user} slow down - you're sending messages too fast."
 msgstr "{user} 慢一點 - 你傳訊息太快了。"
@@ -9085,21 +9103,21 @@ msgstr "新原因"
 msgid "The reason can't be empty."
 msgstr "原因不能是空白。"
 
-#: cogs/moderation/moderation.py:213 cogs/moderation/moderation.py:1703
-#: cogs/moderation/moderation.py:1794 cogs/moderation/moderation.py:1819
+#: cogs/moderation/moderation.py:215 cogs/moderation/moderation.py:1705
+#: cogs/moderation/moderation.py:1796 cogs/moderation/moderation.py:1822
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "在這個伺服器中找不到處分紀錄 #{number}。"
 
-#: cogs/moderation/moderation.py:226
+#: cogs/moderation/moderation.py:228
 msgid "Sorry, I couldn't update that reason."
 msgstr "抱歉，我無法更新這個原因。"
 
-#: cogs/moderation/moderation.py:244
+#: cogs/moderation/moderation.py:246
 msgid "## New Members"
 msgstr "## 新成員"
 
-#: cogs/moderation/moderation.py:249
+#: cogs/moderation/moderation.py:251
 #, python-brace-format
 msgid ""
 "**{member}** (ID: {id})\n"
@@ -9108,42 +9126,42 @@ msgstr ""
 "**{member}**（ID：{id}）\n"
 "{joined} 加入，帳號於 {created} 建立"
 
-#: cogs/moderation/moderation.py:269
+#: cogs/moderation/moderation.py:271
 #, python-brace-format
 msgid "{count} channel refused the change - check my role position and permissions there."
 msgid_plural "{count} channels refused the change - check my role position and permissions there."
 msgstr[0] "有 {count} 個頻道拒絕了變更 - 請檢查我在那裡的身分組位置和權限。"
 
-#: cogs/moderation/moderation.py:305
+#: cogs/moderation/moderation.py:307
 msgid "Discord won't let me do that: I am missing a permission, or my role is too low in this server's role list."
 msgstr "Discord 不允許我這麼做：我缺少某項權限，或者我的身分組在這個伺服器的身分組清單中位置太低。"
 
-#: cogs/moderation/moderation.py:328
+#: cogs/moderation/moderation.py:330
 msgid "This member is not in a voice channel."
 msgstr "該成員不在語音頻道中。"
 
-#: cogs/moderation/moderation.py:375
+#: cogs/moderation/moderation.py:377
 msgid "Updated by"
 msgstr "更新者"
 
-#: cogs/moderation/moderation.py:420 cogs/moderation/moderation.py:442
+#: cogs/moderation/moderation.py:422 cogs/moderation/moderation.py:444
 msgid "Sorry, I couldn't load the newest members."
 msgstr "抱歉，我無法載入最新成員。"
 
-#: cogs/moderation/moderation.py:480
+#: cogs/moderation/moderation.py:482
 msgid "That user isn't in this server."
 msgstr "該使用者不在這個伺服器中。"
 
-#: cogs/moderation/moderation.py:522
+#: cogs/moderation/moderation.py:524
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "踢出 | {mod} 踢出了 {target}"
 
-#: cogs/moderation/moderation.py:528
+#: cogs/moderation/moderation.py:530
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 語音踢出資訊**"
 
-#: cogs/moderation/moderation.py:530
+#: cogs/moderation/moderation.py:532
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -9154,67 +9172,67 @@ msgstr ""
 "原因：**{reason}**\n"
 "時間：**{time}**"
 
-#: cogs/moderation/moderation.py:576
+#: cogs/moderation/moderation.py:578
 msgid "You can't move someone into a channel you can't join."
 msgstr "你不能把別人移動到你自己無法加入的頻道。"
 
-#: cogs/moderation/moderation.py:583
+#: cogs/moderation/moderation.py:585
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "已將 {user} 移動到 {channel}"
 
-#: cogs/moderation/moderation.py:614
+#: cogs/moderation/moderation.py:616
 msgid "Confirm ban"
 msgstr "確認停權"
 
-#: cogs/moderation/moderation.py:615
+#: cogs/moderation/moderation.py:617
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "確定要將 {target}（`{id}`）停權嗎？"
 
-#: cogs/moderation/moderation.py:625
+#: cogs/moderation/moderation.py:627
 msgid "Ban cancelled"
 msgstr "已取消停權操作"
 
-#: cogs/moderation/moderation.py:626
+#: cogs/moderation/moderation.py:628
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "未對 {target} 採取任何動作。"
 
-#: cogs/moderation/moderation.py:648
+#: cogs/moderation/moderation.py:650
 msgid "That user doesn't exist anymore."
 msgstr "該使用者已不存在。"
 
-#: cogs/moderation/moderation.py:697
+#: cogs/moderation/moderation.py:699
 msgid "That user isn't banned here."
 msgstr "該使用者在這裡沒有被停權。"
 
-#: cogs/moderation/moderation.py:756 cogs/moderation/temprole.py:159
+#: cogs/moderation/moderation.py:758 cogs/moderation/temprole.py:159
 msgid "The duration must be at least one minute."
 msgstr "時間長度至少要一分鐘。"
 
-#: cogs/moderation/moderation.py:765
+#: cogs/moderation/moderation.py:767
 msgid "I don't have permission to ban that member."
 msgstr "我沒有將該成員停權的權限。"
 
-#: cogs/moderation/moderation.py:767
+#: cogs/moderation/moderation.py:769
 msgid "Sorry, I couldn't ban that member."
 msgstr "抱歉，我無法將該成員停權。"
 
-#: cogs/moderation/moderation.py:801
+#: cogs/moderation/moderation.py:803
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "我無法排定這次限時停權的解除時間，撤銷停權也失敗了。請手動解除該使用者的停權。"
 
-#: cogs/moderation/moderation.py:806
+#: cogs/moderation/moderation.py:808
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "我無法排定這次限時停權的解除時間，所以撤銷了停權。"
 
-#: cogs/moderation/moderation.py:834
+#: cogs/moderation/moderation.py:836
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "已將 {member} 停權，直到 {time}。"
 
-#: cogs/moderation/moderation.py:862
+#: cogs/moderation/moderation.py:864
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -9222,244 +9240,244 @@ msgstr ""
 "請至少給我一個要停權的使用者 ID。\n"
 "用法：`massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:867
+#: cogs/moderation/moderation.py:869
 msgid "I can ban at most 200 users in one go."
 msgstr "我一次最多可以將 200 位使用者停權。"
 
-#: cogs/moderation/moderation.py:877
+#: cogs/moderation/moderation.py:879
 msgid "Confirm mass ban"
 msgstr "確認批次停權"
 
-#: cogs/moderation/moderation.py:879
+#: cogs/moderation/moderation.py:881
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "確定要依 ID 將 **{count}** 位使用者停權嗎？"
 
-#: cogs/moderation/moderation.py:886
+#: cogs/moderation/moderation.py:888
 msgid "Mass ban cancelled"
 msgstr "已取消批次停權"
 
-#: cogs/moderation/moderation.py:887
+#: cogs/moderation/moderation.py:889
 msgid "No action taken."
 msgstr "未採取任何動作。"
 
-#: cogs/moderation/moderation.py:937
+#: cogs/moderation/moderation.py:939
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: 抱歉，我無法將這些使用者停權（可能缺少權限？）。**"
 
-#: cogs/moderation/moderation.py:967
+#: cogs/moderation/moderation.py:969
 msgid "Mass ban complete"
 msgstr "批次停權完成"
 
-#: cogs/moderation/moderation.py:971
+#: cogs/moderation/moderation.py:973
 msgid "Members banned"
 msgstr "已停權的成員"
 
-#: cogs/moderation/moderation.py:972
+#: cogs/moderation/moderation.py:974
 msgid "Failed"
 msgstr "失敗"
 
-#: cogs/moderation/moderation.py:980
+#: cogs/moderation/moderation.py:982
 #, python-brace-format
 msgid "By {author}"
 msgstr "操作者：{author}"
 
-#: cogs/moderation/moderation.py:1004
+#: cogs/moderation/moderation.py:1006
 msgid "Give me a number from 1 to 999."
 msgstr "請給我一個 1 到 999 之間的數字。"
 
-#: cogs/moderation/moderation.py:1018
+#: cogs/moderation/moderation.py:1020
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **刪除成功！**"
 
-#: cogs/moderation/moderation.py:1034
+#: cogs/moderation/moderation.py:1036
 msgid "Invalid amount. Maximum is 500."
 msgstr "數量無效。最多為 500。"
 
-#: cogs/moderation/moderation.py:1058
+#: cogs/moderation/moderation.py:1060
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} 已為你刪除 **{deleted}/{num}** 則訊息。"
 
-#: cogs/moderation/moderation.py:1120
+#: cogs/moderation/moderation.py:1122
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "這個伺服器還沒有禁言身分組 - 你第一次使用 `mute` 時我會建立一個。"
 
-#: cogs/moderation/moderation.py:1131
+#: cogs/moderation/moderation.py:1133
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "已在 {count} 個頻道中重新套用禁言身分組。"
 
-#: cogs/moderation/moderation.py:1231
+#: cogs/moderation/moderation.py:1233
 #, python-brace-format
 msgid "I created the role `{role}` for this server."
 msgstr "我為這個伺服器建立了身分組 `{role}`。"
 
-#: cogs/moderation/moderation.py:1242
+#: cogs/moderation/moderation.py:1244
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "已設定的禁言身分組帶有高風險權限，所以我不會使用它。請改選一個沒有任何權限的身分組作為禁言身分組。"
 
-#: cogs/moderation/moderation.py:1254
+#: cogs/moderation/moderation.py:1256
 msgid "Already Muted"
 msgstr "已被禁言"
 
-#: cogs/moderation/moderation.py:1256
+#: cogs/moderation/moderation.py:1258
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: {user} 已經被禁言了！"
 
-#: cogs/moderation/moderation.py:1263
+#: cogs/moderation/moderation.py:1265
 msgid "That mute has no end. To give it one, use `unmute` first."
 msgstr "這次禁言沒有期限。要設定期限，請先使用 `unmute`。"
 
-#: cogs/moderation/moderation.py:1270
+#: cogs/moderation/moderation.py:1272
 #, python-brace-format
 msgid "I can't give the role `{role}`: it is above mine. Move my role above it in Server Settings > Roles, then try again."
 msgstr "我無法授予身分組 `{role}`：它高於我的身分組。請在「伺服器設定 > 身分組」中把我的身分組移到它上面，然後再試一次。"
 
-#: cogs/moderation/moderation.py:1298
+#: cogs/moderation/moderation.py:1300
 msgid "This mute has no end"
 msgstr "這次禁言沒有期限"
 
-#: cogs/moderation/moderation.py:1300
+#: cogs/moderation/moderation.py:1302
 msgid "If you meant a duration, use `unmute`, then type it right after the member, like `10m`."
 msgstr "如果你想設定時間長度，請使用 `unmute`，然後把時間直接寫在成員後面，例如 `10m`。"
 
-#: cogs/moderation/moderation.py:1311
+#: cogs/moderation/moderation.py:1313
 msgid "Mute failed"
 msgstr "禁言失敗"
 
-#: cogs/moderation/moderation.py:1314
+#: cogs/moderation/moderation.py:1316
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: 無法禁言 {user}，請再試一次。"
 
-#: cogs/moderation/moderation.py:1345
+#: cogs/moderation/moderation.py:1347
 msgid "A mute with an end lasts from 1 minute to 28 days. Leave the duration out to mute until you use `unmute`."
 msgstr "有期限的禁言可持續 1 分鐘到 28 天。不填時間長度則會一直禁言，直到你使用 `unmute`。"
 
-#: cogs/moderation/moderation.py:1349
+#: cogs/moderation/moderation.py:1351
 msgid "Discord does not let anyone mute an admin for a while."
 msgstr "Discord 不允許任何人對管理員進行限時禁言。"
 
-#: cogs/moderation/moderation.py:1368 cogs/moderation/moderation.py:1454
+#: cogs/moderation/moderation.py:1370 cogs/moderation/moderation.py:1456
 msgid "This member is not in this server any more."
 msgstr "該成員已不在這個伺服器中。"
 
-#: cogs/moderation/moderation.py:1385
+#: cogs/moderation/moderation.py:1387
 #, python-brace-format
 msgid "{user} is muted until {time}, but I could not file the case."
 msgstr "{user} 已被禁言至 {time}，但我無法儲存處分紀錄。"
 
-#: cogs/moderation/moderation.py:1395
+#: cogs/moderation/moderation.py:1397
 msgid "Replaces the mute until"
 msgstr "原禁言到期時間（已取代）"
 
-#: cogs/moderation/moderation.py:1450
+#: cogs/moderation/moderation.py:1452
 msgid "This member is not muted."
 msgstr "該成員沒有被禁言。"
 
-#: cogs/moderation/moderation.py:1472
+#: cogs/moderation/moderation.py:1474
 msgid "I removed the mute role, but Discord did not let me end the timeout: this member still can't talk."
 msgstr "我移除了禁言身分組，但 Discord 不允許我解除它內建的禁言：該成員仍然無法發言。"
 
-#: cogs/moderation/moderation.py:1477
+#: cogs/moderation/moderation.py:1479
 msgid "I ended the timeout, but Discord did not let me remove the mute role: this member still can't talk."
 msgstr "我解除了 Discord 內建的禁言，但 Discord 不允許我移除禁言身分組：該成員仍然無法發言。"
 
-#: cogs/moderation/moderation.py:1485
+#: cogs/moderation/moderation.py:1487
 msgid "Unmute failed"
 msgstr "取消禁言失敗"
 
-#: cogs/moderation/moderation.py:1488
+#: cogs/moderation/moderation.py:1490
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: 無法取消 {user} 的禁言，請再試一次。"
 
-#: cogs/moderation/moderation.py:1510
+#: cogs/moderation/moderation.py:1512
 msgid "Confirm mass role add"
 msgstr "確認批次授予身分組"
 
-#: cogs/moderation/moderation.py:1512
+#: cogs/moderation/moderation.py:1514
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "要授予這個伺服器的**所有**成員 **{role}** 身分組嗎？這可能需要一些時間。"
 
-#: cogs/moderation/moderation.py:1529 cogs/moderation/moderation.py:1611
+#: cogs/moderation/moderation.py:1531 cogs/moderation/moderation.py:1613
 msgid "I couldn't load every member of this server, so nothing was changed. Give the name of a member instead of `-all`."
 msgstr "無法載入此伺服器的所有成員，因此未做任何變更。請用成員的名字代替 `-all`。"
 
-#: cogs/moderation/moderation.py:1550
+#: cogs/moderation/moderation.py:1552
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "已授予 {done} 位成員 **{role}**（{failed} 位失敗）。"
 
-#: cogs/moderation/moderation.py:1571
+#: cogs/moderation/moderation.py:1573
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} 已授予 **{member}** **`{role}`** 身分組"
 
-#: cogs/moderation/moderation.py:1592
+#: cogs/moderation/moderation.py:1594
 msgid "Confirm mass role remove"
 msgstr "確認批次移除身分組"
 
-#: cogs/moderation/moderation.py:1594
+#: cogs/moderation/moderation.py:1596
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "要從這個伺服器的**所有**成員身上移除 **{role}** 身分組嗎？這可能需要一些時間。"
 
-#: cogs/moderation/moderation.py:1632
+#: cogs/moderation/moderation.py:1634
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "已從 {done} 位成員身上移除 **{role}**（{failed} 位失敗）。"
 
-#: cogs/moderation/moderation.py:1645
+#: cogs/moderation/moderation.py:1647
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} 已從 **{member}** 身上移除 **`{role}`** 身分組"
 
-#: cogs/moderation/moderation.py:1670
+#: cogs/moderation/moderation.py:1672
 msgid "You can't move a role to or above your highest role."
 msgstr "你不能把身分組移到與你的最高身分組相同或更高的位置。"
 
-#: cogs/moderation/moderation.py:1675
+#: cogs/moderation/moderation.py:1677
 msgid "You can't move a role to or above my highest role."
 msgstr "你不能把身分組移到與我的最高身分組相同或更高的位置。"
 
-#: cogs/moderation/moderation.py:1681
+#: cogs/moderation/moderation.py:1683
 #, python-brace-format
 msgid "{role} moved."
 msgstr "已移動 {role}。"
 
-#: cogs/moderation/moderation.py:1683 cogs/system/errors.py:794
+#: cogs/moderation/moderation.py:1685 cogs/system/errors.py:794
 msgid "You do not have permission to do that"
 msgstr "你沒有執行這項操作的權限"
 
-#: cogs/moderation/moderation.py:1685
+#: cogs/moderation/moderation.py:1687
 msgid "Failed to move role"
 msgstr "移動身分組失敗"
 
-#: cogs/moderation/moderation.py:1687
+#: cogs/moderation/moderation.py:1689
 msgid "Invalid argument"
 msgstr "參數無效"
 
-#: cogs/moderation/moderation.py:1722
+#: cogs/moderation/moderation.py:1724
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "處分歷史 - {guild}"
 
-#: cogs/moderation/moderation.py:1732
+#: cogs/moderation/moderation.py:1734
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "處分歷史 - {member}"
 
-#: cogs/moderation/moderation.py:1735
+#: cogs/moderation/moderation.py:1737
 msgid "No cases on record."
 msgstr "沒有任何處分紀錄。"
 
-#: cogs/moderation/moderation.py:1763
+#: cogs/moderation/moderation.py:1765
 msgid "You can't change the reason of your own case."
 msgstr "你不能變更針對自己的處分紀錄的原因。"
 
@@ -9503,8 +9521,8 @@ msgstr "成員已被停權"
 msgid "Member Unbanned"
 msgstr "成員已解除停權"
 
-#: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:672
-#: cogs/moderation/modlog.py:791 cogs/system/events.py:286
+#: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:683
+#: cogs/moderation/modlog.py:802 cogs/system/events.py:286
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID：{id}"
@@ -9563,75 +9581,84 @@ msgstr ""
 msgid "Use `/modlog set` to choose a log channel."
 msgstr "使用 `/modlog set` 選擇日誌頻道。"
 
-#: cogs/moderation/modlog.py:349
+#: cogs/moderation/modlog.py:350
 msgid "*Hidden: everyone can read this log channel. Make it staff-only to see message text here.*"
 msgstr "*已隱藏：所有人都能檢視這個日誌頻道。將它設為僅限管理團隊，即可在此查看訊息內容。*"
 
-#: cogs/moderation/modlog.py:464
+#: cogs/moderation/modlog.py:356
+msgid "*Hidden: I could not check who can read the channel of this message.*"
+msgstr "*已隱藏：我無法確認誰能檢視這則訊息所在的頻道。*"
+
+#: cogs/moderation/modlog.py:360
+#, python-brace-format
+msgid "*Hidden: `{name}` can read this log channel, but not the channel of this message.*"
+msgstr "*已隱藏：`{name}` 能檢視這個日誌頻道，但不能檢視這則訊息所在的頻道。*"
+
+#: cogs/moderation/modlog.py:475
 #, python-brace-format
 msgid "Mod-log channel set to {channel}."
 msgstr "管理日誌頻道已設為 {channel}。"
 
-#: cogs/moderation/modlog.py:469
+#: cogs/moderation/modlog.py:480
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so edited and deleted message text is hidden there. Make it staff-only to see it."
 msgstr "注意：所有人都能檢視 {channel}，所以被編輯和被刪除的訊息內容會在那裡隱藏。將它設為僅限管理團隊即可查看。"
 
-#: cogs/moderation/modlog.py:473 cogs/moderation/modlog.py:487
+#: cogs/moderation/modlog.py:484 cogs/moderation/modlog.py:498
 #: tools/botstats_features.py:107
 msgid "Mod log"
 msgstr "管理日誌"
 
-#: cogs/moderation/modlog.py:488
+#: cogs/moderation/modlog.py:499
 msgid "Mod-log has been disabled for this guild."
 msgstr "這個伺服器的管理日誌已關閉。"
 
-#: cogs/moderation/modlog.py:617
+#: cogs/moderation/modlog.py:628
 msgid "Account created"
 msgstr "帳號建立時間"
 
-#: cogs/moderation/modlog.py:651
+#: cogs/moderation/modlog.py:662
 msgid "Message Deleted"
 msgstr "訊息已刪除"
 
-#: cogs/moderation/modlog.py:657 cogs/moderation/modlog.py:775
+#: cogs/moderation/modlog.py:668 cogs/moderation/modlog.py:786
 #: tools/embed_creator.py:85
 msgid "Author"
 msgstr "作者"
 
-#: cogs/moderation/modlog.py:661
+#: cogs/moderation/modlog.py:672 tests/cogs/test_modlog.py:590
 msgid "Content"
 msgstr "內容"
 
-#: cogs/moderation/modlog.py:668 cogs/moderation/modlog.py:787
+#: cogs/moderation/modlog.py:679 cogs/moderation/modlog.py:798
 #: cogs/utility/extras.py:101
 msgid "Jump"
 msgstr "前往"
 
-#: cogs/moderation/modlog.py:669
+#: cogs/moderation/modlog.py:680
 #, python-brace-format
 msgid "[Go to location]({url})"
 msgstr "[前往所在位置]({url})"
 
-#: cogs/moderation/modlog.py:765
+#: cogs/moderation/modlog.py:776
 msgid "*Not in the bot's cache - previous content unknown.*"
 msgstr "*不在機器人的快取中 - 先前的內容不明。*"
 
-#: cogs/moderation/modlog.py:769
+#: cogs/moderation/modlog.py:780
 msgid "Message Edited"
 msgstr "訊息已編輯"
 
-#: cogs/moderation/modlog.py:778 tests/cogs/test_modlog.py:260
-#: tests/cogs/test_modlog.py:302
+#: cogs/moderation/modlog.py:789 tests/cogs/test_modlog.py:261
+#: tests/cogs/test_modlog.py:303 tests/cogs/test_modlog.py:587
 msgid "Before"
 msgstr "編輯前"
 
-#: cogs/moderation/modlog.py:780 tests/cogs/test_modlog.py:261
-#: tests/cogs/test_modlog.py:562
+#: cogs/moderation/modlog.py:791 tests/cogs/test_modlog.py:262
+#: tests/cogs/test_modlog.py:563 tests/cogs/test_modlog.py:587
 msgid "After"
 msgstr "編輯後"
 
-#: cogs/moderation/modlog.py:788
+#: cogs/moderation/modlog.py:799
 #, python-brace-format
 msgid "[Go to message]({url})"
 msgstr "[前往訊息]({url})"

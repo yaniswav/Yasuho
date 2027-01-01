@@ -141,6 +141,11 @@ class _History:
 
 
 class _Thread(discord.Thread):
+    _type = discord.ChannelType.private_thread
+
+    def permissions_for(self, role):
+        return _Perms(manage_threads=role.manage_threads)
+
     def __init__(self, journal, *, archived=False, parent_id=PANEL_ID, messages=()):
         self.id = THREAD_ID
         self.archived = archived
@@ -174,6 +179,7 @@ class _Perms:
             "send_messages",
             "embed_links",
             "attach_files",
+            "manage_threads",
         ):
             setattr(self, name, granted.get(name, True))
 
@@ -208,6 +214,7 @@ class _Guild:
         self.name = "Server"
         self.me = object()
         self.default_role = object()
+        self.roles = []
         # Real ``discord.Guild`` attribute: True for the stub parse_ready
         # re-adds on a re-IDENTIFY, whose thread cache is empty.
         self.unavailable = unavailable
@@ -697,8 +704,8 @@ async def test_a_transcript_that_cannot_be_attached_is_never_read_nor_announced(
 
     A log channel the bot may post in but not attach files to used to cost a
     full history read for a file that was then dropped at the send. Testing the
-    permission first is what lets the closing notice stay honest: it promises
-    nothing, because nothing was saved.
+    permission first is what lets the closing notice stay honest: it says that
+    nothing was saved.
     """
     _configured()
     world = _world(thread_messages=[_message("hello")],
@@ -712,7 +719,7 @@ async def test_a_transcript_that_cannot_be_attached_is_never_read_nor_announced(
 
     assert "history" not in world.journal  # the thread was never read
     notice = world.thread.sends[0][0][0]
-    assert "transcript" not in notice.lower()
+    assert "No transcript of this conversation was saved" in notice
     # The staff channel is told why its embed has no file.
     footer = world.channel.sends[0][1]["embed"].footer.text
     assert "cannot attach files" in footer
@@ -1339,6 +1346,55 @@ async def test_a_public_log_channel_gets_no_transcript_and_says_why():
     args, kwargs = world.channel.sends[0]
     assert "file" not in kwargs or kwargs["file"] is None
     assert "everyone can read" in kwargs["embed"].footer.text
+    assert "No transcript" in world.thread.sends[0][0][0]  # the room is told too
+
+
+async def test_no_transcript_when_the_readers_cannot_be_compared():
+    _configured()
+    world = _world(thread_messages=[_message("hello")],
+                   pool_kwargs={"by_thread": _row()})
+    world.guild.roles = None
+
+    await lifecycle.perform_close(
+        world.bot, world.guild, world.thread, _row(),
+        closed_by=_Member(OPENER_ID), reason=lifecycle.REASON_MANUAL,
+    )
+
+    kwargs = world.channel.sends[0][1]
+    assert kwargs["file"] is None and "could not check" in kwargs["embed"].footer.text
+
+
+@pytest.mark.parametrize(
+    "role_id, manage_threads, kept",
+    [(ROLE_ID, False, True), (8, True, True), (8, False, False)],
+)
+async def test_only_the_ticket_team_may_read_the_log_of_a_transcript(
+    role_id, manage_threads, kept
+):
+    """The support role, or Manage Threads where tickets open. Anybody else who
+    reads the log channel keeps the transcript out of it."""
+    _configured()
+    world = _world(thread_messages=[_message("hello")],
+                   pool_kwargs={"by_thread": _row()})
+    world.guild.roles = [
+        types.SimpleNamespace(
+            id=role_id, name="Helpers", manage_threads=manage_threads,
+            is_bot_managed=lambda: False, permissions=discord.Permissions(),
+        )
+    ]
+
+    await lifecycle.perform_close(
+        world.bot, world.guild, world.thread, _row(),
+        closed_by=_Member(OPENER_ID), reason=lifecycle.REASON_MANUAL,
+    )
+
+    assert ("history" in world.journal) is kept
+    kwargs = world.channel.sends[0][1]
+    assert (kwargs["file"] is not None) is kept
+    assert ("Helpers can read this channel" in kwargs["embed"].footer.text) is not kept
+    notice = world.thread.sends[0][0][0]
+    assert ("A transcript of this conversation was saved" in notice) is kept
+    assert ("No transcript of this conversation was saved" in notice) is not kept
 
 
 # ---------------------------------------------------------------------------

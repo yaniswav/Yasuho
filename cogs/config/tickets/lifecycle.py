@@ -33,8 +33,9 @@ THE CLOSE ORDER, and why it is that order
    stop a close.
 
 WHERE THE TRANSCRIPT GOES: the configured log channel, and nowhere else. It is
-built only when such a channel exists and the bot may attach a file there (both
-tested before a single page of history is read), it never touches the database
+built only when such a channel exists, the bot may attach a file there and nobody
+outside the ticket team can read it (all tested before a single page of history is
+read), it never touches the database
 (transcripts.py has no pool), and it is never sent to the opener, the thread, or
 a DM. A guild with no log channel gets no transcript at all - the close says so
 and carries on.
@@ -125,7 +126,7 @@ from . import guild_config, rating, storage, transcripts
 from tools import i18n, interactions
 from tools.formats import format_dt, random_colour
 from tools.i18n import _
-from tools.modchecks import everyone_can_read
+from tools.modchecks import everyone_can_read, outside_reader
 from tools.views import AuthorView, LocaleDynamicItem, LocaleView
 
 log = logging.getLogger(__name__)
@@ -596,16 +597,21 @@ async def _close_now(bot, guild, thread, row, *, closed_by, reason):
     # only at the send for two reasons - a channel that refuses files costs no
     # history pages at all, and the closing notice below can then state whether
     # a transcript was saved without ever claiming one that could not land.
-    # The transcript is moderation evidence for staff: never into a channel
-    # @everyone can read (or that cannot be checked). The ticket is still
-    # logged there, without the file - and the room is told none was saved.
+    # The transcript is moderation evidence for the ticket team: never into a
+    # channel somebody else can read (or that cannot be checked). The ticket is
+    # still logged there, without the file - and the room is told none was saved.
     can_attach = (
         channel is not None
         and _can_attach(channel)
         and not everyone_can_read(channel, unknown=True)
     )
-    transcript = None
+    outsider = None
     if thread is not None and can_attach:
+        outsider = outside_reader(
+            channel, thread, team=(await guild_config.support_role_id(pool, guild.id),)
+        )
+    transcript = None
+    if thread is not None and can_attach and outsider is None:
         with i18n.locale(locale_code):
             header = _transcript_header(guild, row)
         transcript = await transcripts.build(
@@ -666,6 +672,7 @@ async def _close_now(bot, guild, thread, row, *, closed_by, reason):
                 transcript=transcript,
                 had_thread=thread is not None,
                 can_attach=can_attach,
+                outsider=outsider,
             )
     return closed
 
@@ -699,6 +706,8 @@ async def _post_closing_notice(
             "A transcript of this conversation was saved to this server's "
             "ticket log channel, where its staff team keeps it."
         )
+    else:
+        text += "\n-# " + _("No transcript of this conversation was saved.")
     if rating_sent:
         text += "\n-# " + _("Check your DMs to rate this ticket.")
     try:
@@ -757,16 +766,15 @@ async def _log_channel(guild, pool):
 def _can_attach(channel):
     """Whether the bot may attach the transcript file in this log channel.
 
-    Its own function because two callers need the SAME answer: _close_now
-    decides whether to read the thread at all (and what the room is told), and
-    the log summary decides whether the file rides the embed.
+    Asked by _close_now before the thread is read: it decides whether to read it
+    at all, and what the room is told.
     """
     me = channel.guild.me
     return me is not None and channel.permissions_for(me).attach_files
 
 
 async def _post_log_summary(
-    channel, closed, *, closed_by, reason, transcript, had_thread, can_attach
+    channel, closed, *, closed_by, reason, transcript, had_thread, can_attach, outsider
 ):
     """One embed per closed ticket, with the transcript attached to it.
 
@@ -799,13 +807,13 @@ async def _post_log_summary(
         name=_("Closed"), value=format_dt(closed["closed_at"], "f"), inline=True
     )
 
-    file = transcript if (transcript is not None and can_attach) else None
-    if file is None:
+    if transcript is None:
         embed.set_footer(
             text=_no_transcript_note(
                 had_thread,
                 can_attach,
                 public=everyone_can_read(channel, unknown=True),
+                outsider=outsider,
             )
         )
     else:
@@ -823,7 +831,7 @@ async def _post_log_summary(
     try:
         await channel.send(
             embed=embed,
-            file=file,
+            file=transcript,
             allowed_mentions=discord.AllowedMentions.none(),
         )
     except discord.HTTPException:
@@ -845,15 +853,15 @@ def _ending(closed_by, reason):
     return _("Auto-closed after inactivity.")
 
 
-def _no_transcript_note(had_thread, can_attach, *, public=False):
+def _no_transcript_note(had_thread, can_attach, *, public=False, outsider=None):
     """Why the embed has no file attached - never silence.
 
-    Two facts decide it and the transcript itself is not one of them, which is
-    the point of the ordering: ``can_attach`` is tested BEFORE the read now (see
-    _close_now), so a channel that refuses files leaves the transcript None as
-    well, and asking about it would blame a thread this path never even opened.
-    The caller has already established there is no file to attach; these two
-    answer WHY.
+    The transcript itself is not asked, which is the point of the ordering:
+    ``can_attach`` and ``outsider`` are tested BEFORE the read (see _close_now),
+    so a channel that refuses files, or that somebody outside the ticket team can
+    read, leaves the transcript None as well, and asking about it would blame a
+    thread this path never even opened. The caller has already established there
+    is no file to attach; these answer WHY.
     """
     if not had_thread:
         return _("No transcript: the thread was already gone.")
@@ -864,6 +872,14 @@ def _no_transcript_note(had_thread, can_attach, *, public=False):
         )
     if not can_attach:
         return _("No transcript: I cannot attach files in this channel.")
+    if outsider == "":
+        return _("No transcript: I could not check who can read this channel.")
+    if outsider is not None:
+        return _(
+            "No transcript: {name} can read this channel but is not in the ticket "
+            "team (the support role, and roles with Manage Threads where tickets "
+            "open)."
+        ).format(name=outsider)
     # The only case left: a thread we could open a file for and failed to read.
     return _("No transcript: I could not read the thread.")
 

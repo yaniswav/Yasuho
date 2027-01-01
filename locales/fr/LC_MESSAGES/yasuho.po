@@ -1,14 +1,14 @@
 # French translations for PROJECT.
-# Copyright (C) 2026 ORGANIZATION
+# Copyright (C) 2027 ORGANIZATION
 # This file is distributed under the same license as the PROJECT project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2027.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 21:00+0000\n"
+"POT-Creation-Date: 2027-01-01 01:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -987,11 +987,11 @@ msgstr "Ce serveur n'a pas encore de flux AniList. Crées-en un avec `/anilistfe
 msgid "none"
 msgstr "aucun"
 
-#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:294
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:288
 msgid "enabled"
 msgstr "activé"
 
-#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:294
+#: cogs/anilist/feed.py:3087 cogs/moderation/automod.py:288
 msgid "disabled"
 msgstr "désactivé"
 
@@ -1475,7 +1475,7 @@ msgstr "Supprimer"
 #: cogs/community/usersettings.py:331 cogs/community/usersettings.py:359
 #: cogs/community/usersettings.py:394 cogs/config/buttonroles.py:445
 #: cogs/config/config_transfer.py:932 cogs/config/config_transfer.py:956
-#: cogs/config/tickets/lifecycle.py:280 cogs/moderation/moderation.py:156
+#: cogs/config/tickets/lifecycle.py:281 cogs/moderation/moderation.py:156
 #: cogs/music/playlists_shared.py:440 cogs/music/views.py:1536
 #: cogs/system/arg_completion.py:576 tests/test_component_labels.py:164
 msgid "Cancel"
@@ -1494,8 +1494,8 @@ msgstr "Cela supprime définitivement le flux AniList dans {channel} ainsi que t
 msgid "Feed deleted."
 msgstr "Flux supprimé."
 
-#: cogs/anilist/feed_views.py:1135 cogs/moderation/moderation.py:1519
-#: cogs/moderation/moderation.py:1601 cogs/music/views.py:1570
+#: cogs/anilist/feed_views.py:1135 cogs/moderation/moderation.py:1521
+#: cogs/moderation/moderation.py:1603 cogs/music/views.py:1570
 #: cogs/system/arg_completion.py:1026
 msgid "Cancelled."
 msgstr "Annulé."
@@ -1542,7 +1542,7 @@ msgstr "Un flux publie ce que font les utilisateurs AniList que tu suis, ainsi q
 #: cogs/community/suggestions/panel.py:187 cogs/config/event_reminders.py:249
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:238
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
-#: cogs/config/tickets/panel.py:499 cogs/config/twitch.py:449
+#: cogs/config/tickets/panel.py:509 cogs/config/twitch.py:449
 #: cogs/config/verification.py:111 cogs/config/welcome.py:714
 #: cogs/config/welcome.py:852 cogs/moderation/modlog.py:297
 msgid "Enabled"
@@ -1552,7 +1552,7 @@ msgstr "Activé"
 #: cogs/community/suggestions/panel.py:187 cogs/config/event_reminders.py:249
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:238
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
-#: cogs/config/tickets/panel.py:501 cogs/config/twitch.py:451
+#: cogs/config/tickets/panel.py:511 cogs/config/twitch.py:451
 #: cogs/config/verification.py:113 cogs/config/welcome.py:716
 #: cogs/config/welcome.py:854 cogs/config/welcome.py:1265
 #: cogs/moderation/modlog.py:299
@@ -1574,8 +1574,8 @@ msgstr "Configure la façon dont l'activité AniList est relayée dans ce serveu
 #: cogs/config/milestones.py:242 cogs/config/rolemenus.py:717
 #: cogs/config/starboard.py:409 cogs/config/twitch.py:466
 #: cogs/config/welcome.py:728 cogs/config/welcome.py:867
-#: cogs/config/welcome.py:1238 cogs/moderation/modlog.py:659
-#: cogs/moderation/modlog.py:777
+#: cogs/config/welcome.py:1238 cogs/moderation/modlog.py:670
+#: cogs/moderation/modlog.py:788 tests/cogs/test_modlog.py:596
 msgid "Channel"
 msgstr "Salon"
 
@@ -2215,7 +2215,7 @@ msgstr "{user} tu es maintenant AFK : {message}"
 msgid "Welcome back {user}, you were AFK for {duration}."
 msgstr "Bon retour {user}, tu étais AFK pendant {duration}."
 
-#: cogs/community/afk.py:198
+#: cogs/community/afk.py:201
 #, python-brace-format
 msgid "{name} is AFK: {message} ({duration})"
 msgstr "{name} est AFK : {message} ({duration})"
@@ -2435,12 +2435,12 @@ msgstr "hourly, daily, weekly, ou ex. 2d - vide pour une seule fois"
 msgid "I couldn't understand that time. Try something like `10m`, `tomorrow at 6pm`, or `in 3 days`."
 msgstr "Je n'ai pas compris cette heure. Essaie quelque chose comme `10m`, `demain à 18h` ou `dans 3 jours`."
 
-#: cogs/community/reminders.py:468 cogs/community/reminders.py:2073
+#: cogs/community/reminders.py:468 cogs/community/reminders.py:2085
 #: cogs/config/announcements.py:255 tools/time.py:90
 msgid "That time is in the past. Give me a moment in the future."
 msgstr "Ce moment est déjà passé. Donne-moi un moment dans le futur."
 
-#: cogs/community/reminders.py:484 cogs/community/reminders.py:2113
+#: cogs/community/reminders.py:484 cogs/community/reminders.py:2125
 #, python-brace-format
 msgid "You already have {count} reminders pending - wait for some to fire before adding more."
 msgstr "Tu as déjà {count} rappels en attente - attends que certains se déclenchent avant d'en ajouter d'autres."
@@ -2521,16 +2521,16 @@ msgstr[1] "J'étais hors ligne, donc {count} occurrences ont été manquées."
 msgid "Repeats {interval} - next {when}"
 msgstr "Se répète {interval} - prochain {when}"
 
-#: cogs/community/reminders.py:1942
+#: cogs/community/reminders.py:1954
 #, python-brace-format
 msgid "<@{author_id}>, {when}: {message}"
 msgstr "<@{author_id}>, {when} : {message}"
 
-#: cogs/community/reminders.py:2058
+#: cogs/community/reminders.py:2070
 msgid "Tap the button below to set a reminder."
 msgstr "Appuie sur le bouton ci-dessous pour définir un rappel."
 
-#: cogs/community/reminders.py:2097
+#: cogs/community/reminders.py:2109
 #, python-brace-format
 msgid "That reminder is too long - keep it to {limit} characters or fewer."
 msgstr "Ce rappel est trop long - {limit} caractères maximum."
@@ -3038,7 +3038,7 @@ msgstr "Les membres partagent leur anniversaire avec /birthday set et je le cél
 #: cogs/community/suggestions/panel.py:190 cogs/config/announcements.py:339
 #: cogs/config/buttonroles.py:574 cogs/config/event_reminders.py:254
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:243
-#: cogs/config/rolemenus.py:710 cogs/config/tickets/panel.py:163
+#: cogs/config/rolemenus.py:710 cogs/config/tickets/panel.py:161
 #: cogs/config/twitch.py:445 cogs/config/verification.py:118
 #: cogs/config/welcome.py:712 cogs/config/welcome.py:850
 #: cogs/config/welcome.py:900 cogs/moderation/modlog.py:295
@@ -3318,7 +3318,7 @@ msgstr "Tout le serveur : **x{factor}**"
 #: cogs/community/leveling/level_config_ui.py:187
 #: cogs/community/leveling/level_config_ui.py:917
 #: cogs/community/leveling/level_config_ui.py:923
-#: cogs/config/tickets/panel.py:162 cogs/config/verification.py:116
+#: cogs/config/tickets/panel.py:160 cogs/config/verification.py:116
 msgid "(deleted)"
 msgstr "(supprimé)"
 
@@ -3423,7 +3423,7 @@ msgstr "Styles de carte des membres"
 #: cogs/community/leveling/seasons_views.py:185
 #: cogs/community/leveling/seasons_views.py:431
 #: cogs/community/profile/views.py:922 cogs/community/serverstats/views.py:766
-#: cogs/config/settings.py:302 cogs/config/tickets/panel.py:613
+#: cogs/config/settings.py:302 cogs/config/tickets/panel.py:625
 #: cogs/moderation/automod_panel.py:415 cogs/moderation/warn_config.py:483
 msgid "Only you can use these controls"
 msgstr "Toi seul peux utiliser ces commandes"
@@ -3432,7 +3432,7 @@ msgstr "Toi seul peux utiliser ces commandes"
 #: cogs/community/leveling/seasons_views.py:187
 #: cogs/community/leveling/seasons_views.py:433
 #: cogs/community/profile/views.py:924 cogs/community/serverstats/views.py:768
-#: cogs/config/settings.py:304 cogs/config/tickets/panel.py:615
+#: cogs/config/settings.py:304 cogs/config/tickets/panel.py:627
 #: cogs/moderation/automod_panel.py:417 cogs/moderation/warn_config.py:485
 msgid "times out after 3 min"
 msgstr "expire après 3 min"
@@ -4612,7 +4612,7 @@ msgid "You need these permissions in {channel} yourself before you can schedule 
 msgstr "Il te faut toi-même ces permissions dans {channel} pour y programmer un résumé hebdomadaire : {permissions}."
 
 #: cogs/community/serverstats/cog.py:956 cogs/community/serverstats/cog.py:1054
-#: cogs/config/tickets/panel.py:687 cogs/config/tickets/panel.py:877
+#: cogs/config/tickets/panel.py:699 cogs/config/tickets/panel.py:889
 #, python-brace-format
 msgid "I need these permissions in {channel} first: {permissions}."
 msgstr "J'ai d'abord besoin de ces permissions dans {channel} : {permissions}."
@@ -5091,8 +5091,8 @@ msgid "Votes"
 msgstr "Votes"
 
 #: cogs/community/suggestions/render.py:59 cogs/moderation/modactions.py:317
-#: cogs/moderation/moderation.py:620 cogs/moderation/moderation.py:883
-#: cogs/moderation/moderation.py:975 tests/cogs/test_server_language.py:328
+#: cogs/moderation/moderation.py:622 cogs/moderation/moderation.py:885
+#: cogs/moderation/moderation.py:977 tests/cogs/test_server_language.py:328
 msgid "Reason"
 msgstr "Raison"
 
@@ -5274,7 +5274,7 @@ msgid "Announcement sent to {channel}."
 msgstr "Annonce envoyée dans {channel}."
 
 #: cogs/config/announcements.py:450 cogs/config/announcements.py:745
-#: cogs/moderation/moderation.py:748
+#: cogs/moderation/moderation.py:750
 msgid "Scheduling is unavailable right now."
 msgstr "La programmation est indisponible pour le moment."
 
@@ -5530,7 +5530,7 @@ msgid "Your button-role panel is live in {channel}."
 msgstr "Ton panneau de rôles à boutons est en ligne dans {channel}."
 
 #: cogs/config/buttonroles.py:730 cogs/config/youtube.py:480
-#: cogs/moderation/moderation.py:973
+#: cogs/moderation/moderation.py:975
 msgid "Skipped"
 msgstr "Ignoré"
 
@@ -6936,7 +6936,7 @@ msgstr "Transférer le contrôle"
 msgid "Bump to top"
 msgstr "Remonter en haut"
 
-#: cogs/config/rooms_panels.py:420 cogs/config/tickets/lifecycle.py:229
+#: cogs/config/rooms_panels.py:420 cogs/config/tickets/lifecycle.py:230
 msgid "Claim"
 msgstr "Revendiquer"
 
@@ -7105,7 +7105,7 @@ msgid "Roles granted to new members"
 msgstr "Rôles attribués aux nouveaux membres"
 
 #: cogs/config/settings.py:121 cogs/config/settings.py:255
-#: cogs/moderation/automod.py:303
+#: cogs/moderation/automod.py:297
 msgid "AutoMod"
 msgstr "AutoMod"
 
@@ -7600,12 +7600,12 @@ msgstr "Je ne peux pas attribuer ce rôle - il est peut-être au-dessus de mon r
 msgid "I can't give you that role: it carries permissions I won't hand out automatically. Please tell a server admin."
 msgstr "Je ne peux pas te donner ce rôle : il comporte des permissions que je n'attribue pas automatiquement. Préviens un admin du serveur."
 
-#: cogs/config/tickets/lifecycle.py:373 cogs/config/tickets/lifecycle.py:463
-#: cogs/config/tickets/lifecycle.py:520 cogs/config/tickets/open.py:230
+#: cogs/config/tickets/lifecycle.py:374 cogs/config/tickets/lifecycle.py:464
+#: cogs/config/tickets/lifecycle.py:521 cogs/config/tickets/open.py:230
 #: cogs/config/tickets/open.py:262 cogs/config/tickets/open.py:418
 #: cogs/config/tickets/rating.py:177 cogs/config/tickets/rating.py:192
 #: cogs/config/tickets/rating.py:232 cogs/config/verification.py:83
-#: cogs/moderation/moderation.py:323 cogs/moderation/moderation.py:1014
+#: cogs/moderation/moderation.py:325 cogs/moderation/moderation.py:1016
 #: cogs/system/arg_completion.py:970
 msgid "Something went wrong, please try again."
 msgstr "Une erreur est survenue, réessaie."
@@ -7938,174 +7938,187 @@ msgstr "Publié"
 msgid "Default"
 msgstr "Par défaut"
 
-#: cogs/config/tickets/lifecycle.py:204 cogs/config/tickets/lifecycle.py:276
+#: cogs/config/tickets/lifecycle.py:205 cogs/config/tickets/lifecycle.py:277
 msgid "Close ticket"
 msgstr "Fermer le ticket"
 
-#: cogs/config/tickets/lifecycle.py:293
+#: cogs/config/tickets/lifecycle.py:294
 #, python-brace-format
 msgid "Closing ticket #{number}..."
 msgstr "Fermeture du ticket #{number}..."
 
-#: cogs/config/tickets/lifecycle.py:304
+#: cogs/config/tickets/lifecycle.py:305
 msgid "The ticket stays open."
 msgstr "Le ticket reste ouvert."
 
-#: cogs/config/tickets/lifecycle.py:359 cogs/config/tickets/lifecycle.py:454
+#: cogs/config/tickets/lifecycle.py:360 cogs/config/tickets/lifecycle.py:455
 #: cogs/config/tickets/open.py:187 cogs/config/tickets/open.py:316
 msgid "Tickets only work inside a server."
 msgstr "Les tickets ne fonctionnent que dans un serveur."
 
-#: cogs/config/tickets/lifecycle.py:365
+#: cogs/config/tickets/lifecycle.py:366
 msgid "Only the support team can claim a ticket."
 msgstr "Seule l'équipe de support peut revendiquer un ticket."
 
-#: cogs/config/tickets/lifecycle.py:378 cogs/config/tickets/lifecycle.py:468
+#: cogs/config/tickets/lifecycle.py:379 cogs/config/tickets/lifecycle.py:469
 msgid "This thread is not a ticket."
 msgstr "Ce fil n'est pas un ticket."
 
-#: cogs/config/tickets/lifecycle.py:387 cogs/config/tickets/lifecycle.py:473
+#: cogs/config/tickets/lifecycle.py:388 cogs/config/tickets/lifecycle.py:474
 #, python-brace-format
 msgid "Ticket #{number} is already closed."
 msgstr "Le ticket #{number} est déjà fermé."
 
-#: cogs/config/tickets/lifecycle.py:394
+#: cogs/config/tickets/lifecycle.py:395
 #, python-brace-format
 msgid "Ticket #{number} is already claimed by {user}."
 msgstr "Le ticket #{number} est déjà revendiqué par {user}."
 
-#: cogs/config/tickets/lifecycle.py:399
+#: cogs/config/tickets/lifecycle.py:400
 msgid "You cannot claim your own ticket."
 msgstr "Tu ne peux pas revendiquer ton propre ticket."
 
-#: cogs/config/tickets/lifecycle.py:410
+#: cogs/config/tickets/lifecycle.py:411
 #, python-brace-format
 msgid "Ticket #{number} is yours."
 msgstr "Le ticket #{number} est à toi."
 
-#: cogs/config/tickets/lifecycle.py:418
+#: cogs/config/tickets/lifecycle.py:419
 #, python-brace-format
 msgid "{user} is taking care of this ticket."
 msgstr "{user} s'occupe de ce ticket."
 
-#: cogs/config/tickets/lifecycle.py:482
+#: cogs/config/tickets/lifecycle.py:483
 msgid "Only the member who opened this ticket, or the support team, can close it."
 msgstr "Seul le membre qui a ouvert ce ticket, ou l'équipe de support, peut le fermer."
 
-#: cogs/config/tickets/lifecycle.py:498
+#: cogs/config/tickets/lifecycle.py:499
 #, python-brace-format
 msgid "Close ticket #{number}? The thread will be archived and locked."
 msgstr "Fermer le ticket #{number} ? Le fil sera archivé et verrouillé."
 
-#: cogs/config/tickets/lifecycle.py:524 cogs/config/tickets/lifecycle.py:545
+#: cogs/config/tickets/lifecycle.py:525 cogs/config/tickets/lifecycle.py:546
 msgid "This ticket is already closed."
 msgstr "Ce ticket est déjà fermé."
 
-#: cogs/config/tickets/lifecycle.py:539
+#: cogs/config/tickets/lifecycle.py:540
 #, python-brace-format
 msgid "I could not close ticket #{number}. Nothing has changed, so please try again."
 msgstr "Je n'ai pas pu fermer le ticket #{number}. Rien n'a changé, réessaie s'il te plaît."
 
-#: cogs/config/tickets/lifecycle.py:549
+#: cogs/config/tickets/lifecycle.py:550
 #, python-brace-format
 msgid "Ticket #{number} is closed."
 msgstr "Le ticket #{number} est fermé."
 
-#: cogs/config/tickets/lifecycle.py:685
+#: cogs/config/tickets/lifecycle.py:692
 #, python-brace-format
 msgid "Ticket #{number} is closed. Thanks for reaching out."
 msgstr "Le ticket #{number} est fermé. Merci de nous avoir contactés."
 
-#: cogs/config/tickets/lifecycle.py:690
+#: cogs/config/tickets/lifecycle.py:697
 msgid "This server has no ticket log channel, so no transcript was saved."
 msgstr "Ce serveur n'a pas de salon de logs pour les tickets, donc aucune transcription n'a été sauvegardée."
 
-#: cogs/config/tickets/lifecycle.py:699
+#: cogs/config/tickets/lifecycle.py:706
 msgid "A transcript of this conversation was saved to this server's ticket log channel, where its staff team keeps it."
 msgstr "Une transcription de cette conversation a été enregistrée dans le salon de logs des tickets du serveur, où l'équipe peut la consulter."
 
-#: cogs/config/tickets/lifecycle.py:703
+#: cogs/config/tickets/lifecycle.py:710
+msgid "No transcript of this conversation was saved."
+msgstr "Aucune transcription de cette conversation n'a été sauvegardée."
+
+#: cogs/config/tickets/lifecycle.py:712
 msgid "Check your DMs to rate this ticket."
 msgstr "Vérifie tes MP pour évaluer ce ticket."
 
-#: cogs/config/tickets/lifecycle.py:721
+#: cogs/config/tickets/lifecycle.py:730
 #, python-brace-format
 msgid "Transcript of ticket #{number}"
 msgstr "Transcription du ticket #{number}"
 
-#: cogs/config/tickets/lifecycle.py:722
+#: cogs/config/tickets/lifecycle.py:731
 #, python-brace-format
 msgid "Server: {guild}"
 msgstr "Serveur : {guild}"
 
-#: cogs/config/tickets/lifecycle.py:723
+#: cogs/config/tickets/lifecycle.py:732
 #, python-brace-format
 msgid "Opened by {user} on {date}"
 msgstr "Ouvert par {user} le {date}"
 
-#: cogs/config/tickets/lifecycle.py:727
+#: cogs/config/tickets/lifecycle.py:736
 #, python-brace-format
 msgid "Taken on {date}"
 msgstr "Transcription créée le {date}"
 
-#: cogs/config/tickets/lifecycle.py:730
+#: cogs/config/tickets/lifecycle.py:739
 msgid "Attachment links are Discord CDN links and stop working after a while."
 msgstr "Les liens de pièces jointes sont des liens CDN Discord et cessent de fonctionner au bout d'un moment."
 
-#: cogs/config/tickets/lifecycle.py:779
+#: cogs/config/tickets/lifecycle.py:787
 #, python-brace-format
 msgid "Ticket #{number} closed"
 msgstr "Ticket #{number} fermé"
 
-#: cogs/config/tickets/lifecycle.py:783
+#: cogs/config/tickets/lifecycle.py:791
 msgid "Opened by"
 msgstr "Ouvert par"
 
-#: cogs/config/tickets/lifecycle.py:786
+#: cogs/config/tickets/lifecycle.py:794
 msgid "Claimed by"
 msgstr "Revendiqué par"
 
-#: cogs/config/tickets/lifecycle.py:790
+#: cogs/config/tickets/lifecycle.py:798
 msgid "Nobody"
 msgstr "Personne"
 
-#: cogs/config/tickets/lifecycle.py:794
+#: cogs/config/tickets/lifecycle.py:802
 msgid "Ended by"
 msgstr "Terminé par"
 
-#: cogs/config/tickets/lifecycle.py:796
+#: cogs/config/tickets/lifecycle.py:804
 msgid "Opened"
 msgstr "Ouvert"
 
-#: cogs/config/tickets/lifecycle.py:799
+#: cogs/config/tickets/lifecycle.py:807
 msgid "Closed"
 msgstr "Fermé"
 
-#: cogs/config/tickets/lifecycle.py:818
+#: cogs/config/tickets/lifecycle.py:826
 msgid "Transcript attached: what was said in the ticket thread. It stays in this channel."
 msgstr "Transcription jointe : ce qui a été dit dans le fil du ticket. Elle reste dans ce salon."
 
-#: cogs/config/tickets/lifecycle.py:842
+#: cogs/config/tickets/lifecycle.py:850
 msgid "The thread was deleted."
 msgstr "Le fil a été supprimé."
 
-#: cogs/config/tickets/lifecycle.py:845
+#: cogs/config/tickets/lifecycle.py:853
 msgid "Auto-closed after inactivity."
 msgstr "Fermé automatiquement après inactivité."
 
-#: cogs/config/tickets/lifecycle.py:859
+#: cogs/config/tickets/lifecycle.py:867
 msgid "No transcript: the thread was already gone."
 msgstr "Pas de transcription : le fil avait déjà disparu."
 
-#: cogs/config/tickets/lifecycle.py:862
+#: cogs/config/tickets/lifecycle.py:870
 msgid "No transcript: everyone can read this channel. Use a staff-only log channel to keep transcripts."
 msgstr "Pas de transcript : tout le monde peut lire ce salon. Utilise un salon de logs réservé au staff pour garder les transcripts."
 
-#: cogs/config/tickets/lifecycle.py:866
+#: cogs/config/tickets/lifecycle.py:874
 msgid "No transcript: I cannot attach files in this channel."
 msgstr "Pas de transcription : je ne peux pas joindre de fichiers dans ce salon."
 
-#: cogs/config/tickets/lifecycle.py:868
+#: cogs/config/tickets/lifecycle.py:876
+msgid "No transcript: I could not check who can read this channel."
+msgstr "Pas de transcript : je n'ai pas pu vérifier qui peut lire ce salon."
+
+#: cogs/config/tickets/lifecycle.py:879
+#, python-brace-format
+msgid "No transcript: {name} can read this channel but is not in the ticket team (the support role, and roles with Manage Threads where tickets open)."
+msgstr "Pas de transcript : {name} peut lire ce salon sans faire partie de l'équipe des tickets (le rôle support et les rôles qui ont Gérer les fils là où les tickets s'ouvrent)."
+
+#: cogs/config/tickets/lifecycle.py:884
 msgid "No transcript: I could not read the thread."
 msgstr "Pas de transcription : je n'ai pas pu lire le fil."
 
@@ -8204,85 +8217,90 @@ msgstr ""
 "**Tickets ouverts par membre :** {cap}\n"
 "**Fenêtre d'inactivité :** {hours}h"
 
-#: cogs/config/tickets/panel.py:132 cogs/config/tickets/panel.py:971
+#: cogs/config/tickets/panel.py:133 cogs/config/tickets/panel.py:985
 #, python-brace-format
 msgid "Closed tickets are logged in {channel}, transcript attached."
 msgstr "Les tickets fermés sont journalisés dans {channel}, transcription jointe."
 
-#: cogs/config/tickets/panel.py:139
+#: cogs/config/tickets/panel.py:137
 msgid "Use `/ticket setup` to turn tickets on."
 msgstr "Utilise `/ticket setup` pour activer les tickets."
 
-#: cogs/config/tickets/panel.py:185
+#: cogs/config/tickets/panel.py:183
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so closed tickets are logged there WITHOUT their transcript. Pick a staff-only channel to keep transcripts."
 msgstr "Attention : tout le monde peut lire {channel}, donc les tickets fermés y sont journalisés SANS leur transcript. Choisis un salon réservé au staff pour garder les transcripts."
 
-#: cogs/config/tickets/panel.py:235
+#: cogs/config/tickets/panel.py:195
+#, python-brace-format
+msgid "Heads up: `{name}` can read {channel} but is not in the ticket team (the support role, and roles with Manage Threads in the ticket channel), so closed tickets are logged there WITHOUT their transcript."
+msgstr "Attention : `{name}` peut lire {channel} sans faire partie de l'équipe des tickets (le rôle support et les rôles qui ont Gérer les fils dans le salon des tickets), donc les tickets fermés y sont journalisés SANS leur transcript."
+
+#: cogs/config/tickets/panel.py:245
 msgid "Panel channel (clear to turn tickets off)..."
 msgstr "Salon du panneau (vide pour désactiver les tickets)..."
 
-#: cogs/config/tickets/panel.py:253
+#: cogs/config/tickets/panel.py:263
 msgid "Support role (clear for none)..."
 msgstr "Rôle de support (vide pour aucun)..."
 
-#: cogs/config/tickets/panel.py:281
+#: cogs/config/tickets/panel.py:291
 msgid "Log channel: closed tickets + transcripts..."
 msgstr "Salon des logs : tickets fermés + transcriptions..."
 
-#: cogs/config/tickets/panel.py:298
+#: cogs/config/tickets/panel.py:308
 msgid "Clears the setting and follows the bot default."
 msgstr "Efface le réglage et suit le défaut du bot."
 
-#: cogs/config/tickets/panel.py:315
+#: cogs/config/tickets/panel.py:325
 #, python-brace-format
 msgid "Default ({count})"
 msgstr "Par défaut ({count})"
 
-#: cogs/config/tickets/panel.py:324
+#: cogs/config/tickets/panel.py:334
 #, python-brace-format
 msgid "{count} at a time"
 msgstr "{count} à la fois"
 
-#: cogs/config/tickets/panel.py:330
+#: cogs/config/tickets/panel.py:340
 msgid "Open tickets per member..."
 msgstr "Tickets ouverts par membre..."
 
-#: cogs/config/tickets/panel.py:349
+#: cogs/config/tickets/panel.py:359
 #, python-brace-format
 msgid "Default ({hours}h)"
 msgstr "Par défaut ({hours}h)"
 
-#: cogs/config/tickets/panel.py:358 cogs/config/tickets/panel.py:510
+#: cogs/config/tickets/panel.py:368 cogs/config/tickets/panel.py:520
 #, python-brace-format
 msgid "{hours}h"
 msgstr "{hours}h"
 
-#: cogs/config/tickets/panel.py:364
+#: cogs/config/tickets/panel.py:374
 msgid "Close a ticket after this much silence..."
 msgstr "Fermer un ticket après autant de silence..."
 
-#: cogs/config/tickets/panel.py:382
+#: cogs/config/tickets/panel.py:392
 msgid "Panel message"
 msgstr "Message du panneau"
 
-#: cogs/config/tickets/panel.py:385
+#: cogs/config/tickets/panel.py:395
 msgid "Shown above the ticket button"
 msgstr "Affiché au-dessus du bouton du ticket"
 
-#: cogs/config/tickets/panel.py:390
+#: cogs/config/tickets/panel.py:400
 msgid "Leave empty to use the default wording."
 msgstr "Laisse vide pour utiliser le message par défaut."
 
-#: cogs/config/tickets/panel.py:401
+#: cogs/config/tickets/panel.py:411
 msgid "Edit panel message"
 msgstr "Modifier le message du panneau"
 
-#: cogs/config/tickets/panel.py:412
+#: cogs/config/tickets/panel.py:422
 msgid "Reset message"
 msgstr "Réinitialiser le message"
 
-#: cogs/config/tickets/panel.py:490
+#: cogs/config/tickets/panel.py:500
 #, python-brace-format
 msgid ""
 "**Status:** {status}\n"
@@ -8301,87 +8319,87 @@ msgstr ""
 "**Fenêtre d'inactivité :** {hours}\n"
 "**Message du panneau :** {message}"
 
-#: cogs/config/tickets/panel.py:514
+#: cogs/config/tickets/panel.py:524
 msgid "*Default wording.*"
 msgstr "*Message par défaut.*"
 
-#: cogs/config/tickets/panel.py:522
+#: cogs/config/tickets/panel.py:532
 #, python-brace-format
 msgid "{value} (default)"
 msgstr "{value} (par défaut)"
 
-#: cogs/config/tickets/panel.py:532
+#: cogs/config/tickets/panel.py:542
 #, python-brace-format
 msgid "Support tickets - {guild}"
 msgstr "Tickets de support - {guild}"
 
-#: cogs/config/tickets/panel.py:535
+#: cogs/config/tickets/panel.py:545
 msgid "Every setting below is optional: clear a picker, or choose Default, and Yasuho goes back to her own default for it."
 msgstr "Chaque réglage ci-dessous est facultatif : vide un menu, ou choisis Par défaut, et Yasuho revient à son propre réglage par défaut pour celui-ci."
 
-#: cogs/config/tickets/panel.py:598
+#: cogs/config/tickets/panel.py:608
 msgid "Changing the panel channel here does not post a panel there - run `/ticket setup` for that."
 msgstr "Changer le salon du panneau ici ne publie pas de panneau là-bas - lance `/ticket setup` pour ça."
 
-#: cogs/config/tickets/panel.py:602
+#: cogs/config/tickets/panel.py:617
 msgid "A closed ticket is logged with the full transcript of its thread; with no log channel, no transcript is kept at all."
 msgstr "Un ticket fermé est journalisé avec la transcription complète de son fil ; sans salon de logs, aucune transcription n'est conservée."
 
-#: cogs/config/tickets/panel.py:645
+#: cogs/config/tickets/panel.py:657
 msgid "Something went wrong saving that setting."
 msgstr "Un problème est survenu lors de l'enregistrement de ce réglage."
 
-#: cogs/config/tickets/panel.py:799
+#: cogs/config/tickets/panel.py:811
 #: tests/cogs/test_dashboard_config_actions.py:304
 msgid "Support tickets"
 msgstr "Tickets de support"
 
-#: cogs/config/tickets/panel.py:803
+#: cogs/config/tickets/panel.py:815
 msgid "Need a hand? Click below and I will open a private thread for you and the staff team."
 msgstr "Besoin d'un coup de main ? Clique ci-dessous et j'ouvrirai un fil privé pour toi et l'équipe."
 
-#: cogs/config/tickets/panel.py:928
+#: cogs/config/tickets/panel.py:940
 #, python-brace-format
 msgid "I could not post the panel in {channel}."
 msgstr "Je n'ai pas pu publier le panneau dans {channel}."
 
-#: cogs/config/tickets/panel.py:934
+#: cogs/config/tickets/panel.py:946
 #, python-brace-format
 msgid "Tickets are on - the panel is up in {channel}. {jump}"
 msgstr "Les tickets sont activés - le panneau est en place dans {channel}. {jump}"
 
-#: cogs/config/tickets/panel.py:964
+#: cogs/config/tickets/panel.py:976
 #, python-brace-format
 msgid "Support role: {role} | Log channel: {log} | setup only changes the options you name."
 msgstr "Rôle de support : {role} | Salon des logs : {log} | setup ne modifie que les options que tu précises."
 
-#: cogs/config/tickets/panel.py:986
+#: cogs/config/tickets/panel.py:998
 #, python-brace-format
 msgid "Heads up: {role} is missing {permissions} in {channel}. A ticket is a private thread, so staff can only see it with Manage Threads on the channel - without it they will be pinged into tickets they cannot open."
 msgstr "Attention : {role} n'a pas {permissions} dans {channel}. Un ticket est un fil privé, donc l'équipe ne peut le voir qu'avec Gérer les fils sur le salon - sans cela, elle sera pingée dans des tickets qu'elle ne pourra pas ouvrir."
 
-#: cogs/config/tickets/panel.py:1041
+#: cogs/config/tickets/panel.py:1053
 msgid "Ratings are on. When a ticket closes, the member who opened it can rate the support from 1 to 5 stars and add a short comment."
 msgstr "Les évaluations sont activées. Quand un ticket est fermé, le membre qui l'a ouvert peut noter le support de 1 à 5 étoiles et ajouter un court commentaire."
 
-#: cogs/config/tickets/panel.py:1047
+#: cogs/config/tickets/panel.py:1059
 msgid "Ratings are off. Ratings already given are kept."
 msgstr "Les évaluations sont désactivées. Les évaluations déjà données sont conservées."
 
-#: cogs/config/tickets/panel.py:1066
+#: cogs/config/tickets/panel.py:1078
 #, python-brace-format
 msgid "Ticket statistics go back {n} days on the free plan."
 msgstr "Les statistiques des tickets remontent à {n} jours avec le plan gratuit."
 
-#: cogs/config/tickets/panel.py:1077
+#: cogs/config/tickets/panel.py:1089
 msgid "The ticket CSV export is a Yasuho+ feature."
 msgstr "L'export CSV des tickets est une fonctionnalité de Yasuho+."
 
-#: cogs/config/tickets/panel.py:1084
+#: cogs/config/tickets/panel.py:1096
 msgid "Please wait a moment before asking for statistics again."
 msgstr "Patiente un instant avant de redemander les statistiques."
 
-#: cogs/config/tickets/panel.py:1156
+#: cogs/config/tickets/panel.py:1168
 msgid "Tickets are off. Threads that are already open stay where they are, and the panel button will say tickets are not set up."
 msgstr "Les tickets sont désactivés. Les fils déjà ouverts restent en place, et le bouton du panneau indiquera que les tickets ne sont pas configurés."
 
@@ -8810,42 +8828,42 @@ msgstr "Je n'ai pas pu expulser ce membre : vérifie ma permission Expulser des 
 msgid "Discord didn't answer: only the message was removed."
 msgstr "Discord n'a pas répondu : seul le message a été supprimé."
 
-#: cogs/moderation/automod.py:293
+#: cogs/moderation/automod.py:287
 #, python-brace-format
 msgid "{feature} is now {state}."
 msgstr "{feature} est maintenant {state}."
 
-#: cogs/moderation/automod.py:298 cogs/moderation/automod_panel.py:133
+#: cogs/moderation/automod.py:292 cogs/moderation/automod_panel.py:133
 msgid "Saved, but Discord's rule could not be updated: Yasuho needs the **Manage Server** permission, and the server can have at most 6 keyword rules (or 20 exempt roles)."
 msgstr "Enregistré, mais la règle Discord n'a pas pu être mise à jour : Yasuho a besoin de la permission **Gérer le serveur**, et le serveur peut avoir au plus 6 règles de mots-clés (ou 20 rôles exemptés)."
 
-#: cogs/moderation/automod.py:317
+#: cogs/moderation/automod.py:311
 msgid "Link filtering"
 msgstr "Filtrage des liens"
 
-#: cogs/moderation/automod.py:330
+#: cogs/moderation/automod.py:324
 msgid "Invite filtering"
 msgstr "Filtrage des invitations"
 
-#: cogs/moderation/automod.py:343
+#: cogs/moderation/automod.py:337
 msgid "Spam filtering"
 msgstr "Filtrage du spam"
 
-#: cogs/moderation/automod.py:796
+#: cogs/moderation/automod.py:790
 #, python-brace-format
 msgid "{user} Discord invite links aren't allowed here."
 msgstr "{user} les liens d'invitation Discord ne sont pas autorisés ici."
 
-#: cogs/moderation/automod.py:798
+#: cogs/moderation/automod.py:792
 #, python-brace-format
 msgid "{user} links aren't allowed here."
 msgstr "{user} les liens ne sont pas autorisés ici."
 
-#: cogs/moderation/automod.py:863 cogs/moderation/warns.py:392
+#: cogs/moderation/automod.py:857 cogs/moderation/warns.py:392
 msgid "Auto-action"
 msgstr "Action automatique"
 
-#: cogs/moderation/automod.py:1096
+#: cogs/moderation/automod.py:1090
 #, python-brace-format
 msgid "{user} slow down - you're sending messages too fast."
 msgstr "{user} doucement - tu envoies des messages trop vite."
@@ -9129,21 +9147,21 @@ msgstr "Nouveau motif"
 msgid "The reason can't be empty."
 msgstr "Le motif ne peut pas être vide."
 
-#: cogs/moderation/moderation.py:213 cogs/moderation/moderation.py:1703
-#: cogs/moderation/moderation.py:1794 cogs/moderation/moderation.py:1819
+#: cogs/moderation/moderation.py:215 cogs/moderation/moderation.py:1705
+#: cogs/moderation/moderation.py:1796 cogs/moderation/moderation.py:1822
 #, python-brace-format
 msgid "No case #{number} found in this server."
 msgstr "Aucun cas n°{number} trouvé sur ce serveur."
 
-#: cogs/moderation/moderation.py:226
+#: cogs/moderation/moderation.py:228
 msgid "Sorry, I couldn't update that reason."
 msgstr "Désolée, je n'ai pas pu mettre à jour ce motif."
 
-#: cogs/moderation/moderation.py:244
+#: cogs/moderation/moderation.py:246
 msgid "## New Members"
 msgstr "## Nouveaux membres"
 
-#: cogs/moderation/moderation.py:249
+#: cogs/moderation/moderation.py:251
 #, python-brace-format
 msgid ""
 "**{member}** (ID: {id})\n"
@@ -9152,43 +9170,43 @@ msgstr ""
 "**{member}** (ID : {id})\n"
 "a rejoint {joined}, créé {created}"
 
-#: cogs/moderation/moderation.py:269
+#: cogs/moderation/moderation.py:271
 #, python-brace-format
 msgid "{count} channel refused the change - check my role position and permissions there."
 msgid_plural "{count} channels refused the change - check my role position and permissions there."
 msgstr[0] "{count} salon a refusé la modification - vérifie la position de mon rôle et mes permissions dans celui-ci."
 msgstr[1] "{count} salons ont refusé la modification - vérifie la position de mon rôle et mes permissions dans ceux-ci."
 
-#: cogs/moderation/moderation.py:305
+#: cogs/moderation/moderation.py:307
 msgid "Discord won't let me do that: I am missing a permission, or my role is too low in this server's role list."
 msgstr "Discord ne me laisse pas faire ça : il me manque une permission, ou mon rôle est trop bas dans la liste des rôles du serveur."
 
-#: cogs/moderation/moderation.py:328
+#: cogs/moderation/moderation.py:330
 msgid "This member is not in a voice channel."
 msgstr "Ce membre n'est pas dans un salon vocal."
 
-#: cogs/moderation/moderation.py:375
+#: cogs/moderation/moderation.py:377
 msgid "Updated by"
 msgstr "Mis à jour par"
 
-#: cogs/moderation/moderation.py:420 cogs/moderation/moderation.py:442
+#: cogs/moderation/moderation.py:422 cogs/moderation/moderation.py:444
 msgid "Sorry, I couldn't load the newest members."
 msgstr "Désolée, je n'ai pas pu charger les membres les plus récents."
 
-#: cogs/moderation/moderation.py:480
+#: cogs/moderation/moderation.py:482
 msgid "That user isn't in this server."
 msgstr "Cette personne n'est pas sur ce serveur."
 
-#: cogs/moderation/moderation.py:522
+#: cogs/moderation/moderation.py:524
 #, python-brace-format
 msgid "Kick | {mod} has kicked {target}"
 msgstr "Expulsion | {mod} a expulsé {target}"
 
-#: cogs/moderation/moderation.py:528
+#: cogs/moderation/moderation.py:530
 msgid "**🔴 Voice Kick Info**"
 msgstr "**🔴 Infos d'expulsion vocale**"
 
-#: cogs/moderation/moderation.py:530
+#: cogs/moderation/moderation.py:532
 #, python-brace-format
 msgid ""
 "Moderator: **{mod}**\n"
@@ -9199,67 +9217,67 @@ msgstr ""
 "Raison : **{reason}**\n"
 "Heure : **{time}**"
 
-#: cogs/moderation/moderation.py:576
+#: cogs/moderation/moderation.py:578
 msgid "You can't move someone into a channel you can't join."
 msgstr "Tu ne peux pas déplacer quelqu'un dans un salon que tu ne peux pas rejoindre."
 
-#: cogs/moderation/moderation.py:583
+#: cogs/moderation/moderation.py:585
 #, python-brace-format
 msgid "{user} has been moved to {channel}"
 msgstr "{user} a été déplacé vers {channel}"
 
-#: cogs/moderation/moderation.py:614
+#: cogs/moderation/moderation.py:616
 msgid "Confirm ban"
 msgstr "Confirmer le bannissement"
 
-#: cogs/moderation/moderation.py:615
+#: cogs/moderation/moderation.py:617
 #, python-brace-format
 msgid "Are you sure you want to ban {target} (`{id}`)?"
 msgstr "Veux-tu vraiment bannir {target} (`{id}`) ?"
 
-#: cogs/moderation/moderation.py:625
+#: cogs/moderation/moderation.py:627
 msgid "Ban cancelled"
 msgstr "Bannissement annulé"
 
-#: cogs/moderation/moderation.py:626
+#: cogs/moderation/moderation.py:628
 #, python-brace-format
 msgid "No action taken against {target}."
 msgstr "Aucune action prise contre {target}."
 
-#: cogs/moderation/moderation.py:648
+#: cogs/moderation/moderation.py:650
 msgid "That user doesn't exist anymore."
 msgstr "Ce compte n'existe plus."
 
-#: cogs/moderation/moderation.py:697
+#: cogs/moderation/moderation.py:699
 msgid "That user isn't banned here."
 msgstr "Cette personne n'est pas bannie ici."
 
-#: cogs/moderation/moderation.py:756 cogs/moderation/temprole.py:159
+#: cogs/moderation/moderation.py:758 cogs/moderation/temprole.py:159
 msgid "The duration must be at least one minute."
 msgstr "La durée doit être d'une minute au minimum."
 
-#: cogs/moderation/moderation.py:765
+#: cogs/moderation/moderation.py:767
 msgid "I don't have permission to ban that member."
 msgstr "Je n'ai pas la permission de bannir ce membre."
 
-#: cogs/moderation/moderation.py:767
+#: cogs/moderation/moderation.py:769
 msgid "Sorry, I couldn't ban that member."
 msgstr "Désolée, je n'ai pas pu bannir ce membre."
 
-#: cogs/moderation/moderation.py:801
+#: cogs/moderation/moderation.py:803
 msgid "The temporary ban could not be scheduled and the rollback failed. Please unban that user manually."
 msgstr "Le bannissement temporaire n'a pas pu être planifié et l'annulation a échoué. Débannis cet utilisateur manuellement."
 
-#: cogs/moderation/moderation.py:806
+#: cogs/moderation/moderation.py:808
 msgid "The temporary ban could not be scheduled, so I rolled it back."
 msgstr "Le bannissement temporaire n'a pas pu être planifié, donc je l'ai annulé."
 
-#: cogs/moderation/moderation.py:834
+#: cogs/moderation/moderation.py:836
 #, python-brace-format
 msgid "Banned {member} until {time}."
 msgstr "{member} banni jusqu'à {time}."
 
-#: cogs/moderation/moderation.py:862
+#: cogs/moderation/moderation.py:864
 msgid ""
 "Give me at least one user id to ban.\n"
 "Usage: `massban <id1> <id2> ... [reason]`"
@@ -9267,245 +9285,245 @@ msgstr ""
 "Donne-moi au moins un identifiant d'utilisateur à bannir.\n"
 "Utilisation : `massban <id1> <id2> ... [reason]`"
 
-#: cogs/moderation/moderation.py:867
+#: cogs/moderation/moderation.py:869
 msgid "I can ban at most 200 users in one go."
 msgstr "Je peux bannir au maximum 200 utilisateurs en une seule fois."
 
-#: cogs/moderation/moderation.py:877
+#: cogs/moderation/moderation.py:879
 msgid "Confirm mass ban"
 msgstr "Confirmer le bannissement de masse"
 
-#: cogs/moderation/moderation.py:879
+#: cogs/moderation/moderation.py:881
 #, python-brace-format
 msgid "Are you sure you want to ban **{count}** user(s) by id?"
 msgstr "Veux-tu vraiment bannir **{count}** utilisateur(s) par identifiant ?"
 
-#: cogs/moderation/moderation.py:886
+#: cogs/moderation/moderation.py:888
 msgid "Mass ban cancelled"
 msgstr "Bannissement de masse annulé"
 
-#: cogs/moderation/moderation.py:887
+#: cogs/moderation/moderation.py:889
 msgid "No action taken."
 msgstr "Aucune action prise."
 
-#: cogs/moderation/moderation.py:937
+#: cogs/moderation/moderation.py:939
 msgid "**:x: Sorry, I could not ban those users (missing permissions?).**"
 msgstr "**:x: Désolée, je n'ai pas pu bannir ces utilisateurs (permissions manquantes ?).**"
 
-#: cogs/moderation/moderation.py:967
+#: cogs/moderation/moderation.py:969
 msgid "Mass ban complete"
 msgstr "Bannissement de masse terminé"
 
-#: cogs/moderation/moderation.py:971
+#: cogs/moderation/moderation.py:973
 msgid "Members banned"
 msgstr "Membres bannis"
 
-#: cogs/moderation/moderation.py:972
+#: cogs/moderation/moderation.py:974
 msgid "Failed"
 msgstr "Échoué"
 
-#: cogs/moderation/moderation.py:980
+#: cogs/moderation/moderation.py:982
 #, python-brace-format
 msgid "By {author}"
 msgstr "Par {author}"
 
-#: cogs/moderation/moderation.py:1004
+#: cogs/moderation/moderation.py:1006
 msgid "Give me a number from 1 to 999."
 msgstr "Donne-moi un nombre entre 1 et 999."
 
-#: cogs/moderation/moderation.py:1018
+#: cogs/moderation/moderation.py:1020
 #, python-brace-format
 msgid "{emoji} **Deleted successfully!**"
 msgstr "{emoji} **Supprimé avec succès !**"
 
-#: cogs/moderation/moderation.py:1034
+#: cogs/moderation/moderation.py:1036
 msgid "Invalid amount. Maximum is 500."
 msgstr "Quantité invalide. Le maximum est 500."
 
-#: cogs/moderation/moderation.py:1058
+#: cogs/moderation/moderation.py:1060
 #, python-brace-format
 msgid "{emoji} Deleted **{deleted}/{num}** possible messages for you."
 msgstr "{emoji} **{deleted}/{num}** messages possibles supprimés pour toi."
 
-#: cogs/moderation/moderation.py:1120
+#: cogs/moderation/moderation.py:1122
 msgid "This server has no mute role yet - I create one the first time you use `mute`."
 msgstr "Ce serveur n'a pas encore de rôle de mise en sourdine - je le crée à ta première utilisation de `mute`."
 
-#: cogs/moderation/moderation.py:1131
+#: cogs/moderation/moderation.py:1133
 #, python-brace-format
 msgid "Mute role re-applied in {count} channel."
 msgid_plural "Mute role re-applied in {count} channels."
 msgstr[0] "Rôle de sourdine réappliqué dans {count} salon."
 msgstr[1] "Rôle de sourdine réappliqué dans {count} salons."
 
-#: cogs/moderation/moderation.py:1231
+#: cogs/moderation/moderation.py:1233
 #, python-brace-format
 msgid "I created the role `{role}` for this server."
 msgstr "J'ai créé le rôle `{role}` pour ce serveur."
 
-#: cogs/moderation/moderation.py:1242
+#: cogs/moderation/moderation.py:1244
 msgid "The configured mute role carries dangerous permissions, so I won't apply it. Point the mute role setting at a role with no permissions instead."
 msgstr "Le rôle de mise en sourdine configuré a des permissions dangereuses, je ne l'appliquerai donc pas. Choisis plutôt un rôle sans aucune permission comme rôle de mise en sourdine."
 
-#: cogs/moderation/moderation.py:1254
+#: cogs/moderation/moderation.py:1256
 msgid "Already Muted"
 msgstr "Déjà mute"
 
-#: cogs/moderation/moderation.py:1256
+#: cogs/moderation/moderation.py:1258
 #, python-brace-format
 msgid ":red_circle: {user} is already muted!"
 msgstr ":red_circle: {user} est déjà mute !"
 
-#: cogs/moderation/moderation.py:1263
+#: cogs/moderation/moderation.py:1265
 msgid "That mute has no end. To give it one, use `unmute` first."
 msgstr "Ce mute n'a pas de fin. Pour lui en donner une, utilise d'abord `unmute`."
 
-#: cogs/moderation/moderation.py:1270
+#: cogs/moderation/moderation.py:1272
 #, python-brace-format
 msgid "I can't give the role `{role}`: it is above mine. Move my role above it in Server Settings > Roles, then try again."
 msgstr "Je ne peux pas donner le rôle `{role}` : il est au-dessus du mien. Place mon rôle au-dessus dans Paramètres du serveur > Rôles, puis réessaie."
 
-#: cogs/moderation/moderation.py:1298
+#: cogs/moderation/moderation.py:1300
 msgid "This mute has no end"
 msgstr "Ce mute n'a pas de fin"
 
-#: cogs/moderation/moderation.py:1300
+#: cogs/moderation/moderation.py:1302
 msgid "If you meant a duration, use `unmute`, then type it right after the member, like `10m`."
 msgstr "Si tu voulais une durée, utilise `unmute`, puis écris-la juste après le membre, comme `10m`."
 
-#: cogs/moderation/moderation.py:1311
+#: cogs/moderation/moderation.py:1313
 msgid "Mute failed"
 msgstr "Échec du mute"
 
-#: cogs/moderation/moderation.py:1314
+#: cogs/moderation/moderation.py:1316
 #, python-brace-format
 msgid ":red_circle: Could not mute {user}, please try again."
 msgstr ":red_circle: Impossible de mute {user}, réessaie."
 
-#: cogs/moderation/moderation.py:1345
+#: cogs/moderation/moderation.py:1347
 msgid "A mute with an end lasts from 1 minute to 28 days. Leave the duration out to mute until you use `unmute`."
 msgstr "Un mute avec une fin dure de 1 minute à 28 jours. Sans durée, il reste jusqu'à ce que tu utilises `unmute`."
 
-#: cogs/moderation/moderation.py:1349
+#: cogs/moderation/moderation.py:1351
 msgid "Discord does not let anyone mute an admin for a while."
 msgstr "Discord ne permet à personne de mute un admin pour un temps."
 
-#: cogs/moderation/moderation.py:1368 cogs/moderation/moderation.py:1454
+#: cogs/moderation/moderation.py:1370 cogs/moderation/moderation.py:1456
 msgid "This member is not in this server any more."
 msgstr "Ce membre n'est plus sur ce serveur."
 
-#: cogs/moderation/moderation.py:1385
+#: cogs/moderation/moderation.py:1387
 #, python-brace-format
 msgid "{user} is muted until {time}, but I could not file the case."
 msgstr "{user} est mute jusqu'au {time}, mais je n'ai pas pu enregistrer le dossier."
 
-#: cogs/moderation/moderation.py:1395
+#: cogs/moderation/moderation.py:1397
 msgid "Replaces the mute until"
 msgstr "Remplace le mute jusqu'au"
 
-#: cogs/moderation/moderation.py:1450
+#: cogs/moderation/moderation.py:1452
 msgid "This member is not muted."
 msgstr "Ce membre n'est pas mute."
 
-#: cogs/moderation/moderation.py:1472
+#: cogs/moderation/moderation.py:1474
 msgid "I removed the mute role, but Discord did not let me end the timeout: this member still can't talk."
 msgstr "J'ai enlevé le rôle de sourdine, mais Discord ne m'a pas laissée arrêter l'exclusion : ce membre ne peut toujours pas parler."
 
-#: cogs/moderation/moderation.py:1477
+#: cogs/moderation/moderation.py:1479
 msgid "I ended the timeout, but Discord did not let me remove the mute role: this member still can't talk."
 msgstr "J'ai arrêté l'exclusion, mais Discord ne m'a pas laissée enlever le rôle de sourdine : ce membre ne peut toujours pas parler."
 
-#: cogs/moderation/moderation.py:1485
+#: cogs/moderation/moderation.py:1487
 msgid "Unmute failed"
 msgstr "Échec du unmute"
 
-#: cogs/moderation/moderation.py:1488
+#: cogs/moderation/moderation.py:1490
 #, python-brace-format
 msgid ":red_circle: Could not unmute {user}, please try again."
 msgstr ":red_circle: Impossible de unmute {user}, réessaie."
 
-#: cogs/moderation/moderation.py:1510
+#: cogs/moderation/moderation.py:1512
 msgid "Confirm mass role add"
 msgstr "Confirmer l'ajout de rôle en masse"
 
-#: cogs/moderation/moderation.py:1512
+#: cogs/moderation/moderation.py:1514
 #, python-brace-format
 msgid "Add the **{role}** role to **all** members of this server? This can take a while."
 msgstr "Ajouter le rôle **{role}** à **tous** les membres de ce serveur ? Cela peut prendre un certain temps."
 
-#: cogs/moderation/moderation.py:1529 cogs/moderation/moderation.py:1611
+#: cogs/moderation/moderation.py:1531 cogs/moderation/moderation.py:1613
 msgid "I couldn't load every member of this server, so nothing was changed. Give the name of a member instead of `-all`."
 msgstr "Je n'ai pas pu charger tous les membres de ce serveur, donc rien n'a été changé. Donne le nom d'un membre à la place de `-all`."
 
-#: cogs/moderation/moderation.py:1550
+#: cogs/moderation/moderation.py:1552
 #, python-brace-format
 msgid "Added **{role}** to {done} member(s) ({failed} failed)."
 msgstr "**{role}** ajouté à {done} membre(s) ({failed} échec(s))."
 
-#: cogs/moderation/moderation.py:1571
+#: cogs/moderation/moderation.py:1573
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been added to **{member}**"
 msgstr "{emoji} le rôle **`{role}`** a été ajouté à **{member}**"
 
-#: cogs/moderation/moderation.py:1592
+#: cogs/moderation/moderation.py:1594
 msgid "Confirm mass role remove"
 msgstr "Confirmer le retrait de rôle en masse"
 
-#: cogs/moderation/moderation.py:1594
+#: cogs/moderation/moderation.py:1596
 #, python-brace-format
 msgid "Remove the **{role}** role from **all** members of this server? This can take a while."
 msgstr "Retirer le rôle **{role}** à **tous** les membres de ce serveur ? Cela peut prendre un certain temps."
 
-#: cogs/moderation/moderation.py:1632
+#: cogs/moderation/moderation.py:1634
 #, python-brace-format
 msgid "Removed **{role}** from {done} member(s) ({failed} failed)."
 msgstr "**{role}** retiré de {done} membre(s) ({failed} échec(s))."
 
-#: cogs/moderation/moderation.py:1645
+#: cogs/moderation/moderation.py:1647
 #, python-brace-format
 msgid "{emoji} **`{role}`** role has been removed to **{member}**"
 msgstr "{emoji} le rôle **`{role}`** a été retiré à **{member}**"
 
-#: cogs/moderation/moderation.py:1670
+#: cogs/moderation/moderation.py:1672
 msgid "You can't move a role to or above your highest role."
 msgstr "Tu ne peux pas déplacer un rôle au niveau ou au-dessus de ton rôle le plus haut."
 
-#: cogs/moderation/moderation.py:1675
+#: cogs/moderation/moderation.py:1677
 msgid "You can't move a role to or above my highest role."
 msgstr "Tu ne peux pas déplacer un rôle au niveau ou au-dessus de mon rôle le plus haut."
 
-#: cogs/moderation/moderation.py:1681
+#: cogs/moderation/moderation.py:1683
 #, python-brace-format
 msgid "{role} moved."
 msgstr "{role} déplacé."
 
-#: cogs/moderation/moderation.py:1683 cogs/system/errors.py:794
+#: cogs/moderation/moderation.py:1685 cogs/system/errors.py:794
 msgid "You do not have permission to do that"
 msgstr "Tu n'as pas la permission de faire ça"
 
-#: cogs/moderation/moderation.py:1685
+#: cogs/moderation/moderation.py:1687
 msgid "Failed to move role"
 msgstr "Échec du déplacement du rôle"
 
-#: cogs/moderation/moderation.py:1687
+#: cogs/moderation/moderation.py:1689
 msgid "Invalid argument"
 msgstr "Argument invalide"
 
-#: cogs/moderation/moderation.py:1722
+#: cogs/moderation/moderation.py:1724
 #, python-brace-format
 msgid "Case history - {guild}"
 msgstr "Historique des cas - {guild}"
 
-#: cogs/moderation/moderation.py:1732
+#: cogs/moderation/moderation.py:1734
 #, python-brace-format
 msgid "Case history - {member}"
 msgstr "Historique des cas - {member}"
 
-#: cogs/moderation/moderation.py:1735
+#: cogs/moderation/moderation.py:1737
 msgid "No cases on record."
 msgstr "Aucun cas enregistré."
 
-#: cogs/moderation/moderation.py:1763
+#: cogs/moderation/moderation.py:1765
 msgid "You can't change the reason of your own case."
 msgstr "Tu ne peux pas changer la raison de ta propre sanction."
 
@@ -9549,8 +9567,8 @@ msgstr "Membre banni"
 msgid "Member Unbanned"
 msgstr "Membre débanni"
 
-#: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:672
-#: cogs/moderation/modlog.py:791 cogs/system/events.py:286
+#: cogs/moderation/modlog.py:96 cogs/moderation/modlog.py:683
+#: cogs/moderation/modlog.py:802 cogs/system/events.py:286
 #, python-brace-format
 msgid "ID: {id}"
 msgstr "ID : {id}"
@@ -9609,75 +9627,84 @@ msgstr ""
 msgid "Use `/modlog set` to choose a log channel."
 msgstr "Utilise `/modlog set` pour choisir un salon de logs."
 
-#: cogs/moderation/modlog.py:349
+#: cogs/moderation/modlog.py:350
 msgid "*Hidden: everyone can read this log channel. Make it staff-only to see message text here.*"
 msgstr "*Masqué : tout le monde peut lire ce salon de logs. Réserve-le au staff pour voir le texte des messages ici.*"
 
-#: cogs/moderation/modlog.py:464
+#: cogs/moderation/modlog.py:356
+msgid "*Hidden: I could not check who can read the channel of this message.*"
+msgstr "*Masqué : je n'ai pas pu vérifier qui peut lire le salon de ce message.*"
+
+#: cogs/moderation/modlog.py:360
+#, python-brace-format
+msgid "*Hidden: `{name}` can read this log channel, but not the channel of this message.*"
+msgstr "*Masqué : `{name}` peut lire ce salon de logs, mais pas le salon de ce message.*"
+
+#: cogs/moderation/modlog.py:475
 #, python-brace-format
 msgid "Mod-log channel set to {channel}."
 msgstr "Salon du mod-log défini sur {channel}."
 
-#: cogs/moderation/modlog.py:469
+#: cogs/moderation/modlog.py:480
 #, python-brace-format
 msgid "Heads up: everyone can read {channel}, so edited and deleted message text is hidden there. Make it staff-only to see it."
 msgstr "Attention : tout le monde peut lire {channel}, donc le texte des messages modifiés et supprimés y est masqué. Réserve-le au staff pour le voir."
 
-#: cogs/moderation/modlog.py:473 cogs/moderation/modlog.py:487
+#: cogs/moderation/modlog.py:484 cogs/moderation/modlog.py:498
 #: tools/botstats_features.py:107
 msgid "Mod log"
 msgstr "Mod-log"
 
-#: cogs/moderation/modlog.py:488
+#: cogs/moderation/modlog.py:499
 msgid "Mod-log has been disabled for this guild."
 msgstr "Le mod-log a été désactivé pour ce serveur."
 
-#: cogs/moderation/modlog.py:617
+#: cogs/moderation/modlog.py:628
 msgid "Account created"
 msgstr "Compte créé"
 
-#: cogs/moderation/modlog.py:651
+#: cogs/moderation/modlog.py:662
 msgid "Message Deleted"
 msgstr "Message supprimé"
 
-#: cogs/moderation/modlog.py:657 cogs/moderation/modlog.py:775
+#: cogs/moderation/modlog.py:668 cogs/moderation/modlog.py:786
 #: tools/embed_creator.py:85
 msgid "Author"
 msgstr "Auteur"
 
-#: cogs/moderation/modlog.py:661
+#: cogs/moderation/modlog.py:672 tests/cogs/test_modlog.py:590
 msgid "Content"
 msgstr "Contenu"
 
-#: cogs/moderation/modlog.py:668 cogs/moderation/modlog.py:787
+#: cogs/moderation/modlog.py:679 cogs/moderation/modlog.py:798
 #: cogs/utility/extras.py:101
 msgid "Jump"
 msgstr "Aller"
 
-#: cogs/moderation/modlog.py:669
+#: cogs/moderation/modlog.py:680
 #, python-brace-format
 msgid "[Go to location]({url})"
 msgstr "[Aller à l'emplacement]({url})"
 
-#: cogs/moderation/modlog.py:765
+#: cogs/moderation/modlog.py:776
 msgid "*Not in the bot's cache - previous content unknown.*"
 msgstr "*Absent du cache du bot - contenu précédent inconnu.*"
 
-#: cogs/moderation/modlog.py:769
+#: cogs/moderation/modlog.py:780
 msgid "Message Edited"
 msgstr "Message modifié"
 
-#: cogs/moderation/modlog.py:778 tests/cogs/test_modlog.py:260
-#: tests/cogs/test_modlog.py:302
+#: cogs/moderation/modlog.py:789 tests/cogs/test_modlog.py:261
+#: tests/cogs/test_modlog.py:303 tests/cogs/test_modlog.py:587
 msgid "Before"
 msgstr "Avant"
 
-#: cogs/moderation/modlog.py:780 tests/cogs/test_modlog.py:261
-#: tests/cogs/test_modlog.py:562
+#: cogs/moderation/modlog.py:791 tests/cogs/test_modlog.py:262
+#: tests/cogs/test_modlog.py:563 tests/cogs/test_modlog.py:587
 msgid "After"
 msgstr "Après"
 
-#: cogs/moderation/modlog.py:788
+#: cogs/moderation/modlog.py:799
 #, python-brace-format
 msgid "[Go to message]({url})"
 msgstr "[Aller au message]({url})"
