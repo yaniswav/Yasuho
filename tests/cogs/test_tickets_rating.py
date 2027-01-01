@@ -523,17 +523,40 @@ async def test_stats_replies_ephemerally_and_a_refusal_does_not_spend_the_cooldo
     assert "wait a moment" in again.sent[0][0] and len(pool.queries) == 1
 
 
-async def test_the_staff_line_is_built_inside_the_guild_locale(monkeypatch):
+@pytest.mark.parametrize(
+    "support, manage_threads, posted",
+    [(8, False, True), (None, True, True), (None, False, False)],
+)
+async def test_the_staff_line_reaches_the_ticket_team_in_the_guild_locale(
+    monkeypatch, support, manage_threads, posted
+):
     from cogs.config.tickets import lifecycle
     from tools import i18n
 
+    role = types.SimpleNamespace(
+        id=8, name="Helpers", is_bot_managed=lambda: False, permissions=discord.Permissions()
+    )
+    guild = types.SimpleNamespace(id=GUILD_ID, name="Srv", roles=[role])
+
     class _Channel:
-        sent = []
+        def __init__(self, **perms):
+            self.sent = []
+            self.guild = guild
+            self.perms = discord.Permissions(view_channel=True, **perms)
+
+        def permissions_for(self, _role):
+            return self.perms
 
         async def send(self, text, **kwargs):
             self.sent.append(text)
 
     channel = _Channel()
+    tickets = _Channel(manage_threads=manage_threads)
+    guild.get_channel = {77: tickets}.get
+    settings._cache[("guild_settings", GUILD_ID)] = {
+        guild_config.KEY_PANEL_CHANNEL: 77,
+        guild_config.KEY_SUPPORT_ROLE: support,
+    }
 
     async def log_channel(guild, pool):
         return channel
@@ -545,6 +568,6 @@ async def test_the_staff_line_is_built_inside_the_guild_locale(monkeypatch):
     monkeypatch.setattr(rating, "everyone_can_read", lambda ch, unknown: False)
     monkeypatch.setattr(i18n, "resolve_guild_locale", guild_locale)
     seen = []
-    bot = types.SimpleNamespace(get_guild=lambda gid: GUILD, db_pool=None)
+    bot = types.SimpleNamespace(get_guild=lambda gid: guild, db_pool=object())
     await rating._tell_staff(bot, GUILD_ID, lambda: seen.append(i18n.current_locale.get()) or "x")
-    assert seen == ["fr"] and channel.sent == ["x"]
+    assert (seen, channel.sent) == ((["fr"], ["x"]) if posted else ([], []))

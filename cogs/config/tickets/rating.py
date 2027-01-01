@@ -20,8 +20,8 @@ only.
 
 The comment is personal data written by a member: <= 300 characters, exported by
 /mydata and erased by deleteprofile (tools/privacy.py). The bot shows it ONLY to
-staff, in the ticket log channel, and only when that channel is not readable by
-everyone - the same rule the transcript follows.
+staff, in the ticket log channel, and only when nobody outside the ticket team can
+read that channel - the same rule the transcript follows.
 
 Scale story: a close adds one settings read and one send; a rating is one UPDATE
 by primary key. No timer, no listener, no cache.
@@ -38,7 +38,7 @@ import discord
 from . import guild_config, storage
 from tools import i18n, interactions
 from tools.i18n import _
-from tools.modchecks import everyone_can_read
+from tools.modchecks import everyone_can_read, outside_reader
 from tools.views import LocaleDynamicItem, LocaleModal, LocaleView
 
 log = logging.getLogger(__name__)
@@ -253,7 +253,7 @@ async def _run_comment(interaction, ticket_id, comment):
 
 
 async def _tell_staff(bot, guild_id, build):
-    """Post ``build()`` to the ticket log channel, only if staff-only. Best effort.
+    """Post ``build()`` to the log channel, if only the ticket team reads it. Best effort.
 
     ``build`` is called INSIDE the guild's locale: the log channel is read by the
     server's staff, not by the member who clicked.
@@ -264,8 +264,13 @@ async def _tell_staff(bot, guild_id, build):
     if guild is None:
         return
     try:
-        channel = await _log_channel(guild, getattr(bot, "db_pool", None))
+        pool = getattr(bot, "db_pool", None)
+        channel = await _log_channel(guild, pool)
         if channel is None or everyone_can_read(channel, unknown=True):
+            return
+        tickets = guild.get_channel(await guild_config.panel_channel_id(pool, guild.id) or 0)
+        team = (await guild_config.support_role_id(pool, guild.id),)
+        if outside_reader(channel, tickets, private=True, team=team) is not None:
             return
         with i18n.locale(await i18n.resolve_guild_locale(bot, guild)):
             text = build()
