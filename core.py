@@ -991,6 +991,8 @@ async def get_prefix(bot: Yasuho, message: discord.Message):
 # Technical logs are kept LOG_RETENTION_DAYS days (PRIVACY.md, Retention): one
 # file per day, rotated at midnight, the oldest deleted by the handler itself.
 LOG_RETENTION_DAYS = 30
+# For one day. An ordinary one is far below.
+MAX_LOG_BYTES = 100_000_000
 
 
 def _prune_legacy_logs(log_dir, max_age_days=LOG_RETENTION_DAYS, now=None):
@@ -1013,6 +1015,23 @@ def _prune_legacy_logs(log_dir, max_age_days=LOG_RETENTION_DAYS, now=None):
     return removed
 
 
+class _DailyFile(logging.handlers.TimedRotatingFileHandler):
+    """One file a day, which stops growing at MAX_LOG_BYTES: the disk holds the database.
+
+    What no longer fits still goes to the terminal.
+    """
+
+    def emit(self, record):
+        try:  # tell() writes what was waiting, which fails on a full disk
+            full = self.stream is not None and self.stream.tell() > MAX_LOG_BYTES
+            if full and not self.shouldRollover(record):
+                return
+        except Exception:
+            self.handleError(record)
+            return
+        super().emit(record)
+
+
 def _attach_file_logging():
     """Add a daily rotating file handler to the root logger, alongside stderr.
 
@@ -1028,7 +1047,7 @@ def _attach_file_logging():
         log_dir = os.path.join(os.path.dirname(__file__), "logs")
         os.makedirs(log_dir, exist_ok=True)
         _prune_legacy_logs(log_dir)
-        handler = logging.handlers.TimedRotatingFileHandler(
+        handler = _DailyFile(
             os.path.join(log_dir, "yasuho.log"),
             when="midnight",
             backupCount=LOG_RETENTION_DAYS,

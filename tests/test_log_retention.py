@@ -2,6 +2,7 @@
 
 import logging
 import os
+import types
 
 import core
 
@@ -52,3 +53,34 @@ def test_the_retention_window_matches_the_privacy_policy():
     with open(os.path.join(os.path.dirname(core.__file__), "PRIVACY.md"), encoding="utf-8") as fp:
         policy = fp.read()
     assert "{} days".format(core.LOG_RETENTION_DAYS) in policy
+
+
+def test_a_day_of_logs_cannot_fill_the_disk(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "MAX_LOG_BYTES", 50)
+    handler = core._DailyFile(tmp_path / "yasuho.log", when="midnight", encoding="utf-8")
+    record = logging.LogRecord("x", logging.INFO, __file__, 1, "y" * 40, (), None)
+    try:
+        for _again in range(5):
+            handler.emit(record)
+        assert (tmp_path / "yasuho.log").read_text().count("\n") == 2
+        handler.rolloverAt = 0  # the next day
+        handler.emit(record)
+        assert (tmp_path / "yasuho.log").read_text().count("\n") == 1
+    finally:
+        handler.close()
+
+
+def test_a_full_disk_never_reaches_who_writes_the_line(tmp_path, monkeypatch):
+    monkeypatch.setattr(logging, "raiseExceptions", False)
+    handler = core._DailyFile(tmp_path / "yasuho.log", when="midnight", encoding="utf-8")
+    opened = handler.stream
+
+    def full(*_args):
+        raise OSError("No space left on device")
+
+    handler.stream = types.SimpleNamespace(tell=full, write=full, flush=full)
+    try:
+        handler.emit(logging.LogRecord("x", logging.INFO, __file__, 1, "y", (), None))
+    finally:
+        handler.stream = opened
+        handler.close()

@@ -19,5 +19,12 @@ locales/_work
 deploy
 tests
 **/*.disabled
-.env
-*.key
+**/.env*
+**/*.env
+**/*.key
+**/*.bak
+config.py
+CLAUDE.md
+venv
+env
+ENV

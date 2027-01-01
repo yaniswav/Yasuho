@@ -50,6 +50,7 @@ from topgg.types import BotVoteData
 
 from tools.config_loader import ConfigLoader, config_loader
 from tools.lru_cache import BoundedLRU
+from tools.quotas import SlidingWindowQuota
 from tools.rate_limit import FixedWindowRateLimiter
 
 log = logging.getLogger(__name__)
@@ -325,7 +326,9 @@ def verify_v1_signature(secret, raw_body, header_value, *, now=None):
 
 
 class ScannerNoiseFilter(logging.Filter):
-    """Demote aiohttp's ERROR "Error handling request" line for malformed
+    """Keep ten lines a minute of the noise of scanners, as INFO.
+
+    Demotes aiohttp's ERROR "Error handling request" line for malformed
     traffic down to INFO, on our dedicated webhook server logger only.
 
     aiohttp's RequestHandler.handle_error logs every exception it catches
@@ -347,13 +350,18 @@ class ScannerNoiseFilter(logging.Filter):
     other aiohttp server that might run in this process.
     """
 
+    def __init__(self):
+        super().__init__()
+        self._lines = SlidingWindowQuota(10, 60)
+
     def filter(self, record):
         if record.levelno >= logging.ERROR and record.exc_info:
             exc = record.exc_info[1]
             if isinstance(exc, (HttpProcessingError, web.RequestPayloadError)):
                 record.levelno = logging.INFO
                 record.levelname = logging.getLevelName(logging.INFO)
-                record.exc_info = None  # a stranger could fill the log file with these
+                record.exc_info = None
+                return self._lines.hit("")  # a stranger could fill the log file
         return True
 
 

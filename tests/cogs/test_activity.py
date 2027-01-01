@@ -18,6 +18,7 @@ import pytest
 import sonolink
 from aiohttp import WSMsgType
 from aiohttp.test_utils import TestClient, TestServer
+from yarl import URL
 
 from tests.cogs.test_music_radio247 import _track
 
@@ -354,6 +355,45 @@ async def test_one_source_cannot_ask_forever(world):
     # Many people share the address of Discord's proxy: the page itself always opens.
     for path in ("/", "/api/config"):
         assert (await world.client.get(path)).status == 200
+
+
+async def test_odd_addresses_do_not_use_up_the_files_of_real_pages(world):
+    """Everybody behind Discord's proxy has its address."""
+    world.cog._odd_files._limit = 1
+    (script,) = re.findall(r"app\.js\?v=\w+", await (await world.client.get("/")).text())
+    same = "/" + script.replace("?v=", "?%76=")
+    odd = ("/app.js?x=1", same, "/" + script.replace("app", "%61pp"))
+    asked = [(await world.client.get(URL(each, encoded=True))).status for each in odd]
+    assert asked == [200, 429, 429]
+    assert (await world.client.get(f"/{script}")).status == 200
+    assert (await world.client.get("/app.js")).status == 200
+
+
+async def test_one_member_cannot_use_up_the_sign_ins_of_everybody(world, monkeypatch):
+    asking = [3]
+    monkeypatch.setattr(world.cog._signatures, "member", lambda *_a: asking[0])
+    statuses = [
+        (await world.sign_in()).status for _ in range(activity.MEMBER_LOGINS_PER_MINUTE + 2)
+    ]
+    assert statuses == [200] * activity.MEMBER_LOGINS_PER_MINUTE + [429] * 2
+    asking[0] = 4
+    assert (await world.sign_in()).status == 200
+
+
+async def test_one_ticket_cannot_open_pages_forever(world, caplog):
+    caplog.set_level(logging.INFO)
+    world.cog._member_pages._limit = 2
+    ticket = (await (await world.sign_in()).json())["ticket"]
+    for _again in range(2):
+        socket = await world.page(ticket)
+        await socket.close(code=4500)
+    assert await _closed(await world.page(ticket)) == activity.CLOSE_LATER
+    # Counted, without a line for each.
+    async with asyncio.timeout(2):
+        while world.cog._open:
+            await asyncio.sleep(0.01)
+    assert world.cog._counts["closed with another code"] == 2
+    assert not [line for line in caplog.records if line.name == activity.log.name]
 
 
 async def test_a_blacklisted_member_does_not_sign_in(world):
@@ -772,7 +812,8 @@ async def test_the_bot_stopping_says_goodbye(world, caplog):
     async with asyncio.timeout(2):
         while world.cog._open:
             await asyncio.sleep(0.01)
-    assert "closed with code" in caplog.text
+    closings = [what for what in world.cog._counts if what.startswith("closed with")]
+    assert closings in (["closed with 1000"], ["closed with 1001"])
 
 
 # -- who sees what ------------------------------------------------------------------

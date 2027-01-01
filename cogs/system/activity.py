@@ -91,6 +91,11 @@ LOGIN_PAUSE_SECONDS = 60
 REQUESTS_PER_MINUTE = 300
 MEMBER_REQUESTS_PER_MINUTE = 30
 FAILURES_PER_MINUTE = 10
+# Out of LOGINS_PER_MINUTE, which everybody shares: no member the proxy names may use
+# it up alone.
+MEMBER_LOGINS_PER_MINUTE = 5
+# Pages one member may open, named by the proxy or not: their ticket says who they are.
+MEMBER_PAGES_PER_MINUTE = 30
 # Connections that have not shown a ticket yet: for everybody, an address and a member.
 MAX_WAITING = 500
 ADDRESS_WAITING = 50
@@ -114,7 +119,11 @@ PRIVATE_ERRORS = (
 # Why a connection was closed, for the page.
 CLOSE_TICKET = 4001  # unknown or too old: sign in again
 CLOSE_FULL = 4003
+CLOSE_LATER = 1013  # the page tries again by itself, less and less often
 CLOSE_ELSEWHERE = 4004  # the member opened the page again somewhere else
+# 1001: the page was closed. 1006: the line was cut on the way. 1000 is also what a page
+# closed from another task (too many, bot stopping) reads as. A page may send any other.
+COUNTED_CODES = (1000, 1001, 1006, CLOSE_LATER, CLOSE_TICKET, CLOSE_FULL, CLOSE_ELSEWHERE)
 
 
 def _tag(body: bytes) -> str:
@@ -212,6 +221,17 @@ class Activity(commands.Cog):
         self._files = FixedWindowRateLimiter(
             limit=REQUESTS_PER_MINUTE, window=60.0, capacity=1024
         )
+        # The same with an address that is not the one the page gives: nothing keeps an
+        # answer to those, and they must not use up what real pages need.
+        self._odd_files = FixedWindowRateLimiter(
+            limit=REQUESTS_PER_MINUTE, window=60.0, capacity=1024
+        )
+        self._member_logins = FixedWindowRateLimiter(
+            limit=MEMBER_LOGINS_PER_MINUTE, window=60.0, capacity=1024
+        )
+        self._member_pages = FixedWindowRateLimiter(
+            limit=MEMBER_PAGES_PER_MINUTE, window=60.0, capacity=1024
+        )
         self._members = FixedWindowRateLimiter(
             limit=MEMBER_REQUESTS_PER_MINUTE, window=60.0, capacity=1024
         )
@@ -274,21 +294,24 @@ class Activity(commands.Cog):
         for path, (name, kind) in PAGES.items():
             # Discord's proxy keeps all of them but the page itself: only that one is asked
             # for by many people from one address.
-            app.router.add_get(path, self._file(files[name], kind, counted=path != "/"))
+            app.router.add_get(path, self._file(path, files[name], kind))
         app.router.add_get("/api/config", self._config)
         app.router.add_post("/api/session", self._session)
         app.router.add_get("/api/ws", self._socket)
         app.on_shutdown.append(self._close_all)
         return app
 
-    def _file(self, body, kind, counted):
+    def _file(self, path, body, kind):
         tag = _tag(body)
 
         async def send(request):
-            if counted and not self._files.check(self._address(request))[0]:
+            # As it was sent: "%76" is "v" too, but another address for a proxy.
+            known = request.raw_path in (path, f"{path}?v={tag}")
+            limit = self._files if known else self._odd_files
+            if path != "/" and not limit.check(self._address(request))[0]:
                 raise web.HTTPTooManyRequests()
             headers = {**PAGE_HEADERS, "ETag": f'"{tag}"'}
-            if any(known.value == tag for known in request.if_none_match or ()):
+            if any(each.value == tag for each in request.if_none_match or ()):
                 return web.Response(status=304, headers=headers)
             return web.Response(
                 body=body, content_type=kind, charset="utf-8", headers=headers
@@ -345,6 +368,8 @@ class Activity(commands.Cog):
             raise web.HTTPBadRequest() from None
         if not isinstance(code, str) or not re.fullmatch(r"[\w.-]{10,200}", code, re.ASCII):
             raise web.HTTPBadRequest()
+        if named and not self._member_logins.check(source)[0]:
+            raise web.HTTPTooManyRequests()
         async with self._login_slots[named]:
             # Read once it is this one's turn: those before it may have changed them.
             now = time.monotonic()
@@ -452,6 +477,8 @@ class Activity(commands.Cog):
             self._waiting += collections.Counter()  # drops the sources at zero
         if end <= time.monotonic():
             await self._close(socket, CLOSE_TICKET)
+        elif not self._member_pages.check(user_id)[0]:
+            await self._close(socket, CLOSE_LATER)
         elif not await self._make_room(user_id):
             await self._close(socket, CLOSE_FULL)
         else:
@@ -502,10 +529,10 @@ class Activity(commands.Cog):
         """Keep one page up to date until it leaves or its ticket ends."""
         mine = self._open.setdefault(user_id, [])
         mine.append(socket)
-        began = time.monotonic()
         try:
-            if user_id not in self._owners():
-                self._counts["pages opened"] += 1  # by others than whoever tries it
+            others = user_id not in self._owners()  # than whoever tries it
+            if others:
+                self._counts["pages opened"] += 1
             for oldest in mine[:-PAGES_PER_MEMBER]:
                 await self._close(oldest, CLOSE_ELSEWHERE)
             with contextlib.suppress(ConnectionError):
@@ -515,13 +542,11 @@ class Activity(commands.Cog):
             mine.remove(socket)
             if not mine:
                 self._open.pop(user_id, None)
-            # 1001: the page was closed. 1006: the line was cut on the way. 1000 is also
-            # what a page closed from another task (too many, bot stopping) reads as.
-            log.info(
-                "Player page: closed with code %s after %d s",
-                socket.close_code,
-                time.monotonic() - began,
-            )
+            # Counted, and not a line each: anybody can open and close pages.
+            code = socket.close_code
+            what = code if code in COUNTED_CODES else "another code"
+            if others:
+                self._counts[f"closed with {what}"] += 1
 
     def _owners(self):
         application = self.bot.application

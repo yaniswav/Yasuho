@@ -379,11 +379,11 @@ def test_scanner_noise_filter_leaves_generic_exception_at_error():
     assert record.levelname == "ERROR"
 
 
-def test_scanner_noise_filter_always_returns_true():
-    # A logging.Filter returning False would drop the record entirely; this
-    # filter only ever demotes the level, never silences anything.
-    record = _make_record(BadHttpMessage("garbage"))
-    assert ScannerNoiseFilter().filter(record) is True
+def test_scanner_noise_filter_keeps_ten_lines_a_minute_and_every_real_error():
+    noise = ScannerNoiseFilter()
+    kept = [noise.filter(_make_record(BadHttpMessage("garbage"))) for _again in range(12)]
+    assert kept == [True] * 10 + [False] * 2
+    assert noise.filter(_make_record(ValueError("a real bug"))) is True
 
 
 # --- v1 webhook (x-topgg-signature) -----------------------------------------
