@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 09:24+0000\n"
+"POT-Creation-Date: 2027-01-01 09:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -738,7 +738,7 @@ msgstr "現在のステータスを維持"
 #: cogs/community/suggestions/panel.py:187
 #: cogs/community/suggestions/render.py:55 cogs/config/event_reminders.py:248
 #: cogs/config/goodbye.py:62 cogs/config/milestones.py:237
-#: cogs/config/twitch.py:464 cogs/config/welcome.py:726
+#: cogs/config/twitch.py:466 cogs/config/welcome.py:726
 #: cogs/config/welcome.py:865 cogs/config/welcome.py:1350
 #: cogs/config/welcome.py:1383
 msgid "Status"
@@ -1432,14 +1432,14 @@ msgstr "ここでミュート中 ({count})"
 
 #: cogs/anilist/feed_views.py:1062 cogs/community/birthdays/panel.py:132
 #: cogs/community/suggestions/panel.py:142 cogs/config/event_reminders.py:206
-#: cogs/config/milestones.py:205 cogs/config/twitch.py:340
+#: cogs/config/milestones.py:205 cogs/config/twitch.py:342
 #: cogs/config/welcome.py:476
 msgid "Disable"
 msgstr "無効化"
 
 #: cogs/anilist/feed_views.py:1062 cogs/community/birthdays/panel.py:132
 #: cogs/community/suggestions/panel.py:142 cogs/config/event_reminders.py:206
-#: cogs/config/milestones.py:205 cogs/config/twitch.py:340
+#: cogs/config/milestones.py:205 cogs/config/twitch.py:342
 #: cogs/config/welcome.py:476
 msgid "Enable"
 msgstr "有効化"
@@ -1523,7 +1523,7 @@ msgstr "フィードには、フォローしている AniList ユーザーの近
 #: cogs/community/suggestions/panel.py:187 cogs/config/event_reminders.py:249
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:238
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:98
-#: cogs/config/tickets/panel.py:509 cogs/config/twitch.py:449
+#: cogs/config/tickets/panel.py:509 cogs/config/twitch.py:451
 #: cogs/config/verification.py:111 cogs/config/welcome.py:714
 #: cogs/config/welcome.py:852 cogs/moderation/modlog.py:297
 msgid "Enabled"
@@ -1533,7 +1533,7 @@ msgstr "有効"
 #: cogs/community/suggestions/panel.py:187 cogs/config/event_reminders.py:249
 #: cogs/config/goodbye.py:63 cogs/config/milestones.py:238
 #: cogs/config/settings.py:61 cogs/config/tickets/panel.py:100
-#: cogs/config/tickets/panel.py:511 cogs/config/twitch.py:451
+#: cogs/config/tickets/panel.py:511 cogs/config/twitch.py:453
 #: cogs/config/verification.py:113 cogs/config/welcome.py:716
 #: cogs/config/welcome.py:854 cogs/config/welcome.py:1265
 #: cogs/moderation/modlog.py:299
@@ -1553,7 +1553,7 @@ msgstr "このサーバーへのAniListアクティビティの反映方法を�
 #: cogs/community/suggestions/panel.py:189 cogs/config/announcements.py:338
 #: cogs/config/event_reminders.py:253 cogs/config/goodbye.py:64
 #: cogs/config/milestones.py:242 cogs/config/rolemenus.py:717
-#: cogs/config/starboard.py:409 cogs/config/twitch.py:466
+#: cogs/config/starboard.py:409 cogs/config/twitch.py:468
 #: cogs/config/welcome.py:728 cogs/config/welcome.py:867
 #: cogs/config/welcome.py:1238 cogs/moderation/modlog.py:670
 #: cogs/moderation/modlog.py:788 tests/cogs/test_modlog.py:596
@@ -2387,8 +2387,8 @@ msgstr "例: 10m、明日18時、または <t:...> タグ"
 
 #: cogs/community/birthdays/panel.py:177 cogs/community/reminders.py:406
 #: cogs/config/milestones.py:253 cogs/config/reactionroles.py:279
-#: cogs/config/reactionroles.py:406 cogs/config/twitch.py:41
-#: cogs/config/twitch.py:483 cogs/config/welcome.py:1240
+#: cogs/config/reactionroles.py:406 cogs/config/twitch.py:43
+#: cogs/config/twitch.py:485 cogs/config/welcome.py:1240
 #: cogs/config/youtube.py:483
 msgid "Message"
 msgstr "メッセージ"
@@ -3010,7 +3010,7 @@ msgstr "メンバーは /birthday set で誕生日を共有すると、ここで
 #: cogs/config/buttonroles.py:574 cogs/config/event_reminders.py:254
 #: cogs/config/goodbye.py:65 cogs/config/milestones.py:243
 #: cogs/config/rolemenus.py:710 cogs/config/tickets/panel.py:161
-#: cogs/config/twitch.py:445 cogs/config/verification.py:118
+#: cogs/config/twitch.py:447 cogs/config/verification.py:118
 #: cogs/config/welcome.py:712 cogs/config/welcome.py:850
 #: cogs/config/welcome.py:900 cogs/moderation/modlog.py:295
 msgid "*Not set.*"
@@ -5114,7 +5114,7 @@ msgstr "ロールにメンション (任意)..."
 
 #: cogs/config/announcements.py:147 cogs/config/buttonroles.py:428
 #: cogs/config/event_reminders.py:214 cogs/config/milestones.py:213
-#: cogs/config/twitch.py:322 cogs/config/welcome.py:418
+#: cogs/config/twitch.py:324 cogs/config/welcome.py:418
 msgid "Preview"
 msgstr "プレビュー"
 
@@ -5123,7 +5123,7 @@ msgstr "プレビュー"
 msgid "Add some content to the embed first."
 msgstr "まず埋め込みにコンテンツを追加してください。"
 
-#: cogs/config/announcements.py:160 cogs/config/twitch.py:331
+#: cogs/config/announcements.py:160 cogs/config/twitch.py:333
 #: cogs/config/welcome.py:427
 msgid "Could not render the preview."
 msgstr "プレビューを表示できませんでした。"
@@ -5204,8 +5204,8 @@ msgid "None"
 msgstr "なし"
 
 #: cogs/config/announcements.py:348 cogs/config/buttonroles.py:567
-#: cogs/config/goodbye.py:75 cogs/config/twitch.py:453
-#: cogs/config/twitch.py:496 cogs/config/welcome.py:130
+#: cogs/config/goodbye.py:75 cogs/config/twitch.py:455
+#: cogs/config/twitch.py:498 cogs/config/welcome.py:130
 #: cogs/config/welcome.py:756 cogs/config/welcome.py:894
 msgid "Embed"
 msgstr "埋め込み"
@@ -5399,7 +5399,7 @@ msgstr "絵文字 (任意)"
 msgid "Paste an emoji, or leave blank"
 msgstr "絵文字を貼り付けるか、空欄のままにしてください"
 
-#: cogs/config/buttonroles.py:277 cogs/config/twitch.py:468
+#: cogs/config/buttonroles.py:277 cogs/config/twitch.py:470
 msgid "Style"
 msgstr "スタイル"
 
@@ -6169,7 +6169,7 @@ msgstr "お別れの埋め込みを編集..."
 msgid "Skip kicks and bans"
 msgstr "キックとBANを除外"
 
-#: cogs/config/goodbye.py:115 cogs/config/twitch.py:523
+#: cogs/config/goodbye.py:115 cogs/config/twitch.py:525
 #: cogs/config/welcome.py:789
 #, python-brace-format
 msgid "Only you can use these controls. Placeholders: {placeholders}"
@@ -7346,35 +7346,35 @@ msgstr "{channel} のメッセージにスターが付きました。"
 msgid "Source"
 msgstr "ソース"
 
-#: cogs/config/twitch.py:47
+#: cogs/config/twitch.py:49
 msgid "The streamer's display name."
 msgstr "配信者の表示名。"
 
-#: cogs/config/twitch.py:48
+#: cogs/config/twitch.py:50
 msgid "Pings the streamer, e.g. @name."
 msgstr "配信者にメンションします (例: @name)。"
 
-#: cogs/config/twitch.py:49
+#: cogs/config/twitch.py:51
 msgid "A clickable link to the Twitch stream."
 msgstr "Twitch配信へのクリック可能なリンク。"
 
-#: cogs/config/twitch.py:50
+#: cogs/config/twitch.py:52
 msgid "What they are playing (may be blank)."
 msgstr "プレイしているゲーム (空欄の場合あり)。"
 
-#: cogs/config/twitch.py:51
+#: cogs/config/twitch.py:53
 msgid "The stream's title."
 msgstr "配信のタイトル。"
 
-#: cogs/config/twitch.py:52
+#: cogs/config/twitch.py:54
 msgid "Your server's name."
 msgstr "あなたのサーバーの名前。"
 
-#: cogs/config/twitch.py:55
+#: cogs/config/twitch.py:57
 msgid "The streamer's avatar URL. Perfect for the Thumbnail or Image field."
 msgstr "配信者のアバターURL。サムネイルや画像フィールドに最適です。"
 
-#: cogs/config/twitch.py:62
+#: cogs/config/twitch.py:64
 #, python-brace-format
 msgid ""
 "Drop any of these into your message, or into the embed's title, description, fields, author, or footer. They are filled in automatically the moment a watched member goes live.\n"
@@ -7387,151 +7387,156 @@ msgstr ""
 "例: `{mention} is now live playing {game}! Watch: {url}`\n"
 "ヒント: {avatar} をサムネイルに入れるとすっきりした見た目になります。"
 
-#: cogs/config/twitch.py:135
+#: cogs/config/twitch.py:137
 msgid "Edit message"
 msgstr "メッセージを編集"
 
-#: cogs/config/twitch.py:138
+#: cogs/config/twitch.py:140
 msgid "Alert message"
 msgstr "通知メッセージ"
 
-#: cogs/config/twitch.py:177
+#: cogs/config/twitch.py:179
 msgid "Select the alert channel..."
 msgstr "通知チャンネルを選択..."
 
-#: cogs/config/twitch.py:211
+#: cogs/config/twitch.py:213
 msgid "Select the Live role (optional)..."
 msgstr "Liveロールを選択 (任意)..."
 
-#: cogs/config/twitch.py:256
+#: cogs/config/twitch.py:258
 msgid "Edit the alert message..."
 msgstr "通知メッセージを編集..."
 
-#: cogs/config/twitch.py:277
+#: cogs/config/twitch.py:279
 msgid "Style: Embed"
 msgstr "スタイル: 埋め込み"
 
-#: cogs/config/twitch.py:277
+#: cogs/config/twitch.py:279
 msgid "Style: Classic"
 msgstr "スタイル: クラシック"
 
-#: cogs/config/twitch.py:297 tools/embed_creator.py:792
+#: cogs/config/twitch.py:299 tools/embed_creator.py:792
 #: tools/embed_creator.py:804
 msgid "Placeholders"
 msgstr "プレースホルダー"
 
-#: cogs/config/twitch.py:308
+#: cogs/config/twitch.py:310
 msgid "Twitch alert placeholders"
 msgstr "Twitch通知のプレースホルダー"
 
-#: cogs/config/twitch.py:447
+#: cogs/config/twitch.py:449
 msgid "*None (legacy lookup).*"
 msgstr "*なし (レガシー検索)。*"
 
-#: cogs/config/twitch.py:453
+#: cogs/config/twitch.py:455
 msgid "Classic message"
 msgstr "クラシックメッセージ"
 
-#: cogs/config/twitch.py:456
+#: cogs/config/twitch.py:458
 msgid "Twitch live alerts"
 msgstr "Twitch配信開始の通知"
 
-#: cogs/config/twitch.py:458
+#: cogs/config/twitch.py:460
 msgid "Design the alert that fires when a watched member goes live on Twitch. Every change saves instantly - hit **Preview** to see it, and add streamers with `/twitch watch`."
 msgstr "監視中のメンバーがTwitchで配信を開始したときに送られる通知をデザインしてください。すべての変更は即座に保存されます - **プレビュー** を押して確認し、`/twitch watch` で配信者を追加してください。"
 
-#: cogs/config/twitch.py:472
+#: cogs/config/twitch.py:474
 msgid "Live role"
 msgstr "Liveロール"
 
-#: cogs/config/twitch.py:479
+#: cogs/config/twitch.py:481
 msgid "*none*"
 msgstr "*なし*"
 
-#: cogs/config/twitch.py:492
+#: cogs/config/twitch.py:494
 #, python-brace-format
 msgid "**Content line:** {preview}"
 msgstr "**コンテンツ行:** {preview}"
 
-#: cogs/config/twitch.py:508
+#: cogs/config/twitch.py:510
 msgid "Edit the alert embed..."
 msgstr "通知の埋め込みを編集..."
 
-#: cogs/config/twitch.py:619
+#: cogs/config/twitch.py:621
 #, python-brace-format
 msgid "{mention} is now live! {url}"
 msgstr "{mention} が配信中です! {url}"
 
-#: cogs/config/twitch.py:641
+#: cogs/config/twitch.py:643
 msgid "Nothing to preview yet - add a message or some embed content."
 msgstr "まだプレビューする内容がありません - メッセージまたは埋め込みのコンテンツを追加してください。"
 
-#: cogs/config/twitch.py:972
+#: cogs/config/twitch.py:963
+#, python-brace-format
+msgid "This server already watches the maximum of {n} members. Remove one with `/twitch unwatch` first."
+msgstr "このサーバーの監視リストはすでに最大 {n} 人に達しています。先に `/twitch unwatch` で誰かを外してください。"
+
+#: cogs/config/twitch.py:990
 msgid "Could not add that member to the watchlist."
 msgstr "そのメンバーを監視リストに追加できませんでした。"
 
-#: cogs/config/twitch.py:976
+#: cogs/config/twitch.py:994
 msgid "the configured alert channel"
 msgstr "設定された通知チャンネル"
 
-#: cogs/config/twitch.py:978 cogs/config/twitch.py:1007
-#: cogs/config/twitch.py:1034
+#: cogs/config/twitch.py:996 cogs/config/twitch.py:1025
+#: cogs/config/twitch.py:1052
 msgid "Twitch watchlist"
 msgstr "Twitch監視リスト"
 
-#: cogs/config/twitch.py:979
+#: cogs/config/twitch.py:997
 msgid "Now watching"
 msgstr "現在監視中"
 
-#: cogs/config/twitch.py:980
+#: cogs/config/twitch.py:998
 msgid "Alerts in"
 msgstr "通知の送信先"
 
-#: cogs/config/twitch.py:981
+#: cogs/config/twitch.py:999
 msgid "Use /twitch panel to open the builder."
 msgstr "/twitch panel でビルダーを開けます。"
 
-#: cogs/config/twitch.py:1005
+#: cogs/config/twitch.py:1023
 msgid "Could not remove that member."
 msgstr "そのメンバーを削除できませんでした。"
 
-#: cogs/config/twitch.py:1008
+#: cogs/config/twitch.py:1026
 msgid "Removed"
 msgstr "削除しました"
 
-#: cogs/config/twitch.py:1025
+#: cogs/config/twitch.py:1043
 msgid "Could not load the watchlist."
 msgstr "監視リストを読み込めませんでした。"
 
-#: cogs/config/twitch.py:1030
+#: cogs/config/twitch.py:1048
 msgid "default alert channel"
 msgstr "デフォルトの通知チャンネル"
 
-#: cogs/config/twitch.py:1061
+#: cogs/config/twitch.py:1079
 msgid "Your guild already has a Live streamer role - it is now linked."
 msgstr "あなたのサーバーにはすでにLive配信者ロールがあります - 連携しました。"
 
-#: cogs/config/twitch.py:1072
+#: cogs/config/twitch.py:1090
 msgid "Could not create the Live streamer role."
 msgstr "Live配信者ロールを作成できませんでした。"
 
-#: cogs/config/twitch.py:1080
+#: cogs/config/twitch.py:1098
 msgid "Live streamer role created and linked. Move it to your preferred position in the role list."
 msgstr "Live配信者ロールを作成して連携しました。ロールリストでお好みの位置に移動してください。"
 
-#: cogs/config/twitch.py:1095
+#: cogs/config/twitch.py:1113
 msgid "No Live streamer role is set up."
 msgstr "Live配信者ロールが設定されていません。"
 
-#: cogs/config/twitch.py:1116
+#: cogs/config/twitch.py:1134
 msgid "To just unlink it without deleting it, open `/twitch panel` and clear the Live role select."
 msgstr "削除せずに解除だけしたい場合は、`/twitch panel` を開いてLiveロールの選択を空にしてください。"
 
-#: cogs/config/twitch.py:1125
+#: cogs/config/twitch.py:1143
 msgid "Could not delete the Live streamer role."
 msgstr "Live配信者ロールを削除できませんでした。"
 
-#: cogs/config/twitch.py:1131
+#: cogs/config/twitch.py:1149
 msgid "Live streamer role removed."
 msgstr "Live配信者ロールを削除しました。"
 

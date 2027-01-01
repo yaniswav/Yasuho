@@ -19,6 +19,8 @@ log = logging.getLogger(__name__)
 
 # Twitch brand purple, used as the default embed colour.
 TWITCH_PURPLE = 0x9146FF
+# Members one server may watch. The dashboard holds to the same number.
+MAX_WATCHED = 100
 
 # Legacy "Live" role name (invisible-emote style) kept for backward compat when
 # no role_id is configured. The trailing char is a red circle (U+1F534).
@@ -947,6 +949,22 @@ class Twitch(commands.Cog):
             return await ctx.send(problem, ephemeral=True)
         override = channel.id if channel else 0
         try:
+            # A server already above keeps its members, and moving one still works.
+            full = await self.bot.db_pool.fetchval(
+                "SELECT count(DISTINCT user_id) >= $3 AND NOT bool_or(user_id = $2) "
+                "FROM twitch_alert WHERE guild_id = $1;",
+                ctx.guild.id,
+                member.id,
+                MAX_WATCHED,
+            )
+            if full:
+                return await ctx.send(
+                    _(
+                        "This server already watches the maximum of {n} members."
+                        " Remove one with `/twitch unwatch` first."
+                    ).format(n=MAX_WATCHED),
+                    ephemeral=True,
+                )
             # One watch entry per member: wipe any prior channel variants and
             # insert the new one atomically, so a failure between the two can
             # never leave the member un-watched.

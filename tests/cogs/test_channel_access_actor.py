@@ -275,7 +275,7 @@ async def test_watching_somebody_in_the_main_channel_asks_too(main, refused):
         _told(ctx.sent)
         assert bot.db_pool.calls == []
     else:  # it goes on to the table, which this stand-in does not have
-        assert bot.db_pool.calls == ["acquire"]
+        assert bot.db_pool.calls[-1] == "acquire"
 
 
 def test_somebody_who_left_can_be_taken_off_the_twitch_list():
