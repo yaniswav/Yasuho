@@ -273,6 +273,12 @@ class DataRetention(commands.Cog):
 
     @tasks.loop(hours=24)
     async def maintenance(self):
+        # Ahead of the gates: they protect the data of servers, and PRIVACY.md says
+        # when this one is gone.
+        try:
+            await retention.prune_dashboard_logouts(self.bot.db_pool)
+        except Exception:
+            log.exception("Deleting old dashboard logouts failed")
         if self._paused:
             log.info("Retention maintenance is paused; skipping tick")
             return

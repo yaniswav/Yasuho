@@ -530,7 +530,7 @@ class _ProfileExportPool(_ExportPool):
 async def test_export_carries_the_profile_its_visibilities_and_the_legacy_row():
     data, _avatars = await privacy.collect_user_export(_ProfileExportPool(), 42)
 
-    assert data["export_version"] == privacy.EXPORT_VERSION == 21
+    assert data["export_version"] == privacy.EXPORT_VERSION == 22
     assert data["profile"]["bio"] == "hello"
     assert data["profile"]["accent"] == 0x5865F2
     # Decoded, not a JSON string.
@@ -1102,6 +1102,24 @@ async def test_the_export_carries_the_limiter_row():
     assert "WHERE user_id = $1" in query
 
 
+async def test_the_last_dashboard_logout_is_exported_and_never_erased_on_request():
+    """Erasing it would let a copy of the old session in again."""
+    row = {"valid_after": datetime.datetime(2030, 5, 4, tzinfo=datetime.timezone.utc)}
+
+    class _LogoutPool(_ExportPool):
+        async def fetchrow(self, query, *args):
+            self.queries.append(query)
+            return row if "dashboard_logouts" in query else None
+
+    pool = _LogoutPool()
+    data, _avatars = await privacy.collect_user_export(pool, 42)
+
+    assert data["dashboard_logout"] == row
+    query = next(q for q in pool.queries if "dashboard_logouts" in q)
+    assert "WHERE user_id = $1" in query
+    assert "dashboard_logouts" not in {table for table, _query in privacy.USER_DELETE_QUERIES}
+
+
 async def test_the_export_carries_ticket_metadata_and_no_ticket_content():
     """A support ticket's CONVERSATION is a Discord thread and is never stored,
     so the only thing there is to export is the bookkeeping - and the export must
@@ -1252,7 +1270,7 @@ async def test_the_export_carries_the_actors_own_journal_entries_only():
     pool = _AuditPool()
     data, _avatars = await privacy.collect_user_export(pool, 42)
 
-    assert data["export_version"] == privacy.EXPORT_VERSION == 21
+    assert data["export_version"] == privacy.EXPORT_VERSION == 22
     assert data["dashboard_audit"] == [
         {
             "guild_id": 7,

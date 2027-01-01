@@ -422,6 +422,17 @@ async def test_elapsed_export_slots_are_pruned_with_the_limiters_own_window():
     assert "last_export_at < now() - $1 * INTERVAL '1 second'" in query
 
 
+async def test_a_dashboard_logout_outlives_every_session_it_refuses():
+    """The site's cookie lives 8 hours (SESSION_TTL_MS in its session.server.ts)."""
+    pool = _PrunePool(status="DELETE 2")
+
+    assert await retention.prune_dashboard_logouts(pool) == 2
+
+    query, args = pool.calls[0]
+    assert args == (retention.DASHBOARD_LOGOUT_MAX_AGE_HOURS,) and args[0] > 8
+    assert "dashboard_logouts WHERE valid_after < now() - $1 * INTERVAL '1 hour'" in query
+
+
 async def test_the_export_slot_prune_can_never_shorten_a_live_window():
     """The property behind the previous test, stated as arithmetic rather than
     as a string: the deleted set is exactly the set the claim already grants."""

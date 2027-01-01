@@ -694,6 +694,22 @@ CREATE TABLE IF NOT EXISTS mydata_export_cooldown (
     last_export_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- When each person last logged out of the web dashboard. Its session is a signed
+-- cookie that nothing else can take back: the site refuses one issued before
+-- `valid_after`, so a copy of it dies with the logout, on every device.
+--
+-- Written and read by the site alone (one upsert per logout, one read per
+-- request). Exported by /mydata, but on neither erasure list of tools/privacy.py:
+-- deleting the row early would bring an old cookie back to life.
+--
+-- Lifecycle: the daily maintenance pass deletes rows older than a day
+-- (tools/retention.prune_dashboard_logouts). A cookie lives 8 hours, so those
+-- refuse nothing any more.
+CREATE TABLE IF NOT EXISTS dashboard_logouts (
+    user_id     BIGINT      PRIMARY KEY,
+    valid_after TIMESTAMPTZ NOT NULL
+);
+
 -- The top.gg vote ledger: ONE row per user who has ever voted for the bot.
 -- cogs/community/votes.py
 --

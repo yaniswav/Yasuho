@@ -558,6 +558,19 @@ async def prune_stale_premium_upsells(pool, max_age_days=PREMIUM_UPSELL_MAX_AGE_
     return affected_rows(status)
 
 
+# The dashboard's cookie lives 8 hours: a logout older than this refuses nothing.
+DASHBOARD_LOGOUT_MAX_AGE_HOURS = 24
+
+
+async def prune_dashboard_logouts(pool, max_age_hours=DASHBOARD_LOGOUT_MAX_AGE_HOURS):
+    """Delete ``dashboard_logouts`` rows that no longer refuse any session."""
+    status = await pool.execute(
+        "DELETE FROM dashboard_logouts WHERE valid_after < now() - $1 * INTERVAL '1 hour'",
+        max_age_hours,
+    )
+    return affected_rows(status)
+
+
 # Ended premium records (premium_entitlements, premium_grants) are kept this
 # long after they END: past the 365 days the serverstats purge looks back over
 # (tools.premium.premium_ish_guild_ids), with a margin. Active records are

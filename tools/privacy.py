@@ -129,7 +129,8 @@ EXPORT_COOLDOWN_SECONDS = 3600
 # a role, vote reminder), tickets they took or closed as staff (`tickets_handled`, their
 # half only), Twitch watch lists (`twitch_watch_lists`) and the AniList follows and titles
 # they added to a server's feeds (`anilist_feed_follows_added`, `anilist_feed_titles_added`).
-EXPORT_VERSION = 21
+# v22 adds `dashboard_logout`: when this user last logged out of the web dashboard.
+EXPORT_VERSION = 22
 
 # THE list of tables a profile lives in, deleted together. This mirrors
 # retention.GUILD_DELETE_QUERIES for the USER side: profile data is keyed by
@@ -177,9 +178,11 @@ ANILIST_TOKEN_DELETE = "DELETE FROM anilist_tokens WHERE user_id = $1"
 # user-erasable on request, still exported, and `?mydata deleteprofile` is the
 # erasure verb PRIVACY.md names.
 #
-# WHAT IS ON NEITHER LIST, and why. Two user-keyed tables are deliberately
+# WHAT IS ON NEITHER LIST, and why. Three user-keyed tables are deliberately
 # exported and deliberately never deleted, for the SAME reason: erasing them
-# would hand their subject something.
+# would hand somebody something.
+#   * `dashboard_logouts` - deleting it would let a copy of an old dashboard
+#     cookie in again. Its rows go within two days anyway.
 #   * `mydata_export_cooldown` - deleting it grants a fresh export slot, so
 #     "delete my profile" would become a one-click way around the rate limit.
 #   * `blbot` - the bot-wide blacklist. It is one column (member_id) and it is
@@ -193,8 +196,8 @@ ANILIST_TOKEN_DELETE = "DELETE FROM anilist_tokens WHERE user_id = $1"
 #     to read, and the structural guard in tests/tools/test_privacy.py holds
 #     every user-keyed table to that rule with no exemption spent here.
 #
-# A THIRD used to be exported but deliberately kept off both lists, for a
-# different reason than the two above: `premium_entitlements` (tools/premium.py)
+# ANOTHER used to be exported but deliberately kept off both lists, for a
+# different reason than those above: `premium_entitlements` (tools/premium.py)
 # is a user's own Pack Confort rows, and deleting it costs them nothing to
 # forget in principle (it is a PROJECTION of Discord's own ledger - the next
 # resync would just restore it while the entitlement is still actually
@@ -486,6 +489,9 @@ async def collect_user_export(pool, user_id):
     export_slot = await pool.fetchrow(
         "SELECT last_export_at FROM mydata_export_cooldown WHERE user_id = $1",
         user_id,
+    )
+    dashboard_logout = await pool.fetchrow(
+        "SELECT valid_after FROM dashboard_logouts WHERE user_id = $1", user_id
     )
     # The top.gg vote ledger: every column that is a fact ABOUT this user, and
     # none of it is a credential. Absent row = never voted, stated as null below
@@ -795,6 +801,7 @@ async def collect_user_export(pool, user_id):
         },
         "afk": dict(afk) if afk else None,
         "data_export_requests": dict(export_slot) if export_slot else None,
+        "dashboard_logout": dict(dashboard_logout) if dashboard_logout else None,
         "topgg_votes": dict(votes) if votes else None,
         # asyncpg hands JSONB back as text (no codec on the pool), so ``result``
         # is decoded rather than embedded as a quoted blob.

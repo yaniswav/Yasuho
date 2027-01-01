@@ -285,6 +285,9 @@ discarded), and keeps your session only in a signed cookie in your browser.
 After you log in, a second small cookie remembers for 30 days that this browser
 has already logged in, so that Discord does not ask you to authorize the
 dashboard again. It holds no information about you, and logging out deletes it.
+When you log out of the dashboard, the time is kept with your Discord user ID for
+two days at most, so that no copy of that session can be used again. This logs you
+out on all your devices.
 If you pick a language in the dashboard's language menu, another cookie
 remembers that choice, English included, for one year. It holds only the
 language. Until you pick one there is no such cookie, and the dashboard uses
@@ -358,6 +361,8 @@ European Union, in Sweden.
 - Dashboard change log (server configuration changes made on the web
   dashboard): 90 days, and purged in full when the bot is removed from the
   server.
+- Time of your last dashboard logout: two days at most. `/mydata deleteprofile`
+  does not delete it sooner, because an old session would work again.
 - Anonymous command-usage aggregates: 400 days.
 - Anonymous command-error counters: 30 days.
 - Anonymous music-start counters: 400 days.

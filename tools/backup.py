@@ -112,7 +112,8 @@ A restore overwrites live data, so it is always a human act. Do this by hand:
 
    --clean --if-exists drops each object before recreating it (the drop/recreate
    caveat: this DESTROYS current table contents as it restores; that is the
-   point of a restore, but there is no undo). --no-owner keeps ownership as the
+   point of a restore, but there is no undo; the logouts of the web dashboard made
+   since the dump are lost too: change its SESSION_SECRET). --no-owner keeps ownership as the
    restoring role rather than failing on a missing original role.
 
    Never put the password on the pg_restore command line as an argument; keep it
