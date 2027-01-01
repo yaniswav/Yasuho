@@ -118,6 +118,10 @@ class _Member:
 
 
 class _Guild:
+    me = types.SimpleNamespace(
+        top_role=_Role(1, 10), guild_permissions=discord.Permissions.all()
+    )
+
     def __init__(self, role, member=None, fetch_error=None):
         self.role, self.member, self.fetch_error = role, member, fetch_error
         self.fetched = 0

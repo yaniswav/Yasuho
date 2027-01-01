@@ -51,9 +51,17 @@ BLOB_KEY = (settings._GUILD[0], GUILD)
 
 
 class _Role:
+    managed = False
+
+    def __lt__(self, _other):
+        return True
+
     def __init__(self, role_id, name):
         self.id = role_id
         self.name = name
+
+    def is_default(self):
+        return False
 
 
 class _Channel:
@@ -66,6 +74,10 @@ class _Channel:
 
 
 class _Guild:
+    me = types.SimpleNamespace(
+        top_role=None, guild_permissions=discord.Permissions.all()
+    )
+
     def __init__(self, guild_id, roles=(), channel=None):
         self.id = guild_id
         self.name = "Test Guild"

@@ -456,7 +456,7 @@ class ReactionRoles(commands.Cog):
 
         role = guild.get_role(rid)
 
-        if role:
+        if role and modchecks.bot_can_assign_role(role, guild):
             try:
                 await payload.member.add_roles(role, reason="Reaction role")
             except Exception:
@@ -509,7 +509,7 @@ class ReactionRoles(commands.Cog):
             return
 
         role = guild.get_role(rid)
-        if role is None:
+        if role is None or not modchecks.bot_can_assign_role(role, guild):
             return
 
         member = guild.get_member(payload.user_id)

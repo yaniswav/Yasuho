@@ -58,9 +58,17 @@ class _Http:
 
 
 class _Role:
+    managed = False
+
+    def __lt__(self, _other):
+        return True
+
     def __init__(self, role_id):
         self.id = role_id
         self.name = "Self-assignable"
+
+    def is_default(self):
+        return False
 
 
 class _Member:
@@ -79,6 +87,10 @@ class _Member:
 
 
 class _Guild:
+    me = types.SimpleNamespace(
+        top_role=None, guild_permissions=discord.Permissions.all()
+    )
+
     def __init__(self, rest, role=None, member=None):
         self.id = GUILD
         self._rest = rest

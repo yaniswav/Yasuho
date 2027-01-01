@@ -923,6 +923,9 @@ class CustomCommands(commands.Cog):
             return
         try:
             await ctx.send(**payload)
+        except discord.Forbidden:
+            self.bot.refusals.hit(ctx.guild.id, ctx.author.id)
+            return
         except discord.HTTPException:
             log.exception("Custom command send failed")
             return
@@ -1026,6 +1029,9 @@ class CustomCommands(commands.Cog):
             return
         try:
             await message.channel.send(**payload)
+        except discord.Forbidden:
+            self.bot.refusals.hit(message.guild.id, message.author.id)
+            return
         except discord.HTTPException:
             log.exception("Custom command send failed")
             return

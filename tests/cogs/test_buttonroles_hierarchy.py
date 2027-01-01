@@ -42,7 +42,9 @@ class FakeMember:
     def __init__(self, member_id, top_position, administrator=False):
         self.id = member_id
         self.top_role = FakeRole(1, position=top_position, name="Top")
-        self.guild_permissions = types.SimpleNamespace(administrator=administrator)
+        self.guild_permissions = types.SimpleNamespace(
+            administrator=administrator, manage_roles=True
+        )
 
 
 class FakeGuild:
@@ -155,7 +157,8 @@ async def test_the_button_of_a_deleted_panel_gives_nothing(on_record, held, make
     member.add_roles = member.remove_roles = move
     click = make_interaction()
     click.user, click.message = member, types.SimpleNamespace(id=4)
-    click.guild = types.SimpleNamespace(id=1, get_role=lambda _rid: role)
+    click.guild = FakeGuild()
+    click.guild.get_role = lambda _rid: role
     click.client = types.SimpleNamespace(db_pool=types.SimpleNamespace(fetchval=fetchval))
     await ButtonRoleButton(888, "Colour").callback(click)
     assert bool(moves) is (on_record or held)

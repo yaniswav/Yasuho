@@ -118,6 +118,15 @@ class ButtonRoleButton(discord.ui.Button):
             )
             return
 
+        if not modchecks.bot_can_assign_role(role, guild):
+            return await interaction.response.send_message(
+                _(
+                    "I don't have permission to manage that role. It may be above "
+                    "my highest role."
+                ),
+                ephemeral=True,
+            )
+
         none = discord.AllowedMentions.none()
         try:
             if role in member.roles:
@@ -494,14 +503,7 @@ class BuilderView(AuthorLayoutView):
     # ---- role helpers ----
     @staticmethod
     def _can_assign(role):
-        guild = role.guild
-        me = guild.me
-        return (
-            not role.is_default()
-            and not role.managed
-            and me is not None
-            and role < me.top_role
-        )
+        return modchecks.bot_can_assign_role(role, role.guild)
 
     def _role_assignable(self, role_id):
         role = self.guild.get_role(role_id)

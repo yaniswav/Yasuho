@@ -8,7 +8,16 @@ import pytest
 from cogs.config.twitch import Twitch
 from tools import members
 
-LIVE = types.SimpleNamespace(id=5, name="Live", permissions=discord.Permissions.none())
+
+class _Top:
+    def __gt__(self, _other):
+        return True
+
+
+LIVE = types.SimpleNamespace(
+    id=5, name="Live", permissions=discord.Permissions.none(),
+    managed=False, is_default=lambda: False,
+)
 STREAM = discord.Streaming(name="x", url="https://twitch.tv/x")
 
 
@@ -30,6 +39,7 @@ class _Member:
 
 class _Guild:
     id, unavailable = 1, False
+    me = types.SimpleNamespace(top_role=_Top(), guild_permissions=discord.Permissions.all())
 
     def __init__(self, cached=()):
         self.cached, self.members, self.queries = set(cached), {}, []

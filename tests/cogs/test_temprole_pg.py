@@ -6,6 +6,7 @@ import types
 import uuid
 from pathlib import Path
 
+import discord
 import pytest
 
 from cogs.moderation import temprole
@@ -138,12 +139,18 @@ async def test_a_role_menu_pick_replaces_the_end_of_the_previous_one(
         def __ge__(self, _other):
             return False
 
+        def __lt__(self, _other):
+            return True
+
+        def is_default(self):
+            return False
+
     monkeypatch.setattr(rolemenus.interactions, "defer", quiet)
     monkeypatch.setattr(rolemenus.i18n, "apply_interaction_locale", quiet)
     monkeypatch.setattr(rolemenus.discord, "Member", types.SimpleNamespace)
     interaction = make_interaction(user_id=2)
     guild = types.SimpleNamespace(
-        id=1, get_role=lambda _rid: Role(), me=types.SimpleNamespace(top_role=0)
+        id=1, get_role=lambda _rid: Role(), me=types.SimpleNamespace(top_role=0, guild_permissions=discord.Permissions.all())
     )
     interaction.guild = guild
     interaction.user = types.SimpleNamespace(id=2, roles=[], guild=guild, add_roles=quiet)

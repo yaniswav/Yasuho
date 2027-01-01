@@ -30,6 +30,7 @@ import types
 import pytest
 
 from cogs.music import music, urlguard
+from tools.quotas import QuotaRegistry
 
 # ---------------------------------------------------------------------------
 # is_url_shaped - only a URL is examined at all
@@ -306,6 +307,7 @@ def _cog():
     cog = music.Music.__new__(music.Music)
     cog.bot = types.SimpleNamespace(sl_client=_SLClient(), db_pool=None)
     cog._nodes_available = lambda: True
+    cog.quotas = QuotaRegistry()
 
     async def snapshot(_player, track=None):
         pass

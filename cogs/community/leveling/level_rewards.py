@@ -298,7 +298,7 @@ class LevelRewards(commands.Cog):
             if not _assignable(role, guild):
                 log.debug(
                     "Cannot assign level-reward role %s in guild %s "
-                    "(above my top role or managed)",
+                    "(above my top role, managed, or no Manage Roles)",
                     role_id,
                     guild.id,
                 )
@@ -325,7 +325,7 @@ class LevelRewards(commands.Cog):
             if not _assignable(role, guild):
                 log.debug(
                     "Cannot remove level-reward role %s in guild %s "
-                    "(above my top role or managed)",
+                    "(above my top role, managed, or no Manage Roles)",
                     role_id,
                     guild.id,
                 )

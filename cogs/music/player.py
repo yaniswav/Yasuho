@@ -21,7 +21,7 @@ import sonolink
 import sonolink.models
 from sonolink.rest.enums import TrackSourceType
 
-from cogs.music import stage, vibes
+from cogs.music import stage, urlguard, vibes
 from tools import music_health, music_usage
 from tools.i18n import N_, _
 
@@ -553,12 +553,14 @@ def youtube_seed_query(reference: typing.Any) -> str:
     """Build a ``"{author} {title}"`` YouTube search query from a seed track.
 
     Used to find a YouTube equivalent of a non-YouTube autoplay seed. Returns ``""``
-    when the track carries neither author nor title (nothing to search on). Pure and
+    when the track carries neither author nor title (nothing to search on), or when
+    they make a link: a file says what it likes, and Lavalink would open it. Pure and
     None-safe, so the query shape is unit-tested without a node.
     """
     author = (getattr(reference, "author", "") or "").strip()
     title = (getattr(reference, "title", "") or "").strip()
-    return " ".join(part for part in (author, title) if part)
+    query = " ".join(part for part in (author, title) if part)
+    return "" if urlguard.is_url_shaped(query) else query
 
 
 def _is_youtube_seed_source(source_name: typing.Any) -> bool:

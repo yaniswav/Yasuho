@@ -47,7 +47,9 @@ class FakeMember:
     def __init__(self, member_id, top_position, administrator=False):
         self.id = member_id
         self.top_role = FakeRole(1, position=top_position, name="Top")
-        self.guild_permissions = types.SimpleNamespace(administrator=administrator)
+        self.guild_permissions = types.SimpleNamespace(
+            administrator=administrator, manage_roles=True
+        )
 
 
 class FakeGuild:

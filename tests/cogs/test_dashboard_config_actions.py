@@ -72,7 +72,7 @@ class _Channel(discord.TextChannel):
 
 
 class _Role:
-    managed = False
+    managed, position = False, 1
 
     def __init__(self, role_id=ROLE):
         self.id = role_id
@@ -85,7 +85,10 @@ class _Role:
 class _Member:
     def __init__(self, uid, role, error=None):
         self.id = uid
-        self.guild = types.SimpleNamespace(id=GID)
+        self.guild = types.SimpleNamespace(id=GID, me=types.SimpleNamespace(
+            top_role=types.SimpleNamespace(position=9),
+            guild_permissions=discord.Permissions.all(),
+        ))
         self.roles = [role]
         self.error = error
         role.members.append(self)

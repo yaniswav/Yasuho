@@ -363,6 +363,8 @@ class Birthdays(commands.Cog):
     @staticmethod
     async def _set_role(member, role, *, give):
         """Give or take the role; False when it did not change hands."""
+        if store.role_problem(member.guild, role):
+            return False
         try:
             if give:
                 # Defence in depth: a stored role is never handed out with powerful permissions.

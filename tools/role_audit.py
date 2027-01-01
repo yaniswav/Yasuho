@@ -425,8 +425,8 @@ def grant_status(facts, bot_top):
     """Could Yasuho put this role on somebody: GRANT_OK / GRANT_NO / GRANT_UNKNOWN.
 
     Same shape as :func:`tools.modchecks.bot_can_assign_role` (not @everyone,
-    not integration-managed, strictly below her top role), with one difference
-    that matters here: a missing ``guild.me`` yields GRANT_UNKNOWN rather than
+    not integration-managed, strictly below her top role), with two differences:
+    her Manage Roles permission is not looked at, and a missing ``guild.me`` yields GRANT_UNKNOWN rather than
     False, because "I could not check" must never be rendered as an answer.
     """
     if facts.is_default or facts.managed:

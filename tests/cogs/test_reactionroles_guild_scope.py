@@ -111,7 +111,9 @@ class FakeMember:
     def __init__(self, member_id, top_position):
         self.id = member_id
         self.top_role = FakeRole(1, position=top_position)
-        self.guild_permissions = types.SimpleNamespace(administrator=False)
+        self.guild_permissions = types.SimpleNamespace(
+            administrator=False, manage_roles=True
+        )
 
 
 class FakeMessage:

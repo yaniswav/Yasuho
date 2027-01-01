@@ -28,6 +28,9 @@ class _FakeRole:
     def __ge__(self, other):
         return self.id >= other.id
 
+    def is_default(self):
+        return False
+
 
 class _FakeGuild:
     def __init__(self, *, channels=(), roles=(), top_role_id=10**19):
@@ -36,7 +39,7 @@ class _FakeGuild:
         self._channels = {c.id: c for c in channels}
         self._roles = {r.id: r for r in roles}
         self.roles = list(roles)
-        self.me = types.SimpleNamespace(top_role=_FakeRole(top_role_id, "bot"))
+        self.me = types.SimpleNamespace(top_role=_FakeRole(top_role_id, "bot"), guild_permissions=discord.Permissions.all())
         self.preferred_locale = "en-US"
 
     def get_channel(self, cid):

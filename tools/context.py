@@ -1,6 +1,32 @@
 """The context every command runs with."""
 
+import contextlib
+import types
+
+import discord
 from discord.ext import commands
+
+
+def cannot_answer(ctx) -> bool:
+    """A text command in a channel where the bot may not write."""
+    if ctx.guild is None or ctx.interaction is not None:
+        return False
+    allowed = ctx.channel.permissions_for(ctx.guild.me)
+    if isinstance(ctx.channel, discord.Thread):
+        return not allowed.send_messages_in_threads
+    return not allowed.send_messages
+
+
+class NotAllowed(discord.Forbidden):
+    """What Discord would answer, without asking: it cuts off a bot it keeps refusing."""
+
+    def __init__(self, why="The bot may not do this"):
+        super().__init__(types.SimpleNamespace(status=403, reason="Forbidden"), why)
+
+
+class CannotAnswer(NotAllowed):
+    def __init__(self):
+        super().__init__("The bot may not write in this channel")
 
 
 class Context(commands.Context):
@@ -10,7 +36,14 @@ class Context(commands.Context):
     last_line_claim = None  # says, just before, whether it may still be written
     ask_after = False  # whether to suggest a vote once the command is done
 
+    def typing(self, **kwargs):
+        if cannot_answer(self):
+            return contextlib.nullcontext()
+        return super().typing(**kwargs)
+
     async def send(self, content=None, **kwargs):
+        if cannot_answer(self):
+            raise CannotAnswer()
         if kwargs.get("ephemeral"):  # a refusal, or something for them alone
             self.last_line, self.ask_after = None, False
         line, embed = self.last_line, kwargs.get("embed")

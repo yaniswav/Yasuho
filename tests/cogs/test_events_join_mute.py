@@ -98,7 +98,7 @@ async def test_join_whose_cached_mute_role_no_longer_exists_skips_too():
 
 
 async def test_join_with_a_mute_role_still_re_mutes_a_known_evader():
-    role = object()
+    role = _SafeRole()
     pool = _Pool(muted_member_id=7)
     guild = _Guild(42, roles={99: role})
     member = _Member(guild)

@@ -941,7 +941,10 @@ class FakeRole:
 # already there - and at equal positions the younger (bigger id) role is the
 # LOWER one. That is what makes the at-bot-top case a refusal.
 def _fake_me(top_position=10):
-    return types.SimpleNamespace(top_role=FakeRole(999_000, position=top_position))
+    return types.SimpleNamespace(
+        top_role=FakeRole(999_000, position=top_position),
+        guild_permissions=discord.Permissions.all(),
+    )
 
 
 class FakeReactionGuild:
@@ -1665,6 +1668,7 @@ class BRMe:
 
     def __init__(self, top_role_position=1000):
         self.top_role = BRRole(0, "Bot", position=top_role_position)
+        self.guild_permissions = discord.Permissions.all()
 
 
 class BRGuild:

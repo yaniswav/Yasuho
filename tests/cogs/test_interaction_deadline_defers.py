@@ -585,8 +585,14 @@ class _Role:
         self.managed = managed
         self.mention = f"<@&{role_id}>"
 
+    def __lt__(self, other):
+        return self.position < other.position
+
     def __ge__(self, other):
         return self.position >= other.position
+
+    def is_default(self):
+        return False
 
 
 def _fake_member(log, roles):
@@ -625,7 +631,7 @@ def role_menu(log):
     by_id = {r.id: r for r in (colour, ping, bot_top)}
     guild = types.SimpleNamespace(
         id=42,
-        me=types.SimpleNamespace(top_role=bot_top),
+        me=types.SimpleNamespace(top_role=bot_top, guild_permissions=discord.Permissions.all()),
         get_role=by_id.get,
     )
     member = _fake_member(log, [ping])

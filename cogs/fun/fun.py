@@ -333,6 +333,8 @@ class Fun(commands.Cog):
         both are HTTPException. The warning still goes out either way.
         """
 
+        if not ctx.channel.permissions_for(ctx.me).manage_messages:
+            return
         try:
             await ctx.message.delete()
         except discord.HTTPException:

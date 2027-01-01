@@ -5,10 +5,11 @@ from discord.ext import commands
 
 from cogs.community import vote_ask
 from cogs.config import config_transfer
-from cogs.system.events import autorole_skips_bots, can_give_autorole
+from cogs.system.events import autorole_skips_bots
 from tools import (
     autoroles,
     db,
+    modchecks,
     premium,
     premium_upsell,
     role_audit,
@@ -528,7 +529,7 @@ class Settings(commands.Cog):
                 line = _("Deleted role") + f" (`{role_id}`)"
             elif index >= limit:
                 line += " - " + _("paused (over the limit)")
-            elif not can_give_autorole(
+            elif not modchecks.bot_can_assign_role(
                 role, ctx.guild
             ) or role_audit.refuse_dangerous_role(
                 role, surface=role_audit.SURFACE_AUTOROLE, guild_id=ctx.guild.id

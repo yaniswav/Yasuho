@@ -50,6 +50,9 @@ class _Channel:
         self.parent_id = None
         self.notices = []
 
+    def permissions_for(self, _member):
+        return discord.Permissions.all()
+
     async def send(self, content, **kwargs):
         self.notices.append(content)
 
@@ -60,6 +63,7 @@ class _Member:
         self.bot = False
         self.mention = f"<@{uid}>"
         self.roles = []
+        self.top_role = 1
         self.timeouts = 0
 
     async def timeout(self, duration, reason=None):
@@ -69,7 +73,11 @@ class _Member:
 class _Guild:
     def __init__(self, gid=42):
         self.id = gid
-        self.me = types.SimpleNamespace(id=1, display_name="Yasuho")
+        self.owner_id = 1
+        self.me = types.SimpleNamespace(
+            id=1, display_name="Yasuho", top_role=9,
+            guild_permissions=discord.Permissions.all(),
+        )
         self.kicks = []
 
     async def kick(self, member, reason=None):

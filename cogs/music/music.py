@@ -4190,7 +4190,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         This is the busiest user-input seam in the cog - ``/play <query>``, the
         vibe card's search modal, every ``/music search`` browser pick and every
         ``/play`` picker pick land here - so it carries BOTH of this lot's
-        entry-point guards, in this order and before any state changes:
+        entry-point guards, in this order and before any state changes (the
+        member's own quota comes first: the check may look a name up):
 
         1. the SSRF check (:meth:`_guard_query`), so a URL aimed at our own host
            never reaches Lavalink - and never even causes a voice connect;
@@ -4209,15 +4210,14 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             )
             return
 
+        # Before joining: a refusal must not leave the bot silent in the room.
+        if not replay and not self.quotas.search_user.hit(ctx.author.id):
+            await ctx.send(slow_down(), ephemeral=True)
+            return
         if not await self._guard_query(ctx, query):
             music_usage.refused(
                 self.bot, ctx.voice_client, music_usage.NOT_FOUND, replay=replay
             )
-            return
-
-        # Before joining: a refusal must not leave the bot silent in the room.
-        if not replay and not self.quotas.search_user.hit(ctx.author.id):
-            await ctx.send(slow_down(), ephemeral=True)
             return
         if links.is_unknown_site(query) and not self.open_links.has_room(ctx.author.id):
             await ctx.send(links.no_answer(), ephemeral=True)
@@ -6598,6 +6598,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 await ctx.send(
                     _("Music is unavailable right now. Try again in a few minutes.")
                 )
+                return
+            if not self.quotas.search_user.hit(ctx.author.id):
+                await ctx.send(slow_down(), ephemeral=True)
                 return
             await ctx.defer()
             track = _first_track(await self._search(query, asker=ctx.author.id))

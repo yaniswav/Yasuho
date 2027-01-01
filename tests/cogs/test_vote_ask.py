@@ -183,6 +183,7 @@ def ctx(monkeypatch):
     monkeypatch.setattr(commands.Context, "send", sent)
     ctx = object.__new__(Context)
     ctx.command_failed, ctx.sent = False, sent
+    ctx.interaction, ctx.message = None, types.SimpleNamespace(guild=None)
     ctx.last_line, ctx.last_line_claim = "Vote", Mock(return_value=True)
     return ctx
 

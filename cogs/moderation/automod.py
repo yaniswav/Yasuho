@@ -34,7 +34,8 @@ from cogs.moderation.warn_config import (
     escalation_failure_notice,
     escalation_summary,
 )
-from tools import db, i18n, settings, warn_escalation
+from tools import db, i18n, modchecks, settings, warn_escalation
+from tools.context import NotAllowed
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
 from tools.i18n import N_, _
@@ -867,7 +868,8 @@ class AutoMod(commands.Cog):
 
         # The offending message always goes, whatever the escalation level.
         try:
-            await message.delete()
+            if message.channel.permissions_for(message.guild.me).manage_messages:
+                await message.delete()
         except discord.Forbidden:
             pass
         except discord.HTTPException:
@@ -911,6 +913,8 @@ class AutoMod(commands.Cog):
 
         if action == "mute":
             try:
+                if not modchecks.bot_can_punish(guild, member, "moderate_members"):
+                    raise NotAllowed()
                 await member.timeout(
                     datetime.timedelta(minutes=10), reason=f"AutoMod: {reason}"
                 )
@@ -922,6 +926,8 @@ class AutoMod(commands.Cog):
             if announce:  # otherwise the listener's card is the only trace
                 modactions.funnel_suppress(self.bot, guild.id, member.id, "remove")
             try:
+                if not modchecks.bot_can_punish(guild, member, "kick_members"):
+                    raise NotAllowed()
                 await guild.kick(member, reason=f"AutoMod: {reason}")
             except discord.HTTPException as exc:
                 if announce:

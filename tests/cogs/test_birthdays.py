@@ -111,7 +111,9 @@ def member(uid, roles=()):
         id=uid, mention=f"<@{uid}>", display_name=f"u{uid}", roles=list(roles),
         add_roles=AsyncMock(), remove_roles=AsyncMock(),
     )
-    m.guild = types.SimpleNamespace(id=1)
+    m.guild = types.SimpleNamespace(id=1, me=types.SimpleNamespace(
+        top_role=_Rank(10), guild_permissions=discord.Permissions(manage_roles=True)
+    ))
     return m
 
 

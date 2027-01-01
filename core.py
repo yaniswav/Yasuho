@@ -17,10 +17,11 @@ from cogs.system import suggestions
 from tools import autoroles as autorole_store
 from tools import backup, fixups, i18n, music_state, premium, tree_sync
 from tools.config_loader import config_loader
-from tools.context import Context
+from tools.context import Context, cannot_answer
 from tools.http import TIMEOUT
 from tools.members import MemberConverter
 from tools.mobile_status import enable_mobile_status
+from tools.quotas import Refusals
 from tools.translator import YasuhoTranslator
 
 log = logging.getLogger(__name__)
@@ -291,6 +292,7 @@ class Yasuho(commands.Bot):
         # loop (cogs/system/premium.py) all write to it now, and that lock is
         # what serialises them against each other.
         self.premium = premium.EntitlementCache()
+        self.refusals = Refusals()
 
     async def get_context(self, *args, **kwargs):
         """Set the per-invocation i18n locale before a command runs.
@@ -322,14 +324,17 @@ class Yasuho(commands.Bot):
 
         Discord cuts off a bot that keeps being refused.
         """
-        if ctx.guild is None or ctx.interaction is not None:
-            return False
         if ctx.command is not None and ctx.command.module.startswith(_USEFUL_IN_SILENCE):
             return False
-        allowed = ctx.channel.permissions_for(ctx.guild.me)
-        if isinstance(ctx.channel, discord.Thread):
-            return not allowed.send_messages_in_threads
-        return not allowed.send_messages
+        return cannot_answer(ctx)
+
+    def _refused_too_often(self, ctx) -> bool:
+        """Whether Discord has just refused this member's commands too often: a short rest."""
+        return (
+            ctx.guild is not None
+            and ctx.interaction is None
+            and not self.refusals.check(ctx.guild.id, ctx.author.id)
+        )
 
     async def invoke(self, ctx, /):
         """Offer the subcommand a mistyped prefix group call meant.
@@ -347,7 +352,7 @@ class Yasuho(commands.Bot):
         refused typo falls through and super() refuses it as usual. Any
         failure here falls through to the normal invocation too.
         """
-        if self._must_stay_silent(ctx):
+        if self._must_stay_silent(ctx) or self._refused_too_often(ctx):
             return
         try:
             typo = suggestions.mistyped_subcommand(ctx)

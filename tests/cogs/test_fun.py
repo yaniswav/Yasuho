@@ -54,12 +54,17 @@ class _Channel:
     def __init__(self):
         self.purges = []
 
+    def permissions_for(self, _member):
+        return discord.Permissions.all()
+
     async def purge(self, **kwargs):
         self.purges.append(kwargs)
         return []
 
 
 class _Ctx:
+    me = None
+
     def __init__(self, author_id=1, message=None):
         self.sends = []
         self.author = types.SimpleNamespace(

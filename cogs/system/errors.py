@@ -6,6 +6,7 @@ from discord.ext import commands
 
 from . import arg_completion, error_text, help_card, suggestions
 from tools import botstats_health, i18n, interactions
+from tools.context import CannotAnswer
 from tools.formats import random_colour
 from tools.i18n import _
 
@@ -328,8 +329,14 @@ async def _safe_send(
     # Rung 1 + the half of rung 2 discord.py already knows about.
     try:
         return await ctx.send(*args, **kwargs)
+    except CannotAnswer:
+        return
     except Exception as exc:
         failure = exc
+        # This ladder never raises, even on a half-built context.
+        refusals = getattr(getattr(ctx, "bot", None), "refusals", None)
+        if isinstance(exc, discord.Forbidden) and refusals and ctx.guild is not None:
+            refusals.hit(ctx.guild.id, ctx.author.id)
         log.debug("Error report: primary reply failed on %s", surface, exc_info=True)
 
     if interaction is not None:
@@ -544,6 +551,10 @@ class Errors(commands.Cog):
             error.original, discord.Forbidden
         ):
             error = error.original
+        if isinstance(error, CannotAnswer):
+            return
+        if isinstance(error, discord.Forbidden) and ctx.guild is not None:
+            self.bot.refusals.hit(ctx.guild.id, ctx.author.id)
 
         # In a direct message nobody holds server permissions, and the permission
         # check often runs before the "servers only" one: say the useful thing.

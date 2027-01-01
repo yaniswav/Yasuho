@@ -222,12 +222,12 @@ async def resolve_guild_members(guild, user_ids):
 def bot_can_assign_role(role, guild):
     """Whether Yasuho could actually add/remove ``role`` in ``guild`` right now.
 
-    Not @everyone, not managed by an integration, and strictly below the bot's
-    top role - the same hierarchy shape :func:`role_hierarchy_error` checks for
-    a human invoker, but asked purely about the BOT with no invoker involved:
-    used to gate role grants that Yasuho hands out on its own (a level-up
-    reward, a season champion role), never in response to a moderator's
-    command. Shared home for a check that started life duplicated in
+    Not @everyone, not managed by an integration, strictly below the bot's top
+    role, and with Manage Roles: a change Discord would refuse is not tried, every
+    refusal counts towards a limit that is for the whole bot. It is the same
+    hierarchy shape :func:`role_hierarchy_error` checks for a human invoker, but
+    asked purely about the BOT: before a role she gives on her own, and before one
+    is published for members to take. Shared home for a check that started life duplicated in
     cogs/community/leveling/level_rewards.py (level rewards) and cogs/community/leveling/seasons.py
     (the season champion role) - both import it from here now.
     """
@@ -237,6 +237,16 @@ def bot_can_assign_role(role, guild):
         and not role.is_default()
         and not role.managed
         and role < me.top_role
+        and me.guild_permissions.manage_roles
+    )
+
+
+def bot_can_punish(guild, member, permission):
+    """Whether Discord would let Yasuho time ``member`` out or kick them."""
+    return (
+        getattr(guild.me.guild_permissions, permission)
+        and member.id != guild.owner_id
+        and member.top_role < guild.me.top_role
     )
 
 
@@ -310,6 +320,8 @@ def self_assignable_role_error(author, guild, role):
         return err
 
     if not bot_can_assign_role(role, guild):
+        if guild.me is not None and not guild.me.guild_permissions.manage_roles:
+            return _("I can't give roles here: I need the Manage Roles permission.")
         return _(
             "I can't assign that role - it's either managed by an "
             "integration or above my highest role."

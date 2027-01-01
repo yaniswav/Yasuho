@@ -659,6 +659,7 @@ class Twitch(commands.Cog):
             if (
                 role is not None
                 and role not in member.roles
+                and modchecks.bot_can_assign_role(role, member.guild)
                 and not role_audit.refuse_dangerous_role(
                     role,
                     surface=role_audit.SURFACE_TWITCH_LIVE,
@@ -672,7 +673,11 @@ class Twitch(commands.Cog):
     async def _remove_role(self, member, config):
         try:
             role = self._resolve_role(member.guild, config)
-            if role is not None and role in member.roles:
+            if (
+                role is not None
+                and role in member.roles
+                and modchecks.bot_can_assign_role(role, member.guild)
+            ):
                 await member.remove_roles(role, reason="Twitch live ended")
         except Exception:
             log.exception("Twitch role removal failed")

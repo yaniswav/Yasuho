@@ -37,12 +37,12 @@ here and behaves byte-identically to before.
   (``::ffff:127.0.0.1``, ``2002::/16`` 6to4, ``64:ff9b::/96`` NAT64).
 
 DNS REBINDING is why :func:`check_query` resolves the host itself and checks
-EVERY address ``getaddrinfo`` returns, rather than the first: a name answering
+EVERY address the lookup returns, rather than the first: a name answering
 ``A 1.2.3.4`` **and** ``A 127.0.0.1`` in one reply is the classic bypass, and one
 bad address in the set is enough to refuse the whole URL. Obfuscated literals
 (``http://2130706433/``, ``http://0177.0.0.1/``) need no special case: they do
-not parse as an IP, so they go through the resolver, which normalises them to
-127.0.0.1 and they are refused on the address check.
+not parse as an IP, and a name that ends in a number is never looked up: it is
+refused.
 
 WHAT IT STILL ALLOWS
 --------------------
@@ -70,9 +70,12 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import re
 import socket
 import typing
 from urllib.parse import urlsplit
+
+import aiodns
 
 # The only schemes Lavalink may be aimed at from a user-typed query.
 ALLOWED_SCHEMES = frozenset({"http", "https"})
@@ -186,16 +189,32 @@ def _is_blocked_ip(ip: _IPAddress) -> bool:
     )
 
 
+# No real name ends in a number.
+_NUMBER_RE = re.compile(r"[0-9]+|0x[0-9a-f]*", re.IGNORECASE)
+_resolver: typing.Optional[aiodns.DNSResolver] = None
+LOOKUP_SECONDS = 5
+
+
 async def resolve_addresses(host: str) -> typing.List[str]:
     """Every address ``host`` resolves to, as strings (the one I/O call here).
 
-    ``loop.getaddrinfo`` so the lookup never blocks the event loop. A host that
-    is already an IP literal is answered by the resolver without a query, so no
-    special case is needed for one.
+    Not ``loop.getaddrinfo``: it holds a thread of the pool the picture cards
+    share, for as long as the name's own server takes to answer. An IP literal is
+    answered without a query. The odd ways to write one (``127.1``, ``0177.0.0.1``,
+    a bare number) are refused: two programs can read two addresses in them.
     """
-    loop = asyncio.get_running_loop()
-    infos = await loop.getaddrinfo(host, None, type=socket.SOCK_STREAM)
-    return [info[4][0] for info in infos]
+    global _resolver
+    try:
+        return [str(ipaddress.ip_address(host))]
+    except ValueError:
+        if _NUMBER_RE.fullmatch(host.rstrip(".").rpartition(".")[2]):
+            raise
+    if _resolver is None:
+        _resolver = aiodns.DNSResolver(timeout=2, tries=2)
+    answer = await asyncio.wait_for(
+        _resolver.getaddrinfo(host, type=socket.SOCK_STREAM), LOOKUP_SECONDS
+    )
+    return [node.addr[0].decode() for node in answer.nodes]
 
 
 async def check_query(

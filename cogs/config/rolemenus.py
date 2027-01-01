@@ -211,11 +211,10 @@ class RoleMenuSelect(discord.ui.Select):
         if deleted:
             to_add = to_remove = set()  # a swap would take a role and give none
 
-        bot_top = guild.me.top_role
         added, removed, skipped = [], [], []
         for rid in to_add:
             role = guild.get_role(rid)
-            if role is None or role >= bot_top or role.managed:
+            if role is None or not modchecks.bot_can_assign_role(role, guild):
                 skipped.append(rid)
                 continue
             try:
@@ -225,7 +224,7 @@ class RoleMenuSelect(discord.ui.Select):
                 skipped.append(rid)
         for rid in to_remove:
             role = guild.get_role(rid)
-            if role is None or role >= bot_top:
+            if role is None or not modchecks.bot_can_assign_role(role, guild):
                 continue
             try:
                 await member.remove_roles(role, reason="Self-role menu")
@@ -941,7 +940,7 @@ class RoleMenus(commands.Cog):
             role = guild.get_role(extra.get("role_id"))
             if role is None:
                 return
-            if role in member.roles:
+            if role in member.roles and modchecks.bot_can_assign_role(role, guild):
                 await member.remove_roles(role, reason="Temporary self-role expired")
         except discord.HTTPException:
             log.exception("Temp-role removal failed")

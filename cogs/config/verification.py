@@ -60,7 +60,7 @@ class VerifyButton(discord.ui.Button):
             return await interaction.response.send_message(
                 _("You are already verified."), ephemeral=True
             )
-        if role >= guild.me.top_role or role.managed:
+        if not modchecks.bot_can_assign_role(role, guild):
             return await interaction.response.send_message(
                 _("I can't assign that role - it may be above my highest role."),
                 ephemeral=True,

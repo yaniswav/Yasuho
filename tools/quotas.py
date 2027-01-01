@@ -240,6 +240,26 @@ class SlidingWindowQuota:
         }
 
 
+class Refusals:
+    """What Discord refused for the text commands of a member, and of a server, in a minute.
+
+    Its limit, 10,000 refusals in ten minutes, is for the whole bot. One member stops
+    being answered long before their server does, so nobody can silence it alone.
+    """
+
+    def __init__(self) -> None:
+        self._members = SlidingWindowQuota(10, 60)
+        self._guilds = SlidingWindowQuota(100, 60)
+
+    def hit(self, guild_id: int, member_id: int) -> None:
+        self._members.hit((guild_id, member_id))
+        self._guilds.hit(guild_id)
+
+    def check(self, guild_id: int, member_id: int) -> bool:
+        """Whether this member may still be answered there."""
+        return self._members.check((guild_id, member_id)) and self._guilds.check(guild_id)
+
+
 class GlobalCeiling:
     """Process-wide gauge of concurrent holders, capped at ``capacity``.
 

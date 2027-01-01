@@ -12,6 +12,7 @@ import pytest
 from discord.ext import commands
 
 from cogs.system import errors
+from tools.quotas import Refusals
 
 
 def _ctx():
@@ -98,6 +99,7 @@ def _handler_ctx(sent, *, command=None, bot=None):
         bot = types.SimpleNamespace(
             user=types.SimpleNamespace(name="Yasuho"),
             on_command_error=None,
+            refusals=Refusals(),
         )
     cog = errors.Errors(bot)
 

@@ -290,6 +290,7 @@ async def test_that_command_is_not_run(monkeypatch):
     for silent in (True, False):
         said = staticmethod(lambda _ctx, answer=silent: answer)
         monkeypatch.setattr(core.Yasuho, "_must_stay_silent", said)
+        monkeypatch.setattr(core.Yasuho, "_refused_too_often", lambda *_a: False)
         await core.Yasuho.invoke(object.__new__(core.Yasuho), object())
         assert ran.await_count == (not silent)
 

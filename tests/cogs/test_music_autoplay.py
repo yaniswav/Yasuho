@@ -387,6 +387,13 @@ def test_youtube_seed_query_falls_back_to_a_single_field():
     assert music.youtube_seed_query(_seed(author="Artist", title="")) == "Artist"
 
 
+def test_youtube_seed_query_is_never_a_link():
+    """A file names its own artist and title, and Lavalink opens any link it is given."""
+    for author, title in (("http://10.0.0.1/x", ""), ("", " HTTPS://a.example/b "), ("file://x", "y")):
+        assert music.youtube_seed_query(_seed(author=author, title=title)) == ""
+    assert music.youtube_seed_query(_seed(author="A", title="http://x")) == "A http://x"
+
+
 def test_youtube_seed_query_strips_and_is_none_safe():
     assert music.youtube_seed_query(_seed(author="  a  ", title="  b  ")) == "a b"
     # Neither field present -> empty, so the caller skips autoplay this cycle.

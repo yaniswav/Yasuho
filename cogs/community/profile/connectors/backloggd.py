@@ -487,12 +487,10 @@ class BackloggdConnector(base.Connector):
         try:
             parsed = await parse_profile_off_loop(html)
         except asyncio.TimeoutError:
-            log.warning(
-                "Backloggd parse slots are saturated; refusing %r for now", handle
-            )
+            log.warning("Backloggd parse slots are saturated; refusing for now")
             raise base.ConnectorUnavailable("backloggd", "remote") from None
         except Exception as exc:
-            log.exception("Failed to parse the Backloggd profile page for %r", handle)
+            log.exception("Failed to parse a Backloggd profile page")
             raise base.ConnectorUnavailable("backloggd", "remote") from exc
         # Every real profile, even a brand-new empty one, has its username
         # header. A 200 without it is not a profile - today that is the Anubis
@@ -500,7 +498,7 @@ class BackloggdConnector(base.Connector):
         # as one would link any username and let a refresh wipe the last good
         # payload with empty lists.
         if not parsed.get("display_name"):
-            log.warning("Backloggd served a non-profile page for %r", handle)
+            log.warning("Backloggd served a non-profile page")
             raise base.ConnectorUnavailable("backloggd", "remote")
         payload = {
             key: value for key, value in parsed.items() if key != "display_name"

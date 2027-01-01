@@ -548,7 +548,7 @@ class Seasons(commands.Cog):
         level tier - it has no level, no stack/replace mode of its own and only
         ever one holder. What IS reused is that cog's hierarchy guard
         (``_assignable``: not @everyone, not integration-managed, strictly below
-        the bot's top role), so a champion role obeys exactly the same rules as
+        the bot's top role, with Manage Roles), so a champion role obeys exactly the same rules as
         a reward role.
 
         ``period_key`` is the season being CLOSED; it is what locates the
@@ -572,7 +572,7 @@ class Seasons(commands.Cog):
         if not _assignable(role, guild):
             log.info(
                 "Cannot manage season champion role %s in guild %s "
-                "(above my top role, managed, or @everyone)",
+                "(above my top role, managed, @everyone, or no Manage Roles)",
                 role_id,
                 guild.id,
             )

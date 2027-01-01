@@ -141,8 +141,7 @@ class _FakeGuild:
         self._channels = dict(channels or {})
         self.fetches = []
         self.me = types.SimpleNamespace(
-            top_role=_FakeRole(0, position=bot_top_position)
-        )
+            top_role=_FakeRole(0, position=bot_top_position), guild_permissions=discord.Permissions.all())
 
     def get_role(self, role_id):
         return self._roles.get(role_id)

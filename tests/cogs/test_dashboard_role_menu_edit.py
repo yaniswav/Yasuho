@@ -119,7 +119,7 @@ class _Env:
         self.guild = types.SimpleNamespace(
             id=GID,
             owner_id=1,
-            me=types.SimpleNamespace(top_role=_Role(99, 10)),
+            me=types.SimpleNamespace(top_role=_Role(99, 10), guild_permissions=discord.Permissions.all()),
             get_role=self.roles.get,
             get_channel_or_thread=self.channels.get,
         )

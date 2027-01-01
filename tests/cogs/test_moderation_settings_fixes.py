@@ -144,6 +144,9 @@ async def test_a_mute_given_back_on_return_is_logged(fake_pool, monkeypatch):
     monkeypatch.setattr(
         "cogs.system.events.role_audit.refuse_dangerous_role", lambda *a, **k: False
     )
+    monkeypatch.setattr(
+        "cogs.system.events.modchecks.bot_can_assign_role", lambda *_a: True
+    )
     cog.bot.get_cog = lambda _name: types.SimpleNamespace(post_action=post_action)
     member = _member(guild)
     member.mention, member.add_roles = "<@7>", add_roles

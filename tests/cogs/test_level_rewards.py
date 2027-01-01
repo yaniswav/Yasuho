@@ -53,7 +53,7 @@ class _FakeGuild:
         self.name = f"guild-{guild_id}"
         self.owner_id = owner_id
         self._roles = {r.id: r for r in roles}
-        self.me = types.SimpleNamespace(top_role=_FakeRole(0, position=bot_top_position))
+        self.me = types.SimpleNamespace(top_role=_FakeRole(0, position=bot_top_position), guild_permissions=discord.Permissions.all())
 
     def get_role(self, role_id):
         return self._roles.get(role_id)

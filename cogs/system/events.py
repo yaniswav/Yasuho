@@ -51,18 +51,6 @@ def _ban_can_succeed(member) -> bool:
     return member.top_role < me.top_role
 
 
-def can_give_autorole(role, guild) -> bool:
-    """Whether Discord lets the bot give ``role`` in ``guild``.
-
-    A grant Discord would refuse is not tried: every refusal counts towards its
-    limit on invalid requests, which is for the whole bot.
-    """
-    return (
-        modchecks.bot_can_assign_role(role, guild)
-        and guild.me.guild_permissions.manage_roles
-    )
-
-
 class Events(commands.Cog):
     """Global event listeners (status loop, guild joins/leaves, member events)."""
 
@@ -259,7 +247,7 @@ class Events(commands.Cog):
             guild_id,
             member.id,
         )
-        if muted:
+        if muted and modchecks.bot_can_assign_role(mute_role, member.guild):
             try:
                 await member.add_roles(
                     mute_role, reason="Re-muted on rejoin (mute evasion)"
@@ -337,7 +325,7 @@ class Events(commands.Cog):
             role = guild.get_role(role_id)
             if (
                 role is None
-                or not can_give_autorole(role, guild)
+                or not modchecks.bot_can_assign_role(role, guild)
                 or role_audit.refuse_dangerous_role(
                     role, surface=role_audit.SURFACE_AUTOROLE, guild_id=guild.id
                 )

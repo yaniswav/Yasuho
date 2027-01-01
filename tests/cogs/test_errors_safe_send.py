@@ -29,6 +29,7 @@ from discord.ext import commands
 
 from cogs.system import errors
 from tools import interactions
+from tools.quotas import Refusals
 
 
 class _Recorder:
@@ -602,7 +603,8 @@ async def test_a_channel_rescue_logs_no_warning(caplog):
 def _handler_ctx(**kwargs):
     """A cog + ctx wired like the real handler, for end-to-end branch tests."""
     bot = types.SimpleNamespace(
-        user=types.SimpleNamespace(name="Yasuho"), on_command_error=None
+        user=types.SimpleNamespace(name="Yasuho"), on_command_error=None,
+        refusals=Refusals(),
     )
     cog = errors.Errors(bot)
     ctx = _ctx(**kwargs)

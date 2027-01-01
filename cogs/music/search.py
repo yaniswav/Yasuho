@@ -480,8 +480,9 @@ async def run_lavasearch(cog, query: str, asker=None) -> SearchResults:
     try:
         node = cog.bot.sl_client.get_best_node()
         raw = await fetch_lavasearch(node, build_query(DEFAULT_SEARCH_PREFIX, query))
-    except Exception:
-        log.exception("LavaSearch spsearch failed for %r", query)
+    except Exception as exc:
+        # Never the words: the error's own text may hold them too.
+        log.warning("LavaSearch spsearch failed (%s)", type(exc).__name__)
         spsearch_error = True
 
     if decide_prefix(spsearch_error) == DEFAULT_SEARCH_PREFIX:
