@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 01:17+0000\n"
+"POT-Creation-Date: 2027-01-01 09:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -578,7 +578,7 @@ msgstr "Viendo"
 #: cogs/anilist/collection.py:67 cogs/anilist/collection.py:372
 #: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:164
 #: cogs/anilist/helpers.py:265 cogs/anilist/media_view.py:257
-#: cogs/anilist/media_view.py:640 locales/command_strings.py:251
+#: cogs/anilist/media_view.py:640 locales/command_strings.py:252
 msgid "Planning"
 msgstr "Planeando"
 
@@ -592,7 +592,7 @@ msgstr "Completado"
 #: cogs/anilist/collection.py:75 cogs/anilist/collection.py:374
 #: cogs/anilist/edit_forms.py:165 cogs/anilist/feed_delivery.py:167
 #: cogs/anilist/helpers.py:268 cogs/anilist/media_view.py:258
-#: cogs/anilist/media_view.py:643 locales/command_strings.py:243
+#: cogs/anilist/media_view.py:643 locales/command_strings.py:244
 msgid "Paused"
 msgstr "Pausado"
 
@@ -606,7 +606,7 @@ msgstr "Abandonado"
 #: cogs/anilist/collection.py:83 cogs/anilist/collection.py:376
 #: cogs/anilist/edit_forms.py:164 cogs/anilist/feed_delivery.py:168
 #: cogs/anilist/helpers.py:269 cogs/anilist/media_view.py:260
-#: cogs/anilist/media_view.py:644 locales/command_strings.py:277
+#: cogs/anilist/media_view.py:644 locales/command_strings.py:278
 msgid "Repeating"
 msgstr "Repitiendo"
 
@@ -1041,7 +1041,7 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "Se quitó el feed de AniList en {channel}."
 
 #: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:360
-#: cogs/music/music.py:6672 cogs/music/search.py:342 cogs/music/views.py:2555
+#: cogs/music/music.py:6684 cogs/music/search.py:342 cogs/music/views.py:2555
 #: cogs/music/views.py:2725 cogs/music/views.py:2860 cogs/music/views.py:2998
 msgid "Unknown title"
 msgstr "Título desconocido"
@@ -1592,15 +1592,15 @@ msgstr "Tipos"
 msgid "Following ({count})"
 msgstr "Siguiendo ({count})"
 
-#: cogs/anilist/helpers.py:316 locales/command_strings.py:571
+#: cogs/anilist/helpers.py:316 locales/command_strings.py:572
 msgid "Winter"
 msgstr "Invierno"
 
-#: cogs/anilist/helpers.py:317 locales/command_strings.py:371
+#: cogs/anilist/helpers.py:317 locales/command_strings.py:372
 msgid "Spring"
 msgstr "Primavera"
 
-#: cogs/anilist/helpers.py:318 locales/command_strings.py:383
+#: cogs/anilist/helpers.py:318 locales/command_strings.py:384
 msgid "Summer"
 msgstr "Verano"
 
@@ -2236,7 +2236,7 @@ msgstr "Historial de banners"
 msgid "global"
 msgstr "global"
 
-#: cogs/community/avatarhistory.py:52 locales/command_strings.py:599
+#: cogs/community/avatarhistory.py:52 locales/command_strings.py:600
 msgid "server"
 msgstr "servidor"
 
@@ -2926,7 +2926,7 @@ msgstr "julio"
 msgid "August"
 msgstr "agosto"
 
-#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:297
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:298
 msgid "September"
 msgstr "septiembre"
 
@@ -4288,7 +4288,7 @@ msgstr "Spotify: desactivado - tu perfil no muestra tu escucha."
 msgid "Only you can see this for now. Use `{command}` to show it to the servers you share."
 msgstr "Solo tú puedes ver esto por ahora. Usa `{command}` para mostrarlo a los servidores que compartes."
 
-#: cogs/community/profile/registry.py:69 locales/command_strings.py:384
+#: cogs/community/profile/registry.py:69 locales/command_strings.py:385
 msgid "Switch Friend Code"
 msgstr "Código de amigo de Switch"
 
@@ -4300,11 +4300,11 @@ msgstr "Código de amigo de 3DS"
 msgid "BattleTag"
 msgstr "BattleTag"
 
-#: cogs/community/profile/registry.py:72 locales/command_strings.py:282
+#: cogs/community/profile/registry.py:72 locales/command_strings.py:283
 msgid "Riot ID"
 msgstr "Riot ID"
 
-#: cogs/community/profile/registry.py:73 locales/command_strings.py:374
+#: cogs/community/profile/registry.py:73 locales/command_strings.py:375
 msgid "Steam ID"
 msgstr "ID de Steam"
 
@@ -4312,7 +4312,7 @@ msgstr "ID de Steam"
 msgid "Bio"
 msgstr "Biografía"
 
-#: cogs/community/profile/registry.py:232 locales/command_strings.py:259
+#: cogs/community/profile/registry.py:232 locales/command_strings.py:260
 msgid "Pronouns"
 msgstr "Pronombres"
 
@@ -8462,12 +8462,12 @@ msgstr "Gracias, tu comentario se ha guardado."
 msgid "Comment on ticket #{number}: {comment}"
 msgstr "Comentario sobre el ticket #{number}: {comment}"
 
-#: cogs/config/tickets/rating.py:294
+#: cogs/config/tickets/rating.py:299
 #, python-brace-format
 msgid "How was the support you got in {server} on ticket #{number}?"
 msgstr "¿Qué tal fue la atención que recibiste en {server} con el ticket #{number}?"
 
-#: cogs/config/tickets/rating.py:298
+#: cogs/config/tickets/rating.py:303
 msgid "Staff can see your rating."
 msgstr "El staff puede ver tu valoración."
 
@@ -10240,7 +10240,7 @@ msgstr "Añade un eco prolongado a cada sonido."
 msgid "Smooth the lows and even the volume for gentle listening."
 msgstr "Suaviza los graves e iguala el volumen para una escucha tranquila."
 
-#: cogs/music/fairqueue.py:97 cogs/music/music.py:4307 cogs/music/music.py:6593
+#: cogs/music/fairqueue.py:97 cogs/music/music.py:4307 cogs/music/music.py:6605
 #: cogs/system/activity_actions.py:316
 msgid "Could not find any tracks for that query."
 msgstr "No se encontraron pistas para esa búsqueda."
@@ -10271,7 +10271,7 @@ msgid_plural " {dropped} tracks were not added - the limit is {cap} per member."
 msgstr[0] " {dropped} canción no se añadió - el límite es de {cap} por miembro."
 msgstr[1] " {dropped} canciones no se añadieron - el límite es de {cap} por miembro."
 
-#: cogs/music/fairqueue.py:126 cogs/music/music.py:6549
+#: cogs/music/fairqueue.py:126 cogs/music/music.py:6561
 #: cogs/music/playlists_shared.py:1236
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
@@ -10316,7 +10316,7 @@ msgstr "-# La sincronización en directo no está disponible para esta pista."
 msgid "Follow along"
 msgstr "Seguir en directo"
 
-#: cogs/music/lyrics.py:850 cogs/music/music.py:5564 cogs/music/music.py:6276
+#: cogs/music/lyrics.py:850 cogs/music/music.py:5576 cogs/music/music.py:6288
 #: cogs/music/views.py:1178
 msgid "There's nothing playing right now."
 msgstr "No hay nada reproduciéndose ahora mismo."
@@ -10387,7 +10387,7 @@ msgstr "aleatorio"
 msgid "in order"
 msgstr "en orden"
 
-#: cogs/music/music.py:1588 cogs/music/music.py:5214 cogs/music/music.py:5699
+#: cogs/music/music.py:1588 cogs/music/music.py:5214 cogs/music/music.py:5711
 #: cogs/music/views.py:559
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr "No suena nada ahora mismo. Pon algo con `/play`."
@@ -10459,7 +10459,7 @@ msgid "The player is already active in {channel}."
 msgstr "El reproductor ya está activo en {channel}."
 
 #: cogs/music/music.py:4208 cogs/music/music.py:4301 cogs/music/music.py:4837
-#: cogs/music/music.py:6444 cogs/music/music.py:6587
+#: cogs/music/music.py:6456 cogs/music/music.py:6599
 #: cogs/music/playlists_shared.py:1111 cogs/music/playlists_shared.py:1168
 #: cogs/music/playlists_shared.py:1569 cogs/music/playlists_shared.py:1642
 #: cogs/music/search.py:516 cogs/music/views.py:2916
@@ -10467,7 +10467,7 @@ msgstr "El reproductor ya está activo en {channel}."
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr "La música no está disponible ahora mismo. Inténtalo de nuevo en unos minutos."
 
-#: cogs/music/music.py:4235 cogs/music/music.py:4829 cogs/music/music.py:6472
+#: cogs/music/music.py:4235 cogs/music/music.py:4829 cogs/music/music.py:6484
 #: cogs/music/playlists_shared.py:952
 msgid "You must be in a voice channel first."
 msgstr "Primero debes estar en un canal de voz."
@@ -10580,330 +10580,339 @@ msgstr "El reproductor ahora muestra una carátula grande. Las cuadradas, como l
 msgid "The player now shows a small cover."
 msgstr "El reproductor ahora muestra una carátula pequeña."
 
-#: cogs/music/music.py:5432
+#: cogs/music/music.py:5422 cogs/system/activity.py:148
+#: cogs/system/activity_actions.py:142
+msgid "The player can't be reached right now. Try again in a moment."
+msgstr "No se puede acceder al reproductor ahora mismo. Inténtalo de nuevo en un momento."
+
+#: cogs/music/music.py:5424
+msgid "Type `/music open` to open the player: it only works with a slash."
+msgstr "Escribe `/music open` para abrir el reproductor: solo funciona con la barra."
+
+#: cogs/music/music.py:5444
 msgid "The voice channel player is off on this server. The panel and the commands still work."
 msgstr "El reproductor del canal de voz está desactivado en este servidor. El panel y los comandos siguen funcionando."
 
-#: cogs/music/music.py:5437
-msgid "The voice channel player is on: members can open it from the panel or from the voice channel's activities."
-msgstr "El reproductor del canal de voz está activado: los miembros pueden abrirlo desde el panel o desde las actividades del canal de voz."
+#: cogs/music/music.py:5449
+msgid "The voice channel player is on: members can open it with `/music open`, from the panel or from the voice channel's activities."
+msgstr "El reproductor del canal de voz está activado: los miembros pueden abrirlo con `/music open`, desde el panel o desde las actividades del canal de voz."
 
-#: cogs/music/music.py:5442
+#: cogs/music/music.py:5454
 msgid "The voice channel player is on for this server, but it isn't available right now."
 msgstr "El reproductor del canal de voz está activado en este servidor, pero no está disponible en este momento."
 
-#: cogs/music/music.py:5470
+#: cogs/music/music.py:5482
 msgid "You can't block yourself, a bot, or someone who manages this server's music."
 msgstr "No puedes bloquearte a ti, a un bot ni a alguien que gestiona la música de este servidor."
 
-#: cogs/music/music.py:5488
+#: cogs/music/music.py:5500
 #, python-brace-format
 msgid "{member} can no longer add songs, vote or use the controls until this session ends. `/music unblock` undoes it."
 msgstr "{member} ya no puede añadir canciones, votar ni usar los controles hasta que termine esta sesión. `/music unblock` lo deshace."
 
-#: cogs/music/music.py:5493
+#: cogs/music/music.py:5505
 #, python-brace-format
 msgid " {count} waiting song was removed."
 msgid_plural " {count} waiting songs were removed."
 msgstr[0] " Se quitó {count} canción en espera."
 msgstr[1] " Se quitaron {count} canciones en espera."
 
-#: cogs/music/music.py:5514
+#: cogs/music/music.py:5526
 #, python-brace-format
 msgid "{member} can use the music again."
 msgstr "{member} puede volver a usar la música."
 
-#: cogs/music/music.py:5516
+#: cogs/music/music.py:5528
 #, python-brace-format
 msgid "{member} is not blocked from the music."
 msgstr "{member} no tiene la música bloqueada."
 
-#: cogs/music/music.py:5534 cogs/music/views.py:1143
+#: cogs/music/music.py:5546 cogs/music/views.py:1143
 #: cogs/system/activity_actions.py:217
 msgid "There's no previous track to go back to."
 msgstr "No hay ninguna pista anterior a la que volver."
 
-#: cogs/music/music.py:5542 cogs/music/views.py:1154
+#: cogs/music/music.py:5554 cogs/music/views.py:1154
 #: cogs/system/activity_actions.py:220
 msgid "I can't go back - the previous track is no longer available."
 msgstr "No puedo volver atrás - la pista anterior ya no está disponible."
 
-#: cogs/music/music.py:5546
+#: cogs/music/music.py:5558
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "Volví a **{title}** de `{author}`."
 
-#: cogs/music/music.py:5567 cogs/music/views.py:1176
+#: cogs/music/music.py:5579 cogs/music/views.py:1176
 #: cogs/system/activity_actions.py:207
 msgid "I can't seek within a live stream."
 msgstr "No puedo saltar dentro de una transmisión en directo."
 
-#: cogs/music/music.py:5572
+#: cogs/music/music.py:5584
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "No pude leer esa posición. Prueba `1:23`, `90` o `+30`."
 
-#: cogs/music/music.py:5577
+#: cogs/music/music.py:5589
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "Salté a {position}."
 
-#: cogs/music/music.py:5589
+#: cogs/music/music.py:5601
 msgid "Stopped playback and cleared the queue."
 msgstr "Detuve la reproducción y vacié la cola."
 
-#: cogs/music/music.py:5603
+#: cogs/music/music.py:5615
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "Volumen establecido en {volume}%."
 
-#: cogs/music/music.py:5614
+#: cogs/music/music.py:5626
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "Añade algunas pistas más a la cola antes de mezclar."
 
-#: cogs/music/music.py:5616 cogs/music/views.py:2215
+#: cogs/music/music.py:5628 cogs/music/views.py:2215
 msgid "Shuffled the queue."
 msgstr "He mezclado la cola."
 
-#: cogs/music/music.py:5628 cogs/music/views.py:2231
+#: cogs/music/music.py:5640 cogs/music/views.py:2231
 msgid "The queue is already empty."
 msgstr "La cola ya está vacía."
 
-#: cogs/music/music.py:5631 cogs/music/views.py:2237
+#: cogs/music/music.py:5643 cogs/music/views.py:2237
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "Se quitaron {count} pista(s) de la cola."
 
-#: cogs/music/music.py:5648
+#: cogs/music/music.py:5660
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "Modo de repetición configurado a `{mode}`."
 
-#: cogs/music/music.py:5684 cogs/music/views.py:2347
+#: cogs/music/music.py:5696 cogs/music/views.py:2347
 msgid "Nothing has played yet in this session."
 msgstr "Todavía no se ha reproducido nada en esta sesión."
 
-#: cogs/music/music.py:5720
+#: cogs/music/music.py:5732
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "Desconectado del canal de voz. El 24/7 está en pausa en este servidor hasta tu próximo /play o hasta que lo reactives."
 
-#: cogs/music/music.py:5725 cogs/music/views.py:1559
+#: cogs/music/music.py:5737 cogs/music/views.py:1559
 msgid "Disconnected from the voice channel."
 msgstr "Desconectada del canal de voz."
 
-#: cogs/music/music.py:5752
+#: cogs/music/music.py:5764
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "La música 24/7 forma parte de Yasuho+. Mira /premium para ver las opciones."
 
-#: cogs/music/music.py:5792 cogs/music/music.py:5843
+#: cogs/music/music.py:5804 cogs/music/music.py:5855
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "No tengo permiso para unirme a {channel} (necesito Conectar y Hablar ahí). El 24/7 no se ha activado."
 
-#: cogs/music/music.py:5811
+#: cogs/music/music.py:5823
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "El 24/7 de Yasuho+ está completo ahora mismo ({max} servidores). Inténtalo más tarde."
 
-#: cogs/music/music.py:5831
+#: cogs/music/music.py:5843
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "El 24/7 ya está configurado para {channel}, pero todavía no he podido unirme: {reason}"
 
-#: cogs/music/music.py:5852
+#: cogs/music/music.py:5864
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "El 24/7 está activado para {channel}. Me quedaré conectado allí."
 
-#: cogs/music/music.py:5865
+#: cogs/music/music.py:5877
 msgid "24/7 is already off for this server."
 msgstr "El 24/7 ya está desactivado en este servidor."
 
-#: cogs/music/music.py:5870
+#: cogs/music/music.py:5882
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "El 24/7 está ahora desactivado en este servidor. Me iré como siempre cuando no haya actividad o el canal esté vacío."
 
-#: cogs/music/music.py:5931
+#: cogs/music/music.py:5943
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "El 24/7 aún no está activo. Usa primero /music alwayson enable."
 
-#: cogs/music/music.py:5936 cogs/music/playlists_shared.py:1120
+#: cogs/music/music.py:5948 cogs/music/playlists_shared.py:1120
 #: cogs/music/playlists_shared.py:1317 cogs/music/playlists_shared.py:1358
 #: cogs/music/playlists_shared.py:1746
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "No hay ninguna playlist de servidor llamada **{name}**."
 
-#: cogs/music/music.py:5943
+#: cogs/music/music.py:5955
 msgid "The 24/7 playlist is off."
 msgstr "La lista 24/7 está desactivada."
 
-#: cogs/music/music.py:5946
+#: cogs/music/music.py:5958
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "La lista 24/7 ahora es **{name}** ({order})."
 
-#: cogs/music/music.py:5963
+#: cogs/music/music.py:5975
 msgid "24/7 playlist: off"
 msgstr "Lista 24/7: desactivada"
 
-#: cogs/music/music.py:5968
+#: cogs/music/music.py:5980
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "Lista 24/7: **{name}** ({order})"
 
-#: cogs/music/music.py:5986
+#: cogs/music/music.py:5998
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "El 24/7 está desactivado en este servidor. Mira /premium para activarlo."
 
-#: cogs/music/music.py:5991
+#: cogs/music/music.py:6003
 msgid "an unknown channel"
 msgstr "un canal desconocido"
 
-#: cogs/music/music.py:5998
+#: cogs/music/music.py:6010
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "El 24/7 está configurado para {channel} (inactivo - requiere Yasuho+)."
 
-#: cogs/music/music.py:6008
+#: cogs/music/music.py:6020
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "El 24/7 está configurado para {channel}, pero en pausa hasta el próximo /play o reinicio (alguien me desconectó)."
 
-#: cogs/music/music.py:6016
+#: cogs/music/music.py:6028
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "El 24/7 está activado para {channel}."
 
-#: cogs/music/music.py:6038 tools/time.py:559
+#: cogs/music/music.py:6050 tools/time.py:559
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} segundo"
 msgstr[1] "{count} segundos"
 
-#: cogs/music/music.py:6042 tools/duration_choices.py:32 tools/time.py:558
+#: cogs/music/music.py:6054 tools/duration_choices.py:32 tools/time.py:558
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} minuto"
 msgstr[1] "{count} minutos"
 
-#: cogs/music/music.py:6066 cogs/music/music.py:6184
+#: cogs/music/music.py:6078 cogs/music/music.py:6196
 msgid "That effect isn't available."
 msgstr "Ese efecto no está disponible."
 
-#: cogs/music/music.py:6075
+#: cogs/music/music.py:6087
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "Estás cambiando de efecto demasiado rápido. Inténtalo de nuevo en {delay}."
 
-#: cogs/music/music.py:6080
+#: cogs/music/music.py:6092
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "Muchos servidores están usando efectos ahora mismo - inténtalo de nuevo en un momento."
 
-#: cogs/music/music.py:6083
+#: cogs/music/music.py:6095
 msgid "Something went wrong applying that effect."
 msgstr "Algo salió mal al aplicar ese efecto."
 
-#: cogs/music/music.py:6094
+#: cogs/music/music.py:6106
 msgid "Effects cleared."
 msgstr "Efectos quitados."
 
-#: cogs/music/music.py:6095
+#: cogs/music/music.py:6107
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "Efecto ajustado a {emoji} {label}."
 
-#: cogs/music/music.py:6158
+#: cogs/music/music.py:6170
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "Solo los miembros con el permiso Gestionar servidor o el rol DJ pueden guardar el efecto predeterminado del servidor."
 
-#: cogs/music/music.py:6165
+#: cogs/music/music.py:6177
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "Guardar un efecto predeterminado es una ventaja de Yasuho+."
 
-#: cogs/music/music.py:6181
+#: cogs/music/music.py:6193
 msgid "Saved as this server's default effect."
 msgstr "Guardado como efecto predeterminado de este servidor."
 
-#: cogs/music/music.py:6183
+#: cogs/music/music.py:6195
 msgid "The server's default effect was cleared."
 msgstr "Se borró el efecto predeterminado del servidor."
 
-#: cogs/music/music.py:6255
+#: cogs/music/music.py:6267
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "Has consultado demasiadas letras. Inténtalo de nuevo en {delay}."
 
-#: cogs/music/music.py:6260
+#: cogs/music/music.py:6272
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "Este servidor ha consultado demasiadas letras. Inténtalo de nuevo en {delay}."
 
-#: cogs/music/music.py:6290 cogs/system/activity.py:187
+#: cogs/music/music.py:6302 cogs/system/activity.py:187
 msgid "I couldn't find any lyrics for this track."
 msgstr "No encontré ninguna letra para esta pista."
 
-#: cogs/music/music.py:6400 cogs/music/views.py:2716
+#: cogs/music/music.py:6412 cogs/music/views.py:2716
 msgid "You have no saved favourites yet."
 msgstr "Todavía no tienes favoritos guardados."
 
-#: cogs/music/music.py:6403
+#: cogs/music/music.py:6415
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} aún no tiene favoritos guardados."
 
-#: cogs/music/music.py:6460
+#: cogs/music/music.py:6472
 msgid "You have no saved favourites to play."
 msgstr "No tienes favoritos guardados para reproducir."
 
-#: cogs/music/music.py:6493
+#: cogs/music/music.py:6505
 msgid "None of your favourites could be loaded right now."
 msgstr "Ninguno de tus favoritos pudo cargarse en este momento."
 
-#: cogs/music/music.py:6499 cogs/music/music.py:6558
+#: cogs/music/music.py:6511 cogs/music/music.py:6570
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " {deferred} favorito antiguo sigue esperando - vuelve a ejecutar el comando para añadirlo."
 msgstr[1] " {deferred} favoritos antiguos siguen esperando - vuelve a ejecutar el comando para añadirlos."
 
-#: cogs/music/music.py:6541
+#: cogs/music/music.py:6553
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "Se añadió {count} pista de tus favoritos a la cola."
 msgstr[1] "Se añadieron {count} pistas de tus favoritos a la cola."
 
-#: cogs/music/music.py:6580
+#: cogs/music/music.py:6592
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "No hay nada reproduciéndose - dame el nombre o el enlace de una canción para guardarla."
 
-#: cogs/music/music.py:6599
+#: cogs/music/music.py:6611
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "Se añadió **{title}** de `{author}` a tus favoritos."
 
-#: cogs/music/music.py:6609 cogs/music/views.py:1518
+#: cogs/music/music.py:6621 cogs/music/views.py:1518
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "Tus favoritos están completos (máx. {max}). Elimina algunos primero."
 
-#: cogs/music/music.py:6641 cogs/music/views.py:1350
+#: cogs/music/music.py:6653 cogs/music/views.py:1350
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** ya está en tus favoritos."
 
-#: cogs/music/music.py:6659
+#: cogs/music/music.py:6671
 msgid "You have no saved favourites to remove."
 msgstr "No tienes favoritos guardados para eliminar."
 
-#: cogs/music/music.py:6663
+#: cogs/music/music.py:6675
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "Elige un número entre 1 y {max}."
 
-#: cogs/music/music.py:6670 cogs/music/views.py:3000
+#: cogs/music/music.py:6682 cogs/music/views.py:3000
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "Se eliminó **{title}** de tus favoritos."
@@ -11469,7 +11478,7 @@ msgid "Loop"
 msgstr "Bucle"
 
 #: cogs/music/views.py:756 cogs/music/views.py:1989 cogs/system/activity.py:179
-#: locales/command_strings.py:363
+#: locales/command_strings.py:364
 msgid "Shuffle"
 msgstr "Aleatorio"
 
@@ -11793,10 +11802,6 @@ msgstr "Reintentar"
 #: cogs/system/activity.py:604
 msgid "That didn't work"
 msgstr "No funcionó"
-
-#: cogs/system/activity.py:148 cogs/system/activity_actions.py:142
-msgid "The player can't be reached right now. Try again in a moment."
-msgstr "No se puede acceder al reproductor ahora mismo. Inténtalo de nuevo en un momento."
 
 #: cogs/system/activity.py:149
 msgid "Open me in Discord"
@@ -12984,11 +12989,11 @@ msgstr ""
 "\n"
 "Usa el menú para ir a una categoría, las flechas para navegar, o `{prefix}help <command>` para un comando específico."
 
-#: cogs/system/help.py:717 locales/command_strings.py:590
+#: cogs/system/help.py:717 locales/command_strings.py:591
 msgid "on"
 msgstr "activado"
 
-#: cogs/system/help.py:717 locales/command_strings.py:588
+#: cogs/system/help.py:717 locales/command_strings.py:589
 msgid "off"
 msgstr "desactivado"
 
@@ -14738,1496 +14743,1500 @@ msgid "Open the moderation-log control panel."
 msgstr "Abre el panel de control del registro de moderación."
 
 #: locales/command_strings.py:231
+msgid "Open the player in your voice channel."
+msgstr "Abre el reproductor en tu canal de voz."
+
+#: locales/command_strings.py:232
 msgid "Open the self-role menu builder."
 msgstr "Abre el creador del menú de roles."
 
-#: locales/command_strings.py:232
+#: locales/command_strings.py:233
 msgid "Open the ticket settings panel (edit every option in place)."
 msgstr "Abrir el panel de ajustes de tickets (edita cada opcion sobre la marcha)."
 
-#: locales/command_strings.py:233
+#: locales/command_strings.py:234
 msgid "Open the welcome control panel."
 msgstr "Abre el panel de control de bienvenida."
 
-#: locales/command_strings.py:234
+#: locales/command_strings.py:235
 msgid "Open this server's AniList feed control panel."
 msgstr "Abre el panel de control del feed de AniList de este servidor."
 
-#: locales/command_strings.py:235
+#: locales/command_strings.py:236
 msgid "Open your AniList home: link your account, search, see your lists."
 msgstr "Abre tu inicio de AniList: vincula tu cuenta, busca, mira tus listas."
 
-#: locales/command_strings.py:236
+#: locales/command_strings.py:237
 msgid "Open your anime or manga list, by status."
 msgstr "Abre tu lista de anime o manga, por estado."
 
-#: locales/command_strings.py:237
+#: locales/command_strings.py:238
 msgid "Open your personal preferences panel."
 msgstr "Abre tu panel de preferencias personales."
 
-#: locales/command_strings.py:238
+#: locales/command_strings.py:239
 msgid "Optional role to ping on each new episode."
 msgstr "Rol opcional a mencionar en cada episodio nuevo."
 
-#: locales/command_strings.py:239
+#: locales/command_strings.py:240
 msgid "Paginated moderation case history (optionally filtered to a member)."
 msgstr "Historial paginado de casos de moderación (opcionalmente filtrado por miembro)."
 
-#: locales/command_strings.py:240
+#: locales/command_strings.py:241
 msgid "Pause the current track."
 msgstr "Pausa la pista actual."
 
-#: locales/command_strings.py:241
+#: locales/command_strings.py:242
 msgid "Pause welcome messages during a burst. Leave empty to see the setting."
 msgstr "Pausa las bienvenidas durante una oleada. Déjalo vacío para ver el ajuste."
 
-#: locales/command_strings.py:242
+#: locales/command_strings.py:243
 msgid "Pause welcome messages while many members join at once."
 msgstr "Pausa los mensajes de bienvenida cuando entran muchos miembros a la vez."
 
-#: locales/command_strings.py:244
+#: locales/command_strings.py:245
 msgid "Permanently delete your profile, gaming IDs and visibility choices."
 msgstr "Elimina permanentemente tu perfil, tus IDs de juego y tus opciones de visibilidad."
 
-#: locales/command_strings.py:245
+#: locales/command_strings.py:246
 msgid "Permanently delete your saved avatars and disable future tracking."
 msgstr "Elimina permanentemente tus avatares guardados y desactiva el seguimiento futuro."
 
-#: locales/command_strings.py:246
+#: locales/command_strings.py:247
 msgid "Pick a level reward to remove from a list of every rule set up."
 msgstr "Elige una recompensa de nivel para eliminar de una lista con todas las reglas configuradas."
 
-#: locales/command_strings.py:247
+#: locales/command_strings.py:248
 msgid "Pick a no-XP zone to remove from a list of every one configured."
 msgstr "Elige una zona sin XP para eliminar de una lista con todas las configuradas."
 
-#: locales/command_strings.py:248
+#: locales/command_strings.py:249
 msgid "Pick an XP boost to remove from a list of every one configured."
 msgstr "Elige un impulso de XP para eliminar de una lista con todos los configurados."
 
-#: locales/command_strings.py:249
+#: locales/command_strings.py:250
 msgid "Pick the language I answer you in."
 msgstr "Elige el idioma en el que te respondo."
 
-#: locales/command_strings.py:250
+#: locales/command_strings.py:251
 msgid "Ping a role on the airing post of a tracked title."
 msgstr "Menciona un rol en la publicación de emisión de un título seguido."
 
-#: locales/command_strings.py:252
+#: locales/command_strings.py:253
 msgid "Play a game of Tic-Tac-Toe against the bot. You are X."
 msgstr "Juega una partida de tres en raya contra el bot. Tú eres X."
 
-#: locales/command_strings.py:253
+#: locales/command_strings.py:254
 msgid "Play a track or playlist, or add it to the queue."
 msgstr "Reproduce una pista o lista de reproducción, o añádela a la cola."
 
-#: locales/command_strings.py:254
+#: locales/command_strings.py:255
 msgid "Play it shuffled or in order."
 msgstr "Reproducirla aleatoriamente o en orden."
 
-#: locales/command_strings.py:255
+#: locales/command_strings.py:256
 msgid "Post a \"Request a song\" panel in a channel."
 msgstr "Publicar un panel \"Pedir una canción\" en un canal."
 
-#: locales/command_strings.py:256
+#: locales/command_strings.py:257
 msgid "Post a Verify button that grants a role (one click, one way)."
 msgstr "Publica un botón Verify que concede un rol (un clic, sin vuelta atrás)."
 
-#: locales/command_strings.py:257
+#: locales/command_strings.py:258
 msgid "Post a suggestion for this server."
 msgstr "Publicar una sugerencia para este servidor."
 
-#: locales/command_strings.py:258
+#: locales/command_strings.py:259
 msgid "Post the ticket panel and turn support tickets on."
 msgstr "Publicar el panel de tickets y activar el soporte."
 
-#: locales/command_strings.py:260
+#: locales/command_strings.py:261
 msgid "Put [Solved] in front of the post title."
 msgstr "Antepone [Solved] al título del post."
 
-#: locales/command_strings.py:261
+#: locales/command_strings.py:262
 msgid "Queue every track in a shared server playlist and start playing."
 msgstr "Añade a la cola todas las canciones de una playlist compartida del servidor y empieza a reproducir."
 
-#: locales/command_strings.py:262
+#: locales/command_strings.py:263
 msgid "Queue every track in your favourites and start playing."
 msgstr "Encola todas las pistas de tus favoritos y empieza a reproducir."
 
-#: locales/command_strings.py:263
+#: locales/command_strings.py:264
 msgid "Re-apply the mute role's channel permissions everywhere."
 msgstr "Volver a aplicar en todas partes los permisos de canal del rol de silencio."
 
-#: locales/command_strings.py:264
+#: locales/command_strings.py:265
 msgid "Remind members before a scheduled event starts."
 msgstr "Recordar a los miembros antes de que empiece un evento programado."
 
-#: locales/command_strings.py:265
+#: locales/command_strings.py:266
 msgid "Remind you of something later."
 msgstr "Te recuerda algo más tarde."
 
-#: locales/command_strings.py:266
+#: locales/command_strings.py:267
 msgid "Remove a member from the live-alert watchlist."
 msgstr "Elimina a un miembro de la lista de alertas en directo."
 
-#: locales/command_strings.py:267
+#: locales/command_strings.py:268
 msgid "Remove a role from a member."
 msgstr "Quita un rol a un miembro."
 
-#: locales/command_strings.py:268
+#: locales/command_strings.py:269
 msgid "Remove a user from the bot-wide blacklist."
 msgstr "Elimina a un usuario de la lista negra global del bot."
 
-#: locales/command_strings.py:269
+#: locales/command_strings.py:270
 msgid "Remove a warn from a member."
 msgstr "Elimina una advertencia de un miembro."
 
-#: locales/command_strings.py:270
+#: locales/command_strings.py:271
 msgid "Remove an emoji-to-role mapping from a message."
 msgstr "Elimina un vínculo de emoji a rol de un mensaje."
 
-#: locales/command_strings.py:271
+#: locales/command_strings.py:272
 msgid "Remove one extra starboard. Its posts stay where they are."
 msgstr "Quita un starboard extra. Sus publicaciones se quedan donde están."
 
-#: locales/command_strings.py:272
+#: locales/command_strings.py:273
 msgid "Remove the favourite at the given position in your list."
 msgstr "Elimina el favorito en la posición indicada de tu lista."
 
-#: locales/command_strings.py:273
+#: locales/command_strings.py:274
 msgid "Remove the request panel of a channel."
 msgstr "Eliminar el panel de peticiones de un canal."
 
-#: locales/command_strings.py:274
+#: locales/command_strings.py:275
 msgid "Remove your personal rank-card style and go back to the server's."
 msgstr "Quitar tu estilo de tarjeta personal y volver al del servidor."
 
-#: locales/command_strings.py:275
+#: locales/command_strings.py:276
 msgid "Rename a shared server playlist (its creator or a moderator only)."
 msgstr "Renombra una playlist compartida del servidor (solo su creador o un moderador)."
 
-#: locales/command_strings.py:276
+#: locales/command_strings.py:277
 msgid "Repeat it: hourly, daily, weekly, or a duration like 2d (min 1h, max 365d). Blank fires once."
 msgstr "Repetir: hourly, daily, weekly o una duración como 2d (mín. 1h, máx. 365d). Vacío = una sola vez."
 
-#: locales/command_strings.py:278
+#: locales/command_strings.py:279
 msgid "Replay the previous track and requeue the current one."
 msgstr "Repite la pista anterior y vuelve a poner la actual en la cola."
 
-#: locales/command_strings.py:279
+#: locales/command_strings.py:280
 msgid "Reset EVERY member's XP for this server (double confirmation)."
 msgstr "Restablece el XP de TODOS los miembros de este servidor (doble confirmación)."
 
-#: locales/command_strings.py:280
+#: locales/command_strings.py:281
 msgid "Reset one member's XP to 0 (asks for confirmation first)."
 msgstr "Restablece a 0 el XP de un miembro (pide confirmación antes)."
 
-#: locales/command_strings.py:281
+#: locales/command_strings.py:282
 msgid "Resume the player if it is paused."
 msgstr "Reanuda el reproductor si está pausado."
 
-#: locales/command_strings.py:283
+#: locales/command_strings.py:284
 msgid "Role pinged inside every new ticket."
 msgstr "Rol mencionado dentro de cada ticket nuevo."
 
-#: locales/command_strings.py:284
+#: locales/command_strings.py:285
 msgid "Run one of this server's custom commands."
 msgstr "Ejecutar uno de los comandos personalizados de este servidor."
 
-#: locales/command_strings.py:285
+#: locales/command_strings.py:286
 msgid "Save a playlist link as a server playlist (optionally kept in sync)."
 msgstr "Guardar un enlace de playlist como playlist del servidor (opcionalmente sincronizada)."
 
-#: locales/command_strings.py:286
+#: locales/command_strings.py:287
 msgid "Save and apply configuration templates (Yasuho+)."
 msgstr "Guarda y aplica plantillas de configuración (Yasuho+)."
 
-#: locales/command_strings.py:287
+#: locales/command_strings.py:288
 msgid "Save the changes you make to your rooms."
 msgstr "Guarda los cambios que hagas en tus salas."
 
-#: locales/command_strings.py:288
+#: locales/command_strings.py:289
 msgid "Save the current track and queue as a shared server playlist."
 msgstr "Guarda la pista actual y la cola como una playlist compartida del servidor."
 
-#: locales/command_strings.py:289
+#: locales/command_strings.py:290
 msgid "Save the current track, or a searched track, to your favourites."
 msgstr "Guarda la pista actual, o una pista buscada, en tus favoritos."
 
-#: locales/command_strings.py:290
+#: locales/command_strings.py:291
 msgid "Save this server's configuration as a template (Yasuho+)."
 msgstr "Guarda la configuración de este servidor como plantilla (Yasuho+)."
 
-#: locales/command_strings.py:291
+#: locales/command_strings.py:292
 msgid "Score a title on your AniList list."
 msgstr "Puntua un titulo en tu lista de AniList."
 
-#: locales/command_strings.py:292
+#: locales/command_strings.py:293
 msgid "Search Wikipedia for a short summary of a topic."
 msgstr "Busca en Wikipedia un breve resumen de un tema."
 
-#: locales/command_strings.py:293
+#: locales/command_strings.py:294
 msgid "Secondary music controls: seek, loop, shuffle, lyrics, effects..."
 msgstr "Controles de musica secundarios: avanzar, bucle, aleatorio, letras, efectos..."
 
-#: locales/command_strings.py:294
+#: locales/command_strings.py:295
 msgid "See and manage the external accounts linked to your profile."
 msgstr "Consulta y gestiona las cuentas externas vinculadas a tu perfil."
 
-#: locales/command_strings.py:295
+#: locales/command_strings.py:296
 msgid "See the birthdays coming up in this server."
 msgstr "Ver los próximos cumpleaños en este servidor."
 
-#: locales/command_strings.py:296
+#: locales/command_strings.py:297
 msgid "Send new members a direct message. Leave both empty to see the current one."
 msgstr "Envía un mensaje directo a los nuevos. Deja ambos vacíos para ver el actual."
 
-#: locales/command_strings.py:298
+#: locales/command_strings.py:299
 msgid "Set a member's XP to an exact total."
 msgstr "Fija el XP de un miembro a un total exacto."
 
-#: locales/command_strings.py:299
+#: locales/command_strings.py:300
 msgid "Set how level-ups are announced (off / channel / dm / fixed)."
 msgstr "Define cómo se anuncian las subidas de nivel (off / channel / dm / fixed)."
 
-#: locales/command_strings.py:300
+#: locales/command_strings.py:301
 msgid "Set how much XP a member earns per eligible minute in voice (1-60)."
 msgstr "Define cuánto XP gana un miembro por minuto elegible en voz (1-60)."
 
-#: locales/command_strings.py:301
+#: locales/command_strings.py:302
 msgid "Set the Solved tag, the title prefix and the lock used by /ticket solved."
 msgstr "Configura la etiqueta Solved, el prefijo del título y el bloqueo que usa /ticket solved."
 
-#: locales/command_strings.py:302
+#: locales/command_strings.py:303
 msgid "Set the accent colour of your rank card's progress bar."
 msgstr "Definir el color de acento de la barra de progreso de tu tarjeta de rango."
 
-#: locales/command_strings.py:303
+#: locales/command_strings.py:304
 msgid "Set the channel where moderation logs are sent."
 msgstr "Establece el canal donde se envían los registros de moderación."
 
-#: locales/command_strings.py:304
+#: locales/command_strings.py:305
 msgid "Set the loop mode for the queue."
 msgstr "Establece el modo de repetición de la cola."
 
-#: locales/command_strings.py:305
+#: locales/command_strings.py:306
 msgid "Set the ping role, the message and whether Shorts are posted."
 msgstr "Configura el rol a mencionar, el mensaje y si se publican los Shorts."
 
-#: locales/command_strings.py:306
+#: locales/command_strings.py:307
 msgid "Set the player volume (0-200)."
 msgstr "Ajusta el volumen del reproductor (0-200)."
 
-#: locales/command_strings.py:307
+#: locales/command_strings.py:308
 msgid "Set the server's default language."
 msgstr "Define el idioma predeterminado del servidor."
 
-#: locales/command_strings.py:308
+#: locales/command_strings.py:309
 msgid "Set the starboard channel and the star threshold."
 msgstr "Establece el canal de destacados y el umbral de estrellas."
 
-#: locales/command_strings.py:309
+#: locales/command_strings.py:310
 msgid "Set the status of a title on your list."
 msgstr "Establece el estado de un titulo en tu lista."
 
-#: locales/command_strings.py:310
+#: locales/command_strings.py:311
 msgid "Set the time zone your reminder times are read in."
 msgstr "Elige la zona horaria que se usa para tus recordatorios."
 
-#: locales/command_strings.py:311
+#: locales/command_strings.py:312
 msgid "Set the welcome channel and message."
 msgstr "Define el canal y el mensaje de bienvenida."
 
-#: locales/command_strings.py:312
+#: locales/command_strings.py:313
 msgid "Set this server's rank-card background from an attached image."
 msgstr "Establece el fondo de la tarjeta de rango de este servidor a partir de una imagen adjunta."
 
-#: locales/command_strings.py:313
+#: locales/command_strings.py:314
 msgid "Set up anime episode alerts in a few clicks."
 msgstr "Configura avisos de episodios de anime en unos pocos clics."
 
-#: locales/command_strings.py:314
+#: locales/command_strings.py:315
 msgid "Set up birthday celebrations."
 msgstr "Configurar las celebraciones de cumpleaños."
 
-#: locales/command_strings.py:315
+#: locales/command_strings.py:316
 msgid "Set up the suggestion box."
 msgstr "Configurar el buzón de sugerencias."
 
-#: locales/command_strings.py:316
+#: locales/command_strings.py:317
 msgid "Set whether members keep every earned reward, or only the latest."
 msgstr "Define si los miembros conservan todas las recompensas ganadas, o solo la más reciente."
 
-#: locales/command_strings.py:317
+#: locales/command_strings.py:318
 msgid "Set your AFK status, with an optional message."
 msgstr "Configura tu estado AFK, con un mensaje opcional."
 
-#: locales/command_strings.py:318
+#: locales/command_strings.py:319
 msgid "Share your birthday with this server (day and month only)."
 msgstr "Compartir tu cumpleaños con este servidor (solo día y mes)."
 
-#: locales/command_strings.py:319
+#: locales/command_strings.py:320
 msgid "Show AniList stats for a user (defaults to your linked account)."
 msgstr "Muestra las estadisticas de AniList de un usuario (por defecto, tu cuenta vinculada)."
 
-#: locales/command_strings.py:320
+#: locales/command_strings.py:321
 msgid "Show NASA's Astronomy Picture of the Day."
 msgstr "Muestra la Imagen Astronómica del Día de la NASA."
 
-#: locales/command_strings.py:321
+#: locales/command_strings.py:322
 msgid "Show a collage of a user's avatar / server avatar / banner history."
 msgstr "Muestra un collage del historial de avatar / avatar de servidor / banner de un usuario."
 
-#: locales/command_strings.py:322
+#: locales/command_strings.py:323
 msgid "Show a muted AniList user's activity in this feed again."
 msgstr "Volver a mostrar en este feed la actividad de un usuario de AniList silenciado."
 
-#: locales/command_strings.py:323
+#: locales/command_strings.py:324
 msgid "Show a single moderation case by its number."
 msgstr "Muestra un caso de moderación específico por su número."
 
-#: locales/command_strings.py:324
+#: locales/command_strings.py:325
 msgid "Show every XP boost configured for this server."
 msgstr "Muestra todos los impulsos de XP configurados para este servidor."
 
-#: locales/command_strings.py:325
+#: locales/command_strings.py:326
 msgid "Show every level reward configured for this server."
 msgstr "Muestra todas las recompensas de nivel configuradas para este servidor."
 
-#: locales/command_strings.py:326
+#: locales/command_strings.py:327
 msgid "Show every member on the live-alert watchlist."
 msgstr "Muestra todos los miembros en la lista de seguimiento de alertas en directo."
 
-#: locales/command_strings.py:327
+#: locales/command_strings.py:328
 msgid "Show every no-XP channel/category and role configured."
 msgstr "Muestra todos los canales/categorías y roles sin XP configurados."
 
-#: locales/command_strings.py:328
+#: locales/command_strings.py:329
 msgid "Show how many warns a member currently has."
 msgstr "Muestra cuántas advertencias tiene actualmente un miembro."
 
-#: locales/command_strings.py:329
+#: locales/command_strings.py:330
 msgid "Show information about a member."
 msgstr "Muestra información sobre un miembro."
 
-#: locales/command_strings.py:330
+#: locales/command_strings.py:331
 msgid "Show information about the bot."
 msgstr "Muestra información sobre el bot."
 
-#: locales/command_strings.py:331
+#: locales/command_strings.py:332
 msgid "Show information about this server."
 msgstr "Muestra información sobre este servidor."
 
-#: locales/command_strings.py:332
+#: locales/command_strings.py:333
 msgid "Show moderators the last deleted message in this channel."
 msgstr "Mostrar a los moderadores el último mensaje eliminado en este canal."
 
-#: locales/command_strings.py:333
+#: locales/command_strings.py:334
 msgid "Show or change which list activities this feed posts (Yasuho+)."
 msgstr "Muestra o cambia qué actividades de lista publica este feed (Yasuho+)."
 
-#: locales/command_strings.py:334
+#: locales/command_strings.py:335
 msgid "Show or set the direct message new members receive."
 msgstr "Muestra o configura el mensaje directo que reciben los nuevos miembros."
 
-#: locales/command_strings.py:335
+#: locales/command_strings.py:336
 msgid "Show the avatar of a member."
 msgstr "Muestra el avatar de un miembro."
 
-#: locales/command_strings.py:336
+#: locales/command_strings.py:337
 msgid "Show the current moderation-log configuration."
 msgstr "Muestra la configuración actual del registro de moderación."
 
-#: locales/command_strings.py:337
+#: locales/command_strings.py:338
 msgid "Show the current ticket configuration."
 msgstr "Mostrar la configuracion actual de los tickets."
 
-#: locales/command_strings.py:338
+#: locales/command_strings.py:339
 msgid "Show the current verification configuration."
 msgstr "Muestra la configuración actual de verificación."
 
-#: locales/command_strings.py:339
+#: locales/command_strings.py:340
 msgid "Show the current weather for a given city."
 msgstr "Muestra el clima actual de una ciudad indicada."
 
-#: locales/command_strings.py:340
+#: locales/command_strings.py:341
 msgid "Show the current welcome configuration."
 msgstr "Muestra la configuración actual de bienvenida."
 
-#: locales/command_strings.py:341
+#: locales/command_strings.py:342
 msgid "Show the currently playing track and the next tracks in the queue."
 msgstr "Muestra la pista que se está reproduciendo y las siguientes en la cola."
 
-#: locales/command_strings.py:342
+#: locales/command_strings.py:343
 msgid "Show the followed YouTube channels."
 msgstr "Muestra los canales de YouTube seguidos."
 
-#: locales/command_strings.py:343
+#: locales/command_strings.py:344
 msgid "Show the interactive now-playing controller."
 msgstr "Muestra el controlador interactivo de reproducción actual."
 
-#: locales/command_strings.py:344
+#: locales/command_strings.py:345
 msgid "Show the lyrics for the current track, with an optional live follow."
 msgstr "Muestra la letra de la pista actual, con seguimiento en directo opcional."
 
-#: locales/command_strings.py:345
+#: locales/command_strings.py:346
 msgid "Show the messages with the most stars in this server."
 msgstr "Muestra los mensajes con más estrellas de este servidor."
 
-#: locales/command_strings.py:346
+#: locales/command_strings.py:347
 msgid "Show the newest members of the server."
 msgstr "Muestra los miembros más recientes del servidor."
 
-#: locales/command_strings.py:347
+#: locales/command_strings.py:348
 msgid "Show the prefix of this server."
 msgstr "Muestra el prefijo de este servidor."
 
-#: locales/command_strings.py:348
+#: locales/command_strings.py:349
 msgid "Show the roles every new member receives."
 msgstr "Muestra los roles que recibe cada nuevo miembro."
 
-#: locales/command_strings.py:349
+#: locales/command_strings.py:350
 msgid "Show the room settings remembered for you in this server."
 msgstr "Muestra los ajustes de sala guardados para ti en este servidor."
 
-#: locales/command_strings.py:350
+#: locales/command_strings.py:351
 msgid "Show this server's 24/7 configuration."
 msgstr "Mostrar la configuración 24/7 de este servidor."
 
-#: locales/command_strings.py:351
+#: locales/command_strings.py:352
 msgid "Show this server's activity and growth statistics."
 msgstr "Muestra las estadísticas de actividad y crecimiento de este servidor."
 
-#: locales/command_strings.py:352
+#: locales/command_strings.py:353
 msgid "Show this server's leveling settings."
 msgstr "Muestra los ajustes de niveles de este servidor."
 
-#: locales/command_strings.py:353
+#: locales/command_strings.py:354
 msgid "Show this server's shared playlists."
 msgstr "Muestra las playlists compartidas de este servidor."
 
-#: locales/command_strings.py:354
+#: locales/command_strings.py:355
 msgid "Show ticket statistics: volumes, response times, ratings, staff claims."
 msgstr "Muestra estadísticas de tickets: volúmenes, tiempos de respuesta, valoraciones y asignaciones."
 
-#: locales/command_strings.py:355
+#: locales/command_strings.py:356
 msgid "Show what Yasuho+ and the Pack Confort offer, your status, and buy them."
 msgstr "Ver qué ofrecen Yasuho+ y el Pack Confort, tu estado, y comprarlos."
 
-#: locales/command_strings.py:356
+#: locales/command_strings.py:357
 msgid "Show what this session has already played, newest first."
 msgstr "Mostrar lo que esta sesion ya ha reproducido, de lo mas reciente a lo mas antiguo."
 
-#: locales/command_strings.py:357
+#: locales/command_strings.py:358
 msgid "Show who has the most XP here: all time, this week or this month."
 msgstr "Muestra quién tiene más XP aquí: desde siempre, esta semana o este mes."
 
-#: locales/command_strings.py:358
+#: locales/command_strings.py:359
 msgid "Show your level and XP rank card, or another member's."
 msgstr "Muestra tu tarjeta de nivel y XP, o la de otro miembro."
 
-#: locales/command_strings.py:359
+#: locales/command_strings.py:360
 msgid "Show your personal rank-card style, and whether this server uses it."
 msgstr "Mostrar tu estilo de tarjeta personal, y si este servidor lo usa."
 
-#: locales/command_strings.py:360
+#: locales/command_strings.py:361
 msgid "Show your saved favourite tracks, or another member's."
 msgstr "Muestra tus pistas favoritas guardadas, o las de otro miembro."
 
-#: locales/command_strings.py:361
+#: locales/command_strings.py:362
 msgid "Shows and lets you cancel your pending reminders."
 msgstr "Muestra tus recordatorios pendientes y te permite cancelarlos."
 
-#: locales/command_strings.py:362
+#: locales/command_strings.py:363
 msgid "Shows your top.gg vote status and what voting gives you."
 msgstr "Muestra tu estado de voto en top.gg y lo que te aporta votar."
 
-#: locales/command_strings.py:364
+#: locales/command_strings.py:365
 msgid "Shuffle the upcoming tracks in the queue."
 msgstr "Mezcla las próximas pistas de la cola."
 
-#: locales/command_strings.py:365
+#: locales/command_strings.py:366
 msgid "Simulate a join for yourself to preview the welcome."
 msgstr "Simula tu propia entrada para previsualizar la bienvenida."
 
-#: locales/command_strings.py:366
+#: locales/command_strings.py:367
 msgid "Skip dropped and paused titles."
 msgstr "Omite los títulos abandonados y pausados."
 
-#: locales/command_strings.py:367
+#: locales/command_strings.py:368
 msgid "Skip episode and chapter progress updates."
 msgstr "Omite las actualizaciones de progreso de episodios y capítulos."
 
-#: locales/command_strings.py:368
+#: locales/command_strings.py:369
 msgid "Skip plans to watch or read."
 msgstr "Omite los planes de ver o leer."
 
-#: locales/command_strings.py:369
+#: locales/command_strings.py:370
 msgid "Skip the current track and play the next one."
 msgstr "Salta la pista actual y reproduce la siguiente."
 
-#: locales/command_strings.py:370
+#: locales/command_strings.py:371
 msgid "Song-request panels: a button members press to request a song."
 msgstr "Paneles para pedir canciones: un botón que los miembros pulsan para pedir una canción."
 
-#: locales/command_strings.py:372
+#: locales/command_strings.py:373
 msgid "Start a watch-along thread for a tracked title."
 msgstr "Inicia un hilo de watch-along para un título seguido."
 
-#: locales/command_strings.py:373
+#: locales/command_strings.py:374
 msgid "Start linking your AniList account."
 msgstr "Comienza a vincular tu cuenta de AniList."
 
-#: locales/command_strings.py:375
+#: locales/command_strings.py:376
 msgid "Stop a watch-along (the thread stays)."
 msgstr "Detiene un watch-along (el hilo se mantiene)."
 
-#: locales/command_strings.py:376
+#: locales/command_strings.py:377
 msgid "Stop following a YouTube channel."
 msgstr "Deja de seguir un canal de YouTube."
 
-#: locales/command_strings.py:377
+#: locales/command_strings.py:378
 msgid "Stop following an AniList user (by stored name, case-insensitive)."
 msgstr "Deja de seguir a un usuario de AniList (por nombre guardado, sin distinguir mayúsculas)."
 
-#: locales/command_strings.py:378
+#: locales/command_strings.py:379
 msgid "Stop giving a role to new members, or all of them."
 msgstr "Deja de dar un rol a los nuevos miembros, o todos los roles."
 
-#: locales/command_strings.py:379
+#: locales/command_strings.py:380
 msgid "Stop pinging a role for a title."
 msgstr "Deja de mencionar un rol para un título."
 
-#: locales/command_strings.py:380
+#: locales/command_strings.py:381
 msgid "Stop playback and clear the queue (stays connected)."
 msgstr "Detiene la reproducción y vacía la cola (permanece conectada)."
 
-#: locales/command_strings.py:381
+#: locales/command_strings.py:382
 msgid "Stop syncing a playlist with its link (its tracks are kept)."
 msgstr "Dejar de sincronizar una playlist con su enlace (sus canciones se conservan)."
 
-#: locales/command_strings.py:382
+#: locales/command_strings.py:383
 msgid "Stop the active XP event (if any)."
 msgstr "Detén el evento de XP activo (si hay alguno)."
 
-#: locales/command_strings.py:385
+#: locales/command_strings.py:386
 msgid "Take XP from a member (floors at 0)."
 msgstr "Quita XP a un miembro (no baja de 0)."
 
-#: locales/command_strings.py:386
+#: locales/command_strings.py:387
 msgid "Take a temporary role back now."
 msgstr "Quita ahora un rol temporal."
 
-#: locales/command_strings.py:387
+#: locales/command_strings.py:388
 msgid "The AniList username to follow."
 msgstr "El nombre de usuario de AniList a seguir."
 
-#: locales/command_strings.py:388
+#: locales/command_strings.py:389
 msgid "The AniList username to look up (defaults to you)."
 msgstr "El nombre de usuario de AniList a consultar (por defecto, el tuyo)."
 
-#: locales/command_strings.py:389
+#: locales/command_strings.py:390
 msgid "The AniList username to stop following."
 msgstr "El nombre de usuario de AniList a dejar de seguir."
 
-#: locales/command_strings.py:390
+#: locales/command_strings.py:391
 msgid "The ID of the button-role panel message."
 msgstr "El ID del mensaje del panel de roles con botones."
 
-#: locales/command_strings.py:391
+#: locales/command_strings.py:392
 msgid "The ID of the message to react to (blank opens a builder)."
 msgstr "El ID del mensaje al que reaccionar (vacío abre un creador)."
 
-#: locales/command_strings.py:392
+#: locales/command_strings.py:393
 msgid "The Minecraft username to look up."
 msgstr "El nombre de usuario de Minecraft a consultar."
 
-#: locales/command_strings.py:393
+#: locales/command_strings.py:394
 msgid "The PIN code AniList showed you."
 msgstr "El código PIN que te mostró AniList."
 
-#: locales/command_strings.py:394
+#: locales/command_strings.py:395
 msgid "The XP multiplier for the event (e.g. 2 for double XP)."
 msgstr "El multiplicador de XP para el evento (p. ej. 2 para XP doble)."
 
-#: locales/command_strings.py:395
+#: locales/command_strings.py:396
 msgid "The XP multiplier, from 0 to 5 (2 doubles it, 0 stops it)."
 msgstr "El multiplicador de XP, de 0 a 5 (2 la duplica, 0 la detiene)."
 
-#: locales/command_strings.py:396
+#: locales/command_strings.py:397
 msgid "The anime or manga title to score."
 msgstr "El título de anime o manga a puntuar."
 
-#: locales/command_strings.py:397
+#: locales/command_strings.py:398
 msgid "The anime or manga title to update."
 msgstr "El título de anime o manga a actualizar."
 
-#: locales/command_strings.py:398
+#: locales/command_strings.py:399
 msgid "The anime title to look up."
 msgstr "El título de anime a buscar."
 
-#: locales/command_strings.py:399
+#: locales/command_strings.py:400
 msgid "The audio effect to apply, or Off to clear."
 msgstr "El efecto de audio a aplicar, u Off para quitarlo."
 
-#: locales/command_strings.py:400
+#: locales/command_strings.py:401
 msgid "The board number to remove (2 or more)."
 msgstr "Número del starboard a quitar (2 o más)."
 
-#: locales/command_strings.py:401
+#: locales/command_strings.py:402
 msgid "The case number to look up."
 msgstr "El número de caso a buscar."
 
-#: locales/command_strings.py:402
+#: locales/command_strings.py:403
 msgid "The case to update."
 msgstr "El caso a actualizar."
 
-#: locales/command_strings.py:403
+#: locales/command_strings.py:404
 msgid "The channel for the feed (defaults to here)."
 msgstr "El canal para el feed (por defecto, este mismo)."
 
-#: locales/command_strings.py:404
+#: locales/command_strings.py:405
 msgid "The channel for the thread (or an existing thread)."
 msgstr "El canal del hilo (o un hilo existente)."
 
-#: locales/command_strings.py:405
+#: locales/command_strings.py:406
 msgid "The channel link, @handle, id or name you followed."
 msgstr "El enlace, @usuario, ID o nombre del canal que seguiste."
 
-#: locales/command_strings.py:406
+#: locales/command_strings.py:407
 msgid "The channel to announce in (required for fixed mode)."
 msgstr "El canal donde anunciar (obligatorio en modo fijo)."
 
-#: locales/command_strings.py:407
+#: locales/command_strings.py:408
 msgid "The channel to send moderation logs to."
 msgstr "El canal donde enviar los registros de moderación."
 
-#: locales/command_strings.py:408
+#: locales/command_strings.py:409
 msgid "The channel where starred messages are posted."
 msgstr "El canal donde se publican los mensajes destacados."
 
-#: locales/command_strings.py:409
+#: locales/command_strings.py:410
 msgid "The channel where this board posts."
 msgstr "El canal donde publica este starboard."
 
-#: locales/command_strings.py:410
+#: locales/command_strings.py:411
 msgid "The channel whose panel to remove (default: this one)."
 msgstr "El canal cuyo panel se va a eliminar (predeterminado: este)."
 
-#: locales/command_strings.py:411
+#: locales/command_strings.py:412
 msgid "The character name to look up."
 msgstr "El nombre del personaje a buscar."
 
-#: locales/command_strings.py:412
+#: locales/command_strings.py:413
 msgid "The city to look up."
 msgstr "La ciudad a buscar."
 
-#: locales/command_strings.py:413
+#: locales/command_strings.py:414
 msgid "The command you want to know about. Leave empty to browse them all."
 msgstr "El comando que te interesa. Déjalo vacío para verlos todos."
 
-#: locales/command_strings.py:414
+#: locales/command_strings.py:415
 msgid "The custom command (or alias) to run."
 msgstr "El comando personalizado (o alias) a ejecutar."
 
-#: locales/command_strings.py:415
+#: locales/command_strings.py:416
 msgid "The day, from 1 to 31."
 msgstr "El día, del 1 al 31."
 
-#: locales/command_strings.py:416
+#: locales/command_strings.py:417
 msgid "The emoji members react with."
 msgstr "El emoji con el que reaccionan los miembros."
 
-#: locales/command_strings.py:417
+#: locales/command_strings.py:418
 msgid "The emoji to unmap."
 msgstr "El emoji a desvincular."
 
-#: locales/command_strings.py:418
+#: locales/command_strings.py:419
 msgid "The exact XP total to set (0 to 10000000)."
 msgstr "El total exacto de XP a fijar (de 0 a 10000000)."
 
-#: locales/command_strings.py:419
+#: locales/command_strings.py:420
 msgid "The feed's channel (defaults to here)."
 msgstr "El canal del feed (por defecto, este mismo)."
 
-#: locales/command_strings.py:420
+#: locales/command_strings.py:421
 msgid "The forum to configure."
 msgstr "El foro a configurar."
 
-#: locales/command_strings.py:421
+#: locales/command_strings.py:422
 msgid "The image URL (or attach an image instead)."
 msgstr "La URL de la imagen (o adjunta una imagen en su lugar)."
 
-#: locales/command_strings.py:422
+#: locales/command_strings.py:423
 msgid "The language I speak to members who have not picked one."
 msgstr "El idioma que hablo a los miembros que no han elegido uno."
 
-#: locales/command_strings.py:423
+#: locales/command_strings.py:424
 msgid "The language you want it in (yours if you leave it empty)."
 msgstr "El idioma que quieres (el tuyo si lo dejas vacío)."
 
-#: locales/command_strings.py:424
+#: locales/command_strings.py:425
 msgid "The level that grants the role."
 msgstr "El nivel que otorga el rol."
 
-#: locales/command_strings.py:425
+#: locales/command_strings.py:426
 msgid "The manga title to look up."
 msgstr "El título de manga a buscar."
 
-#: locales/command_strings.py:426
+#: locales/command_strings.py:427
 msgid "The member to ban."
 msgstr "El miembro a banear."
 
-#: locales/command_strings.py:427
+#: locales/command_strings.py:428
 msgid "The member to check."
 msgstr "El miembro a consultar."
 
-#: locales/command_strings.py:428
+#: locales/command_strings.py:429
 msgid "The member to disconnect from voice."
 msgstr "El miembro a desconectar de voz."
 
-#: locales/command_strings.py:429
+#: locales/command_strings.py:430
 msgid "The member to give XP to."
 msgstr "El miembro al que dar XP."
 
-#: locales/command_strings.py:430
+#: locales/command_strings.py:431
 msgid "The member to give the role to (or -all for everyone)."
 msgstr "El miembro al que dar el rol (o -all para todos)."
 
-#: locales/command_strings.py:431
+#: locales/command_strings.py:432
 msgid "The member to kick."
 msgstr "El miembro a expulsar."
 
-#: locales/command_strings.py:432
+#: locales/command_strings.py:433
 msgid "The member to move."
 msgstr "El miembro a mover."
 
-#: locales/command_strings.py:433
+#: locales/command_strings.py:434
 msgid "The member to mute."
 msgstr "El miembro a silenciar."
 
-#: locales/command_strings.py:434
+#: locales/command_strings.py:435
 msgid "The member to remove the role from (or -all for everyone)."
 msgstr "El miembro al que quitar el rol (o -all para todos)."
 
-#: locales/command_strings.py:435
+#: locales/command_strings.py:436
 msgid "The member to remove warns from."
 msgstr "El miembro al que quitar advertencias."
 
-#: locales/command_strings.py:436
+#: locales/command_strings.py:437
 msgid "The member to stop watching."
 msgstr "El miembro a dejar de vigilar."
 
-#: locales/command_strings.py:437
+#: locales/command_strings.py:438
 msgid "The member to take XP from."
 msgstr "El miembro al que quitar XP."
 
-#: locales/command_strings.py:438
+#: locales/command_strings.py:439
 msgid "The member to unmute."
 msgstr "El miembro al que quitar el silencio."
 
-#: locales/command_strings.py:439
+#: locales/command_strings.py:440
 msgid "The member to warn."
 msgstr "El miembro a advertir."
 
-#: locales/command_strings.py:440
+#: locales/command_strings.py:441
 msgid "The member to watch for going live."
 msgstr "El miembro a vigilar por si empieza a transmitir en directo."
 
-#: locales/command_strings.py:441
+#: locales/command_strings.py:442
 msgid "The member whose XP to reset to 0."
 msgstr "El miembro cuyo XP restablecer a 0."
 
-#: locales/command_strings.py:442
+#: locales/command_strings.py:443
 msgid "The member whose XP to set."
 msgstr "El miembro cuyo XP fijar."
 
-#: locales/command_strings.py:443
+#: locales/command_strings.py:444
 msgid "The member whose messages to delete."
 msgstr "El miembro cuyos mensajes eliminar."
 
-#: locales/command_strings.py:444
+#: locales/command_strings.py:445
 #, python-brace-format
 msgid "The message text (supports {mention} {user} {server} {count} {membercount})."
 msgstr "El texto del mensaje (admite {mention} {user} {server} {count} {membercount})."
 
-#: locales/command_strings.py:445
+#: locales/command_strings.py:446
 msgid "The message the mapping is on."
 msgstr "El mensaje sobre el que está la vinculación."
 
-#: locales/command_strings.py:446
+#: locales/command_strings.py:447
 msgid "The month."
 msgstr "El mes."
 
-#: locales/command_strings.py:447
+#: locales/command_strings.py:448
 msgid "The new command prefix (max 10 characters)."
 msgstr "El nuevo prefijo de comandos (máx. 10 caracteres)."
 
-#: locales/command_strings.py:448
+#: locales/command_strings.py:449
 msgid "The new name for it."
 msgstr "El nuevo nombre para ello."
 
-#: locales/command_strings.py:449
+#: locales/command_strings.py:450
 msgid "The new reason to record."
 msgstr "El nuevo motivo a registrar."
 
-#: locales/command_strings.py:450
+#: locales/command_strings.py:451
 msgid "The number of the favourite in your list."
 msgstr "El número del favorito en tu lista."
 
-#: locales/command_strings.py:451
+#: locales/command_strings.py:452
 msgid "The osu! username to look up."
 msgstr "El nombre de usuario de osu! a buscar."
 
-#: locales/command_strings.py:452
+#: locales/command_strings.py:453
 msgid "The playlist to rename."
 msgstr "La playlist a renombrar."
 
-#: locales/command_strings.py:453
+#: locales/command_strings.py:454
 msgid "The position to move it to in the role hierarchy."
 msgstr "La posición a la que moverlo en la jerarquía de roles."
 
-#: locales/command_strings.py:454
+#: locales/command_strings.py:455
 msgid "The reaction that fills this board."
 msgstr "La reacción que llena este starboard."
 
-#: locales/command_strings.py:455
+#: locales/command_strings.py:456
 msgid "The role granted on verification."
 msgstr "El rol otorgado al verificarse."
 
-#: locales/command_strings.py:456
+#: locales/command_strings.py:457
 msgid "The role that emoji grants."
 msgstr "El rol que otorga ese emoji."
 
-#: locales/command_strings.py:457
+#: locales/command_strings.py:458
 msgid "The role to give."
 msgstr "El rol a dar."
 
-#: locales/command_strings.py:458
+#: locales/command_strings.py:459
 msgid "The role to grant new members automatically."
 msgstr "El rol a otorgar automáticamente a los nuevos miembros."
 
-#: locales/command_strings.py:459
+#: locales/command_strings.py:460
 msgid "The role to grant."
 msgstr "El rol a otorgar."
 
-#: locales/command_strings.py:460
+#: locales/command_strings.py:461
 msgid "The role to move."
 msgstr "El rol a mover."
 
-#: locales/command_strings.py:461
+#: locales/command_strings.py:462
 msgid "The role to ping when a new episode airs."
 msgstr "El rol a mencionar cuando se emita un episodio nuevo."
 
-#: locales/command_strings.py:462
+#: locales/command_strings.py:463
 msgid "The role to remove."
 msgstr "El rol a quitar."
 
-#: locales/command_strings.py:463
+#: locales/command_strings.py:464
 msgid "The role to stop giving. Leave empty to remove them all."
 msgstr "El rol que ya no se dará. Déjalo vacío para quitarlos todos."
 
-#: locales/command_strings.py:464
+#: locales/command_strings.py:465
 msgid "The score to give it."
 msgstr "La puntuación a darle."
 
-#: locales/command_strings.py:465
+#: locales/command_strings.py:466
 msgid "The season to browse (the current one if you leave it empty)."
 msgstr "La temporada que quieres ver (la actual si lo dejas vacío)."
 
-#: locales/command_strings.py:466
+#: locales/command_strings.py:467
 msgid "The server playlist to loop 24/7. Leave empty to turn it off."
 msgstr "La playlist del servidor a repetir 24/7. Dejar vacío para desactivarla."
 
-#: locales/command_strings.py:467
+#: locales/command_strings.py:468
 msgid "The studio name to look up."
 msgstr "El nombre del estudio a buscar."
 
-#: locales/command_strings.py:468
+#: locales/command_strings.py:469
 msgid "The tag to apply (its name); empty uses a tag named Solved or Resolved."
 msgstr "Etiqueta a aplicar (nombre); vacío usa una llamada Solved o Resolved."
 
-#: locales/command_strings.py:469
+#: locales/command_strings.py:470
 msgid "The template name (replaces a template of the same name)."
 msgstr "Nombre de la plantilla (reemplaza una con el mismo nombre)."
 
-#: locales/command_strings.py:470
+#: locales/command_strings.py:471
 msgid "The template to apply."
 msgstr "La plantilla a aplicar."
 
-#: locales/command_strings.py:471
+#: locales/command_strings.py:472
 msgid "The template to delete."
 msgstr "La plantilla a eliminar."
 
-#: locales/command_strings.py:472
+#: locales/command_strings.py:473
 msgid "The temporary role."
 msgstr "El rol temporal."
 
-#: locales/command_strings.py:473
+#: locales/command_strings.py:474
 msgid "The text to translate."
 msgstr "El texto a traducir."
 
-#: locales/command_strings.py:474
+#: locales/command_strings.py:475
 msgid "The title whose ping role to remove."
 msgstr "El título al que quitar el rol de mención."
 
-#: locales/command_strings.py:475
+#: locales/command_strings.py:476
 msgid "The title whose watch-along to stop."
 msgstr "El título cuyo watch-along detener."
 
-#: locales/command_strings.py:476
+#: locales/command_strings.py:477
 msgid "The titles this channel follows"
 msgstr "Los títulos que sigue este canal"
 
-#: locales/command_strings.py:477
+#: locales/command_strings.py:478
 msgid "The topic to search for."
 msgstr "El tema a buscar."
 
-#: locales/command_strings.py:478
+#: locales/command_strings.py:479
 msgid "The user to blacklist."
 msgstr "El usuario a añadir a la lista negra."
 
-#: locales/command_strings.py:479
+#: locales/command_strings.py:480
 msgid "The user to remove from the blacklist."
 msgstr "El usuario a quitar de la lista negra."
 
-#: locales/command_strings.py:480
+#: locales/command_strings.py:481
 msgid "The user to unban."
 msgstr "El usuario a desbanear."
 
-#: locales/command_strings.py:481
+#: locales/command_strings.py:482
 msgid "The voice channel to move them to."
 msgstr "El canal de voz al que mover a la persona."
 
-#: locales/command_strings.py:482
+#: locales/command_strings.py:483
 msgid "The voice channel to stay connected in."
 msgstr "El canal de voz en el que permanecer conectado."
 
-#: locales/command_strings.py:483
+#: locales/command_strings.py:484
 msgid "The year to browse (this year if you leave it empty)."
 msgstr "El año que quieres ver (este año si lo dejas vacío)."
 
-#: locales/command_strings.py:484
+#: locales/command_strings.py:485
 msgid "The yes/no question to ask."
 msgstr "La pregunta de sí/no a hacer."
 
-#: locales/command_strings.py:485
+#: locales/command_strings.py:486
 msgid "Toggle new-chapter DMs for titles on your Reading manga list."
 msgstr "Activa o desactiva los MD de nuevos capítulos para los títulos de tu lista de manga Leyendo."
 
-#: locales/command_strings.py:486
+#: locales/command_strings.py:487
 msgid "Toggle new-episode DMs for titles on your Watching anime list."
 msgstr "Activa o desactiva los MD de nuevos episodios para los títulos de tu lista de anime Viendo."
 
-#: locales/command_strings.py:487
+#: locales/command_strings.py:488
 msgid "Translate a text into your language."
 msgstr "Traduce un texto a tu idioma."
 
-#: locales/command_strings.py:488
+#: locales/command_strings.py:489
 msgid "True to enable, False to disable."
 msgstr "True para activar, False para desactivar."
 
-#: locales/command_strings.py:489
+#: locales/command_strings.py:490
 msgid "True to let members use their own card style here, False to keep one look."
 msgstr "Verdadero para dejar que los miembros usen su propio estilo aqui, Falso para mantener uno solo."
 
-#: locales/command_strings.py:490
+#: locales/command_strings.py:491
 msgid "Turn Discord-invite filtering on or off for this server."
 msgstr "Activa o desactiva el filtrado de invitaciones de Discord para este servidor."
 
-#: locales/command_strings.py:491
+#: locales/command_strings.py:492
 msgid "Turn invite filtering on or off."
 msgstr "Activa o desactiva el filtrado de invitaciones."
 
-#: locales/command_strings.py:492
+#: locales/command_strings.py:493
 msgid "Turn link filtering on or off for this server."
 msgstr "Activa o desactiva el filtrado de enlaces para este servidor."
 
-#: locales/command_strings.py:493
+#: locales/command_strings.py:494
 msgid "Turn link filtering on or off."
 msgstr "Activa o desactiva el filtrado de enlaces."
 
-#: locales/command_strings.py:494
+#: locales/command_strings.py:495
 msgid "Turn off 24/7 music for this server."
 msgstr "Desactivar la música 24/7 en este servidor."
 
-#: locales/command_strings.py:495
+#: locales/command_strings.py:496
 msgid "Turn off the moderation log."
 msgstr "Desactiva el registro de moderación."
 
-#: locales/command_strings.py:496
+#: locales/command_strings.py:497
 msgid "Turn off the starboard and forget its settings."
 msgstr "Desactiva el starboard y olvida sus ajustes."
 
-#: locales/command_strings.py:497
+#: locales/command_strings.py:498
 msgid "Turn off the welcome message."
 msgstr "Desactiva el mensaje de bienvenida."
 
-#: locales/command_strings.py:498
+#: locales/command_strings.py:499
 msgid "Turn off verification (existing buttons will report it is off)."
 msgstr "Desactiva la verificación (los botones existentes indicarán que está desactivada)."
 
-#: locales/command_strings.py:499
+#: locales/command_strings.py:500
 msgid "Turn on 24/7 music in a voice channel (Yasuho+)."
 msgstr "Activar la música 24/7 en un canal de voz (Yasuho+)."
 
-#: locales/command_strings.py:500
+#: locales/command_strings.py:501
 msgid "Turn spam filtering on or off for this server."
 msgstr "Activa o desactiva el filtrado de spam para este servidor."
 
-#: locales/command_strings.py:501
+#: locales/command_strings.py:502
 msgid "Turn spam filtering on or off."
 msgstr "Activa o desactiva el filtrado de spam."
 
-#: locales/command_strings.py:502
+#: locales/command_strings.py:503
 msgid "Turn the daily summary off."
 msgstr "Desactivar el resumen diario."
 
-#: locales/command_strings.py:503
+#: locales/command_strings.py:504
 msgid "Turn the daily summary on and choose where it is posted."
 msgstr "Activar el resumen diario y elegir dónde se publica."
 
-#: locales/command_strings.py:504
+#: locales/command_strings.py:505
 msgid "Turn the fair queue on or off (take turns between requesters)."
 msgstr "Activar o desactivar la cola justa (turnos entre quienes piden canciones)."
 
-#: locales/command_strings.py:505
+#: locales/command_strings.py:506
 msgid "Turn the limit of waiting tracks per listener on or off."
 msgstr "Activar o desactivar el límite de canciones en espera por oyente."
 
-#: locales/command_strings.py:506
+#: locales/command_strings.py:507
 msgid "Turn the player people open in a voice channel on or off."
 msgstr "Activa o desactiva el reproductor que se abre en un canal de voz."
 
-#: locales/command_strings.py:507
+#: locales/command_strings.py:508
 msgid "Turn the satisfaction rating on closed tickets on or off."
 msgstr "Activa o desactiva la valoración de satisfacción en los tickets cerrados."
 
-#: locales/command_strings.py:508
+#: locales/command_strings.py:509
 msgid "Turn the saving of your room settings on or off (off also forgets them)."
 msgstr "Activa o desactiva guardar tus ajustes de sala (desactivar también los borra)."
 
-#: locales/command_strings.py:509
+#: locales/command_strings.py:510
 msgid "Turn the weekly digest off."
 msgstr "Desactivar el resumen semanal."
 
-#: locales/command_strings.py:510
+#: locales/command_strings.py:511
 msgid "Turn the weekly digest on and choose where it is posted."
 msgstr "Activar el resumen semanal y elegir donde se publica."
 
-#: locales/command_strings.py:511
+#: locales/command_strings.py:512
 msgid "Turn tickets off (panels already posted will say so when clicked)."
 msgstr "Desactivar los tickets (los paneles ya publicados lo diran al pulsarlos)."
 
-#: locales/command_strings.py:512
+#: locales/command_strings.py:513
 msgid "Turn voice XP off."
 msgstr "Desactiva el XP de voz."
 
-#: locales/command_strings.py:513
+#: locales/command_strings.py:514
 msgid "Turn voice XP on: members earn XP for time in voice."
 msgstr "Activa el XP de voz: los miembros ganan XP por tiempo en voz."
 
-#: locales/command_strings.py:514
+#: locales/command_strings.py:515
 msgid "Unban a user from the server."
 msgstr "Desbanea a un usuario del servidor."
 
-#: locales/command_strings.py:515
+#: locales/command_strings.py:516
 msgid "Unlink one of your external accounts and hide its section."
 msgstr "Desvincula una de tus cuentas externas y oculta su sección."
 
-#: locales/command_strings.py:516
+#: locales/command_strings.py:517
 msgid "Unlink your AniList account."
 msgstr "Desvincula tu cuenta de AniList."
 
-#: locales/command_strings.py:517
+#: locales/command_strings.py:518
 msgid "Unmute a member."
 msgstr "Quita el silencio a un miembro."
 
-#: locales/command_strings.py:518
+#: locales/command_strings.py:519
 msgid "Update a title on your list with a form that is already filled in."
 msgstr "Actualiza un título de tu lista con un formulario ya rellenado."
 
-#: locales/command_strings.py:519
+#: locales/command_strings.py:520
 msgid "Update the amount of stars needed to reach the starboard."
 msgstr "Actualiza la cantidad de estrellas necesarias para llegar al starboard."
 
-#: locales/command_strings.py:520
+#: locales/command_strings.py:521
 msgid "Update the reason recorded on an existing case."
 msgstr "Actualiza el motivo registrado en un caso existente."
 
-#: locales/command_strings.py:521
+#: locales/command_strings.py:522
 msgid "Use an image of your own as the background of your rank card."
 msgstr "Usar una imagen tuya como fondo de tu tarjeta de rango."
 
-#: locales/command_strings.py:522
+#: locales/command_strings.py:523
 msgid "View a member's profile."
 msgstr "Ver el perfil de un miembro."
 
-#: locales/command_strings.py:523
+#: locales/command_strings.py:524
 msgid "Volume level between 0 and 200 (100 is default)."
 msgstr "Nivel de volumen entre 0 y 200 (100 por defecto)."
 
-#: locales/command_strings.py:524
+#: locales/command_strings.py:525
 msgid "Warn a member (escalates per this server's warn rules)."
 msgstr "Advierte a un miembro (escala según las reglas de advertencias de este servidor)."
 
-#: locales/command_strings.py:525
+#: locales/command_strings.py:526
 msgid "Watching or reading"
 msgstr "Viendo o leyendo"
 
-#: locales/command_strings.py:526
+#: locales/command_strings.py:527
 msgid "What to change."
 msgstr "Lo que quieres cambiar."
 
-#: locales/command_strings.py:527
+#: locales/command_strings.py:528
 msgid "What to remind you about (and when, e.g. '10m buy milk'). Blank opens a form."
 msgstr "Sobre qué recordarte (y cuándo, p. ej. '10m comprar leche'). Vacío abre un formulario."
 
-#: locales/command_strings.py:528
+#: locales/command_strings.py:529
 msgid "What to search for - a song, album, artist or playlist."
 msgstr "Qué buscar - una canción, álbum, artista o playlist."
 
-#: locales/command_strings.py:529
+#: locales/command_strings.py:530
 msgid "What to show there. Leave it empty to clear it."
 msgstr "Lo que se mostrará. Déjalo vacío para borrarlo."
 
-#: locales/command_strings.py:530
+#: locales/command_strings.py:531
 msgid "Where closed tickets are logged, transcript attached."
 msgstr "Donde se archivan los tickets cerrados, con la transcripcion adjunta."
 
-#: locales/command_strings.py:531
+#: locales/command_strings.py:532
 msgid "Where the daily summary is posted, once a day."
 msgstr "Dónde se publica el resumen diario, una vez al día."
 
-#: locales/command_strings.py:532
+#: locales/command_strings.py:533
 msgid "Where the ticket panel is posted (tickets become threads here)."
 msgstr "Donde se publica el panel de tickets (los tickets se vuelven hilos aqui)."
 
-#: locales/command_strings.py:533
+#: locales/command_strings.py:534
 msgid "Where the title goes on your list."
 msgstr "Dónde va el título en tu lista."
 
-#: locales/command_strings.py:534
+#: locales/command_strings.py:535
 msgid "Where the weekly digest is posted, once a week."
 msgstr "Donde se publica el resumen semanal, una vez por semana."
 
-#: locales/command_strings.py:535
+#: locales/command_strings.py:536
 msgid "Where to post the Verify button (defaults to here)."
 msgstr "Dónde publicar el botón de verificación (por defecto, aquí)."
 
-#: locales/command_strings.py:536
+#: locales/command_strings.py:537
 msgid "Where to post the new videos."
 msgstr "Dónde publicar los videos nuevos."
 
-#: locales/command_strings.py:537
+#: locales/command_strings.py:538
 msgid "Where to post the panel (default: this channel)."
 msgstr "Dónde publicar el panel (predeterminado: este canal)."
 
-#: locales/command_strings.py:538
+#: locales/command_strings.py:539
 msgid "Where to post the welcome message."
 msgstr "Dónde publicar el mensaje de bienvenida."
 
-#: locales/command_strings.py:539
+#: locales/command_strings.py:540
 msgid "Where to post their alert (defaults to the configured channel)."
 msgstr "Dónde publicar su alerta (por defecto, el canal configurado)."
 
-#: locales/command_strings.py:540
+#: locales/command_strings.py:541
 msgid "Whether members can open it on this server."
 msgstr "Si los miembros pueden abrirlo en este servidor."
 
-#: locales/command_strings.py:541
+#: locales/command_strings.py:542
 msgid "Which connection to publish."
 msgstr "Qué conexión publicar."
 
-#: locales/command_strings.py:542
+#: locales/command_strings.py:543
 msgid "Which linked server playlist to unlink."
 msgstr "Qué playlist del servidor vinculada desvincular."
 
-#: locales/command_strings.py:543
+#: locales/command_strings.py:544
 msgid "Which part of your list to open (what you are watching if empty)."
 msgstr "Qué parte de tu lista abrir (lo que estás viendo si lo dejas vacío)."
 
-#: locales/command_strings.py:544
+#: locales/command_strings.py:545
 msgid "Which part of your profile to publish."
 msgstr "Qué parte de tu perfil publicar."
 
-#: locales/command_strings.py:545
+#: locales/command_strings.py:546
 msgid "Which server playlist to delete."
 msgstr "Qué playlist del servidor eliminar."
 
-#: locales/command_strings.py:546
+#: locales/command_strings.py:547
 msgid "Which server playlist to queue."
 msgstr "Qué playlist del servidor añadir a la cola."
 
-#: locales/command_strings.py:547
+#: locales/command_strings.py:548
 msgid "Which service to link (anilist, steam, lastfm, osu, backloggd)."
 msgstr "Qué servicio vincular (anilist, steam, lastfm, osu, backloggd)."
 
-#: locales/command_strings.py:548
+#: locales/command_strings.py:549
 msgid "Which service to unlink (anilist, steam, lastfm, osu, backloggd)."
 msgstr "Qué servicio desvincular (anilist, steam, lastfm, osu, backloggd)."
 
-#: locales/command_strings.py:549
+#: locales/command_strings.py:550
 msgid "Which starboard (1 is the main one)."
 msgstr "Qué starboard (1 es el principal)."
 
-#: locales/command_strings.py:550
+#: locales/command_strings.py:551
 msgid "Who can no longer add songs, vote or use the controls."
 msgstr "Quién ya no puede añadir canciones, votar ni usar los controles."
 
-#: locales/command_strings.py:551
+#: locales/command_strings.py:552
 msgid "Who can see it."
 msgstr "Quién puede verla."
 
-#: locales/command_strings.py:552
+#: locales/command_strings.py:553
 msgid "Who can use the music again."
 msgstr "Quién puede volver a usar la música."
 
-#: locales/command_strings.py:553
+#: locales/command_strings.py:554
 msgid "Who has the role."
 msgstr "Quién tiene el rol."
 
-#: locales/command_strings.py:554
+#: locales/command_strings.py:555
 msgid "Who receives the role."
 msgstr "Quién recibe el rol."
 
-#: locales/command_strings.py:555
+#: locales/command_strings.py:556
 msgid "Whose avatar to show (defaults to you)."
 msgstr "De quién mostrar el avatar (por defecto, el tuyo)."
 
-#: locales/command_strings.py:556
+#: locales/command_strings.py:557
 msgid "Whose favourites to show (defaults to you)."
 msgstr "De quién mostrar los favoritos (por defecto, los tuyos)."
 
-#: locales/command_strings.py:557
+#: locales/command_strings.py:558
 msgid "Whose history to show (defaults to you)."
 msgstr "De quién mostrar el historial (por defecto, el tuyo)."
 
-#: locales/command_strings.py:558
+#: locales/command_strings.py:559
 msgid "Whose info to show (defaults to you)."
 msgstr "De quién mostrar la información (por defecto, la tuya)."
 
-#: locales/command_strings.py:559
+#: locales/command_strings.py:560
 msgid "Whose profile to view (defaults to you)."
 msgstr "De quién ver el perfil (por defecto, el tuyo)."
 
-#: locales/command_strings.py:560
+#: locales/command_strings.py:561
 msgid "Whose rank to show (defaults to you)."
 msgstr "De quién mostrar el rango (por defecto, el tuyo)."
 
-#: locales/command_strings.py:561
+#: locales/command_strings.py:562
 msgid "Whose titles to show (yours if you leave it empty)."
 msgstr "Qué títulos mostrar (los tuyos si lo dejas vacío)."
 
-#: locales/command_strings.py:562
+#: locales/command_strings.py:563
 msgid "Whose warnings to browse (defaults to you)."
 msgstr "De quién explorar las advertencias (por defecto, las tuyas)."
 
-#: locales/command_strings.py:563
+#: locales/command_strings.py:564
 msgid "Why (shown in the audit log)."
 msgstr "Motivo (se muestra en el registro de auditoría)."
 
-#: locales/command_strings.py:564
+#: locales/command_strings.py:565
 msgid "Why they're being banned."
 msgstr "Por qué se le banea."
 
-#: locales/command_strings.py:565
+#: locales/command_strings.py:566
 msgid "Why they're being kicked."
 msgstr "Por qué se le expulsa."
 
-#: locales/command_strings.py:566
+#: locales/command_strings.py:567
 msgid "Why they're being muted."
 msgstr "Por qué se le silencia."
 
-#: locales/command_strings.py:567
+#: locales/command_strings.py:568
 msgid "Why they're being removed."
 msgstr "Por qué se le elimina."
 
-#: locales/command_strings.py:568
+#: locales/command_strings.py:569
 msgid "Why they're being unbanned."
 msgstr "Por qué se le desbanea."
 
-#: locales/command_strings.py:569
+#: locales/command_strings.py:570
 msgid "Why they're being warned (they receive it)."
 msgstr "El motivo de la advertencia (se envía al miembro)."
 
-#: locales/command_strings.py:570
+#: locales/command_strings.py:571
 msgid "Why you're away (shown to anyone who pings you)."
 msgstr "Por qué estás ausente (se muestra a quien te mencione)."
 
-#: locales/command_strings.py:572
+#: locales/command_strings.py:573
 msgid "Write your own level-up message, or go back to mine."
 msgstr "Escribe tu propio mensaje de subida de nivel, o vuelve al mío."
 
-#: locales/command_strings.py:573
+#: locales/command_strings.py:574
 msgid "XP earned per eligible minute in voice (1-60)."
 msgstr "XP ganado por minuto elegible en voz (1-60)."
 
-#: locales/command_strings.py:574
+#: locales/command_strings.py:575
 msgid "Yasuho+: refresh the playlist from the link every week."
 msgstr "Yasuho+: actualizar la playlist desde el enlace cada semana."
 
-#: locales/command_strings.py:575
+#: locales/command_strings.py:576
 #, python-brace-format
 msgid "Your message. You can use {user}, {level} and {guild}. Empty resets it."
 msgstr "Tu mensaje. Puedes usar {user}, {level} y {guild}. Vacío lo restablece."
 
-#: locales/command_strings.py:576
+#: locales/command_strings.py:577
 msgid "Your username or id on that service."
 msgstr "Tu nombre de usuario o id en ese servicio."
 
-#: locales/command_strings.py:577
+#: locales/command_strings.py:578
 msgid "accent"
 msgstr "accent"
 
-#: locales/command_strings.py:578
+#: locales/command_strings.py:579
 msgid "all"
 msgstr "cola"
 
-#: locales/command_strings.py:579
+#: locales/command_strings.py:580
 msgid "anilist"
 msgstr "anilist"
 
-#: locales/command_strings.py:580
+#: locales/command_strings.py:581
 msgid "background"
 msgstr "fondo"
 
-#: locales/command_strings.py:581
+#: locales/command_strings.py:582
 msgid "backloggd"
 msgstr "backloggd"
 
-#: locales/command_strings.py:582
+#: locales/command_strings.py:583
 msgid "channel"
 msgstr "canal"
 
-#: locales/command_strings.py:583
+#: locales/command_strings.py:584
 msgid "dm"
 msgstr "md"
 
-#: locales/command_strings.py:584
+#: locales/command_strings.py:585
 msgid "fixed"
 msgstr "fijo"
 
-#: locales/command_strings.py:585
+#: locales/command_strings.py:586
 msgid "large"
 msgstr "grande"
 
-#: locales/command_strings.py:586
+#: locales/command_strings.py:587
 msgid "lastfm"
 msgstr "lastfm"
 
-#: locales/command_strings.py:587
+#: locales/command_strings.py:588
 msgid "monthly"
 msgstr "mensual"
 
-#: locales/command_strings.py:589
+#: locales/command_strings.py:590
 msgid "off, channel, dm, or fixed."
 msgstr "off, channel, dm, o fixed."
 
-#: locales/command_strings.py:591
+#: locales/command_strings.py:592
 msgid "on to let your profile show the games you play, off to stop and forget them."
 msgstr "on para que tu perfil muestre los juegos que juegas, off para detenerlo y olvidarlos."
 
-#: locales/command_strings.py:592
+#: locales/command_strings.py:593
 msgid "on to let your profile show what you are listening to, off to stop."
 msgstr "on para que tu perfil muestre lo que estás escuchando, off para detenerlo."
 
-#: locales/command_strings.py:593
+#: locales/command_strings.py:594
 msgid "osu"
 msgstr "osu"
 
-#: locales/command_strings.py:594
+#: locales/command_strings.py:595
 msgid "private"
 msgstr "private"
 
-#: locales/command_strings.py:595
+#: locales/command_strings.py:596
 msgid "public"
 msgstr "public"
 
-#: locales/command_strings.py:596
+#: locales/command_strings.py:597
 msgid "public, server or private."
 msgstr "public, server o private."
 
-#: locales/command_strings.py:597
+#: locales/command_strings.py:598
 msgid "question | option 1 | option 2 ... (blank opens a form)."
 msgstr "pregunta | opción 1 | opción 2 ... (vacío abre un formulario)."
 
-#: locales/command_strings.py:598
+#: locales/command_strings.py:599
 msgid "replace"
 msgstr "reemplazar"
 
-#: locales/command_strings.py:600
+#: locales/command_strings.py:601
 msgid "small"
 msgstr "pequeña"
 
-#: locales/command_strings.py:601
+#: locales/command_strings.py:602
 msgid "stack"
 msgstr "acumular"
 
-#: locales/command_strings.py:602
+#: locales/command_strings.py:603
 msgid "stack (keep every reward) or replace (latest only)."
 msgstr "stack (conserva todas las recompensas) o replace (solo la más reciente)."
 
-#: locales/command_strings.py:603
+#: locales/command_strings.py:604
 msgid "steam"
 msgstr "steam"
 
-#: locales/command_strings.py:604
+#: locales/command_strings.py:605
 msgid "track"
 msgstr "pista"
 
-#: locales/command_strings.py:605
+#: locales/command_strings.py:606
 msgid "weekly"
 msgstr "semanal"
 
-#: locales/command_strings.py:606
+#: locales/command_strings.py:607
 msgid "Ελληνικά"
 msgstr "Ελληνικά"
 
-#: locales/command_strings.py:607
+#: locales/command_strings.py:608
 msgid "⚡ Nightcore"
 msgstr "⚡ Nightcore"
 
-#: locales/command_strings.py:608
+#: locales/command_strings.py:609
 msgid "⭕ Off"
 msgstr "⭕ Off"
 
-#: locales/command_strings.py:609
+#: locales/command_strings.py:610
 msgid "日本語"
 msgstr "日本語"
 
-#: locales/command_strings.py:610
+#: locales/command_strings.py:611
 msgid "简体中文"
 msgstr "简体中文"
 
-#: locales/command_strings.py:611
+#: locales/command_strings.py:612
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: locales/command_strings.py:612
+#: locales/command_strings.py:613
 msgid "🌀 8D"
 msgstr "🌀 8D"
 
-#: locales/command_strings.py:613
+#: locales/command_strings.py:614
 msgid "🍃 Soft"
 msgstr "🍃 Suave"
 
-#: locales/command_strings.py:614
+#: locales/command_strings.py:615
 msgid "🎤 Karaoke"
 msgstr "🎤 Karaoke"
 
-#: locales/command_strings.py:615
+#: locales/command_strings.py:616
 msgid "🐢 Slowed"
 msgstr "🐢 Slowed"
 
-#: locales/command_strings.py:616
+#: locales/command_strings.py:617
 msgid "📢 Echo"
 msgstr "📢 Eco"
 
-#: locales/command_strings.py:617
+#: locales/command_strings.py:618
 msgid "📼 Vaporwave"
 msgstr "📼 Vaporwave"
 
-#: locales/command_strings.py:618
+#: locales/command_strings.py:619
 msgid "🥁 Bass Boost"
 msgstr "🥁 Bass Boost"
 

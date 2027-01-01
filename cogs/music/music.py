@@ -5414,6 +5414,18 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         page = self.bot.get_cog("Activity")
         return page is not None and page.opens
 
+    @music.command(name="open")
+    @commands.guild_only()
+    async def open_cmd(self, ctx: commands.Context) -> None:
+        """Open the player in your voice channel."""
+        if not self._page_opens():
+            text = _("The player can't be reached right now. Try again in a moment.")
+        elif ctx.interaction is None:  # Discord opens it from an interaction only
+            text = _("Type `/music open` to open the player: it only works with a slash.")
+        else:  # the page checks everything by itself, the server's choice included
+            return await ctx.interaction.response.launch_activity()
+        await ctx.send(text, ephemeral=True)
+
     @music.command(name="player")
     @commands.guild_only()
     @commands.has_permissions(manage_guild=True)
@@ -5434,8 +5446,8 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
             )
         elif opens:
             text = _(
-                "The voice channel player is on: members can open it from the panel or"
-                " from the voice channel's activities."
+                "The voice channel player is on: members can open it with `/music open`,"
+                " from the panel or from the voice channel's activities."
             )
         else:
             text = _(

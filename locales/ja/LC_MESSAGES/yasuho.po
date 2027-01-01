@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 01:17+0000\n"
+"POT-Creation-Date: 2027-01-01 09:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -573,7 +573,7 @@ msgstr "視聴中"
 #: cogs/anilist/collection.py:67 cogs/anilist/collection.py:372
 #: cogs/anilist/edit_forms.py:162 cogs/anilist/feed_delivery.py:164
 #: cogs/anilist/helpers.py:265 cogs/anilist/media_view.py:257
-#: cogs/anilist/media_view.py:640 locales/command_strings.py:251
+#: cogs/anilist/media_view.py:640 locales/command_strings.py:252
 msgid "Planning"
 msgstr "計画中"
 
@@ -587,7 +587,7 @@ msgstr "完了"
 #: cogs/anilist/collection.py:75 cogs/anilist/collection.py:374
 #: cogs/anilist/edit_forms.py:165 cogs/anilist/feed_delivery.py:167
 #: cogs/anilist/helpers.py:268 cogs/anilist/media_view.py:258
-#: cogs/anilist/media_view.py:643 locales/command_strings.py:243
+#: cogs/anilist/media_view.py:643 locales/command_strings.py:244
 msgid "Paused"
 msgstr "中断"
 
@@ -601,7 +601,7 @@ msgstr "中止"
 #: cogs/anilist/collection.py:83 cogs/anilist/collection.py:376
 #: cogs/anilist/edit_forms.py:164 cogs/anilist/feed_delivery.py:168
 #: cogs/anilist/helpers.py:269 cogs/anilist/media_view.py:260
-#: cogs/anilist/media_view.py:644 locales/command_strings.py:277
+#: cogs/anilist/media_view.py:644 locales/command_strings.py:278
 msgid "Repeating"
 msgstr "リピート中"
 
@@ -1033,7 +1033,7 @@ msgid "Removed the AniList feed in {channel}."
 msgstr "{channel} のAniListフィードを削除しました。"
 
 #: cogs/anilist/feed_delivery.py:100 cogs/anilist/feed_views.py:360
-#: cogs/music/music.py:6672 cogs/music/search.py:342 cogs/music/views.py:2555
+#: cogs/music/music.py:6684 cogs/music/search.py:342 cogs/music/views.py:2555
 #: cogs/music/views.py:2725 cogs/music/views.py:2860 cogs/music/views.py:2998
 msgid "Unknown title"
 msgstr "不明なタイトル"
@@ -1573,15 +1573,15 @@ msgstr "タイプ"
 msgid "Following ({count})"
 msgstr "フォロー中 ({count})"
 
-#: cogs/anilist/helpers.py:316 locales/command_strings.py:571
+#: cogs/anilist/helpers.py:316 locales/command_strings.py:572
 msgid "Winter"
 msgstr "冬"
 
-#: cogs/anilist/helpers.py:317 locales/command_strings.py:371
+#: cogs/anilist/helpers.py:317 locales/command_strings.py:372
 msgid "Spring"
 msgstr "春"
 
-#: cogs/anilist/helpers.py:318 locales/command_strings.py:383
+#: cogs/anilist/helpers.py:318 locales/command_strings.py:384
 msgid "Summer"
 msgstr "夏"
 
@@ -2215,7 +2215,7 @@ msgstr "バナー履歴"
 msgid "global"
 msgstr "グローバル"
 
-#: cogs/community/avatarhistory.py:52 locales/command_strings.py:599
+#: cogs/community/avatarhistory.py:52 locales/command_strings.py:600
 msgid "server"
 msgstr "サーバー"
 
@@ -2897,7 +2897,7 @@ msgstr "7月"
 msgid "August"
 msgstr "8月"
 
-#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:297
+#: cogs/community/birthdays/cog.py:47 locales/command_strings.py:298
 msgid "September"
 msgstr "9月"
 
@@ -4257,7 +4257,7 @@ msgstr "Spotify: オフ - プロフィールに再生状況は表示されませ
 msgid "Only you can see this for now. Use `{command}` to show it to the servers you share."
 msgstr "現在はあなたにのみ表示されています。共有サーバーに表示するには `{command}` を使用してください。"
 
-#: cogs/community/profile/registry.py:69 locales/command_strings.py:384
+#: cogs/community/profile/registry.py:69 locales/command_strings.py:385
 msgid "Switch Friend Code"
 msgstr "Switch フレンドコード"
 
@@ -4269,11 +4269,11 @@ msgstr "3DS フレンドコード"
 msgid "BattleTag"
 msgstr "BattleTag"
 
-#: cogs/community/profile/registry.py:72 locales/command_strings.py:282
+#: cogs/community/profile/registry.py:72 locales/command_strings.py:283
 msgid "Riot ID"
 msgstr "Riot ID"
 
-#: cogs/community/profile/registry.py:73 locales/command_strings.py:374
+#: cogs/community/profile/registry.py:73 locales/command_strings.py:375
 msgid "Steam ID"
 msgstr "Steam ID"
 
@@ -4281,7 +4281,7 @@ msgstr "Steam ID"
 msgid "Bio"
 msgstr "自己紹介"
 
-#: cogs/community/profile/registry.py:232 locales/command_strings.py:259
+#: cogs/community/profile/registry.py:232 locales/command_strings.py:260
 msgid "Pronouns"
 msgstr "代名詞"
 
@@ -8420,12 +8420,12 @@ msgstr "ありがとうございます。コメントを保存しました。"
 msgid "Comment on ticket #{number}: {comment}"
 msgstr "チケット #{number} へのコメント: {comment}"
 
-#: cogs/config/tickets/rating.py:294
+#: cogs/config/tickets/rating.py:299
 #, python-brace-format
 msgid "How was the support you got in {server} on ticket #{number}?"
 msgstr "チケット #{number} で {server} から受けたサポートはいかがでしたか?"
 
-#: cogs/config/tickets/rating.py:298
+#: cogs/config/tickets/rating.py:303
 msgid "Staff can see your rating."
 msgstr "スタッフはあなたの評価を見ることができます。"
 
@@ -10194,7 +10194,7 @@ msgstr "すべての音に余韻のエコーを加えます。"
 msgid "Smooth the lows and even the volume for gentle listening."
 msgstr "低音をなめらかにし音量を整えて、優しい聴き心地に。"
 
-#: cogs/music/fairqueue.py:97 cogs/music/music.py:4307 cogs/music/music.py:6593
+#: cogs/music/fairqueue.py:97 cogs/music/music.py:4307 cogs/music/music.py:6605
 #: cogs/system/activity_actions.py:316
 msgid "Could not find any tracks for that query."
 msgstr "そのクエリに該当するトラックが見つかりませんでした。"
@@ -10222,7 +10222,7 @@ msgid " {dropped} track was not added - the limit is {cap} per member."
 msgid_plural " {dropped} tracks were not added - the limit is {cap} per member."
 msgstr[0] " {dropped} 曲は追加されませんでした - 上限はメンバーあたり {cap} 曲です。"
 
-#: cogs/music/fairqueue.py:126 cogs/music/music.py:6549
+#: cogs/music/fairqueue.py:126 cogs/music/music.py:6561
 #: cogs/music/playlists_shared.py:1236
 #, python-brace-format
 msgid " {skipped} track was skipped - it could not be loaded."
@@ -10266,7 +10266,7 @@ msgstr "-# この曲ではライブ同期は利用できません。"
 msgid "Follow along"
 msgstr "歌詞を追従"
 
-#: cogs/music/lyrics.py:850 cogs/music/music.py:5564 cogs/music/music.py:6276
+#: cogs/music/lyrics.py:850 cogs/music/music.py:5576 cogs/music/music.py:6288
 #: cogs/music/views.py:1178
 msgid "There's nothing playing right now."
 msgstr "今は何も再生されていません。"
@@ -10337,7 +10337,7 @@ msgstr "シャッフル"
 msgid "in order"
 msgstr "順番通り"
 
-#: cogs/music/music.py:1588 cogs/music/music.py:5214 cogs/music/music.py:5699
+#: cogs/music/music.py:1588 cogs/music/music.py:5214 cogs/music/music.py:5711
 #: cogs/music/views.py:559
 msgid "Nothing is playing right now. Start something with `/play`."
 msgstr "今は何も再生していません。`/play` で再生できます。"
@@ -10408,7 +10408,7 @@ msgid "The player is already active in {channel}."
 msgstr "プレイヤーはすでに {channel} でアクティブです。"
 
 #: cogs/music/music.py:4208 cogs/music/music.py:4301 cogs/music/music.py:4837
-#: cogs/music/music.py:6444 cogs/music/music.py:6587
+#: cogs/music/music.py:6456 cogs/music/music.py:6599
 #: cogs/music/playlists_shared.py:1111 cogs/music/playlists_shared.py:1168
 #: cogs/music/playlists_shared.py:1569 cogs/music/playlists_shared.py:1642
 #: cogs/music/search.py:516 cogs/music/views.py:2916
@@ -10416,7 +10416,7 @@ msgstr "プレイヤーはすでに {channel} でアクティブです。"
 msgid "Music is unavailable right now. Try again in a few minutes."
 msgstr "現在、音楽は利用できません。数分後にもう一度お試しください。"
 
-#: cogs/music/music.py:4235 cogs/music/music.py:4829 cogs/music/music.py:6472
+#: cogs/music/music.py:4235 cogs/music/music.py:4829 cogs/music/music.py:6484
 #: cogs/music/playlists_shared.py:952
 msgid "You must be in a voice channel first."
 msgstr "まずボイスチャンネルに参加する必要があります。"
@@ -10528,325 +10528,334 @@ msgstr "プレーヤーに大きなジャケットを表示します。Spotify �
 msgid "The player now shows a small cover."
 msgstr "プレーヤーに小さなジャケットを表示します。"
 
-#: cogs/music/music.py:5432
+#: cogs/music/music.py:5422 cogs/system/activity.py:148
+#: cogs/system/activity_actions.py:142
+msgid "The player can't be reached right now. Try again in a moment."
+msgstr "今はプレーヤーに接続できません。少し待ってからもう一度お試しください。"
+
+#: cogs/music/music.py:5424
+msgid "Type `/music open` to open the player: it only works with a slash."
+msgstr "プレーヤーを開くには `/music open` と入力してください。スラッシュコマンドでのみ使えます。"
+
+#: cogs/music/music.py:5444
 msgid "The voice channel player is off on this server. The panel and the commands still work."
 msgstr "このサーバーではボイスチャンネルのプレーヤーをオフにしました。パネルとコマンドは引き続き使えます。"
 
-#: cogs/music/music.py:5437
-msgid "The voice channel player is on: members can open it from the panel or from the voice channel's activities."
-msgstr "ボイスチャンネルのプレーヤーをオンにしました。メンバーはパネルかボイスチャンネルのアクティビティから開けます。"
+#: cogs/music/music.py:5449
+msgid "The voice channel player is on: members can open it with `/music open`, from the panel or from the voice channel's activities."
+msgstr "ボイスチャンネルのプレーヤーをオンにしました。メンバーは `/music open`、パネル、またはボイスチャンネルのアクティビティから開けます。"
 
-#: cogs/music/music.py:5442
+#: cogs/music/music.py:5454
 msgid "The voice channel player is on for this server, but it isn't available right now."
 msgstr "このサーバーのボイスチャンネルのプレーヤーはオンですが、現在は利用できません。"
 
-#: cogs/music/music.py:5470
+#: cogs/music/music.py:5482
 msgid "You can't block yourself, a bot, or someone who manages this server's music."
 msgstr "自分自身、ボット、このサーバーの音楽を管理している人はブロックできません。"
 
-#: cogs/music/music.py:5488
+#: cogs/music/music.py:5500
 #, python-brace-format
 msgid "{member} can no longer add songs, vote or use the controls until this session ends. `/music unblock` undoes it."
 msgstr "{member} は、このセッションが終わるまで曲の追加、投票、操作ができません。`/music unblock` で解除できます。"
 
-#: cogs/music/music.py:5493
+#: cogs/music/music.py:5505
 #, python-brace-format
 msgid " {count} waiting song was removed."
 msgid_plural " {count} waiting songs were removed."
 msgstr[0] " 待機中の {count} 曲を削除しました。"
 
-#: cogs/music/music.py:5514
+#: cogs/music/music.py:5526
 #, python-brace-format
 msgid "{member} can use the music again."
 msgstr "{member} は再び音楽を使えるようになりました。"
 
-#: cogs/music/music.py:5516
+#: cogs/music/music.py:5528
 #, python-brace-format
 msgid "{member} is not blocked from the music."
 msgstr "{member} は音楽をブロックされていません。"
 
-#: cogs/music/music.py:5534 cogs/music/views.py:1143
+#: cogs/music/music.py:5546 cogs/music/views.py:1143
 #: cogs/system/activity_actions.py:217
 msgid "There's no previous track to go back to."
 msgstr "戻れる前の曲がありません。"
 
-#: cogs/music/music.py:5542 cogs/music/views.py:1154
+#: cogs/music/music.py:5554 cogs/music/views.py:1154
 #: cogs/system/activity_actions.py:220
 msgid "I can't go back - the previous track is no longer available."
 msgstr "戻れません。前の曲はもう利用できません。"
 
-#: cogs/music/music.py:5546
+#: cogs/music/music.py:5558
 #, python-brace-format
 msgid "Went back to **{title}** by `{author}`."
 msgstr "**{title}** - `{author}` に戻りました。"
 
-#: cogs/music/music.py:5567 cogs/music/views.py:1176
+#: cogs/music/music.py:5579 cogs/music/views.py:1176
 #: cogs/system/activity_actions.py:207
 msgid "I can't seek within a live stream."
 msgstr "ライブ配信内では移動できません。"
 
-#: cogs/music/music.py:5572
+#: cogs/music/music.py:5584
 msgid "I couldn't read that position. Try `1:23`, `90`, or `+30`."
 msgstr "その位置を読み取れませんでした。`1:23`、`90`、`+30` の形式で試してくださいね。"
 
-#: cogs/music/music.py:5577
+#: cogs/music/music.py:5589
 #, python-brace-format
 msgid "Jumped to {position}."
 msgstr "{position} にジャンプしました。"
 
-#: cogs/music/music.py:5589
+#: cogs/music/music.py:5601
 msgid "Stopped playback and cleared the queue."
 msgstr "再生を停止してキューをクリアしました。"
 
-#: cogs/music/music.py:5603
+#: cogs/music/music.py:5615
 #, python-brace-format
 msgid "Set the volume to {volume}%."
 msgstr "音量を {volume}% に設定しました。"
 
-#: cogs/music/music.py:5614
+#: cogs/music/music.py:5626
 msgid "Add a few more tracks to the queue before shuffling."
 msgstr "シャッフルする前に、キューにもう少しトラックを追加してください。"
 
-#: cogs/music/music.py:5616 cogs/music/views.py:2215
+#: cogs/music/music.py:5628 cogs/music/views.py:2215
 msgid "Shuffled the queue."
 msgstr "キューをシャッフルしました。"
 
-#: cogs/music/music.py:5628 cogs/music/views.py:2231
+#: cogs/music/music.py:5640 cogs/music/views.py:2231
 msgid "The queue is already empty."
 msgstr "キューはすでに空です。"
 
-#: cogs/music/music.py:5631 cogs/music/views.py:2237
+#: cogs/music/music.py:5643 cogs/music/views.py:2237
 #, python-brace-format
 msgid "Cleared {count} track(s) from the queue."
 msgstr "キューから{count}曲を削除しました。"
 
-#: cogs/music/music.py:5648
+#: cogs/music/music.py:5660
 #, python-brace-format
 msgid "Loop mode set to `{mode}`."
 msgstr "ループモードを `{mode}` に設定しました。"
 
-#: cogs/music/music.py:5684 cogs/music/views.py:2347
+#: cogs/music/music.py:5696 cogs/music/views.py:2347
 msgid "Nothing has played yet in this session."
 msgstr "このセッションではまだ何も再生されていません。"
 
-#: cogs/music/music.py:5720
+#: cogs/music/music.py:5732
 msgid "Disconnected from the voice channel. 24/7 is paused for this server until you /play again or re-enable it."
 msgstr "ボイスチャンネルから切断しました。次に/playするか再度有効にするまで、このサーバーの24/7は一時停止します。"
 
-#: cogs/music/music.py:5725 cogs/music/views.py:1559
+#: cogs/music/music.py:5737 cogs/music/views.py:1559
 msgid "Disconnected from the voice channel."
 msgstr "ボイスチャンネルから切断しました。"
 
-#: cogs/music/music.py:5752
+#: cogs/music/music.py:5764
 msgid "24/7 music is part of Yasuho+. See /premium for options."
 msgstr "24/7音楽はYasuho+の機能です。詳しくは /premium をご覧ください。"
 
-#: cogs/music/music.py:5792 cogs/music/music.py:5843
+#: cogs/music/music.py:5804 cogs/music/music.py:5855
 #, python-brace-format
 msgid "I do not have permission to join {channel} (I need Connect and Speak there). 24/7 was not enabled."
 msgstr "{channel}に参加する権限がありません(接続と発言の権限が必要です)。24/7は有効になりませんでした。"
 
-#: cogs/music/music.py:5811
+#: cogs/music/music.py:5823
 #, python-brace-format
 msgid "Yasuho+ 24/7 is at capacity right now ({max} servers). Please try again later."
 msgstr "Yasuho+の24/7は現在満員です({max}サーバー)。しばらくしてからもう一度お試しください。"
 
-#: cogs/music/music.py:5831
+#: cogs/music/music.py:5843
 #, python-brace-format
 msgid "24/7 is now configured for {channel}, but I could not join yet: {reason}"
 msgstr "24/7を{channel}に設定しましたが、まだ参加できませんでした: {reason}"
 
-#: cogs/music/music.py:5852
+#: cogs/music/music.py:5864
 #, python-brace-format
 msgid "24/7 is on for {channel}. I will stay connected there."
 msgstr "{channel}で24/7をオンにしました。そこに接続し続けます。"
 
-#: cogs/music/music.py:5865
+#: cogs/music/music.py:5877
 msgid "24/7 is already off for this server."
 msgstr "このサーバーの24/7はすでにオフです。"
 
-#: cogs/music/music.py:5870
+#: cogs/music/music.py:5882
 msgid "24/7 is now off for this server. I will leave like normal when idle or empty."
 msgstr "このサーバーの24/7をオフにしました。今後は通常どおり、無操作時や誰もいないときに退出します。"
 
-#: cogs/music/music.py:5931
+#: cogs/music/music.py:5943
 msgid "24/7 is not on yet. Use /music alwayson enable first."
 msgstr "24/7はまだ有効になっていません。先に /music alwayson enable を実行してください。"
 
-#: cogs/music/music.py:5936 cogs/music/playlists_shared.py:1120
+#: cogs/music/music.py:5948 cogs/music/playlists_shared.py:1120
 #: cogs/music/playlists_shared.py:1317 cogs/music/playlists_shared.py:1358
 #: cogs/music/playlists_shared.py:1746
 #, python-brace-format
 msgid "There's no server playlist called **{name}**."
 msgstr "**{name}** というサーバープレイリストはありません。"
 
-#: cogs/music/music.py:5943
+#: cogs/music/music.py:5955
 msgid "The 24/7 playlist is off."
 msgstr "24/7プレイリストはオフになりました。"
 
-#: cogs/music/music.py:5946
+#: cogs/music/music.py:5958
 #, python-brace-format
 msgid "The 24/7 playlist is now **{name}** ({order})."
 msgstr "24/7プレイリストは **{name}** ({order}) になりました。"
 
-#: cogs/music/music.py:5963
+#: cogs/music/music.py:5975
 msgid "24/7 playlist: off"
 msgstr "24/7プレイリスト: オフ"
 
-#: cogs/music/music.py:5968
+#: cogs/music/music.py:5980
 #, python-brace-format
 msgid "24/7 playlist: **{name}** ({order})"
 msgstr "24/7プレイリスト: **{name}** ({order})"
 
-#: cogs/music/music.py:5986
+#: cogs/music/music.py:5998
 msgid "24/7 is off for this server. See /premium to turn it on."
 msgstr "このサーバーの24/7はオフです。オンにするには /premium をご覧ください。"
 
-#: cogs/music/music.py:5991
+#: cogs/music/music.py:6003
 msgid "an unknown channel"
 msgstr "不明なチャンネル"
 
-#: cogs/music/music.py:5998
+#: cogs/music/music.py:6010
 #, python-brace-format
 msgid "24/7 is configured for {channel} (inactive - needs Yasuho+)."
 msgstr "24/7は{channel}に設定されています(無効 - Yasuho+が必要です)。"
 
-#: cogs/music/music.py:6008
+#: cogs/music/music.py:6020
 #, python-brace-format
 msgid "24/7 is configured for {channel}, but paused until the next /play or restart (someone disconnected me)."
 msgstr "24/7は{channel}に設定されていますが、次の/playまたは再起動まで一時停止中です(誰かに切断されました)。"
 
-#: cogs/music/music.py:6016
+#: cogs/music/music.py:6028
 #, python-brace-format
 msgid "24/7 is on for {channel}."
 msgstr "{channel}で24/7がオンになっています。"
 
-#: cogs/music/music.py:6038 tools/time.py:559
+#: cogs/music/music.py:6050 tools/time.py:559
 #, python-brace-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count}秒"
 
-#: cogs/music/music.py:6042 tools/duration_choices.py:32 tools/time.py:558
+#: cogs/music/music.py:6054 tools/duration_choices.py:32 tools/time.py:558
 #, python-brace-format
 msgid "{count} minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count}分"
 
-#: cogs/music/music.py:6066 cogs/music/music.py:6184
+#: cogs/music/music.py:6078 cogs/music/music.py:6196
 msgid "That effect isn't available."
 msgstr "そのエフェクトは利用できません。"
 
-#: cogs/music/music.py:6075
+#: cogs/music/music.py:6087
 #, python-brace-format
 msgid "You're changing effects too quickly. Try again in {delay}."
 msgstr "エフェクトの変更が早すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:6080
+#: cogs/music/music.py:6092
 msgid "A lot of servers are using effects right now - try again in a moment."
 msgstr "現在多くのサーバーがエフェクトを使用中です。少し待ってからお試しください。"
 
-#: cogs/music/music.py:6083
+#: cogs/music/music.py:6095
 msgid "Something went wrong applying that effect."
 msgstr "エフェクトの適用中に問題が発生しました。"
 
-#: cogs/music/music.py:6094
+#: cogs/music/music.py:6106
 msgid "Effects cleared."
 msgstr "エフェクトを解除しました。"
 
-#: cogs/music/music.py:6095
+#: cogs/music/music.py:6107
 #, python-brace-format
 msgid "Effect set to {emoji} {label}."
 msgstr "エフェクトを {emoji} {label} に設定しました。"
 
-#: cogs/music/music.py:6158
+#: cogs/music/music.py:6170
 msgid "Only members with Manage Server or the DJ role can save the server's default effect."
 msgstr "サーバー管理の権限を持つメンバーか DJ ロールを持つメンバーだけが、サーバーの既定エフェクトを保存できます。"
 
-#: cogs/music/music.py:6165
+#: cogs/music/music.py:6177
 msgid "Saving a default effect is a Yasuho+ perk."
 msgstr "既定エフェクトの保存は Yasuho+ の特典です。"
 
-#: cogs/music/music.py:6181
+#: cogs/music/music.py:6193
 msgid "Saved as this server's default effect."
 msgstr "このサーバーの既定エフェクトとして保存しました。"
 
-#: cogs/music/music.py:6183
+#: cogs/music/music.py:6195
 msgid "The server's default effect was cleared."
 msgstr "サーバーの既定エフェクトを消去しました。"
 
-#: cogs/music/music.py:6255
+#: cogs/music/music.py:6267
 #, python-brace-format
 msgid "You've looked up lyrics too many times. Try again in {delay}."
 msgstr "歌詞の検索が多すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:6260
+#: cogs/music/music.py:6272
 #, python-brace-format
 msgid "This server has looked up too many lyrics. Try again in {delay}."
 msgstr "このサーバーでは歌詞の検索が多すぎます。{delay} 後にもう一度お試しください。"
 
-#: cogs/music/music.py:6290 cogs/system/activity.py:187
+#: cogs/music/music.py:6302 cogs/system/activity.py:187
 msgid "I couldn't find any lyrics for this track."
 msgstr "この曲の歌詞は見つかりませんでした。"
 
-#: cogs/music/music.py:6400 cogs/music/views.py:2716
+#: cogs/music/music.py:6412 cogs/music/views.py:2716
 msgid "You have no saved favourites yet."
 msgstr "保存されたお気に入りはまだありません。"
 
-#: cogs/music/music.py:6403
+#: cogs/music/music.py:6415
 #, python-brace-format
 msgid "{name} has no saved favourites yet."
 msgstr "{name} には保存されたお気に入りがまだありません。"
 
-#: cogs/music/music.py:6460
+#: cogs/music/music.py:6472
 msgid "You have no saved favourites to play."
 msgstr "再生できる保存済みのお気に入りがありません。"
 
-#: cogs/music/music.py:6493
+#: cogs/music/music.py:6505
 msgid "None of your favourites could be loaded right now."
 msgstr "現在、お気に入りを1つも読み込めませんでした。"
 
-#: cogs/music/music.py:6499 cogs/music/music.py:6558
+#: cogs/music/music.py:6511 cogs/music/music.py:6570
 #, python-brace-format
 msgid " {deferred} older favourite is still waiting - run this again to add it."
 msgid_plural " {deferred} older favourites are still waiting - run this again to add them."
 msgstr[0] " 古いお気に入りが{deferred}件残っています。もう一度実行すると追加されます。"
 
-#: cogs/music/music.py:6541
+#: cogs/music/music.py:6553
 #, python-brace-format
 msgid "Queued {count} track from your favourites."
 msgid_plural "Queued {count} tracks from your favourites."
 msgstr[0] "お気に入りから{count}曲をキューに追加しました。"
 
-#: cogs/music/music.py:6580
+#: cogs/music/music.py:6592
 msgid "Nothing is playing - give me a song name or URL to save."
 msgstr "再生中の曲がありません - 保存する曲名またはURLを指定してください。"
 
-#: cogs/music/music.py:6599
+#: cogs/music/music.py:6611
 #, python-brace-format
 msgid "Added **{title}** by `{author}` to your favourites."
 msgstr "`{author}` の **{title}** をお気に入りに追加しました。"
 
-#: cogs/music/music.py:6609 cogs/music/views.py:1518
+#: cogs/music/music.py:6621 cogs/music/views.py:1518
 #, python-brace-format
 msgid "Your favourites are full (max {max}). Remove some first."
 msgstr "お気に入りはすでに上限({max}件)に達しています。まずいくつか削除してください。"
 
-#: cogs/music/music.py:6641 cogs/music/views.py:1350
+#: cogs/music/music.py:6653 cogs/music/views.py:1350
 #, python-brace-format
 msgid "**{title}** is already in your favourites."
 msgstr "**{title}** はすでにお気に入りに入っています。"
 
-#: cogs/music/music.py:6659
+#: cogs/music/music.py:6671
 msgid "You have no saved favourites to remove."
 msgstr "削除できる保存済みのお気に入りがありません。"
 
-#: cogs/music/music.py:6663
+#: cogs/music/music.py:6675
 #, python-brace-format
 msgid "Pick a number between 1 and {max}."
 msgstr "1から {max} までの数を選んでください。"
 
-#: cogs/music/music.py:6670 cogs/music/views.py:3000
+#: cogs/music/music.py:6682 cogs/music/views.py:3000
 #, python-brace-format
 msgid "Removed **{title}** from your favourites."
 msgstr "**{title}** をお気に入りから削除しました。"
@@ -11403,7 +11412,7 @@ msgid "Loop"
 msgstr "ループ"
 
 #: cogs/music/views.py:756 cogs/music/views.py:1989 cogs/system/activity.py:179
-#: locales/command_strings.py:363
+#: locales/command_strings.py:364
 msgid "Shuffle"
 msgstr "シャッフル"
 
@@ -11726,10 +11735,6 @@ msgstr "もう一度試す"
 #: cogs/system/activity.py:604
 msgid "That didn't work"
 msgstr "うまくいきませんでした"
-
-#: cogs/system/activity.py:148 cogs/system/activity_actions.py:142
-msgid "The player can't be reached right now. Try again in a moment."
-msgstr "今はプレーヤーに接続できません。少し待ってからもう一度お試しください。"
 
 #: cogs/system/activity.py:149
 msgid "Open me in Discord"
@@ -12913,11 +12918,11 @@ msgstr ""
 "\n"
 "メニューでカテゴリに移動したり、矢印で閲覧したり、特定のコマンドは `{prefix}help <command>` で確認してください。"
 
-#: cogs/system/help.py:717 locales/command_strings.py:590
+#: cogs/system/help.py:717 locales/command_strings.py:591
 msgid "on"
 msgstr "オン"
 
-#: cogs/system/help.py:717 locales/command_strings.py:588
+#: cogs/system/help.py:717 locales/command_strings.py:589
 msgid "off"
 msgstr "オフ"
 
@@ -14665,1496 +14670,1500 @@ msgid "Open the moderation-log control panel."
 msgstr "モデレーションログのコントロールパネルを開きます。"
 
 #: locales/command_strings.py:231
+msgid "Open the player in your voice channel."
+msgstr "今いるボイスチャンネルでプレーヤーを開きます。"
+
+#: locales/command_strings.py:232
 msgid "Open the self-role menu builder."
 msgstr "ロールメニュービルダーを開きます。"
 
-#: locales/command_strings.py:232
+#: locales/command_strings.py:233
 msgid "Open the ticket settings panel (edit every option in place)."
 msgstr "チケット設定パネルを開く (その場ですべての項目を編集)。"
 
-#: locales/command_strings.py:233
+#: locales/command_strings.py:234
 msgid "Open the welcome control panel."
 msgstr "ウェルカムメッセージのコントロールパネルを開きます。"
 
-#: locales/command_strings.py:234
+#: locales/command_strings.py:235
 msgid "Open this server's AniList feed control panel."
 msgstr "このサーバーのAniListフィードのコントロールパネルを開きます。"
 
-#: locales/command_strings.py:235
+#: locales/command_strings.py:236
 msgid "Open your AniList home: link your account, search, see your lists."
 msgstr "AniListのホームを開きます: アカウント連携、検索、リスト表示。"
 
-#: locales/command_strings.py:236
+#: locales/command_strings.py:237
 msgid "Open your anime or manga list, by status."
 msgstr "アニメやマンガのリストをステータス別に開きます。"
 
-#: locales/command_strings.py:237
+#: locales/command_strings.py:238
 msgid "Open your personal preferences panel."
 msgstr "個人設定パネルを開きます。"
 
-#: locales/command_strings.py:238
+#: locales/command_strings.py:239
 msgid "Optional role to ping on each new episode."
 msgstr "新エピソードごとにメンションするロール (任意)。"
 
-#: locales/command_strings.py:239
+#: locales/command_strings.py:240
 msgid "Paginated moderation case history (optionally filtered to a member)."
 msgstr "ページ形式でモデレーション履歴を表示します(メンバーで絞り込み可能)。"
 
-#: locales/command_strings.py:240
+#: locales/command_strings.py:241
 msgid "Pause the current track."
 msgstr "現在再生中の曲を一時停止します。"
 
-#: locales/command_strings.py:241
+#: locales/command_strings.py:242
 msgid "Pause welcome messages during a burst. Leave empty to see the setting."
 msgstr "参加が集中したとき歓迎メッセージを一時停止します。空欄なら現在の設定を表示します。"
 
-#: locales/command_strings.py:242
+#: locales/command_strings.py:243
 msgid "Pause welcome messages while many members join at once."
 msgstr "多くのメンバーが一度に参加したとき、歓迎メッセージを一時停止します。"
 
-#: locales/command_strings.py:244
+#: locales/command_strings.py:245
 msgid "Permanently delete your profile, gaming IDs and visibility choices."
 msgstr "プロフィール、ゲーミングID、公開範囲の設定を完全に削除します。"
 
-#: locales/command_strings.py:245
+#: locales/command_strings.py:246
 msgid "Permanently delete your saved avatars and disable future tracking."
 msgstr "保存されたアバターを完全に削除し、今後の追跡を無効にします。"
 
-#: locales/command_strings.py:246
+#: locales/command_strings.py:247
 msgid "Pick a level reward to remove from a list of every rule set up."
 msgstr "設定済みのルール一覧から削除するレベル報酬を選択します。"
 
-#: locales/command_strings.py:247
+#: locales/command_strings.py:248
 msgid "Pick a no-XP zone to remove from a list of every one configured."
 msgstr "設定済みの一覧から削除するXP対象外ゾーンを選択します。"
 
-#: locales/command_strings.py:248
+#: locales/command_strings.py:249
 msgid "Pick an XP boost to remove from a list of every one configured."
 msgstr "設定済みの一覧から削除するXPブーストを選択します。"
 
-#: locales/command_strings.py:249
+#: locales/command_strings.py:250
 msgid "Pick the language I answer you in."
 msgstr "返信に使う言語を選びます。"
 
-#: locales/command_strings.py:250
+#: locales/command_strings.py:251
 msgid "Ping a role on the airing post of a tracked title."
 msgstr "追跡中の作品の放送通知投稿でロールにメンションします。"
 
-#: locales/command_strings.py:252
+#: locales/command_strings.py:253
 msgid "Play a game of Tic-Tac-Toe against the bot. You are X."
 msgstr "ボットと三目並べで対戦します。あなたはXです。"
 
-#: locales/command_strings.py:253
+#: locales/command_strings.py:254
 msgid "Play a track or playlist, or add it to the queue."
 msgstr "トラックやプレイリストを再生、またはキューに追加します。"
 
-#: locales/command_strings.py:254
+#: locales/command_strings.py:255
 msgid "Play it shuffled or in order."
 msgstr "シャッフルまたは順番通りに再生する。"
 
-#: locales/command_strings.py:255
+#: locales/command_strings.py:256
 msgid "Post a \"Request a song\" panel in a channel."
 msgstr "チャンネルに「曲をリクエスト」パネルを投稿する。"
 
-#: locales/command_strings.py:256
+#: locales/command_strings.py:257
 msgid "Post a Verify button that grants a role (one click, one way)."
 msgstr "ロールを付与するVerifyボタンを投稿します(ワンクリック、取り消し不可)。"
 
-#: locales/command_strings.py:257
+#: locales/command_strings.py:258
 msgid "Post a suggestion for this server."
 msgstr "このサーバーへの提案を投稿する。"
 
-#: locales/command_strings.py:258
+#: locales/command_strings.py:259
 msgid "Post the ticket panel and turn support tickets on."
 msgstr "チケットパネルを投稿してサポートを有効にする。"
 
-#: locales/command_strings.py:260
+#: locales/command_strings.py:261
 msgid "Put [Solved] in front of the post title."
 msgstr "投稿タイトルの先頭に [Solved] を付けます。"
 
-#: locales/command_strings.py:261
+#: locales/command_strings.py:262
 msgid "Queue every track in a shared server playlist and start playing."
 msgstr "共有サーバープレイリストの全トラックをキューに追加して再生を開始します。"
 
-#: locales/command_strings.py:262
+#: locales/command_strings.py:263
 msgid "Queue every track in your favourites and start playing."
 msgstr "お気に入りの全トラックをキューに追加して再生を開始します。"
 
-#: locales/command_strings.py:263
+#: locales/command_strings.py:264
 msgid "Re-apply the mute role's channel permissions everywhere."
 msgstr "ミュートロールのチャンネル権限をすべての場所に再適用する。"
 
-#: locales/command_strings.py:264
+#: locales/command_strings.py:265
 msgid "Remind members before a scheduled event starts."
 msgstr "予定されたイベントの開始前にメンバーへ通知する。"
 
-#: locales/command_strings.py:265
+#: locales/command_strings.py:266
 msgid "Remind you of something later."
 msgstr "後でリマインドします。"
 
-#: locales/command_strings.py:266
+#: locales/command_strings.py:267
 msgid "Remove a member from the live-alert watchlist."
 msgstr "配信通知の監視リストからメンバーを削除します。"
 
-#: locales/command_strings.py:267
+#: locales/command_strings.py:268
 msgid "Remove a role from a member."
 msgstr "メンバーからロールを削除します。"
 
-#: locales/command_strings.py:268
+#: locales/command_strings.py:269
 msgid "Remove a user from the bot-wide blacklist."
 msgstr "ボット全体のブラックリストからユーザーを削除します。"
 
-#: locales/command_strings.py:269
+#: locales/command_strings.py:270
 msgid "Remove a warn from a member."
 msgstr "メンバーから警告を削除します。"
 
-#: locales/command_strings.py:270
+#: locales/command_strings.py:271
 msgid "Remove an emoji-to-role mapping from a message."
 msgstr "メッセージから絵文字とロールの紐付けを削除します。"
 
-#: locales/command_strings.py:271
+#: locales/command_strings.py:272
 msgid "Remove one extra starboard. Its posts stay where they are."
 msgstr "追加のスターボードを1つ削除します。投稿はそのまま残ります。"
 
-#: locales/command_strings.py:272
+#: locales/command_strings.py:273
 msgid "Remove the favourite at the given position in your list."
 msgstr "リスト内の指定した位置のお気に入りを削除します。"
 
-#: locales/command_strings.py:273
+#: locales/command_strings.py:274
 msgid "Remove the request panel of a channel."
 msgstr "チャンネルのリクエストパネルを削除する。"
 
-#: locales/command_strings.py:274
+#: locales/command_strings.py:275
 msgid "Remove your personal rank-card style and go back to the server's."
 msgstr "個人のカードスタイルを削除して、サーバーのものに戻す。"
 
-#: locales/command_strings.py:275
+#: locales/command_strings.py:276
 msgid "Rename a shared server playlist (its creator or a moderator only)."
 msgstr "共有サーバープレイリストの名前を変更します(作成者かモデレーターのみ)。"
 
-#: locales/command_strings.py:276
+#: locales/command_strings.py:277
 msgid "Repeat it: hourly, daily, weekly, or a duration like 2d (min 1h, max 365d). Blank fires once."
 msgstr "繰り返す: hourly、daily、weekly、または 2d のような期間 (最短 1h、最長 365d)。空欄なら 1 回のみ。"
 
-#: locales/command_strings.py:278
+#: locales/command_strings.py:279
 msgid "Replay the previous track and requeue the current one."
 msgstr "前のトラックを再生し、現在のトラックをキューに戻します。"
 
-#: locales/command_strings.py:279
+#: locales/command_strings.py:280
 msgid "Reset EVERY member's XP for this server (double confirmation)."
 msgstr "このサーバーの全メンバーのXPをリセットします (二重確認)。"
 
-#: locales/command_strings.py:280
+#: locales/command_strings.py:281
 msgid "Reset one member's XP to 0 (asks for confirmation first)."
 msgstr "1人のメンバーのXPを0にリセットします (先に確認あり)。"
 
-#: locales/command_strings.py:281
+#: locales/command_strings.py:282
 msgid "Resume the player if it is paused."
 msgstr "一時停止中のプレイヤーを再開します。"
 
-#: locales/command_strings.py:283
+#: locales/command_strings.py:284
 msgid "Role pinged inside every new ticket."
 msgstr "新しいチケットごとにメンションされるロール。"
 
-#: locales/command_strings.py:284
+#: locales/command_strings.py:285
 msgid "Run one of this server's custom commands."
 msgstr "このサーバーのカスタムコマンドを1つ実行する。"
 
-#: locales/command_strings.py:285
+#: locales/command_strings.py:286
 msgid "Save a playlist link as a server playlist (optionally kept in sync)."
 msgstr "プレイリストのリンクをサーバーのプレイリストとして保存 (任意で同期を維持)。"
 
-#: locales/command_strings.py:286
+#: locales/command_strings.py:287
 msgid "Save and apply configuration templates (Yasuho+)."
 msgstr "設定テンプレートを保存して適用します (Yasuho+)。"
 
-#: locales/command_strings.py:287
+#: locales/command_strings.py:288
 msgid "Save the changes you make to your rooms."
 msgstr "ルームに加えた変更を保存します。"
 
-#: locales/command_strings.py:288
+#: locales/command_strings.py:289
 msgid "Save the current track and queue as a shared server playlist."
 msgstr "現在のトラックとキューを共有サーバープレイリストとして保存します。"
 
-#: locales/command_strings.py:289
+#: locales/command_strings.py:290
 msgid "Save the current track, or a searched track, to your favourites."
 msgstr "現在のトラック、または検索したトラックをお気に入りに保存します。"
 
-#: locales/command_strings.py:290
+#: locales/command_strings.py:291
 msgid "Save this server's configuration as a template (Yasuho+)."
 msgstr "このサーバーの設定をテンプレートとして保存します (Yasuho+)。"
 
-#: locales/command_strings.py:291
+#: locales/command_strings.py:292
 msgid "Score a title on your AniList list."
 msgstr "AniListのリストでタイトルを評価します。"
 
-#: locales/command_strings.py:292
+#: locales/command_strings.py:293
 msgid "Search Wikipedia for a short summary of a topic."
 msgstr "Wikipediaでトピックの簡単な要約を検索します。"
 
-#: locales/command_strings.py:293
+#: locales/command_strings.py:294
 msgid "Secondary music controls: seek, loop, shuffle, lyrics, effects..."
 msgstr "音楽の補助操作: シーク、ループ、シャッフル、歌詞、エフェクトなど。"
 
-#: locales/command_strings.py:294
+#: locales/command_strings.py:295
 msgid "See and manage the external accounts linked to your profile."
 msgstr "プロフィールに連携されている外部アカウントを表示・管理します。"
 
-#: locales/command_strings.py:295
+#: locales/command_strings.py:296
 msgid "See the birthdays coming up in this server."
 msgstr "このサーバーの近日の誕生日を表示する。"
 
-#: locales/command_strings.py:296
+#: locales/command_strings.py:297
 msgid "Send new members a direct message. Leave both empty to see the current one."
 msgstr "新しいメンバーにDMを送ります。両方とも空欄なら現在の内容を表示します。"
 
-#: locales/command_strings.py:298
+#: locales/command_strings.py:299
 msgid "Set a member's XP to an exact total."
 msgstr "メンバーのXPを正確な合計値に設定します。"
 
-#: locales/command_strings.py:299
+#: locales/command_strings.py:300
 msgid "Set how level-ups are announced (off / channel / dm / fixed)."
 msgstr "レベルアップの通知方法を設定します (off / channel / dm / fixed)。"
 
-#: locales/command_strings.py:300
+#: locales/command_strings.py:301
 msgid "Set how much XP a member earns per eligible minute in voice (1-60)."
 msgstr "ボイスの対象1分ごとにメンバーが獲得するXPを設定します (1-60)。"
 
-#: locales/command_strings.py:301
+#: locales/command_strings.py:302
 msgid "Set the Solved tag, the title prefix and the lock used by /ticket solved."
 msgstr "/ticket solved で使う解決済みタグ、タイトル接頭辞、ロックを設定します。"
 
-#: locales/command_strings.py:302
+#: locales/command_strings.py:303
 msgid "Set the accent colour of your rank card's progress bar."
 msgstr "ランクカードの進捗バーのアクセントカラーを設定する。"
 
-#: locales/command_strings.py:303
+#: locales/command_strings.py:304
 msgid "Set the channel where moderation logs are sent."
 msgstr "モデレーションログを送信するチャンネルを設定します。"
 
-#: locales/command_strings.py:304
+#: locales/command_strings.py:305
 msgid "Set the loop mode for the queue."
 msgstr "キューのループモードを設定します。"
 
-#: locales/command_strings.py:305
+#: locales/command_strings.py:306
 msgid "Set the ping role, the message and whether Shorts are posted."
 msgstr "メンション用ロール、メッセージ、ショート動画の投稿有無を設定します。"
 
-#: locales/command_strings.py:306
+#: locales/command_strings.py:307
 msgid "Set the player volume (0-200)."
 msgstr "プレイヤーの音量を設定します（0-200）。"
 
-#: locales/command_strings.py:307
+#: locales/command_strings.py:308
 msgid "Set the server's default language."
 msgstr "サーバーの既定の言語を設定します。"
 
-#: locales/command_strings.py:308
+#: locales/command_strings.py:309
 msgid "Set the starboard channel and the star threshold."
 msgstr "スターボードチャンネルとスターのしきい値を設定します。"
 
-#: locales/command_strings.py:309
+#: locales/command_strings.py:310
 msgid "Set the status of a title on your list."
 msgstr "リスト内のタイトルのステータスを設定します。"
 
-#: locales/command_strings.py:310
+#: locales/command_strings.py:311
 msgid "Set the time zone your reminder times are read in."
 msgstr "リマインダーの時刻に使うタイムゾーンを設定します。"
 
-#: locales/command_strings.py:311
+#: locales/command_strings.py:312
 msgid "Set the welcome channel and message."
 msgstr "ウェルカムチャンネルとメッセージを設定します。"
 
-#: locales/command_strings.py:312
+#: locales/command_strings.py:313
 msgid "Set this server's rank-card background from an attached image."
 msgstr "添付画像からこのサーバーのランクカードの背景を設定します。"
 
-#: locales/command_strings.py:313
+#: locales/command_strings.py:314
 msgid "Set up anime episode alerts in a few clicks."
 msgstr "数回のクリックでアニメの新エピソード通知を設定します。"
 
-#: locales/command_strings.py:314
+#: locales/command_strings.py:315
 msgid "Set up birthday celebrations."
 msgstr "誕生日のお祝いを設定する。"
 
-#: locales/command_strings.py:315
+#: locales/command_strings.py:316
 msgid "Set up the suggestion box."
 msgstr "提案箱を設定する。"
 
-#: locales/command_strings.py:316
+#: locales/command_strings.py:317
 msgid "Set whether members keep every earned reward, or only the latest."
 msgstr "メンバーが獲得した報酬をすべて保持するか、最新のみにするかを設定します。"
 
-#: locales/command_strings.py:317
+#: locales/command_strings.py:318
 msgid "Set your AFK status, with an optional message."
 msgstr "任意のメッセージ付きでAFKステータスを設定します。"
 
-#: locales/command_strings.py:318
+#: locales/command_strings.py:319
 msgid "Share your birthday with this server (day and month only)."
 msgstr "このサーバーに誕生日を共有する (月日のみ)。"
 
-#: locales/command_strings.py:319
+#: locales/command_strings.py:320
 msgid "Show AniList stats for a user (defaults to your linked account)."
 msgstr "ユーザーのAniList統計を表示します(未指定の場合はリンク済みのアカウント)。"
 
-#: locales/command_strings.py:320
+#: locales/command_strings.py:321
 msgid "Show NASA's Astronomy Picture of the Day."
 msgstr "NASAの今日の天文写真を表示します。"
 
-#: locales/command_strings.py:321
+#: locales/command_strings.py:322
 msgid "Show a collage of a user's avatar / server avatar / banner history."
 msgstr "ユーザーのアバター・サーバーアバター・バナーの履歴コラージュを表示します。"
 
-#: locales/command_strings.py:322
+#: locales/command_strings.py:323
 msgid "Show a muted AniList user's activity in this feed again."
 msgstr "ミュート中の AniList ユーザーの活動を、このフィードで再表示する。"
 
-#: locales/command_strings.py:323
+#: locales/command_strings.py:324
 msgid "Show a single moderation case by its number."
 msgstr "番号を指定してモデレーションケースを1件表示します。"
 
-#: locales/command_strings.py:324
+#: locales/command_strings.py:325
 msgid "Show every XP boost configured for this server."
 msgstr "このサーバーに設定された全XPブーストを表示します。"
 
-#: locales/command_strings.py:325
+#: locales/command_strings.py:326
 msgid "Show every level reward configured for this server."
 msgstr "このサーバーに設定された全レベル報酬を表示します。"
 
-#: locales/command_strings.py:326
+#: locales/command_strings.py:327
 msgid "Show every member on the live-alert watchlist."
 msgstr "配信通知の監視リストにいる全メンバーを表示します。"
 
-#: locales/command_strings.py:327
+#: locales/command_strings.py:328
 msgid "Show every no-XP channel/category and role configured."
 msgstr "設定された全XP対象外チャンネル/カテゴリーとロールを表示します。"
 
-#: locales/command_strings.py:328
+#: locales/command_strings.py:329
 msgid "Show how many warns a member currently has."
 msgstr "メンバーが現在受けている警告の数を表示します。"
 
-#: locales/command_strings.py:329
+#: locales/command_strings.py:330
 msgid "Show information about a member."
 msgstr "メンバーの情報を表示します。"
 
-#: locales/command_strings.py:330
+#: locales/command_strings.py:331
 msgid "Show information about the bot."
 msgstr "ボットの情報を表示します。"
 
-#: locales/command_strings.py:331
+#: locales/command_strings.py:332
 msgid "Show information about this server."
 msgstr "このサーバーの情報を表示します。"
 
-#: locales/command_strings.py:332
+#: locales/command_strings.py:333
 msgid "Show moderators the last deleted message in this channel."
 msgstr "このチャンネルで最後に削除されたメッセージをモデレーターに表示する。"
 
-#: locales/command_strings.py:333
+#: locales/command_strings.py:334
 msgid "Show or change which list activities this feed posts (Yasuho+)."
 msgstr "このフィードが投稿するリスト活動を表示または変更します (Yasuho+)。"
 
-#: locales/command_strings.py:334
+#: locales/command_strings.py:335
 msgid "Show or set the direct message new members receive."
 msgstr "新しいメンバーが受け取るDMを表示または設定します。"
 
-#: locales/command_strings.py:335
+#: locales/command_strings.py:336
 msgid "Show the avatar of a member."
 msgstr "メンバーのアバターを表示します。"
 
-#: locales/command_strings.py:336
+#: locales/command_strings.py:337
 msgid "Show the current moderation-log configuration."
 msgstr "現在のモデレーションログ設定を表示します。"
 
-#: locales/command_strings.py:337
+#: locales/command_strings.py:338
 msgid "Show the current ticket configuration."
 msgstr "現在のチケット設定を表示する。"
 
-#: locales/command_strings.py:338
+#: locales/command_strings.py:339
 msgid "Show the current verification configuration."
 msgstr "現在の認証設定を表示します。"
 
-#: locales/command_strings.py:339
+#: locales/command_strings.py:340
 msgid "Show the current weather for a given city."
 msgstr "指定した都市の現在の天気を表示します。"
 
-#: locales/command_strings.py:340
+#: locales/command_strings.py:341
 msgid "Show the current welcome configuration."
 msgstr "現在のウェルカム設定を表示します。"
 
-#: locales/command_strings.py:341
+#: locales/command_strings.py:342
 msgid "Show the currently playing track and the next tracks in the queue."
 msgstr "現在再生中のトラックとキュー内の次のトラックを表示します。"
 
-#: locales/command_strings.py:342
+#: locales/command_strings.py:343
 msgid "Show the followed YouTube channels."
 msgstr "フォロー中のYouTubeチャンネルを表示します。"
 
-#: locales/command_strings.py:343
+#: locales/command_strings.py:344
 msgid "Show the interactive now-playing controller."
 msgstr "対話式の再生中コントローラーを表示します。"
 
-#: locales/command_strings.py:344
+#: locales/command_strings.py:345
 msgid "Show the lyrics for the current track, with an optional live follow."
 msgstr "現在のトラックの歌詞を表示します。ライブ追従も選択できます。"
 
-#: locales/command_strings.py:345
+#: locales/command_strings.py:346
 msgid "Show the messages with the most stars in this server."
 msgstr "このサーバーで星が最も多いメッセージを表示します。"
 
-#: locales/command_strings.py:346
+#: locales/command_strings.py:347
 msgid "Show the newest members of the server."
 msgstr "サーバーの新規メンバーを表示します。"
 
-#: locales/command_strings.py:347
+#: locales/command_strings.py:348
 msgid "Show the prefix of this server."
 msgstr "このサーバーの接頭辞を表示します。"
 
-#: locales/command_strings.py:348
+#: locales/command_strings.py:349
 msgid "Show the roles every new member receives."
 msgstr "新しいメンバー全員に付与されるロールを表示します。"
 
-#: locales/command_strings.py:349
+#: locales/command_strings.py:350
 msgid "Show the room settings remembered for you in this server."
 msgstr "このサーバーであなたのために記憶されたルーム設定を表示します。"
 
-#: locales/command_strings.py:350
+#: locales/command_strings.py:351
 msgid "Show this server's 24/7 configuration."
 msgstr "このサーバーの24/7設定を表示します。"
 
-#: locales/command_strings.py:351
+#: locales/command_strings.py:352
 msgid "Show this server's activity and growth statistics."
 msgstr "このサーバーのアクティビティと成長の統計を表示します。"
 
-#: locales/command_strings.py:352
+#: locales/command_strings.py:353
 msgid "Show this server's leveling settings."
 msgstr "このサーバーのレベル設定を表示します。"
 
-#: locales/command_strings.py:353
+#: locales/command_strings.py:354
 msgid "Show this server's shared playlists."
 msgstr "このサーバーの共有プレイリストを表示します。"
 
-#: locales/command_strings.py:354
+#: locales/command_strings.py:355
 msgid "Show ticket statistics: volumes, response times, ratings, staff claims."
 msgstr "チケットの統計を表示します: 件数、応答時間、評価、スタッフの担当数。"
 
-#: locales/command_strings.py:355
+#: locales/command_strings.py:356
 msgid "Show what Yasuho+ and the Pack Confort offer, your status, and buy them."
 msgstr "Yasuho+とPack Confortの内容、あなたの状態を確認して購入できます。"
 
-#: locales/command_strings.py:356
+#: locales/command_strings.py:357
 msgid "Show what this session has already played, newest first."
 msgstr "このセッションで再生済みの曲を、新しい順に表示する。"
 
-#: locales/command_strings.py:357
+#: locales/command_strings.py:358
 msgid "Show who has the most XP here: all time, this week or this month."
 msgstr "XPランキングを表示します: 全期間、今週、今月。"
 
-#: locales/command_strings.py:358
+#: locales/command_strings.py:359
 msgid "Show your level and XP rank card, or another member's."
 msgstr "あなたのレベルとXPランクカードを表示します。他のメンバーも指定可能。"
 
-#: locales/command_strings.py:359
+#: locales/command_strings.py:360
 msgid "Show your personal rank-card style, and whether this server uses it."
 msgstr "あなたの個人カードスタイルと、このサーバーがそれを使うかどうかを表示する。"
 
-#: locales/command_strings.py:360
+#: locales/command_strings.py:361
 msgid "Show your saved favourite tracks, or another member's."
 msgstr "保存済みのお気に入りトラックを表示します（自分または他のメンバー）。"
 
-#: locales/command_strings.py:361
+#: locales/command_strings.py:362
 msgid "Shows and lets you cancel your pending reminders."
 msgstr "保留中のリマインダーを表示し、キャンセルできます。"
 
-#: locales/command_strings.py:362
+#: locales/command_strings.py:363
 msgid "Shows your top.gg vote status and what voting gives you."
 msgstr "あなたの top.gg 投票状況と、投票で得られる特典を表示します。"
 
-#: locales/command_strings.py:364
+#: locales/command_strings.py:365
 msgid "Shuffle the upcoming tracks in the queue."
 msgstr "キュー内の次のトラックをシャッフルします。"
 
-#: locales/command_strings.py:365
+#: locales/command_strings.py:366
 msgid "Simulate a join for yourself to preview the welcome."
 msgstr "ウェルカムメッセージをプレビューするため、自分の参加をシミュレートします。"
 
-#: locales/command_strings.py:366
+#: locales/command_strings.py:367
 msgid "Skip dropped and paused titles."
 msgstr "中断中・ドロップした作品はスキップします。"
 
-#: locales/command_strings.py:367
+#: locales/command_strings.py:368
 msgid "Skip episode and chapter progress updates."
 msgstr "エピソードや章の進捗の更新はスキップします。"
 
-#: locales/command_strings.py:368
+#: locales/command_strings.py:369
 msgid "Skip plans to watch or read."
 msgstr "視聴・読書予定の通知はスキップします。"
 
-#: locales/command_strings.py:369
+#: locales/command_strings.py:370
 msgid "Skip the current track and play the next one."
 msgstr "現在のトラックをスキップして次を再生します。"
 
-#: locales/command_strings.py:370
+#: locales/command_strings.py:371
 msgid "Song-request panels: a button members press to request a song."
 msgstr "曲リクエストパネル: メンバーが曲をリクエストするためのボタン。"
 
-#: locales/command_strings.py:372
+#: locales/command_strings.py:373
 msgid "Start a watch-along thread for a tracked title."
 msgstr "追跡中の作品について一緒に視聴するスレッドを開始します。"
 
-#: locales/command_strings.py:373
+#: locales/command_strings.py:374
 msgid "Start linking your AniList account."
 msgstr "AniListアカウントのリンクを開始します。"
 
-#: locales/command_strings.py:375
+#: locales/command_strings.py:376
 msgid "Stop a watch-along (the thread stays)."
 msgstr "一緒に視聴する企画を終了します (スレッドは残ります)。"
 
-#: locales/command_strings.py:376
+#: locales/command_strings.py:377
 msgid "Stop following a YouTube channel."
 msgstr "YouTubeチャンネルのフォローを解除します。"
 
-#: locales/command_strings.py:377
+#: locales/command_strings.py:378
 msgid "Stop following an AniList user (by stored name, case-insensitive)."
 msgstr "AniListユーザーのフォローを解除します(保存名で指定、大文字小文字は区別しません)。"
 
-#: locales/command_strings.py:378
+#: locales/command_strings.py:379
 msgid "Stop giving a role to new members, or all of them."
 msgstr "新しいメンバーへのロールの付与を、1つまたはすべてやめます。"
 
-#: locales/command_strings.py:379
+#: locales/command_strings.py:380
 msgid "Stop pinging a role for a title."
 msgstr "作品に対するロールへのメンションを停止します。"
 
-#: locales/command_strings.py:380
+#: locales/command_strings.py:381
 msgid "Stop playback and clear the queue (stays connected)."
 msgstr "再生を停止しキューをクリアします（接続は維持されます）。"
 
-#: locales/command_strings.py:381
+#: locales/command_strings.py:382
 msgid "Stop syncing a playlist with its link (its tracks are kept)."
 msgstr "プレイリストのリンクとの同期を停止する (曲はそのまま残る)。"
 
-#: locales/command_strings.py:382
+#: locales/command_strings.py:383
 msgid "Stop the active XP event (if any)."
 msgstr "実行中のXPイベントを停止します (あれば)。"
 
-#: locales/command_strings.py:385
+#: locales/command_strings.py:386
 msgid "Take XP from a member (floors at 0)."
 msgstr "メンバーからXPを減らします (0が下限)。"
 
-#: locales/command_strings.py:386
+#: locales/command_strings.py:387
 msgid "Take a temporary role back now."
 msgstr "期間限定のロールを今すぐ取り消します。"
 
-#: locales/command_strings.py:387
+#: locales/command_strings.py:388
 msgid "The AniList username to follow."
 msgstr "フォローするAniListのユーザー名。"
 
-#: locales/command_strings.py:388
+#: locales/command_strings.py:389
 msgid "The AniList username to look up (defaults to you)."
 msgstr "検索するAniListのユーザー名 (デフォルトはあなた)。"
 
-#: locales/command_strings.py:389
+#: locales/command_strings.py:390
 msgid "The AniList username to stop following."
 msgstr "フォローを解除するAniListのユーザー名。"
 
-#: locales/command_strings.py:390
+#: locales/command_strings.py:391
 msgid "The ID of the button-role panel message."
 msgstr "ボタンロールパネルメッセージのID。"
 
-#: locales/command_strings.py:391
+#: locales/command_strings.py:392
 msgid "The ID of the message to react to (blank opens a builder)."
 msgstr "リアクションを付けるメッセージのID (空欄でビルダーを開きます)。"
 
-#: locales/command_strings.py:392
+#: locales/command_strings.py:393
 msgid "The Minecraft username to look up."
 msgstr "検索するMinecraftのユーザー名。"
 
-#: locales/command_strings.py:393
+#: locales/command_strings.py:394
 msgid "The PIN code AniList showed you."
 msgstr "AniListに表示されたPINコード。"
 
-#: locales/command_strings.py:394
+#: locales/command_strings.py:395
 msgid "The XP multiplier for the event (e.g. 2 for double XP)."
 msgstr "イベントのXP倍率 (例: 倍増XPなら2)。"
 
-#: locales/command_strings.py:395
+#: locales/command_strings.py:396
 msgid "The XP multiplier, from 0 to 5 (2 doubles it, 0 stops it)."
 msgstr "XPの倍率、0〜5(2で2倍、0で停止)。"
 
-#: locales/command_strings.py:396
+#: locales/command_strings.py:397
 msgid "The anime or manga title to score."
 msgstr "スコアを付けるアニメまたはマンガのタイトル。"
 
-#: locales/command_strings.py:397
+#: locales/command_strings.py:398
 msgid "The anime or manga title to update."
 msgstr "更新するアニメまたはマンガのタイトル。"
 
-#: locales/command_strings.py:398
+#: locales/command_strings.py:399
 msgid "The anime title to look up."
 msgstr "検索するアニメのタイトル。"
 
-#: locales/command_strings.py:399
+#: locales/command_strings.py:400
 msgid "The audio effect to apply, or Off to clear."
 msgstr "適用するオーディオエフェクト、解除はOff。"
 
-#: locales/command_strings.py:400
+#: locales/command_strings.py:401
 msgid "The board number to remove (2 or more)."
 msgstr "削除するボード番号です (2以上)。"
 
-#: locales/command_strings.py:401
+#: locales/command_strings.py:402
 msgid "The case number to look up."
 msgstr "検索するケース番号。"
 
-#: locales/command_strings.py:402
+#: locales/command_strings.py:403
 msgid "The case to update."
 msgstr "更新するケース。"
 
-#: locales/command_strings.py:403
+#: locales/command_strings.py:404
 msgid "The channel for the feed (defaults to here)."
 msgstr "フィードのチャンネル (デフォルトはここ)。"
 
-#: locales/command_strings.py:404
+#: locales/command_strings.py:405
 msgid "The channel for the thread (or an existing thread)."
 msgstr "スレッドを作成するチャンネル (または既存のスレッド)。"
 
-#: locales/command_strings.py:405
+#: locales/command_strings.py:406
 msgid "The channel link, @handle, id or name you followed."
 msgstr "フォローしたチャンネルのリンク、@ハンドル、ID、または名前です。"
 
-#: locales/command_strings.py:406
+#: locales/command_strings.py:407
 msgid "The channel to announce in (required for fixed mode)."
 msgstr "通知するチャンネル (fixedモードでは必須)。"
 
-#: locales/command_strings.py:407
+#: locales/command_strings.py:408
 msgid "The channel to send moderation logs to."
 msgstr "モデレーションログを送るチャンネル。"
 
-#: locales/command_strings.py:408
+#: locales/command_strings.py:409
 msgid "The channel where starred messages are posted."
 msgstr "スターが付いたメッセージを投稿するチャンネル。"
 
-#: locales/command_strings.py:409
+#: locales/command_strings.py:410
 msgid "The channel where this board posts."
 msgstr "このボードを投稿するチャンネルです。"
 
-#: locales/command_strings.py:410
+#: locales/command_strings.py:411
 msgid "The channel whose panel to remove (default: this one)."
 msgstr "削除するパネルのあるチャンネル (既定: このチャンネル)。"
 
-#: locales/command_strings.py:411
+#: locales/command_strings.py:412
 msgid "The character name to look up."
 msgstr "検索するキャラクター名。"
 
-#: locales/command_strings.py:412
+#: locales/command_strings.py:413
 msgid "The city to look up."
 msgstr "検索する都市。"
 
-#: locales/command_strings.py:413
+#: locales/command_strings.py:414
 msgid "The command you want to know about. Leave empty to browse them all."
 msgstr "知りたいコマンド。空欄ならすべて表示します。"
 
-#: locales/command_strings.py:414
+#: locales/command_strings.py:415
 msgid "The custom command (or alias) to run."
 msgstr "実行するカスタムコマンド (またはエイリアス)。"
 
-#: locales/command_strings.py:415
+#: locales/command_strings.py:416
 msgid "The day, from 1 to 31."
 msgstr "日(1〜31)。"
 
-#: locales/command_strings.py:416
+#: locales/command_strings.py:417
 msgid "The emoji members react with."
 msgstr "メンバーがリアクションする絵文字。"
 
-#: locales/command_strings.py:417
+#: locales/command_strings.py:418
 msgid "The emoji to unmap."
 msgstr "マッピングを解除する絵文字。"
 
-#: locales/command_strings.py:418
+#: locales/command_strings.py:419
 msgid "The exact XP total to set (0 to 10000000)."
 msgstr "設定する正確なXP合計 (0から10000000)。"
 
-#: locales/command_strings.py:419
+#: locales/command_strings.py:420
 msgid "The feed's channel (defaults to here)."
 msgstr "フィードのチャンネル (デフォルトはここ)。"
 
-#: locales/command_strings.py:420
+#: locales/command_strings.py:421
 msgid "The forum to configure."
 msgstr "設定するフォーラムです。"
 
-#: locales/command_strings.py:421
+#: locales/command_strings.py:422
 msgid "The image URL (or attach an image instead)."
 msgstr "画像のURL (または画像を添付)。"
 
-#: locales/command_strings.py:422
+#: locales/command_strings.py:423
 msgid "The language I speak to members who have not picked one."
 msgstr "言語を選んでいないメンバーに使う言語。"
 
-#: locales/command_strings.py:423
+#: locales/command_strings.py:424
 msgid "The language you want it in (yours if you leave it empty)."
 msgstr "翻訳先の言語(空欄なら自分の言語)。"
 
-#: locales/command_strings.py:424
+#: locales/command_strings.py:425
 msgid "The level that grants the role."
 msgstr "ロールを付与するレベル。"
 
-#: locales/command_strings.py:425
+#: locales/command_strings.py:426
 msgid "The manga title to look up."
 msgstr "検索するマンガのタイトル。"
 
-#: locales/command_strings.py:426
+#: locales/command_strings.py:427
 msgid "The member to ban."
 msgstr "BANするメンバー。"
 
-#: locales/command_strings.py:427
+#: locales/command_strings.py:428
 msgid "The member to check."
 msgstr "確認するメンバー。"
 
-#: locales/command_strings.py:428
+#: locales/command_strings.py:429
 msgid "The member to disconnect from voice."
 msgstr "ボイスから切断するメンバー。"
 
-#: locales/command_strings.py:429
+#: locales/command_strings.py:430
 msgid "The member to give XP to."
 msgstr "XPを付与するメンバー。"
 
-#: locales/command_strings.py:430
+#: locales/command_strings.py:431
 msgid "The member to give the role to (or -all for everyone)."
 msgstr "ロールを付与するメンバー (全員なら -all)。"
 
-#: locales/command_strings.py:431
+#: locales/command_strings.py:432
 msgid "The member to kick."
 msgstr "キックするメンバー。"
 
-#: locales/command_strings.py:432
+#: locales/command_strings.py:433
 msgid "The member to move."
 msgstr "移動するメンバー。"
 
-#: locales/command_strings.py:433
+#: locales/command_strings.py:434
 msgid "The member to mute."
 msgstr "ミュートするメンバー。"
 
-#: locales/command_strings.py:434
+#: locales/command_strings.py:435
 msgid "The member to remove the role from (or -all for everyone)."
 msgstr "ロールを削除するメンバー (全員なら -all)。"
 
-#: locales/command_strings.py:435
+#: locales/command_strings.py:436
 msgid "The member to remove warns from."
 msgstr "警告を削除するメンバー。"
 
-#: locales/command_strings.py:436
+#: locales/command_strings.py:437
 msgid "The member to stop watching."
 msgstr "監視を停止するメンバー。"
 
-#: locales/command_strings.py:437
+#: locales/command_strings.py:438
 msgid "The member to take XP from."
 msgstr "XPを減らすメンバー。"
 
-#: locales/command_strings.py:438
+#: locales/command_strings.py:439
 msgid "The member to unmute."
 msgstr "ミュート解除するメンバー。"
 
-#: locales/command_strings.py:439
+#: locales/command_strings.py:440
 msgid "The member to warn."
 msgstr "警告するメンバー。"
 
-#: locales/command_strings.py:440
+#: locales/command_strings.py:441
 msgid "The member to watch for going live."
 msgstr "配信開始を監視するメンバー。"
 
-#: locales/command_strings.py:441
+#: locales/command_strings.py:442
 msgid "The member whose XP to reset to 0."
 msgstr "XPを0にリセットするメンバー。"
 
-#: locales/command_strings.py:442
+#: locales/command_strings.py:443
 msgid "The member whose XP to set."
 msgstr "XPを設定するメンバー。"
 
-#: locales/command_strings.py:443
+#: locales/command_strings.py:444
 msgid "The member whose messages to delete."
 msgstr "メッセージを削除するメンバー。"
 
-#: locales/command_strings.py:444
+#: locales/command_strings.py:445
 #, python-brace-format
 msgid "The message text (supports {mention} {user} {server} {count} {membercount})."
 msgstr "メッセージ本文 ({mention} {user} {server} {count} {membercount} が使用可能)。"
 
-#: locales/command_strings.py:445
+#: locales/command_strings.py:446
 msgid "The message the mapping is on."
 msgstr "マッピング対象のメッセージ。"
 
-#: locales/command_strings.py:446
+#: locales/command_strings.py:447
 msgid "The month."
 msgstr "月。"
 
-#: locales/command_strings.py:447
+#: locales/command_strings.py:448
 msgid "The new command prefix (max 10 characters)."
 msgstr "新しいコマンドプレフィックス (最大10文字)。"
 
-#: locales/command_strings.py:448
+#: locales/command_strings.py:449
 msgid "The new name for it."
 msgstr "新しい名前。"
 
-#: locales/command_strings.py:449
+#: locales/command_strings.py:450
 msgid "The new reason to record."
 msgstr "記録する新しい理由。"
 
-#: locales/command_strings.py:450
+#: locales/command_strings.py:451
 msgid "The number of the favourite in your list."
 msgstr "リスト内のお気に入りの番号。"
 
-#: locales/command_strings.py:451
+#: locales/command_strings.py:452
 msgid "The osu! username to look up."
 msgstr "検索するosu!のユーザー名。"
 
-#: locales/command_strings.py:452
+#: locales/command_strings.py:453
 msgid "The playlist to rename."
 msgstr "名前を変更するプレイリスト。"
 
-#: locales/command_strings.py:453
+#: locales/command_strings.py:454
 msgid "The position to move it to in the role hierarchy."
 msgstr "ロール階層内で移動する位置。"
 
-#: locales/command_strings.py:454
+#: locales/command_strings.py:455
 msgid "The reaction that fills this board."
 msgstr "このボードに掲載されるリアクションです。"
 
-#: locales/command_strings.py:455
+#: locales/command_strings.py:456
 msgid "The role granted on verification."
 msgstr "認証時に付与するロール。"
 
-#: locales/command_strings.py:456
+#: locales/command_strings.py:457
 msgid "The role that emoji grants."
 msgstr "その絵文字が付与するロール。"
 
-#: locales/command_strings.py:457
+#: locales/command_strings.py:458
 msgid "The role to give."
 msgstr "付与するロール。"
 
-#: locales/command_strings.py:458
+#: locales/command_strings.py:459
 msgid "The role to grant new members automatically."
 msgstr "新規メンバーに自動的に付与するロール。"
 
-#: locales/command_strings.py:459
+#: locales/command_strings.py:460
 msgid "The role to grant."
 msgstr "付与するロール。"
 
-#: locales/command_strings.py:460
+#: locales/command_strings.py:461
 msgid "The role to move."
 msgstr "移動するロール。"
 
-#: locales/command_strings.py:461
+#: locales/command_strings.py:462
 msgid "The role to ping when a new episode airs."
 msgstr "新エピソード放送時にメンションするロールです。"
 
-#: locales/command_strings.py:462
+#: locales/command_strings.py:463
 msgid "The role to remove."
 msgstr "削除するロール。"
 
-#: locales/command_strings.py:463
+#: locales/command_strings.py:464
 msgid "The role to stop giving. Leave empty to remove them all."
 msgstr "付与をやめるロール。空欄にするとすべて外します。"
 
-#: locales/command_strings.py:464
+#: locales/command_strings.py:465
 msgid "The score to give it."
 msgstr "付けるスコア。"
 
-#: locales/command_strings.py:465
+#: locales/command_strings.py:466
 msgid "The season to browse (the current one if you leave it empty)."
 msgstr "見たいシーズン(空欄なら今期)。"
 
-#: locales/command_strings.py:466
+#: locales/command_strings.py:467
 msgid "The server playlist to loop 24/7. Leave empty to turn it off."
 msgstr "24/7でループ再生するサーバーのプレイリスト。空欄で停止。"
 
-#: locales/command_strings.py:467
+#: locales/command_strings.py:468
 msgid "The studio name to look up."
 msgstr "検索するスタジオ名。"
 
-#: locales/command_strings.py:468
+#: locales/command_strings.py:469
 msgid "The tag to apply (its name); empty uses a tag named Solved or Resolved."
 msgstr "適用するタグ名です。空欄の場合は Solved または Resolved という名前のタグを使います。"
 
-#: locales/command_strings.py:469
+#: locales/command_strings.py:470
 msgid "The template name (replaces a template of the same name)."
 msgstr "テンプレート名です (同名のテンプレートは上書きされます)。"
 
-#: locales/command_strings.py:470
+#: locales/command_strings.py:471
 msgid "The template to apply."
 msgstr "適用するテンプレートです。"
 
-#: locales/command_strings.py:471
+#: locales/command_strings.py:472
 msgid "The template to delete."
 msgstr "削除するテンプレートです。"
 
-#: locales/command_strings.py:472
+#: locales/command_strings.py:473
 msgid "The temporary role."
 msgstr "期間限定のロールです。"
 
-#: locales/command_strings.py:473
+#: locales/command_strings.py:474
 msgid "The text to translate."
 msgstr "翻訳するテキスト。"
 
-#: locales/command_strings.py:474
+#: locales/command_strings.py:475
 msgid "The title whose ping role to remove."
 msgstr "メンション用ロールを削除する作品です。"
 
-#: locales/command_strings.py:475
+#: locales/command_strings.py:476
 msgid "The title whose watch-along to stop."
 msgstr "一緒に視聴する企画を終了する作品です。"
 
-#: locales/command_strings.py:476
+#: locales/command_strings.py:477
 msgid "The titles this channel follows"
 msgstr "このチャンネルがフォロー中の作品"
 
-#: locales/command_strings.py:477
+#: locales/command_strings.py:478
 msgid "The topic to search for."
 msgstr "検索するトピック。"
 
-#: locales/command_strings.py:478
+#: locales/command_strings.py:479
 msgid "The user to blacklist."
 msgstr "ブラックリストに追加するユーザー。"
 
-#: locales/command_strings.py:479
+#: locales/command_strings.py:480
 msgid "The user to remove from the blacklist."
 msgstr "ブラックリストから削除するユーザー。"
 
-#: locales/command_strings.py:480
+#: locales/command_strings.py:481
 msgid "The user to unban."
 msgstr "BAN解除するユーザー。"
 
-#: locales/command_strings.py:481
+#: locales/command_strings.py:482
 msgid "The voice channel to move them to."
 msgstr "移動先のボイスチャンネル。"
 
-#: locales/command_strings.py:482
+#: locales/command_strings.py:483
 msgid "The voice channel to stay connected in."
 msgstr "接続し続けるボイスチャンネル。"
 
-#: locales/command_strings.py:483
+#: locales/command_strings.py:484
 msgid "The year to browse (this year if you leave it empty)."
 msgstr "見たい年(空欄なら今年)。"
 
-#: locales/command_strings.py:484
+#: locales/command_strings.py:485
 msgid "The yes/no question to ask."
 msgstr "尋ねるはい/いいえの質問。"
 
-#: locales/command_strings.py:485
+#: locales/command_strings.py:486
 msgid "Toggle new-chapter DMs for titles on your Reading manga list."
 msgstr "「読書中」マンガリストの新チャプターDM通知を切り替えます。"
 
-#: locales/command_strings.py:486
+#: locales/command_strings.py:487
 msgid "Toggle new-episode DMs for titles on your Watching anime list."
 msgstr "「視聴中」アニメリストの新エピソードDM通知を切り替えます。"
 
-#: locales/command_strings.py:487
+#: locales/command_strings.py:488
 msgid "Translate a text into your language."
 msgstr "テキストを自分の言語に翻訳します。"
 
-#: locales/command_strings.py:488
+#: locales/command_strings.py:489
 msgid "True to enable, False to disable."
 msgstr "有効にするならTrue、無効にするならFalse。"
 
-#: locales/command_strings.py:489
+#: locales/command_strings.py:490
 msgid "True to let members use their own card style here, False to keep one look."
 msgstr "True でメンバーが各自のスタイルを使えます。False なら見た目を統一します。"
 
-#: locales/command_strings.py:490
+#: locales/command_strings.py:491
 msgid "Turn Discord-invite filtering on or off for this server."
 msgstr "このサーバーのDiscord招待リンクフィルタリングをオン/オフします。"
 
-#: locales/command_strings.py:491
+#: locales/command_strings.py:492
 msgid "Turn invite filtering on or off."
 msgstr "招待リンクフィルタリングをオン/オフします。"
 
-#: locales/command_strings.py:492
+#: locales/command_strings.py:493
 msgid "Turn link filtering on or off for this server."
 msgstr "このサーバーのリンクフィルタリングをオン/オフします。"
 
-#: locales/command_strings.py:493
+#: locales/command_strings.py:494
 msgid "Turn link filtering on or off."
 msgstr "リンクフィルタリングをオン/オフします。"
 
-#: locales/command_strings.py:494
+#: locales/command_strings.py:495
 msgid "Turn off 24/7 music for this server."
 msgstr "このサーバーの24/7音楽をオフにします。"
 
-#: locales/command_strings.py:495
+#: locales/command_strings.py:496
 msgid "Turn off the moderation log."
 msgstr "モデレーションログをオフにします。"
 
-#: locales/command_strings.py:496
+#: locales/command_strings.py:497
 msgid "Turn off the starboard and forget its settings."
 msgstr "スターボードをオフにして設定を消去します。"
 
-#: locales/command_strings.py:497
+#: locales/command_strings.py:498
 msgid "Turn off the welcome message."
 msgstr "ウェルカムメッセージをオフにします。"
 
-#: locales/command_strings.py:498
+#: locales/command_strings.py:499
 msgid "Turn off verification (existing buttons will report it is off)."
 msgstr "認証を無効にします(既存のボタンは無効と表示されます)。"
 
-#: locales/command_strings.py:499
+#: locales/command_strings.py:500
 msgid "Turn on 24/7 music in a voice channel (Yasuho+)."
 msgstr "ボイスチャンネルで24/7音楽をオンにします(Yasuho+)。"
 
-#: locales/command_strings.py:500
+#: locales/command_strings.py:501
 msgid "Turn spam filtering on or off for this server."
 msgstr "このサーバーのスパムフィルタリングをオン/オフします。"
 
-#: locales/command_strings.py:501
+#: locales/command_strings.py:502
 msgid "Turn spam filtering on or off."
 msgstr "スパムフィルタリングをオン/オフします。"
 
-#: locales/command_strings.py:502
+#: locales/command_strings.py:503
 msgid "Turn the daily summary off."
 msgstr "日次サマリーをオフにする。"
 
-#: locales/command_strings.py:503
+#: locales/command_strings.py:504
 msgid "Turn the daily summary on and choose where it is posted."
 msgstr "日次サマリーをオンにして投稿先を選ぶ。"
 
-#: locales/command_strings.py:504
+#: locales/command_strings.py:505
 msgid "Turn the fair queue on or off (take turns between requesters)."
 msgstr "公平キューのオン/オフ (リクエストした人同士で順番に再生)。"
 
-#: locales/command_strings.py:505
+#: locales/command_strings.py:506
 msgid "Turn the limit of waiting tracks per listener on or off."
 msgstr "1人あたりの待機曲数の制限をオン/オフにします。"
 
-#: locales/command_strings.py:506
+#: locales/command_strings.py:507
 msgid "Turn the player people open in a voice channel on or off."
 msgstr "ボイスチャンネルで開くプレーヤーをオンまたはオフにします。"
 
-#: locales/command_strings.py:507
+#: locales/command_strings.py:508
 msgid "Turn the satisfaction rating on closed tickets on or off."
 msgstr "閉じたチケットの満足度評価を有効または無効にします。"
 
-#: locales/command_strings.py:508
+#: locales/command_strings.py:509
 msgid "Turn the saving of your room settings on or off (off also forgets them)."
 msgstr "ルーム設定の保存を有効または無効にします (無効にすると保存済みの設定も忘れます)。"
 
-#: locales/command_strings.py:509
+#: locales/command_strings.py:510
 msgid "Turn the weekly digest off."
 msgstr "週間サマリーを無効にする。"
 
-#: locales/command_strings.py:510
+#: locales/command_strings.py:511
 msgid "Turn the weekly digest on and choose where it is posted."
 msgstr "週間サマリーを有効にして、投稿先を選ぶ。"
 
-#: locales/command_strings.py:511
+#: locales/command_strings.py:512
 msgid "Turn tickets off (panels already posted will say so when clicked)."
 msgstr "チケットを無効にする (投稿済みのパネルはクリック時にその旨を伝えます)。"
 
-#: locales/command_strings.py:512
+#: locales/command_strings.py:513
 msgid "Turn voice XP off."
 msgstr "ボイスXPをオフにします。"
 
-#: locales/command_strings.py:513
+#: locales/command_strings.py:514
 msgid "Turn voice XP on: members earn XP for time in voice."
 msgstr "ボイスXPをオンにします: メンバーはボイス滞在時間でXPを獲得します。"
 
-#: locales/command_strings.py:514
+#: locales/command_strings.py:515
 msgid "Unban a user from the server."
 msgstr "サーバーのユーザーをBAN解除します。"
 
-#: locales/command_strings.py:515
+#: locales/command_strings.py:516
 msgid "Unlink one of your external accounts and hide its section."
 msgstr "外部アカウントの1つの連携を解除し、そのセクションを非表示にします。"
 
-#: locales/command_strings.py:516
+#: locales/command_strings.py:517
 msgid "Unlink your AniList account."
 msgstr "AniListアカウントのリンクを解除します。"
 
-#: locales/command_strings.py:517
+#: locales/command_strings.py:518
 msgid "Unmute a member."
 msgstr "メンバーのミュートを解除します。"
 
-#: locales/command_strings.py:518
+#: locales/command_strings.py:519
 msgid "Update a title on your list with a form that is already filled in."
 msgstr "入力済みのフォームでリストの作品を更新します。"
 
-#: locales/command_strings.py:519
+#: locales/command_strings.py:520
 msgid "Update the amount of stars needed to reach the starboard."
 msgstr "スターボードに掲載されるために必要なスターの数を更新します。"
 
-#: locales/command_strings.py:520
+#: locales/command_strings.py:521
 msgid "Update the reason recorded on an existing case."
 msgstr "既存のケースに記録された理由を更新します。"
 
-#: locales/command_strings.py:521
+#: locales/command_strings.py:522
 msgid "Use an image of your own as the background of your rank card."
 msgstr "自分の画像をランクカードの背景として使う。"
 
-#: locales/command_strings.py:522
+#: locales/command_strings.py:523
 msgid "View a member's profile."
 msgstr "メンバーのプロフィールを表示します。"
 
-#: locales/command_strings.py:523
+#: locales/command_strings.py:524
 msgid "Volume level between 0 and 200 (100 is default)."
 msgstr "0から200の間の音量レベルです（既定値は100）。"
 
-#: locales/command_strings.py:524
+#: locales/command_strings.py:525
 msgid "Warn a member (escalates per this server's warn rules)."
 msgstr "メンバーに警告します (このサーバーの警告ルールに沿ってエスカレーションします)。"
 
-#: locales/command_strings.py:525
+#: locales/command_strings.py:526
 msgid "Watching or reading"
 msgstr "視聴中・読書中"
 
-#: locales/command_strings.py:526
+#: locales/command_strings.py:527
 msgid "What to change."
 msgstr "変更する項目。"
 
-#: locales/command_strings.py:527
+#: locales/command_strings.py:528
 msgid "What to remind you about (and when, e.g. '10m buy milk'). Blank opens a form."
 msgstr "リマインドする内容と時間 (例: '10m buy milk')。空欄でフォームを開きます。"
 
-#: locales/command_strings.py:528
+#: locales/command_strings.py:529
 msgid "What to search for - a song, album, artist or playlist."
 msgstr "検索する曲、アルバム、アーティスト、またはプレイリスト。"
 
-#: locales/command_strings.py:529
+#: locales/command_strings.py:530
 msgid "What to show there. Leave it empty to clear it."
 msgstr "表示する内容。空欄なら消去します。"
 
-#: locales/command_strings.py:530
+#: locales/command_strings.py:531
 msgid "Where closed tickets are logged, transcript attached."
 msgstr "クローズしたチケットの記録先。履歴が添付されます。"
 
-#: locales/command_strings.py:531
+#: locales/command_strings.py:532
 msgid "Where the daily summary is posted, once a day."
 msgstr "日次サマリーを1日1回投稿するチャンネル。"
 
-#: locales/command_strings.py:532
+#: locales/command_strings.py:533
 msgid "Where the ticket panel is posted (tickets become threads here)."
 msgstr "チケットパネルの投稿先 (チケットはここでスレッドになります)。"
 
-#: locales/command_strings.py:533
+#: locales/command_strings.py:534
 msgid "Where the title goes on your list."
 msgstr "リスト内での作品のステータス。"
 
-#: locales/command_strings.py:534
+#: locales/command_strings.py:535
 msgid "Where the weekly digest is posted, once a week."
 msgstr "週間サマリーの投稿先。週に 1 回投稿されます。"
 
-#: locales/command_strings.py:535
+#: locales/command_strings.py:536
 msgid "Where to post the Verify button (defaults to here)."
 msgstr "認証ボタンを投稿する場所 (デフォルトはここ)。"
 
-#: locales/command_strings.py:536
+#: locales/command_strings.py:537
 msgid "Where to post the new videos."
 msgstr "新しい動画を投稿する場所です。"
 
-#: locales/command_strings.py:537
+#: locales/command_strings.py:538
 msgid "Where to post the panel (default: this channel)."
 msgstr "パネルを投稿するチャンネル (既定: このチャンネル)。"
 
-#: locales/command_strings.py:538
+#: locales/command_strings.py:539
 msgid "Where to post the welcome message."
 msgstr "ウェルカムメッセージを投稿する場所。"
 
-#: locales/command_strings.py:539
+#: locales/command_strings.py:540
 msgid "Where to post their alert (defaults to the configured channel)."
 msgstr "通知を投稿する場所 (デフォルトは設定済みチャンネル)。"
 
-#: locales/command_strings.py:540
+#: locales/command_strings.py:541
 msgid "Whether members can open it on this server."
 msgstr "このサーバーでメンバーが開けるかどうか。"
 
-#: locales/command_strings.py:541
+#: locales/command_strings.py:542
 msgid "Which connection to publish."
 msgstr "どの連携を公開するか。"
 
-#: locales/command_strings.py:542
+#: locales/command_strings.py:543
 msgid "Which linked server playlist to unlink."
 msgstr "リンクを解除するサーバーのプレイリスト。"
 
-#: locales/command_strings.py:543
+#: locales/command_strings.py:544
 msgid "Which part of your list to open (what you are watching if empty)."
 msgstr "開くリストの種類(空欄なら視聴中)。"
 
-#: locales/command_strings.py:544
+#: locales/command_strings.py:545
 msgid "Which part of your profile to publish."
 msgstr "プロフィールのどの部分を公開するか。"
 
-#: locales/command_strings.py:545
+#: locales/command_strings.py:546
 msgid "Which server playlist to delete."
 msgstr "削除するサーバープレイリスト。"
 
-#: locales/command_strings.py:546
+#: locales/command_strings.py:547
 msgid "Which server playlist to queue."
 msgstr "キューに追加するサーバープレイリスト。"
 
-#: locales/command_strings.py:547
+#: locales/command_strings.py:548
 msgid "Which service to link (anilist, steam, lastfm, osu, backloggd)."
 msgstr "連携するサービス (anilist、steam、lastfm、osu、backloggd)。"
 
-#: locales/command_strings.py:548
+#: locales/command_strings.py:549
 msgid "Which service to unlink (anilist, steam, lastfm, osu, backloggd)."
 msgstr "連携を解除するサービス (anilist、steam、lastfm、osu、backloggd)。"
 
-#: locales/command_strings.py:549
+#: locales/command_strings.py:550
 msgid "Which starboard (1 is the main one)."
 msgstr "どのスターボードか (1がメインです)。"
 
-#: locales/command_strings.py:550
+#: locales/command_strings.py:551
 msgid "Who can no longer add songs, vote or use the controls."
 msgstr "曲の追加、投票、操作ができなくなるメンバー。"
 
-#: locales/command_strings.py:551
+#: locales/command_strings.py:552
 msgid "Who can see it."
 msgstr "公開範囲。"
 
-#: locales/command_strings.py:552
+#: locales/command_strings.py:553
 msgid "Who can use the music again."
 msgstr "再び音楽を使えるようになるメンバー。"
 
-#: locales/command_strings.py:553
+#: locales/command_strings.py:554
 msgid "Who has the role."
 msgstr "ロールを持っているメンバーです。"
 
-#: locales/command_strings.py:554
+#: locales/command_strings.py:555
 msgid "Who receives the role."
 msgstr "ロールを付与するメンバーです。"
 
-#: locales/command_strings.py:555
+#: locales/command_strings.py:556
 msgid "Whose avatar to show (defaults to you)."
 msgstr "表示するアバターの対象 (デフォルトはあなた)。"
 
-#: locales/command_strings.py:556
+#: locales/command_strings.py:557
 msgid "Whose favourites to show (defaults to you)."
 msgstr "誰のお気に入りを表示するかを指定します（既定はあなた自身）。"
 
-#: locales/command_strings.py:557
+#: locales/command_strings.py:558
 msgid "Whose history to show (defaults to you)."
 msgstr "表示する履歴の対象 (デフォルトはあなた)。"
 
-#: locales/command_strings.py:558
+#: locales/command_strings.py:559
 msgid "Whose info to show (defaults to you)."
 msgstr "表示する情報の対象 (デフォルトはあなた)。"
 
-#: locales/command_strings.py:559
+#: locales/command_strings.py:560
 msgid "Whose profile to view (defaults to you)."
 msgstr "表示するプロフィールの対象 (デフォルトはあなた)。"
 
-#: locales/command_strings.py:560
+#: locales/command_strings.py:561
 msgid "Whose rank to show (defaults to you)."
 msgstr "表示するランクの対象 (デフォルトはあなた)。"
 
-#: locales/command_strings.py:561
+#: locales/command_strings.py:562
 msgid "Whose titles to show (yours if you leave it empty)."
 msgstr "表示する作品(空欄なら自分のリスト)。"
 
-#: locales/command_strings.py:562
+#: locales/command_strings.py:563
 msgid "Whose warnings to browse (defaults to you)."
 msgstr "閲覧する警告の対象 (デフォルトはあなた)。"
 
-#: locales/command_strings.py:563
+#: locales/command_strings.py:564
 msgid "Why (shown in the audit log)."
 msgstr "理由 (監査ログに表示されます)。"
 
-#: locales/command_strings.py:564
+#: locales/command_strings.py:565
 msgid "Why they're being banned."
 msgstr "BANする理由。"
 
-#: locales/command_strings.py:565
+#: locales/command_strings.py:566
 msgid "Why they're being kicked."
 msgstr "キックする理由。"
 
-#: locales/command_strings.py:566
+#: locales/command_strings.py:567
 msgid "Why they're being muted."
 msgstr "ミュートする理由。"
 
-#: locales/command_strings.py:567
+#: locales/command_strings.py:568
 msgid "Why they're being removed."
 msgstr "削除する理由。"
 
-#: locales/command_strings.py:568
+#: locales/command_strings.py:569
 msgid "Why they're being unbanned."
 msgstr "BAN解除する理由。"
 
-#: locales/command_strings.py:569
+#: locales/command_strings.py:570
 msgid "Why they're being warned (they receive it)."
 msgstr "警告の理由(本人に届きます)。"
 
-#: locales/command_strings.py:570
+#: locales/command_strings.py:571
 msgid "Why you're away (shown to anyone who pings you)."
 msgstr "離席理由 (あなたにメンションした人に表示されます)。"
 
-#: locales/command_strings.py:572
+#: locales/command_strings.py:573
 msgid "Write your own level-up message, or go back to mine."
 msgstr "レベルアップメッセージを自作するか、元に戻します。"
 
-#: locales/command_strings.py:573
+#: locales/command_strings.py:574
 msgid "XP earned per eligible minute in voice (1-60)."
 msgstr "ボイスの対象1分ごとに獲得するXP (1-60)。"
 
-#: locales/command_strings.py:574
+#: locales/command_strings.py:575
 msgid "Yasuho+: refresh the playlist from the link every week."
 msgstr "Yasuho+: リンクからプレイリストを毎週更新する。"
 
-#: locales/command_strings.py:575
+#: locales/command_strings.py:576
 #, python-brace-format
 msgid "Your message. You can use {user}, {level} and {guild}. Empty resets it."
 msgstr "メッセージ。{user}、{level}、{guild}が使えます。空欄で元に戻ります。"
 
-#: locales/command_strings.py:576
+#: locales/command_strings.py:577
 msgid "Your username or id on that service."
 msgstr "そのサービスでのユーザー名または ID。"
 
-#: locales/command_strings.py:577
+#: locales/command_strings.py:578
 msgid "accent"
 msgstr "accent"
 
-#: locales/command_strings.py:578
+#: locales/command_strings.py:579
 msgid "all"
 msgstr "すべて"
 
-#: locales/command_strings.py:579
+#: locales/command_strings.py:580
 msgid "anilist"
 msgstr "anilist"
 
-#: locales/command_strings.py:580
+#: locales/command_strings.py:581
 msgid "background"
 msgstr "背景"
 
-#: locales/command_strings.py:581
+#: locales/command_strings.py:582
 msgid "backloggd"
 msgstr "backloggd"
 
-#: locales/command_strings.py:582
+#: locales/command_strings.py:583
 msgid "channel"
 msgstr "channel"
 
-#: locales/command_strings.py:583
+#: locales/command_strings.py:584
 msgid "dm"
 msgstr "dm"
 
-#: locales/command_strings.py:584
+#: locales/command_strings.py:585
 msgid "fixed"
 msgstr "fixed"
 
-#: locales/command_strings.py:585
+#: locales/command_strings.py:586
 msgid "large"
 msgstr "大"
 
-#: locales/command_strings.py:586
+#: locales/command_strings.py:587
 msgid "lastfm"
 msgstr "lastfm"
 
-#: locales/command_strings.py:587
+#: locales/command_strings.py:588
 msgid "monthly"
 msgstr "monthly"
 
-#: locales/command_strings.py:589
+#: locales/command_strings.py:590
 msgid "off, channel, dm, or fixed."
 msgstr "off、channel、dm、またはfixed。"
 
-#: locales/command_strings.py:591
+#: locales/command_strings.py:592
 msgid "on to let your profile show the games you play, off to stop and forget them."
 msgstr "on にするとプレイしているゲームをプロフィールに表示し、off にすると停止して記録を消去します。"
 
-#: locales/command_strings.py:592
+#: locales/command_strings.py:593
 msgid "on to let your profile show what you are listening to, off to stop."
 msgstr "on にするとプロフィールに再生中の内容を表示し、off にすると停止します。"
 
-#: locales/command_strings.py:593
+#: locales/command_strings.py:594
 msgid "osu"
 msgstr "osu"
 
-#: locales/command_strings.py:594
+#: locales/command_strings.py:595
 msgid "private"
 msgstr "private"
 
-#: locales/command_strings.py:595
+#: locales/command_strings.py:596
 msgid "public"
 msgstr "public"
 
-#: locales/command_strings.py:596
+#: locales/command_strings.py:597
 msgid "public, server or private."
 msgstr "public、server、または private。"
 
-#: locales/command_strings.py:597
+#: locales/command_strings.py:598
 msgid "question | option 1 | option 2 ... (blank opens a form)."
 msgstr "question | option 1 | option 2 ... (空欄でフォームを開きます)。"
 
-#: locales/command_strings.py:598
+#: locales/command_strings.py:599
 msgid "replace"
 msgstr "replace"
 
-#: locales/command_strings.py:600
+#: locales/command_strings.py:601
 msgid "small"
 msgstr "小"
 
-#: locales/command_strings.py:601
+#: locales/command_strings.py:602
 msgid "stack"
 msgstr "stack"
 
-#: locales/command_strings.py:602
+#: locales/command_strings.py:603
 msgid "stack (keep every reward) or replace (latest only)."
 msgstr "stack (全報酬を保持) または replace (最新のみ)。"
 
-#: locales/command_strings.py:603
+#: locales/command_strings.py:604
 msgid "steam"
 msgstr "steam"
 
-#: locales/command_strings.py:604
+#: locales/command_strings.py:605
 msgid "track"
 msgstr "トラック"
 
-#: locales/command_strings.py:605
+#: locales/command_strings.py:606
 msgid "weekly"
 msgstr "weekly"
 
-#: locales/command_strings.py:606
+#: locales/command_strings.py:607
 msgid "Ελληνικά"
 msgstr "Ελληνικά"
 
-#: locales/command_strings.py:607
+#: locales/command_strings.py:608
 msgid "⚡ Nightcore"
 msgstr "⚡ ナイトコア"
 
-#: locales/command_strings.py:608
+#: locales/command_strings.py:609
 msgid "⭕ Off"
 msgstr "⭕ オフ"
 
-#: locales/command_strings.py:609
+#: locales/command_strings.py:610
 msgid "日本語"
 msgstr "日本語"
 
-#: locales/command_strings.py:610
+#: locales/command_strings.py:611
 msgid "简体中文"
 msgstr "简体中文"
 
-#: locales/command_strings.py:611
+#: locales/command_strings.py:612
 msgid "繁體中文"
 msgstr "繁體中文"
 
-#: locales/command_strings.py:612
+#: locales/command_strings.py:613
 msgid "🌀 8D"
 msgstr "🌀 8D"
 
-#: locales/command_strings.py:613
+#: locales/command_strings.py:614
 msgid "🍃 Soft"
 msgstr "🍃 ソフト"
 
-#: locales/command_strings.py:614
+#: locales/command_strings.py:615
 msgid "🎤 Karaoke"
 msgstr "🎤 カラオケ"
 
-#: locales/command_strings.py:615
+#: locales/command_strings.py:616
 msgid "🐢 Slowed"
 msgstr "🐢 スロー"
 
-#: locales/command_strings.py:616
+#: locales/command_strings.py:617
 msgid "📢 Echo"
 msgstr "📢 エコー"
 
-#: locales/command_strings.py:617
+#: locales/command_strings.py:618
 msgid "📼 Vaporwave"
 msgstr "📼 ヴェイパーウェイヴ"
 
-#: locales/command_strings.py:618
+#: locales/command_strings.py:619
 msgid "🥁 Bass Boost"
 msgstr "🥁 ベースブースト"
 

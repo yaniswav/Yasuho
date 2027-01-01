@@ -228,6 +228,7 @@ _COMMAND_STRINGS = [
     N_("Open the interactive rank-card panel for this server."),
     N_("Open the interactive server settings panel."),
     N_("Open the moderation-log control panel."),
+    N_("Open the player in your voice channel."),
     N_("Open the self-role menu builder."),
     N_("Open the ticket settings panel (edit every option in place)."),
     N_("Open the welcome control panel."),

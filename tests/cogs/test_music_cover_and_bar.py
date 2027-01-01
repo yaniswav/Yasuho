@@ -173,6 +173,30 @@ async def test_the_player_button_opens_the_page(panel, make_interaction):  # noq
     assert opened == [True]
 
 
+@pytest.mark.parametrize(
+    "opens, slash, said",
+    [(True, True, None), (True, False, "/music open"), (False, True, "can't be reached")],
+)
+async def test_the_open_command_opens_the_page(make_interaction, opens, slash, said):
+    done = []
+
+    async def launch():
+        done.append(None)
+
+    async def send(text, *, ephemeral):
+        assert ephemeral
+        done.append(text)
+
+    interaction = make_interaction(user_id=7) if slash else None
+    if slash:
+        interaction.response.launch_activity = launch
+    ctx = types.SimpleNamespace(interaction=interaction, send=send)
+    cog = types.SimpleNamespace(_page_opens=lambda: opens)
+    await music.Music.open_cmd.callback(cog, ctx)
+    [told] = done
+    assert told is None if said is None else said in told
+
+
 @pytest.mark.parametrize("opens", [True, False])
 @pytest.mark.parametrize("enabled", [True, False])
 async def test_a_server_turns_the_player_on_or_off(
