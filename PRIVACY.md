@@ -1,6 +1,6 @@
 # Yasuho - Privacy Policy
 
-_Last updated: December 31, 2026_
+_Last updated: January 1, 2027_
 
 Yasuho ("the bot") is a Discord community bot. This document explains what data
 the bot processes, what it stores, for how long, and how you can see or delete
@@ -65,30 +65,33 @@ the bot uploads a plain-text transcript of the thread to **that server's own
 channel** when the ticket closes, so the staff team keeps a record of what was
 agreed. The file is built in memory, sent once, and never stored by the bot;
 from then on it lives in that Discord channel, under that server's control, and
-it outlives the thread. Because it contains what was said in the ticket, the
-bot only ever uploads it to a **staff-only** channel: if everyone in the server
+it outlives the thread. Because it contains what was said in the ticket, the bot
+only ever uploads it to a channel reserved for the **ticket team**: the support
+role, and the roles that can manage threads where tickets open. If another role
 can read the ticket log channel (or the bot cannot check), the ticket is logged
-there without its transcript, and the bot says so. A server with no ticket log
-channel gets no transcript at all. The closing message in the thread tells you
-which of the two happened, every time: that no transcript was saved, or that
-one was just saved to that server's ticket log.
+there without its transcript, and the bot says so. The check compares roles: it
+leaves out the roles of bots, and does not see a person let into that channel by
+name. A server with no ticket log channel gets no transcript at all. The closing
+message in the thread tells you which of the two happened: that no transcript was
+saved, or that one was just saved to that server's ticket log. A ticket that
+Discord archived after inactivity gets no closing message.
 
 Ratings. If a server manager turns ticket ratings on (they are off by default),
 the member who opened a ticket is sent one prompt by direct message when it
 closes: a rating from 1 to 5 stars and, optionally, a comment of up to 300
-characters. Only the opener can answer, once, within 7 days of the close. Ratings
-are not anonymous: the rating and the comment are stored with the ticket row
-under your user ID, the prompt says that staff can see your rating, and a
+characters. Only the opener can answer, once, within 7 days of the close.
+Ratings are not anonymous: the rating and the comment are stored with the ticket
+row under your user ID, the prompt says that staff can see your rating, and a
 server's managers can see which rating each ticket got. The ticket statistics
-show averages and counts, never the comment. If the server has a staff-only
-ticket log channel, the bot also posts the rating and your comment there, like
-the transcript: that copy lives in that Discord channel, under that server's
-control, and `/mydata deleteprofile` cannot erase it. What the bot stores is
-included in your data export, and `/mydata deleteprofile` erases it (the
-ticket's own record, kept by the server, stays). The ticket statistics and their
-CSV export (the last 30 days, or up to 365 days with Yasuho+) list tickets by
-number with their times, the claiming staff member's ID and the rating - never
-the opener, the comment or the conversation.
+show averages and counts, never the comment. If the server has a ticket log
+channel reserved for the ticket team, the bot also posts the rating and your
+comment there, by the same rule as the transcript: that copy lives in that Discord channel,
+under that server's control, and `/mydata deleteprofile` cannot erase it. What
+the bot stores is included in your data export, and `/mydata deleteprofile`
+erases it (the ticket's own record, kept by the server, stays). The ticket
+statistics and their CSV export (the last 30 days, or up to 365 days with
+Yasuho+) list tickets by number with their times, the claiming staff member's ID
+and the rating - never the opener, the comment or the conversation.
 
 **Leveling**: your user ID with XP totals, levels, and monthly season results
 per server. If you customise your own rank card (`/rankcard`), the accent colour
@@ -235,7 +238,9 @@ No server ID, no server name, no user ID.
   it is needed: commands addressed to it (a slash command, or a message that
   starts with its prefix or mentions the bot) and moderation. Moderation means the mod log, which, when a
   server enables it, copies the text of edited and deleted messages into the
-  log channel that server chose - only if that channel is staff-only - and the
+  log channel that server chose - only if that channel is staff-only, and only
+  if the roles that can read it can also read the channel the message was
+  written in (the same check as for transcripts) - and the
   moderator-only snipe command, which keeps the last deleted message of a
   channel in memory for at most 15 minutes and never writes it to disk. Link
   and invite filtering is done by Discord's own AutoMod rules, which the bot
