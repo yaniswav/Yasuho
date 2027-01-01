@@ -12,6 +12,7 @@ pattern (bare ``object.__new__`` cog + ``types.SimpleNamespace`` bot/guild).
 import asyncio
 import datetime
 import types
+from unittest.mock import AsyncMock
 
 import discord
 import pytest
@@ -662,6 +663,17 @@ def test_a_thread_needs_its_own_send_permission(monkeypatch):
     assert onboarding._is_writable(thread, "ME") is False
     perms.update(send_messages=False, send_messages_in_threads=True)
     assert onboarding._is_writable(thread, "ME") is True
+
+
+async def test_no_mention_card_for_somebody_who_is_blacklisted(mention_cog):
+    mention_cog.bot.blacklist = {2}
+    mention_cog.bot.is_owner = AsyncMock(return_value=False)
+    message = _mention()
+    await mention_cog.on_message(message)
+    assert message.channel.sent == []
+    mention_cog.bot.blacklist = set()
+    await mention_cog.on_message(message)  # and the channel's turn was not used up
+    assert len(message.channel.sent) == 1
 
 
 async def test_one_mention_card_per_channel_per_minute(mention_cog, monkeypatch):

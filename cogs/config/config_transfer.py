@@ -66,7 +66,7 @@ from cogs.community.suggestions import store as suggestions_store
 from cogs.config import arrivals, event_reminders, milestones, welcome, youtube
 from cogs.config.tickets import guild_config as tickets_config
 from cogs.music import guild_config as music_config
-from tools import embed_creator, i18n, premium, premium_upsell, role_audit, settings
+from tools import embed_creator, i18n, modchecks, premium, premium_upsell, role_audit, settings
 from tools.cooldowns import Cooldowns
 from tools.formats import format_dt
 from tools.i18n import N_, _, ngettext
@@ -124,19 +124,6 @@ def _role_usable(guild, role, member):
 def _birthday_role_usable(guild, role, member):
     return not birthdays_store.role_problem(guild, role) and not birthdays_store.member_cannot_grant(
         member, guild, role
-    )
-
-
-def _ping_role_usable(guild, role, member):
-    # The event-reminder panel's own rule: a role the manager could ping by hand.
-    me = guild.me
-    return not role.is_default() and (
-        role.mentionable
-        or (
-            member.guild_permissions.mention_everyone
-            and me is not None
-            and me.guild_permissions.mention_everyone
-        )
     )
 
 
@@ -376,7 +363,7 @@ SECTIONS = {
             N_("Tickets"),
             _clean_tickets,
             refs=(
-                Ref(tickets_config.KEY_SUPPORT_ROLE, "role"),
+                Ref(tickets_config.KEY_SUPPORT_ROLE, "role", usable=modchecks.may_ping),
                 Ref(tickets_config.KEY_LOG_CHANNEL, "channel", perms=_POST),
             ),
             keys=tuple(k for k in tickets_config.KEY_ORDER if k != tickets_config.KEY_PANEL_CHANNEL),
@@ -430,7 +417,7 @@ SECTIONS = {
             event_reminders.normalise,
             refs=(
                 Ref("channel_id", "channel"),
-                Ref("role_id", "role", usable=_ping_role_usable),
+                Ref("role_id", "role", usable=modchecks.role_pingable),
             ),
             blob_key=event_reminders.SETTINGS_KEY,
             after=_after_event_reminders,
@@ -440,7 +427,7 @@ SECTIONS = {
             N_("YouTube alerts"),
             youtube._config_from,
             # /youtube settings holds the ping role to the same rule.
-            refs=(Ref("role_id", "role", usable=_ping_role_usable),),
+            refs=(Ref("role_id", "role", usable=modchecks.role_pingable),),
             blob_key=youtube.SETTINGS_KEY,
             texts=(("message",),),
         ),

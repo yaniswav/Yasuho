@@ -78,9 +78,14 @@ class _Member(discord.Member):
 
 
 class _Role:
+    mentionable = True
+
     def __init__(self, role_id=ROLE_ID):
         self.id = role_id
         self.mention = f"<@&{role_id}>"
+
+    def is_default(self):
+        return False
 
 
 class _Thread(discord.Thread):
@@ -1179,6 +1184,7 @@ def _picker_role(role_id=ROLE_ID):
     """
     role = discord.Role.__new__(discord.Role)
     role.id = role_id
+    role.guild, role.mentionable = types.SimpleNamespace(id=GUILD_ID), True
     return role
 
 
@@ -1824,3 +1830,38 @@ def test_both_count_selects_carry_exactly_one_reset_option():
     assert [o.value for o in counts[1].options[1:]] == [
         str(h) for h in guild_config.INACTIVITY_PRESET_HOURS
     ]
+
+
+@pytest.mark.parametrize("everyone, mentionable, may", [
+    (False, False, False), (True, False, True), (False, True, True),
+])
+def test_who_may_choose_the_support_role(everyone, mentionable, may):
+    """Whether Yasuho can ping it is another question: it also says who the staff is."""
+    role = types.SimpleNamespace(mentionable=mentionable, is_default=lambda: False)
+    person = types.SimpleNamespace(
+        guild_permissions=discord.Permissions(mention_everyone=everyone)
+    )
+    guild = types.SimpleNamespace(me=types.SimpleNamespace(
+        guild_permissions=discord.Permissions.none()
+    ))
+    assert panel.modchecks.may_ping(guild, role, person) is may
+    assert panel.modchecks.role_pingable(guild, role, person) is mentionable
+
+
+async def test_a_role_they_could_not_ping_by_hand_is_not_the_support_role(monkeypatch):
+    """Every ticket pings it, whoever opens one."""
+    monkeypatch.setattr(panel.modchecks, "may_ping", lambda *_a: False)
+    role, pool = _Role(), _Pool()
+    view = _panel(pool, roles=[role])
+    interaction = _Interaction(view.guild, _Member(), view.cog.bot)
+    await view.set_support_role(interaction, role)
+    assert pool.settings_writes == []
+    await view.set_support_role(interaction, None)  # taking it away is always allowed
+    assert pool.settings_deletes == [guild_config.KEY_SUPPORT_ROLE]
+
+    channel = _TextChannel()
+    ctx = _Ctx(_Guild(channels=[channel], roles=[role]))
+    cog = _cog(pool)
+    await cog.ticket_setup.callback(cog, ctx, channel, role)
+    assert pool.settings_writes == [] and channel.sends == []
+    assert ctx.texts == ["You can't ping that role."]

@@ -32,20 +32,26 @@ async def _answer(value):
     return value
 
 
+LINK = "https://radio.example.org/live"
+
+
 async def test_a_link_that_never_answers_keeps_its_place(monkeypatch):
     monkeypatch.setattr(links, "WAIT_SECONDS", 0.01)
     now = [0.0]
     opened = links.OpenLinks(clock=lambda: now[0])
-    assert await opened.load(1, _answer("song")) == "song"
+    assert await opened.load(1, LINK, _answer("song")) == "song"
     slow = asyncio.Event()
     with pytest.raises(links.NoAnswer):
-        await opened.load(1, slow.wait())
+        await opened.load(1, LINK, slow.wait())
     with pytest.raises(links.NoAnswer):
-        await opened.load(1, _answer("song"))
-    assert await opened.load(2, _answer("song")) == "song"
+        await opened.load(1, LINK, _answer("song"))
+    # Nobody else waits for that site, under any of its names; another one still works.
+    with pytest.raises(links.NoAnswer):
+        await opened.load(2, "http://other.example.org/", _answer("song"))
+    assert await opened.load(2, "https://example.net/", _answer("song")) == "song"
     slow.set()
     await asyncio.sleep(0.01)
-    assert await opened.load(1, _answer("song")) == "song"
+    assert await opened.load(1, LINK, _answer("song")) == "song"
 
 
 async def test_links_have_a_limit_for_everybody_and_a_lost_one_is_forgotten(monkeypatch):
@@ -63,11 +69,40 @@ async def test_links_have_a_limit_for_everybody_and_a_lost_one_is_forgotten(monk
 
     for member in range(links.FOR_ALL):
         with pytest.raises(Timeout):
-            await opened.load(member, given_up())
+            await opened.load(member, f"https://site{member}.example/", given_up())
     with pytest.raises(links.NoAnswer):
-        await opened.load(99, _answer("song"))
+        await opened.load(99, LINK, _answer("song"))
     now[0] = links.LOST_SECONDS + 1
-    assert await opened.load(99, _answer("song")) == "song"
+    assert await opened.load(99, LINK, _answer("song")) == "song"
+
+
+async def test_a_site_that_did_not_answer_is_left_alone_for_a_while(monkeypatch):
+    monkeypatch.setattr(links, "WAIT_SECONDS", 0.001)
+    now = [0.0]
+    opened = links.OpenLinks(clock=lambda: now[0])
+    with pytest.raises(links.NoAnswer):
+        await opened.load(1, "https://a.silent.example/", asyncio.sleep(60))
+    for _again in range(2):
+        now[0] = links.SILENT_SECONDS - 1
+        with pytest.raises(links.NoAnswer):
+            await opened.load(2, "https://b.silent.example/", _answer("song"))
+        assert await opened.load(2, LINK, _answer("song")) == "song"
+    now[0] = links.SILENT_SECONDS + 1
+    assert await opened.load(2, "https://b.silent.example/", _answer("song")) == "song"
+
+
+@pytest.mark.parametrize("link, site", [
+    ("https://a.b.example.com/x", "example.com"),
+    ("http://Radio.Example.co.uk:8000", "example.co.uk"),
+    ("http://a.q7z.cc/", "q7z.cc"),
+    ("http://music.s3.amazonaws.com/a.mp3", "music.s3.amazonaws.com"),
+    ("http://203.0.113.7/a.mp3", "203.0.113.7"),
+    ("http://[2001:db8::1]/", "2001:db8::1"),
+    ("http://host/", "host"),
+    ("http://[bad", ""),
+])
+def test_the_site_of_a_link(link, site):
+    assert links.site_of(link) == site
 
 
 async def test_any_other_failure_frees_the_place():
@@ -80,15 +115,15 @@ async def test_any_other_failure_frees_the_place():
     opened = links.OpenLinks()
     for _again in range(links.FOR_ALL + 1):
         with pytest.raises(Refusal):
-            await opened.load(1, refused())
+            await opened.load(1, LINK, refused())
 
 
 async def test_saved_songs_do_not_wait_for_each_other(monkeypatch):
     monkeypatch.setattr(links, "WAIT_SECONDS", 0.001)
     opened = links.OpenLinks()
     with pytest.raises(links.NoAnswer):
-        await opened.load(None, asyncio.Event().wait())
-    assert await opened.load(None, _answer("song")) == "song"
+        await opened.load(None, LINK, asyncio.Event().wait())
+    assert await opened.load(None, "https://example.net/", _answer("song")) == "song"
 
 
 # -- searches and starts --------------------------------------------------------------
@@ -291,7 +326,10 @@ async def test_that_command_is_not_run(monkeypatch):
         said = staticmethod(lambda _ctx, answer=silent: answer)
         monkeypatch.setattr(core.Yasuho, "_must_stay_silent", said)
         monkeypatch.setattr(core.Yasuho, "_refused_too_often", lambda *_a: False)
-        await core.Yasuho.invoke(object.__new__(core.Yasuho), object())
+        bot = object.__new__(core.Yasuho)
+        bot.blacklist = ()
+        ctx = types.SimpleNamespace(author=discord.Object(1), command=None)
+        await core.Yasuho.invoke(bot, ctx)
         assert ran.await_count == (not silent)
 
 

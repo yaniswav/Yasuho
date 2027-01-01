@@ -1725,7 +1725,7 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
         """Ask Lavalink; ``asker`` is the id of the member who gave the link."""
         search = self.bot.sl_client.search_track(query, source=source)
         if links.is_unknown_site(query):
-            return await self.open_links.load(asker, search)
+            return await self.open_links.load(asker, query, search)
         return await search
 
     # ------------------------------------------------------------------
@@ -4219,7 +4219,9 @@ class Music(RequestPanelMixin, ServerPlaylistMixin, PlaylistSyncMixin, commands.
                 self.bot, ctx.voice_client, music_usage.NOT_FOUND, replay=replay
             )
             return
-        if links.is_unknown_site(query) and not self.open_links.has_room(ctx.author.id):
+        if links.is_unknown_site(query) and not self.open_links.has_room(
+            ctx.author.id, query
+        ):
             await ctx.send(links.no_answer(), ephemeral=True)
             return
 

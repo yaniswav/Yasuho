@@ -64,6 +64,7 @@ is the component-dispatch twin of ``cogs/system/errors.py``'s command-side
 
 from __future__ import annotations
 
+import functools
 import logging
 import typing
 
@@ -105,6 +106,37 @@ def _item_repr(item) -> str:
     return " ".join(bits) if bits else type(item).__name__
 
 
+def _not_when_ignored(check):
+    """``check``, never asked for somebody Yasuho ignores (tools.modchecks.is_ignored)."""
+
+    @functools.wraps(check)
+    async def checked(self, interaction):
+        if not getattr(self, "own_data", False) and await modchecks.is_ignored(
+            interaction.client, interaction.user
+        ):
+            return False
+        return await check(self, interaction)
+
+    return checked
+
+
+class _IgnoresTheBlacklisted:
+    """Every check of a view or form below starts with :func:`_not_when_ignored`.
+
+    Done as the class is made: several panels have a check of their own that does not
+    call ours. ``own_data`` is for what a person does with their own data
+    (tools.modchecks.OWN_DATA_COMMAND).
+    """
+
+    own_data = False
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        super().__init_subclass__(**kwargs)
+        own = cls.__dict__.get("interaction_check")
+        if own is not None:
+            cls.interaction_check = _not_when_ignored(own)
+
+
 class _ReportsComponentErrors:
     """Shared ``on_error`` body for :class:`LocaleView` and :class:`LocaleLayoutView`.
 
@@ -134,14 +166,14 @@ async def _still_allowed(view, interaction) -> bool:
     return not problem
 
 
-class LocaleView(_ReportsComponentErrors, discord.ui.View):
+class LocaleView(_IgnoresTheBlacklisted, _ReportsComponentErrors, discord.ui.View):
     """A plain View whose callbacks run in the clicker's locale.
 
     The single reason to exist: ``interaction_check`` resolves and installs the
     interaction's locale, so every ``_()`` in the item callbacks below it
     renders in the clicker's language instead of the gateway task's English
-    default. It adds no gate, so swapping ``discord.ui.View`` for this base never
-    changes who may click, unless the subclass sets ``needs`` to the name of a server
+    default. Its only gate is the blacklist, so swapping ``discord.ui.View`` for this
+    base changes nothing for anybody else, unless the subclass sets ``needs`` to the name of a server
     permission: it is then asked again at every press.
 
     Subclasses with a gate of their own override ``interaction_check`` and chain
@@ -283,14 +315,16 @@ _DISABLEABLE = (
 )
 
 
-class LocaleLayoutView(_ReportsComponentErrors, discord.ui.LayoutView):
+class LocaleLayoutView(
+    _IgnoresTheBlacklisted, _ReportsComponentErrors, discord.ui.LayoutView
+):
     """The Components V2 twin of :class:`LocaleView`.
 
     ``LayoutView`` is a sibling of ``View`` in discord.py (both inherit the
     private ``BaseView``), not a subclass, so the locale apply cannot simply be
     inherited from :class:`LocaleView` and is reimplemented here against the one
-    shared ``i18n.apply_interaction_locale``. Adds no gate beyond ``needs``, so
-    re-basing a layout onto it never changes who may click.
+    shared ``i18n.apply_interaction_locale``. Adds no gate beyond ``needs``
+    and the blacklist.
 
     ``on_error`` is inherited from :class:`_ReportsComponentErrors` - the
     signature is identical to :class:`LocaleView`'s (both come from ``BaseView``)
@@ -372,7 +406,7 @@ class AuthorLayoutView(LocaleLayoutView):
                 pass
 
 
-class LocaleModal(discord.ui.Modal):
+class LocaleModal(_IgnoresTheBlacklisted, discord.ui.Modal):
     """A Modal whose submit callback runs in the interaction's resolved locale.
 
     Modal submit callbacks run in their own task, where ``Yasuho.get_context``
@@ -482,7 +516,7 @@ class LocaleDynamicItem(discord.ui.DynamicItem[_ItemT], template=_NEVER_MATCHES)
         class SeenButton(LocaleDynamicItem[discord.ui.Button], template=r"..."):
             ...
 
-    Adds no gate. ``DynamicItem.interaction_check`` is NOT a do-nothing default
+    Adds no gate but the blacklist. ``DynamicItem.interaction_check`` is NOT a do-nothing default
     like ``Item``'s: it delegates to the WRAPPED item's own check
     (``return await self.item.interaction_check(interaction)``), so this
     override applies the locale and then hands the decision straight back to
@@ -491,6 +525,7 @@ class LocaleDynamicItem(discord.ui.DynamicItem[_ItemT], template=_NEVER_MATCHES)
     exactly why it would have gone unnoticed.
     """
 
+    @_not_when_ignored
     async def interaction_check(self, interaction):
         await i18n.apply_interaction_locale(interaction)
         return await super().interaction_check(interaction)
@@ -530,7 +565,9 @@ class LocaleDynamicItem(discord.ui.DynamicItem[_ItemT], template=_NEVER_MATCHES)
             cls.callback = _wrap_dynamic_item_callback(own_callback)
         own_check = cls.__dict__.get("interaction_check")
         if own_check is not None:
-            cls.interaction_check = _wrap_dynamic_item_interaction_check(own_check)
+            cls.interaction_check = _wrap_dynamic_item_interaction_check(
+                _not_when_ignored(own_check)
+            )
 
 
 class PinnedRenderLocale:

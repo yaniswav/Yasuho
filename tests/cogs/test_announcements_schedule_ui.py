@@ -171,7 +171,7 @@ async def test_the_manager_rechecks_manage_server_on_every_click():
     panel = ScheduledPanel(cog, guild, 1, [_row(1)])
     demoted = types.SimpleNamespace(
         user=types.SimpleNamespace(id=1, guild_permissions=discord.Permissions.none()),
-        response=_Response(), locale=None, guild_locale=None, guild=guild,
+        response=_Response(), locale=None, guild_locale=None, guild=guild, client=None,
     )
     assert await panel.interaction_check(demoted) is False
     assert demoted.response.sent[0][1]["ephemeral"] is True

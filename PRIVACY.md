@@ -202,7 +202,11 @@ for that server only, so it can be celebrated there (a message mentioning you
 and, if the server set one, a role for the day). Other members of that server
 can see it in `/birthday list`. It is deleted with `/birthday remove`, when you
 leave the server, when the server's data is purged, or with
-`/mydata deleteprofile`.
+`/mydata deleteprofile`. Once your birthday has been celebrated in a server, we
+also keep the date of that celebration, so that it happens only once a year
+there. That date is deleted after about 300 days, when you leave the server,
+when the server's data is purged, or with `/mydata deleteprofile`, but not with
+`/birthday remove`.
 
 **Temporary roles** (per server): when a moderator gives you a role for a set
 time with `/temprole`, we store the server, the role and when it ends, until it

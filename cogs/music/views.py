@@ -910,7 +910,7 @@ class MusicController(PinnedRenderLocale, LocaleLayoutView):
         """Only allow members currently in the player's voice channel.
 
         The ``super()`` hop is :class:`~tools.views.LocaleLayoutView`: it
-        installs the clicker's locale and always returns True, so the room gate
+        installs the clicker's locale and refuses only the blacklisted, so the room gate
         below is unchanged - but its refusal, and every ``_()`` in the button
         callbacks it lets through, now render in that member's language.
         """
@@ -1834,7 +1834,7 @@ class _QueueTrackActions(PrivateView):
         """Same room gate as the queue view itself, re-checked at action time.
 
         ``super()`` is :class:`~tools.views.LocaleView`, which only installs the
-        clicker's locale and returns True, so the gate itself is untouched.
+        clicker's locale and refuses only the blacklisted: the gate itself is untouched.
         """
         if not await super().interaction_check(interaction):
             return False
@@ -2023,7 +2023,7 @@ class QueueView(PinnedRenderLocale, LocaleLayoutView):
         """Only allow members currently in the player's voice channel.
 
         ``super()`` is :class:`~tools.views.LocaleLayoutView`, which only
-        installs the clicker's locale and returns True, so the gate itself is
+        installs the clicker's locale and refuses only the blacklisted: the gate itself is
         untouched.
         """
         if not await super().interaction_check(interaction):
@@ -2402,7 +2402,7 @@ class HistoryCard(PinnedRenderLocale, LocaleLayoutView):
         """Room surface: anyone currently in the player's voice channel.
 
         ``super()`` is :class:`~tools.views.LocaleLayoutView`, which only
-        installs the clicker's locale and returns True, so the gate itself is
+        installs the clicker's locale and refuses only the blacklisted: the gate itself is
         untouched.
         """
         if not await super().interaction_check(interaction):

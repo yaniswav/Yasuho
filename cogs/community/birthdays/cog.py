@@ -134,6 +134,19 @@ class Birthdays(commands.Cog):
         if not config["enabled"]:
             return await ctx.send(_("Birthdays are not set up in this server."), ephemeral=True)
         await store.upsert(self.bot.db_pool, ctx.guild.id, ctx.author.id, month, day)
+        until = await store.celebrated_until(self.bot.db_pool, ctx.guild.id, ctx.author.id)
+        today = store.local_today(discord.utils.utcnow(), config["timezone"])
+        if until and store.next_occurrence(today, month, day) < until:
+            return await ctx.send(
+                _(
+                    "Saved: {day} {month}. I already celebrated your birthday in this server, "
+                    "so I won't do it again before {until_day} {until_month} {until_year}."
+                ).format(
+                    day=day, month=month_name(month), until_day=until.day,
+                    until_month=month_name(until.month), until_year=until.year,
+                ),
+                ephemeral=True,
+            )
         await ctx.send(
             _("Saved. I will celebrate your birthday on {day} {month} in this server.").format(
                 day=day, month=month_name(month)
@@ -147,12 +160,17 @@ class Birthdays(commands.Cog):
         """Forget your birthday in this server."""
         await ctx.defer(ephemeral=True)
         removed = await store.remove(self.bot.db_pool, ctx.guild.id, ctx.author.id)
-        await ctx.send(
-            _("Your birthday is forgotten in this server.")
-            if removed
-            else _("You had not shared a birthday in this server."),
-            ephemeral=True,
-        )
+        until = await store.celebrated_until(self.bot.db_pool, ctx.guild.id, ctx.author.id)
+        if not removed:
+            text = _("You had not shared a birthday in this server.")
+        elif until and until > discord.utils.utcnow().date():
+            text = _(
+                "Your birthday is forgotten in this server. I only keep the day I last "
+                "celebrated it, until {day} {month} {year}, so it isn't celebrated twice."
+            ).format(day=until.day, month=month_name(until.month), year=until.year)
+        else:
+            text = _("Your birthday is forgotten in this server.")
+        await ctx.send(text, ephemeral=True)
 
     @commands.hybrid_command(name="birthdays")
     @commands.guild_only()
@@ -306,17 +324,30 @@ class Birthdays(commands.Cog):
         role = guild.get_role(config["role_id"] or 0)
         holders = {m.id for m in role.members} if role is not None else set()
         members, _unknown = await lookup_members(guild, [*today_ids, *yesterday_ids, *holders])
-        celebrating = [members[i] for i in today_ids if i in members]
-        await self._sync_role(guild, role, members, celebrating)
-        if not celebrating:
-            return "skip_nobody"
+        present = [i for i in today_ids if i in members]
+        allowed = present and await store.celebrate(self.bot.db_pool, guild_id, present, today)
+        celebrating = [members[i] for i in present if i in allowed]
+        reason, wearing = "skip_nobody", set()
+        try:
+            wearing = await self._sync_role(guild, role, members, celebrating)
+            if celebrating:
+                reason = await self._announce(guild, config, celebrating)
+        finally:
+            # A role that was given is a celebration too.
+            missed = [m.id for m in celebrating if m.id not in wearing]
+            if reason != "sent" and missed:
+                await store.not_celebrated(self.bot.db_pool, guild_id, missed, today)
+        return reason
+
+    async def _announce(self, guild, config, celebrating):
+        """Post today's message. Returns ``sent`` or a failure code."""
         channel = guild.get_channel(config["channel_id"])
         if channel is None:
             return "channel_missing"
         perms = channel.permissions_for(guild.me)
         if not (perms.view_channel and perms.send_messages):
             return "missing_permissions"
-        template = config["message"] if premium.resolve_guild_limits(self.bot, guild_id).birthdays_custom else None
+        template = config["message"] if premium.resolve_guild_limits(self.bot, guild.id).birthdays_custom else None
         locale = await i18n.resolve_guild_locale(self.bot, guild)
         with i18n.locale(locale):
             text = render_message(guild, celebrating, template)
@@ -328,16 +359,21 @@ class Birthdays(commands.Cog):
         return "sent"
 
     async def _sync_role(self, guild, role, members, celebrating):
-        """Take the role off everyone resolved who is not celebrating, give it to today's."""
+        """Take the role off everyone resolved who is not celebrating, give it to today's.
+
+        Returns the ids of those of today who wear it.
+        """
         if store.role_problem(guild, role):
-            return
+            return set()
         today_ids = {m.id for m in celebrating}
         for member in members.values():
             if member.id not in today_ids and role in member.roles:
                 await self._set_role(member, role, give=False)
-        for member in celebrating:
-            if role not in member.roles:
-                await self._set_role(member, role, give=True)
+        return {
+            member.id
+            for member in celebrating
+            if role in member.roles or await self._set_role(member, role, give=True)
+        }
 
     async def strip_role(self, guild, role_id, config):
         """The role was disabled or changed: take it off its holders.

@@ -35,6 +35,7 @@ def _stub_user_prunes(monkeypatch):
         retention_cog.retention, "prune_ended_premium_records", _none
     )
     monkeypatch.setattr(retention_cog.retention, "prune_dashboard_logouts", _none)
+    monkeypatch.setattr(retention_cog.retention, "prune_birthday_celebrations", _none)
 
 
 def _cog(bot):
@@ -105,7 +106,7 @@ async def test_maintenance_skips_when_paused():
 
 @pytest.mark.parametrize("fails", [False, True])
 @pytest.mark.parametrize("ready, paused", [(True, False), (True, True), (False, False)])
-async def test_dashboard_logouts_are_deleted_at_every_tick(monkeypatch, fails, ready, paused):
+async def test_rows_with_a_promised_end_are_deleted_at_every_tick(monkeypatch, fails, ready, paused):
     """PRIVACY.md says two days at most: neither gate may put it off, and a failure
     here does not stop the rest of the pass."""
     pools = []
@@ -115,10 +116,11 @@ async def test_dashboard_logouts_are_deleted_at_every_tick(monkeypatch, fails, r
         if fails:
             raise RuntimeError("db down")
 
-    monkeypatch.setattr(retention_cog.retention, "prune_dashboard_logouts", prune)
+    for name in ("prune_dashboard_logouts", "prune_birthday_celebrations"):
+        monkeypatch.setattr(retention_cog.retention, name, prune)
     cog = _gated_cog(ready=ready, guilds=[object()], paused=paused)
     ran = await _run_maintenance_tick(cog)
-    assert pools == [cog.bot.db_pool]
+    assert pools == [cog.bot.db_pool] * 2
     assert ran == ([True] if ready and not paused else [])
 
 

@@ -237,9 +237,7 @@ class Events(commands.Cog):
         mute_role = member.guild.get_role(mute_role_id)
         if mute_role is None:
             return
-        if role_audit.refuse_dangerous_role(
-            mute_role, surface=role_audit.SURFACE_MUTEROLE, guild_id=guild_id
-        ):
+        if role_audit.refuse_mute_role(mute_role, guild_id=guild_id):
             return
 
         muted = await self.bot.db_pool.fetchval(
@@ -360,7 +358,9 @@ class Events(commands.Cog):
         if not mute_role_id:
             return
         mute_role = channel.guild.get_role(mute_role_id)
-        if mute_role is None:
+        if mute_role is None or role_audit.refuse_mute_role(
+            mute_role, guild_id=channel.guild.id
+        ):
             return
         await mute_perms.apply(channel, mute_role, channel.guild.me)
 

@@ -2569,6 +2569,18 @@ CREATE TABLE IF NOT EXISTS birthday_state (
     last_day DATE   NOT NULL
 );
 
+-- The last day each member was celebrated in a server: one celebration a year, however
+-- often the date is changed. Forgotten after 300 days, with the member's departure and
+-- with their data (tools/privacy.py), and purged with the guild (tools/retention.py).
+CREATE TABLE IF NOT EXISTS birthday_celebrations (
+    guild_id BIGINT NOT NULL,
+    user_id  BIGINT NOT NULL,
+    day      DATE   NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+-- "every celebration of this user": the /mydata export and erasure path.
+CREATE INDEX IF NOT EXISTS birthday_celebrations_user_idx ON birthday_celebrations (user_id);
+
 -- Per-guild timer lookups (event reminders, suggestion digest, birthdays) filter on
 -- extra->>'guild_id'; without this every write scans all rows of that event.
 CREATE INDEX IF NOT EXISTS timers_event_guild_idx ON timers (event, (extra->>'guild_id'));

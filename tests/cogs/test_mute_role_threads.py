@@ -83,6 +83,8 @@ class _Forum(_Recording, discord.ForumChannel):
 
 
 class _Role:
+    managed = False
+
     def __init__(self, role_id=77, position=1, name="Muted"):
         self.id = role_id
         self.position = position
@@ -90,6 +92,9 @@ class _Role:
 
     def __ge__(self, other):
         return self.position >= other.position
+
+    def is_default(self):
+        return False
 
 
 class _Guild:
@@ -835,3 +840,23 @@ async def test_the_creating_mute_says_nothing_more_when_all_is_well(
 
     assert not any(text and "refused" in text for text in sent)
     assert sent == ["I created the role `Muted` for this server.", None]
+
+
+@pytest.mark.parametrize("wrong", [
+    {"is_default": lambda: True}, {"managed": True},
+    {"permissions": discord.Permissions(manage_messages=True)},
+])
+async def test_a_role_that_is_not_a_mute_role_is_never_muted_everywhere(fake_pool, wrong):
+    """The website can name any role, and its mute is written in every channel."""
+    role = _Role()
+    for name, value in wrong.items():
+        setattr(role, name, value)
+    channel = _Text("general")
+    guild = _RoleGuild([channel], role)
+    channel.guild = guild
+    ctx = _Ctx(guild)
+    cog = _sync_cog(fake_pool, role.id)
+    await cog.mutesync(cog, ctx)
+    assert "ordinary role" in ctx.sent[0]
+    await _events_cog(role, {guild.id: role.id}).on_guild_channel_create(channel)
+    assert channel.applied == []

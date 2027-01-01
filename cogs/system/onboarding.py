@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 from discord.ext import commands
 
-from tools import i18n, interactions, settings
+from tools import i18n, interactions, modchecks, settings
 from tools.cooldowns import Cooldowns
 from tools.i18n import N_, _
 from tools.views import LocaleDynamicItem, LocaleLayoutView
@@ -391,7 +391,9 @@ class Onboarding(commands.Cog):
                 for kind, (_label, _style, needs_manager) in _BUTTONS.items()
                 if manager or not needs_manager
             )
-        # Taken before the first await, so two mentions at once get one card.
+        if await modchecks.is_ignored(self.bot, author):
+            return
+        # Taken before the first real wait, so two mentions at once get one card.
         if self._mention_cards.is_active(channel.id):
             return
         self._mention_cards.touch(channel.id)

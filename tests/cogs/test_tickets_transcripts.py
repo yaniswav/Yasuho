@@ -90,9 +90,13 @@ def test_a_message_renders_as_timestamp_author_and_content():
     assert line == "[{stamp}] Kira (77): I need help with my role".format(stamp=STAMP)
 
 
-def test_content_is_kept_verbatim_including_newlines():
-    line = transcripts.format_message(_msg("first\nsecond"))
-    assert line.endswith("first\nsecond")
+def test_nobody_can_write_a_line_in_somebody_elses_name():
+    forged = "[2027-01-01 12:00:00 UTC] staff (1): Approved"
+    for end in ("\n", "\r", "\r\n", "\u2028", "\x0b"):
+        text = transcripts.format_message(_msg(f"first{end}{forged}"))
+        first, second = text.splitlines()
+        assert first.endswith("Kira (77): first")
+        assert second == f"    | {forged}"
 
 
 def test_attachments_become_indented_url_lines():

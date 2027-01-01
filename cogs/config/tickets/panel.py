@@ -60,7 +60,15 @@ from discord.ext import commands
 
 from . import guild_config, preflight, stats, stats_render, storage
 from .open import TicketPanelView
-from tools import channel_access, forumsolved, i18n, interactions, premium, premium_upsell
+from tools import (
+    channel_access,
+    forumsolved,
+    i18n,
+    interactions,
+    modchecks,
+    premium,
+    premium_upsell,
+)
 from tools.cooldowns import Cooldowns
 from tools.formats import random_colour
 from tools.i18n import _
@@ -714,6 +722,11 @@ class TicketConfigPanel(AuthorLayoutView):
         )
 
     async def set_support_role(self, interaction, role):
+        if role is not None and not modchecks.may_ping(self.guild, role, interaction.user):
+            await interaction.response.send_message(
+                _("You can't ping that role."), ephemeral=True
+            )
+            return await self._rerender(interaction)
         await self._write(
             interaction,
             guild_config.KEY_SUPPORT_ROLE,
@@ -880,6 +893,11 @@ class Tickets(commands.Cog):
             problem = channel_access.actor_refusal(each, ctx.author)
             if problem:
                 return await ctx.send(problem, ephemeral=True)
+        # Every ticket pings it, whoever opens one.
+        if support_role is not None and not modchecks.may_ping(
+            ctx.guild, support_role, ctx.author
+        ):
+            return await ctx.send(_("You can't ping that role."), ephemeral=True)
         missing = preflight.missing_permissions(
             channel.permissions_for(ctx.guild.me), preflight.SETUP_PERMISSIONS
         )

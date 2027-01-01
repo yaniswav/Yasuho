@@ -136,8 +136,14 @@ TIMER_RETRY_MAX_SECONDS = 3600
 #   used by announcements/temprole) uses DELETE-as-atomic-claim BEFORE delivery
 #   (at-most-once). Those side effects are NOT idempotent - a doubled
 #   announcement or temprole re-fire is user-visible - so a crash mid-delivery
-#   must lose at most one firing, never double it.
+#   must lose the firing, never double it. Reminders being posted (MAX_POSTING at
+#   most) are given UNLOAD_SECONDS to finish when the bot stops.
 DURABLE_TIMER_EVENTS = frozenset({"tempban"})
+
+# Channels where a reminder is being posted at the same time.
+MAX_POSTING = 10
+# What a stop leaves them to finish.
+UNLOAD_SECONDS = 5.0
 
 # A durable timer that keeps failing is retried with exponential backoff up to
 # this many attempts; on exhaustion the row is dead-lettered (deleted + logged)
@@ -949,6 +955,8 @@ class Reminder(commands.Cog):
         self._have_data = asyncio.Event()
         self._task = None
         self._restart_task = None
+        # {channel id: task}, the reminders being posted (see _deliver_aside).
+        self._posting = {}
         self._dispatch_backoff = DISPATCH_RESTART_BACKOFF_INITIAL
         self._dispatch_started_at = None
 
@@ -963,11 +971,19 @@ class Reminder(commands.Cog):
         self.bot.reminder = self
         self._start_dispatch_task()
 
-    def cog_unload(self):
+    async def cog_unload(self):
         if self._task is not None:
             self._task.cancel()
         if self._restart_task is not None:
             self._restart_task.cancel()
+        # Each has deleted its row already: cut short, its reminder would be lost.
+        posting = list(self._posting.values())
+        if posting:
+            _done, late = await asyncio.wait(posting, timeout=UNLOAD_SECONDS)
+            for task in late:
+                task.cancel()
+            if late:
+                log.warning("Stopped while %d reminders were being posted", len(late))
         # Only clear the seam if it is still ours: a cog reload can run a new
         # instance's cog_load before the old instance's cog_unload, and the
         # old instance must not clobber the new one's seam on its way out.
@@ -1382,11 +1398,37 @@ class Reminder(commands.Cog):
         return row
 
     async def get_active_timer(self):
+        """The next timer, leaving aside the reminders that wait for their channel."""
         return await self.bot.db_pool.fetchrow(
-            "SELECT * FROM timers WHERE claimed_at IS NULL "
-            "OR claimed_at < now() - interval '5 minutes' "
-            "ORDER BY expires LIMIT 1"
+            "SELECT * FROM timers WHERE (claimed_at IS NULL "
+            "OR claimed_at < now() - interval '5 minutes') "
+            "AND NOT (event = 'reminder' AND "
+            "($1 OR COALESCE(extra->>'channel_id', '') = ANY($2::text[]))) "
+            "ORDER BY expires LIMIT 1",
+            len(self._posting) >= MAX_POSTING,
+            list(self._posting),
         )
+
+    def _deliver_aside(self, row):
+        """Post a reminder without making every other timer of the bot wait for it.
+
+        One at a time per channel, where Discord slows down, and it is only claimed when
+        its turn comes: a stop never loses the ones still waiting.
+        """
+        channel = str(reminders_tool.parse_extra(row["extra"]).get("channel_id") or "")
+
+        async def deliver():
+            try:
+                await self._deliver_at_most_once(row)
+            except Exception:
+                # Still due when the claim itself failed: not again at once.
+                log.exception("Error while delivering reminder %s", row["id"])
+                await asyncio.sleep(5)
+            finally:
+                self._posting.pop(channel, None)
+                self._have_data.set()
+
+        self._posting[channel] = asyncio.create_task(deliver())
 
     async def dispatch_timers(self):
         await self.bot.wait_until_ready()
@@ -1415,6 +1457,8 @@ class Reminder(commands.Cog):
                 # takes the at-most-once DELETE-as-claim path.
                 if row["event"] in DURABLE_TIMER_EVENTS:
                     await self._deliver_durable(row)
+                elif row["event"] == "reminder":
+                    self._deliver_aside(row)
                 else:
                     await self._deliver_at_most_once(row)
             except asyncio.CancelledError:

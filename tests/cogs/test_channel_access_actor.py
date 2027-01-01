@@ -434,7 +434,7 @@ async def test_a_reaction_role_only_needs_to_see_the_message(where, found, monke
 async def test_resuming_an_announcement_follows_the_rules_of_sending(
     enabled, where, pingable, answer, monkeypatch
 ):
-    monkeypatch.setattr(announcements, "_role_pingable", lambda *_a: pingable)
+    monkeypatch.setattr(announcements.modchecks, "role_pingable", lambda *_a: pingable)
     toggled = []
 
     async def set_enabled(_guild_id, _row_id, value):

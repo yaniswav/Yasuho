@@ -130,7 +130,8 @@ EXPORT_COOLDOWN_SECONDS = 3600
 # half only), Twitch watch lists (`twitch_watch_lists`) and the AniList follows and titles
 # they added to a server's feeds (`anilist_feed_follows_added`, `anilist_feed_titles_added`).
 # v22 adds `dashboard_logout`: when this user last logged out of the web dashboard.
-EXPORT_VERSION = 22
+# v23 adds `birthday_celebrations`: the last day this user was celebrated, per server.
+EXPORT_VERSION = 23
 
 # THE list of tables a profile lives in, deleted together. This mirrors
 # retention.GUILD_DELETE_QUERIES for the USER side: profile data is keyed by
@@ -226,6 +227,7 @@ USER_DELETE_QUERIES = PROFILE_DELETE_QUERIES + (
     ("suggestions", "DELETE FROM suggestions WHERE author_id = $1"),
     # Birthdays (cogs/community/birthdays): one row per server the user shared it in.
     ("birthdays", "DELETE FROM birthdays WHERE user_id = $1"),
+    ("birthday_celebrations", "DELETE FROM birthday_celebrations WHERE user_id = $1"),
     # Temporary roles (cogs/moderation/temprole): the record only. The scheduled
     # removal lives in its own `timers` row, which is NOT touched here, so the
     # role still comes off on time - forgetting the record must never turn a
@@ -641,6 +643,10 @@ async def collect_user_export(pool, user_id):
         "WHERE user_id = $1 ORDER BY guild_id",
         user_id,
     )
+    birthday_celebrations = await pool.fetch(
+        "SELECT guild_id, day FROM birthday_celebrations WHERE user_id = $1 ORDER BY guild_id",
+        user_id,
+    )
     temp_roles = await pool.fetch(
         "SELECT guild_id, role_id, expires_at FROM temp_roles "
         "WHERE user_id = $1 ORDER BY expires_at",
@@ -836,6 +842,7 @@ async def collect_user_export(pool, user_id):
         "suggestions_authored": _records(suggestions),
         "suggestion_votes_cast": _records(suggestion_votes),
         "birthdays_shared": _records(birthdays),
+        "birthday_celebrations": _records(birthday_celebrations),
         "temp_roles_held": _records(temp_roles),
         "room_prefs_saved": _records(room_prefs),
         "room_prefs_opted_out": _records(room_prefs_off),

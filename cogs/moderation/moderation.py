@@ -265,6 +265,13 @@ class NewUsersView(LocaleLayoutView):
         self.add_item(container)
 
 
+def _unfit_mute_role():
+    return _(
+        "I can't use this server's mute role: it must be an ordinary role without "
+        "moderation permissions. Choose another one on the website."
+    )
+
+
 def _refused_channels_line(count):
     """The warning for channels where the mute role could not be fully applied."""
     return ngettext(
@@ -1100,7 +1107,7 @@ class Moderation(commands.Cog):
     @commands.hybrid_command(name="mutesync")
     @commands.guild_only()
     @commands.cooldown(1.0, 300.0, commands.BucketType.guild)
-    @commands.has_permissions(manage_guild=True)
+    @commands.has_guild_permissions(manage_guild=True, manage_roles=True)
     @commands.bot_has_permissions(manage_roles=True)
     async def mutesync(self, ctx):
         """Re-apply the mute role's channel permissions everywhere."""
@@ -1123,6 +1130,10 @@ class Moderation(commands.Cog):
                     "time you use `mute`."
                 ),
                 delete_after=modchecks.REFUSAL_SECONDS,
+            )
+        if role_audit.refuse_mute_role(role, guild_id=ctx.guild.id):
+            return await ctx.send(
+                _unfit_mute_role(), delete_after=modchecks.REFUSAL_SECONDS
             )
 
         if ctx.interaction is not None:
@@ -1236,16 +1247,9 @@ class Moderation(commands.Cog):
                 )
                 refused = self._mute_refusals.pop(mutedrole.id, 0)
 
-            if role_audit.refuse_dangerous_role(
-                mutedrole, surface=role_audit.SURFACE_MUTEROLE, guild_id=ctx.guild.id
-            ):
+            if role_audit.refuse_mute_role(mutedrole, guild_id=ctx.guild.id):
                 return await ctx.send(
-                    _(
-                        "The configured mute role carries dangerous "
-                        "permissions, so I won't apply it. Point the mute "
-                        "role setting at a role with no permissions instead."
-                    ),
-                    delete_after=modchecks.REFUSAL_SECONDS,
+                    _unfit_mute_role(), delete_after=modchecks.REFUSAL_SECONDS
                 )
 
             # add_roles is an idempotent PUT that succeeds on a member who

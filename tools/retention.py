@@ -70,6 +70,7 @@ GUILD_DELETE_QUERIES = (
     ("suggestions", "DELETE FROM suggestions WHERE guild_id = $1"),
     ("birthdays", "DELETE FROM birthdays WHERE guild_id = $1"),
     ("birthday_state", "DELETE FROM birthday_state WHERE guild_id = $1"),
+    ("birthday_celebrations", "DELETE FROM birthday_celebrations WHERE guild_id = $1"),
     (
         "anilist_channel_subs",
         "DELETE FROM anilist_channel_subs WHERE guild_id = $1",
@@ -257,6 +258,7 @@ SELECT guild_id FROM scheduled_announcements
 UNION SELECT guild_id FROM suggestions
 UNION SELECT guild_id FROM birthdays
 UNION SELECT guild_id FROM birthday_state
+UNION SELECT guild_id FROM birthday_celebrations
 UNION SELECT guild_id FROM prefixes
 UNION SELECT guild_id FROM autorole
 UNION SELECT guild_id FROM muterole
@@ -553,6 +555,19 @@ async def prune_stale_premium_upsells(pool, max_age_days=PREMIUM_UPSELL_MAX_AGE_
     """
     status = await pool.execute(
         "DELETE FROM premium_upsells WHERE shown_at < now() - $1 * INTERVAL '1 day'",
+        max_age_days,
+    )
+    return affected_rows(status)
+
+
+# A birthday is celebrated once a year (cogs/community/birthdays/store.py).
+CELEBRATION_MAX_AGE_DAYS = 300
+
+
+async def prune_birthday_celebrations(pool, max_age_days=CELEBRATION_MAX_AGE_DAYS):
+    """Delete the ``birthday_celebrations`` rows that no longer hold anything back."""
+    status = await pool.execute(
+        "DELETE FROM birthday_celebrations WHERE day < current_date - $1::int",
         max_age_days,
     )
     return affected_rows(status)

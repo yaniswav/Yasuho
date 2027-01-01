@@ -15,6 +15,11 @@ from cogs.moderation import moderation
 
 
 class _Role:
+    managed = False
+
+    def is_default(self):
+        return False
+
     def __init__(self, role_id, position=1, permissions=None):
         self.id = role_id
         self.position = position
@@ -109,7 +114,7 @@ async def test_mute_refuses_a_dangerous_configured_role():
     assert pool.executed == []  # no mutedmembers row for a refused apply
     assert ctx.sent, "the moderator must be told why nothing happened"
     text = str(ctx.sent[-1])
-    assert "dangerous" in text.lower()
+    assert "without moderation permissions" in text
 
 
 async def test_mute_still_applies_a_harmless_configured_role():

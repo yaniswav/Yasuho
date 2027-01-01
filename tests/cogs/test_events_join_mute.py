@@ -111,7 +111,7 @@ async def test_join_with_a_mute_role_still_re_mutes_a_known_evader():
 
 
 async def test_join_with_a_mute_role_leaves_an_unmuted_member_alone():
-    role = object()
+    role = _SafeRole()
     pool = _Pool(muted_member_id=None)
     guild = _Guild(42, roles={99: role})
     member = _Member(guild)

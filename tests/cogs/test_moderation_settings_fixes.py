@@ -142,7 +142,7 @@ async def test_a_mute_given_back_on_return_is_logged(fake_pool, monkeypatch):
 
     monkeypatch.setattr("cogs.system.events.i18n.resolve_guild_locale", english)
     monkeypatch.setattr(
-        "cogs.system.events.role_audit.refuse_dangerous_role", lambda *a, **k: False
+        "cogs.system.events.role_audit.refuse_mute_role", lambda *a, **k: False
     )
     monkeypatch.setattr(
         "cogs.system.events.modchecks.bot_can_assign_role", lambda *_a: True

@@ -304,7 +304,7 @@ class PlaylistSyncMixin:
         node = self.bot.sl_client.get_best_node()
         load = node._manager.load_track(url)
         if links.is_unknown_site(url):
-            data = await self.open_links.load(asker, load)
+            data = await self.open_links.load(asker, url, load)
         else:
             data = await load
         return SearchResult(client=node._ensure_client(), data=data)

@@ -250,6 +250,30 @@ def bot_can_punish(guild, member, permission):
     )
 
 
+def may_ping(_guild, role, member):
+    """Whether ``member`` could ping ``role`` by hand."""
+    return not role.is_default() and (
+        role.mentionable or member.guild_permissions.mention_everyone
+    )
+
+
+def role_pingable(guild, role, member):
+    """Whether ``member`` may have Yasuho ping ``role``, and she can."""
+    me = guild.me
+    return may_ping(guild, role, member) and (
+        role.mentionable or (me is not None and me.guild_permissions.mention_everyone)
+    )
+
+
+# The commands a person uses on their own data: PRIVACY.md promises them to everybody.
+OWN_DATA_COMMAND = "mydata"
+
+
+async def is_ignored(client, user):
+    """Whether Yasuho answers nothing to ``user``: on her own blacklist, and not her owner."""
+    return user.id in getattr(client, "blacklist", ()) and not await client.is_owner(user)
+
+
 def role_hierarchy_error_for(author, guild, role):
     """Return a reason string if ``author`` may not manage ``role``, else None.
 

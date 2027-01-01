@@ -388,6 +388,18 @@ def refuse_dangerous_role(role, *, surface, guild_id):
     return True
 
 
+def refuse_mute_role(role, *, guild_id):
+    """True when ``role`` cannot be a mute role: everyone's, an integration's or a staff one.
+
+    The website can name any role, and its mute is then written in every channel.
+    """
+    return (
+        role.is_default()
+        or role.managed
+        or refuse_dangerous_role(role, surface=SURFACE_MUTEROLE, guild_id=guild_id)
+    )
+
+
 def automatic_role_error(member, guild, role, *, surface):
     """Why ``member`` may not choose ``role`` as one Yasuho gives by herself, or None.
 

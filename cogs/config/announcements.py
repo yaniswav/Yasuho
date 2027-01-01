@@ -25,7 +25,7 @@ from cogs.community.announcements_store import (
     is_finished,
     max_for_guild,
 )
-from tools import embed_creator, interactions, premium, premium_upsell, timezones
+from tools import embed_creator, interactions, modchecks, premium, premium_upsell, timezones
 from tools.formats import random_colour
 from tools.i18n import N_, _
 from tools.time import FutureTime, parse_timestamp_token
@@ -66,15 +66,6 @@ async def _refuse_over_limit(interaction, bot, guild, text, *, responded):
             kwargs["view"] = view
     send = interaction.followup.send if responded else interaction.response.send_message
     await send(text, **kwargs)
-
-
-def _role_pingable(role, member, me):
-    """The event_reminders / youtube rule: only a role the manager could ping by
-    hand, never @everyone, and the bot must be able to ping it too."""
-    return not role.is_default() and (
-        role.mentionable
-        or (member.guild_permissions.mention_everyone and me.guild_permissions.mention_everyone)
-    )
 
 
 class _TargetChannelSelect(discord.ui.ChannelSelect):
@@ -128,8 +119,8 @@ class _PingRoleSelect(discord.ui.RoleSelect):
     async def callback(self, interaction):
         try:
             role = self.values[0] if self.values else None
-            if role is not None and not _role_pingable(
-                role, interaction.user, self._owner.guild.me
+            if role is not None and not modchecks.role_pingable(
+                self._owner.guild, role, interaction.user
             ):
                 return await interaction.response.send_message(
                     _("You can't ping that role."), ephemeral=True
@@ -400,7 +391,9 @@ class AnnouncePanel(AuthorView):
         # Re-checked here too: the invoker's permissions may have changed since
         # the role was picked.
         role = self.guild.get_role(self.draft.get("role_id") or 0)
-        if role is not None and not _role_pingable(role, interaction.user, self.guild.me):
+        if role is not None and not modchecks.role_pingable(
+            self.guild, role, interaction.user
+        ):
             await interaction.response.send_message(
                 _("You can't ping that role."), ephemeral=True
             )
@@ -678,7 +671,7 @@ class ScheduledPanel(AuthorView):
                 channel=channel.mention
             )
         role = self.guild.get_role(row["role_id"] or 0)
-        if role is not None and not _role_pingable(role, member, self.guild.me):
+        if role is not None and not modchecks.role_pingable(self.guild, role, member):
             return _("You can't ping that role.")
         return None
 

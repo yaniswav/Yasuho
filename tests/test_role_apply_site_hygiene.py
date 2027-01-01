@@ -29,6 +29,9 @@ guard that only ever prints silence.
 import ast
 import pathlib
 
+# refuse_mute_role asks refuse_dangerous_role, and a little more.
+_GUARDS = ("refuse_dangerous_role", "refuse_mute_role")
+
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCAN_ROOTS = {
     "cogs": PROJECT_ROOT / "cogs",
@@ -83,7 +86,7 @@ def _qualnames_calling_add_roles(path):
             )
             if grants_role:
                 segment = ast.get_source_segment(source_text, node) or ""
-                self.found.append((qualname, "refuse_dangerous_role" in segment))
+                self.found.append((qualname, any(name in segment for name in _GUARDS)))
             self.generic_visit(node)
             self.stack.pop()
 

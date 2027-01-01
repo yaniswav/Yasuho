@@ -643,7 +643,7 @@ async def test_cog_load_sets_the_seam_and_starts_the_dispatch_task(fake_pool):
     assert cog._task is not None
     assert not cog._task.done()
 
-    cog.cog_unload()
+    await cog.cog_unload()
     try:
         await cog._task
     except asyncio.CancelledError:
@@ -659,7 +659,7 @@ async def test_cog_unload_clears_the_seam_only_if_still_its_own(fake_pool):
     # Simulate a reload: a second instance already took the seam over.
     other = types.SimpleNamespace()
     bot.reminder = other
-    cog.cog_unload()
+    await cog.cog_unload()
     assert bot.reminder is other  # the old instance must not clobber it
 
     try:
@@ -695,7 +695,7 @@ async def test_dispatch_crash_is_logged_and_restarted_with_backoff(
     assert sleep_calls == [reminders_mod.DISPATCH_RESTART_BACKOFF_INITIAL]
     assert "crashed" in caplog.text.lower()
 
-    cog.cog_unload()
+    await cog.cog_unload()
     try:
         await cog._task
     except asyncio.CancelledError:
@@ -728,7 +728,7 @@ async def test_dispatch_backoff_doubles_on_a_second_crash(fake_pool, monkeypatch
         reminders_mod.DISPATCH_RESTART_BACKOFF_INITIAL * 2,
     ]
 
-    cog.cog_unload()
+    await cog.cog_unload()
     try:
         await cog._task
     except asyncio.CancelledError:
@@ -748,7 +748,7 @@ async def test_cog_unload_cancellation_does_not_restart(fake_pool, monkeypatch):
     await cog.cog_load()
     await asyncio.sleep(0)
     task = cog._task
-    cog.cog_unload()
+    await cog.cog_unload()
     try:
         await task
     except asyncio.CancelledError:
@@ -816,3 +816,20 @@ async def test_dispatch_loop_awaits_the_db_even_when_every_claim_is_lost():
 async def _spin_n_ticks(n):
     for _ in range(n):
         await asyncio.sleep(0)
+
+
+async def test_a_stop_lets_the_reminders_being_posted_finish(fake_pool, monkeypatch):
+    monkeypatch.setattr(reminders_mod, "UNLOAD_SECONDS", 0.05)
+    bot = _loop_bot(fake_pool)
+    bot.reminder = cog = Reminder(bot)
+    posted = []
+
+    async def post(seconds):
+        await asyncio.sleep(seconds)
+        posted.append(seconds)
+
+    quick, stuck = (asyncio.create_task(post(seconds)) for seconds in (0.01, 60))
+    cog._posting = {"1": quick, "2": stuck}
+    await cog.cog_unload()
+    await asyncio.sleep(0)
+    assert posted == [0.01] and stuck.cancelled()

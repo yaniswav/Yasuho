@@ -130,6 +130,8 @@ something useful:
 * ``actor_missing`` - the row carries no usable ``requested_by``. NEVER falls back
   to the bot-half-only check.
 * ``actor_left_guild`` - PROVEN absent: ``fetch_member`` returned 404.
+* ``actor_blacklisted`` - the person is on the bot-wide blacklist. Asked for every
+  kind that acts on a server, the ones outside _ACTOR_KINDS included;
 * ``actor_unverified`` - membership could not be established (a cache miss whose
   one ``fetch_member`` hit a 403/5xx/timeout). Transient: the dashboard should
   offer a retry.
@@ -2618,6 +2620,13 @@ async def _handle_action(bot, action_id):
         # no executor ever has to defend itself against a None scope.
         await _finalise(pool, action_id, {"ok": False, "error": "bad_scope"})
         return "failed"
+
+    # Exporting one's own data stays open to somebody on the bot's blacklist.
+    actor_id = _actor_id(claimed)
+    if kind not in _USER_KINDS and actor_id is not None:
+        if await modchecks.is_ignored(bot, discord.Object(actor_id)):
+            await _finalise(pool, action_id, {"ok": False, "error": "actor_blacklisted"})
+            return "failed"
 
     # The ACTOR gate, for the kinds in _ACTOR_KINDS. Resolved HERE, before
     # the executor is entered, for the same reason the scope is: an executor of

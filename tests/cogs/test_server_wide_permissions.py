@@ -77,6 +77,8 @@ async def test_the_owner_of_a_room_does_not_open_the_hub_setup(name):
 class _Press:
     """A press by somebody who holds ``perms`` on the server."""
 
+    client = None
+
     def __init__(self, user_id=1, **perms):
         self.user = types.SimpleNamespace(
             id=user_id, guild_permissions=discord.Permissions(**perms)

@@ -752,7 +752,7 @@ async def test_negative_control_stripping_locale_view_on_error_breaks_the_report
     backup_path = tmp_path / "views.py.orig"
     shutil.copy(views_path, backup_path)
 
-    marker = "class LocaleView(_ReportsComponentErrors, discord.ui.View):"
+    marker = "class LocaleView(_IgnoresTheBlacklisted, _ReportsComponentErrors, discord.ui.View):"
     original = views_path.read_text()
     try:
         assert marker in original, (
@@ -821,7 +821,9 @@ async def test_negative_control_removing_the_interaction_check_wrap_breaks_the_r
     marker = (
         "        own_check = cls.__dict__.get(\"interaction_check\")\n"
         "        if own_check is not None:\n"
-        "            cls.interaction_check = _wrap_dynamic_item_interaction_check(own_check)\n"
+        "            cls.interaction_check = _wrap_dynamic_item_interaction_check(\n"
+        "                _not_when_ignored(own_check)\n"
+        "            )\n"
     )
     original = views_path.read_text()
     try:

@@ -15,7 +15,7 @@ from discord.ext import commands
 
 from cogs.system import suggestions
 from tools import autoroles as autorole_store
-from tools import backup, fixups, i18n, music_state, premium, tree_sync
+from tools import backup, fixups, i18n, modchecks, music_state, premium, tree_sync
 from tools.config_loader import config_loader
 from tools.context import Context, cannot_answer
 from tools.http import TIMEOUT
@@ -197,6 +197,13 @@ _USEFUL_IN_SILENCE = (
 )
 
 
+class _Tree(discord.app_commands.CommandTree):
+    async def interaction_check(self, interaction, /):
+        if (interaction.data or {}).get("name") == modchecks.OWN_DATA_COMMAND:
+            return True
+        return not await modchecks.is_ignored(self.client, interaction.user)
+
+
 class Yasuho(commands.Bot):
     """Main bot subclass wiring up intents, prefixes, and extensions."""
 
@@ -234,6 +241,7 @@ class Yasuho(commands.Bot):
             # test). That was a per-packet dispatch, on the busiest path there
             # is, whose every listener list was empty.
             help_command=None,
+            tree_cls=_Tree,
             # A phone keyboard capitalises the first word: "?Play" must run.
             case_insensitive=True,
         )
@@ -353,6 +361,9 @@ class Yasuho(commands.Bot):
         failure here falls through to the normal invocation too.
         """
         if self._must_stay_silent(ctx) or self._refused_too_often(ctx):
+            return
+        own_data = ctx.command is not None and ctx.command.name == modchecks.OWN_DATA_COMMAND
+        if not own_data and await modchecks.is_ignored(self, ctx.author):
             return
         try:
             typo = suggestions.mistyped_subcommand(ctx)

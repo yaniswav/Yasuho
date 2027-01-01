@@ -231,6 +231,8 @@ class ProfileDeletionView(AuthorView):
     that exports it: /mydata must not disclose a profile it cannot delete.
     """
 
+    own_data = True
+
     def __init__(self, cog, author_id):
         super().__init__(
             author_id,
@@ -340,6 +342,8 @@ class ProfileDeletionView(AuthorView):
 
 class AvatarDeletionView(AuthorView):
     """One-shot destructive confirmation for personal avatar history."""
+
+    own_data = True
 
     def __init__(self, cog, author_id):
         super().__init__(

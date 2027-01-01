@@ -26,6 +26,11 @@ from cogs.system import error_text
 
 
 class _Role:
+    managed = False
+
+    def is_default(self):
+        return False
+
     def __init__(self, role_id, position=1):
         self.id = role_id
         self.position = position

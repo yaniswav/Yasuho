@@ -25,16 +25,22 @@ class Pool:
         self.queries = []
         self.timers = []
         self.claims = {}
+        self.celebrated = {}  # (guild, user) -> day
 
     async def execute(self, query, *args):
         self.queries.append(query)
         if query.startswith("INSERT INTO birthdays"):
             self.rows[(args[0], args[1])] = (args[2], args[3])
-        elif query.startswith("DELETE FROM birthdays"):
+        elif query.startswith("DELETE FROM birthday_celebrations") and "ANY" in query:
+            for user in args[1]:
+                self.celebrated.pop((args[0], user), None)
+        elif "DELETE FROM birthdays" in query:
             self.rows.pop((args[0], args[1]), None)
 
     async def fetchval(self, query, *args):
         self.queries.append(query)
+        if "birthday_celebrations" in query:
+            return self.celebrated.get(args)
         if "birthday_state" in query:
             guild, day = args
             if self.claims.get(guild, datetime.date.min) < day:
@@ -46,6 +52,10 @@ class Pool:
     async def fetch(self, query, *args):
         self.queries.append(query)
         guild = args[0]
+        if "INTO birthday_celebrations" in query:
+            new = [u for u in args[1] if (guild, u) not in self.celebrated]
+            self.celebrated.update({(guild, u): args[2] for u in new})
+            return [{"user_id": u} for u in new]
         if "month = $2" in query:
             month, day, feb29 = args[1:4]
             return [
@@ -244,6 +254,28 @@ async def test_set_refuses_where_the_feature_is_off():
     assert "not set up" in c.send.await_args.args[0]
 
 
+async def test_changing_the_date_does_not_bring_another_party():
+    pool = Pool()
+    people = {10: member(10), 11: member(11)}
+    guild, role = make_guild(people)
+    cog = make_cog(pool=pool, guild=guild)
+    day = datetime.datetime(2026, 10, 28, 9, tzinfo=datetime.timezone.utc)
+    pool.rows = {(1, 10): (10, 28), (1, 11): (10, 29)}
+    assert await fire(cog, day, day) == "sent"
+    people[10].roles = role.members = [role]
+    role.members = [people[10]]
+    pool.rows[(1, 10)] = (10, 29)
+    day += datetime.timedelta(days=1)
+    assert await fire(cog, day, day) == "sent"
+    # The other member has theirs; this one loses the role and is not named again.
+    assert "<@11>" in guild.sent[1][0] and "<@10>" not in guild.sent[1][0]
+    people[10].remove_roles.assert_awaited_once()
+
+    c = ctx()
+    await cog.birthday_set.callback(cog, c, 1, 1)
+    assert "won't do it again before" in c.send.await_args.args[0]
+
+
 # -- the daily fire --------------------------------------------------------------
 
 
@@ -274,6 +306,39 @@ async def test_fire_moves_the_role_and_mentions_only_todays_members():
     assert [u.id for u in am.users] == [10] and am.roles is False and am.everyone is False
     # the next day was scheduled before anything was delivered
     assert any("INSERT INTO timers" in q for q, _ in pool.timers)
+
+
+@pytest.mark.parametrize("with_role, refused", [(False, False), (True, False), (True, True)])
+async def test_a_message_that_was_not_posted_is_no_celebration(monkeypatch, with_role, refused):
+    monkeypatch.setattr(
+        bd_cog.role_audit, "refuse_dangerous_role", lambda *_a, **_k: refused
+    )
+    pool = Pool()
+    pool.rows = {(1, 10): (10, 28)}
+    guild, role = make_guild({10: member(10)})
+    guild.get_channel = lambda _cid: None
+    if not with_role:
+        guild.get_role = lambda _rid: None
+    planned = datetime.datetime(2026, 10, 28, 9, 0, tzinfo=UTC)
+    assert await fire(make_cog(pool=pool, guild=guild), planned, planned) == "channel_missing"
+    # The role was given: that counts.
+    assert bool(pool.celebrated) is (with_role and not refused)
+
+
+async def test_forgetting_a_birthday_says_what_is_kept():
+    pool = Pool()
+    pool.rows = {(1, 10): (10, 28), (1, 11): (10, 28)}
+    pool.celebrated = {(1, 10): discord.utils.utcnow().date()}
+    guild, _role = make_guild({})
+    cog = make_cog(pool=pool, guild=guild)
+    said = {}
+    for user in (10, 11):
+        ctx = types.SimpleNamespace(
+            guild=guild, author=member(user), defer=AsyncMock(), send=AsyncMock()
+        )
+        await cog.birthday_remove.callback(cog, ctx)
+        said[user] = ctx.send.await_args.args[0]
+    assert "I only keep the day" in said[10] and "I only keep" not in said[11]
 
 
 async def test_fire_on_feb28_of_a_non_leap_year_celebrates_feb29():
@@ -359,7 +424,7 @@ def test_privacy_and_retention_wiring():
     assert ("birthdays", "DELETE FROM birthdays WHERE user_id = $1") in privacy.USER_DELETE_QUERIES
     assert dict(retention.GUILD_DELETE_QUERIES)["birthdays"] == "DELETE FROM birthdays WHERE guild_id = $1"
     assert "FROM birthdays" in retention.STORED_GUILD_IDS_QUERY
-    assert privacy.EXPORT_VERSION == 22 and '"birthdays_shared"' in inspect.getsource(privacy)
+    assert privacy.EXPORT_VERSION == 23 and '"birthdays_shared"' in inspect.getsource(privacy)
 
 
 def _manager(manage_roles=True, top=5, uid=77):
@@ -454,7 +519,8 @@ async def test_two_runs_of_the_same_local_day_post_once():
     assert await fire(cog, second, second) == "skip_already"
     assert len(guild.sent) == 1
     next_day = datetime.datetime(2026, 10, 29, 9, 0, tzinfo=UTC)
-    pool.rows = {(1, 10): (10, 29)}
+    pool.rows = {(1, 11): (10, 29)}
+    guild.get_member = {11: member(11)}.get
     assert await fire(cog, next_day, next_day) == "sent"
 
 

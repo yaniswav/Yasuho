@@ -115,7 +115,7 @@ def member(uid=20, manage=False, roles=()):
 
 def interaction(user, guild=None, message=None):
     return types.SimpleNamespace(
-        user=user, guild=guild, guild_id=1, message=message,
+        user=user, guild=guild, guild_id=1, message=message, client=None,
         response=types.SimpleNamespace(
             defer=AsyncMock(), send_message=AsyncMock(), send_modal=AsyncMock(),
             is_done=lambda: False,

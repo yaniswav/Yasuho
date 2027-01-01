@@ -77,9 +77,9 @@ TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S UTC"
 def format_message(message) -> str:
     """One message as transcript lines: who, when, what, and what came with it.
 
-    Pure - it reads attributes and returns text. Content is kept VERBATIM,
-    newlines included: a transcript that reflowed what somebody typed would be a
-    worse record than an occasionally ragged one. Attachments become one
+    Pure - it reads attributes and returns text. The words are kept as typed, and
+    every line after the first is indented: only a real message starts a line, so
+    nobody can write one in somebody else's name. Attachments become one
     indented URL line each and embeds an ``[embed]`` marker, so a message that
     carried something but said nothing still shows up as a line rather than
     vanishing.
@@ -91,7 +91,7 @@ def format_message(message) -> str:
         name=str(author), ident=getattr(author, "id", "?")
     )
 
-    content = str(getattr(message, "content", "") or "")
+    content = "\n    | ".join(str(getattr(message, "content", "") or "").splitlines())
     extras = []
     for attachment in getattr(message, "attachments", ()) or ():
         url = getattr(attachment, "url", None)

@@ -12,7 +12,7 @@ import calendar
 import datetime
 from zoneinfo import ZoneInfo
 
-from tools import modchecks
+from tools import modchecks, retention
 from tools.snowflake import coerce_id
 
 SETTINGS_KEY = "birthdays"
@@ -23,6 +23,8 @@ DEFAULT_HOUR = 9
 DEFAULT_TIMEZONE = "UTC"
 LATE_WINDOW = datetime.timedelta(hours=12)
 UPCOMING_DAYS = 30
+# One celebration a year, with room for a date corrected by a few weeks.
+CELEBRATED_DAYS = datetime.timedelta(days=retention.CELEBRATION_MAX_AGE_DAYS)
 
 
 def valid_timezone(name):
@@ -110,7 +112,43 @@ async def remove(pool, guild_id, user_id):
 
 async def remove_member(pool, guild_id, user_id):
     await pool.execute(
-        "DELETE FROM birthdays WHERE guild_id = $1 AND user_id = $2", guild_id, user_id
+        "WITH celebrated AS (DELETE FROM birthday_celebrations "
+        "WHERE guild_id = $1 AND user_id = $2) "
+        "DELETE FROM birthdays WHERE guild_id = $1 AND user_id = $2",
+        guild_id, user_id,
+    )
+
+
+async def celebrated_until(pool, guild_id, user_id):
+    """The first day this member may be celebrated again, or None when they never were."""
+    day = await pool.fetchval(
+        "SELECT day FROM birthday_celebrations WHERE guild_id = $1 AND user_id = $2",
+        guild_id, user_id,
+    )
+    return day and day + CELEBRATED_DAYS
+
+
+async def celebrate(pool, guild_id, user_ids, today):
+    """Record today's celebrations. Returns who may have one: nobody twice a year."""
+    await pool.execute(
+        "DELETE FROM birthday_celebrations WHERE guild_id = $1 AND day <= $2",
+        guild_id, today - CELEBRATED_DAYS,
+    )
+    rows = await pool.fetch(
+        "INSERT INTO birthday_celebrations (guild_id, user_id, day) "
+        "SELECT $1, member, $3 FROM unnest($2::bigint[]) AS member "
+        "ON CONFLICT DO NOTHING RETURNING user_id",
+        guild_id, user_ids, today,
+    )
+    return {row["user_id"] for row in rows}
+
+
+async def not_celebrated(pool, guild_id, user_ids, today):
+    """Nothing came of today's celebration after all: they may still have one."""
+    await pool.execute(
+        "DELETE FROM birthday_celebrations "
+        "WHERE guild_id = $1 AND user_id = ANY($2::bigint[]) AND day = $3",
+        guild_id, user_ids, today,
     )
 
 
